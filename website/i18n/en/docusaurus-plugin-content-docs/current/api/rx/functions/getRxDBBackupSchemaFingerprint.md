@@ -4,15 +4,15 @@
 function getRxDBBackupSchemaFingerprint(rxdb): string;
 ```
 
-Defined in: [rx/src/backup/backup-target.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L31)
+Defined in: [rx/src/backup/backup-target.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-target.ts#L31)
 
 实体结构指纹。
 
 ## Parameters
 
-| Parameter | Type                              | Description        |
-| --------- | --------------------------------- | ------------------ |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns
 

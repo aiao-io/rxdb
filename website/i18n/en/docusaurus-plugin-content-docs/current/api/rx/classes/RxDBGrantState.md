@@ -1,6 +1,6 @@
 # RxDBGrantState
 
-Defined in: [rx/src/grants/grant-state.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-state.ts#L37)
+Defined in: [rx/src/grants/grant-state.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-state.ts#L37)
 
 授权快照的落库行：单行，主键恒为 RX\_GRANT\_STATE\_ID
 
@@ -34,11 +34,11 @@ new RxDBGrantState(): RxDBGrantState;
 grants: unknown;
 ```
 
-Defined in: [rx/src/grants/grant-state.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-state.ts#L43)
+Defined in: [rx/src/grants/grant-state.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-state.ts#L43)
 
 规范化后的授权（`RxDBGrant[]`），读回时校验
 
----
+***
 
 ### id \{#id\}
 
@@ -46,11 +46,11 @@ Defined in: [rx/src/grants/grant-state.ts:43](https://github.com/aiao-io/rx/blob
 id: string;
 ```
 
-Defined in: [rx/src/grants/grant-state.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-state.ts#L39)
+Defined in: [rx/src/grants/grant-state.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-state.ts#L39)
 
 恒为 RX\_GRANT\_STATE\_ID
 
----
+***
 
 ### source \{#source\}
 
@@ -58,11 +58,11 @@ Defined in: [rx/src/grants/grant-state.ts:39](https://github.com/aiao-io/rx/blob
 source: string;
 ```
 
-Defined in: [rx/src/grants/grant-state.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-state.ts#L41)
+Defined in: [rx/src/grants/grant-state.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-state.ts#L41)
 
 快照来源（`RxDBGrantSource`），读回时校验
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -70,6 +70,6 @@ Defined in: [rx/src/grants/grant-state.ts:41](https://github.com/aiao-io/rx/blob
 updatedAt: Date;
 ```
 
-Defined in: [rx/src/grants/grant-state.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-state.ts#L45)
+Defined in: [rx/src/grants/grant-state.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-state.ts#L45)
 
 取得时间

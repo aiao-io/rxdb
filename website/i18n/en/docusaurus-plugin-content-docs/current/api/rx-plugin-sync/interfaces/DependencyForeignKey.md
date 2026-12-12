@@ -1,6 +1,6 @@
 # DependencyForeignKey
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L63)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L63)
 
 依赖图上的一条外键：`from` 的 `properties` 指向 `to`
 
@@ -20,11 +20,11 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:63](https://github.com/aiao-
 readonly from: RepositoryIdentifier;
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L65)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L65)
 
 持有外键的仓库
 
----
+***
 
 ### name \{#name\}
 
@@ -32,11 +32,11 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:65](https://github.com/aiao-
 readonly name: string;
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L69)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L69)
 
 关系名或复合外键名
 
----
+***
 
 ### nullable \{#nullable\}
 
@@ -44,11 +44,11 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:69](https://github.com/aiao-
 readonly nullable: boolean;
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L81)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L81)
 
 能不能先写空
 
----
+***
 
 ### nullableProperties \{#nullableproperties\}
 
@@ -56,11 +56,11 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:81](https://github.com/aiao-
 readonly nullableProperties: readonly string[];
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L83)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L83)
 
 先写空时置空的那些属性：`properties` 里可空的那几个
 
----
+***
 
 ### properties \{#properties\}
 
@@ -68,11 +68,11 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:83](https://github.com/aiao-
 readonly properties: readonly string[];
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L71)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L71)
 
 本侧参与外键的属性
 
----
+***
 
 ### referencedIdProperty? \{#referencedidproperty\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:71](https://github.com/aiao-
 readonly referencedIdProperty?: string;
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L79)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L79)
 
 本侧存着被引用行 id 的属性：关系外键就是它那一列，复合外键是映射到被引用实体 `id` 的那一个
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:79](https://github.com/aiao-
 复合外键引用的是别的唯一列（不含 `id`）时没有：只凭本行的值认不出被引用的是哪一行，成环时这条外键不参与
 推送并组与拉取补齐。手写的图省略外键时补出的边同样没有。
 
----
+***
 
 ### to \{#to\}
 
@@ -97,6 +97,6 @@ Defined in: [rx-plugin-sync/src/dependency-graph.ts:79](https://github.com/aiao-
 readonly to: RepositoryIdentifier;
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L67)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/dependency-graph.ts#L67)
 
 被引用的仓库

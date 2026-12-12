@@ -11,8 +11,8 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:64
 
 ## Parameters
 
-| Parameter  | Type         | Description          |
-| ---------- | ------------ | -------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `onChange` | () => `void` | 主题可能已变化时调用 |
 
 ## Returns

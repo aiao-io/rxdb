@@ -4,15 +4,15 @@
 function isValidPathSegment(name): name is string;
 ```
 
-Defined in: [rx-devtools/src/provider/logical-path.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/logical-path.ts#L29)
+Defined in: [rx-devtools/src/provider/logical-path.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/logical-path.ts#L29)
 
 判断一个路径段是否合法。
 
 ## Parameters
 
-| Parameter | Type      | Description  |
-| --------- | --------- | ------------ |
-| `name`    | `unknown` | 待检查的段。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `unknown` | 待检查的段。 |
 
 ## Returns
 

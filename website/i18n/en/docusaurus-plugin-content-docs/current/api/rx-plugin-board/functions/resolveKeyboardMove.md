@@ -1,20 +1,24 @@
 # resolveKeyboardMove()
 
 ```ts
-function resolveKeyboardMove(columns, movedId, direction): CardDropTarget | null;
+function resolveKeyboardMove(
+   columns, 
+   movedId, 
+   direction
+): CardDropTarget | null;
 ```
 
-Defined in: [rx-plugin-board/src/keyboard.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L84)
+Defined in: [rx-plugin-board/src/keyboard.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L84)
 
 Alt + 方向键移动目标：上下越过同列相邻的可见卡片，左右移到相邻列的同一行（相邻空列直接追加）。
 
 ## Parameters
 
-| Parameter   | Type                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| `columns`   | readonly [`BoardKeyboardColumn`](/api/rx-plugin-board/interfaces/BoardKeyboardColumn.md)[] |
-| `movedId`   | `` `${string}-${string}-${string}-${string}-${string}` ``                                  |
-| `direction` | [`BoardMoveDirection`](/api/rx-plugin-board/type-aliases/BoardMoveDirection.md)            |
+| Parameter | Type |
+| ------ | ------ |
+| `columns` | readonly [`BoardKeyboardColumn`](/api/rx-plugin-board/interfaces/BoardKeyboardColumn.md)[] |
+| `movedId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `direction` | [`BoardMoveDirection`](/api/rx-plugin-board/type-aliases/BoardMoveDirection.md) |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # OperatorRegistryOptions
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L13)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L13)
 
 操作符注册表选项
 
@@ -12,17 +12,17 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:13
 operators?: OperatorDefinition[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L18)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L18)
 
 初始操作符集合
 
 #### Default
 
 ```ts
-DEFAULT_OPERATORS;
+DEFAULT_OPERATORS
 ```
 
----
+***
 
 ### useDefaultOperators? \{#usedefaultoperators\}
 
@@ -30,12 +30,12 @@ DEFAULT_OPERATORS;
 useDefaultOperators?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L24)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L24)
 
 是否使用默认操作符作为基础
 
 #### Default
 
 ```ts
-true;
+true
 ```

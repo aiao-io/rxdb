@@ -1,6 +1,6 @@
 # BoardSearchSource
 
-Defined in: [rx-plugin-board/src/search/board-search-source.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L79)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/search/board-search-source.ts#L79)
 
 板级搜索源：符合 [SearchSourceLike](/api/rx-plugin-search/interfaces/SearchSourceLike.md)，三端绑定消费同一实现。
 上游全文源由宿主注入（插件实例），未安装或 adapter 不支持由宿主在入口禁用
@@ -16,22 +16,22 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:79](https://githu
 
 ```ts
 new BoardSearchSource(
-   rxdb,
-   ctx,
-   upstream,
+   rxdb, 
+   ctx, 
+   upstream, 
    options?
 ): BoardSearchSource;
 ```
 
-Defined in: [rx-plugin-board/src/search/board-search-source.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L80)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/search/board-search-source.ts#L80)
 
 #### Parameters
 
-| Parameter  | Type                                                                                      |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                         |
-| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md)           |
-| `upstream` | [`BoardSearchUpstream`](/api/rx-plugin-board/interfaces/BoardSearchUpstream.md)           |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| `upstream` | [`BoardSearchUpstream`](/api/rx-plugin-board/interfaces/BoardSearchUpstream.md) |
 | `options?` | [`BoardSearchSourceOptions`](/api/rx-plugin-board/interfaces/BoardSearchSourceOptions.md) |
 
 #### Returns
@@ -46,13 +46,13 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:80](https://githu
 search(query): SearchHandle;
 ```
 
-Defined in: [rx-plugin-board/src/search/board-search-source.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L87)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/search/board-search-source.ts#L87)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `query`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | `string` |
 
 #### Returns
 

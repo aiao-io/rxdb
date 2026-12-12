@@ -1,6 +1,6 @@
 # ConflictPendingEvent
 
-Defined in: [rx/src/rx-events.ts:554](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L554)
+Defined in: [rx/src/rx-events.ts:554](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L554)
 
 冲突待处理事件
 
@@ -14,12 +14,12 @@ Defined in: [rx/src/rx-events.ts:554](https://github.com/aiao-io/rx/blob/167a80d
 new ConflictPendingEvent(conflicts): ConflictPendingEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:557](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L557)
+Defined in: [rx/src/rx-events.ts:557](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L557)
 
 #### Parameters
 
-| Parameter   | Type                                           | Description      |
-| ----------- | ---------------------------------------------- | ---------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 待处理的冲突列表 |
 
 #### Returns
@@ -34,11 +34,11 @@ Defined in: [rx/src/rx-events.ts:557](https://github.com/aiao-io/rx/blob/167a80d
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [rx/src/rx-events.ts:559](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L559)
+Defined in: [rx/src/rx-events.ts:559](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L559)
 
 待处理的冲突列表
 
----
+***
 
 ### type \{#type\}
 
@@ -46,4 +46,4 @@ Defined in: [rx/src/rx-events.ts:559](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "CONFLICT_PENDING" = CONFLICT_PENDING_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:555](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L555)
+Defined in: [rx/src/rx-events.ts:555](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L555)

@@ -1,6 +1,6 @@
 # SqliteaiOptions
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L49)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L49)
 
 SqliteAI 适配器完整选项（含可选的自定义 Repository 注册表）。
 
@@ -16,7 +16,7 @@ SqliteAI 适配器完整选项（含可选的自定义 Repository 注册表）�
 batchTimeout?: number;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L30)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L30)
 
 #### Default
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:30](https://github.co
 
 `SqliteaiOptionsBase.batchTimeout`
 
----
+***
 
 ### cacheSizeKb? \{#cachesizekb\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:30](https://github.co
 cacheSizeKb?: number;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L28)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L28)
 
 #### See
 
@@ -45,14 +45,14 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 #### Default
 
 ```ts
-51200;
+51200
 ```
 
 #### Inherited from
 
 `SqliteaiOptionsBase.cacheSizeKb`
 
----
+***
 
 ### locateFile? \{#locatefile\}
 
@@ -60,15 +60,15 @@ https://www.sqlite.org/pragma.html#pragma_cache_size
 locateFile?: (name) => string;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L24)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L24)
 
 自定义 Emscripten 资源定位函数；不能传给 worker。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 
@@ -84,7 +84,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:24](https://github.co
 
 `SqliteaiOptionsBase.locateFile`
 
----
+***
 
 ### opfs? \{#opfs\}
 
@@ -92,13 +92,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:24](https://github.co
 opfs?: boolean;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L13)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L13)
 
 #### Inherited from
 
 `SqliteaiOptionsBase.opfs`
 
----
+***
 
 ### opfsFallback? \{#opfsfallback\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:13](https://github.co
 opfsFallback?: OpfsFallback;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L32)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L32)
 
 OPFS 数据库打开失败时的行为。@default 'throw'
 
@@ -118,7 +118,7 @@ Oo1ClientBase
 
 `SqliteaiOptionsBase.opfsFallback`
 
----
+***
 
 ### opfsProxyPath? \{#opfsproxypath\}
 
@@ -126,13 +126,13 @@ Oo1ClientBase
 opfsProxyPath?: string;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L15)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L15)
 
 #### Inherited from
 
 `SqliteaiOptionsBase.opfsProxyPath`
 
----
+***
 
 ### print? \{#print\}
 
@@ -140,13 +140,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:15](https://github.co
 print?: (msg) => void;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L25)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L25)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `msg`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `msg` | `string` |
 
 #### Returns
 
@@ -156,7 +156,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:25](https://github.co
 
 `SqliteaiOptionsBase.print`
 
----
+***
 
 ### printErr? \{#printerr\}
 
@@ -164,13 +164,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:25](https://github.co
 printErr?: (msg) => void;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L26)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L26)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `msg`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `msg` | `string` |
 
 #### Returns
 
@@ -180,7 +180,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:26](https://github.co
 
 `SqliteaiOptionsBase.printErr`
 
----
+***
 
 ### repositories? \{#repositories\}
 
@@ -188,9 +188,9 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:26](https://github.co
 repositories?: Record<string, SqliteaiRepositoryConstructor<RepositoryBase<AnyEntityType>>>;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L50)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L50)
 
----
+***
 
 ### sharedWorker? \{#sharedworker\}
 
@@ -198,13 +198,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:50](https://github.co
 sharedWorker?: boolean;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L35)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L35)
 
 #### Inherited from
 
 `SqliteaiOptionsBase.sharedWorker`
 
----
+***
 
 ### sharedWorkerInstance? \{#sharedworkerinstance\}
 
@@ -212,13 +212,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:35](https://github.co
 sharedWorkerInstance?: SharedWorker;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L36)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L36)
 
 #### Inherited from
 
 `SqliteaiOptionsBase.sharedWorkerInstance`
 
----
+***
 
 ### wasmPath? \{#wasmpath\}
 
@@ -226,13 +226,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:36](https://github.co
 wasmPath?: string;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L14)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L14)
 
 #### Inherited from
 
 `SqliteaiOptionsBase.wasmPath`
 
----
+***
 
 ### worker? \{#worker\}
 
@@ -240,13 +240,13 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:14](https://github.co
 worker?: boolean;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L33)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L33)
 
 #### Inherited from
 
 `SqliteaiOptionsBase.worker`
 
----
+***
 
 ### workerInstance? \{#workerinstance\}
 
@@ -254,7 +254,7 @@ Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:33](https://github.co
 workerInstance?: Worker;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L34)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L34)
 
 #### Inherited from
 

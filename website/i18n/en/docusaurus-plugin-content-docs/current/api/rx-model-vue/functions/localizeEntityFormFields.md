@@ -1,7 +1,11 @@
 # localizeEntityFormFields()
 
 ```ts
-function localizeEntityFormFields(metadata, fields, i18n?): FormFieldConfig[];
+function localizeEntityFormFields(
+   metadata, 
+   fields, 
+   i18n?
+): FormFieldConfig[];
 ```
 
 Defined in: packages/rx-model/dist/localized-metadata.d.ts:19
@@ -10,11 +14,11 @@ Defined in: packages/rx-model/dist/localized-metadata.d.ts:19
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description              |
-| ---------- | ---------------------------------------------------------------------- | ------------------------ |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)             | 表单所属的原实体元数据。 |
-| `fields`   | [`FormFieldConfig`](/api/rx-model-vue/interfaces/FormFieldConfig.md)[] | 已构造的表单字段。       |
-| `i18n?`    | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)               | 可检视目录的组件运行时。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 表单所属的原实体元数据。 |
+| `fields` | [`FormFieldConfig`](/api/rx-model-vue/interfaces/FormFieldConfig.md)[] | 已构造的表单字段。 |
+| `i18n?` | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) | 可检视目录的组件运行时。 |
 
 ## Returns
 

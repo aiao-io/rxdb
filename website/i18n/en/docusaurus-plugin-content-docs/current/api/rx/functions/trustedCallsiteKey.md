@@ -4,14 +4,14 @@
 function trustedCallsiteKey(callsite): string;
 ```
 
-Defined in: [rx/src/trusted-write/trusted-write-intent.ts:299](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-intent.ts#L299)
+Defined in: [rx/src/trusted-write/trusted-write-intent.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-intent.ts#L299)
 
 登记键：文件 + 符号 + 意图
 
 ## Parameters
 
-| Parameter  | Type                                                                                                           | Description                            |
-| ---------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `callsite` | `Pick`&lt;[`TrustedCallsite`](/api/rx/interfaces/TrustedCallsite.md), `"file"` \| `"symbol"` \| `"intent"`&gt; | 登记表的一行，或任何自报了这三段的声明 |
 
 ## Returns

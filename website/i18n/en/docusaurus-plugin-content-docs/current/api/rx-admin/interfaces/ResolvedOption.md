@@ -1,6 +1,6 @@
 # ResolvedOption
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:14](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L14)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L14)
 
 已翻译的选项。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:14](https://github.com/aia
 readonly label: string;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L18)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L18)
 
 显示文本。
 
----
+***
 
 ### value \{#value\}
 
@@ -24,6 +24,6 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:18](https://github.com/aia
 readonly value: string;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:16](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L16)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L16)
 
 选项值。

@@ -1,6 +1,6 @@
 # IEntity
 
-Defined in: [rx/src/entity/entity.interface.ts:164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L164)
+Defined in: [rx/src/entity/entity.interface.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L164)
 
 实体基础接口
 定义所有实体共有的基本属性，为了能更好地与远程数据同步
@@ -18,11 +18,11 @@ Defined in: [rx/src/entity/entity.interface.ts:164](https://github.com/aiao-io/r
 createdAt: Date;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:173](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L173)
+Defined in: [rx/src/entity/entity.interface.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L173)
 
 创建时间
 
----
+***
 
 ### createdBy? \{#createdby\}
 
@@ -30,11 +30,11 @@ Defined in: [rx/src/entity/entity.interface.ts:173](https://github.com/aiao-io/r
 createdBy?: string | null;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L183)
+Defined in: [rx/src/entity/entity.interface.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L183)
 
 创建人
 
----
+***
 
 ### id \{#id\}
 
@@ -42,11 +42,11 @@ Defined in: [rx/src/entity/entity.interface.ts:183](https://github.com/aiao-io/r
 id: RxDBEntityId;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:168](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L168)
+Defined in: [rx/src/entity/entity.interface.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L168)
 
 id
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -54,11 +54,11 @@ id
 updatedAt: Date;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:178](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L178)
+Defined in: [rx/src/entity/entity.interface.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L178)
 
 更新时间
 
----
+***
 
 ### updatedBy? \{#updatedby\}
 
@@ -66,6 +66,6 @@ Defined in: [rx/src/entity/entity.interface.ts:178](https://github.com/aiao-io/r
 updatedBy?: string | null;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L188)
+Defined in: [rx/src/entity/entity.interface.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L188)
 
 更新人

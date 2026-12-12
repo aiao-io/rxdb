@@ -19,8 +19,8 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:58
 
 ```ts
 new RxDBAdapterDesktopError(
-   code,
-   detail,
+   code, 
+   detail, 
    options?
 ): RxDBAdapterDesktopError;
 ```
@@ -29,11 +29,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74
 
 #### Parameters
 
-| Parameter  | Type                                                                                                  | Description                                  |
-| ---------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `code`     | [`RxDBAdapterDesktopErrorCode`](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 稳定错误码                                   |
-| `detail`   | `string`                                                                                              | 面向开发者的描述，不含错误码前缀             |
-| `options?` | `ErrorOptions`                                                                                        | 标准 `ErrorOptions`，用 `cause` 携带原始错误 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `code` | [`RxDBAdapterDesktopErrorCode`](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 稳定错误码 |
+| `detail` | `string` | 面向开发者的描述，不含错误码前缀 |
+| `options?` | `ErrorOptions` | 标准 `ErrorOptions`，用 `cause` 携带原始错误 |
 
 #### Returns
 
@@ -57,7 +57,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### code \{#code\}
 
@@ -67,7 +67,7 @@ readonly code: RxDBAdapterDesktopErrorCode;
 
 Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59
 
----
+***
 
 ### detail \{#detail\}
 
@@ -84,7 +84,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:68
 跨 IPC 重建错误时传的是它而不是 `message`：传 `message` 会让前缀被再加一遍，
 renderer 侧读到 `[open_failed] [open_failed] ...`。
 
----
+***
 
 ### message \{#message\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -112,7 +112,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -126,7 +126,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -167,7 +167,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -206,9 +206,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -219,7 +219,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -231,9 +231,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

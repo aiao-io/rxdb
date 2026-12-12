@@ -1,10 +1,14 @@
 # decodeRxDBChangePatch()
 
 ```ts
-function decodeRxDBChangePatch(metadata, patch, resolveEntityMetadata?): Record<string, unknown> | null;
+function decodeRxDBChangePatch(
+   metadata, 
+   patch, 
+   resolveEntityMetadata?
+): Record<string, unknown> | null;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L324)
+Defined in: [rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L324)
 
 [encodeRxDBChangePatch](/api/rx/functions/encodeRxDBChangePatch.md) 的逆运算；语义、列过滤规则完全对称。
 
@@ -13,10 +17,10 @@ Defined in: [rx/src/system/change-codec.ts:324](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter                | Type                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `metadata`               | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                     |
-| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                 |
+| Parameter | Type |
+| ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
+| `patch` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined` |
 | `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](/api/rx/type-aliases/RxDBChangeEntityMetadataResolver.md) |
 
 ## Returns

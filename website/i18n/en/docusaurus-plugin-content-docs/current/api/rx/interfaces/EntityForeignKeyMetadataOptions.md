@@ -1,6 +1,6 @@
 # EntityForeignKeyMetadataOptions
 
-Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L584)
+Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L584)
 
 实体级外键约束。
 
@@ -21,11 +21,11 @@ Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/a
 mappedEntity: Capitalize<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:590](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L590)
+Defined in: [rx/src/entity/property-types.interface.ts:590](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L590)
 
 被引用实体。
 
----
+***
 
 ### mappedNamespace? \{#mappednamespace\}
 
@@ -33,11 +33,11 @@ Defined in: [rx/src/entity/property-types.interface.ts:590](https://github.com/a
 mappedNamespace?: Lowercase<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:592](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L592)
+Defined in: [rx/src/entity/property-types.interface.ts:592](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L592)
 
 被引用实体命名空间，默认继承当前实体命名空间。
 
----
+***
 
 ### mappedProperties \{#mappedproperties\}
 
@@ -45,11 +45,11 @@ Defined in: [rx/src/entity/property-types.interface.ts:592](https://github.com/a
 mappedProperties: [string, ...string[]];
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:594](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L594)
+Defined in: [rx/src/entity/property-types.interface.ts:594](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L594)
 
 被引用实体的属性或关系 ID 字段。
 
----
+***
 
 ### name \{#name\}
 
@@ -57,16 +57,16 @@ Defined in: [rx/src/entity/property-types.interface.ts:594](https://github.com/a
 name: Uncapitalize<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:586](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L586)
+Defined in: [rx/src/entity/property-types.interface.ts:586](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L586)
 
 约束名。
 
----
+***
 
 ### onDelete? \{#ondelete\}
 
 ```ts
-onDelete?:
+onDelete?: 
   | "NO ACTION"
   | "RESTRICT"
   | "CASCADE"
@@ -75,7 +75,7 @@ onDelete?:
   | OnDeleteAction;
 ```
 
-Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/relation-types.interface.ts#L182)
+Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L182)
 
 删除时的级联行为
 定义删除父表记录时如何处理子表的外键
@@ -84,31 +84,31 @@ Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/a
 
 ```typescript
 // 删除用户时级联删除订单
-onDelete: OnDeleteAction.CASCADE;
+onDelete: OnDeleteAction.CASCADE
 
 // 删除分类时将产品的分类ID设为NULL
-onDelete: OnDeleteAction.SET_NULL;
+onDelete: OnDeleteAction.SET_NULL
 
 // 如果有订单则不允许删除用户
-onDelete: OnDeleteAction.RESTRICT;
+onDelete: OnDeleteAction.RESTRICT
 ```
 
 #### Default
 
 ```ts
-根据关系类型自动推断;
+根据关系类型自动推断
 ```
 
 #### Inherited from
 
 [`ICascadeOptions`](/api/rx/interfaces/ICascadeOptions.md).[`onDelete`](/api/rx/interfaces/ICascadeOptions.md#ondelete)
 
----
+***
 
 ### onUpdate? \{#onupdate\}
 
 ```ts
-onUpdate?:
+onUpdate?: 
   | "NO ACTION"
   | "RESTRICT"
   | "CASCADE"
@@ -117,7 +117,7 @@ onUpdate?:
   | OnUpdateAction;
 ```
 
-Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/relation-types.interface.ts#L205)
+Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/relation-types.interface.ts#L205)
 
 更新时的级联行为
 定义更新父表主键时如何处理子表的外键
@@ -126,10 +126,10 @@ Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/a
 
 ```typescript
 // 更新用户ID时级联更新订单的user_id
-onUpdate: OnUpdateAction.CASCADE;
+onUpdate: OnUpdateAction.CASCADE
 
 // 不允许更新主键（推荐）
-onUpdate: OnUpdateAction.RESTRICT;
+onUpdate: OnUpdateAction.RESTRICT
 ```
 
 #### Default
@@ -142,7 +142,7 @@ OnUpdateAction.RESTRICT（推荐不更新主键）
 
 [`ICascadeOptions`](/api/rx/interfaces/ICascadeOptions.md).[`onUpdate`](/api/rx/interfaces/ICascadeOptions.md#onupdate)
 
----
+***
 
 ### properties \{#properties\}
 
@@ -150,6 +150,6 @@ OnUpdateAction.RESTRICT（推荐不更新主键）
 properties: [string, ...string[]];
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:588](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L588)
+Defined in: [rx/src/entity/property-types.interface.ts:588](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L588)
 
 当前实体的属性或关系 ID 字段。

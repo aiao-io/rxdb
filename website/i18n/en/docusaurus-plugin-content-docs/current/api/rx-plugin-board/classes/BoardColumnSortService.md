@@ -1,6 +1,6 @@
 # BoardColumnSortService
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L66)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/column-sort-service.ts#L66)
 
 本列排序（US-535）：列菜单「按截止日排序」「按标题排序」的一次性重排。
 
@@ -19,21 +19,21 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/a
 
 ```ts
 new BoardColumnSortService(
-   rxdb,
-   ctx,
+   rxdb, 
+   ctx, 
    notifier
 ): BoardColumnSortService;
 ```
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L67)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/column-sort-service.ts#L67)
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
-| `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
-| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md) |
 
 #### Returns
 
@@ -47,14 +47,14 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/a
 sortColumn(columnId, mode): Promise<ColumnSortResult>;
 ```
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L73)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/column-sort-service.ts#L73)
 
 #### Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
-| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` ``               |
-| `mode`     | [`ColumnSortMode`](/api/rx-plugin-board/type-aliases/ColumnSortMode.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `mode` | [`ColumnSortMode`](/api/rx-plugin-board/type-aliases/ColumnSortMode.md) |
 
 #### Returns
 

@@ -1,6 +1,6 @@
 # WorkingTreeCapturePort
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:320](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L320)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:320](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L320)
 
 捕获所需的持久化操作
 
@@ -21,14 +21,14 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:320](https:/
 bumpWorkingTreeRevision(entryCountDelta): Promise<number>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:354](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L354)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:354](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L354)
 
 递增 `workingTreeRevision`，并把 `entryCount` 加上增量
 
 #### Parameters
 
-| Parameter         | Type     | Description              |
-| ----------------- | -------- | ------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entryCountDelta` | `number` | 本次折叠给出的条目数变化 |
 
 #### Returns
@@ -37,7 +37,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:354](https:/
 
 递增之后的 `workingTreeRevision`
 
----
+***
 
 ### persistEntry() \{#persistentry\}
 
@@ -45,22 +45,22 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:354](https:/
 persistEntry(row, entryCountDelta): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:346](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L346)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:346](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L346)
 
 落盘折叠结果
 
 #### Parameters
 
-| Parameter         | Type                                                                                                  | Description                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `row`             | [`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 折叠后的行；`undefined` 表示**删除**该实体的单元（净无变化） |
-| `entryCountDelta` | `number`                                                                                              | 与 `row` 同来自一次折叠，原样转交                            |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `row` | [`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 折叠后的行；`undefined` 表示**删除**该实体的单元（净无变化） |
+| `entryCountDelta` | `number` | 与 `row` 同来自一次折叠，原样转交 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### readActiveBranchToken() \{#readactivebranchtoken\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:346](https:/
 readActiveBranchToken(): Promise<ActiveBranchToken>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:330](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L330)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:330](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L330)
 
 读取库里当前持久化的 active 分支 token
 
@@ -83,7 +83,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:330](https:/
 必须读**持久化**状态。`BroadcastChannel` 或内存里的副本都不跨进程重启，
 而这条校验要拦的恰恰是「另一个 realm 在期间切过分支」。
 
----
+***
 
 ### readEntry() \{#readentry\}
 
@@ -91,15 +91,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:330](https:/
 readEntry(key): Promise<WorkingTreeEntryRow | undefined>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:338](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L338)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:338](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L338)
 
 读取该实体已有的未提交单元
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description    |
-| --------- | -------------------------------------------------------------------------------------- | -------------- |
-| `key`     | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 实体身份三元组 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 实体身份三元组 |
 
 #### Returns
 

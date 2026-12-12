@@ -1,26 +1,30 @@
 # withTimeWindows()
 
 ```ts
-function withTimeWindows<T>(source, debounce, audit): Observable<T>;
+function withTimeWindows<T>(
+   source, 
+   debounce, 
+   audit
+): Observable<T>;
 ```
 
-Defined in: [utils/src/async/withTimeWindows.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/withTimeWindows.ts#L43)
+Defined in: [utils/src/async/withTimeWindows.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/withTimeWindows.ts#L43)
 
 按窗口配置给一条流挂上防抖 / 采样。
 
 ## Type Parameters
 
-| Type Parameter                    | Description |
-| --------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` | 流的值类型  |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | 流的值类型 |
 
 ## Parameters
 
-| Parameter  | Type                    | Description                        |
-| ---------- | ----------------------- | ---------------------------------- |
-| `source`   | `Observable`&lt;`T`&gt; | 源流                               |
-| `debounce` | `number`                | 防抖窗口毫秒数；非正有限值表示禁用 |
-| `audit`    | `number`                | 采样窗口毫秒数；非正有限值表示禁用 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | `Observable`&lt;`T`&gt; | 源流 |
+| `debounce` | `number` | 防抖窗口毫秒数；非正有限值表示禁用 |
+| `audit` | `number` | 采样窗口毫秒数；非正有限值表示禁用 |
 
 ## Returns
 

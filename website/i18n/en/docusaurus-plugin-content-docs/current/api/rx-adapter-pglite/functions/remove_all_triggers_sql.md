@@ -4,7 +4,7 @@
 function remove_all_triggers_sql(adapter, tableSet): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L62)
+Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L62)
 
 生成删除所有实体触发器的 SQL
 
@@ -12,10 +12,10 @@ Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://git
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description       |
-| ---------- | -------------------------------------------------------------------------- | ----------------- |
-| `adapter`  | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `adapter` | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | - |
 
 ## Returns
 

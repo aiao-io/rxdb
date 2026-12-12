@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'IEntityStaticType⟨StaticTypes⟩'
+sidebar_label: "IEntityStaticType⟨StaticTypes⟩"
 ---
 
 # IEntityStaticType`<StaticTypes>`
 
-Defined in: [rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L44)
+Defined in: [rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L44)
 
 实体的静态类型
 
@@ -19,9 +19,9 @@ Defined in: [rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rx
 
 ## Type Parameters
 
-| Type Parameter                                                           | Default type |
-| ------------------------------------------------------------------------ | ------------ |
-| <a id="type-parameter-statictypes"></a> `StaticTypes` _extends_ `object` | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-statictypes"></a> `StaticTypes` *extends* `object` | `object` |
 
 ## Properties
 
@@ -31,4 +31,4 @@ Defined in: [rx/src/entity/entity.interface.ts:44](https://github.com/aiao-io/rx
 [ENTITY_STATIC_TYPES]?: StaticTypes;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L45)
+Defined in: [rx/src/entity/entity.interface.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.interface.ts#L45)

@@ -1,20 +1,24 @@
 # buildFormFields()
 
 ```ts
-function buildFormFields(metadata, mode, i18n?): FormFieldConfig[];
+function buildFormFields(
+   metadata, 
+   mode, 
+   i18n?
+): FormFieldConfig[];
 ```
 
-Defined in: [rx-model/src/entity-form/form-fields.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/form-fields.ts#L19)
+Defined in: [rx-model/src/entity-form/form-fields.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/form-fields.ts#L19)
 
 根据实体元数据和表单模式构建表单字段列表
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
-| `mode`     | [`FormMode`](/api/rx-model/type-aliases/FormMode.md)       | 表单模式    |
-| `i18n?`    | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)       | -           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `mode` | [`FormMode`](/api/rx-model/type-aliases/FormMode.md) | 表单模式 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

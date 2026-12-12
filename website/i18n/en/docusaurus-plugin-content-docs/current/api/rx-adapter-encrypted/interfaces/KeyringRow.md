@@ -1,6 +1,6 @@
 # KeyringRow
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L7)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L7)
 
 持久化在 `rxdb_db_keyring` 表中的那一行。
 
@@ -12,33 +12,33 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:7](https://github.com/a
 createdAt: number;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L10)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L10)
 
 行创建时的 Unix 毫秒时间戳。
 
----
+***
 
 ### id \{#id\}
 
 ```ts
-id: 'singleton';
+id: "singleton";
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L8)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L8)
 
----
+***
 
 ### kdf \{#kdf\}
 
 ```ts
-kdf: 'pbkdf2-sha256-600000';
+kdf: "pbkdf2-sha256-600000";
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L12)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L12)
 
 密钥派生函数标识，当前固定不变。
 
----
+***
 
 ### kid \{#kid\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:12](https://github.com/
 kid: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L16)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L16)
 
 Base64url 编码的 8 字节随机数。
 
----
+***
 
 ### salt \{#salt\}
 
@@ -58,11 +58,11 @@ Base64url 编码的 8 字节随机数。
 salt: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L14)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L14)
 
 Base64url 编码的 16 字节随机数。
 
----
+***
 
 ### verifier \{#verifier\}
 
@@ -70,6 +70,6 @@ Base64url 编码的 16 字节随机数。
 verifier: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L18)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring-storage.ts#L18)
 
 信封形态的加密 verifier —— unlock 时用来检测密钥错误。

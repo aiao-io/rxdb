@@ -1,6 +1,6 @@
 # KeyboardHandlerContext
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L8)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L8)
 
 键盘处理上下文 — 由组件提供回调
 
@@ -9,7 +9,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:8](https://githu
 ### getColDef() \{#getcoldef\}
 
 ```ts
-getColDef(col):
+getColDef(col): 
   | {
   cellType?: string;
   field?: string;
@@ -17,15 +17,15 @@ getColDef(col):
   | undefined;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L19)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L19)
 
 按列索引获取列定义（原样返回列定义对象：布尔切换还要读其上的列级只读标记）
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `col`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `col` | `number` |
 
 #### Returns
 
@@ -54,16 +54,16 @@ field?: string;
 
 字段名
 
----
+***
 
 `undefined`
 
----
+***
 
 ### getSelectedCell() \{#getselectedcell\}
 
 ```ts
-getSelectedCell():
+getSelectedCell(): 
   | {
   col: number;
   row: number;
@@ -71,7 +71,7 @@ getSelectedCell():
   | null;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L12)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L12)
 
 获取当前选中单元格坐标
 
@@ -102,11 +102,11 @@ row: number;
 
 行索引
 
----
+***
 
 `null`
 
----
+***
 
 ### getTable() \{#gettable\}
 
@@ -114,7 +114,7 @@ row: number;
 getTable(): ListTableAll | null;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L10)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L10)
 
 获取当前表格实例
 
@@ -122,35 +122,35 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:10](https://gith
 
 `ListTableAll` \| `null`
 
----
+***
 
 ### onCellChange() \{#oncellchange\}
 
 ```ts
 onCellChange(
-   col,
-   row,
+   col, 
+   row, 
    value
 ): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L34)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L34)
 
 单元格值变更回调
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `col`     | `number`  |
-| `row`     | `number`  |
-| `value`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `col` | `number` |
+| `row` | `number` |
+| `value` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onCopy() \{#oncopy\}
 
@@ -158,7 +158,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:34](https://gith
 onCopy(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L28)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L28)
 
 复制回调
 
@@ -166,7 +166,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:28](https://gith
 
 `void`
 
----
+***
 
 ### onDelete() \{#ondelete\}
 
@@ -174,7 +174,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:28](https://gith
 onDelete(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L32)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L32)
 
 删除回调
 
@@ -182,7 +182,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:32](https://gith
 
 `void`
 
----
+***
 
 ### onPaste() \{#onpaste\}
 
@@ -190,7 +190,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:32](https://gith
 onPaste(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L30)
+Defined in: [rx-model/src/entity-table/vtable/table-keyboard.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-keyboard.ts#L30)
 
 粘贴回调
 

@@ -4,15 +4,15 @@
 function getTableColumnIndexName(metadata, property): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:310](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L310)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:310](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L310)
 
 获取表列索引名称
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                                                  |
+| Parameter | Type |
+| ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 | `property` | \| [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) \| [`EntityRelationMetadata`](/api/rx/type-aliases/EntityRelationMetadata.md) |
 
 ## Returns

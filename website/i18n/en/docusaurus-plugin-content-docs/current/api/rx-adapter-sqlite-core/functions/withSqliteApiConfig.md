@@ -4,7 +4,7 @@
 function withSqliteApiConfig<T>(config, run): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L66)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L66)
 
 临时设置 `globalThis.sqlite3ApiConfig`，执行 `run` 后恢复原值。
 
@@ -13,16 +13,16 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://git
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                | Description                  |
-| --------- | ----------------------------------- | ---------------------------- |
-| `config`  | `Record`&lt;`string`, `unknown`&gt; | 要合并到现有配置中的字段     |
-| `run`     | () => `Promise`&lt;`T`&gt;          | 在配置生效期间执行的异步函数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `config` | `Record`&lt;`string`, `unknown`&gt; | 要合并到现有配置中的字段 |
+| `run` | () => `Promise`&lt;`T`&gt; | 在配置生效期间执行的异步函数 |
 
 ## Returns
 

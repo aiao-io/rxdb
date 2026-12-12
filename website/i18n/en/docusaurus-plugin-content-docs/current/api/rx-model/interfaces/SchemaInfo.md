@@ -1,6 +1,6 @@
 # SchemaInfo
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L111)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L111)
 
 Schema 信息
 
@@ -12,11 +12,11 @@ Schema 信息
 entityName: string;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L115)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L115)
 
 实体名称
 
----
+***
 
 ### fields \{#fields\}
 
@@ -24,6 +24,6 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:115](https
 fields: FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L120)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L120)
 
 字段列表

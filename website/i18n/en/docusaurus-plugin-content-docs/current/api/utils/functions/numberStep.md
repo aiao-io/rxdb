@@ -4,17 +4,17 @@
 function numberStep(value, step): number;
 ```
 
-Defined in: [utils/src/number/numberStep.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/number/numberStep.ts#L30)
+Defined in: [utils/src/number/numberStep.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/number/numberStep.ts#L30)
 
 将数值向上取整到最接近的步长倍数
 常用于表单控件、网格布局等需要按固定间隔取值的场景
 
 ## Parameters
 
-| Parameter | Type     | Description              |
-| --------- | -------- | ------------------------ |
-| `value`   | `number` | 需要取整的数值           |
-| `step`    | `number` | 步长间隔，必须为正有限数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `number` | 需要取整的数值 |
+| `step` | `number` | 步长间隔，必须为正有限数 |
 
 ## Returns
 
@@ -29,11 +29,11 @@ step 不是正有限数
 ## Examples
 
 ```ts
-numberStep(7, 5); // 返回 10（5的2倍）
+numberStep(7, 5);   // 返回 10（5的2倍）
 ```
 
 ```ts
-numberStep(5, 5); // 返回 5（5的1倍）
+numberStep(5, 5);   // 返回 5（5的1倍）
 ```
 
 ```ts

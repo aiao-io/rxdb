@@ -4,15 +4,15 @@
 function assertSupportedRxDBSystemVersions(state): void;
 ```
 
-Defined in: [rx/src/system/migration.ts:312](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/migration.ts#L312)
+Defined in: [rx/src/system/migration.ts:312](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L312)
 
 断言库的版本不高于本进程支持的版本，否则拒绝打开。
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                                                                        |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `state`   | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `state` | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
 
 ## Returns
 

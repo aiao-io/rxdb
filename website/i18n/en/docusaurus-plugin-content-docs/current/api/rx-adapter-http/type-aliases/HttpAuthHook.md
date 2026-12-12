@@ -1,17 +1,19 @@
 # HttpAuthHook
 
 ```ts
-type HttpAuthHook = () => Record<string, string> | Promise<Record<string, string>>;
+type HttpAuthHook = () => 
+  | Record<string, string>
+  | Promise<Record<string, string>>;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L257)
+Defined in: [rx-adapter-http/src/http.interface.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L257)
 
 auth hook：注入 token / header。
 
 ## Returns
 
-\| `Record`&lt;`string`, `string`&gt;
-\| `Promise`&lt;`Record`&lt;`string`, `string`&gt;&gt;
+  \| `Record`&lt;`string`, `string`&gt;
+  \| `Promise`&lt;`Record`&lt;`string`, `string`&gt;&gt;
 
 ## Remarks
 

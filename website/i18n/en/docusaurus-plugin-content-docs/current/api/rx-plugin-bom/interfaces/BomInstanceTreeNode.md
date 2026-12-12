@@ -1,6 +1,6 @@
 # BomInstanceTreeNode
 
-Defined in: [rx-plugin-bom/src/instance.ts:30](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L30)
+Defined in: [rx-plugin-bom/src/instance.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L30)
 
 展开节点；路径包含根与自身的安装记录标识。
 
@@ -16,9 +16,9 @@ Defined in: [rx-plugin-bom/src/instance.ts:30](https://github.com/aiao-io/rx/blo
 depth: number;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:31](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L31)
+Defined in: [rx-plugin-bom/src/instance.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L31)
 
----
+***
 
 ### id \{#id\}
 
@@ -26,13 +26,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:31](https://github.com/aiao-io/rx/blo
 id: string;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:16](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L16)
+Defined in: [rx-plugin-bom/src/instance.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L16)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`id`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#id)
 
----
+***
 
 ### installedAt \{#installedat\}
 
@@ -40,13 +40,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:16](https://github.com/aiao-io/rx/blo
 installedAt: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:25](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L25)
+Defined in: [rx-plugin-bom/src/instance.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L25)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`installedAt`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#installedat)
 
----
+***
 
 ### itemId \{#itemid\}
 
@@ -54,13 +54,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:25](https://github.com/aiao-io/rx/blo
 itemId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:18](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L18)
+Defined in: [rx-plugin-bom/src/instance.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L18)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`itemId`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#itemid)
 
----
+***
 
 ### itemNo \{#itemno\}
 
@@ -68,13 +68,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:18](https://github.com/aiao-io/rx/blo
 itemNo: string;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:19](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L19)
+Defined in: [rx-plugin-bom/src/instance.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L19)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`itemNo`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#itemno)
 
----
+***
 
 ### itemRevisionId \{#itemrevisionid\}
 
@@ -82,13 +82,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:19](https://github.com/aiao-io/rx/blo
 itemRevisionId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:17](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L17)
+Defined in: [rx-plugin-bom/src/instance.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L17)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`itemRevisionId`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#itemrevisionid)
 
----
+***
 
 ### lotCode \{#lotcode\}
 
@@ -96,13 +96,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:17](https://github.com/aiao-io/rx/blo
 lotCode: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:24](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L24)
+Defined in: [rx-plugin-bom/src/instance.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L24)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`lotCode`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#lotcode)
 
----
+***
 
 ### parentInstanceId \{#parentinstanceid\}
 
@@ -110,13 +110,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:24](https://github.com/aiao-io/rx/blo
 parentInstanceId: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:21](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L21)
+Defined in: [rx-plugin-bom/src/instance.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L21)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`parentInstanceId`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#parentinstanceid)
 
----
+***
 
 ### path \{#path\}
 
@@ -124,9 +124,9 @@ Defined in: [rx-plugin-bom/src/instance.ts:21](https://github.com/aiao-io/rx/blo
 path: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:32](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L32)
+Defined in: [rx-plugin-bom/src/instance.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L32)
 
----
+***
 
 ### removedAt \{#removedat\}
 
@@ -134,13 +134,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:32](https://github.com/aiao-io/rx/blo
 removedAt: Date | null;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:26](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L26)
+Defined in: [rx-plugin-bom/src/instance.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L26)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`removedAt`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#removedat)
 
----
+***
 
 ### revisionNo \{#revisionno\}
 
@@ -148,13 +148,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:26](https://github.com/aiao-io/rx/blo
 revisionNo: string;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:20](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L20)
+Defined in: [rx-plugin-bom/src/instance.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L20)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`revisionNo`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#revisionno)
 
----
+***
 
 ### serialNumber \{#serialnumber\}
 
@@ -162,13 +162,13 @@ Defined in: [rx-plugin-bom/src/instance.ts:20](https://github.com/aiao-io/rx/blo
 serialNumber: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:23](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L23)
+Defined in: [rx-plugin-bom/src/instance.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L23)
 
 #### Inherited from
 
 [`BomInstanceNodeView`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md).[`serialNumber`](/api/rx-plugin-bom/interfaces/BomInstanceNodeView.md#serialnumber)
 
----
+***
 
 ### sourceOccurrenceId \{#sourceoccurrenceid\}
 
@@ -176,7 +176,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:23](https://github.com/aiao-io/rx/blo
 sourceOccurrenceId: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:22](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L22)
+Defined in: [rx-plugin-bom/src/instance.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L22)
 
 #### Inherited from
 

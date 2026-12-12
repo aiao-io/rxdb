@@ -4,15 +4,15 @@
 function makeRxDBProvider<T>(): RxDBProviderSet<T>;
 ```
 
-Defined in: [rx-react/src/rx-react.tsx:323](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/rx-react.tsx#L323)
+Defined in: [rx-react/src/rx-react.tsx:323](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/rx-react.tsx#L323)
 
 创建隔离的 RxDB React context 与访问 hook。
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Returns
 

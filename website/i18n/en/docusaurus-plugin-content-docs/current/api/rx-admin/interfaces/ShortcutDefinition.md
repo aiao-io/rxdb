@@ -1,6 +1,6 @@
 # ShortcutDefinition
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L40)
+Defined in: [rx-admin/src/shortcuts/registry.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L40)
 
 一条快捷键的声明。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:40](https://github.com/aiao-io/r
 readonly allowInInput?: boolean;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L54)
+Defined in: [rx-admin/src/shortcuts/registry.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L54)
 
 在输入框里是否响应；缺省为含 Ctrl / Meta / Alt 的组合响应，纯字符键不响应。
 
----
+***
 
 ### combo \{#combo\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:54](https://github.com/aiao-io/r
 readonly combo: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L44)
+Defined in: [rx-admin/src/shortcuts/registry.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L44)
 
 组合键文本，如 `Mod+K`。
 
----
+***
 
 ### handler \{#handler\}
 
@@ -36,21 +36,21 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:44](https://github.com/aiao-io/r
 readonly handler: (event) => void;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L50)
+Defined in: [rx-admin/src/shortcuts/registry.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L50)
 
 命中时执行。
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `event`   | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | [`KeyEventLike`](/api/rx-admin/interfaces/KeyEventLike.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### id \{#id\}
 
@@ -58,11 +58,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:50](https://github.com/aiao-io/r
 readonly id: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L42)
+Defined in: [rx-admin/src/shortcuts/registry.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L42)
 
 唯一标识，用于启停和在界面中列出。
 
----
+***
 
 ### label? \{#label\}
 
@@ -70,11 +70,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:42](https://github.com/aiao-io/r
 readonly label?: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L48)
+Defined in: [rx-admin/src/shortcuts/registry.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L48)
 
 说明的字面量，无 `labelKey` 时使用。
 
----
+***
 
 ### labelKey? \{#labelkey\}
 
@@ -82,11 +82,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:48](https://github.com/aiao-io/r
 readonly labelKey?: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L46)
+Defined in: [rx-admin/src/shortcuts/registry.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L46)
 
 说明的翻译键。
 
----
+***
 
 ### when? \{#when\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:46](https://github.com/aiao-io/r
 readonly when?: () => boolean;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L52)
+Defined in: [rx-admin/src/shortcuts/registry.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L52)
 
 返回 `false` 时本次不响应（例如锁屏时）。
 

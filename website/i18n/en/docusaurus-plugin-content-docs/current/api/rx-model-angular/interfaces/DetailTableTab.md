@@ -20,7 +20,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:39
 
 ONE_TO_MANY: 关联实体中指向当前实体的外键字段，如 'ownerId'
 
----
+***
 
 ### key \{#key\}
 
@@ -36,7 +36,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
 
 [`DetailTabBase`](/api/rx-model-angular/interfaces/DetailTabBase.md).[`key`](/api/rx-model-angular/interfaces/DetailTabBase.md#key)
 
----
+***
 
 ### label \{#label\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
 
 [`DetailTabBase`](/api/rx-model-angular/interfaces/DetailTabBase.md).[`label`](/api/rx-model-angular/interfaces/DetailTabBase.md#label)
 
----
+***
 
 ### mappedProperty? \{#mappedproperty\}
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:41
 
 MANY_TO_MANY: 关联实体中指向当前实体的关系属性名，如 'orderItems'
 
----
+***
 
 ### relatedEntityName \{#relatedentityname\}
 
@@ -76,7 +76,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:33
 
 关联实体名
 
----
+***
 
 ### relatedNamespace \{#relatednamespace\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:35
 
 关联实体命名空间
 
----
+***
 
 ### relationKind \{#relationkind\}
 
@@ -100,7 +100,7 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:37
 
 关系类型
 
----
+***
 
 ### relationName \{#relationname\}
 
@@ -112,12 +112,12 @@ Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:31
 
 关系名
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'table';
+type: "table";
 ```
 
 Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:29

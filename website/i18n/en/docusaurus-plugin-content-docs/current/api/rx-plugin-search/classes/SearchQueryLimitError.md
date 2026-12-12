@@ -1,6 +1,6 @@
 # SearchQueryLimitError
 
-Defined in: [rx-plugin-search/src/types.ts:179](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L179)
+Defined in: [rx-plugin-search/src/types.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L179)
 
 运行时执行错误（SQL 失败 / 存储不可用）；可通过 [SearchHandle.retry](/api/rx-plugin-search/interfaces/SearchHandle.md#retry) 恢复。
 
@@ -14,21 +14,21 @@ Defined in: [rx-plugin-search/src/types.ts:179](https://github.com/aiao-io/rx/bl
 
 ```ts
 new SearchQueryLimitError(
-   kind,
-   max,
+   kind, 
+   max, 
    actual
 ): SearchQueryLimitError;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:180](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L180)
+Defined in: [rx-plugin-search/src/types.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L180)
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `kind`    | [`SearchQueryLimitKind`](/api/rx-plugin-search/type-aliases/SearchQueryLimitKind.md) |
-| `max`     | `number`                                                                             |
-| `actual`  | `number`                                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `kind` | [`SearchQueryLimitKind`](/api/rx-plugin-search/type-aliases/SearchQueryLimitKind.md) |
+| `max` | `number` |
+| `actual` | `number` |
 
 #### Returns
 
@@ -46,9 +46,9 @@ Defined in: [rx-plugin-search/src/types.ts:180](https://github.com/aiao-io/rx/bl
 readonly actual: number;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:183](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L183)
+Defined in: [rx-plugin-search/src/types.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L183)
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-search/src/types.ts:183](https://github.com/aiao-io/rx/bl
 readonly cause?: unknown;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L168)
+Defined in: [rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L168)
 
 触发错误的原始异常
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rx/bl
 
 [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md).[`cause`](/api/rx-plugin-search/classes/SearchExecutionError.md#cause)
 
----
+***
 
 ### kind \{#kind\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-plugin-search/src/types.ts:168](https://github.com/aiao-io/rx/bl
 readonly kind: SearchQueryLimitKind;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:181](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L181)
+Defined in: [rx-plugin-search/src/types.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L181)
 
----
+***
 
 ### max \{#max\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-plugin-search/src/types.ts:181](https://github.com/aiao-io/rx/bl
 readonly max: number;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:182](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L182)
+Defined in: [rx-plugin-search/src/types.ts:182](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L182)
 
----
+***
 
 ### message \{#message\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md).[`message`](/api/rx-plugin-search/classes/SearchExecutionError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md).[`name`](/api/rx-plugin-search/classes/SearchExecutionError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -126,7 +126,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md).[`stack`](/api/rx-plugin-search/classes/SearchExecutionError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -167,7 +167,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -206,9 +206,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -219,7 +219,7 @@ a();
 
 [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchExecutionError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -231,9 +231,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

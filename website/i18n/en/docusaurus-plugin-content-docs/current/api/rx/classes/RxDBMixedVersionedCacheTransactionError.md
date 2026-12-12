@@ -1,6 +1,6 @@
 # RxDBMixedVersionedCacheTransactionError
 
-Defined in: [rx/src/RxDBError.ts:210](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L210)
+Defined in: [rx/src/RxDBError.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L210)
 
 一次批量修改混入了 QueryCache 实体与版本化（Full / Filter）实体。
 
@@ -40,14 +40,14 @@ Defined in: [rx/src/RxDBError.ts:210](https://github.com/aiao-io/rx/blob/9d98c94
 new RxDBMixedVersionedCacheTransactionError(cacheEntities, versionedEntities): RxDBMixedVersionedCacheTransactionError;
 ```
 
-Defined in: [rx/src/RxDBError.ts:214](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L214)
+Defined in: [rx/src/RxDBError.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L214)
 
 #### Parameters
 
-| Parameter           | Type                | Description                  |
-| ------------------- | ------------------- | ---------------------------- |
-| `cacheEntities`     | readonly `string`[] | 本批中走 QueryCache 的实体名 |
-| `versionedEntities` | readonly `string`[] | 本批中走版本化同步的实体名   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `cacheEntities` | readonly `string`[] | 本批中走 QueryCache 的实体名 |
+| `versionedEntities` | readonly `string`[] | 本批中走版本化同步的实体名 |
 
 #### Returns
 
@@ -65,11 +65,11 @@ Defined in: [rx/src/RxDBError.ts:214](https://github.com/aiao-io/rx/blob/9d98c94
 readonly cacheEntities: readonly string[];
 ```
 
-Defined in: [rx/src/RxDBError.ts:216](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L216)
+Defined in: [rx/src/RxDBError.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L216)
 
 本批中走 QueryCache 的实体名
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -83,7 +83,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -91,13 +91,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "mixed_versioned_cache_transaction" = 'mixed_versioned_cache_transaction';
 ```
 
-Defined in: [rx/src/RxDBError.ts:212](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L212)
+Defined in: [rx/src/RxDBError.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L212)
 
 US-306 FR-046 指定的稳定错误码；写字面量而非取自码表的理由见本类
 
 #### Remarks
 
----
+***
 
 ### message \{#message\}
 
@@ -111,7 +111,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -125,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -139,7 +139,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### versionedEntities \{#versionedentities\}
 
@@ -147,11 +147,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly versionedEntities: readonly string[];
 ```
 
-Defined in: [rx/src/RxDBError.ts:218](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L218)
+Defined in: [rx/src/RxDBError.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L218)
 
 本批中走版本化同步的实体名
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -192,7 +192,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -231,9 +231,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -244,7 +244,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -256,9 +256,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'QueryCacheFindOptions⟨T⟩'
+sidebar_label: "QueryCacheFindOptions⟨T⟩"
 ---
 
 # QueryCacheFindOptions`<T>`
 
-Defined in: [rx/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L101)
+Defined in: [rx/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L101)
 
 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) |
 
 ## Properties
 
@@ -22,12 +22,11 @@ Defined in: [rx/src/repository/query-cache.interface.ts:101](https://github.com/
 localCacheFirst?: boolean;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L126)
+Defined in: [rx/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L126)
 
 本地缓存优先模式 (Stale-While-Revalidate)
 
 当设置为 true 时：
-
 1. 立即返回本地缓存数据（如果存在）
 2. 后台异步验证并更新
 3. 如果数据有变化，发射更新后的数据
@@ -35,10 +34,10 @@ Defined in: [rx/src/repository/query-cache.interface.ts:126](https://github.com/
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### offlineFallback? \{#offlinefallback\}
 
@@ -46,22 +45,21 @@ false;
 offlineFallback?: boolean;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L136)
+Defined in: [rx/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L136)
 
 离线降级模式
 
 当设置为 true 时：
-
 - 网络错误时返回本地缓存数据
 - 如果没有本地缓存，抛出 NetworkOfflineError
 
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### onRemoteError? \{#onremoteerror\}
 
@@ -69,15 +67,15 @@ false;
 onRemoteError?: (error) => void;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L115)
+Defined in: [rx/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L115)
 
 SWR 模式下**被吞掉的**远端校验失败的上报口。
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `error`   | `Error` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `Error` |
 
 #### Returns
 
@@ -90,7 +88,7 @@ SWR 模式下**被吞掉的**远端校验失败的上报口。
 「刚同步过」的记忆就会把一次失败的校验记成成功，整个窗口内不再重试。
 本回调只上报，不改变流的行为。
 
----
+***
 
 ### onSyncStats? \{#onsyncstats\}
 
@@ -98,21 +96,21 @@ SWR 模式下**被吞掉的**远端校验失败的上报口。
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L105)
+Defined in: [rx/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L105)
 
 同步完成回调，用于获取性能统计信息
 
 #### Parameters
 
-| Parameter | Type                                           |
-| --------- | ---------------------------------------------- |
-| `stats`   | [`SyncStats`](/api/rx/interfaces/SyncStats.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `stats` | [`SyncStats`](/api/rx/interfaces/SyncStats.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### where \{#where\}
 
@@ -120,6 +118,6 @@ Defined in: [rx/src/repository/query-cache.interface.ts:105](https://github.com/
 where: RuleGroup<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache.interface.ts#L103)
+Defined in: [rx/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L103)
 
 查询条件

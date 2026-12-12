@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:35
 
 ## Parameters
 
-| Parameter | Type                                                                           |
-| --------- | ------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `records` | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] |
-| `state`   | [`ListViewState`](/api/rx-model-angular/interfaces/ListViewState.md)           |
+| `state` | [`ListViewState`](/api/rx-model-angular/interfaces/ListViewState.md) |
 
 ## Returns
 

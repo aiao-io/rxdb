@@ -1,6 +1,6 @@
 # UnclaimedRxDBCapabilityError
 
-Defined in: [rx/src/system/capability-watermark.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/capability-watermark.ts#L55)
+Defined in: [rx/src/system/capability-watermark.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L55)
 
 库里有能力行、本进程却没有任何插件认领它。
 
@@ -16,13 +16,13 @@ Defined in: [rx/src/system/capability-watermark.ts:55](https://github.com/aiao-i
 new UnclaimedRxDBCapabilityError(claims): UnclaimedRxDBCapabilityError;
 ```
 
-Defined in: [rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/capability-watermark.ts#L58)
+Defined in: [rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L58)
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `claims`  | readonly [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `claims` | readonly [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md)[] |
 
 #### Returns
 
@@ -46,7 +46,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### claims \{#claims\}
 
@@ -54,9 +54,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly claims: readonly RxDBCapabilityClaim[];
 ```
 
-Defined in: [rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/capability-watermark.ts#L58)
+Defined in: [rx/src/system/capability-watermark.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L58)
 
----
+***
 
 ### message \{#message\}
 
@@ -70,7 +70,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -78,13 +78,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "UnclaimedRxDBCapabilityError" = 'UnclaimedRxDBCapabilityError';
 ```
 
-Defined in: [rx/src/system/capability-watermark.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/capability-watermark.ts#L56)
+Defined in: [rx/src/system/capability-watermark.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L56)
 
 #### Overrides
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -139,7 +139,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -178,9 +178,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -191,7 +191,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -203,9 +203,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -4,7 +4,7 @@
 function snapshotSelection(table, columns?): ClipboardContent | null;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:186](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L186)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L186)
 
 将当前 VTable 选区快照为剪贴板内容。
 
@@ -12,9 +12,9 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:186](https://gi
 
 ## Parameters
 
-| Parameter  | Type                                           | Description                            |
-| ---------- | ---------------------------------------------- | -------------------------------------- |
-| `table`    | `ListTableAll`                                 | 目标表格实例                           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
 | `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | 列定义列表（可选），用于读取列属性类型 |
 
 ## Returns

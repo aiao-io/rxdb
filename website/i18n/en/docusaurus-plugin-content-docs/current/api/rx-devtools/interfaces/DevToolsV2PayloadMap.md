@@ -1,6 +1,6 @@
 # DevToolsV2PayloadMap
 
-Defined in: [rx-devtools/src/v2/wire.ts:177](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L177)
+Defined in: [rx-devtools/src/v2/wire.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L177)
 
 消息类型到载荷类型的映射。
 
@@ -12,9 +12,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:177](https://github.com/aiao-io/rx/blob/
 CLEAR_EVENT_BUFFER: null;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:184](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L184)
+Defined in: [rx-devtools/src/v2/wire.ts:184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L184)
 
----
+***
 
 ### DISCONNECT \{#disconnect\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:184](https://github.com/aiao-io/rx/blob/
 DISCONNECT: null;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:181](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L181)
+Defined in: [rx-devtools/src/v2/wire.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L181)
 
----
+***
 
 ### ERROR \{#error\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:181](https://github.com/aiao-io/rx/blob/
 ERROR: DevToolsErrorFramePayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:187](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L187)
+Defined in: [rx-devtools/src/v2/wire.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L187)
 
----
+***
 
 ### EVENT \{#event\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:187](https://github.com/aiao-io/rx/blob/
 EVENT: DevToolsEventPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:188](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L188)
+Defined in: [rx-devtools/src/v2/wire.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L188)
 
----
+***
 
 ### HANDSHAKE \{#handshake\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:188](https://github.com/aiao-io/rx/blob/
 HANDSHAKE: DevToolsV2HandshakePayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:179](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L179)
+Defined in: [rx-devtools/src/v2/wire.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L179)
 
----
+***
 
 ### HANDSHAKE\_ACK \{#handshake_ack\}
 
@@ -62,9 +62,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:179](https://github.com/aiao-io/rx/blob/
 HANDSHAKE_ACK: DevToolsV2HandshakeAckPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:180](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L180)
+Defined in: [rx-devtools/src/v2/wire.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L180)
 
----
+***
 
 ### PING \{#ping\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:180](https://github.com/aiao-io/rx/blob/
 PING: null;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:182](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L182)
+Defined in: [rx-devtools/src/v2/wire.ts:182](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L182)
 
----
+***
 
 ### PONG \{#pong\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:182](https://github.com/aiao-io/rx/blob/
 PONG: null;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:183](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L183)
+Defined in: [rx-devtools/src/v2/wire.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L183)
 
----
+***
 
 ### PROTOCOL\_HELLO \{#protocol_hello\}
 
@@ -92,9 +92,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:183](https://github.com/aiao-io/rx/blob/
 PROTOCOL_HELLO: DevToolsProtocolHelloPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:178](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L178)
+Defined in: [rx-devtools/src/v2/wire.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L178)
 
----
+***
 
 ### REQUEST \{#request\}
 
@@ -102,9 +102,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:178](https://github.com/aiao-io/rx/blob/
 REQUEST: DevToolsRequestPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:185](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L185)
+Defined in: [rx-devtools/src/v2/wire.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L185)
 
----
+***
 
 ### RESPONSE \{#response\}
 
@@ -112,9 +112,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:185](https://github.com/aiao-io/rx/blob/
 RESPONSE: DevToolsResponsePayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:186](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L186)
+Defined in: [rx-devtools/src/v2/wire.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L186)
 
----
+***
 
 ### TRANSFER\_CANCEL \{#transfer_cancel\}
 
@@ -122,9 +122,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:186](https://github.com/aiao-io/rx/blob/
 TRANSFER_CANCEL: DevToolsTransferIdPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:192](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L192)
+Defined in: [rx-devtools/src/v2/wire.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L192)
 
----
+***
 
 ### TRANSFER\_CHUNK \{#transfer_chunk\}
 
@@ -132,9 +132,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:192](https://github.com/aiao-io/rx/blob/
 TRANSFER_CHUNK: DevToolsTransferChunkPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:190](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L190)
+Defined in: [rx-devtools/src/v2/wire.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L190)
 
----
+***
 
 ### TRANSFER\_COMPLETE \{#transfer_complete\}
 
@@ -142,9 +142,9 @@ Defined in: [rx-devtools/src/v2/wire.ts:190](https://github.com/aiao-io/rx/blob/
 TRANSFER_COMPLETE: DevToolsTransferIdPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:191](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L191)
+Defined in: [rx-devtools/src/v2/wire.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L191)
 
----
+***
 
 ### TRANSFER\_START \{#transfer_start\}
 
@@ -152,4 +152,4 @@ Defined in: [rx-devtools/src/v2/wire.ts:191](https://github.com/aiao-io/rx/blob/
 TRANSFER_START: DevToolsTransferStartPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:189](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L189)
+Defined in: [rx-devtools/src/v2/wire.ts:189](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L189)

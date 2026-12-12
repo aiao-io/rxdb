@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:14
 
 图标描边颜色（可选，配合 icon 使用）
 
----
+***
 
 ### disabled? \{#disabled\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:16
 
 是否禁用（只影响展示与选择，不改变枚举合法性）
 
----
+***
 
 ### icon? \{#icon\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:12
 
 Lucide 图标数据（可选，配合 color 使用）
 
----
+***
 
 ### text? \{#text\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:8
 
 显示文本（默认等于 value）
 
----
+***
 
 ### textKey? \{#textkey\}
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/enum-editor.d.ts:10
 
 内置选项的目录键。
 
----
+***
 
 ### value \{#value\}
 

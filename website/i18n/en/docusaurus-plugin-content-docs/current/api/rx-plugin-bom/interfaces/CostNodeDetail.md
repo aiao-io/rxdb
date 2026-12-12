@@ -1,6 +1,6 @@
 # CostNodeDetail
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:128](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L128)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L128)
 
 一个成本节点的明细（逐层可展开）。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:128](https://github.com/aiao-io/
 baseUom: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:132](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L132)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L132)
 
----
+***
 
 ### batchCost \{#batchcost\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:132](https://github.com/aiao-io/
 batchCost: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:134](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L134)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L134)
 
----
+***
 
 ### batchQty \{#batchqty\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:134](https://github.com/aiao-io/
 batchQty: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:131](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L131)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L131)
 
----
+***
 
 ### children \{#children\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:131](https://github.com/aiao-io/
 children: CostNodeDetail[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:141](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L141)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L141)
 
----
+***
 
 ### costLotQty \{#costlotqty\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:141](https://github.com/aiao-io/
 costLotQty: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:133](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L133)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L133)
 
----
+***
 
 ### credits \{#credits\}
 
@@ -62,9 +62,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:133](https://github.com/aiao-io/
 credits: CostCreditLine[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:140](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L140)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L140)
 
----
+***
 
 ### headerId \{#headerid\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:140](https://github.com/aiao-io/
 headerId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:129](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L129)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L129)
 
----
+***
 
 ### itemId \{#itemid\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:129](https://github.com/aiao-io/
 itemId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:130](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L130)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L130)
 
----
+***
 
 ### jointCost? \{#jointcost\}
 
@@ -92,11 +92,11 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:130](https://github.com/aiao-io/
 jointCost?: JointCostSummary;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:143](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L143)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L143)
 
 仅联产数据提供过程净成本与各主产物分配明细。
 
----
+***
 
 ### material \{#material\}
 
@@ -104,9 +104,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:143](https://github.com/aiao-io/
 material: CostMaterialLine[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:136](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L136)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L136)
 
----
+***
 
 ### overhead \{#overhead\}
 
@@ -114,19 +114,19 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:136](https://github.com/aiao-io/
 overhead: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:138](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L138)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L138)
 
----
+***
 
 ### overheadReason \{#overheadreason\}
 
 ```ts
-overheadReason: '按工时计' | '无路线' | '工作中心未声明制费';
+overheadReason: "按工时计" | "无路线" | "工作中心未声明制费";
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:139](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L139)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L139)
 
----
+***
 
 ### processing \{#processing\}
 
@@ -134,9 +134,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:139](https://github.com/aiao-io/
 processing: CostProcessingLine[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:137](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L137)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L137)
 
----
+***
 
 ### unitCost \{#unitcost\}
 
@@ -144,4 +144,4 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:137](https://github.com/aiao-io/
 unitCost: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:135](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L135)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L135)

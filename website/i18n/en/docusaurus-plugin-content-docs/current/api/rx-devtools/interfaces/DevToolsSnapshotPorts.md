@@ -1,6 +1,6 @@
 # DevToolsSnapshotPorts
 
-Defined in: [rx-devtools/src/provider/snapshot.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L80)
+Defined in: [rx-devtools/src/provider/snapshot.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/snapshot.ts#L80)
 
 构造快照仓库所需的外部依赖。
 
@@ -12,11 +12,11 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:80](https://github.com/aiao-io
 readonly clock: DevToolsClock;
 ```
 
-Defined in: [rx-devtools/src/provider/snapshot.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L82)
+Defined in: [rx-devtools/src/provider/snapshot.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/snapshot.ts#L82)
 
 时间端口；15 秒端到端 deadline 与 60 秒 cursor 过期都走它。
 
----
+***
 
 ### source \{#source\}
 
@@ -24,6 +24,6 @@ Defined in: [rx-devtools/src/provider/snapshot.ts:82](https://github.com/aiao-io
 readonly source: DevToolsSnapshotSource;
 ```
 
-Defined in: [rx-devtools/src/provider/snapshot.ts:84](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L84)
+Defined in: [rx-devtools/src/provider/snapshot.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/snapshot.ts#L84)
 
 物化来源，由持有 storage 全局独占锁的一方提供。

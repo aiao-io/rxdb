@@ -1,6 +1,6 @@
 # StorageFileWriter
 
-Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L37)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L37)
 
 单个文件的写入句柄。
 
@@ -17,15 +17,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://
 abort(reason): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L55)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L55)
 
 丢弃本次写入并释放资源。
 
 #### Parameters
 
-| Parameter | Type      | Description                              |
-| --------- | --------- | ---------------------------------------- |
-| `reason`  | `unknown` | 触发放弃的原始错误，供实现方记录或透传。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `reason` | `unknown` | 触发放弃的原始错误，供实现方记录或透传。 |
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://
 
 本方法**不得抛出**：它只在错误处理路径上被调用，二次抛错会覆盖掉真正的失败原因。
 
----
+***
 
 ### close() \{#close\}
 
@@ -43,7 +43,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://
 close(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L47)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L47)
 
 提交全部已写入的分片。
 
@@ -51,7 +51,7 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### write() \{#write\}
 
@@ -59,15 +59,15 @@ Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://
 write(chunk): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L45)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L45)
 
 追加一个分片；分片按调用顺序拼接。
 
 #### Parameters
 
-| Parameter | Type                                        |
-| --------- | ------------------------------------------- |
-| `chunk`   | `Uint8Array`&lt;`ArrayBuffer`&gt; \| `Blob` |
+| Parameter | Type |
+| ------ | ------ |
+| `chunk` | `Uint8Array`&lt;`ArrayBuffer`&gt; \| `Blob` |
 
 #### Returns
 

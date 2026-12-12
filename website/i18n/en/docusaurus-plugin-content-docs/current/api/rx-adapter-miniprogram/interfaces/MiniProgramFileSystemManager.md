@@ -1,6 +1,6 @@
 # MiniProgramFileSystemManager
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L5)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L5)
 
 微信小程序同步文件系统的最小契约。
 
@@ -12,19 +12,19 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:5](https://git
 accessSync(path): void;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L6)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L6)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### mkdirSync() \{#mkdirsync\}
 
@@ -32,20 +32,20 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:6](https://git
 mkdirSync(path, recursive?): void;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L7)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L7)
 
 #### Parameters
 
-| Parameter    | Type      |
-| ------------ | --------- |
-| `path`       | `string`  |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 | `recursive?` | `boolean` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### readFileSync() \{#readfilesync\}
 
@@ -53,20 +53,20 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:7](https://git
 readFileSync(path, encoding): string;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L8)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L8)
 
 #### Parameters
 
-| Parameter  | Type       |
-| ---------- | ---------- |
-| `path`     | `string`   |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 | `encoding` | `"base64"` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### unlinkSync() \{#unlinksync\}
 
@@ -74,19 +74,19 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:8](https://git
 unlinkSync(path): void;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L9)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L9)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### writeFileSync() \{#writefilesync\}
 
@@ -94,14 +94,14 @@ Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:9](https://git
 writeFileSync(path, data): void;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L10)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L10)
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `path`    | `string`      |
-| `data`    | `ArrayBuffer` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
+| `data` | `ArrayBuffer` |
 
 #### Returns
 

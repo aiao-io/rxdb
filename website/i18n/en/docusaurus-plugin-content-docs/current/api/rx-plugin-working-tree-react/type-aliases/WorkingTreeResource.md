@@ -4,7 +4,7 @@
 type WorkingTreeResource = Readonly<WorkingTreeAsyncStates> & WorkingTreeCommands;
 ```
 
-Defined in: [rx-plugin-working-tree-react/src/use-working-tree.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-react/src/use-working-tree.ts#L62)
+Defined in: [rx-plugin-working-tree-react/src/use-working-tree.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-react/src/use-working-tree.ts#L62)
 
 [useWorkingTree](/api/rx-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。
 

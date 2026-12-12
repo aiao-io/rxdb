@@ -145,21 +145,21 @@ import type {
 
 ## Interfaces
 
-| Interface                                                               | Description                                  |
-| ----------------------------------------------------------------------- | -------------------------------------------- |
-| [CodeEditorEmits](/api/code-editor-vue/interfaces/CodeEditorEmits.md)   | Vue CodeEditor 的公开事件。                  |
+| Interface | Description |
+| ------ | ------ |
+| [CodeEditorEmits](/api/code-editor-vue/interfaces/CodeEditorEmits.md) | Vue CodeEditor 的公开事件。 |
 | [CodeEditorExpose](/api/code-editor-vue/interfaces/CodeEditorExpose.md) | `defineExpose` 暴露给模板 ref 的命令式 API。 |
-| [CodeEditorProps](/api/code-editor-vue/interfaces/CodeEditorProps.md)   | Vue CodeEditor 的公开属性。                  |
+| [CodeEditorProps](/api/code-editor-vue/interfaces/CodeEditorProps.md) | Vue CodeEditor 的公开属性。 |
 
 ## Type Aliases
 
-| Type Alias                                                              | Description               |
-| ----------------------------------------------------------------------- | ------------------------- |
+| Type Alias | Description |
+| ------ | ------ |
 | [CodeEditorSetup](/api/code-editor-vue/type-aliases/CodeEditorSetup.md) | CodeMirror 预置扩展集合。 |
-| [CodeEditorTheme](/api/code-editor-vue/type-aliases/CodeEditorTheme.md) | CodeEditor 主题类型       |
+| [CodeEditorTheme](/api/code-editor-vue/type-aliases/CodeEditorTheme.md) | CodeEditor 主题类型 |
 
 ## Variables
 
-| Variable                                                   | Description |
-| ---------------------------------------------------------- | ----------- |
-| [CodeEditor](/api/code-editor-vue/variables/CodeEditor.md) | -           |
+| Variable | Description |
+| ------ | ------ |
+| [CodeEditor](/api/code-editor-vue/variables/CodeEditor.md) | - |

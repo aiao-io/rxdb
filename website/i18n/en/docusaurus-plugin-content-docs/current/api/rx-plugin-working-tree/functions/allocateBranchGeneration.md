@@ -4,14 +4,14 @@
 function allocateBranchGeneration(executor): Promise<number>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:274](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L274)
+Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L274)
 
 发放下一个分支代际：让库把 `branchGenerationSeq` 就地 +1，再把新值读回来。
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description                                                    |
-| ---------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | **调用方那个写事务**的执行器；发放与新分支落库必须同属一个事务 |
 
 ## Returns

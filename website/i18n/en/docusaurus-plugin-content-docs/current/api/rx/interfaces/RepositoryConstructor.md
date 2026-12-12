@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'RepositoryConstructor⟨RT⟩'
+sidebar_label: "RepositoryConstructor⟨RT⟩"
 ---
 
 # RepositoryConstructor`<RT>`
 
-Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L122)
+Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L122)
 
 门面仓储的构造器类型（由 `RxDB.repository()` 登记）
 
@@ -19,9 +19,9 @@ Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/167a80
 
 ## Type Parameters
 
-| Type Parameter                                                                                                 | Default type                                                     |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-rt"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
 
 ## Constructors
 
@@ -31,12 +31,12 @@ Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/167a80
 new RepositoryConstructor(...args): RT;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L123)
+Defined in: [rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L123)
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | ...`args` | `never`[] |
 
 #### Returns
@@ -49,14 +49,14 @@ Defined in: [rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rx/blob/167a80
 new RepositoryConstructor(rxdb, EntityType): RT;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L124)
+Defined in: [rx/src/rx-adapter.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L124)
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `RT`\[`"EntityType"`\]            |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `EntityType` | `RT`\[`"EntityType"`\] |
 
 #### Returns
 

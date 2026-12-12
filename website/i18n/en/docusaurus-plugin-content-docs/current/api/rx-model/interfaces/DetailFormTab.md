@@ -1,6 +1,6 @@
 # DetailFormTab
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L27)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L27)
 
 表单标签配置（展示实体的基本信息表单）
 
@@ -16,7 +16,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:27](https://github.com/aia
 key: string;
 ```
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L17)
 
 标签唯一标识
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aia
 
 [`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`key`](/api/rx-model/interfaces/DetailTabBase.md#key)
 
----
+***
 
 ### label \{#label\}
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aia
 label: string;
 ```
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L19)
 
 标签显示名称
 
@@ -40,15 +40,15 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aia
 
 [`DetailTabBase`](/api/rx-model/interfaces/DetailTabBase.md).[`label`](/api/rx-model/interfaces/DetailTabBase.md#label)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'form';
+type: "form";
 ```
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L29)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L29)
 
 标签类型：表单
 

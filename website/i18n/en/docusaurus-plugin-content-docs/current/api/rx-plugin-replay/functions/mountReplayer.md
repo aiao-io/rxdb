@@ -4,16 +4,16 @@
 function mountReplayer(host, options): ReplayerHandle;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:333](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L333)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:333](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L333)
 
 在 `host` 里渲染一个会话的回放器：rrweb 回放、播放 / 暂停、时间轴、commit 标记（点了恢复工作树）与恢复结果。
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                          |
-| --------- | ------------------------------------------------------------------------ | ------------------------------------ |
-| `host`    | `HTMLElement`                                                            | 回放器挂载的元素，原有子节点会被替换 |
-| `options` | [`ReplayerOptions`](/api/rx-plugin-replay/interfaces/ReplayerOptions.md) | 会话来源与回调                       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `host` | `HTMLElement` | 回放器挂载的元素，原有子节点会被替换 |
+| `options` | [`ReplayerOptions`](/api/rx-plugin-replay/interfaces/ReplayerOptions.md) | 会话来源与回调 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # SearchBackendDescriptor
 
-Defined in: [rx-plugin-search/src/backend/backend-registry.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L39)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/backend-registry.ts#L39)
 
 单个 adapter 的登记项。
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:39](https://github
 readonly adapter: string;
 ```
 
-Defined in: [rx-plugin-search/src/backend/backend-registry.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L41)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/backend-registry.ts#L41)
 
 adapter 名，取自各适配器包导出的 `ADAPTER_NAME`
 
----
+***
 
 ### backend \{#backend\}
 
@@ -24,11 +24,11 @@ adapter 名，取自各适配器包导出的 `ADAPTER_NAME`
 readonly backend: SearchBackendId;
 ```
 
-Defined in: [rx-plugin-search/src/backend/backend-registry.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L43)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/backend-registry.ts#L43)
 
 该 adapter 对应的后端
 
----
+***
 
 ### reason? \{#reason\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:43](https://github
 readonly reason?: string;
 ```
 
-Defined in: [rx-plugin-search/src/backend/backend-registry.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L47)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/backend-registry.ts#L47)
 
 `unverified` 时必须给出的可判别原因
 
----
+***
 
 ### status \{#status\}
 
@@ -48,6 +48,6 @@ Defined in: [rx-plugin-search/src/backend/backend-registry.ts:47](https://github
 readonly status: SearchBackendStatus;
 ```
 
-Defined in: [rx-plugin-search/src/backend/backend-registry.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L45)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/backend-registry.ts#L45)
 
 登记状态

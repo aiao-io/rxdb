@@ -1,19 +1,23 @@
 # validateConditionReferences()
 
 ```ts
-function validateConditionReferences(expression, knownChars, knownValues): void;
+function validateConditionReferences(
+   expression, 
+   knownChars, 
+   knownValues
+): void;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:76](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/config-validate.ts#L76)
+Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-validate.ts#L76)
 
 保存期校验选择条件的引用（AC#5）：解析后遍历 AST，特征与值必须存在于已知集合。
 
 ## Parameters
 
-| Parameter     | Type                                                                  | Description                                        |
-| ------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
-| `expression`  | `string`                                                              | 条件表达式文本                                     |
-| `knownChars`  | `Set`&lt;`string`&gt;                                                 | 已存在的特征 code 集合（如本组织的 config_char）   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `expression` | `string` | 条件表达式文本 |
+| `knownChars` | `Set`&lt;`string`&gt; | 已存在的特征 code 集合（如本组织的 config_char） |
 | `knownValues` | `Set`&lt;`string`&gt; \| `Map`&lt;`string`, `Set`&lt;`string`&gt;&gt; | 已存在的选项值集合（如本组织的 config_char_value） |
 
 ## Returns

@@ -4,21 +4,21 @@
 function useAdminStore<T>(store): T;
 ```
 
-Defined in: [rx-admin-react/src/context.tsx:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-react/src/context.tsx#L49)
+Defined in: [rx-admin-react/src/context.tsx:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/context.tsx#L49)
 
 订阅一个外壳存储，返回当前快照；值变化时重新渲染。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description              |
-| --------- | ----------------------------------------------------------------------- | ------------------------ |
-| `store`   | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `store` | [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`T`&gt; | 外壳暴露的任一可读存储。 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # ImportDiagnostic
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:328](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L328)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:328](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L328)
 
 一条失败诊断：按自然键点名，消息内带 `source_ref`；与输入行序无关。
 
@@ -9,7 +9,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:328](https://github.co
 ### kind \{#kind\}
 
 ```ts
-kind:
+kind: 
   | "item"
   | "revision"
   | "header"
@@ -20,9 +20,9 @@ kind:
   | "operation_split";
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:330](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L330)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:330](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L330)
 
----
+***
 
 ### message \{#message\}
 
@@ -30,9 +30,9 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:330](https://github.co
 message: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:331](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L331)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:331](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L331)
 
----
+***
 
 ### naturalKey \{#naturalkey\}
 
@@ -40,4 +40,4 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:331](https://github.co
 naturalKey: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:329](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L329)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:329](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L329)

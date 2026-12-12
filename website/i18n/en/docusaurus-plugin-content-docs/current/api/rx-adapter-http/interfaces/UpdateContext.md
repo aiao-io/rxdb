@@ -1,6 +1,6 @@
 # UpdateContext
 
-Defined in: [rx-adapter-http/src/http.interface.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L157)
+Defined in: [rx-adapter-http/src/http.interface.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L157)
 
 `update` 写入口的上下文。`data` 是调用方给的部分字段，理由同 [CreateContext](/api/rx-adapter-http/interfaces/CreateContext.md)。
 
@@ -12,9 +12,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:157](https://github.com/aiao-
 data: unknown;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L160)
+Defined in: [rx-adapter-http/src/http.interface.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L160)
 
----
+***
 
 ### entityName \{#entityname\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-adapter-http/src/http.interface.ts:160](https://github.com/aiao-
 entityName: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:158](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L158)
+Defined in: [rx-adapter-http/src/http.interface.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L158)
 
----
+***
 
 ### id \{#id\}
 
@@ -32,4 +32,4 @@ Defined in: [rx-adapter-http/src/http.interface.ts:158](https://github.com/aiao-
 id: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:159](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L159)
+Defined in: [rx-adapter-http/src/http.interface.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L159)

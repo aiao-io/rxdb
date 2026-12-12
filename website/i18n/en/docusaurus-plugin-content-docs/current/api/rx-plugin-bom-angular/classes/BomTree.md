@@ -1,6 +1,6 @@
 # BomTree
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:138](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L138)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L138)
 
 展示共享可见路径与查询状态的 BOM 树（对齐 React `BomTree`、Vue `BomTree`）。
 
@@ -32,11 +32,11 @@ new BomTree(): BomTree;
 readonly commands: InputSignal<BomViewCommands>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:143](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L143)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L143)
 
 共享控制器命令，原样透传。
 
----
+***
 
 ### errorText \{#errortext\}
 
@@ -44,21 +44,21 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:143](https://github.com/aiao-
 readonly errorText: (error) => string = bomErrorText;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:152](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L152)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L152)
 
 原样呈现领域错误消息及结构化信息，不在框架层重建业务错误。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### focused \{#focused\}
 
@@ -66,9 +66,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:152](https://github.com/aiao-
 readonly focused: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:145](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L145)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L145)
 
----
+***
 
 ### hasFocused \{#hasfocused\}
 
@@ -76,9 +76,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:145](https://github.com/aiao-
 readonly hasFocused: Signal<boolean>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:151](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L151)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L151)
 
----
+***
 
 ### interactionError \{#interactionerror\}
 
@@ -86,11 +86,11 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:151](https://github.com/aiao-
 readonly interactionError: Signal<unknown>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:147](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L147)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L147)
 
 行加载失败的原始错误；按节点数组身份失效，对照行编辑器表单错误随 `editor.value` 重置。
 
----
+***
 
 ### rows \{#rows\}
 
@@ -98,9 +98,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:147](https://github.com/aiao-
 readonly rows: Signal<readonly ElementRef<HTMLLIElement>[]>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:144](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L144)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L144)
 
----
+***
 
 ### state \{#state\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:144](https://github.com/aiao-
 readonly state: InputSignal<BomViewState>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:141](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L141)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L141)
 
 共享控制器发布的视图状态（`useBomView` 的 `state()`）。
 
@@ -120,39 +120,39 @@ Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:141](https://github.com/aiao-
 edit(node): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:154](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L154)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L154)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `node`    | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `node` | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### keyDown() \{#keydown\}
 
 ```ts
 keyDown(
-   event,
-   _node,
+   event, 
+   _node, 
    index
 ): void;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:165](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-tree.ts#L165)
+Defined in: [rx-plugin-bom-angular/src/bom-tree.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-tree.ts#L165)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `event`   | `KeyboardEvent`                                               |
-| `_node`   | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
-| `index`   | `number`                                                      |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
+| `_node` | [`BomViewNode`](/api/rx-plugin-bom/interfaces/BomViewNode.md) |
+| `index` | `number` |
 
 #### Returns
 

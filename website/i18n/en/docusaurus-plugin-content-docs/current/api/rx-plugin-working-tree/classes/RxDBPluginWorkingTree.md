@@ -1,6 +1,6 @@
 # RxDBPluginWorkingTree
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L221)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L221)
 
 把工作树与提交历史装到单个 RxDB 实例上的插件生命周期对象。
 
@@ -27,15 +27,15 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-i
 new RxDBPluginWorkingTree(rxdb, options?): RxDBPluginWorkingTree;
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L265)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L265)
 
 建插件对象，并把 `rxdb.workingTree` 挂上去。
 
 #### Parameters
 
-| Parameter  | Type                                                                                                     | Description                          |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                                        | 宿主实例                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 宿主实例 |
 | `options?` | [`RxDBPluginWorkingTreeOptions`](/api/rx-plugin-working-tree/interfaces/RxDBPluginWorkingTreeOptions.md) | 插件选项；`worktrees` 给只读检出位用 |
 
 #### Returns
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-i
 readonly instanceLifecycle: object;
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:232](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L232)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:232](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L232)
 
 认领锁跨连接保留，实例销毁时等本地事务退出后归还。
 
@@ -94,7 +94,7 @@ stop: () => void;
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`instanceLifecycle`](/api/rx/interfaces/IRxDBPlugin.md#instancelifecycle)
 
----
+***
 
 ### lifecycle \{#lifecycle\}
 
@@ -102,7 +102,7 @@ stop: () => void;
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L229)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L229)
 
 已迁移到作用域拆卸，宿主不再调用 `destroy()`。
 
@@ -110,7 +110,7 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-i
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
----
+***
 
 ### name \{#name\}
 
@@ -118,7 +118,7 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-i
 readonly name: "workingTree" = WORKING_TREE_CAPABILITY;
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:238](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L238)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L238)
 
 RxDB 插件唯一名称。
 
@@ -126,7 +126,7 @@ RxDB 插件唯一名称。
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -140,7 +140,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
----
+***
 
 ### system \{#system\}
 
@@ -148,7 +148,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 readonly system: RxDBSystemContribution;
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L241)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L241)
 
 系统层贡献；宿主在 `use()` 里**同步读**这个字段，见 [RxDBSystemContribution](/api/rx/interfaces/RxDBSystemContribution.md)。
 
@@ -164,15 +164,15 @@ Defined in: [rx-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-i
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/plugin.ts#L299)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/plugin.ts#L299)
 
 只登记一件事：跨连接的能力启用通知（FR-037）。
 
 #### Parameters
 
-| Parameter | Type                                                     | Description              |
-| --------- | -------------------------------------------------------- | ------------------------ |
-| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的激活作用域 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的激活作用域 |
 
 #### Returns
 

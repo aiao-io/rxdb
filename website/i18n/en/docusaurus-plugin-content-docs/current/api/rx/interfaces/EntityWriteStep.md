@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'EntityWriteStep⟨T⟩'
+sidebar_label: "EntityWriteStep⟨T⟩"
 ---
 
 # EntityWriteStep`<T>`
 
-Defined in: [rx/src/system/exclusion-write-order.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L132)
+Defined in: [rx/src/system/exclusion-write-order.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L132)
 
 批量写入的一步：某个实体类型的一组创建 / 更新 / 删除。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -22,11 +22,11 @@ Defined in: [rx/src/system/exclusion-write-order.ts:132](https://github.com/aiao
 readonly entities: InstanceType<T>[];
 ```
 
-Defined in: [rx/src/system/exclusion-write-order.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L138)
+Defined in: [rx/src/system/exclusion-write-order.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L138)
 
 这一步写入的实体（同类型内保持原顺序）
 
----
+***
 
 ### EntityType \{#entitytype\}
 
@@ -34,11 +34,11 @@ Defined in: [rx/src/system/exclusion-write-order.ts:138](https://github.com/aiao
 readonly EntityType: T;
 ```
 
-Defined in: [rx/src/system/exclusion-write-order.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L136)
+Defined in: [rx/src/system/exclusion-write-order.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L136)
 
 实体类型
 
----
+***
 
 ### kind \{#kind\}
 
@@ -46,6 +46,6 @@ Defined in: [rx/src/system/exclusion-write-order.ts:136](https://github.com/aiao
 readonly kind: "create" | "update" | "remove";
 ```
 
-Defined in: [rx/src/system/exclusion-write-order.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/exclusion-write-order.ts#L134)
+Defined in: [rx/src/system/exclusion-write-order.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L134)
 
 写入种类

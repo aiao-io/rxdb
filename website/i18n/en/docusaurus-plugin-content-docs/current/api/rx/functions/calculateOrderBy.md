@@ -4,22 +4,22 @@
 function calculateOrderBy<T>(result, orderBy): T[];
 ```
 
-Defined in: [rx/src/query/query-matching.utils.ts:504](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/query-matching.utils.ts#L504)
+Defined in: [rx/src/query/query-matching.utils.ts:504](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/query-matching.utils.ts#L504)
 
 按 `orderBy` 给一批结果排序。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                                         | Description                              |
-| --------- | ------------------------------------------------------------ | ---------------------------------------- |
-| `result`  | `T`[]                                                        | 待排序的结果，**不就地修改**，返回新数组 |
-| `orderBy` | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] | 排序字段与方向，按数组顺序逐级比较       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `result` | `T`[] | 待排序的结果，**不就地修改**，返回新数组 |
+| `orderBy` | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] | 排序字段与方向，按数组顺序逐级比较 |
 
 ## Returns
 

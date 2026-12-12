@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:135
 
 ## Parameters
 
-| Parameter | Type                                                                   | Description                       |
-| --------- | ---------------------------------------------------------------------- | --------------------------------- |
-| `tree`    | [`FieldTreeNode`](/api/rx-model-angular/interfaces/FieldTreeNode.md)[] | 字段树                            |
-| `value`   | `string`                                                               | 字段路径（如 `orders.createdAt`） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `tree` | [`FieldTreeNode`](/api/rx-model-angular/interfaces/FieldTreeNode.md)[] | 字段树 |
+| `value` | `string` | 字段路径（如 `orders.createdAt`） |
 
 ## Returns
 

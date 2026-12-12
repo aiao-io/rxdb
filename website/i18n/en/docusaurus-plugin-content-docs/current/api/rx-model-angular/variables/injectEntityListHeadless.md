@@ -4,7 +4,7 @@
 const injectEntityListHeadless: <T>(options) => InjectEntityListReturn<T> = injectEntityList;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L133)
+Defined in: [rx-model-angular/src/headless/bindings.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L133)
 
 injectEntityListHeadless 的等价命名别名。
 
@@ -12,14 +12,14 @@ injectEntityListHeadless 的等价命名别名。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                             | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| <a id="type-parameter-__typet"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-__typet"></a> `T` *extends* [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityListControllerOptions`](/api/rx-model-angular/interfaces/EntityListControllerOptions.md)&lt;`T`&gt;&gt; |
 
 ## Returns

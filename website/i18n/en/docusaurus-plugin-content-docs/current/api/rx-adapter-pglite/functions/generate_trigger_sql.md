@@ -4,7 +4,7 @@
 function generate_trigger_sql(entityMetadata, options): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/trigger\_sql.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/trigger_sql.ts#L94)
+Defined in: [rx-adapter-pglite/src/table/trigger\_sql.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/trigger_sql.ts#L94)
 
 生成 PostgreSQL 触发器 SQL
 
@@ -16,10 +16,10 @@ transactionId 优先读取事务局部 setting，事务提交或回滚后自动�
 
 ## Parameters
 
-| Parameter        | Type                                                       | Description |
-| ---------------- | ---------------------------------------------------------- | ----------- |
-| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
-| `options`        | `TriggerOptions`                                           | 触发器选项  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `options` | `TriggerOptions` | 触发器选项 |
 
 ## Returns
 

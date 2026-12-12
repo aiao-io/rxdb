@@ -4,24 +4,24 @@
 function zipObject<K, V>(keys, values): Record<K, V>;
 ```
 
-Defined in: [utils/src/object/zipObject.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/zipObject.ts#L29)
+Defined in: [utils/src/object/zipObject.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/zipObject.ts#L29)
 
 创建一个对象，将键数组和值数组/函数配对组合
 支持多种值来源：固定值、值数组或值生成函数
 
 ## Type Parameters
 
-| Type Parameter                                                               | Description                        |
-| ---------------------------------------------------------------------------- | ---------------------------------- |
-| <a id="type-parameter-k"></a> `K` _extends_ `string` \| `number` \| `symbol` | 键的类型，必须是字符串、数字或符号 |
-| <a id="type-parameter-v"></a> `V`                                            | 值的类型                           |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-k"></a> `K` *extends* `string` \| `number` \| `symbol` | 键的类型，必须是字符串、数字或符号 |
+| <a id="type-parameter-v"></a> `V` | 值的类型 |
 
 ## Parameters
 
-| Parameter | Type                                    | Description                                                                                                     |
-| --------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `keys`    | `K`[]                                   | 键数组                                                                                                          |
-| `values`  | `V` \| ((`key`, `idx`) => `V`) \| `V`[] | 值来源，可以是： - 固定值：所有键都使用相同的值 - 值数组：按索引对应键赋值 - 值生成函数：根据键和索引动态生成值 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `keys` | `K`[] | 键数组 |
+| `values` | `V` \| ((`key`, `idx`) => `V`) \| `V`[] | 值来源，可以是： - 固定值：所有键都使用相同的值 - 值数组：按索引对应键赋值 - 值生成函数：根据键和索引动态生成值 |
 
 ## Returns
 

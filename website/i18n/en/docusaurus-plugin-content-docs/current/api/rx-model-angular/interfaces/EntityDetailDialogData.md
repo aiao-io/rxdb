@@ -1,6 +1,6 @@
 # EntityDetailDialogData
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L45)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L45)
 
 CDK Dialog 传入的数据结构
 
@@ -12,11 +12,11 @@ CDK Dialog 传入的数据结构
 creationChain?: string[];
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L60)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L60)
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建
 
----
+***
 
 ### delegateSave? \{#delegatesave\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:60](https://git
 delegateSave?: boolean;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L58)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L58)
 
 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
----
+***
 
 ### editChain? \{#editchain\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:58](https://git
 editChain?: string[];
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L53)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L53)
 
 已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
----
+***
 
 ### entityId? \{#entityid\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:53](https://git
 entityId?: string;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L51)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L51)
 
 编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
----
+***
 
 ### fixedFormData? \{#fixedformdata\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:51](https://git
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L56)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L56)
 
 预填充的外键数据（不可编辑），用于级联新增场景
 
----
+***
 
 ### formData \{#formdata\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:56](https://git
 formData: EntityFormData;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L48)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L48)
 
----
+***
 
 ### formFields \{#formfields\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:48](https://git
 formFields: FormFieldConfig[];
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L47)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L47)
 
----
+***
 
 ### formMode \{#formmode\}
 
@@ -92,9 +92,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:47](https://git
 formMode: FormMode;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L49)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L49)
 
----
+***
 
 ### metadata \{#metadata\}
 
@@ -102,9 +102,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:49](https://git
 metadata: EntityMetadata;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L46)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L46)
 
----
+***
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 
@@ -112,4 +112,4 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:46](https://git
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L54)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L54)

@@ -1,6 +1,6 @@
 # LockControllerOptions
 
-Defined in: [rx-admin/src/widgets/lock.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L45)
+Defined in: [rx-admin/src/widgets/lock.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L45)
 
 [LockController](/api/rx-admin/classes/LockController.md) 的构造选项。
 
@@ -12,7 +12,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:45](https://github.com/aiao-io/rx/blob
 readonly createSalt?: () => string;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L55)
+Defined in: [rx-admin/src/widgets/lock.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L55)
 
 生成盐，缺省使用 `crypto.getRandomValues`。
 
@@ -20,7 +20,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:55](https://github.com/aiao-io/rx/blob
 
 `string`
 
----
+***
 
 ### hasher? \{#hasher\}
 
@@ -28,11 +28,11 @@ Defined in: [rx-admin/src/widgets/lock.ts:55](https://github.com/aiao-io/rx/blob
 readonly hasher?: PasswordHasher;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:53](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L53)
+Defined in: [rx-admin/src/widgets/lock.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L53)
 
 哈希器，缺省 [webCryptoHasher](/api/rx-admin/variables/webCryptoHasher.md)。
 
----
+***
 
 ### host? \{#host\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:53](https://github.com/aiao-io/rx/blob
 readonly host?: object;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:57](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L57)
+Defined in: [rx-admin/src/widgets/lock.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L57)
 
 宿主事件源，用于跨标签同步锁定状态。
 
@@ -52,9 +52,9 @@ addEventListener(type, listener): void;
 
 ##### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
-| `type`     | `"storage"`         |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `"storage"` |
 | `listener` | (`event`) => `void` |
 
 ##### Returns
@@ -69,16 +69,16 @@ removeEventListener(type, listener): void;
 
 ##### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
-| `type`     | `"storage"`         |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `"storage"` |
 | `listener` | (`event`) => `void` |
 
 ##### Returns
 
 `void`
 
----
+***
 
 ### passwordKey? \{#passwordkey\}
 
@@ -86,11 +86,11 @@ removeEventListener(type, listener): void;
 readonly passwordKey?: string;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:51](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L51)
+Defined in: [rx-admin/src/widgets/lock.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L51)
 
 密码的存储键，缺省 [LOCK\_PASSWORD\_KEY](/api/rx-admin/variables/LOCK_PASSWORD_KEY.md)。
 
----
+***
 
 ### stateKey? \{#statekey\}
 
@@ -98,11 +98,11 @@ Defined in: [rx-admin/src/widgets/lock.ts:51](https://github.com/aiao-io/rx/blob
 readonly stateKey?: string;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L49)
+Defined in: [rx-admin/src/widgets/lock.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L49)
 
 锁定状态的存储键，缺省 [LOCK\_STATE\_KEY](/api/rx-admin/variables/LOCK_STATE_KEY.md)。
 
----
+***
 
 ### storage \{#storage\}
 
@@ -110,6 +110,6 @@ Defined in: [rx-admin/src/widgets/lock.ts:49](https://github.com/aiao-io/rx/blob
 readonly storage: StorageLike;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L47)
+Defined in: [rx-admin/src/widgets/lock.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L47)
 
 持久化介质，建议用 localStorage 使多个标签页同时锁定。

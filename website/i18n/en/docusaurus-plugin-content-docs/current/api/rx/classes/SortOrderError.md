@@ -1,6 +1,6 @@
 # SortOrderError
 
-Defined in: [rx/src/sortable/sortable-error.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/sortable/sortable-error.ts#L45)
+Defined in: [rx/src/sortable/sortable-error.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable-error.ts#L45)
 
 手动排序写入被拒绝
 
@@ -34,21 +34,21 @@ try {
 
 ```ts
 new SortOrderError(
-   entity,
-   reason,
+   entity, 
+   reason, 
    detail
 ): SortOrderError;
 ```
 
-Defined in: [rx/src/sortable/sortable-error.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/sortable/sortable-error.ts#L46)
+Defined in: [rx/src/sortable/sortable-error.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable-error.ts#L46)
 
 #### Parameters
 
-| Parameter | Type                                                                   | Description                                                                       |
-| --------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `entity`  | `string`                                                               | 实体名（元数据里的 `name`）                                                       |
-| `reason`  | [`SortOrderErrorReason`](/api/rx/type-aliases/SortOrderErrorReason.md) | 拒绝原因，见 [SortOrderErrorReason](/api/rx/type-aliases/SortOrderErrorReason.md) |
-| `detail`  | `string`                                                               | -                                                                                 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `string` | 实体名（元数据里的 `name`） |
+| `reason` | [`SortOrderErrorReason`](/api/rx/type-aliases/SortOrderErrorReason.md) | 拒绝原因，见 [SortOrderErrorReason](/api/rx/type-aliases/SortOrderErrorReason.md) |
+| `detail` | `string` | - |
 
 #### Returns
 
@@ -72,7 +72,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### entity \{#entity\}
 
@@ -80,11 +80,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string;
 ```
 
-Defined in: [rx/src/sortable/sortable-error.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/sortable/sortable-error.ts#L48)
+Defined in: [rx/src/sortable/sortable-error.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable-error.ts#L48)
 
 实体名（元数据里的 `name`）
 
----
+***
 
 ### message \{#message\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### reason \{#reason\}
 
@@ -120,11 +120,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: SortOrderErrorReason;
 ```
 
-Defined in: [rx/src/sortable/sortable-error.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/sortable/sortable-error.ts#L50)
+Defined in: [rx/src/sortable/sortable-error.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable-error.ts#L50)
 
 拒绝原因，见 [SortOrderErrorReason](/api/rx/type-aliases/SortOrderErrorReason.md)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -138,7 +138,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -179,7 +179,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -218,9 +218,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -231,7 +231,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -243,9 +243,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

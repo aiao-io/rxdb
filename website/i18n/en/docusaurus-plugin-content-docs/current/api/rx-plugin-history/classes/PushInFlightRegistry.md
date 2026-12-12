@@ -1,6 +1,6 @@
 # PushInFlightRegistry
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L48)
+Defined in: [rx-plugin-history/src/push-inflight.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L48)
 
 「哪些变更此刻正在飞往远端」的进程内登记处。
 
@@ -39,7 +39,7 @@ new PushInFlightRegistry(): PushInFlightRegistry;
 session(): PushInFlightSession;
 ```
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L58)
+Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L58)
 
 开一轮认领。
 
@@ -49,7 +49,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-
 
 本轮的认领句柄；调用方必须在 `finally` 里 [PushInFlightSession.release](/api/rx-plugin-history/interfaces/PushInFlightSession.md#release)
 
----
+***
 
 ### snapshot() \{#snapshot\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-
 snapshot(): ReadonlyMap<string, number>;
 ```
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L80)
+Defined in: [rx-plugin-history/src/push-inflight.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L80)
 
 当前全部在飞认领，按仓库取最大值。
 

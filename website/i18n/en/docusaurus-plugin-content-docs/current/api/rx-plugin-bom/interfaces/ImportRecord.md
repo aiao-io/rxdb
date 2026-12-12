@@ -1,6 +1,6 @@
 # ImportRecord
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:244](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L244)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L244)
 
 一条已解析的导入记录：层 + 自然键 + 原始数据（含 `source_ref`）。
 
@@ -12,14 +12,14 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:244](https://github.co
 data: Record<string, unknown>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:247](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L247)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L247)
 
----
+***
 
 ### kind \{#kind\}
 
 ```ts
-kind:
+kind: 
   | "item"
   | "revision"
   | "header"
@@ -30,9 +30,9 @@ kind:
   | "operation_split";
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L245)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L245)
 
----
+***
 
 ### naturalKey \{#naturalkey\}
 
@@ -40,4 +40,4 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.co
 naturalKey: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:246](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L246)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:246](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L246)

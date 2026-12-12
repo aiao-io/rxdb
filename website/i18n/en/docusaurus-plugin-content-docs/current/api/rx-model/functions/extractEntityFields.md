@@ -4,15 +4,15 @@
 function extractEntityFields(metadata): EntityFieldConfig[];
 ```
 
-Defined in: [rx-model/src/entity-field.utils.ts:167](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-field.utils.ts#L167)
+Defined in: [rx-model/src/entity-field.utils.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-field.utils.ts#L167)
 
 从实体元数据中提取全部业务字段配置
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
 
 ## Returns
 

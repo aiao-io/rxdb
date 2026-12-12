@@ -1,10 +1,10 @@
 # DevToolsSnapshotSide
 
 ```ts
-type DevToolsSnapshotSide = 'meta' | 'file';
+type DevToolsSnapshotSide = "meta" | "file";
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L31)
+Defined in: [rx-devtools/src/provider/types.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L31)
 
 一条快照记录来自元数据还是文件本体。
 

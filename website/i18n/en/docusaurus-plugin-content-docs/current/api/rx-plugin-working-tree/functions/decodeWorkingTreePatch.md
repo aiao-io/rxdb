@@ -1,20 +1,24 @@
 # decodeWorkingTreePatch()
 
 ```ts
-function decodeWorkingTreePatch(context, target, patch): Record<string, unknown> | null;
+function decodeWorkingTreePatch(
+   context, 
+   target, 
+   patch
+): Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L145)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L145)
 
 [encodeWorkingTreePatch](/api/rx-plugin-working-tree/functions/encodeWorkingTreePatch.md) 的逆运算。
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                                    |
-| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文                               |
-| `target`  | [`WorkingTreePatchTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchTarget.md)             | 行上的 `namespace` / `entity` 两列             |
-| `patch`   | `unknown`                                                                                                | 列里存的值；`null` / `undefined` 归一成 `null` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文 |
+| `target` | [`WorkingTreePatchTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchTarget.md) | 行上的 `namespace` / `entity` 两列 |
+| `patch` | `unknown` | 列里存的值；`null` / `undefined` 归一成 `null` |
 
 ## Returns
 

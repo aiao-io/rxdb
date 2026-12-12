@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:75
 
 ## Parameters
 
-| Parameter | Type           | Description  |
-| --------- | -------------- | ------------ |
-| `table`   | `ListTableAll` | 目标表格实例 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
 
 ## Returns
 

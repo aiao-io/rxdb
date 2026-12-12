@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-detail/detail-tabs.d.ts:10
 
 ## Parameters
 
-| Parameter  | Type                                                         | Description |
-| ---------- | ------------------------------------------------------------ | ----------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)   | 实体元数据  |
-| `i18n?`    | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md) | -           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `i18n?` | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # DevToolsFilesProviderWithSource
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:116](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L116)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L116)
 
 同时具备出站字节源与入站落盘口的 `files` provider。
 
@@ -20,7 +20,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:116](https://github
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L174)
 
 本 provider 的声明；授权矩阵的第二层直接读它。
 
@@ -36,14 +36,14 @@ Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/r
 createChunkSink(transferId): DevToolsChunkSink;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L124)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L124)
 
 取一次已登记上传的落盘接收器。
 
 #### Parameters
 
-| Parameter    | Type     | Description                    |
-| ------------ | -------- | ------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `transferId` | `string` | `upload` 请求里声明的传输 ID。 |
 
 #### Returns
@@ -56,7 +56,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github
 
 该 ID 没有登记过上传时抛出——无主 sink 会把一处接线错误写成一个真实文件。
 
----
+***
 
 ### createChunkSource() \{#createchunksource\}
 
@@ -64,14 +64,14 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L132)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L132)
 
 取一次已登记下载的字节源。
 
 #### Parameters
 
-| Parameter   | Type     | Description            |
-| ----------- | -------- | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `requestId` | `string` | `download` 请求的 ID。 |
 
 #### Returns
@@ -80,7 +80,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github
 
 该次下载的字节源；该 ID 没有登记过下载时为 `undefined`。
 
----
+***
 
 ### invoke() \{#invoke\}
 
@@ -88,16 +88,16 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L188)
 
 执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                            |
-| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `operation` | `string`  | 已授权的操作名。                                                                                       |
-| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operation` | `string` | 已授权的操作名。 |
+| `params` | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 

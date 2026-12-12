@@ -1,6 +1,6 @@
 # PushInFlightSession
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L14)
+Defined in: [rx-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L14)
 
 一次 push 调用期间持有的认领句柄。
 
@@ -16,16 +16,16 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-
 claim(repositoryKey, maxChangeId): void;
 ```
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L25)
+Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L25)
 
 声明本轮正在把某仓库 id ≤ `maxChangeId` 的变更送往远端。
 
 #### Parameters
 
-| Parameter       | Type     | Description              |
-| --------------- | -------- | ------------------------ |
-| `repositoryKey` | `string` | `namespace:entity`       |
-| `maxChangeId`   | `number` | 本轮送出的最大 change id |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `repositoryKey` | `string` | `namespace:entity` |
+| `maxChangeId` | `number` | 本轮送出的最大 change id |
 
 #### Returns
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-
 同一仓库重复认领取**较大**者：级联路径分相位推同一份计划，后一相位不该把
 前一相位已经罩住的区间缩回去。
 
----
+***
 
 ### release() \{#release\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-
 release(): void;
 ```
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/push-inflight.ts#L28)
+Defined in: [rx-plugin-history/src/push-inflight.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L28)
 
 撤销本 session 的全部认领。重复调用是空操作。
 

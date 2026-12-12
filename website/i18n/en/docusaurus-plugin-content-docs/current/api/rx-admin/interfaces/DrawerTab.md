@@ -1,6 +1,6 @@
 # DrawerTab
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L74)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L74)
 
 抽屉里的一个页签。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:74](https://github.com/aia
 readonly id: PreferenceTab;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L76)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L76)
 
 页签标识。
 
----
+***
 
 ### label \{#label\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:76](https://github.com/aia
 readonly label: string;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L78)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L78)
 
 页签标题。
 
----
+***
 
 ### sections \{#sections\}
 
@@ -36,6 +36,6 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:78](https://github.com/aia
 readonly sections: DrawerSection[];
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L80)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L80)
 
 分组。

@@ -4,21 +4,21 @@
 function createAdminShell<TIcon>(options): AdminShell<TIcon>;
 ```
 
-Defined in: [rx-admin/src/shell/create.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shell/create.ts#L50)
+Defined in: [rx-admin/src/shell/create.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shell/create.ts#L50)
 
 创建后台外壳运行时。
 
 ## Type Parameters
 
-| Type Parameter                            | Default type |
-| ----------------------------------------- | ------------ |
-| <a id="type-parameter-ticon"></a> `TIcon` | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-ticon"></a> `TIcon` | `unknown` |
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description |
-| --------- | ----------------------------------------------------------------------------------- | ----------- |
-| `options` | [`AdminShellOptions`](/api/rx-admin/interfaces/AdminShellOptions.md)&lt;`TIcon`&gt; | 外壳选项。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`AdminShellOptions`](/api/rx-admin/interfaces/AdminShellOptions.md)&lt;`TIcon`&gt; | 外壳选项。 |
 
 ## Returns
 

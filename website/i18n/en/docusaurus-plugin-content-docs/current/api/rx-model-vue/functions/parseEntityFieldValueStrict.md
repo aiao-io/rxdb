@@ -2,18 +2,18 @@
 
 ```ts
 function parseEntityFieldValueStrict(
-  type,
-  raw,
-  i18n?
-):
+   type, 
+   raw, 
+   i18n?
+): 
   | {
-      ok: true;
-      value: unknown;
-    }
+  ok: true;
+  value: unknown;
+}
   | {
-      message: string;
-      ok: false;
-    };
+  message: string;
+  ok: false;
+};
 ```
 
 Defined in: packages/rx-model/dist/entity-value.utils.d.ts:24
@@ -22,19 +22,19 @@ Defined in: packages/rx-model/dist/entity-value.utils.d.ts:24
 
 ## Parameters
 
-| Parameter | Type                                                     |
-| --------- | -------------------------------------------------------- |
-| `type`    | `string`                                                 |
-| `raw`     | `unknown`                                                |
-| `i18n?`   | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `string` |
+| `raw` | `unknown` |
+| `i18n?` | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) |
 
 ## Returns
 
-\| \{
-`ok`: `true`;
-`value`: `unknown`;
+  \| \{
+  `ok`: `true`;
+  `value`: `unknown`;
 \}
-\| \{
-`message`: `string`;
-`ok`: `false`;
+  \| \{
+  `message`: `string`;
+  `ok`: `false`;
 \}

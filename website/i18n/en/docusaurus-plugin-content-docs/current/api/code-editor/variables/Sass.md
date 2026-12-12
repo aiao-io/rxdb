@@ -4,4 +4,4 @@
 const Sass: LanguageDescription;
 ```
 
-Defined in: [code-editor/src/languages.ts:120](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/languages.ts#L120)
+Defined in: [code-editor/src/languages.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/languages.ts#L120)

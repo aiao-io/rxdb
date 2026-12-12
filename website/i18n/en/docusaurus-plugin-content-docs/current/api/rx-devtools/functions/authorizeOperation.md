@@ -4,15 +4,15 @@
 function authorizeOperation(input): DevToolsAuthorization;
 ```
 
-Defined in: [rx-devtools/src/v2/authorization.ts:172](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/authorization.ts#L172)
+Defined in: [rx-devtools/src/v2/authorization.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/authorization.ts#L172)
 
 对一次操作请求做三层授权。
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description                    |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
-| `input`   | [`DevToolsAuthorizationInput`](/api/rx-devtools/interfaces/DevToolsAuthorizationInput.md) | 本地配置与被请求的领域、操作。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `input` | [`DevToolsAuthorizationInput`](/api/rx-devtools/interfaces/DevToolsAuthorizationInput.md) | 本地配置与被请求的领域、操作。 |
 
 ## Returns
 

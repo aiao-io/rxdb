@@ -1,10 +1,10 @@
 # normalizeKVSchemaEntryType()
 
 ```ts
-function normalizeKVSchemaEntryType(type): 'string' | 'number' | 'boolean' | 'date' | 'integer' | undefined;
+function normalizeKVSchemaEntryType(type): "string" | "number" | "boolean" | "date" | "integer" | undefined;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L94)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L94)
 
 将实体属性类型归一化为 keyValue Schema 值类型
 
@@ -13,9 +13,9 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:94](htt
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Description                         |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| `type`    | \| `"string"` \| `"number"` \| `"bigint"` \| `"boolean"` \| [`uuid`](/api/rx/enumerations/PropertyType.md#uuid) \| [`string`](/api/rx/enumerations/PropertyType.md#string) \| [`enum`](/api/rx/enumerations/PropertyType.md#enum) \| [`number`](/api/rx/enumerations/PropertyType.md#number) \| [`integer`](/api/rx/enumerations/PropertyType.md#integer) \| [`bigint`](/api/rx/enumerations/PropertyType.md#bigint) \| [`boolean`](/api/rx/enumerations/PropertyType.md#boolean) \| [`date`](/api/rx/enumerations/PropertyType.md#date) \| [`binary`](/api/rx/enumerations/PropertyType.md#binary) \| [`stringArray`](/api/rx/enumerations/PropertyType.md#stringarray) \| [`numberArray`](/api/rx/enumerations/PropertyType.md#numberarray) \| [`keyValue`](/api/rx/enumerations/PropertyType.md#keyvalue) \| [`json`](/api/rx/enumerations/PropertyType.md#json) \| `"binary"` \| `"date"` \| `"enum"` \| `"integer"` \| `"uuid"` \| `"numberArray"` \| `"stringArray"` \| `"keyValue"` \| `"json"` | 实体属性类型（PropertyType 枚举值） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | \| `"string"` \| `"number"` \| `"bigint"` \| `"boolean"` \| [`uuid`](/api/rx/enumerations/PropertyType.md#uuid) \| [`string`](/api/rx/enumerations/PropertyType.md#string) \| [`enum`](/api/rx/enumerations/PropertyType.md#enum) \| [`number`](/api/rx/enumerations/PropertyType.md#number) \| [`integer`](/api/rx/enumerations/PropertyType.md#integer) \| [`bigint`](/api/rx/enumerations/PropertyType.md#bigint) \| [`boolean`](/api/rx/enumerations/PropertyType.md#boolean) \| [`date`](/api/rx/enumerations/PropertyType.md#date) \| [`binary`](/api/rx/enumerations/PropertyType.md#binary) \| [`stringArray`](/api/rx/enumerations/PropertyType.md#stringarray) \| [`numberArray`](/api/rx/enumerations/PropertyType.md#numberarray) \| [`keyValue`](/api/rx/enumerations/PropertyType.md#keyvalue) \| [`json`](/api/rx/enumerations/PropertyType.md#json) \| `"binary"` \| `"date"` \| `"enum"` \| `"integer"` \| `"uuid"` \| `"numberArray"` \| `"stringArray"` \| `"keyValue"` \| `"json"` | 实体属性类型（PropertyType 枚举值） |
 
 ## Returns
 

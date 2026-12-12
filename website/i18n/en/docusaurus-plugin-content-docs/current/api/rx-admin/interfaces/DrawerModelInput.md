@@ -1,6 +1,6 @@
 # DrawerModelInput
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:84](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L84)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L84)
 
 [buildDrawerModel](/api/rx-admin/functions/buildDrawerModel.md) 的输入。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:84](https://github.com/aia
 readonly items: readonly PreferenceItem[];
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:88](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L88)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L88)
 
 偏好项（内置 + 扩展）。
 
----
+***
 
 ### prefs \{#prefs\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:88](https://github.com/aia
 readonly prefs: AdminPreferences;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:86](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L86)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L86)
 
 当前偏好。
 
----
+***
 
 ### sources \{#sources\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:86](https://github.com/aia
 readonly sources: Readonly<Record<PreferenceOptionSource, readonly PreferenceOption[]>>;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:92](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L92)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L92)
 
 运行时才能确定的选项来源。
 
----
+***
 
 ### translate \{#translate\}
 
@@ -48,21 +48,21 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:92](https://github.com/aia
 readonly translate: (key) => string;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:90](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L90)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L90)
 
 翻译函数。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### write \{#write\}
 
@@ -70,16 +70,16 @@ Defined in: [rx-admin/src/preferences/drawer-model.ts:90](https://github.com/aia
 readonly write: (path, value) => void;
 ```
 
-Defined in: [rx-admin/src/preferences/drawer-model.ts:94](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/drawer-model.ts#L94)
+Defined in: [rx-admin/src/preferences/drawer-model.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/drawer-model.ts#L94)
 
 写入偏好。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `path`    | `string`  |
-| `value`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
+| `value` | `unknown` |
 
 #### Returns
 

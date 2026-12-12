@@ -24,9 +24,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                            | Description |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `payload` | \| [`DesktopHostFileRequest`](/api/rx-adapter-electron/type-aliases/DesktopHostFileRequest.md) \| [`DesktopHostRequest`](/api/rx-adapter-electron/type-aliases/DesktopHostRequest.md) \| `DesktopPgliteRequest` | 协议请求    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `payload` | \| [`DesktopHostFileRequest`](/api/rx-adapter-electron/type-aliases/DesktopHostFileRequest.md) \| [`DesktopHostRequest`](/api/rx-adapter-electron/type-aliases/DesktopHostRequest.md) \| `DesktopPgliteRequest` | 协议请求 |
 
 #### Returns
 
@@ -39,7 +39,7 @@ host 的未校验应答负载
 SQLite、文件与 PGlite 三族请求共用同一条通道：preload 暴露的方法名已被 e2e 的
 `bridgeKeys` 断言冻结，另开一条等于新增方法。分派由 host 侧的路由按 `kind` 完成。
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -53,9 +53,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter  | Type                  | Description |
-| ---------- | --------------------- | ----------- |
-| `listener` | (`message`) => `void` | 消息回调    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `listener` | (`message`) => `void` | 消息回调 |
 
 #### Returns
 
@@ -63,7 +63,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 () => `void`
 
----
+***
 
 ### subscriptionReady()? \{#subscriptionready\}
 

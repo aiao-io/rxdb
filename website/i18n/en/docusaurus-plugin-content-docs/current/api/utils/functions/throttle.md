@@ -4,22 +4,22 @@
 function throttle<Func>(func, timeFrame): (this, ...args) => void;
 ```
 
-Defined in: [utils/src/function/throttle.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/function/throttle.ts#L32)
+Defined in: [utils/src/function/throttle.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/function/throttle.ts#L32)
 
 创建一个节流函数，确保函数在指定时间间隔内最多执行一次
 与防抖不同，节流会定期执行函数，而非等待最后一次调用后执行，适用于限制高频事件（如滚动、调整大小）的触发频率
 
 ## Type Parameters
 
-| Type Parameter                                                                                            | Description      |
-| --------------------------------------------------------------------------------------------------------- | ---------------- |
-| <a id="type-parameter-func"></a> `Func` _extends_ [`AnyFunction`](/api/utils/type-aliases/AnyFunction.md) | 被节流的函数类型 |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-func"></a> `Func` *extends* [`AnyFunction`](/api/utils/type-aliases/AnyFunction.md) | 被节流的函数类型 |
 
 ## Parameters
 
-| Parameter   | Type     | Description                                |
-| ----------- | -------- | ------------------------------------------ |
-| `func`      | `Func`   | 需要节流的函数                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `func` | `Func` | 需要节流的函数 |
 | `timeFrame` | `number` | 时间间隔（毫秒），在此期间函数最多执行一次 |
 
 ## Returns

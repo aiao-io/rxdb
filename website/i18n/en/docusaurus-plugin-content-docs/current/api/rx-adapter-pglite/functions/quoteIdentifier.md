@@ -4,15 +4,15 @@
 function quoteIdentifier(value): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:186](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L186)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L186)
 
 把标识符（schema 名、表名、列名）包成双引号形式。
 
 ## Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `value`   | `string` | 标识符原文  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` | 标识符原文 |
 
 ## Returns
 

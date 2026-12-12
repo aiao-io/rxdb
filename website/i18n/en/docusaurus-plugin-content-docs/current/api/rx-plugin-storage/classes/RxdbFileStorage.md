@@ -1,6 +1,6 @@
 # RxdbFileStorage
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L102)
+Defined in: [rx-plugin-storage/src/storage.service.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L102)
 
 用 [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md) 保存文件、用 RxDB 保存 metadata 的文件存储服务。
 
@@ -16,25 +16,25 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:102](https://github.com/ai
 
 ```ts
 new RxdbFileStorage(
-   rxdb,
-   options?,
-   entityType?,
+   rxdb, 
+   options?, 
+   entityType?, 
    objectUrls?
 ): RxdbFileStorage;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:205](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L205)
+Defined in: [rx-plugin-storage/src/storage.service.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L205)
 
 创建文件存储服务。
 
 #### Parameters
 
-| Parameter     | Type                                                                                        | Default value     | Description                                 |
-| ------------- | ------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
-| `rxdb`        | [`RxDB`](/api/rx/classes/RxDB.md)                                                           | `undefined`       | metadata 所属 RxDB 实例。                   |
-| `options?`    | [`RxDBStoragePluginOptions`](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) | `{}`              | OPFS 根目录与预览限制。                     |
-| `entityType?` | _typeof_ [`StorageFileMeta`](/api/rx-plugin-storage/classes/StorageFileMeta.md)             | `StorageFileMeta` | metadata 实体类型；主要用于测试或定制实体。 |
-| `objectUrls?` | [`ObjectUrlRegistry`](/api/rx-plugin-storage/classes/ObjectUrlRegistry.md)                  | `...`             | 对象 URL 所有权注册表。                     |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | `undefined` | metadata 所属 RxDB 实例。 |
+| `options?` | [`RxDBStoragePluginOptions`](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) | `{}` | OPFS 根目录与预览限制。 |
+| `entityType?` | *typeof* [`StorageFileMeta`](/api/rx-plugin-storage/classes/StorageFileMeta.md) | `StorageFileMeta` | metadata 实体类型；主要用于测试或定制实体。 |
+| `objectUrls?` | [`ObjectUrlRegistry`](/api/rx-plugin-storage/classes/ObjectUrlRegistry.md) | `...` | 对象 URL 所有权注册表。 |
 
 #### Returns
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:205](https://github.com/ai
 get activeObjectUrlCount(): number;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L183)
+Defined in: [rx-plugin-storage/src/storage.service.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L183)
 
 当前由服务持有、尚未回收的对象 URL 数量。
 
@@ -58,7 +58,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:183](https://github.com/ai
 
 `number`
 
----
+***
 
 ### changeEpoch \{#changeepoch\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:183](https://github.com/ai
 get changeEpoch(): number;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:193](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L193)
+Defined in: [rx-plugin-storage/src/storage.service.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L193)
 
 当前捕获纪元：每次写操作结束时单调递增。
 
@@ -88,21 +88,21 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:193](https://github.com/ai
 clear(path?): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:610](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L610)
+Defined in: [rx-plugin-storage/src/storage.service.ts:610](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L610)
 
 清空全部存储，或删除指定目录子树中的文件与 metadata。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path?`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path?` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### createDirectory() \{#createdirectory\}
 
@@ -110,15 +110,15 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:610](https://github.com/ai
 createDirectory(name, options?): Promise<string>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:501](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L501)
+Defined in: [rx-plugin-storage/src/storage.service.ts:501](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L501)
 
 创建目录及缺失的父目录。
 
 #### Parameters
 
-| Parameter  | Type                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `name`     | `string`                                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 | `options?` | [`CreateDirectoryOptions`](/api/rx-plugin-storage/interfaces/CreateDirectoryOptions.md) |
 
 #### Returns
@@ -127,7 +127,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:501](https://github.com/ai
 
 新目录的 storage 绝对路径。
 
----
+***
 
 ### createObjectUrl() \{#createobjecturl\}
 
@@ -135,7 +135,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:501](https://github.com/ai
 createObjectUrl(fileId): Promise<string>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:348](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L348)
+Defined in: [rx-plugin-storage/src/storage.service.ts:348](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L348)
 
 为文件创建由本服务持有的对象 URL。
 
@@ -143,15 +143,15 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:348](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `fileId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
----
+***
 
 ### delete() \{#delete\}
 
@@ -159,21 +159,21 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:348](https://github.com/ai
 delete(fileId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:570](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L570)
+Defined in: [rx-plugin-storage/src/storage.service.ts:570](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L570)
 
 删除 metadata 及其 OPFS 文件；两者任一失败时执行补偿。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `fileId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### destroy() \{#destroy\}
 
@@ -181,7 +181,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:570](https://github.com/ai
 destroy(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:654](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L654)
+Defined in: [rx-plugin-storage/src/storage.service.ts:654](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L654)
 
 永久销毁当前服务实例。
 
@@ -191,7 +191,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:654](https://github.com/ai
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### download() \{#download\}
 
@@ -199,7 +199,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:654](https://github.com/ai
 download(fileId, options?): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:365](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L365)
+Defined in: [rx-plugin-storage/src/storage.service.ts:365](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L365)
 
 通过文件选择器或浏览器下载链接保存文件。
 
@@ -207,16 +207,16 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:365](https://github.com/ai
 
 #### Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `fileId`   | `string`                                                                  |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 | `options?` | [`DownloadOptions`](/api/rx-plugin-storage/interfaces/DownloadOptions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### fetch() \{#fetch\}
 
@@ -224,12 +224,11 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:365](https://github.com/ai
 fetch(opfsPath, options): Promise<Blob>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:282](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L282)
+Defined in: [rx-plugin-storage/src/storage.service.ts:282](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L282)
 
 从远程 URL 拉取资源并持久化到 OPFS。
 
 行为：
-
 - 若 `opfsPath` 已存在缓存，直接返回缓存 Blob，不发请求（永久缓存，不做 ETag/TTL 判定）。
 - 同一路径的并发调用共享同一 in-flight Promise；mimeType 不一致的后到 caller 会等
   in-flight 完成后从缓存读取（此时 OPFS 已就绪），独立应用自己的 mimeType 返回 — 但
@@ -241,10 +240,10 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:282](https://github.com/ai
 
 #### Parameters
 
-| Parameter  | Type                                                                            | Description                                                                        |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `opfsPath` | `string`                                                                        | OPFS 内的相对路径（如 `images/foo.png`），将规范化后作为缓存 key。                 |
-| `options`  | [`FetchRemoteOptions`](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md) | 见 [FetchRemoteOptions](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md)。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `opfsPath` | `string` | OPFS 内的相对路径（如 `images/foo.png`），将规范化后作为缓存 key。 |
+| `options` | [`FetchRemoteOptions`](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md) | 见 [FetchRemoteOptions](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md)。 |
 
 #### Returns
 
@@ -255,9 +254,9 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:282](https://github.com/ai
 #### Remark
 
 cached 命中分支：`options.mimeType` 仅影响**本次返回 Blob 的 type**，
-不修改已存的 meta.mimeType；下次通过 `read(meta.id)` 读取仍是原 mime。
+ 不修改已存的 meta.mimeType；下次通过 `read(meta.id)` 读取仍是原 mime。
 
----
+***
 
 ### getMeta() \{#getmeta\}
 
@@ -265,21 +264,21 @@ cached 命中分支：`options.mimeType` 仅影响**本次返回 Blob 的 type**
 getMeta(fileId): Promise<StorageFileMeta | null>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:422](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L422)
+Defined in: [rx-plugin-storage/src/storage.service.ts:422](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L422)
 
 按 ID 返回 metadata；不存在时返回 `null`。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `fileId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`StorageFileMeta`](/api/rx-plugin-storage/classes/StorageFileMeta.md) \| `null`&gt;
 
----
+***
 
 ### init() \{#init\}
 
@@ -287,7 +286,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:422](https://github.com/ai
 init(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L221)
+Defined in: [rx-plugin-storage/src/storage.service.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L221)
 
 初始化存储根目录。
 
@@ -303,7 +302,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:221](https://github.com/ai
 
 [StorageDestroyedError](/api/rx-plugin-storage/classes/StorageDestroyedError.md) 服务已开始销毁时抛出。
 
----
+***
 
 ### list() \{#list\}
 
@@ -311,7 +310,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:221](https://github.com/ai
 list(options?): Promise<StorageFileMeta[]>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:440](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L440)
+Defined in: [rx-plugin-storage/src/storage.service.ts:440](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L440)
 
 列出 metadata。
 
@@ -320,8 +319,8 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:440](https://github.com/ai
 
 #### Parameters
 
-| Parameter  | Type                                                              |
-| ---------- | ----------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`ListOptions`](/api/rx-plugin-storage/interfaces/ListOptions.md) |
 
 #### Returns
@@ -336,7 +335,7 @@ STOR-005：此前过滤条件写作 `options.path ? ... : true`，于是 `path: 
 现在一律以「`path` 是否被显式传入」判定，`''` 与 `'/'` 行为一致。
 README 早先声称本方法「只返回当前目录直属文件」，与默认行为不符，已同步更正。
 
----
+***
 
 ### listAllMetas() \{#listallmetas\}
 
@@ -344,7 +343,7 @@ README 早先声称本方法「只返回当前目录直属文件」，与默认�
 listAllMetas(): Promise<StorageFileMeta[]>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:628](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L628)
+Defined in: [rx-plugin-storage/src/storage.service.ts:628](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L628)
 
 供诊断快照读取全部 metadata（US-904 AC#48）。
 
@@ -356,7 +355,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:628](https://github.com/ai
 
 排序与 [RxdbFileStorage.list](#list) 一致（按 `opfsPath`）。快照来源据此物化「meta」侧。
 
----
+***
 
 ### listEntries() \{#listentries\}
 
@@ -364,7 +363,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:628](https://github.com/ai
 listEntries(options?): Promise<StorageBrowserEntry[]>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:454](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L454)
+Defined in: [rx-plugin-storage/src/storage.service.ts:454](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L454)
 
 列出指定目录的直属目录和已被 metadata 跟踪的直属文件。
 
@@ -372,15 +371,15 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:454](https://github.com/ai
 
 #### Parameters
 
-| Parameter  | Type                                                              |
-| ---------- | ----------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`ListOptions`](/api/rx-plugin-storage/interfaces/ListOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`StorageBrowserEntry`](/api/rx-plugin-storage/type-aliases/StorageBrowserEntry.md)[]&gt;
 
----
+***
 
 ### preview() \{#preview\}
 
@@ -388,15 +387,15 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:454](https://github.com/ai
 preview(fileId): Promise<StoragePreviewResult>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:329](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L329)
+Defined in: [rx-plugin-storage/src/storage.service.ts:329](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L329)
 
 创建包含显式 dispose 所有权的预览结果。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `fileId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 
 #### Returns
 
@@ -406,7 +405,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:329](https://github.com/ai
 
 [StoragePreviewLimitError](/api/rx-plugin-storage/classes/StoragePreviewLimitError.md) 文件超过配置的预览上限时抛出。
 
----
+***
 
 ### read() \{#read\}
 
@@ -414,15 +413,15 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:329](https://github.com/ai
 read(fileId): Promise<Blob>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:251](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L251)
+Defined in: [rx-plugin-storage/src/storage.service.ts:251](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L251)
 
 读取 metadata 对应的文件快照。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `fileId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 
 #### Returns
 
@@ -434,19 +433,19 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:251](https://github.com/ai
 
 文件 ID 不存在、后端文件缺失或服务已销毁时抛出。
 
----
+***
 
 ### rename() \{#rename\}
 
 ```ts
 rename(
-   fileId,
-   newName,
+   fileId, 
+   newName, 
    options?
 ): Promise<StorageFileMeta>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:522](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L522)
+Defined in: [rx-plugin-storage/src/storage.service.ts:522](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L522)
 
 在原目录内重命名文件。
 
@@ -454,29 +453,29 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:522](https://github.com/ai
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `fileId`   | `string`                                                              |
-| `newName`  | `string`                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
+| `newName` | `string` |
 | `options?` | [`RenameOptions`](/api/rx-plugin-storage/interfaces/RenameOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`StorageFileMeta`](/api/rx-plugin-storage/classes/StorageFileMeta.md)&gt;
 
----
+***
 
 ### renameDirectory() \{#renamedirectory\}
 
 ```ts
 renameDirectory(
-   directoryPath,
-   newName,
+   directoryPath, 
+   newName, 
    options?
 ): Promise<string>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:556](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L556)
+Defined in: [rx-plugin-storage/src/storage.service.ts:556](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L556)
 
 在原父目录内重命名整棵目录树。
 
@@ -484,17 +483,17 @@ overwrite 是 replace 语义：目标独有文件和 metadata 会删除，不会
 
 #### Parameters
 
-| Parameter       | Type                                                                  |
-| --------------- | --------------------------------------------------------------------- |
-| `directoryPath` | `string`                                                              |
-| `newName`       | `string`                                                              |
-| `options?`      | [`RenameOptions`](/api/rx-plugin-storage/interfaces/RenameOptions.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `directoryPath` | `string` |
+| `newName` | `string` |
+| `options?` | [`RenameOptions`](/api/rx-plugin-storage/interfaces/RenameOptions.md) |
 
 #### Returns
 
 `Promise`&lt;`string`&gt;
 
----
+***
 
 ### revokeObjectUrl() \{#revokeobjecturl\}
 
@@ -502,21 +501,21 @@ overwrite 是 replace 语义：目标独有文件和 metadata 会删除，不会
 revokeObjectUrl(url): void;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:356](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L356)
+Defined in: [rx-plugin-storage/src/storage.service.ts:356](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L356)
 
 释放此前由 [createObjectUrl](#createobjecturl) 创建的 URL；重复释放是空操作。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `url`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `url` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### runExclusive() \{#runexclusive\}
 
@@ -524,22 +523,22 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:356](https://github.com/ai
 runExclusive<T>(fn, signal?): Promise<T>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:645](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L645)
+Defined in: [rx-plugin-storage/src/storage.service.ts:645](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L645)
 
 在 storage 全局独占锁内执行 `fn`，与全部路径级写操作互斥（US-904 AC#48）。
 
 #### Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type                       | Description                  |
-| --------- | -------------------------- | ---------------------------- |
-| `fn`      | () => `Promise`&lt;`T`&gt; | 临界区                       |
-| `signal?` | `AbortSignal`              | 可选；等锁期间中止则放弃获取 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fn` | () => `Promise`&lt;`T`&gt; | 临界区 |
+| `signal?` | `AbortSignal` | 可选；等锁期间中止则放弃获取 |
 
 #### Returns
 
@@ -553,7 +552,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:645](https://github.com/ai
 `signal` 覆盖**等锁**阶段：慢写入排空之前中止，即以 `signal.reason` 拒绝且 `fn` 永不执行，
 不会留下一个日后仍会拿到锁的 waiter（快照来源的 `dispose()` / `cancel()` 依赖这一点）。
 
----
+***
 
 ### upload() \{#upload\}
 
@@ -561,15 +560,15 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:645](https://github.com/ai
 upload(file, options?): Promise<StorageFileMeta>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:233](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L233)
+Defined in: [rx-plugin-storage/src/storage.service.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L233)
 
 把文件写入 OPFS 并提交 metadata。
 
 #### Parameters
 
-| Parameter  | Type                                                                  |
-| ---------- | --------------------------------------------------------------------- |
-| `file`     | `File`                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `file` | `File` |
 | `options?` | [`UploadOptions`](/api/rx-plugin-storage/interfaces/UploadOptions.md) |
 
 #### Returns
@@ -586,7 +585,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:233](https://github.com/ai
 
 [StorageDestroyedError](/api/rx-plugin-storage/classes/StorageDestroyedError.md) 服务已开始销毁时抛出。
 
----
+***
 
 ### watch() \{#watch\}
 
@@ -594,7 +593,7 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:233](https://github.com/ai
 watch(fileId): Observable<StorageFileMeta | null>;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.service.ts:595](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/storage.service.ts#L595)
+Defined in: [rx-plugin-storage/src/storage.service.ts:595](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.service.ts#L595)
 
 观察单个文件的 metadata 变化。
 
@@ -602,9 +601,9 @@ Defined in: [rx-plugin-storage/src/storage.service.ts:595](https://github.com/ai
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `fileId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `fileId` | `string` |
 
 #### Returns
 

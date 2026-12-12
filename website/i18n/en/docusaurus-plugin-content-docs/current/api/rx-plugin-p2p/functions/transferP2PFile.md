@@ -4,7 +4,7 @@
 function transferP2PFile(options): Promise<P2PTransferResult>;
 ```
 
-Defined in: [rx-plugin-p2p/src/transfer.ts:482](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L482)
+Defined in: [rx-plugin-p2p/src/transfer.ts:482](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/transfer.ts#L482)
 
 从多个 peer 拉取清单块。
 
@@ -13,8 +13,8 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:482](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`P2PTransferOptions`](/api/rx-plugin-p2p/interfaces/P2PTransferOptions.md) |
 
 ## Returns

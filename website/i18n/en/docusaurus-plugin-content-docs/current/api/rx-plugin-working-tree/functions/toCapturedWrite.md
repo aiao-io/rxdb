@@ -1,20 +1,24 @@
 # toCapturedWrite()
 
 ```ts
-function toCapturedWrite(change, unitId, origin): CapturedWrite;
+function toCapturedWrite(
+   change, 
+   unitId, 
+   origin
+): CapturedWrite;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L138)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L138)
 
 把一条变更日志折成一次待捕获的写
 
 ## Parameters
 
-| Parameter | Type                                                                                   | Description                             |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
-| `change`  | [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md) | 变更日志列集                            |
-| `unitId`  | `string`                                                                               | 本次原子边界的单元 id；整事务共用同一个 |
-| `origin`  | [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md)     | 该写的来源                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `change` | [`ChangeCaptureSource`](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md) | 变更日志列集 |
+| `unitId` | `string` | 本次原子边界的单元 id；整事务共用同一个 |
+| `origin` | [`WriteEntryOrigin`](/api/rx-plugin-working-tree/type-aliases/WriteEntryOrigin.md) | 该写的来源 |
 
 ## Returns
 

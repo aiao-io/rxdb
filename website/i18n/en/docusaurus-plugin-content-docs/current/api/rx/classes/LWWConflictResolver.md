@@ -1,6 +1,6 @@
 # LWWConflictResolver
 
-Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/LWWConflictResolver.ts#L27)
+Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/LWWConflictResolver.ts#L27)
 
 Last-Write-Wins 冲突解决器
 
@@ -51,7 +51,7 @@ new LWWConflictResolver(): LWWConflictResolver;
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/LWWConflictResolver.ts#L41)
+Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/LWWConflictResolver.ts#L41)
 
 解决单个冲突
 
@@ -64,9 +64,9 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/
 
 #### Parameters
 
-| Parameter  | Type                                         | Description |
-| ---------- | -------------------------------------------- | ----------- |
-| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `conflict` | [`Conflict`](/api/rx/interfaces/Conflict.md) | 冲突信息 |
 
 #### Returns
 
@@ -78,7 +78,7 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/
 
 [`ConflictResolver`](/api/rx/interfaces/ConflictResolver.md).[`resolve`](/api/rx/interfaces/ConflictResolver.md#resolve)
 
----
+***
 
 ### resolveAll() \{#resolveall\}
 
@@ -86,7 +86,7 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/
 resolveAll(conflicts): Promise<ConflictResolution[]>;
 ```
 
-Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/LWWConflictResolver.ts#L73)
+Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/LWWConflictResolver.ts#L73)
 
 批量解决冲突
 
@@ -94,9 +94,9 @@ Defined in: [rx/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/
 
 #### Parameters
 
-| Parameter   | Type                                           | Description |
-| ----------- | ---------------------------------------------- | ----------- |
-| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 冲突列表 |
 
 #### Returns
 

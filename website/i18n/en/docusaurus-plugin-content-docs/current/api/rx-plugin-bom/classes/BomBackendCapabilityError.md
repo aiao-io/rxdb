@@ -1,6 +1,6 @@
 # BomBackendCapabilityError
 
-Defined in: [rx-plugin-bom/src/types.ts:79](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L79)
+Defined in: [rx-plugin-bom/src/types.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L79)
 
 本地适配器没有可用的 BOM 存储后端（US-030 AC#6 的插件侧口径）。
 
@@ -16,14 +16,14 @@ Defined in: [rx-plugin-bom/src/types.ts:79](https://github.com/aiao-io/rx/blob/9
 new BomBackendCapabilityError(adapterName, reason?): BomBackendCapabilityError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L80)
+Defined in: [rx-plugin-bom/src/types.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L80)
 
 #### Parameters
 
-| Parameter     | Type     | Description                                  |
-| ------------- | -------- | -------------------------------------------- |
-| `adapterName` | `string` | 适配器名。                                   |
-| `reason?`     | `string` | 能力缺席的具体说明（如「无写入期环约束」）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `adapterName` | `string` | 适配器名。 |
+| `reason?` | `string` | 能力缺席的具体说明（如「无写入期环约束」）。 |
 
 #### Returns
 
@@ -41,11 +41,11 @@ Defined in: [rx-plugin-bom/src/types.ts:80](https://github.com/aiao-io/rx/blob/9
 readonly adapterName: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L82)
+Defined in: [rx-plugin-bom/src/types.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L82)
 
 适配器名。
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -59,7 +59,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`cause`](/api/rx-plugin-bom/classes/BomError.md#cause)
 
----
+***
 
 ### message \{#message\}
 
@@ -73,7 +73,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`message`](/api/rx-plugin-bom/classes/BomError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -87,7 +87,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`name`](/api/rx-plugin-bom/classes/BomError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -101,7 +101,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`stack`](/api/rx-plugin-bom/classes/BomError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -142,7 +142,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -181,9 +181,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -194,7 +194,7 @@ a();
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -206,9 +206,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

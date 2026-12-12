@@ -1,6 +1,6 @@
 # P2PServerFallback
 
-Defined in: [rx-plugin-p2p/src/fallback.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L7)
+Defined in: [rx-plugin-p2p/src/fallback.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/fallback.ts#L7)
 
 服务器回退下载器；实现方负责复用现有 HTTP 适配器的认证配置。
 
@@ -12,18 +12,18 @@ Defined in: [rx-plugin-p2p/src/fallback.ts:7](https://github.com/aiao-io/rx/blob
 readonly download: (options) => Promise<ReadableStream<Uint8Array<ArrayBufferLike>>>;
 ```
 
-Defined in: [rx-plugin-p2p/src/fallback.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L15)
+Defined in: [rx-plugin-p2p/src/fallback.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/fallback.ts#L15)
 
 打开整个文件的字节流，例如 `fetch()` 响应的 `body`。
 
 #### Parameters
 
-| Parameter          | Type                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `options`          | \{ `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `signal?`: `AbortSignal`; `token?`: `string`; \} |
-| `options.manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)                                                                  |
-| `options.signal?`  | `AbortSignal`                                                                                                                          |
-| `options.token?`   | `string`                                                                                                                               |
+| Parameter | Type |
+| ------ | ------ |
+| `options` | \{ `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `signal?`: `AbortSignal`; `token?`: `string`; \} |
+| `options.manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md) |
+| `options.signal?` | `AbortSignal` |
+| `options.token?` | `string` |
 
 #### Returns
 

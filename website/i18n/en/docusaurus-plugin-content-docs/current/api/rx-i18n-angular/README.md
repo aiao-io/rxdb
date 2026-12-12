@@ -26,21 +26,21 @@ The binding exposes `t`, `resolve`, `locale`, `availableLocales`, `setLocale`, `
 
 ## Interfaces
 
-| Interface                                                     | Description                    |
-| ------------------------------------------------------------- | ------------------------------ |
+| Interface | Description |
+| ------ | ------ |
 | [I18nBinding](/api/rx-i18n-angular/interfaces/I18nBinding.md) | Angular 原生响应式国际化绑定。 |
 
 ## Variables
 
-| Variable                                       | Description                  |
-| ---------------------------------------------- | ---------------------------- |
+| Variable | Description |
+| ------ | ------ |
 | [I18N](/api/rx-i18n-angular/variables/I18N.md) | 当前注入器中的国际化运行时。 |
 
 ## Functions
 
-| Function                                                             | Description                                  |
-| -------------------------------------------------------------------- | -------------------------------------------- |
-| [provideI18n](/api/rx-i18n-angular/functions/provideI18n.md)         | 在当前注入器中提供运行时，销毁责任归调用方。 |
-| [useI18n](/api/rx-i18n-angular/functions/useI18n.md)                 | 订阅当前国际化运行时，随组件销毁清理订阅。   |
-| [useI18nOptional](/api/rx-i18n-angular/functions/useI18nOptional.md) | 订阅可选的 provider，缺少时不创建订阅。      |
-| [useI18nRuntime](/api/rx-i18n-angular/functions/useI18nRuntime.md)   | 可选读取当前 provider 的运行时。             |
+| Function | Description |
+| ------ | ------ |
+| [provideI18n](/api/rx-i18n-angular/functions/provideI18n.md) | 在当前注入器中提供运行时，销毁责任归调用方。 |
+| [useI18n](/api/rx-i18n-angular/functions/useI18n.md) | 订阅当前国际化运行时，随组件销毁清理订阅。 |
+| [useI18nOptional](/api/rx-i18n-angular/functions/useI18nOptional.md) | 订阅可选的 provider，缺少时不创建订阅。 |
+| [useI18nRuntime](/api/rx-i18n-angular/functions/useI18nRuntime.md) | 可选读取当前 provider 的运行时。 |

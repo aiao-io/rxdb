@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:29
 
 ## Parameters
 
-| Parameter | Type                      |
-| --------- | ------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columns` | readonly `ColumnDefine`[] |
 
 ## Returns

@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'QueryBuilderRule⟨T⟩'
+sidebar_label: "QueryBuilderRule⟨T⟩"
 ---
 
 # QueryBuilderRule`<T>`
@@ -8,15 +8,15 @@ sidebar_label: 'QueryBuilderRule⟨T⟩'
 type QueryBuilderRule<T> = UIRule & object;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
 
 查询规则（复用 RxDB Rule 类型 + UI 元数据）
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        | Description |
-| --------------------------------- | ----------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型    |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型 |
 
 ## Type Declaration
 
@@ -62,8 +62,8 @@ interface User {
 
 const rule: QueryBuilderRule<User> = {
   id: 'rule-1',
-  field: 'name', // ✅ 类型安全：只能是 'name' | 'age' | 'active'
+  field: 'name',      // ✅ 类型安全：只能是 'name' | 'age' | 'active'
   operator: 'contains',
-  value: 'John' // ✅ 类型推断为 string
+  value: 'John'       // ✅ 类型推断为 string
 };
 ```

@@ -1,6 +1,6 @@
 # WorkingTreeResource
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L56)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L56)
 
 [useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) 的返回值。
 
@@ -34,21 +34,21 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:56](https://gith
 readonly checkBranchFromCommit: (commitId) => Promise<WorkingTreeBranchFromCommitCheck>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:114](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L114)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L114)
 
 判一个可达提交能不能拿来建分支；三种被拒成因走返回值，不是异常。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
----
+***
 
 ### checkBranchFromCommitState \{#checkbranchfromcommitstate\}
 
@@ -56,11 +56,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:114](https://git
 readonly checkBranchFromCommitState: ComputedRef<WorkingTreeCommandState<WorkingTreeBranchFromCommitCheck>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L82)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L82)
 
 上一次 `checkBranchFromCommit()` 的相位；**没有 empty** —— 能建与三种被拒成因都是结果
 
----
+***
 
 ### commit \{#commit\}
 
@@ -68,22 +68,22 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:82](https://gith
 readonly commit: (message, options) => Promise<CommitResult>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:101](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L101)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L101)
 
 提交工作树里的**全部**未提交单元；CAS 落败走返回值，不是异常。
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `message` | `string`                                                                   |
+| Parameter | Type |
+| ------ | ------ |
+| `message` | `string` |
 | `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
----
+***
 
 ### commitChanges \{#commitchanges\}
 
@@ -91,21 +91,21 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:101](https://git
 readonly commitChanges: (commitId) => Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L99)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L99)
 
 读一个 commit 的全部变更单元。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
----
+***
 
 ### commitChangesState \{#commitchangesstate\}
 
@@ -113,11 +113,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:99](https://gith
 readonly commitChangesState: ComputedRef<WorkingTreeQueryState<CommitChangeSetPage>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L70)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L70)
 
 单个 commit 变更集的相位；零变更单元（基线节点）是 `empty`
 
----
+***
 
 ### commitState \{#commitstate\}
 
@@ -125,11 +125,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:70](https://gith
 readonly commitState: ComputedRef<WorkingTreeCommandState<CommitResult>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L72)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L72)
 
 上一次 `commit()` 的相位；**没有 empty** —— 零未提交变更是 `empty_commit` 错误
 
----
+***
 
 ### createBranchFromCommit \{#createbranchfromcommit\}
 
@@ -137,14 +137,14 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:72](https://gith
 readonly createBranchFromCommit: (branchId, commitId) => Promise<WorkingTreeCreateBranchFromCommitResult>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:116](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L116)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L116)
 
 从一个可达提交建分支，不切换、不重读 status；三种被拒成因走返回值，不是异常。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `branchId` | `string` |
 | `commitId` | `string` |
 
@@ -152,7 +152,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:116](https://git
 
 `Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
----
+***
 
 ### createBranchFromCommitState \{#createbranchfromcommitstate\}
 
@@ -160,11 +160,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:116](https://git
 readonly createBranchFromCommitState: ComputedRef<WorkingTreeCommandState<WorkingTreeCreateBranchFromCommitResult>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:84](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L84)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L84)
 
 上一次 `createBranchFromCommit()` 的相位；**没有 empty** —— 建好了与三种被拒成因都是结果
 
----
+***
 
 ### diff \{#diff\}
 
@@ -172,21 +172,21 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:84](https://gith
 readonly diff: (options?) => Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:95](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L95)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L95)
 
 读当前分支相对 HEAD 的未提交改动。
 
 #### Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
----
+***
 
 ### diffState \{#diffstate\}
 
@@ -194,11 +194,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:95](https://gith
 readonly diffState: ComputedRef<WorkingTreeQueryState<WorkingTreeDiff>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:66](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L66)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L66)
 
 未提交改动的相位；零条目是 `empty`
 
----
+***
 
 ### discard \{#discard\}
 
@@ -206,21 +206,21 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:66](https://gith
 readonly discard: (options) => Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:103](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L103)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L103)
 
 把工作树整体退回 HEAD；成功后自动重读一次 status。
 
 #### Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
----
+***
 
 ### discardState \{#discardstate\}
 
@@ -228,11 +228,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:103](https://git
 readonly discardState: ComputedRef<WorkingTreeCommandState<WorkingTreeDiscardResult>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L74)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L74)
 
 上一次 `discard()` 的相位；**没有 empty** —— `discardedCount: 0` 是成功的 no-op
 
----
+***
 
 ### enable \{#enable\}
 
@@ -240,7 +240,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:74](https://gith
 readonly enable: () => Promise<CommitCapabilityInfo>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:89](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L89)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L89)
 
 启用提交能力；成功后自动重读一次 status。
 
@@ -248,7 +248,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:89](https://gith
 
 `Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
----
+***
 
 ### enableIfEmpty \{#enableifempty\}
 
@@ -256,7 +256,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:89](https://gith
 readonly enableIfEmpty: () => Promise<WorkingTreeEnableIfEmptyResult>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:91](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L91)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L91)
 
 库为空时自动启用、有内容时跳过；三种结局后都自动重读一次 status。
 
@@ -264,7 +264,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:91](https://gith
 
 `Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
----
+***
 
 ### enableIfEmptyState \{#enableifemptystate\}
 
@@ -272,11 +272,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:91](https://gith
 readonly enableIfEmptyState: ComputedRef<WorkingTreeCommandState<WorkingTreeEnableIfEmptyResult>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L62)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L62)
 
 上一次 `enableIfEmpty()` 的相位；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
----
+***
 
 ### enableState \{#enablestate\}
 
@@ -284,11 +284,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:62](https://gith
 readonly enableState: ComputedRef<WorkingTreeCommandState<CommitCapabilityInfo>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L60)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L60)
 
 上一次 `enable()` 的相位
 
----
+***
 
 ### isEnabled \{#isenabled\}
 
@@ -296,7 +296,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:60](https://gith
 readonly isEnabled: () => Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:87](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L87)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L87)
 
 读取这个库启没启用提交能力。
 
@@ -304,7 +304,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:87](https://gith
 
 `Promise`&lt;`boolean`&gt;
 
----
+***
 
 ### isEnabledState \{#isenabledstate\}
 
@@ -312,11 +312,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:87](https://gith
 readonly isEnabledState: ComputedRef<WorkingTreeCommandState<boolean>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L58)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L58)
 
 这个库启没启用提交能力；`boolean` 没有空形态，因此**没有 empty 相位**
 
----
+***
 
 ### listCommits \{#listcommits\}
 
@@ -324,21 +324,21 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:58](https://gith
 readonly listCommits: (options?) => Promise<CommitLogPage>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:97](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L97)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L97)
 
 读当前分支的可达提交历史。
 
 #### Parameters
 
-| Parameter  | Type                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
----
+***
 
 ### listCommitsState \{#listcommitsstate\}
 
@@ -346,11 +346,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:97](https://gith
 readonly listCommitsState: ComputedRef<WorkingTreeQueryState<CommitLogPage>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L68)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L68)
 
 提交历史的相位；空历史是 `empty`
 
----
+***
 
 ### restore \{#restore\}
 
@@ -358,22 +358,22 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:68](https://gith
 readonly restore: (target, options) => Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:105](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L105)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L105)
 
 把一个可达历史 commit 的内容写回工作树；被拒走返回值，不是异常。成功与否都重读 status。
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
-| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
----
+***
 
 ### restoreSession \{#restoresession\}
 
@@ -383,17 +383,17 @@ readonly restoreSession: () => Promise<
   | null>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:110](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L110)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L110)
 
 读当前分支那个未结束的恢复会话；没有就是 `null`。
 
 #### Returns
 
 `Promise`&lt;
-\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
-\| `null`&gt;
+  \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+  \| `null`&gt;
 
----
+***
 
 ### restoreSessionState \{#restoresessionstate\}
 
@@ -403,11 +403,11 @@ readonly restoreSessionState: ComputedRef<WorkingTreeQueryState<
   | null>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L78)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L78)
 
 未结束恢复会话的相位；没有会话是 `empty`，**带着**那个 `null`
 
----
+***
 
 ### restoreState \{#restorestate\}
 
@@ -415,11 +415,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:78](https://gith
 readonly restoreState: ComputedRef<WorkingTreeCommandState<WorkingTreeRestoreResult>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L76)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L76)
 
 上一次 `restore()` 的相位；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
----
+***
 
 ### status \{#status\}
 
@@ -427,7 +427,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:76](https://gith
 readonly status: () => Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:93](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L93)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L93)
 
 读当前分支的工作树摘要。
 
@@ -435,7 +435,7 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:93](https://gith
 
 `Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
----
+***
 
 ### statusState \{#statusstate\}
 
@@ -443,11 +443,11 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:93](https://gith
 readonly statusState: ComputedRef<WorkingTreeQueryState<WorkingTreeStatus>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L64)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L64)
 
 工作树摘要的相位；干净工作树是 `empty`，**带着**那份 status
 
----
+***
 
 ### switchBranch \{#switchbranch\}
 
@@ -455,22 +455,22 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:64](https://gith
 readonly switchBranch: (branchId, options?) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:112](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L112)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L112)
 
 切到另一条分支；被 `requireClean` 拒掉时抛 `WorkingTreeDirtyError`。成功后自动重读一次 status。
 
 #### Parameters
 
-| Parameter  | Type                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                                 |
+| Parameter | Type |
+| ------ | ------ |
+| `branchId` | `string` |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### switchBranchState \{#switchbranchstate\}
 
@@ -478,6 +478,6 @@ Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:112](https://git
 readonly switchBranchState: ComputedRef<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L80)
+Defined in: [rx-plugin-working-tree-vue/src/use-working-tree.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-working-tree.ts#L80)
 
 上一次 `switchBranch()` 的相位；**没有 empty** —— 切到当前分支是成功的 no-op

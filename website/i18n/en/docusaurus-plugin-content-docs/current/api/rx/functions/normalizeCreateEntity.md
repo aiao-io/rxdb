@@ -4,16 +4,16 @@
 function normalizeCreateEntity(metadata, entity): EntityData;
 ```
 
-Defined in: [rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L361)
+Defined in: [rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.utils.ts#L361)
 
 规范化创建数据（过滤未赋值字段）。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                |
-| ---------- | ---------------------------------------------------------- | -------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据                 |
-| `entity`   | `object`                                                   | 待写入的实体实例或数据对象 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `entity` | `object` | 待写入的实体实例或数据对象 |
 
 ## Returns
 

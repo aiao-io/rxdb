@@ -4,7 +4,7 @@
 function rxDBColumnTypeToPGliteType(property): PGliteDataType;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:244](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L244)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L244)
 
 将 RxDB 属性类型转换为 PGlite 数据类型
 
@@ -12,8 +12,8 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:244](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `property` | [`EntityPropertyMetadata`](/api/rx/type-aliases/EntityPropertyMetadata.md) |
 
 ## Returns

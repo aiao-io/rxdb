@@ -1,6 +1,6 @@
 # MergePreviewEntry
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L100)
+Defined in: [rx-plugin-history/src/branch-compare.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L100)
 
 一次合并会落在目标分支上的一个实体。
 
@@ -9,16 +9,16 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:100](https://github.com/aia
 ### conflict \{#conflict\}
 
 ```ts
-readonly conflict:
+readonly conflict: 
   | MergePreviewConflict
   | null;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L122)
+Defined in: [rx-plugin-history/src/branch-compare.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L122)
 
 撞上目标分叉以来的改动时的标注；没撞上为 `null`
 
----
+***
 
 ### entity \{#entity\}
 
@@ -26,11 +26,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:122](https://github.com/aia
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L105)
+Defined in: [rx-plugin-history/src/branch-compare.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L105)
 
 实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -38,11 +38,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:105](https://github.com/aia
 readonly entityId: RxDBEntityId;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L108)
+Defined in: [rx-plugin-history/src/branch-compare.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L108)
 
 实体主键
 
----
+***
 
 ### inversePatch \{#inversepatch\}
 
@@ -50,11 +50,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:108](https://github.com/aia
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L119)
+Defined in: [rx-plugin-history/src/branch-compare.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L119)
 
 目标分支现在的值：UPDATE 为补丁涉及的字段，DELETE 与 INSERT 为整行；目标里没有这个实体时为 `null`
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -62,11 +62,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:119](https://github.com/aia
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L102)
+Defined in: [rx-plugin-history/src/branch-compare.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L102)
 
 实体命名空间
 
----
+***
 
 ### operation \{#operation\}
 
@@ -74,11 +74,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:102](https://github.com/aia
 readonly operation: BranchDiffOperation;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L111)
+Defined in: [rx-plugin-history/src/branch-compare.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L111)
 
 合并会落的操作
 
----
+***
 
 ### patch \{#patch\}
 
@@ -86,6 +86,6 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:111](https://github.com/aia
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L114)
+Defined in: [rx-plugin-history/src/branch-compare.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L114)
 
 合并会写入的值，与 `mergeBranch()` 写的一致：INSERT 为整行，UPDATE 为补丁，DELETE 为 `null`

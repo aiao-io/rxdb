@@ -4,12 +4,11 @@
 function buildEditableColumns(source, options?): ColumnDefine[];
 ```
 
-Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L129)
+Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/build-editable-columns.ts#L129)
 
 根据 EntityMetadata 构建可编辑的 VTable 列定义
 
 按照以下顺序排列列：
-
 1. ID 列
 2. 普通属性列（跳过 SKIP_FIELDS 和 DISPLAY_ONLY_FIELDS）
 3. 计算属性列
@@ -20,9 +19,9 @@ Defined in: [rx-model/src/entity-table/columns/build-editable-columns.ts:129](ht
 
 ## Parameters
 
-| Parameter  | Type                                                                                     | Description  |
-| ---------- | ---------------------------------------------------------------------------------------- | ------------ |
-| `source`   | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                               | 实体元数据   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
 | `options?` | [`BuildEditableColumnsOptions`](/api/rx-model/interfaces/BuildEditableColumnsOptions.md) | 可选构建选项 |
 
 ## Returns

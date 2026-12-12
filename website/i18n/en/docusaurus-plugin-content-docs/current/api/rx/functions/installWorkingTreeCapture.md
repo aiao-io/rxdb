@@ -4,16 +4,16 @@
 function installWorkingTreeCapture(target, hook): RawWritePrimitives;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:251](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L251)
+Defined in: [rx/src/capture/capture-interceptor.ts:251](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L251)
 
 在一个本地适配器实例上装好四个捕获挂载点
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                |
-| --------- | ---------------------------------------------------------------------------------------- | -------------------------- |
-| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 适配器实例                 |
-| `hook`    | [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md)                 | 接管四个挂载点的捕获运行时 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 适配器实例 |
+| `hook` | [`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md) | 接管四个挂载点的捕获运行时 |
 
 ## Returns
 

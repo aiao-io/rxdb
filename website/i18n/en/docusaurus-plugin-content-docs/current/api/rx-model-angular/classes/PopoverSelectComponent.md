@@ -1,6 +1,6 @@
 # PopoverSelectComponent
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L107)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L107)
 
 基于 Popover API 的下拉选择组件
 
@@ -19,7 +19,7 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 new PopoverSelectComponent(): PopoverSelectComponent;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:149](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L149)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L149)
 
 #### Returns
 
@@ -33,9 +33,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 protected readonly activeIndex: WritableSignal<number>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L117)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L117)
 
----
+***
 
 ### activeItemId \{#activeitemid\}
 
@@ -43,9 +43,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly activeItemId: Signal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L136)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L136)
 
----
+***
 
 ### currentLabel \{#currentlabel\}
 
@@ -53,9 +53,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly currentLabel: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L126)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L126)
 
----
+***
 
 ### filteredOptions \{#filteredoptions\}
 
@@ -63,9 +63,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly filteredOptions: Signal<readonly object[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:130](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L130)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L130)
 
----
+***
 
 ### filterText \{#filtertext\}
 
@@ -73,9 +73,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 protected readonly filterText: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L116)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L116)
 
----
+***
 
 ### listId \{#listid\}
 
@@ -83,9 +83,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 protected readonly listId: string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L115)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L115)
 
----
+***
 
 ### minWidth \{#minwidth\}
 
@@ -93,9 +93,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly minWidth: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L122)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L122)
 
----
+***
 
 ### options \{#options\}
 
@@ -103,9 +103,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly options: InputSignal<readonly object[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L119)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L119)
 
----
+***
 
 ### placeholder \{#placeholder\}
 
@@ -113,9 +113,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly placeholder: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L121)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L121)
 
----
+***
 
 ### selectChange \{#selectchange\}
 
@@ -123,9 +123,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly selectChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L124)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L124)
 
----
+***
 
 ### selected \{#selected\}
 
@@ -133,9 +133,9 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 readonly selected: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L120)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L120)
 
----
+***
 
 ### uid \{#uid\}
 
@@ -143,7 +143,7 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 protected readonly uid: string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L114)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L114)
 
 ## Accessors
 
@@ -155,13 +155,13 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L145)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L145)
 
 ##### Returns
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
----
+***
 
 ### t \{#t\}
 
@@ -171,7 +171,7 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L142)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L142)
 
 ##### Returns
 
@@ -185,19 +185,19 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 onBeforeToggle(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L156)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L156)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onKeydown() \{#onkeydown\}
 
@@ -205,19 +205,19 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 onKeydown(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L171)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L171)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onSelect() \{#onselect\}
 
@@ -225,19 +225,19 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 onSelect(value): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:211](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L211)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:211](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L211)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onToggle() \{#ontoggle\}
 
@@ -245,13 +245,13 @@ Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.co
 onToggle(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L164)
+Defined in: [rx-model-angular/src/query-builder/popover-select/popover-select.component.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/popover-select/popover-select.component.ts#L164)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 

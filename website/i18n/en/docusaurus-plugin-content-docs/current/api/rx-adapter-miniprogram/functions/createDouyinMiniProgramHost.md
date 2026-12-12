@@ -4,7 +4,7 @@
 function createDouyinMiniProgramHost(tt, options?): MiniProgramHost;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L47)
+Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/douyin.ts#L47)
 
 把抖音全局 `tt` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。
 
@@ -14,9 +14,9 @@ Defined in: [rx-adapter-miniprogram/src/hosts/douyin.ts:47](https://github.com/a
 
 ## Parameters
 
-| Parameter  | Type                                                                                                     | Description        |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------ |
-| `tt`       | [`MiniProgramDouyinApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md)                 | 抖音全局 `tt`      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `tt` | [`MiniProgramDouyinApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramDouyinApi.md) | 抖音全局 `tt` |
 | `options?` | [`DouyinMiniProgramHostOptions`](/api/rx-adapter-miniprogram/interfaces/DouyinMiniProgramHostOptions.md) | 可选的真实全局对象 |
 
 ## Returns

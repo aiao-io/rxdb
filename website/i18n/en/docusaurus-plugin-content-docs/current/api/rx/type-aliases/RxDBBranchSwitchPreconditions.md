@@ -4,7 +4,7 @@
 type RxDBBranchSwitchPreconditions = object;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L120)
+Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L120)
 
 切分支时调用方能提出的前置条件
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rx/blob/
 
 ## Properties
 
-| Property                                                                       | Modifier   | Type      | Description                                  | Defined in                              |
-| ------------------------------------------------------------------------------ | ---------- | --------- | -------------------------------------------- | --------------------------------------- |
-| <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number`  | 提供时，激活代际与它对不上就拒绝切换         | packages/rx/src/rx-plugin-system.ts:125 |
-| <a id="property-requireclean"></a> `requireClean?`                             | `readonly` | `boolean` | 缺省即当前行为：无条件切换，与今天逐字节一致 | packages/rx/src/rx-plugin-system.ts:122 |
+| Property | Modifier | Type | Description | Defined in |
+| ------ | ------ | ------ | ------ | ------ |
+| <a id="property-expectedactivationrevision"></a> `expectedActivationRevision?` | `readonly` | `number` | 提供时，激活代际与它对不上就拒绝切换 | packages/rx/src/rx-plugin-system.ts:125 |
+| <a id="property-requireclean"></a> `requireClean?` | `readonly` | `boolean` | 缺省即当前行为：无条件切换，与今天逐字节一致 | packages/rx/src/rx-plugin-system.ts:122 |

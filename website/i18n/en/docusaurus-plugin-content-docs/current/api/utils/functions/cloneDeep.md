@@ -4,7 +4,7 @@
 function cloneDeep<T>(value): T;
 ```
 
-Defined in: [utils/src/object/cloneDeep.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/cloneDeep.ts#L144)
+Defined in: [utils/src/object/cloneDeep.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/cloneDeep.ts#L144)
 
 深拷贝值。
 
@@ -13,7 +13,6 @@ Defined in: [utils/src/object/cloneDeep.ts:144](https://github.com/aiao-io/rx/bl
 一个函数属性就会在「丢原型」和「保原型」之间翻转（UTL-021），已移除。
 
 分类处理：
-
 - 原始值、函数：按引用原样返回（函数不被拷贝）。
 - `Date` / `RegExp` / `ArrayBuffer` / `DataView` / TypedArray：重建同类型实例。
   `DataView` 会重建切片缓冲区，因此 `byteOffset` 归零、字节内容不变。
@@ -30,15 +29,15 @@ Defined in: [utils/src/object/cloneDeep.ts:144](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
 | Parameter | Type | Description |
-| --------- | ---- | ----------- |
-| `value`   | `T`  | 要拷贝的值  |
+| ------ | ------ | ------ |
+| `value` | `T` | 要拷贝的值 |
 
 ## Returns
 

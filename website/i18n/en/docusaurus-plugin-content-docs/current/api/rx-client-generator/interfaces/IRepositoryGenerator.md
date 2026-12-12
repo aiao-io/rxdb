@@ -1,6 +1,6 @@
 # IRepositoryGenerator
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:125](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L125)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L125)
 
 Repository 生成器接口
 
@@ -10,7 +10,6 @@ Repository 生成器接口
 ## Remarks
 
 生成器采用两阶段生成：
-
 1. **generateProperties()**: 生成 Repository 特有的计算属性、缓存属性等（可选）
 2. **generateMethods()**: 生成 Repository 特有的查询方法（必需）
 
@@ -58,7 +57,7 @@ generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 readonly abstractEntityMetadata?: ReadonlyMap<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:149](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L149)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L149)
 
 本生成器负责的抽象实体基类元数据，键为基类名，值按「自身 → 祖先」顺序排列。
 
@@ -73,7 +72,7 @@ CLI 的静态求值取不到它的值；而基类元数据又必须在分析实�
 只声明了本字段而没有 [entityBaseModuleSpecifier](#entitybasemodulespecifier) 的生成器不会被分析器采纳：
 少了包名就只能按类名匹配，用户自己写的同名类会被顶替。
 
----
+***
 
 ### entityBaseModuleSpecifier? \{#entitybasemodulespecifier\}
 
@@ -81,11 +80,11 @@ CLI 的静态求值取不到它的值；而基类元数据又必须在分析实�
 readonly entityBaseModuleSpecifier?: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L134)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L134)
 
 实体运行时基类的来源模块；未设置时使用 @aiao/rx。
 
----
+***
 
 ### name \{#name\}
 
@@ -93,7 +92,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 readonly name: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:131](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L131)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L131)
 
 Generator 名称
 必须与 EntityMetadata.repository 字段匹配
@@ -101,7 +100,7 @@ Generator 名称
 #### Example
 
 ```ts
-('Repository', 'TreeRepository', 'GraphRepository', 'GeoRepository');
+'Repository', 'TreeRepository', 'GraphRepository', 'GeoRepository'
 ```
 
 ## Methods
@@ -109,17 +108,17 @@ Generator 名称
 ### declareSymbols()? \{#declaresymbols\}
 
 ```ts
-declareSymbols ? metadata : RepositoryGeneratorSymbols;
+declareSymbols?(metadata): RepositoryGeneratorSymbols;
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L162)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L162)
 
 自报本生成器将写入的符号，供生成前的冲突预检与实体声明使用。
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description      |
-| ---------- | ---------------------------------------------------------- | ---------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 当前实体的元数据 |
 
 #### Returns
@@ -134,7 +133,7 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 只能由生成器自己申报。不实现本方法的生成器不占任何名字——它写出的符号因此
 不参与预检，冲突要等到 [generate](#generate) 落盘阶段的成员校验才暴露。
 
----
+***
 
 ### generate() \{#generate\}
 
@@ -142,15 +141,15 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 generate(context): void;
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:168](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L168)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L168)
 
 生成 Repository 特有的属性和方法
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description |
-| --------- | ----------------------------------------------------------------------------- | ----------- |
-| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `context` | [`GeneratorContext`](/api/rx-client-generator/interfaces/GeneratorContext.md) | 生成上下文 |
 
 #### Returns
 

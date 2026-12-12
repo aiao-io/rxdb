@@ -1,6 +1,6 @@
 # EcnDiffResult
 
-Defined in: [rx-plugin-bom/src/resolve/ecn.ts:102](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ecn.ts#L102)
+Defined in: [rx-plugin-bom/src/resolve/ecn.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L102)
 
 ECN 差异结果（AC#2）。
 
@@ -12,9 +12,9 @@ ECN 差异结果（AC#2）。
 ecnId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ecn.ts:103](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ecn.ts#L103)
+Defined in: [rx-plugin-bom/src/resolve/ecn.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L103)
 
----
+***
 
 ### ecnNo \{#ecnno\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/resolve/ecn.ts:103](https://github.com/aiao-io/rx
 ecnNo: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ecn.ts:104](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ecn.ts#L104)
+Defined in: [rx-plugin-bom/src/resolve/ecn.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L104)
 
----
+***
 
 ### effectiveDate \{#effectivedate\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-bom/src/resolve/ecn.ts:104](https://github.com/aiao-io/rx
 effectiveDate: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ecn.ts:105](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ecn.ts#L105)
+Defined in: [rx-plugin-bom/src/resolve/ecn.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L105)
 
----
+***
 
 ### headers \{#headers\}
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-bom/src/resolve/ecn.ts:105](https://github.com/aiao-io/rx
 headers: object[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ecn.ts:107](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ecn.ts#L107)
+Defined in: [rx-plugin-bom/src/resolve/ecn.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn.ts#L107)
 
 涉及的每个头一份对比；按逻辑行对齐。
 

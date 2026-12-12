@@ -1,21 +1,21 @@
 # RawWriteJudgment
 
 ```ts
-type RawWriteJudgment =
+type RawWriteJudgment = 
   | {
-      kind: 'allow';
-      reason: RawWriteAllowReason;
-      step: 1 | 2 | 4;
-    }
+  kind: "allow";
+  reason: RawWriteAllowReason;
+  step: 1 | 2 | 4;
+}
   | {
-      code: typeof commit_capability_mismatch;
-      kind: 'reject';
-      step: 3;
-      tables: readonly string[];
-    };
+  code: typeof commit_capability_mismatch;
+  kind: "reject";
+  step: 3;
+  tables: readonly string[];
+};
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L73)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L73)
 
 判定落在第几步；第 3 步是唯一会拒绝的一步。
 
@@ -25,7 +25,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:73](h
 
 ```ts
 {
-  kind: 'allow';
+  kind: "allow";
   reason: RawWriteAllowReason;
   step: 1 | 2 | 4;
 }
@@ -55,7 +55,7 @@ readonly step: 1 | 2 | 4;
 
 落在第几步
 
----
+***
 
 ### Type Literal
 

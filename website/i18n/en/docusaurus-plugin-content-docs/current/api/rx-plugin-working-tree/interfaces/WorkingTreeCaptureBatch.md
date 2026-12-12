@@ -1,6 +1,6 @@
 # WorkingTreeCaptureBatch
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
 
 一批变更共用的捕获上下文
 
@@ -27,7 +27,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](htt
 flush(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
 
 把本批攒下的 `workingTreeRevision` / `entryCount` 一次写回状态行
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](htt
 没有任何一条变更走过 `bumpWorkingTreeRevision()` 时不发语句。必须在**同一个事务**里调用，
 且排在全部条目落盘之后：反过来的话，条目写失败时 revision 已经 +1，而它是 commit 的 CAS 依据。
 
----
+***
 
 ### portFor() \{#portfor\}
 
@@ -48,15 +48,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](htt
 portFor(key): WorkingTreeCapturePort;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
 
 为这一批里的**一条**变更造端口
 
 #### Parameters
 
-| Parameter | Type                                                                                   | Description        |
-| --------- | -------------------------------------------------------------------------------------- | ------------------ |
-| `key`     | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 这条变更的实体身份 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | [`WorkingTreeEntryKey`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryKey.md) | 这条变更的实体身份 |
 
 #### Returns
 

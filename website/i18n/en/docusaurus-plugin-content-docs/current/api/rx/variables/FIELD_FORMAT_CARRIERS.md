@@ -4,7 +4,7 @@
 const FIELD_FORMAT_CARRIERS: object;
 ```
 
-Defined in: [rx/src/entity/metadata-validate.ts:92](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/metadata-validate.ts#L92)
+Defined in: [rx/src/entity/metadata-validate.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/metadata-validate.ts#L92)
 
 支持的 format kind 与其合法载体 PropertyType 的唯一真相源（AC#12 结构 fixture 共用）。
 

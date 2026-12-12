@@ -1,6 +1,6 @@
 # RxDBPluginBom
 
-Defined in: [rx-plugin-bom/src/plugin.ts:205](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L205)
+Defined in: [rx-plugin-bom/src/plugin.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L205)
 
 BOM 插件门面，提供领域查询并安装存储层约束。
 
@@ -20,13 +20,13 @@ BOM 插件门面，提供领域查询并安装存储层约束。
 new RxDBPluginBom(rxdb): RxDBPluginBom;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L212)
+Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L212)
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob
 readonly inject: readonly ["adapter:local"];
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:207](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L207)
+Defined in: [rx-plugin-bom/src/plugin.ts:207](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L207)
 
 声明本插件需要哪些依赖就绪之后才能安装。
 
@@ -82,7 +82,7 @@ async install(scope: LifecycleScope) {
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
----
+***
 
 ### lifecycle \{#lifecycle\}
 
@@ -90,7 +90,7 @@ async install(scope: LifecycleScope) {
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L206)
+Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L206)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -107,7 +107,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
----
+***
 
 ### name \{#name\}
 
@@ -115,7 +115,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob
 name: Uncapitalize<string> = 'bom';
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L208)
+Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L208)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -123,7 +123,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -137,7 +137,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
----
+***
 
 ### system \{#system\}
 
@@ -145,7 +145,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 readonly system: RxDBSystemContribution;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:210](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L210)
+Defined in: [rx-plugin-bom/src/plugin.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L210)
 
 内部可达性实体的建表与升级贡献。
 
@@ -161,7 +161,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:210](https://github.com/aiao-io/rx/blob
 cycleConstraintDdlForRemotePg(): string;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L277)
+Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L277)
 
 远端PostgreSQL的写入期环约束DDL，部署由调用方负责。
 
@@ -169,7 +169,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob
 
 `string`
 
----
+***
 
 ### ecnDiff() \{#ecndiff\}
 
@@ -177,22 +177,22 @@ Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob
 ecnDiff(ecnId): Promise<EcnDiffResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:332](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L332)
+Defined in: [rx-plugin-bom/src/plugin.ts:332](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L332)
 
 ECN 差异（US-515 AC#2）：生效前后两个评估日对涉及的头各解析一次，按逻辑行对齐
 对比——新增 / 删除（截止）/ 改量 / 改版（换子件）四类。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `ecnId`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `ecnId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`EcnDiffResult`](/api/rx-plugin-bom/interfaces/EcnDiffResult.md)&gt;
 
----
+***
 
 ### ecnImpact() \{#ecnimpact\}
 
@@ -200,50 +200,50 @@ ECN 差异（US-515 AC#2）：生效前后两个评估日对涉及的头各解�
 ecnImpact(ecnId): Promise<EcnImpactResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:324](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L324)
+Defined in: [rx-plugin-bom/src/plugin.ts:324](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L324)
 
 ECN 影响面（US-515 AC#1）：成员发生项的头物料按 ECN 生效日 where-used 走到顶，
 返回被改物料、顶层整机与命中路径。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `ecnId`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `ecnId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`EcnImpactResult`](/api/rx-plugin-bom/interfaces/EcnImpactResult.md)&gt;
 
----
+***
 
 ### expandBom() \{#expandbom\}
 
 ```ts
 expandBom(
-   context,
-   target,
+   context, 
+   target, 
    options?
 ): Promise<ExpansionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L284)
+Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L284)
 
 多级展开（下钻，US-510 阶段 A）：返回各级子件、层级与路径，预算触顶带 `truncated`。
 
 #### Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target`   | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
-| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md)   |
+| Parameter | Type |
+| ------ | ------ |
+| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
+| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`ExpansionResult`](/api/rx-plugin-bom/interfaces/ExpansionResult.md)&gt;
 
----
+***
 
 ### expandInstance() \{#expandinstance\}
 
@@ -251,79 +251,79 @@ Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob
 expandInstance(rootId, options?): Promise<BomInstanceTreeResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:227](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L227)
+Defined in: [rx-plugin-bom/src/plugin.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L227)
 
 按实际安装事实展开实例；省略时点时返回全部安装历史。
 
 #### Parameters
 
-| Parameter  | Type                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `rootId`   | `string`                                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `rootId` | `string` |
 | `options?` | [`BomInstanceQueryOptions`](/api/rx-plugin-bom/interfaces/BomInstanceQueryOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`BomInstanceTreeResult`](/api/rx-plugin-bom/interfaces/BomInstanceTreeResult.md)&gt;
 
----
+***
 
 ### explodeBom() \{#explodebom\}
 
 ```ts
 explodeBom(
-   context,
-   target,
+   context, 
+   target, 
    options
 ): Promise<ExplosionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:299](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L299)
+Defined in: [rx-plugin-bom/src/plugin.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L299)
 
 七步数量展开（US-511 阶段 A/B1/C）：虚拟件穿透、损耗与换算后的需求行，
 预算触顶带 `truncated`；数量语义违约整次拒绝。
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target`  | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
-| `options` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md)   |
+| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
+| `options` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`ExplosionResult`](/api/rx-plugin-bom/interfaces/ExplosionResult.md)&gt;
 
----
+***
 
 ### exportBom() \{#exportbom\}
 
 ```ts
 exportBom(
-   context,
-   target,
+   context, 
+   target, 
    options?
 ): Promise<BomExportPayload>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L251)
+Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L251)
 
 在一致快照中导出完整结构、数量与主数据（US-521）。
 
 #### Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target`   | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
-| `options?` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md)   |
+| Parameter | Type |
+| ------ | ------ |
+| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
+| `options?` | [`ExplosionOptions`](/api/rx-plugin-bom/interfaces/ExplosionOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`BomExportPayload`](/api/rx-plugin-bom/interfaces/BomExportPayload.md)&gt;
 
----
+***
 
 ### filterByAttr() \{#filterbyattr\}
 
@@ -331,22 +331,22 @@ Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob
 filterByAttr(appliesTo, filters): Promise<Record<string, unknown>[]>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L261)
+Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L261)
 
 按属性声明的类型过滤扩展值；缺字段与 null 使用一致语义（US-519）。
 
 #### Parameters
 
-| Parameter   | Type                                                                            |
-| ----------- | ------------------------------------------------------------------------------- |
-| `appliesTo` | `"bom_line_occurrence"` \| `"bom_header"` \| `"item"`                           |
-| `filters`   | [`ExtAttrQueryFilter`](/api/rx-plugin-bom/type-aliases/ExtAttrQueryFilter.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `appliesTo` | `"bom_line_occurrence"` \| `"bom_header"` \| `"item"` |
+| `filters` | [`ExtAttrQueryFilter`](/api/rx-plugin-bom/type-aliases/ExtAttrQueryFilter.md)[] |
 
 #### Returns
 
 `Promise`&lt;`Record`&lt;`string`, `unknown`&gt;[]&gt;
 
----
+***
 
 ### importBomDraft() \{#importbomdraft\}
 
@@ -354,21 +354,21 @@ Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob
 importBomDraft(payload): Promise<BomImportResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L256)
+Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L256)
 
 整批原子导入草稿，逐行返回诊断；发布由调用方显式执行（US-521）。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `payload` | `unknown` |
 
 #### Returns
 
 `Promise`&lt;[`BomImportResult`](/api/rx-plugin-bom/interfaces/BomImportResult.md)&gt;
 
----
+***
 
 ### install() \{#install\}
 
@@ -376,15 +376,15 @@ Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob
 install(scope): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L336)
+Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L336)
 
 安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                     | Description                                                           |
-| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 
@@ -401,7 +401,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`install`](/api/rx/interfaces/IRxDBPlugin.md#install)
 
----
+***
 
 ### loadHistory() \{#loadhistory\}
 
@@ -409,21 +409,21 @@ Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob
 loadHistory(batch): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L246)
+Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L246)
 
 历史装载：一次事务写入已发布修订 / 头 / 行（US-508 AC#13/#14/#18）。
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `batch`   | [`HistoryBatchInput`](/api/rx-plugin-bom/interfaces/HistoryBatchInput.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `batch` | [`HistoryBatchInput`](/api/rx-plugin-bom/interfaces/HistoryBatchInput.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### resolve() \{#resolve\}
 
@@ -431,56 +431,56 @@ Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob
 resolve(context, target): Promise<ResolutionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:222](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L222)
+Defined in: [rx-plugin-bom/src/plugin.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L222)
 
 按显式解析上下文解析出唯一一份有效行集（US-508）。
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target`  | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)         |
+| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
 
 #### Returns
 
 `Promise`&lt;[`ResolutionResult`](/api/rx-plugin-bom/interfaces/ResolutionResult.md)&gt;
 
----
+***
 
 ### rollupCost() \{#rollupcost\}
 
 ```ts
 rollupCost(
-   context,
-   target,
+   context, 
+   target, 
    options?
 ): Promise<CostRollupResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L307)
+Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L307)
 
 成本卷算（US-514）：拓扑逆序单遍，材料 + 加工 + 制费 − 副产抵减，逐层明细可展开；
 缺成本/缺费率/币种不符/环/unresolved 即拒绝，不以 0 兜底。
 
 #### Parameters
 
-| Parameter                | Type                                                                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `context`                | [`CostRollupContext`](/api/rx-plugin-bom/interfaces/CostRollupContext.md)                                                                                                      |
-| `target`                 | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md)                                                                                                              |
-| `options?`               | \{ `batchQty?`: \{ `uom`: `string`; `value`: `string`; \}; `budgets?`: [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md); `signal?`: `AbortSignal`; \} |
-| `options.batchQty?`      | \{ `uom`: `string`; `value`: `string`; \}                                                                                                                                      |
-| `options.batchQty.uom`   | `string`                                                                                                                                                                       |
-| `options.batchQty.value` | `string`                                                                                                                                                                       |
-| `options.budgets?`       | [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md)                                                                                                      |
-| `options.signal?`        | `AbortSignal`                                                                                                                                                                  |
+| Parameter | Type |
+| ------ | ------ |
+| `context` | [`CostRollupContext`](/api/rx-plugin-bom/interfaces/CostRollupContext.md) |
+| `target` | [`ResolveTarget`](/api/rx-plugin-bom/interfaces/ResolveTarget.md) |
+| `options?` | \{ `batchQty?`: \{ `uom`: `string`; `value`: `string`; \}; `budgets?`: [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md); `signal?`: `AbortSignal`; \} |
+| `options.batchQty?` | \{ `uom`: `string`; `value`: `string`; \} |
+| `options.batchQty.uom` | `string` |
+| `options.batchQty.value` | `string` |
+| `options.budgets?` | [`CostRollupBudgets`](/api/rx-plugin-bom/interfaces/CostRollupBudgets.md) |
+| `options.signal?` | `AbortSignal` |
 
 #### Returns
 
 `Promise`&lt;[`CostRollupResult`](/api/rx-plugin-bom/interfaces/CostRollupResult.md)&gt;
 
----
+***
 
 ### watchView() \{#watchview\}
 
@@ -488,15 +488,15 @@ Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob
 watchView(input): Observable<BomViewSnapshot>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L270)
+Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L270)
 
 订阅显式输入的结构、数量与显示信息，随真实实体事件更新。
 
 #### Parameters
 
-| Parameter | Type                                                            | Description                                                |
-| --------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) | 当前数据库中的完整解析上下文、目标、计划量、预算与公式参数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `input` | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) | 当前数据库中的完整解析上下文、目标、计划量、预算与公式参数 |
 
 #### Returns
 
@@ -504,35 +504,35 @@ Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob
 
 同一读取快照的派生数据及后台刷新标记
 
----
+***
 
 ### whereUsed() \{#whereused\}
 
 ```ts
 whereUsed(
-   context,
-   target,
+   context, 
+   target, 
    options?
 ): Promise<ExpansionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:291](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L291)
+Defined in: [rx-plugin-bom/src/plugin.ts:291](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L291)
 
 where-used 反查（US-510 阶段 A）：返回使用给定子件的父件与路径，预算触顶带 `truncated`。
 
 #### Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `context`  | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
-| `target`   | [`WhereUsedTarget`](/api/rx-plugin-bom/interfaces/WhereUsedTarget.md)     |
-| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md)   |
+| Parameter | Type |
+| ------ | ------ |
+| `context` | [`ResolutionContext`](/api/rx-plugin-bom/interfaces/ResolutionContext.md) |
+| `target` | [`WhereUsedTarget`](/api/rx-plugin-bom/interfaces/WhereUsedTarget.md) |
+| `options?` | [`ExpansionOptions`](/api/rx-plugin-bom/interfaces/ExpansionOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`ExpansionResult`](/api/rx-plugin-bom/interfaces/ExpansionResult.md)&gt;
 
----
+***
 
 ### whereUsedInstance() \{#whereusedinstance\}
 
@@ -540,15 +540,15 @@ where-used 反查（US-510 阶段 A）：返回使用给定子件的父件与路
 whereUsedInstance(target, options?): Promise<BomInstanceTraceResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:234](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L234)
+Defined in: [rx-plugin-bom/src/plugin.ts:234](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/plugin.ts#L234)
 
 按实际序列号、批次或修订反查命中记录及其整机路径。
 
 #### Parameters
 
-| Parameter  | Type                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `target`   | [`BomInstanceTraceTarget`](/api/rx-plugin-bom/interfaces/BomInstanceTraceTarget.md)   |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | [`BomInstanceTraceTarget`](/api/rx-plugin-bom/interfaces/BomInstanceTraceTarget.md) |
 | `options?` | [`BomInstanceQueryOptions`](/api/rx-plugin-bom/interfaces/BomInstanceQueryOptions.md) |
 
 #### Returns

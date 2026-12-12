@@ -4,16 +4,16 @@
 function buildDetailTabs(metadata, i18n?): DetailTab[];
 ```
 
-Defined in: [rx-model/src/entity-detail/detail-tabs.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/detail-tabs.ts#L18)
+Defined in: [rx-model/src/entity-detail/detail-tabs.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/detail-tabs.ts#L18)
 
 根据实体元数据构建详情页标签列表
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
-| `i18n?`    | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)       | -           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # RepositorySyncErrorEvent
 
-Defined in: [rx/src/rx-events.ts:620](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L620)
+Defined in: [rx/src/rx-events.ts:620](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L620)
 
 Repository 同步错误事件
 
@@ -12,23 +12,23 @@ Repository 同步错误事件
 
 ```ts
 new RepositorySyncErrorEvent(
-   direction,
-   namespace,
-   entity,
+   direction, 
+   namespace, 
+   entity, 
    error
 ): RepositorySyncErrorEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L623)
+Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L623)
 
 #### Parameters
 
-| Parameter   | Type                                                                         | Description |
-| ----------- | ---------------------------------------------------------------------------- | ----------- |
-| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向    |
-| `namespace` | `string`                                                                     | 命名空间    |
-| `entity`    | `string`                                                                     | 实体名称    |
-| `error`     | `Error`                                                                      | 错误信息    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `direction` | [`RepositorySyncDirection`](/api/rx/type-aliases/RepositorySyncDirection.md) | 同步方向 |
+| `namespace` | `string` | 命名空间 |
+| `entity` | `string` | 实体名称 |
+| `error` | `Error` | 错误信息 |
 
 #### Returns
 
@@ -42,11 +42,11 @@ Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rx/blob/167a80d
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L625)
+Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L625)
 
 同步方向
 
----
+***
 
 ### entity \{#entity\}
 
@@ -54,11 +54,11 @@ Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rx/blob/167a80d
 readonly entity: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L629)
+Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L629)
 
 实体名称
 
----
+***
 
 ### error \{#error\}
 
@@ -66,11 +66,11 @@ Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rx/blob/167a80d
 readonly error: Error;
 ```
 
-Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L631)
+Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L631)
 
 错误信息
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -78,11 +78,11 @@ Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rx/blob/167a80d
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L627)
+Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L627)
 
 命名空间
 
----
+***
 
 ### type \{#type\}
 
@@ -90,4 +90,4 @@ Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "REPOSITORY_SYNC_ERROR" = REPOSITORY_SYNC_ERROR_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:621](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L621)
+Defined in: [rx/src/rx-events.ts:621](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L621)

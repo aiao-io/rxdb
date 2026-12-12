@@ -1,13 +1,12 @@
 # DevToolsConnectorTransport
 
-Defined in: [rx-devtools/src/connector-transport.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-transport.ts#L30)
+Defined in: [rx-devtools/src/connector-transport.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L30)
 
 connector 传输层的最小抽象。
 
 ## Remarks
 
 三个方法各自对应 connector 的一处浏览器硬编码：
-
 - [send](#send) —— 出站帧（v1 握手随附私有端口，v2 帧走总线/宿主通道）。
 - [subscribe](#subscribe) —— 入站帧（宿主做 source/origin/身份过滤后交回原始帧）。
 - [createSessionPort](#createsessionport) —— 会话私有端口；无端口宿主（Tauri）返回 `undefined`。
@@ -20,7 +19,7 @@ connector 传输层的最小抽象。
 closeSessionPort(): void;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-transport.ts#L64)
+Defined in: [rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L64)
 
 关闭会话私有端口；幂等。
 
@@ -28,7 +27,7 @@ Defined in: [rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-
 
 `void`
 
----
+***
 
 ### createSessionPort() \{#createsessionport\}
 
@@ -36,14 +35,14 @@ Defined in: [rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-
 createSessionPort(onMessage): Transferable | undefined;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-transport.ts#L61)
+Defined in: [rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L61)
 
 创建会话私有端口，返回随握手移交的那一端。
 
 #### Parameters
 
-| Parameter   | Type                  | Description                            |
-| ----------- | --------------------- | -------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `onMessage` | (`message`) => `void` | 端口入站回调（原始帧，未做协议过滤）。 |
 
 #### Returns
@@ -57,7 +56,7 @@ Defined in: [rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-
 无端口宿主（Tauri）返回 `undefined`：它的隔离由宿主按窗口 label 路由提供，等价于浏览器
 的 MessageChannel。调用方据此决定握手是否要带 `transfer`。
 
----
+***
 
 ### send() \{#send\}
 
@@ -65,22 +64,22 @@ Defined in: [rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-
 send(message, transfer?): void;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:37](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-transport.ts#L37)
+Defined in: [rx-devtools/src/connector-transport.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L37)
 
 发送一条消息到面板。
 
 #### Parameters
 
-| Parameter   | Type                                                                                                          | Description                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `message`   | [`DevToolsConnectorNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) | v1 或 v2 帧。                      |
-| `transfer?` | `Transferable`[]                                                                                              | 握手的私有端口（无端口宿主省略）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `message` | [`DevToolsConnectorNegotiationMessage`](/api/rx-devtools/type-aliases/DevToolsConnectorNegotiationMessage.md) | v1 或 v2 帧。 |
+| `transfer?` | `Transferable`[] | 握手的私有端口（无端口宿主省略）。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -88,15 +87,15 @@ Defined in: [rx-devtools/src/connector-transport.ts:37](https://github.com/aiao-
 subscribe(callback): () => void;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-transport.ts#L49)
+Defined in: [rx-devtools/src/connector-transport.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L49)
 
 订阅面板消息。
 
 #### Parameters
 
-| Parameter  | Type                  | Description |
-| ---------- | --------------------- | ----------- |
-| `callback` | (`message`) => `void` | 每帧回调。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `callback` | (`message`) => `void` | 每帧回调。 |
 
 #### Returns
 

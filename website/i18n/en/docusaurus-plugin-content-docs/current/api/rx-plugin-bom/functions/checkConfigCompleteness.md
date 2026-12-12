@@ -4,16 +4,16 @@
 function checkConfigCompleteness(selection, requiredChars): string[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:94](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/config-validate.ts#L94)
+Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-validate.ts#L94)
 
 必选特征完整性判定（AC#3）
 
 ## Parameters
 
-| Parameter       | Type                                 | Description                                              |
-| --------------- | ------------------------------------ | -------------------------------------------------------- |
-| `selection`     | `Record`&lt;`string`, `string`[]&gt; | 配置输入（特征 code → 选中值集合）                       |
-| `requiredChars` | `string`[]                           | 必选特征 code 列表（config_char.required = true 的那些） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `selection` | `Record`&lt;`string`, `string`[]&gt; | 配置输入（特征 code → 选中值集合） |
+| `requiredChars` | `string`[] | 必选特征 code 列表（config_char.required = true 的那些） |
 
 ## Returns
 

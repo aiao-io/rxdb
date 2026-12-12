@@ -4,16 +4,16 @@
 function ecnImpact(adapter, ecnId): Promise<EcnImpactResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ecn-api.ts:12](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ecn-api.ts#L12)
+Defined in: [rx-plugin-bom/src/resolve/ecn-api.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn-api.ts#L12)
 
 按需读取ECN影响范围，沿用既有解析与错误合同。
 
 ## Parameters
 
-| Parameter | Type              | Description    |
-| --------- | ----------------- | -------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `adapter` | `BomLocalAdapter` | 显式本地适配器 |
-| `ecnId`   | `string`          | 变更单标识     |
+| `ecnId` | `string` | 变更单标识 |
 
 ## Returns
 

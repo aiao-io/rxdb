@@ -4,15 +4,15 @@
 function parseUpdatedAt(value, context): number;
 ```
 
-Defined in: [rx/src/repository/updated-at.utils.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/updated-at.utils.ts#L22)
+Defined in: [rx/src/repository/updated-at.utils.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/updated-at.utils.ts#L22)
 
 把 `updatedAt` 解析成毫秒时间点。
 
 ## Parameters
 
-| Parameter | Type     | Description                                           |
-| --------- | -------- | ----------------------------------------------------- |
-| `value`   | `string` | 待解析的时间串                                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` | 待解析的时间串 |
 | `context` | `string` | 报错时用于定位的上下文，例如 `"实体 'p-1' 的 remote"` |
 
 ## Returns

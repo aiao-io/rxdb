@@ -1,6 +1,6 @@
 # DevToolsNativeFilesystem
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:66](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L66)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L66)
 
 provider 需要宿主提供的最小文件能力。
 
@@ -23,21 +23,21 @@ provider 需要宿主提供的最小文件能力。
 createDirectory(segments): Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L72)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L72)
 
 建目录；父目录一并创建。已存在时由 provider 先探测并拒绝，实现方不必处理冲突。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### list() \{#list\}
 
@@ -45,21 +45,21 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:72](https://github.
 list(segments): Promise<readonly DevToolsNativeEntry[]>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L68)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L68)
 
 列出目录的直属条目；空段序列表示插件专用根。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;readonly [`DevToolsNativeEntry`](/api/rx-devtools/interfaces/DevToolsNativeEntry.md)[]&gt;
 
----
+***
 
 ### openRead() \{#openread\}
 
@@ -67,21 +67,21 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:68](https://github.
 openRead(segments): Promise<DevToolsChunkSource>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L76)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L76)
 
 打开按需读取的字节源。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;[`DevToolsChunkSource`](/api/rx-devtools/interfaces/DevToolsChunkSource.md)&gt;
 
----
+***
 
 ### openWrite() \{#openwrite\}
 
@@ -89,14 +89,14 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:76](https://github.
 openWrite(segments): Promise<DevToolsChunkSink>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L84)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L84)
 
 打开一次写入。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `segments` | readonly `string`[] |
 
 #### Returns
@@ -108,7 +108,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.
 契约与 [DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md) 一致：`commit()` 之前目标文件不得对其他读者可见，
 `discard()` 必须清干净临时产物。AC#47 的「失败/取消/超时无半写文件」就落在这一条上。
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -116,21 +116,21 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.
 remove(segments): Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L74)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L74)
 
 递归删除文件或目录。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `segments` | readonly `string`[] |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### stat() \{#stat\}
 
@@ -138,14 +138,14 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:74](https://github.
 stat(segments): Promise<DevToolsNativeEntry | undefined>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L70)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L70)
 
 取单个条目；不存在时为 `undefined`。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `segments` | readonly `string`[] |
 
 #### Returns

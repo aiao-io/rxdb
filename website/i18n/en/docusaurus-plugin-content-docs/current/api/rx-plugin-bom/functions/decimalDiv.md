@@ -4,16 +4,16 @@
 function decimalDiv(a, b): Decimal;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/decimal.ts:145](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/decimal.ts#L145)
+Defined in: [rx-plugin-bom/src/quantity/decimal.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/decimal.ts#L145)
 
 除法（34 位有效数字 half-even；除数为零抛错）。
 
 ## Parameters
 
-| Parameter | Type                                                  |
-| --------- | ----------------------------------------------------- |
-| `a`       | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
-| `b`       | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `a` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
+| `b` | [`Decimal`](/api/rx-plugin-bom/interfaces/Decimal.md) |
 
 ## Returns
 

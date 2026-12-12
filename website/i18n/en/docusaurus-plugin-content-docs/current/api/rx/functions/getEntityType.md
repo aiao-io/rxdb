@@ -4,14 +4,14 @@
 function getEntityType(metadata): EntityType;
 ```
 
-Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L75)
+Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L75)
 
 从实体元数据取回实体类。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description                                                                                          |
-| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据（由 [getEntityMetadata](/api/rx/functions/getEntityMetadata.md) 或 `SchemaManager` 取得） |
 
 ## Returns

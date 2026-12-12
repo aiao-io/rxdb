@@ -16,7 +16,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 
 host 后端做系统 schema 迁移时使用的最强锁 SQL。
 
----
+***
 
 ### beginTransactionSql \{#begintransactionsql\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 
 host 后端开启普通事务使用的 SQL。
 
----
+***
 
 ### protocolVersion \{#protocolversion\}
 
@@ -46,7 +46,7 @@ host 所讲的线协议版本；与 [DesktopHostHandshakeResult.protocolVersion]
 中间隔着代理、或 host 在两次请求之间被换掉时，这一份仍会把不一致拦下来。
 它也是老 renderer 唯一的核对点——去掉它，一个 0.0.x 的 renderer 接上新 host 就再也验不了版本。
 
----
+***
 
 ### resolvedLocation \{#resolvedlocation\}
 
@@ -63,7 +63,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 刻意不是物理绝对路径：renderer 拿到物理根目录等于拿到了额外的文件系统情报，
 而它并不需要这份情报就能工作。
 
----
+***
 
 ### sessionId \{#sessionid\}
 

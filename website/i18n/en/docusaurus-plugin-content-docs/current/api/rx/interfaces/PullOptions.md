@@ -1,6 +1,6 @@
 # PullOptions
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L155)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L155)
 
 Pull 操作选项
 
@@ -12,7 +12,7 @@ Pull 操作选项
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L190)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L190)
 
 冲突解决器
 
@@ -25,7 +25,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://githu
 运行时可自动应用的解决结果只有 `KEEP_LOCAL` 与 `KEEP_REMOTE`，
 详见 [ConflictResolution](/api/rx/type-aliases/ConflictResolution.md)。
 
----
+***
 
 ### fetchAll? \{#fetchall\}
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://githu
 fetchAll?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:169](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L169)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L169)
 
 是否自动处理分页，拉取所有数据
 
@@ -44,10 +44,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:169](https://githu
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### limit? \{#limit\}
 
@@ -55,17 +55,17 @@ false;
 limit?: number;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L160)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L160)
 
 单次拉取的最大数量；必须是正整数，否则拉取入口直接抛 `RxDBError`，一个请求都不发
 
 #### Default
 
 ```ts
-1000;
+1000
 ```
 
----
+***
 
 ### repositoryFilter? \{#repositoryfilter\}
 
@@ -73,7 +73,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:160](https://githu
 repositoryFilter?: (string | RepositoryIdentifier)[];
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L177)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L177)
 
 可选的实体过滤列表（用于 repository-level sync）
 只拉取指定实体的变更
@@ -81,9 +81,9 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:177](https://githu
 #### Examples
 
 ```ts
-['Todo', 'User'];
+['Todo', 'User']
 ```
 
 ```ts
-[{ namespace: 'public', entity: 'Todo' }];
+[{ namespace: 'public', entity: 'Todo' }]
 ```

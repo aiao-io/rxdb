@@ -1,6 +1,6 @@
 # QueryCacheOutboxProvider
 
-Defined in: [rx/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-outbox.interface.ts#L31)
+Defined in: [rx/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-outbox.interface.ts#L31)
 
 查询出站队列提供者 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheOutbox()` 登记。
 
@@ -17,16 +17,16 @@ Defined in: [rx/src/repository/query-cache-outbox.interface.ts:31](https://githu
 pendingWriteIds(namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [rx/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-outbox.interface.ts#L39)
+Defined in: [rx/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-outbox.interface.ts#L39)
 
 取某个 QueryCache 仓库当前**被出站队列占着**的实体 id。
 
 #### Parameters
 
-| Parameter   | Type     | Description      |
-| ----------- | -------- | ---------------- |
-| `namespace` | `string` | 命名空间         |
-| `entity`    | `string` | 元数据里的实体名 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 命名空间 |
+| `entity` | `string` | 元数据里的实体名 |
 
 #### Returns
 

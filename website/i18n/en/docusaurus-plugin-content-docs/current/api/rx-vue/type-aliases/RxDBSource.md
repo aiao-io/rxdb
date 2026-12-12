@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'RxDBSource⟨T⟩'
+sidebar_label: "RxDBSource⟨T⟩"
 ---
 
 # RxDBSource`<T>`
@@ -8,15 +8,15 @@ sidebar_label: 'RxDBSource⟨T⟩'
 type RxDBSource<T> = T | Promise<T> | (() => T | Promise<T>);
 ```
 
-Defined in: [rx-vue/src/rx-vue.ts:19](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/rx-vue.ts#L19)
+Defined in: [rx-vue/src/rx-vue.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/rx-vue.ts#L19)
 
 `provideRxDB` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。
 
 ## Type Parameters
 
-| Type Parameter                                                                | Default type                      | Description |
-| ----------------------------------------------------------------------------- | --------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) | [`RxDB`](/api/rx/classes/RxDB.md) | 数据库类型  |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) | [`RxDB`](/api/rx/classes/RxDB.md) | 数据库类型 |
 
 ## Remarks
 

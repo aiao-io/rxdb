@@ -1,6 +1,6 @@
 # UseEntityFormResult
 
-Defined in: [rx-model-react/src/entity-form/headless.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/headless.ts#L14)
+Defined in: [rx-model-react/src/entity-form/headless.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-form/headless.ts#L14)
 
 React headless 表单返回值。
 
@@ -12,9 +12,9 @@ React headless 表单返回值。
 readonly controller: EntityFormController;
 ```
 
-Defined in: [rx-model-react/src/entity-form/headless.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/headless.ts#L15)
+Defined in: [rx-model-react/src/entity-form/headless.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-form/headless.ts#L15)
 
----
+***
 
 ### snapshot \{#snapshot\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-model-react/src/entity-form/headless.ts:15](https://github.com/a
 readonly snapshot: EntityFormSnapshot;
 ```
 
-Defined in: [rx-model-react/src/entity-form/headless.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/headless.ts#L16)
+Defined in: [rx-model-react/src/entity-form/headless.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-form/headless.ts#L16)

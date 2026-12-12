@@ -1,6 +1,6 @@
 # MigrationType
 
-Defined in: [rx/src/rx.interface.ts:22](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L22)
+Defined in: [rx/src/rx.interface.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L22)
 
 升级脚本
 
@@ -15,7 +15,7 @@ Defined in: [rx/src/rx.interface.ts:22](https://github.com/aiao-io/rx/blob/80fa5
 name: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:26](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L26)
+Defined in: [rx/src/rx.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L26)
 
 迁移名，全库唯一
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/rx.interface.ts:26](https://github.com/aiao-io/rx/blob/80fa5
 down(): Promise<void>;
 ```
 
-Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L48)
+Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L48)
 
 向后回滚
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/80fa5
 当前 RxDB 暂不主动触发 `down()`；保留它是为未来的"反向迁移"做准备，
 业务方应当实现幂等的回滚路径，便于分支合并时撤销未完成的变更。
 
----
+***
 
 ### up() \{#up\}
 
@@ -48,14 +48,14 @@ Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/80fa5
 up(executor): Promise<void>;
 ```
 
-Defined in: [rx/src/rx.interface.ts:40](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L40)
+Defined in: [rx/src/rx.interface.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L40)
 
 向前迁移。
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description              |
-| ---------- | ------------------------------------------------------------------ | ------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 本次迁移所在事务的执行器 |
 
 #### Returns

@@ -1,6 +1,6 @@
 # SchemaParserOptions
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L31)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L31)
 
 解析器配置选项
 
@@ -12,23 +12,23 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:31](ht
 displayNameGenerator?: (fieldName, metadata?) => string;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L64)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L64)
 
 自定义显示名称生成器
 
 #### Parameters
 
-| Parameter               | Type                            |
-| ----------------------- | ------------------------------- |
-| `fieldName`             | `string`                        |
-| `metadata?`             | \{ `displayName?`: `string`; \} |
-| `metadata.displayName?` | `string`                        |
+| Parameter | Type |
+| ------ | ------ |
+| `fieldName` | `string` |
+| `metadata?` | \{ `displayName?`: `string`; \} |
+| `metadata.displayName?` | `string` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### entityMetadataMap? \{#entitymetadatamap\}
 
@@ -36,12 +36,12 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:64](ht
 entityMetadataMap?: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L54)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L54)
 
 实体元数据映射（用于解析关系字段的目标实体字段）
 键为实体名称，值为实体元数据
 
----
+***
 
 ### fieldFilter? \{#fieldfilter\}
 
@@ -49,21 +49,21 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:54](ht
 fieldFilter?: (field) => boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L59)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L59)
 
 自定义字段过滤器
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
-| `field`   | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `field` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### includeComputedProperties? \{#includecomputedproperties\}
 
@@ -71,17 +71,17 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:59](ht
 includeComputedProperties?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L42)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L42)
 
 是否包含计算属性
 
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### includeForeignKeys? \{#includeforeignkeys\}
 
@@ -89,17 +89,17 @@ false;
 includeForeignKeys?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L36)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L36)
 
 是否包含外键字段
 
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### includeRelations? \{#includerelations\}
 
@@ -107,12 +107,12 @@ false;
 includeRelations?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L48)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L48)
 
 是否包含关系字段（用于 EXISTS 操作符）
 
 #### Default
 
 ```ts
-false;
+false
 ```

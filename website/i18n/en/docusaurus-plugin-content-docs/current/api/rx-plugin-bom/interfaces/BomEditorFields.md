@@ -1,6 +1,6 @@
 # BomEditorFields
 
-Defined in: [rx-plugin-bom/src/view-types.ts:108](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L108)
+Defined in: [rx-plugin-bom/src/view-types.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L108)
 
 原生有标签表单的字符串输入，三端共用转换入口。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:108](https://github.com/aiao-io/rx/
 componentScrap: string;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:110](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L110)
+Defined in: [rx-plugin-bom/src/view-types.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L110)
 
----
+***
 
 ### effectiveFrom \{#effectivefrom\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:110](https://github.com/aiao-io/rx/
 effectiveFrom: string;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:112](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L112)
+Defined in: [rx-plugin-bom/src/view-types.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L112)
 
----
+***
 
 ### effectiveTo \{#effectiveto\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:112](https://github.com/aiao-io/rx/
 effectiveTo: string;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:113](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L113)
+Defined in: [rx-plugin-bom/src/view-types.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L113)
 
----
+***
 
 ### operationSeq \{#operationseq\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:113](https://github.com/aiao-io/rx/
 operationSeq: string;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:111](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L111)
+Defined in: [rx-plugin-bom/src/view-types.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L111)
 
----
+***
 
 ### qty \{#qty\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-plugin-bom/src/view-types.ts:111](https://github.com/aiao-io/rx/
 qty: string;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:109](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L109)
+Defined in: [rx-plugin-bom/src/view-types.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L109)

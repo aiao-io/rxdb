@@ -4,15 +4,15 @@
 function createPanelNegotiation(ports): DevToolsPanelNegotiation;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-panel.ts:281](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/negotiation-panel.ts#L281)
+Defined in: [rx-devtools/src/v2/negotiation-panel.ts:281](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-panel.ts#L281)
 
 创建 panel 侧协商机。
 
 ## Parameters
 
-| Parameter | Type                                                                                            | Description      |
-| --------- | ----------------------------------------------------------------------------------------------- | ---------------- |
-| `ports`   | [`DevToolsPanelNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsPanelNegotiationPorts.md) | 收发回调与时钟。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ports` | [`DevToolsPanelNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsPanelNegotiationPorts.md) | 收发回调与时钟。 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # RxDBSyncStaticTypes
 
-Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L469)
+Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L469)
 
 静态类型
 
@@ -12,11 +12,11 @@ Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rx/blob/167a
 countOptions: CountOptions<typeof RxDBSync, RxDBSyncRuleGroup>;
 ```
 
-Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L501)
+Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L501)
 
 查询选项
 
----
+***
 
 ### findAllOptions \{#findalloptions\}
 
@@ -24,11 +24,11 @@ Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rx/blob/167a
 findAllOptions: FindAllOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L493)
+Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L493)
 
 查询选项
 
----
+***
 
 ### findByCursorOptions \{#findbycursoroptions\}
 
@@ -36,11 +36,11 @@ Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rx/blob/167a
 findByCursorOptions: FindByCursorOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L497)
+Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L497)
 
 查询选项
 
----
+***
 
 ### findOneOptions \{#findoneoptions\}
 
@@ -48,11 +48,11 @@ Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rx/blob/167a
 findOneOptions: FindOneOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L489)
+Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L489)
 
 查询选项
 
----
+***
 
 ### findOneOrFailOptions \{#findoneorfailoptions\}
 
@@ -60,11 +60,11 @@ Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rx/blob/167a
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L481)
+Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L481)
 
 查询选项
 
----
+***
 
 ### findOptions \{#findoptions\}
 
@@ -72,11 +72,11 @@ Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rx/blob/167a
 findOptions: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L485)
+Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L485)
 
 查询选项
 
----
+***
 
 ### getOptions \{#getoptions\}
 
@@ -84,11 +84,11 @@ Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rx/blob/167a
 getOptions: string;
 ```
 
-Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L477)
+Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L477)
 
 查询选项
 
----
+***
 
 ### idType \{#idtype\}
 
@@ -96,6 +96,6 @@ Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rx/blob/167a
 idType: string;
 ```
 
-Defined in: [rx/src/system/types.ts:473](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L473)
+Defined in: [rx/src/system/types.ts:473](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L473)
 
 id 类型

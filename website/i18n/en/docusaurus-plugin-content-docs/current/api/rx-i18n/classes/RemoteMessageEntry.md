@@ -1,6 +1,6 @@
 # RemoteMessageEntry
 
-Defined in: [rx-i18n/src/entities.ts:85](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L85)
+Defined in: [rx-i18n/src/entities.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L85)
 
 远端目录缓存，和 MessageEntry 分表以隔离 QueryCache orphan 清理。
 
@@ -28,7 +28,7 @@ new RemoteMessageEntry(): RemoteMessageEntry;
 id: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:87](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L87)
+Defined in: [rx-i18n/src/entities.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L87)
 
 locale、namespace、key 的确定性 JSON 编码。
 
@@ -36,7 +36,7 @@ locale、namespace、key 的确定性 JSON 编码。
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`id`](/api/rx-i18n/classes/MessageEntry.md#id)
 
----
+***
 
 ### key \{#key\}
 
@@ -44,7 +44,7 @@ locale、namespace、key 的确定性 JSON 编码。
 key: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:93](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L93)
+Defined in: [rx-i18n/src/entities.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L93)
 
 文案键。
 
@@ -52,7 +52,7 @@ Defined in: [rx-i18n/src/entities.ts:93](https://github.com/aiao-io/rx/blob/9d98
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`key`](/api/rx-i18n/classes/MessageEntry.md#key)
 
----
+***
 
 ### locale \{#locale\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-i18n/src/entities.ts:93](https://github.com/aiao-io/rx/blob/9d98
 locale: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:89](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L89)
+Defined in: [rx-i18n/src/entities.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L89)
 
 规范化语言。
 
@@ -68,7 +68,7 @@ Defined in: [rx-i18n/src/entities.ts:89](https://github.com/aiao-io/rx/blob/9d98
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`locale`](/api/rx-i18n/classes/MessageEntry.md#locale)
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -76,7 +76,7 @@ Defined in: [rx-i18n/src/entities.ts:89](https://github.com/aiao-io/rx/blob/9d98
 namespace: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:91](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L91)
+Defined in: [rx-i18n/src/entities.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L91)
 
 命名空间。
 
@@ -84,7 +84,7 @@ Defined in: [rx-i18n/src/entities.ts:91](https://github.com/aiao-io/rx/blob/9d98
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`namespace`](/api/rx-i18n/classes/MessageEntry.md#namespace)
 
----
+***
 
 ### source \{#source\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-i18n/src/entities.ts:91](https://github.com/aiao-io/rx/blob/9d98
 source: MessageSource;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:97](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L97)
+Defined in: [rx-i18n/src/entities.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L97)
 
 远端缓存的来源标记。
 
@@ -100,7 +100,7 @@ Defined in: [rx-i18n/src/entities.ts:97](https://github.com/aiao-io/rx/blob/9d98
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`source`](/api/rx-i18n/classes/MessageEntry.md#source)
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -108,7 +108,7 @@ Defined in: [rx-i18n/src/entities.ts:97](https://github.com/aiao-io/rx/blob/9d98
 updatedAt: Date;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L99)
+Defined in: [rx-i18n/src/entities.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L99)
 
 最近更新时间。
 
@@ -116,7 +116,7 @@ Defined in: [rx-i18n/src/entities.ts:99](https://github.com/aiao-io/rx/blob/9d98
 
 [`MessageEntry`](/api/rx-i18n/classes/MessageEntry.md).[`updatedAt`](/api/rx-i18n/classes/MessageEntry.md#updatedat)
 
----
+***
 
 ### value \{#value\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-i18n/src/entities.ts:99](https://github.com/aiao-io/rx/blob/9d98
 value: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:95](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L95)
+Defined in: [rx-i18n/src/entities.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L95)
 
 ICU 源文案。
 

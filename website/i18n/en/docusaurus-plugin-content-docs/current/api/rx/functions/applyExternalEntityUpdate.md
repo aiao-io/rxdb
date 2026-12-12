@@ -4,7 +4,7 @@
 function applyExternalEntityUpdate<T>(entity, patch): void;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L76)
+Defined in: [rx/src/query/merge-update.utils.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L76)
 
 把外部事件的增量 patch 合并进缓存实体，且不记成用户的本地修改。
 
@@ -23,16 +23,16 @@ P0-004（UPDATE 路径）：这里会走 `EntityStatus.replace` 的
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                       | Description              |
-| --------- | ------------------------------------------ | ------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | 缓存中的实体实例         |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 外部事件负载（增量字段） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 缓存中的实体实例 |
+| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 外部事件负载（增量字段） |
 
 ## Returns
 

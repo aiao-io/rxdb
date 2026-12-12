@@ -1,15 +1,10 @@
 # DEVTOOLS_UNAVAILABLE_REASONS
 
 ```ts
-const DEVTOOLS_UNAVAILABLE_REASONS: readonly [
-  'not_configured',
-  'permission_denied',
-  'runtime_unsupported',
-  'initialization_failed'
-];
+const DEVTOOLS_UNAVAILABLE_REASONS: readonly ["not_configured", "permission_denied", "runtime_unsupported", "initialization_failed"];
 ```
 
-Defined in: [rx-devtools/src/provider/descriptor.ts:67](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/descriptor.ts#L67)
+Defined in: [rx-devtools/src/provider/descriptor.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L67)
 
 `kind: 'unavailable'` 时必须携带的共享 reason code。
 

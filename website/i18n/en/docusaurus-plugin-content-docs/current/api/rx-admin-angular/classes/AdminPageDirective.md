@@ -1,6 +1,6 @@
 # AdminPageDirective
 
-Defined in: [rx-admin-angular/src/layout/admin-page.directive.ts:21](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/admin-page.directive.ts#L21)
+Defined in: [rx-admin-angular/src/layout/admin-page.directive.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-page.directive.ts#L21)
 
 标记 `AdminLayoutComponent` 的页面内容，让「刷新」能重新创建它。
 
@@ -40,6 +40,6 @@ new AdminPageDirective(): AdminPageDirective;
 readonly template: TemplateRef<unknown>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/admin-page.directive.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/admin-page.directive.ts#L23)
+Defined in: [rx-admin-angular/src/layout/admin-page.directive.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/admin-page.directive.ts#L23)
 
 页面内容的模板。

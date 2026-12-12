@@ -4,7 +4,7 @@
 const CommitErrorCode: object;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
+Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
 
 提交能力的稳定错误码
 
@@ -88,7 +88,6 @@ readonly commit_capability_mismatch: "commit_capability_mismatch" = 'commit_capa
 #### Remarks
 
 三处共用本码：
-
 - adapter 四步 bypass 判定的第 3 步（写目标表 ∩ 版本化业务实体表 ≠ ∅ **且**
   被写列集 ⊄ untracked 字段域），见 contracts/adapter-contract.md；
 - `upsertMany()` / `deleteByIds()` 这两个够不到 `rawQuery` 的公开批量写方法；

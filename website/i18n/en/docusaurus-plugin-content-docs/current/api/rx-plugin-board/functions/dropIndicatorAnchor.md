@@ -1,34 +1,33 @@
 # dropIndicatorAnchor()
 
 ```ts
-function dropIndicatorAnchor(
-  target,
-  visibleIds
-): {
-  mode: 'before' | 'after';
+function dropIndicatorAnchor(target, visibleIds): 
+  | {
+  mode: "before" | "after";
   taskId: `${string}-${string}-${string}-${string}-${string}`;
-} | null;
+}
+  | null;
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L121)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L121)
 
 落点反馈的可见锚点：插入线画在可见的前邻居之后，前邻居被筛掉时画在可见的后邻居之前；
 两侧都不可见或空列追加返回 `null`（调用方退回整列高亮）。
 
 ## Parameters
 
-| Parameter    | Type                                                                    | Description             |
-| ------------ | ----------------------------------------------------------------------- | ----------------------- |
-| `target`     | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) | -                       |
-| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[]    | 目标列当前可见的卡片 id |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`CardDropTarget`](/api/rx-plugin-board/type-aliases/CardDropTarget.md) | - |
+| `visibleIds` | readonly `` `${string}-${string}-${string}-${string}-${string}` ``[] | 目标列当前可见的卡片 id |
 
 ## Returns
 
-\| \{
-`mode`: `"before"` \| `"after"`;
-`taskId`: `` `${string}-${string}-${string}-${string}-${string}` ``;
+  \| \{
+  `mode`: `"before"` \| `"after"`;
+  `taskId`: `` `${string}-${string}-${string}-${string}-${string}` ``;
 \}
-\| `null`
+  \| `null`
 
 ## Remarks
 

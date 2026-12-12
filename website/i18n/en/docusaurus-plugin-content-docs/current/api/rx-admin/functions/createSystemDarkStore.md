@@ -4,14 +4,14 @@
 function createSystemDarkStore(matchMedia): object;
 ```
 
-Defined in: [rx-admin/src/theme/system-theme.ts:11](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/system-theme.ts#L11)
+Defined in: [rx-admin/src/theme/system-theme.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/system-theme.ts#L11)
 
 观察系统是否处于深色模式。
 
 ## Parameters
 
-| Parameter    | Type                                                                    | Description                                         |
-| ------------ | ----------------------------------------------------------------------- | --------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `matchMedia` | [`MatchMedia`](/api/rx-admin/type-aliases/MatchMedia.md) \| `undefined` | 宿主的 `matchMedia`；缺省（SSR / 测试）时恒为浅色。 |
 
 ## Returns

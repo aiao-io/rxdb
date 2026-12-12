@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'RelationBooleanRules⟨K, VT⟩'
+sidebar_label: "RelationBooleanRules⟨K, VT⟩"
 ---
 
 # RelationBooleanRules`<K, VT>`
@@ -8,13 +8,13 @@ sidebar_label: 'RelationBooleanRules⟨K, VT⟩'
 type RelationBooleanRules<K, VT> = RuleEqualNullable<K, VT>;
 ```
 
-Defined in: [rx/src/repository/relation-query.interface.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/relation-query.interface.ts#L75)
+Defined in: [rx/src/repository/relation-query.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/relation-query.interface.ts#L75)
 
 布尔
 
 ## Type Parameters
 
-| Type Parameter                      |
-| ----------------------------------- |
-| <a id="type-parameter-k"></a> `K`   |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-k"></a> `K` |
 | <a id="type-parameter-vt"></a> `VT` |

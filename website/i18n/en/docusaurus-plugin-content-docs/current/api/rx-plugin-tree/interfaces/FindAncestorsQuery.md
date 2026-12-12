@@ -1,19 +1,19 @@
 ---
-sidebar_label: 'FindAncestorsQuery⟨T⟩'
+sidebar_label: "FindAncestorsQuery⟨T⟩"
 ---
 
 # FindAncestorsQuery`<T>`
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:25](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L25)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L25)
 
 FindAncestors 查询任务
 查找指定实体的所有祖先节点
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,14 +23,14 @@ FindAncestors 查询任务
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L27)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L27)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'findAncestors';
+type: "findAncestors";
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L26)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L26)

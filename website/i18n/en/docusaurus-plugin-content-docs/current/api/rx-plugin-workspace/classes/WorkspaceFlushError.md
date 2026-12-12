@@ -1,6 +1,6 @@
 # WorkspaceFlushError
 
-Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:132](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L132)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L132)
 
 `flush()` 因部分草稿无法结构化克隆而失败。
 
@@ -29,14 +29,14 @@ RxDBPluginWorkspace.discard 无从下手 —— 旧实现只 reject 出一个不
 new WorkspaceFlushError(cacheIds, cause): WorkspaceFlushError;
 ```
 
-Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L140)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L140)
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description            |
-| ---------- | ---------------------------------------------------------------------------------------- | ---------------------- |
-| `cacheIds` | readonly `` `${string}:${string}:${string}-${string}-${string}-${string}-${string}` ``[] | 未能落盘的草稿主键     |
-| `cause`    | `unknown`                                                                                | 首个结构化克隆失败原因 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `cacheIds` | readonly `` `${string}:${string}:${string}-${string}-${string}-${string}-${string}` ``[] | 未能落盘的草稿主键 |
+| `cause` | `unknown` | 首个结构化克隆失败原因 |
 
 #### Returns
 
@@ -54,11 +54,11 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.
 readonly cacheIds: readonly `${string}:${string}:${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:134](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L134)
+Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L134)
 
 未能落盘的草稿 —— 同批其余草稿已成功写入。
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -72,7 +72,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -86,7 +86,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -100,7 +100,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -114,7 +114,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -155,7 +155,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -194,9 +194,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -207,7 +207,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -219,9 +219,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

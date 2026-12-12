@@ -1,11 +1,10 @@
 # DateEditor
 
-Defined in: [rx-model/src/entity-table/editors/date-editor.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/date-editor.ts#L15)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/date-editor.ts#L15)
 
 日期时间选择编辑器
 
 直接覆盖单元格显示原生 datetime-local 输入框。
-
 - Enter / Tab：确认
 - Escape：取消（恢复原始值）
 - 点击外部：确认并关闭
@@ -35,7 +34,7 @@ new DateEditor(): DateEditor;
 readonly editorType: "date-editor" = 'date-editor';
 ```
 
-Defined in: [rx-model/src/entity-table/editors/date-editor.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/date-editor.ts#L24)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/date-editor.ts#L24)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -47,7 +46,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 getValue(): Date | null;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/date-editor.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/date-editor.ts#L132)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/date-editor.ts#L132)
 
 返回当前选择的日期值
 
@@ -59,7 +58,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:132](https://githu
 
 `IEditor.getValue`
 
----
+***
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -67,15 +66,15 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:132](https://githu
 isEditorElement(el): boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/date-editor.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/date-editor.ts#L143)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/date-editor.ts#L143)
 
 判断目标元素是否属于编辑器浮层
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `el`      | `HTMLElement` \| `EventTarget` |
+| Parameter | Type |
+| ------ | ------ |
+| `el` | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -85,7 +84,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:143](https://githu
 
 `IEditor.isEditorElement`
 
----
+***
 
 ### onEnd() \{#onend\}
 
@@ -93,7 +92,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:143](https://githu
 onEnd(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/date-editor.ts:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/date-editor.ts#L137)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/date-editor.ts#L137)
 
 结束编辑：清理浮层面板与事件监听
 
@@ -105,7 +104,7 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:137](https://githu
 
 `IEditor.onEnd`
 
----
+***
 
 ### onStart() \{#onstart\}
 
@@ -113,15 +112,15 @@ Defined in: [rx-model/src/entity-table/editors/date-editor.ts:137](https://githu
 onStart(ctx): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/date-editor.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/date-editor.ts#L27)
+Defined in: [rx-model/src/entity-table/editors/date-editor.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/date-editor.ts#L27)
 
 打开编辑器：构建浮层面板并初始化原生 datetime-local 输入
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `ctx`     | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

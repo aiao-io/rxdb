@@ -4,15 +4,15 @@
 function createProviderError(code): DevToolsErrorPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/error-mapping.ts:176](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/error-mapping.ts#L176)
+Defined in: [rx-devtools/src/v2/error-mapping.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/error-mapping.ts#L176)
 
 按共享的可重试性表构造一个 provider 错误。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Description       |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `code`    | \| `"permission_denied"` \| `"provider_unsupported"` \| `"provider_unavailable"` \| `"invalid_path"` \| `"resource_not_found"` \| `"resource_conflict"` \| `"storage_quota_exceeded"` \| `"payload_too_large"` \| `"payload_encoding_invalid"` \| `"transfer_sequence_invalid"` \| `"transfer_size_exceeded"` \| `"transfer_incomplete"` \| `"transfer_closed"` \| `"snapshot_expired"` \| `"snapshot_busy"` \| `"snapshot_too_large"` \| `"export_unsupported"` \| `"operation_failed"` | provider 错误码。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `code` | \| `"permission_denied"` \| `"provider_unsupported"` \| `"provider_unavailable"` \| `"invalid_path"` \| `"resource_not_found"` \| `"resource_conflict"` \| `"storage_quota_exceeded"` \| `"payload_too_large"` \| `"payload_encoding_invalid"` \| `"transfer_sequence_invalid"` \| `"transfer_size_exceeded"` \| `"transfer_incomplete"` \| `"transfer_closed"` \| `"snapshot_expired"` \| `"snapshot_busy"` \| `"snapshot_too_large"` \| `"export_unsupported"` \| `"operation_failed"` | provider 错误码。 |
 
 ## Returns
 

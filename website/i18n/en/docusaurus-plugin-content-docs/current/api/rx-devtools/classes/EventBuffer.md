@@ -1,6 +1,6 @@
 # EventBuffer
 
-Defined in: [rx-devtools/src/buffer.ts:12](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L12)
+Defined in: [rx-devtools/src/buffer.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L12)
 
 事件缓冲区
 在 DevTools 断开连接时缓存事件，重连后 flush
@@ -15,12 +15,12 @@ FIFO 策略：当缓冲区满时，移除最旧的事件
 new EventBuffer(maxSize?): EventBuffer;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L36)
+Defined in: [rx-devtools/src/buffer.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L36)
 
 #### Parameters
 
-| Parameter  | Type     | Default value      |
-| ---------- | -------- | ------------------ |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
 | `maxSize?` | `number` | `DEFAULT_MAX_SIZE` |
 
 #### Returns
@@ -37,7 +37,7 @@ Defined in: [rx-devtools/src/buffer.ts:36](https://github.com/aiao-io/rx/blob/9d
 get isEmpty(): boolean;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L27)
+Defined in: [rx-devtools/src/buffer.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L27)
 
 缓冲区是否为空
 
@@ -45,7 +45,7 @@ Defined in: [rx-devtools/src/buffer.ts:27](https://github.com/aiao-io/rx/blob/9d
 
 `boolean`
 
----
+***
 
 ### isFull \{#isfull\}
 
@@ -55,7 +55,7 @@ Defined in: [rx-devtools/src/buffer.ts:27](https://github.com/aiao-io/rx/blob/9d
 get isFull(): boolean;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L32)
+Defined in: [rx-devtools/src/buffer.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L32)
 
 缓冲区是否已满
 
@@ -63,7 +63,7 @@ Defined in: [rx-devtools/src/buffer.ts:32](https://github.com/aiao-io/rx/blob/9d
 
 `boolean`
 
----
+***
 
 ### length \{#length\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-devtools/src/buffer.ts:32](https://github.com/aiao-io/rx/blob/9d
 get length(): number;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:17](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L17)
+Defined in: [rx-devtools/src/buffer.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L17)
 
 当前缓冲区大小
 
@@ -81,7 +81,7 @@ Defined in: [rx-devtools/src/buffer.ts:17](https://github.com/aiao-io/rx/blob/9d
 
 `number`
 
----
+***
 
 ### maxSize \{#maxsize\}
 
@@ -91,7 +91,7 @@ Defined in: [rx-devtools/src/buffer.ts:17](https://github.com/aiao-io/rx/blob/9d
 get maxSize(): number;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L22)
+Defined in: [rx-devtools/src/buffer.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L22)
 
 最大缓冲区大小
 
@@ -107,7 +107,7 @@ Defined in: [rx-devtools/src/buffer.ts:22](https://github.com/aiao-io/rx/blob/9d
 clear(): void;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:59](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L59)
+Defined in: [rx-devtools/src/buffer.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L59)
 
 清空缓冲区
 
@@ -115,7 +115,7 @@ Defined in: [rx-devtools/src/buffer.ts:59](https://github.com/aiao-io/rx/blob/9d
 
 `void`
 
----
+***
 
 ### flush() \{#flush\}
 
@@ -123,7 +123,7 @@ Defined in: [rx-devtools/src/buffer.ts:59](https://github.com/aiao-io/rx/blob/9d
 flush(): SerializedEvent[];
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L52)
+Defined in: [rx-devtools/src/buffer.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L52)
 
 清空并返回所有缓冲的事件
 
@@ -131,7 +131,7 @@ Defined in: [rx-devtools/src/buffer.ts:52](https://github.com/aiao-io/rx/blob/9d
 
 [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md)[]
 
----
+***
 
 ### push() \{#push\}
 
@@ -139,15 +139,15 @@ Defined in: [rx-devtools/src/buffer.ts:52](https://github.com/aiao-io/rx/blob/9d
 push(event): void;
 ```
 
-Defined in: [rx-devtools/src/buffer.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/buffer.ts#L44)
+Defined in: [rx-devtools/src/buffer.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/buffer.ts#L44)
 
 添加事件到缓冲区
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `event`   | [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | [`SerializedEvent`](/api/rx-devtools/interfaces/SerializedEvent.md) |
 
 #### Returns
 

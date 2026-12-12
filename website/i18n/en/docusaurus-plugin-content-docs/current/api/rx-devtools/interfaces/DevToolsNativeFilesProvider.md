@@ -1,6 +1,6 @@
 # DevToolsNativeFilesProvider
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:136](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L136)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L136)
 
 原生 `files` provider；在 [DevToolsFilesProviderWithSource](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md) 之上多一个快照回收入口。
 
@@ -16,7 +16,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:136](https://github
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L174)
 
 本 provider 的声明；授权矩阵的第二层直接读它。
 
@@ -32,14 +32,14 @@ Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/r
 createChunkSink(transferId): DevToolsChunkSink;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L124)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L124)
 
 取一次已登记上传的落盘接收器。
 
 #### Parameters
 
-| Parameter    | Type     | Description                    |
-| ------------ | -------- | ------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `transferId` | `string` | `upload` 请求里声明的传输 ID。 |
 
 #### Returns
@@ -56,7 +56,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github
 
 [`DevToolsFilesProviderWithSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md).[`createChunkSink`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md#createchunksink)
 
----
+***
 
 ### createChunkSource() \{#createchunksource\}
 
@@ -64,14 +64,14 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:124](https://github
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L132)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L132)
 
 取一次已登记下载的字节源。
 
 #### Parameters
 
-| Parameter   | Type     | Description            |
-| ----------- | -------- | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `requestId` | `string` | `download` 请求的 ID。 |
 
 #### Returns
@@ -84,7 +84,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github
 
 [`DevToolsFilesProviderWithSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md).[`createChunkSource`](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md#createchunksource)
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:132](https://github
 dispose(): void;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:144](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L144)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L144)
 
 释放诊断快照仓库与其计时器。
 
@@ -105,7 +105,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:144](https://github
 幂等。快照仓库持有 15 s deadline 与 60 s cursor idle 两路计时器，session 拆除时
 必须一并回收——provider 按 session 装配，仓库因此也是 session 级资源。
 
----
+***
 
 ### invoke() \{#invoke\}
 
@@ -113,16 +113,16 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:144](https://github
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L188)
 
 执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                            |
-| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `operation` | `string`  | 已授权的操作名。                                                                                       |
-| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operation` | `string` | 已授权的操作名。 |
+| `params` | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 

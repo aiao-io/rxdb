@@ -1,14 +1,17 @@
 # DevToolsRxDB
 
 ```ts
-type DevToolsRxDB = Pick<
-  RxDB,
-  'addEventListener' | 'removeEventListener' | 'disconnectAll' | 'getAdapter' | 'version' | 'config' | 'entityManager'
-> &
-  object;
+type DevToolsRxDB = Pick<RxDB, 
+  | "addEventListener"
+  | "removeEventListener"
+  | "disconnectAll"
+  | "getAdapter"
+  | "version"
+  | "config"
+  | "entityManager"> & object;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L23)
+Defined in: [rx-devtools/src/connector-types.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L23)
 
 DevTools 实际使用的 RxDB 能力子集。
 

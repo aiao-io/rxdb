@@ -4,14 +4,14 @@
 function isWorkingTreeCaptureMountPoint(signature): boolean;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L165)
+Defined in: [rx/src/capture/capture-mount-points.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L165)
 
 判定一个写原语签名是否为捕获挂载点
 
 ## Parameters
 
-| Parameter   | Type                                                                                             | Description        |
-| ----------- | ------------------------------------------------------------------------------------------------ | ------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `signature` | [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md) | 待判定的写原语签名 |
 
 ## Returns

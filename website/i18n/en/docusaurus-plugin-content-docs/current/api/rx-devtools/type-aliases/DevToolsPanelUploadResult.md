@@ -1,17 +1,17 @@
 # DevToolsPanelUploadResult
 
 ```ts
-type DevToolsPanelUploadResult =
+type DevToolsPanelUploadResult = 
   | {
-      outcome: 'sent';
-    }
+  outcome: "sent";
+}
   | {
-      error: DevToolsErrorPayload;
-      outcome: 'failed';
-    };
+  error: DevToolsErrorPayload;
+  outcome: "failed";
+};
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L73)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L73)
 
 一次上传的结果。
 

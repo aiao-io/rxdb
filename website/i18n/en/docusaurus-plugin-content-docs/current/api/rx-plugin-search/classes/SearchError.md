@@ -1,6 +1,6 @@
 # SearchError
 
-Defined in: [rx-plugin-search/src/types.ts:121](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L121)
+Defined in: [rx-plugin-search/src/types.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L121)
 
 `@aiao/rx-plugin-search` 错误基类。
 
@@ -27,14 +27,14 @@ Defined in: [rx-plugin-search/src/types.ts:121](https://github.com/aiao-io/rx/bl
 new SearchError(message, name?): SearchError;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:130](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L130)
+Defined in: [rx-plugin-search/src/types.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L130)
 
 #### Parameters
 
-| Parameter | Type     | Default value   | Description                                                                                                                                                                                                               |
-| --------- | -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message` | `string` | `undefined`     | 错误信息                                                                                                                                                                                                                  |
-| `name?`   | `string` | `'SearchError'` | 该错误类的稳定公开标识，**必须**是字面量。 这里不能写 `new.target.name`：那读的是构造函数身份，minify 一过就退化成 `"b"` / `"x"` 这种单字母。源码单测对此免疫（源码不会被 mangle）， 退化只在装进用户项目的产物里才现形。 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `message` | `string` | `undefined` | 错误信息 |
+| `name?` | `string` | `'SearchError'` | 该错误类的稳定公开标识，**必须**是字面量。 这里不能写 `new.target.name`：那读的是构造函数身份，minify 一过就退化成 `"b"` / `"x"` 这种单字母。源码单测对此免疫（源码不会被 mangle）， 退化只在装进用户项目的产物里才现形。 |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -72,7 +72,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -86,7 +86,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -100,7 +100,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -141,7 +141,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -180,9 +180,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -193,7 +193,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -205,9 +205,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

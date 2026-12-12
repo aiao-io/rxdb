@@ -4,7 +4,7 @@
 function shouldUsePGliteWorker(options): boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L100)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L100)
 
 判断是否需要为 PGlite 启用 Web Worker。
 
@@ -13,8 +13,8 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:100](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter | Type                                                     | Description             |
-| --------- | -------------------------------------------------------- | ----------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | `Pick`&lt;`ResolvedPGliteClientOptions`, `"dataDir"`&gt; | 至少含 `dataDir` 的选项 |
 
 ## Returns

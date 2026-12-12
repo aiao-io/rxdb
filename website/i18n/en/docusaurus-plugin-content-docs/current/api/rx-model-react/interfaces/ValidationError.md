@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 字段名
 
----
+***
 
 ### message \{#message\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 错误消息
 
----
+***
 
 ### rule \{#rule\}
 

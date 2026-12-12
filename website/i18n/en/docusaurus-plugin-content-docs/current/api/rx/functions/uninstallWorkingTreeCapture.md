@@ -4,15 +4,15 @@
 function uninstallWorkingTreeCapture(target): void;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L354)
+Defined in: [rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L354)
 
 卸载捕获挂载点，把五个写原语恢复到安装前的样子
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `target`  | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 之前被 [installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 改写过的适配器实例 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`WorkingTreeCaptureMountTarget`](/api/rx/type-aliases/WorkingTreeCaptureMountTarget.md) | 之前被 [installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 改写过的适配器实例 |
 
 ## Returns
 

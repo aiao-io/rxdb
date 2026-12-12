@@ -1,27 +1,24 @@
 ---
-sidebar_label: 'MessageOfType⟨T⟩'
+sidebar_label: "MessageOfType⟨T⟩"
 ---
 
 # MessageOfType`<T>`
 
 ```ts
-type MessageOfType<T> = Extract<
-  AnyDevToolsMessage,
-  {
-    type: T;
-  }
->;
+type MessageOfType<T> = Extract<AnyDevToolsMessage, {
+  type: T;
+}>;
 ```
 
-Defined in: [rx-devtools/src/types.ts:709](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L709)
+Defined in: [rx-devtools/src/types.ts:709](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L709)
 
 按消息类型取出对应的消息定义。
 
 ## Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`MessageType`](/api/rx-devtools/type-aliases/MessageType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`MessageType`](/api/rx-devtools/type-aliases/MessageType.md) |
 
 ## Remarks
 

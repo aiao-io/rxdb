@@ -4,7 +4,7 @@
 function diffMetadata(remoteMetadata, localMetadata): DiffResult;
 ```
 
-Defined in: [rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L66)
+Defined in: [rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/diff-metadata.ts#L66)
 
 比较远程元数据与本地元数据，确定同步动作
 
@@ -13,10 +13,10 @@ Defined in: [rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/r
 
 ## Parameters
 
-| Parameter        | Type                                                                           | Description                                                                 |
-| ---------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `remoteMetadata` | [`QueryCacheEntityMetadata`](/api/rx/interfaces/QueryCacheEntityMetadata.md)[] | 来自远程 adapter 的元数据（id + updatedAt，任何 `Date.parse` 认得的时间串） |
-| `localMetadata`  | `Map`&lt;`string`, `string`&gt;                                                | 来自本地 adapter 的 Map\<id, updatedAt\>                                    |
+| `localMetadata` | `Map`&lt;`string`, `string`&gt; | 来自本地 adapter 的 Map\<id, updatedAt\> |
 
 ## Returns
 
@@ -31,7 +31,10 @@ TypeError 任一侧的 `updatedAt` 无法解析成时间点时抛出。
 ## Example
 
 ```typescript
-const diff = diffMetadata([{ id: '1', updatedAt: '2024-01-02T00:00:00Z' }], new Map([['1', '2024-01-01T00:00:00Z']]));
+const diff = diffMetadata(
+  [{ id: '1', updatedAt: '2024-01-02T00:00:00Z' }],
+  new Map([['1', '2024-01-01T00:00:00Z']])
+);
 // diff.staleIds = ['1'] - remote is newer
 ```
 

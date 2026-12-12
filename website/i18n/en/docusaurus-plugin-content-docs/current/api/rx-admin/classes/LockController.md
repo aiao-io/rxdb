@@ -1,6 +1,6 @@
 # LockController
 
-Defined in: [rx-admin/src/widgets/lock.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L72)
+Defined in: [rx-admin/src/widgets/lock.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L72)
 
 锁屏：遮住界面，密码解锁。
 
@@ -17,14 +17,14 @@ Defined in: [rx-admin/src/widgets/lock.ts:72](https://github.com/aiao-io/rx/blob
 new LockController(options): LockController;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L87)
+Defined in: [rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L87)
 
 创建控制器并读取已保存的锁定状态。
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description          |
-| --------- | ---------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`LockControllerOptions`](/api/rx-admin/interfaces/LockControllerOptions.md) | 存储、哈希器与宿主。 |
 
 #### Returns
@@ -41,7 +41,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:87](https://github.com/aiao-io/rx/blob
 get locked(): ReadableStore<boolean>;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:79](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L79)
+Defined in: [rx-admin/src/widgets/lock.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L79)
 
 是否处于锁定状态。
 
@@ -57,7 +57,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:79](https://github.com/aiao-io/rx/blob
 destroy(): void;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L146)
+Defined in: [rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L146)
 
 停止跨标签监听。
 
@@ -65,7 +65,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rx/blo
 
 `void`
 
----
+***
 
 ### hasPassword() \{#haspassword\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:146](https://github.com/aiao-io/rx/blo
 hasPassword(): boolean;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L96)
+Defined in: [rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L96)
 
 是否已设置锁屏密码；未设置时锁屏界面要求先设置。
 
@@ -81,7 +81,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rx/blob
 
 `boolean`
 
----
+***
 
 ### lock() \{#lock\}
 
@@ -89,7 +89,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:96](https://github.com/aiao-io/rx/blob
 lock(): void;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L101)
+Defined in: [rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L101)
 
 锁定界面。
 
@@ -97,7 +97,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rx/blo
 
 `void`
 
----
+***
 
 ### resetPassword() \{#resetpassword\}
 
@@ -105,7 +105,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:101](https://github.com/aiao-io/rx/blo
 resetPassword(): void;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L140)
+Defined in: [rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L140)
 
 忘记密码：清除密码并解锁。数据不受影响。
 
@@ -113,7 +113,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rx/blo
 
 `void`
 
----
+***
 
 ### setPassword() \{#setpassword\}
 
@@ -121,15 +121,15 @@ Defined in: [rx-admin/src/widgets/lock.ts:140](https://github.com/aiao-io/rx/blo
 setPassword(password): Promise<void>;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L111)
+Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L111)
 
 设置（或更换）锁屏密码并解锁。
 
 #### Parameters
 
-| Parameter  | Type     | Description |
-| ---------- | -------- | ----------- |
-| `password` | `string` | 明文密码。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `password` | `string` | 明文密码。 |
 
 #### Returns
 
@@ -139,7 +139,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blo
 
 密码为空，或环境缺少 Web Crypto 时抛错。
 
----
+***
 
 ### unlock() \{#unlock\}
 
@@ -147,7 +147,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:111](https://github.com/aiao-io/rx/blo
 unlock(): void;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L134)
+Defined in: [rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L134)
 
 直接解锁（不校验）。
 
@@ -155,7 +155,7 @@ Defined in: [rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rx/blo
 
 `void`
 
----
+***
 
 ### unlockWith() \{#unlockwith\}
 
@@ -163,15 +163,15 @@ Defined in: [rx-admin/src/widgets/lock.ts:134](https://github.com/aiao-io/rx/blo
 unlockWith(password): Promise<boolean>;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:124](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L124)
+Defined in: [rx-admin/src/widgets/lock.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L124)
 
 校验密码并解锁。
 
 #### Parameters
 
-| Parameter  | Type     | Description |
-| ---------- | -------- | ----------- |
-| `password` | `string` | 明文密码。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `password` | `string` | 明文密码。 |
 
 #### Returns
 

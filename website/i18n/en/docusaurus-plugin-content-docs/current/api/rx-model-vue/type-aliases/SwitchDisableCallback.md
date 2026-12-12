@@ -10,9 +10,9 @@ switch 禁用状态判断回调
 
 ## Parameters
 
-| Parameter | Type                       | Description                           |
-| --------- | -------------------------- | ------------------------------------- |
-| `args`    | `StylePropertyFunctionArg` | VTable 回调参数（用于获取当前行记录） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `args` | `StylePropertyFunctionArg` | VTable 回调参数（用于获取当前行记录） |
 
 ## Returns
 

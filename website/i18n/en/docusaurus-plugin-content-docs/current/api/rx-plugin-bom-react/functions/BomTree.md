@@ -4,17 +4,17 @@
 function BomTree(props): ReactElement;
 ```
 
-Defined in: [rx-plugin-bom-react/src/bom-tree.tsx:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-react/src/bom-tree.tsx#L30)
+Defined in: [rx-plugin-bom-react/src/bom-tree.tsx:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-react/src/bom-tree.tsx#L30)
 
 渲染共享控制器提供的可见 BOM 路径、候选与查询状态（对齐 Angular `ao-bom-tree`、Vue `BomTree`）。
 
 ## Parameters
 
-| Parameter        | Type                                                                                                                                                                           | Description    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| `props`          | \{ `commands`: [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md); `state`: [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md); \} | 共享状态与命令 |
-| `props.commands` | [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md)                                                                                                    | -              |
-| `props.state`    | [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md)                                                                                                          | -              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `props` | \{ `commands`: [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md); `state`: [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md); \} | 共享状态与命令 |
+| `props.commands` | [`BomViewCommands`](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md) | - |
+| `props.state` | [`BomViewState`](/api/rx-plugin-bom-react/interfaces/BomViewState.md) | - |
 
 ## Returns
 

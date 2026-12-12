@@ -1,10 +1,10 @@
 # WorkingTreeBranchFromCommitRejection
 
 ```ts
-type WorkingTreeBranchFromCommitRejection = 'unreachable_target' | 'fork_point_unknown' | 'history_rewritten';
+type WorkingTreeBranchFromCommitRejection = "unreachable_target" | "fork_point_unknown" | "history_rewritten";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L31)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L31)
 
 一个提交不能拿来建分支的成因
 

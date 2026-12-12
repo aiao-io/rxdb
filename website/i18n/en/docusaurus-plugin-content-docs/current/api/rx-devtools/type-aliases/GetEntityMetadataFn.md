@@ -1,23 +1,25 @@
 # GetEntityMetadataFn
 
 ```ts
-type GetEntityMetadataFn = (entity) => DevToolsEntityMetadata | undefined;
+type GetEntityMetadataFn = (entity) => 
+  | DevToolsEntityMetadata
+  | undefined;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:95](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L95)
+Defined in: [rx-devtools/src/connector-types.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L95)
 
 实体元数据读取函数。
 
 ## Parameters
 
-| Parameter | Type                                               |
-| --------- | -------------------------------------------------- |
-| `entity`  | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `entity` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Returns
 
-\| [`DevToolsEntityMetadata`](/api/rx-devtools/interfaces/DevToolsEntityMetadata.md)
-\| `undefined`
+  \| [`DevToolsEntityMetadata`](/api/rx-devtools/interfaces/DevToolsEntityMetadata.md)
+  \| `undefined`
 
 ## Remarks
 

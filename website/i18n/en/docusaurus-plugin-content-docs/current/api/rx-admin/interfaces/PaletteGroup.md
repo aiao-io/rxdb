@@ -1,6 +1,6 @@
 # PaletteGroup
 
-Defined in: [rx-admin/src/palette/controller.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L54)
+Defined in: [rx-admin/src/palette/controller.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L54)
 
 结果分组。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/palette/controller.ts:54](https://github.com/aiao-io/r
 readonly entries: PaletteEntry[];
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L62)
+Defined in: [rx-admin/src/palette/controller.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L62)
 
 结果。
 
----
+***
 
 ### id \{#id\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/palette/controller.ts:62](https://github.com/aiao-io/r
 readonly id: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L56)
+Defined in: [rx-admin/src/palette/controller.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L56)
 
 来源标识。
 
----
+***
 
 ### label? \{#label\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/palette/controller.ts:56](https://github.com/aiao-io/r
 readonly label?: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L60)
+Defined in: [rx-admin/src/palette/controller.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L60)
 
 标题字面量。
 
----
+***
 
 ### labelKey? \{#labelkey\}
 
@@ -48,6 +48,6 @@ Defined in: [rx-admin/src/palette/controller.ts:60](https://github.com/aiao-io/r
 readonly labelKey?: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L58)
+Defined in: [rx-admin/src/palette/controller.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L58)
 
 标题翻译键。

@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:44
 
 这一行可删除
 
----
+***
 
 ### canEdit \{#canedit\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:42
 
 这一行可编辑；否则行只读、详情以查看模式打开
 
----
+***
 
 ### deleteReason? \{#deletereason\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:48
 
 不可删除的原因；可删除时没有
 
----
+***
 
 ### editReason? \{#editreason\}
 

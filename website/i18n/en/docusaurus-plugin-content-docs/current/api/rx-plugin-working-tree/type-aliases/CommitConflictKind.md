@@ -1,10 +1,10 @@
 # CommitConflictKind
 
 ```ts
-type CommitConflictKind = 'working_tree_revision' | 'head_revision' | 'activation_revision';
+type CommitConflictKind = "working_tree_revision" | "head_revision" | "activation_revision";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L40)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L40)
 
 三次比较各自对应的冲突种类。
 

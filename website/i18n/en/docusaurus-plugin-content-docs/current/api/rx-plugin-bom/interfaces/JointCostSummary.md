@@ -1,6 +1,6 @@
 # JointCostSummary
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:21](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L21)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L21)
 
 过程净联合成本与全部主产物的稳定分配结果。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:21](https://github.com/aia
 netCost: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:22](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L22)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L22)
 
----
+***
 
 ### outputs \{#outputs\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:22](https://github.com/aia
 outputs: readonly JointCostOutput[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:23](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L23)
+Defined in: [rx-plugin-bom/src/quantity/joint-cost.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost.ts#L23)

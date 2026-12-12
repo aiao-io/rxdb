@@ -1,26 +1,26 @@
 # WorktreeUnavailableReason
 
 ```ts
-type WorktreeUnavailableReason =
-  | 'not_configured'
-  | 'unsupported_adapter'
-  | 'adapter_mismatch'
-  | 'branch_not_found'
-  | 'branch_not_materialized'
-  | 'incomplete_entities'
-  | 'unreachable_target'
-  | 'incompatible_schema'
-  | 'restoring_working_tree'
-  | 'locks_unavailable'
-  | 'in_use'
-  | 'not_found'
-  | 'schema_mismatch'
-  | 'schema_rebuild_failed'
-  | 'invalid_name'
-  | 'name_taken';
+type WorktreeUnavailableReason = 
+  | "not_configured"
+  | "unsupported_adapter"
+  | "adapter_mismatch"
+  | "branch_not_found"
+  | "branch_not_materialized"
+  | "incomplete_entities"
+  | "unreachable_target"
+  | "incompatible_schema"
+  | "restoring_working_tree"
+  | "locks_unavailable"
+  | "in_use"
+  | "not_found"
+  | "schema_mismatch"
+  | "schema_rebuild_failed"
+  | "invalid_name"
+  | "name_taken";
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
 
 检出位打不开、改不了名的原因。
 

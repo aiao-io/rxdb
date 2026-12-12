@@ -1,6 +1,6 @@
 # PGliteClientOptions
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/pglite.interface.ts#L55)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L55)
 
 PGlite 客户端配置选项
 扩展自 PGlite 原生配置
@@ -23,7 +23,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.database`
 
----
+***
 
 ### dataDir? \{#datadir\}
 
@@ -37,7 +37,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.dataDir`
 
----
+***
 
 ### debug? \{#debug\}
 
@@ -51,7 +51,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.debug`
 
----
+***
 
 ### extensions? \{#extensions\}
 
@@ -65,7 +65,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.extensions`
 
----
+***
 
 ### fs? \{#fs\}
 
@@ -79,7 +79,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.fs`
 
----
+***
 
 ### fsBundle? \{#fsbundle\}
 
@@ -93,7 +93,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.fsBundle`
 
----
+***
 
 ### icuDataDir? \{#icudatadir\}
 
@@ -107,7 +107,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.icuDataDir`
 
----
+***
 
 ### initDbStartParams? \{#initdbstartparams\}
 
@@ -121,7 +121,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.initDbStartParams`
 
----
+***
 
 ### initdbWasmModule? \{#initdbwasmmodule\}
 
@@ -135,7 +135,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.initdbWasmModule`
 
----
+***
 
 ### initialMemory? \{#initialmemory\}
 
@@ -149,7 +149,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.initialMemory`
 
----
+***
 
 ### loadDataDir? \{#loaddatadir\}
 
@@ -163,7 +163,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.loadDataDir`
 
----
+***
 
 ### noInitDb? \{#noinitdb\}
 
@@ -177,7 +177,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.noInitDb`
 
----
+***
 
 ### onStderr? \{#onstderr\}
 
@@ -189,9 +189,9 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `text`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `text` | `string` |
 
 #### Returns
 
@@ -201,7 +201,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.onStderr`
 
----
+***
 
 ### onStdout? \{#onstdout\}
 
@@ -213,9 +213,9 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `text`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `text` | `string` |
 
 #### Returns
 
@@ -225,7 +225,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.onStdout`
 
----
+***
 
 ### parsers? \{#parsers\}
 
@@ -239,7 +239,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.parsers`
 
----
+***
 
 ### pgliteWasmModule? \{#pglitewasmmodule\}
 
@@ -253,7 +253,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.pgliteWasmModule`
 
----
+***
 
 ### postgresqlconf? \{#postgresqlconf\}
 
@@ -267,7 +267,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.postgresqlconf`
 
----
+***
 
 ### relaxedDurability? \{#relaxeddurability\}
 
@@ -281,7 +281,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.relaxedDurability`
 
----
+***
 
 ### repositories? \{#repositories\}
 
@@ -289,12 +289,12 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterPGlite>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/pglite.interface.ts#L76)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L76)
 
 追加的适配器仓储（插件轴）：`BomRepository` 等自定义仓储名 → 构造器。
 与 SQLite 适配器的同名字段同口径（main 双轴注册：门面轴决定公开面、适配器轴执行 SQL）。
 
----
+***
 
 ### restoredDatabase? \{#restoreddatabase\}
 
@@ -302,7 +302,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:76](https://github.com/ai
 restoredDatabase?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/pglite.interface.ts#L70)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L70)
 
 领取 [restorePGliteDatabase](/api/rx-adapter-pglite/functions/restorePGliteDatabase.md) 恢复到内存目标得到的数据库，代替新建空库。
 
@@ -310,7 +310,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:70](https://github.com/ai
 
 只能配合内存存储使用；句柄只能被领取一次，且只能被恢复时校验过的那个 RxDB 实例、以同一组扩展领取。
 
----
+***
 
 ### serializers? \{#serializers\}
 
@@ -324,7 +324,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.serializers`
 
----
+***
 
 ### startParams? \{#startparams\}
 
@@ -338,7 +338,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 
 `PGliteOptions.startParams`
 
----
+***
 
 ### store? \{#store\}
 
@@ -346,15 +346,14 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 store?: "memory" | "idb";
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/pglite.interface.ts#L62)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L62)
 
 存储类型
-
 - 'memory': 内存存储
 - 'idb': IndexedDB 存储
-  显式传入 dataDir 时，优先使用 dataDir
+显式传入 dataDir 时，优先使用 dataDir
 
----
+***
 
 ### username? \{#username\}
 

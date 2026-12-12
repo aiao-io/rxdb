@@ -1,19 +1,19 @@
 ---
-sidebar_label: 'FindPathsQuery⟨T⟩'
+sidebar_label: "FindPathsQuery⟨T⟩"
 ---
 
 # FindPathsQuery`<T>`
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-query.interface.ts#L26)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-query.interface.ts#L26)
 
 FindPaths 查询任务
 查找两个节点之间的所有路径
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,14 +23,14 @@ FindPaths 查询任务
 options: FindPathsOptions<T>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-query.interface.ts#L28)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-query.interface.ts#L28)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'findPaths';
+type: "findPaths";
 ```
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-query.interface.ts#L27)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-query.interface.ts#L27)

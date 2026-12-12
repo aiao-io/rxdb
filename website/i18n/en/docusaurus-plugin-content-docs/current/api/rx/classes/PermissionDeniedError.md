@@ -1,6 +1,6 @@
 # PermissionDeniedError
 
-Defined in: [rx/src/entity/entity-permissions.ts:212](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/entity-permissions.ts#L212)
+Defined in: [rx/src/entity/entity-permissions.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L212)
 
 公开写入口拒绝了写操作：只许系统写（US-027），或缺少行所属作用域上的成员权限（US-029）
 
@@ -38,12 +38,12 @@ try {
 new PermissionDeniedError(violations): PermissionDeniedError;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:213](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/entity-permissions.ts#L213)
+Defined in: [rx/src/entity/entity-permissions.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L213)
 
 #### Parameters
 
-| Parameter    | Type                                                                          | Description                                                                                                                  |
-| ------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `violations` | readonly [`PermissionViolation`](/api/rx/interfaces/PermissionViolation.md)[] | 本次调用的全部违规，按 create / update / delete 排序：`'system'` 的同一实体同一操作只出现一次， 规则形式的一行一个作用域一条 |
 
 #### Returns
@@ -68,7 +68,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### message \{#message\}
 
@@ -82,7 +82,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -96,7 +96,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -110,7 +110,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### violations \{#violations\}
 
@@ -118,12 +118,12 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly violations: readonly PermissionViolation[];
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:218](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/entity-permissions.ts#L218)
+Defined in: [rx/src/entity/entity-permissions.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L218)
 
 本次调用的全部违规，按 create / update / delete 排序：`'system'` 的同一实体同一操作只出现一次，
 规则形式的一行一个作用域一条
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -164,7 +164,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -203,9 +203,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -216,7 +216,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -228,9 +228,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

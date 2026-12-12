@@ -9,7 +9,6 @@ Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d
 根据 EntityMetadata 构建可编辑的 VTable 列定义
 
 按照以下顺序排列列：
-
 1. ID 列
 2. 普通属性列（跳过 SKIP_FIELDS 和 DISPLAY_ONLY_FIELDS）
 3. 计算属性列
@@ -20,9 +19,9 @@ Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d
 
 ## Parameters
 
-| Parameter  | Type                                                                                             | Description  |
-| ---------- | ------------------------------------------------------------------------------------------------ | ------------ |
-| `source`   | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                       | 实体元数据   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
 | `options?` | [`BuildEditableColumnsOptions`](/api/rx-model-angular/interfaces/BuildEditableColumnsOptions.md) | 可选构建选项 |
 
 ## Returns

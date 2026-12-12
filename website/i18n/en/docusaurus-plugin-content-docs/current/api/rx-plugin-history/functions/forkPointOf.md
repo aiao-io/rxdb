@@ -4,7 +4,7 @@
 function forkPointOf(branch): number;
 ```
 
-Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/find-switch-branch-step.ts#L69)
+Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/find-switch-branch-step.ts#L69)
 
 **`Internal`**
 
@@ -20,9 +20,9 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:69](https://github
 
 ## Parameters
 
-| Parameter | Type                                          | Description |
-| --------- | --------------------------------------------- | ----------- |
-| `branch`  | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 分支行      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `branch` | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md) | 分支行 |
 
 ## Returns
 

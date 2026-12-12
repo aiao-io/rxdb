@@ -1,26 +1,30 @@
 # buildBreadcrumb()
 
 ```ts
-function buildBreadcrumb<T>(nodes, url, home?): BreadcrumbItem<T>[];
+function buildBreadcrumb<T>(
+   nodes, 
+   url, 
+   home?
+): BreadcrumbItem<T>[];
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:122](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L122)
+Defined in: [rx-admin/src/layout/menu.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L122)
 
 构建面包屑。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                                                      | Description                                              |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[]  | 菜单树。                                                 |
-| `url`     | `string`                                                                  | 当前地址。                                               |
-| `home?`   | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`T`&gt; | 首页项；传入时作为第一项（对应 `breadcrumb.showHome`）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `nodes` | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。 |
+| `url` | `string` | 当前地址。 |
+| `home?` | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`T`&gt; | 首页项；传入时作为第一项（对应 `breadcrumb.showHome`）。 |
 
 ## Returns
 

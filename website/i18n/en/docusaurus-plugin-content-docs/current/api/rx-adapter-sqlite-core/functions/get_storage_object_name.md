@@ -1,20 +1,24 @@
 # get_storage_object_name()
 
 ```ts
-function get_storage_object_name(constraintName, metadata, tableSet): string;
+function get_storage_object_name(
+   constraintName, 
+   metadata, 
+   tableSet
+): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L156)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L156)
 
 库级约束对象（条件唯一索引、区间排他约束）在给定表集里的对象名。
 
 ## Parameters
 
-| Parameter        | Type                                                       | Description                                       |
-| ---------------- | ---------------------------------------------------------- | ------------------------------------------------- |
-| `constraintName` | `string`                                                   | 核心给出的确定性约束名（`storageConstraintName`） |
-| `metadata`       | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 约束所在实体的元数据                              |
-| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  | 表集                                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `constraintName` | `string` | 核心给出的确定性约束名（`storageConstraintName`） |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 约束所在实体的元数据 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 表集 |
 
 ## Returns
 

@@ -4,16 +4,16 @@
 function useBomView(db, input): BomViewBinding;
 ```
 
-Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-react/src/use-bom-view.ts#L31)
+Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-react/src/use-bom-view.ts#L31)
 
 订阅显式数据库下的 BOM 视图，返回 React 快照与共享命令。
 
 ## Parameters
 
-| Parameter | Type                                                                  | Description                                       |
-| --------- | --------------------------------------------------------------------- | ------------------------------------------------- |
-| `db`      | [`RxDB`](/api/rx/classes/RxDB.md)                                     | 已连接并安装BOM插件的显式数据库，可供多份绑定使用 |
-| `input`   | [`BomViewInput`](/api/rx-plugin-bom-react/interfaces/BomViewInput.md) | 完整解析上下文、目标、计划量、预算与公式参数      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `db` | [`RxDB`](/api/rx/classes/RxDB.md) | 已连接并安装BOM插件的显式数据库，可供多份绑定使用 |
+| `input` | [`BomViewInput`](/api/rx-plugin-bom-react/interfaces/BomViewInput.md) | 完整解析上下文、目标、计划量、预算与公式参数 |
 
 ## Returns
 

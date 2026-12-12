@@ -4,16 +4,16 @@
 function searchOptionsEqual(left, right): boolean;
 ```
 
-Defined in: [rx-plugin-search/src/core/options-equality.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/options-equality.ts#L53)
+Defined in: [rx-plugin-search/src/core/options-equality.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/options-equality.ts#L53)
 
 判断两份 [SearchOptions](/api/rx-plugin-search/interfaces/SearchOptions.md) 在**重建 `SearchHandle` 的意义上**是否等价。
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description                            |
-| --------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
-| `left`    | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 上一次生效的选项；`undefined` 表示未传 |
-| `right`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 本次传入的选项；`undefined` 表示未传   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `left` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 上一次生效的选项；`undefined` 表示未传 |
+| `right` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) \| `undefined` | 本次传入的选项；`undefined` 表示未传 |
 
 ## Returns
 

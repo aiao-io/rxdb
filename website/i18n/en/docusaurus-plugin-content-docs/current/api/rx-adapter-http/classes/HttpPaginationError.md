@@ -1,6 +1,6 @@
 # HttpPaginationError
 
-Defined in: [rx-adapter-http/src/errors.ts:159](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L159)
+Defined in: [rx-adapter-http/src/errors.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L159)
 
 翻页过程中检测到退化的 handler / 远端（US-212 AC#7）。
 
@@ -25,14 +25,14 @@ AC#7 要求的「各自抛可区分的错误」由 `reason` 满足，且四条�
 new HttpPaginationError(reason, message): HttpPaginationError;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:160](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L160)
+Defined in: [rx-adapter-http/src/errors.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L160)
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
-| `reason`  | [`HttpPaginationFailure`](/api/rx-adapter-http/type-aliases/HttpPaginationFailure.md) |
-| `message` | `string`                                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `reason` | [`HttpPaginationFailure`](/api/rx-adapter-http/type-aliases/HttpPaginationFailure.md) |
+| `message` | `string` |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`cause`](/api/rx-adapter-http/classes/HttpAdapterError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -64,13 +64,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L29)
 
 #### Inherited from
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`code`](/api/rx-adapter-http/classes/HttpAdapterError.md#code)
 
----
+***
 
 ### message \{#message\}
 
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`message`](/api/rx-adapter-http/classes/HttpAdapterError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`name`](/api/rx-adapter-http/classes/HttpAdapterError.md#name)
 
----
+***
 
 ### reason \{#reason\}
 
@@ -106,9 +106,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: HttpPaginationFailure;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:161](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L161)
+Defined in: [rx-adapter-http/src/errors.ts:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L161)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -122,7 +122,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`stack`](/api/rx-adapter-http/classes/HttpAdapterError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -163,7 +163,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -202,9 +202,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -215,7 +215,7 @@ a();
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`captureStackTrace`](/api/rx-adapter-http/classes/HttpAdapterError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -227,9 +227,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

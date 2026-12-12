@@ -1,6 +1,6 @@
 # BoardShellController
 
-Defined in: [rx-plugin-board/src/board-shell.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L188)
+Defined in: [rx-plugin-board/src/board-shell.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L188)
 
 看板宿主外壳编排（US-537 状态流的宿主半边）。
 
@@ -22,12 +22,12 @@ Defined in: [rx-plugin-board/src/board-shell.ts:188](https://github.com/aiao-io/
 new BoardShellController(options): BoardShellController;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:208](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L208)
+Defined in: [rx-plugin-board/src/board-shell.ts:208](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L208)
 
 #### Parameters
 
-| Parameter | Type                                                                        | Description                                          |
-| --------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`BoardShellOptions`](/api/rx-plugin-board/interfaces/BoardShellOptions.md) | 宿主配置：实例工厂、适配器名、可选的演示数据与运行时 |
 
 #### Returns
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:208](https://github.com/aiao-io/
 readonly state$: Observable<BoardShellState>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:198](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L198)
+Defined in: [rx-plugin-board/src/board-shell.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L198)
 
 外壳状态流（立即发出当前快照）。
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:198](https://github.com/aiao-io/
 get state(): BoardShellState;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L201)
+Defined in: [rx-plugin-board/src/board-shell.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L201)
 
 当前状态快照。
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:201](https://github.com/aiao-io/
 destroy(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:316](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L316)
+Defined in: [rx-plugin-board/src/board-shell.ts:316](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L316)
 
 拆除：退订存储事件、取消待确认的操作、断开当前看板连接；之后的状态变化一律忽略。
 
@@ -84,7 +84,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:316](https://github.com/aiao-io/
 
 断开失败时抛出原错误（由组件记录）
 
----
+***
 
 ### downloadBackup() \{#downloadbackup\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:316](https://github.com/aiao-io/
 downloadBackup(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:298](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L298)
+Defined in: [rx-plugin-board/src/board-shell.ts:298](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L298)
 
 导出当前看板：归档完整生成后才交给浏览器下载（看板视图的导出回调）。
 
@@ -104,7 +104,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:298](https://github.com/aiao-io/
 
 Error 没有打开的看板；适配器不支持备份
 
----
+***
 
 ### resetDemo() \{#resetdemo\}
 
@@ -112,7 +112,7 @@ Error 没有打开的看板；适配器不支持备份
 resetDemo(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:249](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L249)
+Defined in: [rx-plugin-board/src/board-shell.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L249)
 
 工具菜单「重置为演示数据」：确认后在新库名上装载种子并切过去，当前看板留在原库。
 
@@ -120,7 +120,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:249](https://github.com/aiao-io/
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### restoreFromFile() \{#restorefromfile\}
 
@@ -128,21 +128,21 @@ Defined in: [rx-plugin-board/src/board-shell.ts:249](https://github.com/aiao-io/
 restoreFromFile(archive): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:263](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L263)
+Defined in: [rx-plugin-board/src/board-shell.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L263)
 
 从备份恢复：已有看板先确认；恢复到新库名后整页重载，读回成功才切换（US-537）。
 
 #### Parameters
 
-| Parameter | Type   | Description             |
-| --------- | ------ | ----------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `archive` | `Blob` | 用户选择的 `.rxdb` 归档 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### settleConfirm() \{#settleconfirm\}
 
@@ -150,21 +150,21 @@ Defined in: [rx-plugin-board/src/board-shell.ts:263](https://github.com/aiao-io/
 settleConfirm(confirmed): void;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:286](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L286)
+Defined in: [rx-plugin-board/src/board-shell.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L286)
 
 回应确认对话框。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                 |
-| ----------- | --------- | ------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `confirmed` | `boolean` | 用户点了确认为 `true`，取消或关闭为 `false` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### start() \{#start\}
 
@@ -172,7 +172,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:286](https://github.com/aiao-io/
 start(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:227](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L227)
+Defined in: [rx-plugin-board/src/board-shell.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L227)
 
 启动：订阅活动位置变更，按记录完成待切换、清理中断的恢复、打开活动库或停在启动选择。
 
@@ -182,7 +182,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:227](https://github.com/aiao-io/
 
 启动流程结束（失败已写进 [BoardShellState.error](/api/rx-plugin-board/interfaces/BoardShellState.md#error)，不抛出）
 
----
+***
 
 ### startEmpty() \{#startempty\}
 
@@ -190,7 +190,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:227](https://github.com/aiao-io/
 startEmpty(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:239](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L239)
+Defined in: [rx-plugin-board/src/board-shell.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L239)
 
 启动选择「新建空看板」：在新库名上建库并打开。
 
@@ -198,7 +198,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:239](https://github.com/aiao-io/
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### startSeed() \{#startseed\}
 
@@ -206,7 +206,7 @@ Defined in: [rx-plugin-board/src/board-shell.ts:239](https://github.com/aiao-io/
 startSeed(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:244](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-shell.ts#L244)
+Defined in: [rx-plugin-board/src/board-shell.ts:244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L244)
 
 启动选择「装载演示数据」：在新库名上建库、装载种子并打开。
 

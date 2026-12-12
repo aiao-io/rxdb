@@ -17,8 +17,8 @@ Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.
 
 #### Parameters
 
-| Parameter  | Type                                                                         | Description                              |
-| ---------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`SchemaParserOptions`](/api/rx-model-vue/interfaces/SchemaParserOptions.md) | 解析器配置（含关系目标字段递归解析缓存） |
 
 #### Returns
@@ -39,8 +39,8 @@ Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description     |
-| ---------- | ---------------------------------------------------------- | --------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | RxDB 实体元数据 |
 
 #### Returns
@@ -57,7 +57,7 @@ const fields = parser.parse(userMetadata);
 // [{ name: 'id', displayName: 'ID', type: 'string' }, ...]
 ```
 
----
+***
 
 ### parseMany() \{#parsemany\}
 
@@ -71,8 +71,8 @@ Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.
 
 #### Parameters
 
-| Parameter     | Type                                                                                                      | Description            |
-| ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;&gt; | 实体名称到元数据的映射 |
 
 #### Returns

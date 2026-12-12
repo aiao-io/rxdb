@@ -1,6 +1,6 @@
 # RxDBLocalAdapterCapabilityError
 
-Defined in: [rx/src/RxDBError.ts:120](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L120)
+Defined in: [rx/src/RxDBError.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L120)
 
 被配置为 `sync.local` 的适配器跑不了系统引导 —— 缺 `RxDB.connect()` 本地分支要调的成员。
 
@@ -41,14 +41,14 @@ try {
 new RxDBLocalAdapterCapabilityError(adapterName, missing): RxDBLocalAdapterCapabilityError;
 ```
 
-Defined in: [rx/src/RxDBError.ts:123](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L123)
+Defined in: [rx/src/RxDBError.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L123)
 
 #### Parameters
 
-| Parameter     | Type                | Description                        |
-| ------------- | ------------------- | ---------------------------------- |
-| `adapterName` | `string`            | 配置里 `sync.local.adapter` 的名字 |
-| `missing`     | readonly `string`[] | 缺失的成员名，按声明顺序           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `adapterName` | `string` | 配置里 `sync.local.adapter` 的名字 |
+| `missing` | readonly `string`[] | 缺失的成员名，按声明顺序 |
 
 #### Returns
 
@@ -66,11 +66,11 @@ Defined in: [rx/src/RxDBError.ts:123](https://github.com/aiao-io/rx/blob/9d98c94
 readonly adapterName: string;
 ```
 
-Defined in: [rx/src/RxDBError.ts:125](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L125)
+Defined in: [rx/src/RxDBError.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L125)
 
 配置里 `sync.local.adapter` 的名字
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -92,9 +92,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "RX_LOCAL_ADAPTER_CAPABILITY_MISSING";
 ```
 
-Defined in: [rx/src/RxDBError.ts:121](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L121)
+Defined in: [rx/src/RxDBError.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L121)
 
----
+***
 
 ### message \{#message\}
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### missing \{#missing\}
 
@@ -116,11 +116,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly missing: readonly string[];
 ```
 
-Defined in: [rx/src/RxDBError.ts:127](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L127)
+Defined in: [rx/src/RxDBError.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L127)
 
 缺失的成员名，按声明顺序
 
----
+***
 
 ### name \{#name\}
 
@@ -134,7 +134,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -148,7 +148,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -189,7 +189,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -228,9 +228,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -241,7 +241,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -253,9 +253,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -1,6 +1,6 @@
 # EdgeInfo
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L72)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L72)
 
 边信息（基础）
 
@@ -14,12 +14,12 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://githu
 ### direction \{#direction\}
 
 ```ts
-direction: 'in' | 'out';
+direction: "in" | "out";
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L75)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L75)
 
----
+***
 
 ### sourceId \{#sourceid\}
 
@@ -27,9 +27,9 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://githu
 sourceId: string;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L73)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L73)
 
----
+***
 
 ### targetId \{#targetid\}
 
@@ -37,4 +37,4 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://githu
 targetId: string;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L74)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L74)

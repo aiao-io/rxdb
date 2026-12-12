@@ -1,6 +1,6 @@
 # SearchBackend
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L54)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L54)
 
 一种全文搜索后端的完整实现。
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:54](https://github.c
 readonly capabilities: SearchBackendCapabilities;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L58)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L58)
 
 后端声明的能力
 
----
+***
 
 ### id \{#id\}
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:58](https://github.c
 readonly id: SearchBackendId;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L56)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L56)
 
 后端标识
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:56](https://github.c
 assertCapabilities(executor, adapter): Promise<void>;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L90)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L90)
 
 对着**活连接**实测后端所需的存储能力，缺失即抛。
 
@@ -45,10 +45,10 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:90](https://github.c
 
 #### Parameters
 
-| Parameter  | Type                                                                           | Description                       |
-| ---------- | ------------------------------------------------------------------------------ | --------------------------------- |
-| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 引导期 SQL 执行器                 |
-| `adapter`  | `string`                                                                       | 当前 adapter 名（仅用于错误归因） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 引导期 SQL 执行器 |
+| `adapter` | `string` | 当前 adapter 名（仅用于错误归因） |
 
 #### Returns
 
@@ -58,29 +58,29 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:90](https://github.c
 
 能力缺失时，带可判别的原因
 
----
+***
 
 ### bindPlan() \{#bindplan\}
 
 ```ts
 bindPlan(
-   plan,
-   metadata,
+   plan, 
+   metadata, 
    tableSet
 ): Promise<FtsInstallPlan>;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L116)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L116)
 
 把计划绑到一套业务表上（US-314 B2.5）：物理位置按适配器的表名解析器换成那套表的。
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description                                  |
-| ---------- | ---------------------------------------------------------------------- | -------------------------------------------- |
-| `plan`     | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) | 由实体元数据推导出的安装计划                 |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)             | 计划所属实体的元数据                         |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)              | 要绑的那套表；不是它成员的实体照旧落在主表集 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `plan` | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) | 由实体元数据推导出的安装计划 |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 计划所属实体的元数据 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 要绑的那套表；不是它成员的实体照旧落在主表集 |
 
 #### Returns
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:116](https://github.
 
 安装与查询都只认绑过的计划。物理命名归适配器所有，后端不自己拼：拼错一处，影子表上的全文索引就建到、查到主表上。
 
----
+***
 
 ### compile() \{#compile\}
 
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:116](https://github.
 compile(query): CompiledQuery | null;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L69)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L69)
 
 把用户输入编译为该后端的匹配表达式。
 
@@ -109,9 +109,9 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.c
 
 #### Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `query`   | `string` | 原始输入    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `query` | `string` | 原始输入 |
 
 #### Returns
 
@@ -119,7 +119,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.c
 
 编译结果；归一化后为空时返回 `null`（不视为错误）
 
----
+***
 
 ### createEngine() \{#createengine\}
 
@@ -127,49 +127,49 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:69](https://github.c
 createEngine(executor): SearchEngine;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L135)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L135)
 
 绑定查询执行器，产出与后端无关的 [SearchEngine](/api/rx-plugin-search/interfaces/SearchEngine.md)。
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description       |
-| ---------- | ------------------------------------------------------------------ | ----------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `executor` | [`FtsExecutor`](/api/rx-plugin-search/type-aliases/FtsExecutor.md) | 查询期 SQL 执行器 |
 
 #### Returns
 
 [`SearchEngine`](/api/rx-plugin-search/interfaces/SearchEngine.md)
 
----
+***
 
 ### install() \{#install\}
 
 ```ts
 install(
-   plan,
-   executor,
+   plan, 
+   executor, 
    migrationStore
 ): Promise<InstallFtsResult>;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L99)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L99)
 
 安装单个实体的全文索引；幂等，且中断后可判定（US-703 AC#4 / AC#7）。
 
 #### Parameters
 
-| Parameter        | Type                                                                               | Description                  |
-| ---------------- | ---------------------------------------------------------------------------------- | ---------------------------- |
-| `plan`           | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)             | 由实体元数据推导出的安装计划 |
-| `executor`       | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md)     | 引导期 SQL 执行器            |
-| `migrationStore` | [`MigrationRecordStore`](/api/rx-plugin-search/interfaces/MigrationRecordStore.md) | 迁移记录读写                 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `plan` | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) | 由实体元数据推导出的安装计划 |
+| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 引导期 SQL 执行器 |
+| `migrationStore` | [`MigrationRecordStore`](/api/rx-plugin-search/interfaces/MigrationRecordStore.md) | 迁移记录读写 |
 
 #### Returns
 
 `Promise`&lt;[`InstallFtsResult`](/api/rx-plugin-search/interfaces/InstallFtsResult.md)&gt;
 
----
+***
 
 ### installForTableSet() \{#installfortableset\}
 
@@ -177,16 +177,16 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:99](https://github.c
 installForTableSet(plan, executor): Promise<InstallFtsResult>;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L128)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L128)
 
 给一套可写检出位的影子表装全文索引并回填（US-314 B2.5）；幂等，不写迁移记录。
 
 #### Parameters
 
-| Parameter  | Type                                                                           | Description                                                   |
-| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `plan`     | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)         | 已经绑到那套表上的计划（[SearchBackend.bindPlan](#bindplan)） |
-| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 建表集或补建那笔事务的执行器                                  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `plan` | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) | 已经绑到那套表上的计划（[SearchBackend.bindPlan](#bindplan)） |
+| `executor` | [`RuntimeSqlExecutor`](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md) | 建表集或补建那笔事务的执行器 |
 
 #### Returns
 
@@ -197,7 +197,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:128](https://github.
 迁移记录只记主表集：签名漂移在主表集那次 [SearchBackend.install](#install) 就报了。影子表随检出位建、随检出位删，
 结构齐全就跳过，缺了就补齐。
 
----
+***
 
 ### installMigrationPrefix() \{#installmigrationprefix\}
 
@@ -205,7 +205,7 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:128](https://github.
 installMigrationPrefix(tableName): string;
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L78)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/backend/search-backend.ts#L78)
 
 该后端在 `rxdb_migration` 表中使用的 install 记录前缀。
 
@@ -213,9 +213,9 @@ Defined in: [rx-plugin-search/src/backend/search-backend.ts:78](https://github.c
 
 #### Parameters
 
-| Parameter   | Type     | Description |
-| ----------- | -------- | ----------- |
-| `tableName` | `string` | 物理表名    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `tableName` | `string` | 物理表名 |
 
 #### Returns
 

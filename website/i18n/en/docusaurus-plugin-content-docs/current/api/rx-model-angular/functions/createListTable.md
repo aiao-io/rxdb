@@ -1,7 +1,14 @@
 # createListTable()
 
 ```ts
-function createListTable(container, records, columns, isDarkMode, options?, i18n?): ListTableAll;
+function createListTable(
+   container, 
+   records, 
+   columns, 
+   isDarkMode, 
+   options?, 
+   i18n?
+): ListTableAll;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:36
@@ -10,14 +17,14 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:36
 
 ## Parameters
 
-| Parameter    | Type                                                                           | Description                    |
-| ------------ | ------------------------------------------------------------------------------ | ------------------------------ |
-| `container`  | `HTMLElement`                                                                  | 挂载容器元素                   |
-| `records`    | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
-| `columns`    | `ColumnsDefine` \| `undefined`                                                 | 列定义                         |
-| `isDarkMode` | `boolean`                                                                      | 是否暗色主题                   |
-| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                                 | 额外选项（可选），覆盖默认配置 |
-| `i18n?`      | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)                   | -                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `container` | `HTMLElement` | 挂载容器元素 |
+| `records` | [`EntityTableRecord`](/api/rx-model-angular/interfaces/EntityTableRecord.md)[] | 表格行数据 |
+| `columns` | `ColumnsDefine` \| `undefined` | 列定义 |
+| `isDarkMode` | `boolean` | 是否暗色主题 |
+| `options?` | `Partial`&lt;`ListTableConstructorOptions`&gt; | 额外选项（可选），覆盖默认配置 |
+| `i18n?` | [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

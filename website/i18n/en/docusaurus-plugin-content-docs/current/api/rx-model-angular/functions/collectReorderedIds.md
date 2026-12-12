@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:51
 
 ## Parameters
 
-| Parameter | Type           | Description    |
-| --------- | -------------- | -------------- |
-| `table`   | `ListTableAll` | 目标表格实例   |
-| `idField` | `string`       | 记录 ID 字段名 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
+| `idField` | `string` | 记录 ID 字段名 |
 
 ## Returns
 

@@ -174,13 +174,13 @@ import { CodeEditor } from '@aiao/code-editor-angular';
 
 ## Classes
 
-| Class                                                        | Description             |
-| ------------------------------------------------------------ | ----------------------- |
+| Class | Description |
+| ------ | ------ |
 | [CodeEditor](/api/code-editor-angular/classes/CodeEditor.md) | CodeEditor Angular 组件 |
 
 ## Type Aliases
 
-| Type Alias                                                                  | Description           |
-| --------------------------------------------------------------------------- | --------------------- |
+| Type Alias | Description |
+| ------ | ------ |
 | [CodeEditorSetup](/api/code-editor-angular/type-aliases/CodeEditorSetup.md) | CodeMirror 预设配置。 |
-| [CodeEditorTheme](/api/code-editor-angular/type-aliases/CodeEditorTheme.md) | CodeEditor 主题类型   |
+| [CodeEditorTheme](/api/code-editor-angular/type-aliases/CodeEditorTheme.md) | CodeEditor 主题类型 |

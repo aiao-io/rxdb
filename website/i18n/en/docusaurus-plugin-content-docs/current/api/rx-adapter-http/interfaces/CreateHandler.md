@@ -1,6 +1,6 @@
 # CreateHandler
 
-Defined in: [rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L176)
+Defined in: [rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L176)
 
 `create` 的协议 mapping。
 
@@ -12,16 +12,16 @@ Defined in: [rx-adapter-http/src/http.interface.ts:176](https://github.com/aiao-
 parse(body, ctx): unknown;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L188)
+Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L188)
 
 解析响应体为**写入后**的完整实体（远端可能补了 id / updatedAt）。
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `body`    | `unknown`                                                           |
-| `ctx`     | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `body` | `unknown` |
+| `ctx` | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
 
@@ -35,7 +35,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-
 
 回执带 `updatedAt` 时须是带时区的 ISO 8601，适配器归一后才交给 core（与 metadata 同口径）。
 
----
+***
 
 ### request() \{#request\}
 
@@ -43,13 +43,13 @@ Defined in: [rx-adapter-http/src/http.interface.ts:188](https://github.com/aiao-
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L177)
+Defined in: [rx-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L177)
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `ctx`     | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | [`CreateContext`](/api/rx-adapter-http/interfaces/CreateContext.md) |
 
 #### Returns
 

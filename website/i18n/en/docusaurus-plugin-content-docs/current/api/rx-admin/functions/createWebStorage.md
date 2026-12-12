@@ -4,16 +4,16 @@
 function createWebStorage(kind, host?): StorageLike;
 ```
 
-Defined in: [rx-admin/src/storage.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/storage.ts#L56)
+Defined in: [rx-admin/src/storage.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/storage.ts#L56)
 
 包装浏览器存储。
 
 ## Parameters
 
-| Parameter | Type                     | Default value | Description                     |
-| --------- | ------------------------ | ------------- | ------------------------------- |
-| `kind`    | `"session"` \| `"local"` | `undefined`   | `local` 或 `session`。          |
-| `host?`   | `WebStorageHost`         | `globalThis`  | 宿主对象，缺省为 `globalThis`。 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `kind` | `"session"` \| `"local"` | `undefined` | `local` 或 `session`。 |
+| `host?` | `WebStorageHost` | `globalThis` | 宿主对象，缺省为 `globalThis`。 |
 
 ## Returns
 

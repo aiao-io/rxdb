@@ -18,8 +18,8 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:101
 
 ## Parameters
 
-| Parameter    | Type     |
-| ------------ | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entityName` | `string` |
 | `namespace?` | `string` |
 

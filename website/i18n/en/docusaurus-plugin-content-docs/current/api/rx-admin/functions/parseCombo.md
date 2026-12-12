@@ -4,15 +4,15 @@
 function parseCombo(combo): ParsedCombo;
 ```
 
-Defined in: [rx-admin/src/shortcuts/combo.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/combo.ts#L72)
+Defined in: [rx-admin/src/shortcuts/combo.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L72)
 
 解析组合键文本，如 `Mod+K`、`Alt+Shift+L`、`Mod+,`。
 
 ## Parameters
 
-| Parameter | Type     | Description                                        |
-| --------- | -------- | -------------------------------------------------- |
-| `combo`   | `string` | 以 `+` 连接的修饰键与主键；主键为加号时写 `Plus`。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `combo` | `string` | 以 `+` 连接的修饰键与主键；主键为加号时写 `Plus`。 |
 
 ## Returns
 

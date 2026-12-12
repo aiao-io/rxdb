@@ -1,6 +1,6 @@
 # Oo1Static
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L73)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L73)
 
 sqlite-wasm 模块导出对象的最小契约：capi、oo1 命名空间与版本信息。
 
@@ -12,9 +12,9 @@ sqlite-wasm 模块导出对象的最小契约：capi、oo1 命名空间与版本
 capi: Oo1Capi;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L74)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L74)
 
----
+***
 
 ### config? \{#config\}
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao
 config?: object;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L75)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L75)
 
 #### error
 
@@ -32,8 +32,8 @@ error: (...args) => void;
 
 ##### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
+| Parameter | Type |
+| ------ | ------ |
 | ...`args` | `unknown`[] |
 
 ##### Returns
@@ -48,15 +48,15 @@ warn: (...args) => void;
 
 ##### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
+| Parameter | Type |
+| ------ | ------ |
 | ...`args` | `unknown`[] |
 
 ##### Returns
 
 `void`
 
----
+***
 
 ### oo1 \{#oo1\}
 
@@ -64,7 +64,7 @@ warn: (...args) => void;
 oo1: object;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L80)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L80)
 
 #### DB
 
@@ -74,11 +74,11 @@ DB: new (filename?, flags?, vfs?) => Oo1Database;
 
 ##### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filename?` | `string` |
-| `flags?`    | `string` |
-| `vfs?`      | `string` |
+| `flags?` | `string` |
+| `vfs?` | `string` |
 
 ##### Returns
 
@@ -92,16 +92,16 @@ OpfsDb?: new (filename?, flags?) => Oo1Database;
 
 ##### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filename?` | `string` |
-| `flags?`    | `string` |
+| `flags?` | `string` |
 
 ##### Returns
 
 [`Oo1Database`](/api/rx-adapter-sqlite-core/interfaces/Oo1Database.md)
 
----
+***
 
 ### opfs? \{#opfs\}
 
@@ -109,9 +109,9 @@ OpfsDb?: new (filename?, flags?) => Oo1Database;
 opfs?: unknown;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L79)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L79)
 
----
+***
 
 ### version \{#version\}
 
@@ -119,7 +119,7 @@ Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao
 version: object;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L84)
+Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L84)
 
 #### downloadVersion
 

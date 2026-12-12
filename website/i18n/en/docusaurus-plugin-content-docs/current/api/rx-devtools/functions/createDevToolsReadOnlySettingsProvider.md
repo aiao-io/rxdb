@@ -4,14 +4,14 @@
 function createDevToolsReadOnlySettingsProvider(descriptor): DevToolsProvider;
 ```
 
-Defined in: [rx-devtools/src/provider/read-only-settings.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/read-only-settings.ts#L30)
+Defined in: [rx-devtools/src/provider/read-only-settings.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/read-only-settings.ts#L30)
 
 用给定 descriptor 建一个只读 `settings` provider。
 
 ## Parameters
 
-| Parameter    | Type                                                                                      | Description                                                |
-| ------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `descriptor` | [`DevToolsProviderDescriptor`](/api/rx-devtools/interfaces/DevToolsProviderDescriptor.md) | 该端的 settings descriptor；`operations` 只应含 `export`。 |
 
 ## Returns

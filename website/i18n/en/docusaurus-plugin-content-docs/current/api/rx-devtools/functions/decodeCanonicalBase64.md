@@ -4,15 +4,15 @@
 function decodeCanonicalBase64(value): Uint8Array<ArrayBufferLike> | undefined;
 ```
 
-Defined in: [rx-devtools/src/v2/base64.ts:85](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/base64.ts#L85)
+Defined in: [rx-devtools/src/v2/base64.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/base64.ts#L85)
 
 解码 RFC 4648 标准 base64，并要求输入是该字节序列的**规范**编码。
 
 ## Parameters
 
-| Parameter | Type      | Description                      |
-| --------- | --------- | -------------------------------- |
-| `value`   | `unknown` | 待解码值；非字符串一律视为非法。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | 待解码值；非字符串一律视为非法。 |
 
 ## Returns
 

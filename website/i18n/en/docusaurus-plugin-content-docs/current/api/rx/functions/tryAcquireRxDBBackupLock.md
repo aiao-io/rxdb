@@ -4,16 +4,16 @@
 function tryAcquireRxDBBackupLock(name, mode): Promise<RxDBBackupHeldLock | null>;
 ```
 
-Defined in: [rx/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L34)
+Defined in: [rx/src/backup/backup-lock.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-lock.ts#L34)
 
 立即尝试获取锁，拿不到就返回 `null`，不排队。
 
 ## Parameters
 
-| Parameter | Type       | Description                             |
-| --------- | ---------- | --------------------------------------- |
-| `name`    | `string`   | 锁名                                    |
-| `mode`    | `LockMode` | `exclusive` 给恢复，`shared` 给正常连接 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 锁名 |
+| `mode` | `LockMode` | `exclusive` 给恢复，`shared` 给正常连接 |
 
 ## Returns
 

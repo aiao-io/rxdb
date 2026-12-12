@@ -1,29 +1,34 @@
 # useRepositoryQuery()
 
 ```ts
-function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
+function useRepositoryQuery<T, TOptions, RT>(
+   EntityType, 
+   method, 
+   defaultValue, 
+   options
+): RxDBResource<RT>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L45)
+Defined in: [rx-angular/src/hooks.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L45)
 
 将实体仓库的 Observable 查询转换为惰性 Angular Signal 资源。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                |
-| <a id="type-parameter-rt"></a> `RT`                                                            |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-toptions"></a> `TOptions` |
+| <a id="type-parameter-rt"></a> `RT` |
 
 ## Parameters
 
-| Parameter      | Type                                                                         | Description                        |
-| -------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
-| `EntityType`   | `T`                                                                          | 实体类型                           |
-| `method`       | `string`                                                                     | 仓库静态查询方法名                 |
-| `defaultValue` | `RT`                                                                         | 首次订阅前的默认值                 |
-| `options`      | [`UseOptions`](/api/rx-angular/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询参数或返回查询参数的响应式函数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | `T` | 实体类型 |
+| `method` | `string` | 仓库静态查询方法名 |
+| `defaultValue` | `RT` | 首次订阅前的默认值 |
+| `options` | [`UseOptions`](/api/rx-angular/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询参数或返回查询参数的响应式函数 |
 
 ## Returns
 

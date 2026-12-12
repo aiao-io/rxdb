@@ -4,16 +4,16 @@
 function effectiveDomainsOverlap(a, b): object;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:135](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L135)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L135)
 
 两个有效域是否重叠（三维**同时**相交才算重叠，AC#5）。
 
 ## Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
-| `a`       | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
-| `b`       | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `a` | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
+| `b` | [`EffectiveDomain`](/api/rx-plugin-bom/interfaces/EffectiveDomain.md) |
 
 ## Returns
 

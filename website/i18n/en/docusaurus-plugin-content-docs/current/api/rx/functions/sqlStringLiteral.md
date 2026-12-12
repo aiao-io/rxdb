@@ -4,15 +4,15 @@
 function sqlStringLiteral(value): string;
 ```
 
-Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L64)
+Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sql-literal.ts#L64)
 
 把字符串拼成 SQL 字符串字面量。
 
 ## Parameters
 
-| Parameter | Type     | Description                             |
-| --------- | -------- | --------------------------------------- |
-| `value`   | `string` | 字符串原文（可能来自调用方，如分支 ID） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` | 字符串原文（可能来自调用方，如分支 ID） |
 
 ## Returns
 
@@ -29,4 +29,4 @@ Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rx/blob
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 值含 NUL 时：PostgreSQL 会拒绝整条语句，SQLite 会静默截断，
-两种结果都比抛错难排查
+  两种结果都比抛错难排查

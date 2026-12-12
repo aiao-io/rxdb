@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'EntityMutationsOptions⟨T⟩'
+sidebar_label: "EntityMutationsOptions⟨T⟩"
 ---
 
 # EntityMutationsOptions`<T>`
 
-Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L452)
+Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.utils.ts#L452)
 
 [getEntityMutations](/api/rx/functions/getEntityMutations.md) 的入参
 
@@ -16,9 +16,9 @@ Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rx/bl
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       | Description |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 根实体类型  |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 根实体类型 |
 
 ## Properties
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rx/bl
 needRemoveEntities: object[];
 ```
 
-Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L461)
+Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.utils.ts#L461)
 
 待删除的实体
 
@@ -36,14 +36,14 @@ Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rx/bl
 
 与 getNeedRemoveEntities 同源：装的是关系另一侧的 Junction，不是根实体 `T`。
 
----
+***
 
 ### needSaveEntities \{#needsaveentities\}
 
 ```ts
-needSaveEntities: (InstanceType < T) > [];
+needSaveEntities: InstanceType<T>[];
 ```
 
-Defined in: [rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L454)
+Defined in: [rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.utils.ts#L454)
 
 待写入（新增或更新由各自的 [getEntityStatus](/api/rx/functions/getEntityStatus.md) 判定）的实体

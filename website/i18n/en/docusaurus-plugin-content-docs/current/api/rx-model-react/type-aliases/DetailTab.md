@@ -1,7 +1,9 @@
 # DetailTab
 
 ```ts
-type DetailTab = DetailFormTab | DetailTableTab;
+type DetailTab = 
+  | DetailFormTab
+  | DetailTableTab;
 ```
 
 Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:46

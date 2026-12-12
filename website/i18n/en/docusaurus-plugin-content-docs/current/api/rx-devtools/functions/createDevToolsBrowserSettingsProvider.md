@@ -4,7 +4,7 @@
 function createDevToolsBrowserSettingsProvider(): DevToolsProvider;
 ```
 
-Defined in: [rx-devtools/src/browser/settings-provider.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/browser/settings-provider.ts#L38)
+Defined in: [rx-devtools/src/browser/settings-provider.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/settings-provider.ts#L38)
 
 建一个浏览器 `settings` provider。
 

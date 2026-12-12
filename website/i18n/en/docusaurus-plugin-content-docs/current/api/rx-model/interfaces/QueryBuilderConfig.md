@@ -1,17 +1,17 @@
 ---
-sidebar_label: 'QueryBuilderConfig⟨T⟩'
+sidebar_label: "QueryBuilderConfig⟨T⟩"
 ---
 
 # QueryBuilderConfig`<T>`
 
-Defined in: [rx-model/src/query-builder/models/config.interface.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/config.interface.ts#L6)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/config.interface.ts#L6)
 
 查询构建器配置
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties
@@ -22,11 +22,11 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:6](https://gi
 customOperators?: OperatorDefinition[];
 ```
 
-Defined in: [rx-model/src/query-builder/models/config.interface.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/config.interface.ts#L25)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/config.interface.ts#L25)
 
 自定义操作符
 
----
+***
 
 ### initialQuery? \{#initialquery\}
 
@@ -34,11 +34,11 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:25](https://g
 initialQuery?: QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/models/config.interface.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/config.interface.ts#L15)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/config.interface.ts#L15)
 
 初始查询
 
----
+***
 
 ### maxNestingLevel? \{#maxnestinglevel\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:15](https://g
 maxNestingLevel?: number;
 ```
 
-Defined in: [rx-model/src/query-builder/models/config.interface.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/config.interface.ts#L20)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/config.interface.ts#L20)
 
 最大嵌套层级（默认 5）
 
----
+***
 
 ### readonly? \{#readonly\}
 
@@ -58,11 +58,11 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:20](https://g
 readonly?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/models/config.interface.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/config.interface.ts#L30)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/config.interface.ts#L30)
 
 是否只读模式
 
----
+***
 
 ### schema? \{#schema\}
 
@@ -70,6 +70,6 @@ Defined in: [rx-model/src/query-builder/models/config.interface.ts:30](https://g
 schema?: SchemaInfo;
 ```
 
-Defined in: [rx-model/src/query-builder/models/config.interface.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/config.interface.ts#L10)
+Defined in: [rx-model/src/query-builder/models/config.interface.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/config.interface.ts#L10)
 
 Schema 信息

@@ -1,10 +1,10 @@
 # EntityWriteBlockedReason
 
 ```ts
-type EntityWriteBlockedReason = 'read-only-instance' | 'grants-unknown';
+type EntityWriteBlockedReason = "read-only-instance" | "grants-unknown";
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L89)
+Defined in: [rx-model/src/entity-capabilities.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L89)
 
 整个实体的写入口都关着、要告诉用户为什么时的原因
 

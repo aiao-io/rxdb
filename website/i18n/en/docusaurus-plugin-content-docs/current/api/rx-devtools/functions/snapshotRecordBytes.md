@@ -4,15 +4,15 @@
 function snapshotRecordBytes(record): number;
 ```
 
-Defined in: [rx-devtools/src/provider/snapshot.ts:167](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L167)
+Defined in: [rx-devtools/src/provider/snapshot.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/snapshot.ts#L167)
 
 一条规范记录的字节数。
 
 ## Parameters
 
-| Parameter | Type                                                                                | Description    |
-| --------- | ----------------------------------------------------------------------------------- | -------------- |
-| `record`  | [`DevToolsSnapshotRecord`](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md) | 规范记录元组。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `record` | [`DevToolsSnapshotRecord`](/api/rx-devtools/type-aliases/DevToolsSnapshotRecord.md) | 规范记录元组。 |
 
 ## Returns
 

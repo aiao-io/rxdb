@@ -4,7 +4,7 @@
 function buildResetFtsSql(plan): string;
 ```
 
-Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:181](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/fts5-runtime.ts#L181)
+Defined in: [rx-plugin-search/src/core/fts5-runtime.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/fts5-runtime.ts#L181)
 
 **`Internal`**
 
@@ -16,9 +16,9 @@ FTS5 虚拟表 reset 命令：清空索引但保留表结构。
 
 ## Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `plan`    | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `plan` | [`FtsInstallPlan`](/api/rx-plugin-search/interfaces/FtsInstallPlan.md) |
 
 ## Returns
 

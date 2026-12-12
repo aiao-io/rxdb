@@ -4,11 +4,11 @@
 function msTimeToMilliseconds(value): number;
 ```
 
-Defined in: [utils/src/date/msTimeToMilliseconds.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/msTimeToMilliseconds.ts#L79)
+Defined in: [utils/src/date/msTimeToMilliseconds.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/msTimeToMilliseconds.ts#L112)
 
 ms 时间转换为毫秒
 
-value https://github.com/vercel/ms
+value   https://github.com/vercel/ms
 
 入参同时接受 `MSTime` 字符串与已经是毫秒的 number ——
 `ms(200)` 走的是**反向格式化**分支，返回字符串 `'200ms'`，
@@ -20,9 +20,9 @@ value https://github.com/vercel/ms
 
 ## Parameters
 
-| Parameter | Type                                                      | Description           |
-| --------- | --------------------------------------------------------- | --------------------- |
-| `value`   | `number` \| [`MSTime`](/api/utils/type-aliases/MSTime.md) | ms 时间字符串或毫秒数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `number` \| [`MSTime`](/api/utils/type-aliases/MSTime.md) | ms 时间字符串或毫秒数 |
 
 ## Returns
 
@@ -37,5 +37,5 @@ value https://github.com/vercel/ms
 ## Example
 
 ```ts
-('2 days', '1d', '10h', 200);
+'2 days', '1d', '10h', 200
 ```

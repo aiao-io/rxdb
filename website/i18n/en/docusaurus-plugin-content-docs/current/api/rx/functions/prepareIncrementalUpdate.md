@@ -4,7 +4,7 @@
 function prepareIncrementalUpdate<T, RT>(task, data): IncrementalUpdateContext<T>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L289)
+Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L289)
 
 为一批 UPDATE 事件准备增量合并上下文。
 
@@ -20,17 +20,17 @@ Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type |
-| ---------------------------------------------------------------------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | -            |
-| <a id="type-parameter-rt"></a> `RT`                                                            | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
+| <a id="type-parameter-rt"></a> `RT` | `unknown` |
 
 ## Parameters
 
-| Parameter | Type                                                                                                    | Description                                               |
-| --------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `task`    | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt;                                            | 正在合并的查询任务；`task.options.where` 为空时视为全匹配 |
-| `data`    | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | 本批本地 UPDATE 事件                                      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `task` | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt; | 正在合并的查询任务；`task.options.where` 为空时视为全匹配 |
+| `data` | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | 本批本地 UPDATE 事件 |
 
 ## Returns
 

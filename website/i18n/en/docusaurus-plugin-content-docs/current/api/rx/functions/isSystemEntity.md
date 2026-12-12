@@ -4,14 +4,14 @@
 function isSystemEntity(EntityClass): boolean;
 ```
 
-Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L150)
+Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system-entities.ts#L150)
 
 判断一个实体类是不是 RxDB 注入的系统表
 
 ## Parameters
 
-| Parameter     | Type                                               | Description    |
-| ------------- | -------------------------------------------------- | -------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `EntityClass` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 待判定的实体类 |
 
 ## Returns
@@ -31,5 +31,5 @@ Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx
 
 ```ts
 isSystemEntity(RxDBBranch); // true
-isSystemEntity(Recipe); // false
+isSystemEntity(Recipe);     // false
 ```

@@ -1,6 +1,6 @@
 # WorkingTreeRestoreEntityRef
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L70)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L70)
 
 一行的三段身份：命名空间、实体名、实体主键。
 
@@ -18,11 +18,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:70](htt
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L75)
 
 目标实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -30,11 +30,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:75](htt
 readonly entityId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L78)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L78)
 
 目标行的主键值
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -42,6 +42,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:78](htt
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L72)
 
 目标实体所在的命名空间

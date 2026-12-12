@@ -1,6 +1,6 @@
 # CommitEncryptedAtRestError
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L142)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L142)
 
 一个加密列的值没有以落库形态进入 commit（FR-038）。
 
@@ -26,31 +26,31 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://gith
 
 ```ts
 new CommitEncryptedAtRestError(
-   namespace,
-   entity,
-   entityId,
-   unitId,
-   column,
-   property,
+   namespace, 
+   entity, 
+   entityId, 
+   unitId, 
+   column, 
+   property, 
    reason
 ): CommitEncryptedAtRestError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L152)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L152)
 
 只由本文件的 `assertColumnEncryptedAtRest` 在逐列扫描时构造。
 
 #### Parameters
 
-| Parameter   | Type                                                                                                     | Description                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `namespace` | `string`                                                                                                 | 目标实体的命名空间                                                                                        |
-| `entity`    | `string`                                                                                                 | 目标实体名                                                                                                |
-| `entityId`  | `string`                                                                                                 | 目标实体主键                                                                                              |
-| `unitId`    | `string`                                                                                                 | 命中处所属的变更单元                                                                                      |
-| `column`    | [`CommitPatchColumn`](/api/rx-plugin-working-tree/type-aliases/CommitPatchColumn.md)                     | 命中处所在的列                                                                                            |
-| `property`  | `string`                                                                                                 | 命中处的加密属性名                                                                                        |
-| `reason`    | [`CommitEncryptedAtRestReason`](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) | 见 [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 目标实体的命名空间 |
+| `entity` | `string` | 目标实体名 |
+| `entityId` | `string` | 目标实体主键 |
+| `unitId` | `string` | 命中处所属的变更单元 |
+| `column` | [`CommitPatchColumn`](/api/rx-plugin-working-tree/type-aliases/CommitPatchColumn.md) | 命中处所在的列 |
+| `property` | `string` | 命中处的加密属性名 |
+| `reason` | [`CommitEncryptedAtRestReason`](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) | 见 [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md) |
 
 #### Returns
 
@@ -81,7 +81,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### column \{#column\}
 
@@ -89,11 +89,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly column: CommitPatchColumn;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L162)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L162)
 
 命中处所在的列
 
----
+***
 
 ### entity \{#entity\}
 
@@ -101,11 +101,11 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://gith
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L156)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L156)
 
 目标实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -113,11 +113,11 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://gith
 readonly entityId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:158](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L158)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L158)
 
 目标实体主键
 
----
+***
 
 ### message \{#message\}
 
@@ -131,7 +131,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -145,7 +145,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -153,11 +153,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L154)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L154)
 
 目标实体的命名空间
 
----
+***
 
 ### property \{#property\}
 
@@ -165,11 +165,11 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://gith
 readonly property: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L164)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L164)
 
 命中处的加密属性名
 
----
+***
 
 ### reason \{#reason\}
 
@@ -177,11 +177,11 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://gith
 readonly reason: CommitEncryptedAtRestReason;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:166](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L166)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L166)
 
 见 [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -195,7 +195,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### unitId \{#unitid\}
 
@@ -203,11 +203,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly unitId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:160](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L160)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L160)
 
 命中处所属的变更单元
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -248,7 +248,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -287,9 +287,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -300,7 +300,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -312,9 +312,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

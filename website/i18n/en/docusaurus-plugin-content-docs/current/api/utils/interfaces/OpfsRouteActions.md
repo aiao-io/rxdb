@@ -1,6 +1,6 @@
 # OpfsRouteActions
 
-Defined in: [utils/src/@browser/opfs-route-sync.ts:2](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/opfs-route-sync.ts#L2)
+Defined in: [utils/src/@browser/opfs-route-sync.ts:2](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/opfs-route-sync.ts#L2)
 
 [OpfsRouteSync.sync](/api/utils/classes/OpfsRouteSync.md#sync) 需要的两个副作用回调。
 
@@ -9,40 +9,40 @@ Defined in: [utils/src/@browser/opfs-route-sync.ts:2](https://github.com/aiao-io
 ### init \{#init\}
 
 ```ts
-init: path => Promise<void>;
+init: (path) => Promise<void>;
 ```
 
-Defined in: [utils/src/@browser/opfs-route-sync.ts:4](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/opfs-route-sync.ts#L4)
+Defined in: [utils/src/@browser/opfs-route-sync.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/opfs-route-sync.ts#L4)
 
 首次同步时调用，负责把浏览器打开到 `path`。抛错则本轮同步失败，下次 `sync` 会重试初始化。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### navigateTo \{#navigateto\}
 
 ```ts
-navigateTo: path => Promise<void>;
+navigateTo: (path) => Promise<void>;
 ```
 
-Defined in: [utils/src/@browser/opfs-route-sync.ts:6](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/opfs-route-sync.ts#L6)
+Defined in: [utils/src/@browser/opfs-route-sync.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/opfs-route-sync.ts#L6)
 
 已初始化后目标路径与当前路径不同才调用。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 
 #### Returns
 

@@ -29,17 +29,17 @@ function BomView({ db, input }: { db: RxDB; input: BomViewInput }) {
 
 ## Interfaces
 
-| Interface                                                                 | Description                                                    |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| [BomViewBinding](/api/rx-plugin-bom-react/interfaces/BomViewBinding.md)   | React 的普通快照与共享命令。                                   |
-| [BomViewCommands](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md) | 三框架绑定原样透传的共享命令。                                 |
-| [BomViewInput](/api/rx-plugin-bom-react/interfaces/BomViewInput.md)       | 三框架共用的显式查询输入，不读取系统日期或全局数据库。         |
-| [BomViewState](/api/rx-plugin-bom-react/interfaces/BomViewState.md)       | 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。 |
+| Interface | Description |
+| ------ | ------ |
+| [BomViewBinding](/api/rx-plugin-bom-react/interfaces/BomViewBinding.md) | React 的普通快照与共享命令。 |
+| [BomViewCommands](/api/rx-plugin-bom-react/interfaces/BomViewCommands.md) | 三框架绑定原样透传的共享命令。 |
+| [BomViewInput](/api/rx-plugin-bom-react/interfaces/BomViewInput.md) | 三框架共用的显式查询输入，不读取系统日期或全局数据库。 |
+| [BomViewState](/api/rx-plugin-bom-react/interfaces/BomViewState.md) | 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。 |
 
 ## Functions
 
-| Function                                                             | Description                                                                                                        |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Function | Description |
+| ------ | ------ |
 | [BomLineEditor](/api/rx-plugin-bom-react/functions/BomLineEditor.md) | 编辑共享状态中当前发生项的已交付字段，保存沿用领域仓储（对齐 Angular `ao-bom-line-editor`、Vue `BomLineEditor`）。 |
-| [BomTree](/api/rx-plugin-bom-react/functions/BomTree.md)             | 渲染共享控制器提供的可见 BOM 路径、候选与查询状态（对齐 Angular `ao-bom-tree`、Vue `BomTree`）。                   |
-| [useBomView](/api/rx-plugin-bom-react/functions/useBomView.md)       | 订阅显式数据库下的 BOM 视图，返回 React 快照与共享命令。                                                           |
+| [BomTree](/api/rx-plugin-bom-react/functions/BomTree.md) | 渲染共享控制器提供的可见 BOM 路径、候选与查询状态（对齐 Angular `ao-bom-tree`、Vue `BomTree`）。 |
+| [useBomView](/api/rx-plugin-bom-react/functions/useBomView.md) | 订阅显式数据库下的 BOM 视图，返回 React 快照与共享命令。 |

@@ -4,12 +4,11 @@
 function buildPropertyColumn(config): ColumnDefine;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L241)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L241)
 
 根据属性类型配置构建 VTable ColumnDefine
 
 处理全部 11 种 PropertyType：
-
 - uuid / string / number / integer → 文本显示 + input-editor（非只读时）
 - enum → 文本显示 + list-editor 下拉框（非只读时）
 - boolean → switch cellType
@@ -21,9 +20,9 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://gith
 
 ## Parameters
 
-| Parameter | Type                                                                       | Description |
-| --------- | -------------------------------------------------------------------------- | ----------- |
-| `config`  | [`PropertyColumnConfig`](/api/rx-model/interfaces/PropertyColumnConfig.md) | 属性列配置  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `config` | [`PropertyColumnConfig`](/api/rx-model/interfaces/PropertyColumnConfig.md) | 属性列配置 |
 
 ## Returns
 

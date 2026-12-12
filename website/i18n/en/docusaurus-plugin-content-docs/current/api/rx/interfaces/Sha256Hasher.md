@@ -1,6 +1,6 @@
 # Sha256Hasher
 
-Defined in: [rx/src/system/sha256.ts:163](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/sha256.ts#L163)
+Defined in: [rx/src/system/sha256.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sha256.ts#L163)
 
 增量 SHA-256 摘要器。
 
@@ -17,7 +17,7 @@ Defined in: [rx/src/system/sha256.ts:163](https://github.com/aiao-io/rx/blob/80f
 digestHex(): string;
 ```
 
-Defined in: [rx/src/system/sha256.ts:167](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/sha256.ts#L167)
+Defined in: [rx/src/system/sha256.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sha256.ts#L167)
 
 结束摘要并返回 64 位小写 hex；之后再调用任一方法都会抛错。
 
@@ -25,7 +25,7 @@ Defined in: [rx/src/system/sha256.ts:167](https://github.com/aiao-io/rx/blob/80f
 
 `string`
 
----
+***
 
 ### update() \{#update\}
 
@@ -33,15 +33,15 @@ Defined in: [rx/src/system/sha256.ts:167](https://github.com/aiao-io/rx/blob/80f
 update(bytes): void;
 ```
 
-Defined in: [rx/src/system/sha256.ts:165](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/sha256.ts#L165)
+Defined in: [rx/src/system/sha256.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sha256.ts#L165)
 
 追加一段字节；入参不被改动，也不被持有。
 
 #### Parameters
 
-| Parameter | Type         |
-| --------- | ------------ |
-| `bytes`   | `Uint8Array` |
+| Parameter | Type |
+| ------ | ------ |
+| `bytes` | `Uint8Array` |
 
 #### Returns
 

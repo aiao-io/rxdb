@@ -1,6 +1,6 @@
 # Keyring
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:190](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L190)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L190)
 
 数据库级 AES-GCM-256 密钥生命周期与单元格信封加解密器。
 
@@ -16,13 +16,13 @@ keyring 初始为锁定态；`unlock()` 会校验或初始化持久化 verifier�
 new Keyring(opts): Keyring;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:233](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L233)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L233)
 
 #### Parameters
 
-| Parameter | Type                   |
-| --------- | ---------------------- |
-| `opts`    | `CreateKeyringOptions` |
+| Parameter | Type |
+| ------ | ------ |
+| `opts` | `CreateKeyringOptions` |
 
 #### Returns
 
@@ -36,7 +36,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:233](https://github.com/aiao-io
 readonly namespace: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L216)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L216)
 
 参与所有 v2 AAD 的数据库认证域。
 
@@ -50,7 +50,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:216](https://github.com/aiao-io
 get isLocked(): boolean;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L219)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L219)
 
 当前是否没有可用内存密钥。
 
@@ -58,7 +58,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io
 
 `boolean`
 
----
+***
 
 ### kid \{#kid\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:219](https://github.com/aiao-io
 get kid(): string | null;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L224)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L224)
 
 当前已解锁密钥的持久化 ID；锁定时为 `null`。
 
@@ -76,7 +76,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io
 
 `string` \| `null`
 
----
+***
 
 ### lockChange$ \{#lockchange\}
 
@@ -86,7 +86,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:224](https://github.com/aiao-io
 get lockChange$(): Observable<boolean>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:229](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L229)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L229)
 
 锁定状态流；初始值为 `true`。
 
@@ -102,15 +102,15 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:229](https://github.com/aiao-io
 decrypt(args): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L299)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L299)
 
 校验信封、kid 与 AAD 后返回明文字节。
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| `args`    | [`DecryptArgs`](/api/rx-adapter-encrypted/interfaces/DecryptArgs.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `args` | [`DecryptArgs`](/api/rx-adapter-encrypted/interfaces/DecryptArgs.md) |
 
 #### Returns
 
@@ -124,7 +124,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io
 
 [EncryptedDecryptError](/api/rx-adapter-encrypted/classes/EncryptedDecryptError.md) 信封损坏、kid/AAD 不匹配、鉴权失败或旧版读取未获授权
 
----
+***
 
 ### encrypt() \{#encrypt\}
 
@@ -132,15 +132,15 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:299](https://github.com/aiao-io
 encrypt(args): Promise<string>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L271)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L271)
 
 用随机 96 位 IV 和绑定数据库、实体、表、列、类型化主键及 kid 的 v2 AAD 加密。
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| `args`    | [`EncryptArgs`](/api/rx-adapter-encrypted/interfaces/EncryptArgs.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `args` | [`EncryptArgs`](/api/rx-adapter-encrypted/interfaces/EncryptArgs.md) |
 
 #### Returns
 
@@ -150,7 +150,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io
 
 [EncryptedLockedError](/api/rx-adapter-encrypted/classes/EncryptedLockedError.md) 调用时已锁定，或操作完成前密钥被清掉（`lock()` 或重新 `unlock()`）
 
----
+***
 
 ### isInitialized() \{#isinitialized\}
 
@@ -158,7 +158,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:271](https://github.com/aiao-io
 isInitialized(): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:239](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L239)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L239)
 
 keyring 单例行是否已经初始化。此检查不会解锁或校验 verifier。
 
@@ -166,7 +166,7 @@ keyring 单例行是否已经初始化。此检查不会解锁或校验 verifier
 
 `Promise`&lt;`boolean`&gt;
 
----
+***
 
 ### lock() \{#lock\}
 
@@ -174,7 +174,7 @@ keyring 单例行是否已经初始化。此检查不会解锁或校验 verifier
 lock(): void;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L260)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L260)
 
 清除内存密钥、取消空闲计时器，并取消此前启动但尚未完成的敏感操作。
 
@@ -182,7 +182,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io
 
 `void`
 
----
+***
 
 ### touch() \{#touch\}
 
@@ -190,7 +190,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:260](https://github.com/aiao-io
 touch(): void;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L368)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L368)
 
 重新触发空闲自动锁定计时器。
 在每次成功的 encrypt/decrypt 内部调用。
@@ -200,7 +200,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io
 
 `void`
 
----
+***
 
 ### unlock() \{#unlock\}
 
@@ -208,15 +208,15 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:368](https://github.com/aiao-io
 unlock(opts): Promise<void>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:250](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L250)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L250)
 
 串行执行解锁并校验持久化 verifier。
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `opts` | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 

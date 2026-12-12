@@ -4,14 +4,14 @@
 function createP2PFilesProtocol(options?): P2PProtocol;
 ```
 
-Defined in: [rx-plugin-p2p/src/files-protocol.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L89)
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/files-protocol.ts#L89)
 
 files 协议：对端按请求方清单的字节区间取块，一条会话上可以拉取任意多个文件。
 
 ## Parameters
 
-| Parameter  | Type                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`P2PFilesProtocolOptions`](/api/rx-plugin-p2p/interfaces/P2PFilesProtocolOptions.md) |
 
 ## Returns

@@ -1,6 +1,6 @@
 # JoinContext
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L32)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L32)
 
 JOIN 规划过程中的共享上下文：别名表、关系别名与字段别名映射。
 
@@ -12,7 +12,7 @@ JOIN 规划过程中的共享上下文：别名表、关系别名与字段别名
 baseAlias: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L40)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L40)
 
 查询根表的别名
 
@@ -21,7 +21,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.co
 主查询是主表别名 `_`，EXISTS 子查询是 `child`，递归 CTE 的递归成员是 `children`。
 关系路径的第一跳挂到这个别名上，否则子查询里的 JOIN 会引用外层的表（SQLC-010）。
 
----
+***
 
 ### fieldAliasMap \{#fieldaliasmap\}
 
@@ -29,9 +29,9 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.co
 fieldAliasMap: Map<string, string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L43)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L43)
 
----
+***
 
 ### joinMap \{#joinmap\}
 
@@ -39,9 +39,9 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.co
 joinMap: Map<Readonly<EntityMetadataType>, JoinOptions[]>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L41)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L41)
 
----
+***
 
 ### relationAliasMap \{#relationaliasmap\}
 
@@ -49,9 +49,9 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.co
 relationAliasMap: Map<string, string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L44)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L44)
 
----
+***
 
 ### usedAliases \{#usedaliases\}
 
@@ -59,4 +59,4 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.co
 usedAliases: Set<string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L42)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L42)

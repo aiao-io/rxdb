@@ -4,17 +4,17 @@
 function shouldAutoFocusCodeEditor(state): boolean;
 ```
 
-Defined in: [code-editor/src/accessibility.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/accessibility.ts#L82)
+Defined in: [code-editor/src/accessibility.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/accessibility.ts#L82)
 
 判断初始化时是否应当执行 `autoFocus`。
 
 ## Parameters
 
-| Parameter         | Type                                                  | Description               |
-| ----------------- | ----------------------------------------------------- | ------------------------- |
-| `state`           | \{ `disabled?`: `boolean`; `readonly?`: `boolean`; \} | 初始化时的禁用 / 只读状态 |
-| `state.disabled?` | `boolean`                                             | -                         |
-| `state.readonly?` | `boolean`                                             | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `state` | \{ `disabled?`: `boolean`; `readonly?`: `boolean`; \} | 初始化时的禁用 / 只读状态 |
+| `state.disabled?` | `boolean` | - |
+| `state.readonly?` | `boolean` | - |
 
 ## Returns
 

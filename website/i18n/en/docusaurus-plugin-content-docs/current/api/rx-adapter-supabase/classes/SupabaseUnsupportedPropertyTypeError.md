@@ -1,6 +1,6 @@
 # SupabaseUnsupportedPropertyTypeError
 
-Defined in: [rx-adapter-supabase/src/errors.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L33)
+Defined in: [rx-adapter-supabase/src/errors.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L33)
 
 Supabase remote 遇到不支持的实体属性类型时抛出的配置错误。
 
@@ -14,20 +14,20 @@ Supabase remote 遇到不支持的实体属性类型时抛出的配置错误。
 
 ```ts
 new SupabaseUnsupportedPropertyTypeError(
-   entity,
-   property,
+   entity, 
+   property, 
    propertyType
 ): SupabaseUnsupportedPropertyTypeError;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L36)
+Defined in: [rx-adapter-supabase/src/errors.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L36)
 
 #### Parameters
 
-| Parameter      | Type                                                                                                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `entity`       | `string`                                                                                                              |
-| `property`     | `string`                                                                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `entity` | `string` |
+| `property` | `string` |
 | `propertyType` | \| [`bigint`](/api/rx/enumerations/PropertyType.md#bigint) \| [`binary`](/api/rx/enumerations/PropertyType.md#binary) |
 
 #### Returns
@@ -52,7 +52,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseConfigError`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md).[`cause`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -60,13 +60,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "UNSUPPORTED_PROPERTY_TYPE" = 'UNSUPPORTED_PROPERTY_TYPE';
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L34)
+Defined in: [rx-adapter-supabase/src/errors.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L34)
 
 #### Overrides
 
 [`SupabaseConfigError`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md).[`code`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md#code)
 
----
+***
 
 ### entity \{#entity\}
 
@@ -74,9 +74,9 @@ Defined in: [rx-adapter-supabase/src/errors.ts:34](https://github.com/aiao-io/rx
 readonly entity: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:37](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L37)
+Defined in: [rx-adapter-supabase/src/errors.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L37)
 
----
+***
 
 ### message \{#message\}
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseConfigError`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md).[`message`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -104,7 +104,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseConfigError`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md).[`name`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md#name)
 
----
+***
 
 ### property \{#property\}
 
@@ -112,21 +112,21 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly property: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L38)
+Defined in: [rx-adapter-supabase/src/errors.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L38)
 
----
+***
 
 ### propertyType \{#propertytype\}
 
 ```ts
-readonly propertyType:
+readonly propertyType: 
   | bigint
   | binary;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:39](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L39)
+Defined in: [rx-adapter-supabase/src/errors.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L39)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseConfigError`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md).[`stack`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -181,7 +181,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -220,9 +220,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -233,7 +233,7 @@ a();
 
 [`SupabaseConfigError`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md).[`captureStackTrace`](/api/rx-adapter-supabase/classes/SupabaseConfigError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -245,9 +245,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

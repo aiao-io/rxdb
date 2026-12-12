@@ -4,16 +4,16 @@
 function mapPlatformError(origin, error): DevToolsErrorPayload;
 ```
 
-Defined in: [rx-devtools/src/v2/error-mapping.ts:159](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/error-mapping.ts#L159)
+Defined in: [rx-devtools/src/v2/error-mapping.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/error-mapping.ts#L159)
 
 把一个平台异常映射成 provider 错误载荷。
 
 ## Parameters
 
-| Parameter | Type                                                                          | Description                  |
-| --------- | ----------------------------------------------------------------------------- | ---------------------------- |
-| `origin`  | [`DevToolsErrorOrigin`](/api/rx-devtools/type-aliases/DevToolsErrorOrigin.md) | 调用方所处的平台，不做嗅探。 |
-| `error`   | `unknown`                                                                     | 平台抛出或回传的任意值。     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `origin` | [`DevToolsErrorOrigin`](/api/rx-devtools/type-aliases/DevToolsErrorOrigin.md) | 调用方所处的平台，不做嗅探。 |
+| `error` | `unknown` | 平台抛出或回传的任意值。 |
 
 ## Returns
 

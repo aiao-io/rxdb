@@ -1,6 +1,6 @@
 # RawWriteJudgmentContext
 
-Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L53)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L53)
 
 一次 raw 调用的判定上下文
 
@@ -22,11 +22,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](h
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L55)
 
 这个数据库启用提交能力了吗；未启用即第 1 步放行
 
----
+***
 
 ### domain \{#domain\}
 
@@ -34,6 +34,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](h
 readonly domain: VersionedDomainView;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L58)
 
 版本化域视图，来自 `buildVersionedDomain()` 的同一份清单

@@ -1,10 +1,14 @@
 # buildCreateFtsTableSql()
 
 ```ts
-function buildCreateFtsTableSql(table, fields, options?): string;
+function buildCreateFtsTableSql(
+   table, 
+   fields, 
+   options?
+): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/create-fts-table.ts#L26)
+Defined in: [rx-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/create-fts-table.ts#L26)
 
 生成 PostgreSQL FTS 物理结构 DDL：在原表追加 `_fts` `tsvector` 列 + GIN 索引。
 
@@ -14,7 +18,6 @@ Defined in: [rx-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.co
 命中索引，无需 JOIN 虚拟表。
 
 返回 2 条独立语句（用 `;` 分隔），调用方可按需拆分执行：
-
 1. `ALTER TABLE <table> ADD COLUMN IF NOT EXISTS "_fts" tsvector`
 2. `CREATE INDEX IF NOT EXISTS "<table>__fts_idx" ON <table> USING GIN ("_fts")`
 
@@ -22,11 +25,11 @@ Defined in: [rx-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.co
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description                                                                                                                       |
-| ---------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `table`    | `string`                                                               | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)）                |
-| `fields`   | readonly [`FtsField`](/api/rx-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 索引的字段（顺序保留，用于 [buildFtsTriggersSql](/api/rx-adapter-pglite/functions/buildFtsTriggersSql.md) 生成 trigger） |
-| `options?` | [`FtsOptions`](/api/rx-adapter-pglite/interfaces/FtsOptions.md)        | 可选 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)；`regconfig` 在本阶段不消费                      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `string` | 业务表名（**不含** schema；schema 走 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)） |
+| `fields` | readonly [`FtsField`](/api/rx-adapter-pglite/interfaces/FtsField.md)[] | 参与 FTS 索引的字段（顺序保留，用于 [buildFtsTriggersSql](/api/rx-adapter-pglite/functions/buildFtsTriggersSql.md) 生成 trigger） |
+| `options?` | [`FtsOptions`](/api/rx-adapter-pglite/interfaces/FtsOptions.md) | 可选 [FtsOptions.schema](/api/rx-adapter-pglite/interfaces/FtsOptions.md#schema)；`regconfig` 在本阶段不消费 |
 
 ## Returns
 

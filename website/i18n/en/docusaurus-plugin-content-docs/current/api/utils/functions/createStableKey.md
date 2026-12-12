@@ -4,16 +4,16 @@
 function createStableKey(value, label?): string;
 ```
 
-Defined in: [utils/src/object/createStableKey.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/createStableKey.ts#L76)
+Defined in: [utils/src/object/createStableKey.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/createStableKey.ts#L76)
 
 把任意可序列化的值转成稳定字符串 key，用于「内容是否变化」的判定。
 
 ## Parameters
 
-| Parameter | Type      | Default value | Description                                                               |
-| --------- | --------- | ------------- | ------------------------------------------------------------------------- |
-| `value`   | `unknown` | `undefined`   | 待序列化的值                                                              |
-| `label?`  | `string`  | `'Value'`     | 错误信息前缀，用于让调用方的报错带上业务语境（如 `'RxDB query options'`） |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `value` | `unknown` | `undefined` | 待序列化的值 |
+| `label?` | `string` | `'Value'` | 错误信息前缀，用于让调用方的报错带上业务语境（如 `'RxDB query options'`） |
 
 ## Returns
 

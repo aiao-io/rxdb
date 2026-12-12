@@ -1,6 +1,6 @@
 # BomResolutionError
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:115](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/resolution.ts#L115)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L115)
 
 解析 API 违约（缺 `as_of_date`、父修订未发布等）。
 
@@ -16,14 +16,14 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:115](https://github.com/aia
 new BomResolutionError(field, message): BomResolutionError;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:116](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/resolution.ts#L116)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L116)
 
 #### Parameters
 
-| Parameter | Type                    | Description                         |
-| --------- | ----------------------- | ----------------------------------- |
-| `field`   | `string` \| `undefined` | 违约的上下文字段（如 `asOfDate`）。 |
-| `message` | `string`                | -                                   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `field` | `string` \| `undefined` | 违约的上下文字段（如 `asOfDate`）。 |
+| `message` | `string` | - |
 
 #### Returns
 
@@ -47,7 +47,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### field \{#field\}
 
@@ -55,11 +55,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly field: string | undefined;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:118](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/resolution.ts#L118)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L118)
 
 违约的上下文字段（如 `asOfDate`）。
 
----
+***
 
 ### message \{#message\}
 
@@ -73,7 +73,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -87,7 +87,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -101,7 +101,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -142,7 +142,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -181,9 +181,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -194,7 +194,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -206,9 +206,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

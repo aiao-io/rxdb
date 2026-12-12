@@ -4,7 +4,7 @@
 const adminZhHansMessages: object;
 ```
 
-Defined in: [rx-admin/src/i18n/zh-hans.ts:2](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/i18n/zh-hans.ts#L2)
+Defined in: [rx-admin/src/i18n/zh-hans.ts:2](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/i18n/zh-hans.ts#L2)
 
 外壳默认中文目录，键集合是 [AdminMessageKey](/api/rx-admin/type-aliases/AdminMessageKey.md) 的唯一来源。
 

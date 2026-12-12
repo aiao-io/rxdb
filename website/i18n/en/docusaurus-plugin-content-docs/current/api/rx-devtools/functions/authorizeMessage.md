@@ -4,16 +4,16 @@
 function authorizeMessage(type, capability): boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/authorization.ts:147](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/authorization.ts#L147)
+Defined in: [rx-devtools/src/v2/authorization.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/authorization.ts#L147)
 
 判断一条消息类型在给定档位下是否可以收发。
 
 ## Parameters
 
-| Parameter    | Type                                                                                                                                                                                                                                                                                 | Description      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| `type`       | \| `"HANDSHAKE"` \| `"HANDSHAKE_ACK"` \| `"EVENT"` \| `"DISCONNECT"` \| `"PING"` \| `"PROTOCOL_HELLO"` \| `"PONG"` \| `"CLEAR_EVENT_BUFFER"` \| `"REQUEST"` \| `"RESPONSE"` \| `"ERROR"` \| `"TRANSFER_START"` \| `"TRANSFER_CHUNK"` \| `"TRANSFER_COMPLETE"` \| `"TRANSFER_CANCEL"` | v2 消息类型。    |
-| `capability` | [`DevToolsCapability`](/api/rx-devtools/type-aliases/DevToolsCapability.md)                                                                                                                                                                                                          | 本地配置的档位。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | \| `"HANDSHAKE"` \| `"HANDSHAKE_ACK"` \| `"EVENT"` \| `"DISCONNECT"` \| `"PING"` \| `"PROTOCOL_HELLO"` \| `"PONG"` \| `"CLEAR_EVENT_BUFFER"` \| `"REQUEST"` \| `"RESPONSE"` \| `"ERROR"` \| `"TRANSFER_START"` \| `"TRANSFER_CHUNK"` \| `"TRANSFER_COMPLETE"` \| `"TRANSFER_CANCEL"` | v2 消息类型。 |
+| `capability` | [`DevToolsCapability`](/api/rx-devtools/type-aliases/DevToolsCapability.md) | 本地配置的档位。 |
 
 ## Returns
 

@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/utils/date.d.ts:7
 
 ## Parameters
 
-| Parameter | Type                                        | Description                                     |
-| --------- | ------------------------------------------- | ----------------------------------------------- |
-| `date`    | `string` \| `Date` \| `null` \| `undefined` | 要格式化的日期（Date 对象或可解析的日期字符串） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `date` | `string` \| `Date` \| `null` \| `undefined` | 要格式化的日期（Date 对象或可解析的日期字符串） |
 
 ## Returns
 

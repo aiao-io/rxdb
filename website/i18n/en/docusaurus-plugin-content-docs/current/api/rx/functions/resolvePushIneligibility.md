@@ -1,10 +1,15 @@
 # resolvePushIneligibility()
 
 ```ts
-function resolvePushIneligibility(rxdb, namespace, entity, syncType): Promise<string | undefined>;
+function resolvePushIneligibility(
+   rxdb, 
+   namespace, 
+   entity, 
+   syncType
+): Promise<string | undefined>;
 ```
 
-Defined in: [rx/src/sync-contract/sync-record-utils.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-record-utils.ts#L101)
+Defined in: [rx/src/sync-contract/sync-record-utils.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-record-utils.ts#L101)
 
 **`Internal`**
 
@@ -12,12 +17,12 @@ Defined in: [rx/src/sync-contract/sync-record-utils.ts:101](https://github.com/a
 
 ## Parameters
 
-| Parameter   | Type                                                               | Description      |
-| ----------- | ------------------------------------------------------------------ | ---------------- |
-| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md)                                  | RxDB 实例        |
-| `namespace` | `string`                                                           | 命名空间         |
-| `entity`    | `string`                                                           | 实体名           |
-| `syncType`  | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 已解析的同步类型 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例 |
+| `namespace` | `string` | 命名空间 |
+| `entity` | `string` | 实体名 |
+| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 已解析的同步类型 |
 
 ## Returns
 

@@ -4,21 +4,21 @@
 function useAction<Options, RT>(promiseFn): ActionResource<Options, RT>;
 ```
 
-Defined in: [rx-angular/src/use-action.ts:63](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-action.ts#L63)
+Defined in: [rx-angular/src/use-action.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-action.ts#L63)
 
 把一个异步函数包成带加载状态的可调用 action。
 
 ## Type Parameters
 
-| Type Parameter                                | Default type | Description                        |
-| --------------------------------------------- | ------------ | ---------------------------------- |
-| <a id="type-parameter-options"></a> `Options` | `void`       | 调用参数类型；默认 `void` 表示无参 |
-| <a id="type-parameter-rt"></a> `RT`           | `unknown`    | 异步函数的返回类型                 |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-options"></a> `Options` | `void` | 调用参数类型；默认 `void` 表示无参 |
+| <a id="type-parameter-rt"></a> `RT` | `unknown` | 异步函数的返回类型 |
 
 ## Parameters
 
-| Parameter   | Type                                 | Description      |
-| ----------- | ------------------------------------ | ---------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `promiseFn` | (`options`) => `Promise`&lt;`RT`&gt; | 被包装的异步函数 |
 
 ## Returns

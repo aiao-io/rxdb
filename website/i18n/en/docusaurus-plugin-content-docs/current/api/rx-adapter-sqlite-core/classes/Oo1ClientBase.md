@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'Oo1ClientBase⟨TLoadOptions⟩'
+sidebar_label: "Oo1ClientBase⟨TLoadOptions⟩"
 ---
 
 # Oo1ClientBase`<TLoadOptions>`
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:86](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L86)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L86)
 
 包装 `oo1.DB` 风格运行时（`@sqlite.org/sqlite-wasm`、`@sqliteai/sqlite-wasm` 等）的
 SQLite 客户端基类。
@@ -35,9 +35,9 @@ wa-sqlite 走 C API，**不**复用这里。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                             | Default type                                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| <a id="type-parameter-tloadoptions"></a> `TLoadOptions` _extends_ [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) | [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-tloadoptions"></a> `TLoadOptions` *extends* [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) | [`Oo1ClientLoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientLoadOptions.md) |
 
 ## Implements
 
@@ -67,9 +67,9 @@ new Oo1ClientBase<TLoadOptions>(): Oo1ClientBase<TLoadOptions>;
 protected db: Oo1Database;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:100](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L100)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L100)
 
----
+***
 
 ### sqlite3 \{#sqlite3\}
 
@@ -77,7 +77,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:100](https://github.com
 protected sqlite3: Oo1Static;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L99)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L99)
 
 ## Accessors
 
@@ -89,7 +89,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:99](https://github.com/
 get abstract protected clientName(): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:103](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L103)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L103)
 
 错误信息中使用的简短标识（例如 `'sqliteai'`）。
 
@@ -105,17 +105,17 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:103](https://github.com
 addEventListener(type, handler): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L109)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L109)
 
 对外覆盖，与 [SqliteClientLike](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md) 签名保持一致。
 委托给 [EventDispatcher](/api/utils/classes/EventDispatcher.md) 中的泛型实现。
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `type`    | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) |
-| `handler` | (`event`) => `void`                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) |
+| `handler` | (`event`) => `void` |
 
 #### Returns
 
@@ -129,7 +129,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.com
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`addEventListener`](/api/utils/classes/EventDispatcher.md#addeventlistener)
 
----
+***
 
 ### beginSystemMigrationTransactionSql() \{#beginsystemmigrationtransactionsql\}
 
@@ -137,7 +137,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:109](https://github.com
 beginSystemMigrationTransactionSql(): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:160](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L160)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L160)
 
 获取系统 schema 升级时后端支持的最高强度锁。
 
@@ -149,7 +149,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:160](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginSystemMigrationTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#beginsystemmigrationtransactionsql)
 
----
+***
 
 ### beginTransactionSql() \{#begintransactionsql\}
 
@@ -157,7 +157,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:160](https://github.com
 beginTransactionSql(): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:147](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L147)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L147)
 
 开启事务时使用的 SQL，默认 `'BEGIN;'`。
 
@@ -178,7 +178,7 @@ Comlink 远端客户端即便实现是同步的也会返回 Promise，注册方�
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#begintransactionsql)
 
----
+***
 
 ### describeBlankDatabase() \{#describeblankdatabase\}
 
@@ -186,7 +186,7 @@ Comlink 远端客户端即便实现是同步的也会返回 Promise，注册方�
 describeBlankDatabase(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:169](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L169)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L169)
 
 在同一个模块上开一条临时 `:memory:` 连接，描述引擎新建空库本来的样子。
 
@@ -200,7 +200,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:169](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`describeBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#describeblankdatabase)
 
----
+***
 
 ### disconnect() \{#disconnect\}
 
@@ -208,7 +208,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:169](https://github.com
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:180](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L180)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L180)
 
 #### Returns
 
@@ -218,7 +218,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:180](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`disconnect`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#disconnect)
 
----
+***
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -235,16 +235,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
-| `type`    | `T`                                                                                   | 事件名      |
-| `data`    | [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\] | 事件数据    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 事件名 |
+| `data` | [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\] | 事件数据 |
 
 #### Returns
 
@@ -258,7 +258,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`dispatchEvent`](/api/utils/classes/EventDispatcher.md#dispatchevent)
 
----
+***
 
 ### execute() \{#execute\}
 
@@ -266,16 +266,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:228](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L228)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L228)
 
 执行 SQL。
 
 #### Parameters
 
-| Parameter   | Type                                                                                         | Description |
-| ----------- | -------------------------------------------------------------------------------------------- | ----------- |
-| `sql`       | `string`                                                                                     | SQL 语句    |
-| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 绑定参数    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sql` | `string` | SQL 语句 |
+| `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 绑定参数 |
 
 #### Returns
 
@@ -291,7 +291,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:228](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`execute`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#execute)
 
----
+***
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -305,16 +305,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                      | 事件名      |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 事件名 |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器 |
 
 #### Returns
 
@@ -326,7 +326,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`hasEventListener`](/api/utils/classes/EventDispatcher.md#haseventlistener)
 
----
+***
 
 ### init() \{#init\}
 
@@ -334,20 +334,20 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 init(dbName, options?): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:113](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L113)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L113)
 
 #### Parameters
 
-| Parameter  | Type           |
-| ---------- | -------------- |
-| `dbName`   | `string`       |
+| Parameter | Type |
+| ------ | ------ |
+| `dbName` | `string` |
 | `options?` | `TLoadOptions` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### loadModule() \{#loadmodule\}
 
@@ -355,21 +355,21 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:113](https://github.com
 abstract protected loadModule(options?): Promise<Oo1Static>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:241](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L241)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L241)
 
 加载并初始化底层的 sqlite-wasm 模块。
 
 #### Parameters
 
-| Parameter  | Type           |
-| ---------- | -------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | `TLoadOptions` |
 
 #### Returns
 
 `Promise`&lt;[`Oo1Static`](/api/rx-adapter-sqlite-core/interfaces/Oo1Static.md)&gt;
 
----
+***
 
 ### normalizeRowId() \{#normalizerowid\}
 
@@ -377,7 +377,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:241](https://github.com
 protected normalizeRowId(rowId): bigint;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:249](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L249)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L249)
 
 把 `sqlite3_update_hook` 输出的 rowId 统一成 bigint。
 
@@ -386,15 +386,15 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:249](https://github.com
 
 #### Parameters
 
-| Parameter | Type                 |
-| --------- | -------------------- |
-| `rowId`   | `number` \| `bigint` |
+| Parameter | Type |
+| ------ | ------ |
+| `rowId` | `number` \| `bigint` |
 
 #### Returns
 
 `bigint`
 
----
+***
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -414,7 +414,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:62
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeAllEventListeners`](/api/utils/classes/EventDispatcher.md#removealleventlisteners)
 
----
+***
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -430,16 +430,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-2"></a> `T` *extends* keyof [`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     | Description |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `type`     | `T`                                                                                                                                                      | 事件名      |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 事件名 |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;[`Oo1ClientEvents`](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)\[`T`\]&gt; | 监听器 |
 
 #### Returns
 
@@ -449,7 +449,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 [`EventDispatcher`](/api/utils/classes/EventDispatcher.md).[`removeEventListener`](/api/utils/classes/EventDispatcher.md#removeeventlistener)
 
----
+***
 
 ### setChangeEventsMuted() \{#setchangeeventsmuted\}
 
@@ -457,15 +457,15 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 setChangeEventsMuted(muted): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:156](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L156)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L156)
 
 暂停 / 恢复变更事件采集。
 
 #### Parameters
 
-| Parameter | Type      | Description                                        |
-| --------- | --------- | -------------------------------------------------- |
-| `muted`   | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `muted` | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
 
 #### Returns
 
@@ -475,7 +475,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:156](https://github.com
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`setChangeEventsMuted`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#setchangeeventsmuted)
 
----
+***
 
 ### version() \{#version\}
 
@@ -483,7 +483,7 @@ Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:156](https://github.com
 version(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:142](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L142)
+Defined in: [rx-adapter-sqlite-core/src/Oo1ClientBase.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/Oo1ClientBase.ts#L142)
 
 #### Returns
 

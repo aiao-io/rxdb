@@ -21,7 +21,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:19
 
 被拖动行的主键
 
----
+***
 
 ### nextId \{#nextid\}
 
@@ -33,7 +33,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:23
 
 落点之后那一行的主键；落到尾部为 `null`
 
----
+***
 
 ### prevId \{#previd\}
 

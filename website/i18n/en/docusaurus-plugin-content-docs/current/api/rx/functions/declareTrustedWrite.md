@@ -4,16 +4,16 @@
 function declareTrustedWrite(scope, declaration): void;
 ```
 
-Defined in: [rx/src/trusted-write/trusted-write-scope.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/trusted-write-scope.ts#L98)
+Defined in: [rx/src/trusted-write/trusted-write-scope.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-scope.ts#L98)
 
 声明紧接着这一次写的意图
 
 ## Parameters
 
-| Parameter     | Type                                                                       | Description                                          |
-| ------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `scope`       | `object`                                                                   | 适配器实例（适配器级原语）或事务执行器（事务内原语） |
-| `declaration` | [`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md) | 与登记表同一行的三段身份                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | `object` | 适配器实例（适配器级原语）或事务执行器（事务内原语） |
+| `declaration` | [`TrustedWriteDeclaration`](/api/rx/interfaces/TrustedWriteDeclaration.md) | 与登记表同一行的三段身份 |
 
 ## Returns
 

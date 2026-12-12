@@ -4,16 +4,16 @@
 function resolveCodeEditorLanguage(name, languages): ResolvedCodeEditorLanguage;
 ```
 
-Defined in: [code-editor/src/language-resolution.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/language-resolution.ts#L71)
+Defined in: [code-editor/src/language-resolution.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/language-resolution.ts#L71)
 
 解析当前应当使用的语言描述。
 
 ## Parameters
 
-| Parameter   | Type                                                                                                       | Description                                   |
-| ----------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `name`      | `string`                                                                                                   | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
-| `languages` | readonly [`CodeEditorLanguageDescription`](/api/code-editor/interfaces/CodeEditorLanguageDescription.md)[] | 候选语言列表；空列表表示不高亮                |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
+| `languages` | readonly [`CodeEditorLanguageDescription`](/api/code-editor/interfaces/CodeEditorLanguageDescription.md)[] | 候选语言列表；空列表表示不高亮 |
 
 ## Returns
 
@@ -30,7 +30,7 @@ Defined in: [code-editor/src/language-resolution.ts:71](https://github.com/aiao-
 ## Example
 
 ```ts
-resolveCodeEditorLanguage('ts', SUPPORT_LANGUAGES); // `{ kind: 'found', description: … }`
+resolveCodeEditorLanguage('ts', SUPPORT_LANGUAGES);   // `{ kind: 'found', description: … }`
 resolveCodeEditorLanguage('plaintext', SUPPORT_LANGUAGES); // `{ kind: 'none' }`
 resolveCodeEditorLanguage('nope', SUPPORT_LANGUAGES); // `{ kind: 'not-found', name: 'nope' }`
 ```

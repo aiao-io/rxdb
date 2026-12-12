@@ -4,15 +4,15 @@
 function isNetworkError(error): boolean;
 ```
 
-Defined in: [rx/src/repository/network-error.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/network-error.ts#L85)
+Defined in: [rx/src/repository/network-error.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/network-error.ts#L85)
 
 判断一个错误是否为网络故障（连不上远端），而非远端给出的业务结果。
 
 ## Parameters
 
-| Parameter | Type      | Description    |
-| --------- | --------- | -------------- |
-| `error`   | `unknown` | 捕获到的任意值 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `error` | `unknown` | 捕获到的任意值 |
 
 ## Returns
 
@@ -27,7 +27,6 @@ Defined in: [rx/src/repository/network-error.ts:85](https://github.com/aiao-io/r
 而不是失败原因，问题被推迟到不知道多久以后才暴露。
 
 判据优先级：
-
 1. [NetworkOfflineError](/api/rx/classes/NetworkOfflineError.md) —— 已经分类过了
 2. 带数字 `status` → **不是**网络错误。拿到了 HTTP 状态码就说明连接是通的，
    502 / 503 也是远端给的回答，不是网线断了

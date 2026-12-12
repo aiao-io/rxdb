@@ -1,26 +1,30 @@
 # applyRawWriteJudgment()
 
 ```ts
-function applyRawWriteJudgment<T>(sql, context, execute): Promise<T>;
+function applyRawWriteJudgment<T>(
+   sql, 
+   context, 
+   execute
+): Promise<T>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:836](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L836)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:836](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L836)
 
 判定并在放行时执行语句；捕获运行时 `gateRawWrite()` 的实现体
 
 ## Type Parameters
 
-| Type Parameter                    | Description      |
-| --------------------------------- | ---------------- |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 执行器的返回类型 |
 
 ## Parameters
 
-| Parameter | Type                                                                                           | Description          |
-| --------- | ---------------------------------------------------------------------------------------------- | -------------------- |
-| `sql`     | `string`                                                                                       | 原始语句             |
-| `context` | [`RawWriteJudgmentContext`](/api/rx-plugin-working-tree/interfaces/RawWriteJudgmentContext.md) | 判定上下文           |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                                                              | 真正下发语句的执行器 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sql` | `string` | 原始语句 |
+| `context` | [`RawWriteJudgmentContext`](/api/rx-plugin-working-tree/interfaces/RawWriteJudgmentContext.md) | 判定上下文 |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt; | 真正下发语句的执行器 |
 
 ## Returns
 

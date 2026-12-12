@@ -1,6 +1,6 @@
 # EntityLocalCreatedEvent
 
-Defined in: [rx/src/rx-events.ts:341](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L341)
+Defined in: [rx/src/rx-events.ts:341](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L341)
 
 本地实体创建成功事件
 
@@ -14,12 +14,12 @@ Defined in: [rx/src/rx-events.ts:341](https://github.com/aiao-io/rx/blob/167a80d
 new EntityLocalCreatedEvent(entities): EntityLocalCreatedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:343](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L343)
+Defined in: [rx/src/rx-events.ts:343](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L343)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `entities` | [`RxDBEntityLocalCreatedEventData`](/api/rx/interfaces/RxDBEntityLocalCreatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -34,14 +34,14 @@ Defined in: [rx/src/rx-events.ts:343](https://github.com/aiao-io/rx/blob/167a80d
 readonly entities: RxDBEntityLocalCreatedEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:343](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L343)
+Defined in: [rx/src/rx-events.ts:343](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L343)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'ENTITY_LOCAL_CREATE' = ENTITY_LOCAL_CREATE_EVENT;
+type: "ENTITY_LOCAL_CREATE" = ENTITY_LOCAL_CREATE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:342](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L342)
+Defined in: [rx/src/rx-events.ts:342](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L342)

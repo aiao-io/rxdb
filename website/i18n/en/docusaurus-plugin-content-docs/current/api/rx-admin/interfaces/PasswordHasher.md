@@ -1,6 +1,6 @@
 # PasswordHasher
 
-Defined in: [rx-admin/src/widgets/lock.ts:5](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L5)
+Defined in: [rx-admin/src/widgets/lock.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L5)
 
 密码哈希。
 
@@ -12,16 +12,16 @@ Defined in: [rx-admin/src/widgets/lock.ts:5](https://github.com/aiao-io/rx/blob/
 hash(password, salt): Promise<string>;
 ```
 
-Defined in: [rx-admin/src/widgets/lock.ts:12](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/lock.ts#L12)
+Defined in: [rx-admin/src/widgets/lock.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/lock.ts#L12)
 
 对密码加盐哈希。
 
 #### Parameters
 
-| Parameter  | Type     | Description      |
-| ---------- | -------- | ---------------- |
-| `password` | `string` | 明文。           |
-| `salt`     | `string` | 盐（十六进制）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `password` | `string` | 明文。 |
+| `salt` | `string` | 盐（十六进制）。 |
 
 #### Returns
 

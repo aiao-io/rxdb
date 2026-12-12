@@ -4,15 +4,15 @@
 function getRxDBBackupAuthDomain(rxdb): string | null;
 ```
 
-Defined in: [rx/src/backup/backup-target.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L14)
+Defined in: [rx/src/backup/backup-target.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-target.ts#L14)
 
 加密认证域：有实体声明加密列时为库名（与 keyring 的 namespace 同源），否则 `null`。
 
 ## Parameters
 
-| Parameter | Type                              | Description        |
-| --------- | --------------------------------- | ------------------ |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns
 

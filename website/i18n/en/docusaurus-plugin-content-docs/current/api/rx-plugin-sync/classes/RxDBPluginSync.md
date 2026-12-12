@@ -1,6 +1,6 @@
 # RxDBPluginSync
 
-Defined in: [rx-plugin-sync/src/plugin.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/plugin.ts#L72)
+Defined in: [rx-plugin-sync/src/plugin.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/plugin.ts#L72)
 
 推拉同步 / 冲突 / 仓库依赖序插件。
 
@@ -55,9 +55,9 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -75,7 +75,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 readonly inject: readonly ["plugin:history"];
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/plugin.ts#L74)
+Defined in: [rx-plugin-sync/src/plugin.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/plugin.ts#L74)
 
 声明本插件需要哪些依赖就绪之后才能安装。
 
@@ -113,7 +113,7 @@ async install(scope: LifecycleScope) {
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`inject`](/api/rx/interfaces/IRxDBPlugin.md#inject)
 
----
+***
 
 ### lifecycle \{#lifecycle\}
 
@@ -121,7 +121,7 @@ async install(scope: LifecycleScope) {
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/plugin.ts#L73)
+Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/plugin.ts#L73)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -138,7 +138,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
----
+***
 
 ### name \{#name\}
 
@@ -146,7 +146,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rx/blob
 name: Uncapitalize<string> = 'sync';
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/plugin.ts#L75)
+Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/plugin.ts#L75)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rx/blob
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -168,7 +168,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 [`RxDBPluginBase`](/api/rx/classes/RxDBPluginBase.md).[`rxdb`](/api/rx/classes/RxDBPluginBase.md#rxdb)
 
----
+***
 
 ### system \{#system\}
 
@@ -176,7 +176,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 readonly system: RxDBSystemContribution = SYNC_SYSTEM_CONTRIBUTION;
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/plugin.ts#L76)
+Defined in: [rx-plugin-sync/src/plugin.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/plugin.ts#L76)
 
 本插件对系统层的贡献：系统实体、初始行、系统迁移与能力认领。
 
@@ -201,15 +201,15 @@ Defined in: [rx-plugin-sync/src/plugin.ts:76](https://github.com/aiao-io/rx/blob
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/plugin.ts#L78)
+Defined in: [rx-plugin-sync/src/plugin.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/plugin.ts#L78)
 
 安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                     | Description                                                           |
-| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 

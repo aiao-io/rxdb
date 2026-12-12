@@ -1,6 +1,6 @@
 # DevToolsPanelUploadRequest
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:126](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L126)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L126)
 
 一次上传调用的入参。
 
@@ -12,14 +12,14 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:126](https://github.com/aiao-i
 readonly params: (transferId) => unknown;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:138](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L138)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L138)
 
 构造 `files.upload` 请求的 `params`。
 
 #### Parameters
 
-| Parameter    | Type     |
-| ------------ | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `transferId` | `string` |
 
 #### Returns
@@ -35,7 +35,7 @@ transferId。让调用方自己拼，好过本模块往调用方的对象里塞�
 它抛出时 `upload()` 原样 reject——那是调用方的接线错误，不伪装成协议错误；
 这次上传的登记与计时器照常拆掉，什么帧都不会发出。
 
----
+***
 
 ### source \{#source\}
 
@@ -43,6 +43,6 @@ transferId。让调用方自己拼，好过本模块往调用方的对象里塞�
 readonly source: DevToolsPanelUploadSource;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:140](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L140)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L140)
 
 字节来源。

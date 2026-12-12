@@ -4,22 +4,22 @@
 function countRxDBChangeRecords<W>(count, where): Promise<number>;
 ```
 
-Defined in: [rx/src/sync-contract/change-records.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/change-records.ts#L44)
+Defined in: [rx/src/sync-contract/change-records.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/change-records.ts#L44)
 
 数变更日志里的记录：同一事务里的变更算一条，不在事务里的变更各算一条。
 
 ## Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-w"></a> `W` _extends_ [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-w"></a> `W` *extends* [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description    |
-| --------- | --------------------------------------------------------------------------- | -------------- |
-| `count`   | [`RxDBChangeCounter`](/api/rx/type-aliases/RxDBChangeCounter.md)&lt;`W`&gt; | 按条件数变更行 |
-| `where`   | `W`                                                                         | 要数的那批变更 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `count` | [`RxDBChangeCounter`](/api/rx/type-aliases/RxDBChangeCounter.md)&lt;`W`&gt; | 按条件数变更行 |
+| `where` | `W` | 要数的那批变更 |
 
 ## Returns
 

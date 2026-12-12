@@ -1,6 +1,6 @@
 # MappingGapsResult
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:339](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L339)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:339](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L339)
 
 缺口查询结果集。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:339](https://github.com/aiao-i
 gaps: MappingGap[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:341](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L341)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:341](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L341)
 
----
+***
 
 ### scopeId \{#scopeid\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:341](https://github.com/aiao-i
 scopeId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:340](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L340)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:340](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L340)

@@ -292,76 +292,76 @@ MIT
 
 ## Classes
 
-| Class                                                                                          | Description                                                                          |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [HttpAdapterError](/api/rx-adapter-http/classes/HttpAdapterError.md)                           | HTTP 适配器错误基类。                                                                |
-| [HttpChangelogUnsupportedError](/api/rx-adapter-http/classes/HttpChangelogUnsupportedError.md) | v1 不支持 changelog / 分支同步（US-212 AC#10、#26）。                                |
-| [HttpConfigError](/api/rx-adapter-http/classes/HttpConfigError.md)                             | 构造期配置校验失败（US-212 AC#31）。                                                 |
-| [HttpDisconnectedError](/api/rx-adapter-http/classes/HttpDisconnectedError.md)                 | 适配器已断开：请求被 `disconnect()` 取消，或断开后仍调用 duck（US-212 AC#24、#34）。 |
-| [HttpHandlerContractError](/api/rx-adapter-http/classes/HttpHandlerContractError.md)           | handler 的 `parse` 返回了不合契约的形态。                                            |
-| [HttpInvalidMetadataError](/api/rx-adapter-http/classes/HttpInvalidMetadataError.md)           | 远端返回的 metadata 不合契约（US-212 AC#14）。                                       |
-| [HttpInvalidResponseError](/api/rx-adapter-http/classes/HttpInvalidResponseError.md)           | 响应状态是 2xx，但响应体不是合法 JSON（US-212 AC#12）。                              |
-| [HttpPaginationError](/api/rx-adapter-http/classes/HttpPaginationError.md)                     | 翻页过程中检测到退化的 handler / 远端（US-212 AC#7）。                               |
-| [HttpRequestBuildError](/api/rx-adapter-http/classes/HttpRequestBuildError.md)                 | 请求在**发出之前**就构造失败（US-212 AC#12 / #34）。                                 |
-| [HttpResponseError](/api/rx-adapter-http/classes/HttpResponseError.md)                         | 远端返回了非 2xx 响应（US-212 AC#12）。                                              |
-| [HttpUnsupportedOperationError](/api/rx-adapter-http/classes/HttpUnsupportedOperationError.md) | 本适配器不支持该操作（US-212 AC#24、AC#32）。                                        |
-| [HttpUnsupportedWireTypeError](/api/rx-adapter-http/classes/HttpUnsupportedWireTypeError.md)   | 实体声明了本故事未定义 wire codec 的字段类型（US-212 AC#15）。                       |
-| [RxDBAdapterHttp](/api/rx-adapter-http/classes/RxDBAdapterHttp.md)                             | 基于用户自有 REST API 的 QueryCache 远程适配器。                                     |
+| Class | Description |
+| ------ | ------ |
+| [HttpAdapterError](/api/rx-adapter-http/classes/HttpAdapterError.md) | HTTP 适配器错误基类。 |
+| [HttpChangelogUnsupportedError](/api/rx-adapter-http/classes/HttpChangelogUnsupportedError.md) | v1 不支持 changelog / 分支同步（US-212 AC#10、#26）。 |
+| [HttpConfigError](/api/rx-adapter-http/classes/HttpConfigError.md) | 构造期配置校验失败（US-212 AC#31）。 |
+| [HttpDisconnectedError](/api/rx-adapter-http/classes/HttpDisconnectedError.md) | 适配器已断开：请求被 `disconnect()` 取消，或断开后仍调用 duck（US-212 AC#24、#34）。 |
+| [HttpHandlerContractError](/api/rx-adapter-http/classes/HttpHandlerContractError.md) | handler 的 `parse` 返回了不合契约的形态。 |
+| [HttpInvalidMetadataError](/api/rx-adapter-http/classes/HttpInvalidMetadataError.md) | 远端返回的 metadata 不合契约（US-212 AC#14）。 |
+| [HttpInvalidResponseError](/api/rx-adapter-http/classes/HttpInvalidResponseError.md) | 响应状态是 2xx，但响应体不是合法 JSON（US-212 AC#12）。 |
+| [HttpPaginationError](/api/rx-adapter-http/classes/HttpPaginationError.md) | 翻页过程中检测到退化的 handler / 远端（US-212 AC#7）。 |
+| [HttpRequestBuildError](/api/rx-adapter-http/classes/HttpRequestBuildError.md) | 请求在**发出之前**就构造失败（US-212 AC#12 / #34）。 |
+| [HttpResponseError](/api/rx-adapter-http/classes/HttpResponseError.md) | 远端返回了非 2xx 响应（US-212 AC#12）。 |
+| [HttpUnsupportedOperationError](/api/rx-adapter-http/classes/HttpUnsupportedOperationError.md) | 本适配器不支持该操作（US-212 AC#24、AC#32）。 |
+| [HttpUnsupportedWireTypeError](/api/rx-adapter-http/classes/HttpUnsupportedWireTypeError.md) | 实体声明了本故事未定义 wire codec 的字段类型（US-212 AC#15）。 |
+| [RxDBAdapterHttp](/api/rx-adapter-http/classes/RxDBAdapterHttp.md) | 基于用户自有 REST API 的 QueryCache 远程适配器。 |
 
 ## Interfaces
 
-| Interface                                                                                               | Description                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [CreateContext](/api/rx-adapter-http/interfaces/CreateContext.md)                                       | `create` 写入口的上下文。                                                                                                        |
-| [CreateHandler](/api/rx-adapter-http/interfaces/CreateHandler.md)                                       | `create` 的协议 mapping。                                                                                                        |
-| [DeleteContext](/api/rx-adapter-http/interfaces/DeleteContext.md)                                       | `delete` 写入口的上下文。                                                                                                        |
-| [DeleteHandler](/api/rx-adapter-http/interfaces/DeleteHandler.md)                                       | `delete` 的协议 mapping。                                                                                                        |
-| [FetchMetadataContext](/api/rx-adapter-http/interfaces/FetchMetadataContext.md)                         | 单页 `fetchMetadata` 请求的上下文。                                                                                              |
-| [FetchMetadataHandler](/api/rx-adapter-http/interfaces/FetchMetadataHandler.md)                         | `fetchMetadata` 的协议 mapping。                                                                                                 |
-| [FindByIdsContext](/api/rx-adapter-http/interfaces/FindByIdsContext.md)                                 | 单块 `findByIds` 请求的上下文。                                                                                                  |
-| [FindByIdsHandler](/api/rx-adapter-http/interfaces/FindByIdsHandler.md)                                 | `findByIds` 的协议 mapping。                                                                                                     |
-| [HttpAdapterOptions](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md)                             | `new RxDBAdapterHttp(rxdb, options)` 的配置。                                                                                    |
-| [HttpChangeFeedNotificationReport](/api/rx-adapter-http/interfaces/HttpChangeFeedNotificationReport.md) | 收到一条**读得懂**的变更通知时的事实（US-023 AC#24）。                                                                           |
-| [HttpChangeFeedOpenReport](/api/rx-adapter-http/interfaces/HttpChangeFeedOpenReport.md)                 | 变更通知通道**接通**那一刻的事实。                                                                                               |
-| [HttpChangeFeedOptions](/api/rx-adapter-http/interfaces/HttpChangeFeedOptions.md)                       | 变更通知通道（SSE）的配置（US-023 D5）。                                                                                         |
-| [HttpChangeFeedUnavailableReport](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md)   | 变更通知通道不可用的那一刻的**事实**（US-023 AC#17）。                                                                           |
-| [HttpEtagUnreadableReport](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md)                 | 「条件请求开着，却读不到 `ETag`」这一刻的**事实**（US-215）。                                                                    |
-| [HttpHandlers](/api/rx-adapter-http/interfaces/HttpHandlers.md)                                         | 阶段 A 的 handler 集合。                                                                                                         |
-| [HttpNumericConfig](/api/rx-adapter-http/interfaces/HttpNumericConfig.md)                               | 六个数值配置，全部可覆盖、全部有默认。                                                                                           |
-| [HttpRequestSpec](/api/rx-adapter-http/interfaces/HttpRequestSpec.md)                                   | handler 产出、**适配器执行**的请求描述。                                                                                         |
-| [IsTableExistedHandler](/api/rx-adapter-http/interfaces/IsTableExistedHandler.md)                       | `isTableExisted()` 的协议 mapping。                                                                                              |
-| [RestHandlersOptions](/api/rx-adapter-http/interfaces/RestHandlersOptions.md)                           | [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md) 的配置。                                              |
-| [RestOperationTemplate](/api/rx-adapter-http/interfaces/RestOperationTemplate.md)                       | 单个操作的路径模板与方法覆盖。                                                                                                   |
-| [UpdateContext](/api/rx-adapter-http/interfaces/UpdateContext.md)                                       | `update` 写入口的上下文。`data` 是调用方给的部分字段，理由同 [CreateContext](/api/rx-adapter-http/interfaces/CreateContext.md)。 |
-| [UpdateHandler](/api/rx-adapter-http/interfaces/UpdateHandler.md)                                       | `update` 的协议 mapping。                                                                                                        |
-| [VersionHandler](/api/rx-adapter-http/interfaces/VersionHandler.md)                                     | `version()` 的协议 mapping。                                                                                                     |
+| Interface | Description |
+| ------ | ------ |
+| [CreateContext](/api/rx-adapter-http/interfaces/CreateContext.md) | `create` 写入口的上下文。 |
+| [CreateHandler](/api/rx-adapter-http/interfaces/CreateHandler.md) | `create` 的协议 mapping。 |
+| [DeleteContext](/api/rx-adapter-http/interfaces/DeleteContext.md) | `delete` 写入口的上下文。 |
+| [DeleteHandler](/api/rx-adapter-http/interfaces/DeleteHandler.md) | `delete` 的协议 mapping。 |
+| [FetchMetadataContext](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) | 单页 `fetchMetadata` 请求的上下文。 |
+| [FetchMetadataHandler](/api/rx-adapter-http/interfaces/FetchMetadataHandler.md) | `fetchMetadata` 的协议 mapping。 |
+| [FindByIdsContext](/api/rx-adapter-http/interfaces/FindByIdsContext.md) | 单块 `findByIds` 请求的上下文。 |
+| [FindByIdsHandler](/api/rx-adapter-http/interfaces/FindByIdsHandler.md) | `findByIds` 的协议 mapping。 |
+| [HttpAdapterOptions](/api/rx-adapter-http/interfaces/HttpAdapterOptions.md) | `new RxDBAdapterHttp(rxdb, options)` 的配置。 |
+| [HttpChangeFeedNotificationReport](/api/rx-adapter-http/interfaces/HttpChangeFeedNotificationReport.md) | 收到一条**读得懂**的变更通知时的事实（US-023 AC#24）。 |
+| [HttpChangeFeedOpenReport](/api/rx-adapter-http/interfaces/HttpChangeFeedOpenReport.md) | 变更通知通道**接通**那一刻的事实。 |
+| [HttpChangeFeedOptions](/api/rx-adapter-http/interfaces/HttpChangeFeedOptions.md) | 变更通知通道（SSE）的配置（US-023 D5）。 |
+| [HttpChangeFeedUnavailableReport](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md) | 变更通知通道不可用的那一刻的**事实**（US-023 AC#17）。 |
+| [HttpEtagUnreadableReport](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) | 「条件请求开着，却读不到 `ETag`」这一刻的**事实**（US-215）。 |
+| [HttpHandlers](/api/rx-adapter-http/interfaces/HttpHandlers.md) | 阶段 A 的 handler 集合。 |
+| [HttpNumericConfig](/api/rx-adapter-http/interfaces/HttpNumericConfig.md) | 六个数值配置，全部可覆盖、全部有默认。 |
+| [HttpRequestSpec](/api/rx-adapter-http/interfaces/HttpRequestSpec.md) | handler 产出、**适配器执行**的请求描述。 |
+| [IsTableExistedHandler](/api/rx-adapter-http/interfaces/IsTableExistedHandler.md) | `isTableExisted()` 的协议 mapping。 |
+| [RestHandlersOptions](/api/rx-adapter-http/interfaces/RestHandlersOptions.md) | [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md) 的配置。 |
+| [RestOperationTemplate](/api/rx-adapter-http/interfaces/RestOperationTemplate.md) | 单个操作的路径模板与方法覆盖。 |
+| [UpdateContext](/api/rx-adapter-http/interfaces/UpdateContext.md) | `update` 写入口的上下文。`data` 是调用方给的部分字段，理由同 [CreateContext](/api/rx-adapter-http/interfaces/CreateContext.md)。 |
+| [UpdateHandler](/api/rx-adapter-http/interfaces/UpdateHandler.md) | `update` 的协议 mapping。 |
+| [VersionHandler](/api/rx-adapter-http/interfaces/VersionHandler.md) | `version()` 的协议 mapping。 |
 
 ## Type Aliases
 
-| Type Alias                                                                                            | Description                                                                                                 |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [FetchMetadataResult](/api/rx-adapter-http/type-aliases/FetchMetadataResult.md)                       | 单页解析结果，两种形态**判别式**返回。                                                                      |
-| [HttpAuthHook](/api/rx-adapter-http/type-aliases/HttpAuthHook.md)                                     | auth hook：注入 token / header。                                                                            |
-| [HttpChangeFeedNotificationHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedNotificationHook.md) | 诊断回调：收到一条读得懂的变更通知时被调用（无论是否被抑制）。                                              |
-| [HttpChangeFeedOpenHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedOpenHook.md)                 | 诊断回调：变更通知通道接通时被调用。                                                                        |
-| [HttpChangeFeedUnavailableHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md)   | 诊断回调：变更通知通道不可用时被调用。                                                                      |
-| [HttpEtagUnreadableHook](/api/rx-adapter-http/type-aliases/HttpEtagUnreadableHook.md)                 | 诊断回调：条件请求开着却读不到 `ETag` 时被调用。                                                            |
-| [HttpMethod](/api/rx-adapter-http/type-aliases/HttpMethod.md)                                         | handler 可以产出的 HTTP 方法。                                                                              |
-| [HttpPaginationFailure](/api/rx-adapter-http/type-aliases/HttpPaginationFailure.md)                   | 翻页 fail-fast 的四种成因（US-212 AC#7）。                                                                  |
-| [HttpRequestBuildFailure](/api/rx-adapter-http/type-aliases/HttpRequestBuildFailure.md)               | 请求还没发出去就构造失败的四种成因                                                                          |
-| [HttpResponseType](/api/rx-adapter-http/type-aliases/HttpResponseType.md)                             | `Response.type` 的取值集合。                                                                                |
-| [RestOperation](/api/rx-adapter-http/type-aliases/RestOperation.md)                                   | 可用模板表达的操作，与 [HttpHandlers](/api/rx-adapter-http/interfaces/HttpHandlers.md) 的七个字段一一对应。 |
-| [RestPlaceholder](/api/rx-adapter-http/type-aliases/RestPlaceholder.md)                               | 模板支持的占位符，**只有这两个**。                                                                          |
+| Type Alias | Description |
+| ------ | ------ |
+| [FetchMetadataResult](/api/rx-adapter-http/type-aliases/FetchMetadataResult.md) | 单页解析结果，两种形态**判别式**返回。 |
+| [HttpAuthHook](/api/rx-adapter-http/type-aliases/HttpAuthHook.md) | auth hook：注入 token / header。 |
+| [HttpChangeFeedNotificationHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedNotificationHook.md) | 诊断回调：收到一条读得懂的变更通知时被调用（无论是否被抑制）。 |
+| [HttpChangeFeedOpenHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedOpenHook.md) | 诊断回调：变更通知通道接通时被调用。 |
+| [HttpChangeFeedUnavailableHook](/api/rx-adapter-http/type-aliases/HttpChangeFeedUnavailableHook.md) | 诊断回调：变更通知通道不可用时被调用。 |
+| [HttpEtagUnreadableHook](/api/rx-adapter-http/type-aliases/HttpEtagUnreadableHook.md) | 诊断回调：条件请求开着却读不到 `ETag` 时被调用。 |
+| [HttpMethod](/api/rx-adapter-http/type-aliases/HttpMethod.md) | handler 可以产出的 HTTP 方法。 |
+| [HttpPaginationFailure](/api/rx-adapter-http/type-aliases/HttpPaginationFailure.md) | 翻页 fail-fast 的四种成因（US-212 AC#7）。 |
+| [HttpRequestBuildFailure](/api/rx-adapter-http/type-aliases/HttpRequestBuildFailure.md) | 请求还没发出去就构造失败的四种成因 |
+| [HttpResponseType](/api/rx-adapter-http/type-aliases/HttpResponseType.md) | `Response.type` 的取值集合。 |
+| [RestOperation](/api/rx-adapter-http/type-aliases/RestOperation.md) | 可用模板表达的操作，与 [HttpHandlers](/api/rx-adapter-http/interfaces/HttpHandlers.md) 的七个字段一一对应。 |
+| [RestPlaceholder](/api/rx-adapter-http/type-aliases/RestPlaceholder.md) | 模板支持的占位符，**只有这两个**。 |
 
 ## Variables
 
-| Variable                                                                       | Description            |
-| ------------------------------------------------------------------------------ | ---------------------- |
-| [ADAPTER\_NAME](/api/rx-adapter-http/variables/ADAPTER_NAME.md)                | 适配器注册名           |
+| Variable | Description |
+| ------ | ------ |
+| [ADAPTER\_NAME](/api/rx-adapter-http/variables/ADAPTER_NAME.md) | 适配器注册名 |
 | [DEFAULT\_HTTP\_CONFIG](/api/rx-adapter-http/variables/DEFAULT_HTTP_CONFIG.md) | 六个数值配置的默认值。 |
 
 ## Functions
 
-| Function                                                                   | Description                                                                                                       |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Function | Description |
+| ------ | ------ |
 | [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md) | 用 REST 资源 URL 模板产出一整套 [HttpHandlers](/api/rx-adapter-http/interfaces/HttpHandlers.md)（US-212 AC#27）。 |

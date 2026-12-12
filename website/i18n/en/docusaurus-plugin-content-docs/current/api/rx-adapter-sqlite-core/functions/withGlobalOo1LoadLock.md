@@ -4,7 +4,7 @@
 function withGlobalOo1LoadLock<T>(run): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L172)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L172)
 
 将一次完整的 oo1 模块加载串行化到全局唯一通道。
 
@@ -13,15 +13,15 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:172](https://gi
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                       | Description            |
-| --------- | -------------------------- | ---------------------- |
-| `run`     | () => `Promise`&lt;`T`&gt; | 执行实际加载的异步函数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `run` | () => `Promise`&lt;`T`&gt; | 执行实际加载的异步函数 |
 
 ## Returns
 

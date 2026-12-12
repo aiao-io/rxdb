@@ -4,21 +4,21 @@
 function tryGetEntityStatus<T>(target): EntityStatus<T> | undefined;
 ```
 
-Defined in: [rx/src/rx-utils.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L131)
+Defined in: [rx/src/rx-utils.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L131)
 
 探测实体状态：查不到返回 `undefined`，不抛错。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type      | Description                      |
-| --------- | --------- | -------------------------------- |
-| `target`  | `unknown` | 任意对象；不要求它是已挂载的实体 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | `unknown` | 任意对象；不要求它是已挂载的实体 |
 
 ## Returns
 

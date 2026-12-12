@@ -4,15 +4,15 @@
 function junctionEntityId(junction, endpoints): `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/many-to-many-entity.ts#L79)
+Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/many-to-many-entity.ts#L79)
 
 多对多关联行的确定性 id（US-228）
 
 ## Parameters
 
-| Parameter   | Type                                                                                                                                                | Description                |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `junction`  | [`JunctionName`](/api/rx/interfaces/JunctionName.md)                                                                                                | 中间表实体的命名空间与名字 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `junction` | [`JunctionName`](/api/rx/interfaces/JunctionName.md) | 中间表实体的命名空间与名字 |
 | `endpoints` | readonly \[[`JunctionEndpointKey`](/api/rx/interfaces/JunctionEndpointKey.md), [`JunctionEndpointKey`](/api/rx/interfaces/JunctionEndpointKey.md)\] | 两端的外键与主键，顺序无关 |
 
 ## Returns
@@ -20,7 +20,7 @@ Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io
 `` `${string}-${string}-${string}-${string}-${string}` ``
 
 uuid v5：名字是 `rxdb-junction:v1:<namespace>.<中间表名>|<外键>=<主键>|<外键>=<主键>`，外键按属性名排序，
-主键里的 `%` 与 `|` 先转义成 `%25`、`%7C`
+  主键里的 `%` 与 `|` 先转义成 `%25`、`%7C`
 
 ## Throws
 

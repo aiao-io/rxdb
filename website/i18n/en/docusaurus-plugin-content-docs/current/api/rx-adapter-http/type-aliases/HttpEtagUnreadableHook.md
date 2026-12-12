@@ -4,15 +4,15 @@
 type HttpEtagUnreadableHook = (report) => void;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:314](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L314)
+Defined in: [rx-adapter-http/src/http.interface.ts:314](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L314)
 
 诊断回调：条件请求开着却读不到 `ETag` 时被调用。
 
 ## Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `report`  | [`HttpEtagUnreadableReport`](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `report` | [`HttpEtagUnreadableReport`](/api/rx-adapter-http/interfaces/HttpEtagUnreadableReport.md) |
 
 ## Returns
 

@@ -4,16 +4,16 @@
 function isMutatingOperation(domain, operation): boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/authorization.ts:158](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/authorization.ts#L158)
+Defined in: [rx-devtools/src/v2/authorization.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/authorization.ts#L158)
 
 判断一个操作是否会改变持久状态。
 
 ## Parameters
 
-| Parameter   | Type                                      | Description     |
-| ----------- | ----------------------------------------- | --------------- |
-| `domain`    | `"database"` \| `"files"` \| `"settings"` | provider 领域。 |
-| `operation` | `string`                                  | 操作名。        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `domain` | `"database"` \| `"files"` \| `"settings"` | provider 领域。 |
+| `operation` | `string` | 操作名。 |
 
 ## Returns
 

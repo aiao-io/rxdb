@@ -4,15 +4,15 @@
 function pickThemes(names): ThemeOption[];
 ```
 
-Defined in: [rx-admin/src/theme/themes.ts:63](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/themes.ts#L63)
+Defined in: [rx-admin/src/theme/themes.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/themes.ts#L63)
 
 从外壳目录里按名字挑选主题；daisyUI 主题需由应用样式启用。
 
 ## Parameters
 
-| Parameter | Type                | Description              |
-| --------- | ------------------- | ------------------------ |
-| `names`   | readonly `string`[] | 主题名，顺序即展示顺序。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `names` | readonly `string`[] | 主题名，顺序即展示顺序。 |
 
 ## Returns
 

@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 实体显示名称
 
----
+***
 
 ### entityClass \{#entityclass\}
 
@@ -30,15 +30,15 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | ...`args` | `never`[] |
 
 #### Returns
 
 `unknown`
 
----
+***
 
 ### metadata \{#metadata\}
 
@@ -50,7 +50,7 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 RxDB 实体元数据
 
----
+***
 
 ### name \{#name\}
 

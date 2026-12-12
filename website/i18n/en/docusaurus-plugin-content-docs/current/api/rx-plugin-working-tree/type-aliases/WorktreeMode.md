@@ -1,10 +1,10 @@
 # WorktreeMode
 
 ```ts
-type WorktreeMode = 'read_only' | 'writable';
+type WorktreeMode = "read_only" | "writable";
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L22)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree.entity.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts#L22)
 
 检出位能不能写。
 

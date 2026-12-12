@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'SupabaseTreeRepository⟨T⟩'
+sidebar_label: "SupabaseTreeRepository⟨T⟩"
 ---
 
 # SupabaseTreeRepository`<T>`
 
-Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L36)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L36)
 
 Supabase Tree Repository（Supabase 树形仓库）
 提供树形结构的查询操作
@@ -24,9 +24,9 @@ Supabase Tree Repository（Supabase 树形仓库）
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Implements
 
@@ -40,14 +40,14 @@ Supabase Tree Repository（Supabase 树形仓库）
 new SupabaseTreeRepository<T>(adapter, EntityType): SupabaseTreeRepository<T>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L37)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L37)
 
 #### Parameters
 
-| Parameter    | Type                                                                             |
-| ------------ | -------------------------------------------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSupabase`](/api/rx-adapter-supabase/classes/RxDBAdapterSupabase.md) |
-| `EntityType` | `T`                                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `adapter` | [`RxDBAdapterSupabase`](/api/rx-adapter-supabase/classes/RxDBAdapterSupabase.md) |
+| `EntityType` | `T` |
 
 #### Returns
 
@@ -65,13 +65,13 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:37](https://githu
 protected readonly adapter: RxDBAdapterSupabase;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L103)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L103)
 
 #### Inherited from
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`adapter`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#adapter)
 
----
+***
 
 ### EntityType \{#entitytype\}
 
@@ -85,7 +85,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`EntityType`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#entitytype)
 
----
+***
 
 ### metadata \{#metadata\}
 
@@ -93,13 +93,13 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 protected readonly metadata: EntityMetadata;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L100)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L100)
 
 #### Inherited from
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`metadata`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#metadata)
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -113,7 +113,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`rxdb`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#rxdb)
 
----
+***
 
 ### \_STATIC\_METHODS \{#_static_methods\}
 
@@ -170,16 +170,16 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
 buildSelectFields(where, fields?): string;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L301)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L301)
 
 构建包含关系条件所需嵌入的 SELECT 字段。
 
 #### Parameters
 
-| Parameter | Type                                 | Default value | Description        |
-| --------- | ------------------------------------ | ------------- | ------------------ |
-| `where`   | `RepositoryRuleGroup` \| `undefined` | `undefined`   | 查询条件           |
-| `fields?` | `string`                             | `'*'`         | 根实体需要返回的列 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `where` | `RepositoryRuleGroup` \| `undefined` | `undefined` | 查询条件 |
+| `fields?` | `string` | `'*'` | 根实体需要返回的列 |
 
 #### Returns
 
@@ -191,7 +191,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`buildSelectFields`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#buildselectfields)
 
----
+***
 
 ### column\_name() \{#column_name\}
 
@@ -199,13 +199,13 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.c
 protected column_name(field): string;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L313)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L313)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `field`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `field` | `string` |
 
 #### Returns
 
@@ -215,7 +215,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`column_name`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#column_name)
 
----
+***
 
 ### count() \{#count\}
 
@@ -223,7 +223,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.c
 count(options): Promise<number>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L196)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L196)
 
 统计满足条件的实体数量。
 
@@ -232,8 +232,8 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                 |
-| --------- | ------------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询条件（where / groupBy） |
 
 #### Returns
@@ -262,7 +262,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`count`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#count)
 
----
+***
 
 ### countAncestors() \{#countancestors\}
 
@@ -270,14 +270,14 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.c
 countAncestors(options): Promise<number>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L81)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L81)
 
 查询祖先节点数量
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -293,7 +293,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://githu
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`countAncestors`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#countancestors)
 
----
+***
 
 ### countDescendants() \{#countdescendants\}
 
@@ -301,14 +301,14 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:81](https://githu
 countDescendants(options): Promise<number>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L59)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L59)
 
 查询子孙节点数量
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -324,7 +324,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://githu
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`countDescendants`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#countdescendants)
 
----
+***
 
 ### create() \{#create\}
 
@@ -332,7 +332,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:59](https://githu
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L221)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L221)
 
 创建实体并落库。
 
@@ -340,9 +340,9 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.c
 
 #### Parameters
 
-| Parameter | Type                      | Description                     |
-| --------- | ------------------------- | ------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 待创建的实体（必须包含主键 id） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 待创建的实体（必须包含主键 id） |
 
 #### Returns
 
@@ -366,7 +366,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`create`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#create)
 
----
+***
 
 ### createEntityRef() \{#createentityref\}
 
@@ -380,9 +380,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description                            |
-| --------- | ------------------------------------------------------------------------- | -------------------------------------- |
-| `data`    | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `data` | [`EntityUpdateData`](/api/rx/type-aliases/EntityUpdateData.md)&lt;`T`&gt; | 字段初始值；其中 `id` 缺省时会自动生成 |
 
 #### Returns
 
@@ -400,7 +400,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`createEntityRef`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#createentityref)
 
----
+***
 
 ### find() \{#find\}
 
@@ -408,7 +408,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L121)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L121)
 
 查询多个实体。
 
@@ -417,8 +417,8 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                  |
-| --------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询条件（where / orderBy / limit / offset） |
 
 #### Returns
@@ -443,7 +443,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`find`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#find)
 
----
+***
 
 ### findAncestors() \{#findancestors\}
 
@@ -451,14 +451,14 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.c
 findAncestors(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L70)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L70)
 
 查询祖先节点
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -474,7 +474,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://githu
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`findAncestors`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#findancestors)
 
----
+***
 
 ### findDescendants() \{#finddescendants\}
 
@@ -482,14 +482,14 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:70](https://githu
 findDescendants(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L48)
+Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseTreeRepository.ts#L48)
 
 查询子孙节点
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -505,12 +505,12 @@ Defined in: [rx-adapter-supabase/src/SupabaseTreeRepository.ts:48](https://githu
 
 [`ITreeRepository`](/api/rx-plugin-tree/interfaces/ITreeRepository.md).[`findDescendants`](/api/rx-plugin-tree/interfaces/ITreeRepository.md#finddescendants)
 
----
+***
 
 ### getEntityRef() \{#getentityref\}
 
 ```ts
-getEntityRef(id):
+getEntityRef(id): 
   | EntityInstanceType<T>
   | undefined;
 ```
@@ -521,14 +521,14 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
-| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
 
 #### Returns
 
-\| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
-\| `undefined`
+  \| [`EntityInstanceType`](/api/rx/type-aliases/EntityInstanceType.md)&lt;`T`&gt;
+  \| `undefined`
 
 缓存命中则返回实例，未命中返回 `undefined`（**不**触发数据库查询）
 
@@ -536,7 +536,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:57
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`getEntityRef`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#getentityref)
 
----
+***
 
 ### hasEntityRef() \{#hasentityref\}
 
@@ -550,9 +550,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
-| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体主键 |
 
 #### Returns
 
@@ -569,7 +569,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`hasEntityRef`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#hasentityref)
 
----
+***
 
 ### primary\_key\_column() \{#primary_key_column\}
 
@@ -577,7 +577,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 protected primary_key_column(): string;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L309)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L309)
 
 #### Returns
 
@@ -587,7 +587,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`primary_key_column`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#primary_key_column)
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -595,7 +595,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.c
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L280)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L280)
 
 按 id 硬删除实体（无软删 / tombstone）。
 
@@ -603,9 +603,9 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.c
 
 #### Parameters
 
-| Parameter | Type                      | Description                    |
-| --------- | ------------------------- | ------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体（仅取 id 用于定位行） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 目标实体（仅取 id 用于定位行） |
 
 #### Returns
 
@@ -629,7 +629,7 @@ RLS 拒绝，或删除的行与目标 id 不符
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`remove`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#remove)
 
----
+***
 
 ### update() \{#update\}
 
@@ -637,7 +637,7 @@ RLS 拒绝，或删除的行与目标 id 不符
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L256)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L256)
 
 按 id 部分更新实体。
 
@@ -648,10 +648,10 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.c
 
 #### Parameters
 
-| Parameter | Type                                       | Description                    |
-| --------- | ------------------------------------------ | ------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | 目标实体（仅取 id 用于定位行） |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 增量字段（不含 id）            |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 目标实体（仅取 id 用于定位行） |
+| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 增量字段（不含 id） |
 
 #### Returns
 
@@ -675,7 +675,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.c
 
 [`SupabaseRepository`](/api/rx-adapter-supabase/classes/SupabaseRepository.md).[`update`](/api/rx-adapter-supabase/classes/SupabaseRepository.md#update)
 
----
+***
 
 ### updateEntity() \{#updateentity\}
 
@@ -689,10 +689,10 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 
 #### Parameters
 
-| Parameter | Type                      | Description                                             |
-| --------- | ------------------------- | ------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 目标实体                                                |
-| `update`  | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 目标实体 |
+| `update` | `InstanceType`&lt;`T`&gt; | 待写入的字段；主键 `id` 也会被赋值（用于 hydrate 场景） |
 
 #### Returns
 

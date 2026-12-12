@@ -4,22 +4,22 @@
 function downloadFromServer(options): Promise<P2PTransferResult>;
 ```
 
-Defined in: [rx-plugin-p2p/src/fallback.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L157)
+Defined in: [rx-plugin-p2p/src/fallback.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/fallback.ts#L157)
 
 按清单逐块校验服务器响应流并落盘：坏块不落盘，响应长度不符即报错，整个文件不进内存。
 
 ## Parameters
 
-| Parameter             | Type                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options`             | \{ `fallback`: [`P2PServerFallback`](/api/rx-plugin-p2p/interfaces/P2PServerFallback.md); `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `onProgress?`: (`progress`) => `void`; `readChunk?`: (`index`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;; `signal?`: `AbortSignal`; `token?`: `string`; `writeChunk`: (`index`, `bytes`) => `Promise`&lt;`void`&gt;; \} |
-| `options.fallback`    | [`P2PServerFallback`](/api/rx-plugin-p2p/interfaces/P2PServerFallback.md)                                                                                                                                                                                                                                                                                                                                            |
-| `options.manifest`    | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md)                                                                                                                                                                                                                                                                                                                                                |
-| `options.onProgress?` | (`progress`) => `void`                                                                                                                                                                                                                                                                                                                                                                                               |
-| `options.readChunk?`  | (`index`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                                                                                                                                                                                                                                                                                                                                                  |
-| `options.signal?`     | `AbortSignal`                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `options.token?`      | `string`                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `options.writeChunk`  | (`index`, `bytes`) => `Promise`&lt;`void`&gt;                                                                                                                                                                                                                                                                                                                                                                        |
+| Parameter | Type |
+| ------ | ------ |
+| `options` | \{ `fallback`: [`P2PServerFallback`](/api/rx-plugin-p2p/interfaces/P2PServerFallback.md); `manifest`: [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md); `onProgress?`: (`progress`) => `void`; `readChunk?`: (`index`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;; `signal?`: `AbortSignal`; `token?`: `string`; `writeChunk`: (`index`, `bytes`) => `Promise`&lt;`void`&gt;; \} |
+| `options.fallback` | [`P2PServerFallback`](/api/rx-plugin-p2p/interfaces/P2PServerFallback.md) |
+| `options.manifest` | [`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md) |
+| `options.onProgress?` | (`progress`) => `void` |
+| `options.readChunk?` | (`index`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| `options.signal?` | `AbortSignal` |
+| `options.token?` | `string` |
+| `options.writeChunk` | (`index`, `bytes`) => `Promise`&lt;`void`&gt; |
 
 ## Returns
 

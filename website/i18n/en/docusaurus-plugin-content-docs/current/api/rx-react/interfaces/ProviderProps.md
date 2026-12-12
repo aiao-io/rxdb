@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'ProviderProps⟨T⟩'
+sidebar_label: "ProviderProps⟨T⟩"
 ---
 
 # ProviderProps`<T>`
 
-Defined in: [rx-react/src/rx-react.tsx:41](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/rx-react.tsx#L41)
+Defined in: [rx-react/src/rx-react.tsx:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/rx-react.tsx#L41)
 
 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md) 的 props。
 
@@ -19,9 +19,9 @@ RRE-008：`db` 是**必填**。早先声明为可选，`<RxDBProvider>` 因此�
 
 ## Type Parameters
 
-| Type Parameter                                                                |
-| ----------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`RxDB`](/api/rx/classes/RxDB.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`RxDB`](/api/rx/classes/RxDB.md) |
 
 ## Properties
 
@@ -31,11 +31,11 @@ RRE-008：`db` 是**必填**。早先声明为可选，`<RxDBProvider>` 因此�
 children?: ReactNode;
 ```
 
-Defined in: [rx-react/src/rx-react.tsx:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/rx-react.tsx#L43)
+Defined in: [rx-react/src/rx-react.tsx:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/rx-react.tsx#L43)
 
 Provider 子树；未提供时渲染空节点。
 
----
+***
 
 ### db \{#db\}
 
@@ -43,6 +43,6 @@ Provider 子树；未提供时渲染空节点。
 db: RxDBSource<T>;
 ```
 
-Defined in: [rx-react/src/rx-react.tsx:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/rx-react.tsx#L45)
+Defined in: [rx-react/src/rx-react.tsx:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/rx-react.tsx#L45)
 
 数据库实例、Promise，或返回二者之一的工厂。

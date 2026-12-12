@@ -1,6 +1,6 @@
 # UpdateClassification
 
-Defined in: [rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L191)
+Defined in: [rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L191)
 
 更新分类结果
 
@@ -12,11 +12,11 @@ Defined in: [rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/
 matchBeforeIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L197)
+Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L197)
 
 更新前匹配条件的实体 ID
 
----
+***
 
 ### matchNowIds \{#matchnowids\}
 
@@ -24,11 +24,11 @@ Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/
 matchNowIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L195)
+Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L195)
 
 当前匹配条件的实体 ID
 
----
+***
 
 ### newlyMatchedIds \{#newlymatchedids\}
 
@@ -36,11 +36,11 @@ Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/
 newlyMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L199)
+Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L199)
 
 从 "不匹配" 变为 "匹配" 的实体
 
----
+***
 
 ### newlyUnmatchedIds \{#newlyunmatchedids\}
 
@@ -48,11 +48,11 @@ Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/
 newlyUnmatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L201)
+Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L201)
 
 从 "匹配" 变为 "不匹配" 的实体
 
----
+***
 
 ### stillMatchedIds \{#stillmatchedids\}
 
@@ -60,11 +60,11 @@ Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/
 stillMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L203)
+Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L203)
 
 更新前后都匹配的实体
 
----
+***
 
 ### updatedIds \{#updatedids\}
 
@@ -72,6 +72,6 @@ Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/
 updatedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L193)
+Defined in: [rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L193)
 
 更新的实体 ID 集合

@@ -1,10 +1,10 @@
 # RepositorySyncType
 
 ```ts
-type RepositorySyncType = 'full' | 'filter' | 'querycache' | 'remote' | 'local' | 'none';
+type RepositorySyncType = "full" | "filter" | "querycache" | "remote" | "local" | "none";
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L21)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L21)
 
 Repository 同步类型
 

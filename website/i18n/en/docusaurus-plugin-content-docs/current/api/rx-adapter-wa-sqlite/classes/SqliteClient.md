@@ -1,6 +1,6 @@
 # SqliteClient
 
-Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:141](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L141)
+Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L141)
 
 浏览器 wa-sqlite 客户端。
 
@@ -16,7 +16,7 @@ Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:141](https://github.com/ai
 new SqliteClient(): WaSqliteClient;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:142](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L142)
+Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L142)
 
 #### Returns
 
@@ -32,29 +32,29 @@ Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:142](https://github.com/ai
 
 ```ts
 addEventListener<T>(
-   type,
-   listener,
+   type, 
+   listener, 
    owner?
 ): void;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:157](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L157)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L157)
 
 登记变更监听。
 
 #### Type Parameters
 
-| Type Parameter                                                           |
-| ------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter  | Type                                                                                             | Description                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                              | 变更类型                                                                         |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器                                                                           |
-| `owner?`   | `string`                                                                                         | 登记它的持有者；给了的话交还时一并摘掉（[WaSqliteClientBase.release](#release)） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 变更类型 |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器 |
+| `owner?` | `string` | 登记它的持有者；给了的话交还时一并摘掉（[WaSqliteClientBase.release](#release)） |
 
 #### Returns
 
@@ -64,7 +64,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:157](https://github.
 
 `WaSqliteClientBase.addEventListener`
 
----
+***
 
 ### beginSystemMigrationTransactionSql() \{#beginsystemmigrationtransactionsql\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:157](https://github.
 beginSystemMigrationTransactionSql(): string;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:236](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L236)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L236)
 
 获取系统迁移事务所需的最高强度锁语句。
 
@@ -84,7 +84,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:236](https://github.
 
 `WaSqliteClientBase.beginSystemMigrationTransactionSql`
 
----
+***
 
 ### beginTransactionSql() \{#begintransactionsql\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:236](https://github.
 beginTransactionSql(): string;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:227](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L227)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L227)
 
 获取当前 VFS 所需的事务开始语句。
 
@@ -104,7 +104,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:227](https://github.
 
 `WaSqliteClientBase.beginTransactionSql`
 
----
+***
 
 ### describeBlankDatabase() \{#describeblankdatabase\}
 
@@ -112,7 +112,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:227](https://github.
 describeBlankDatabase(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:250](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L250)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L250)
 
 在同一个模块上开一条临时 `:memory:` 连接，描述引擎新建空库本来的样子。
 
@@ -130,7 +130,7 @@ Error 客户端未就绪
 
 `WaSqliteClientBase.describeBlankDatabase`
 
----
+***
 
 ### disconnect() \{#disconnect\}
 
@@ -138,7 +138,7 @@ Error 客户端未就绪
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:263](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L263)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L263)
 
 等待现有任务结束并关闭数据库与 VFS；不论持有者，关了就不能再用。
 
@@ -150,7 +150,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:263](https://github.
 
 `WaSqliteClientBase.disconnect`
 
----
+***
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -167,16 +167,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 #### Type Parameters
 
-| Type Parameter                                                             |
-| -------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter | Type                          | Description |
-| --------- | ----------------------------- | ----------- |
-| `type`    | `T`                           | 事件名      |
-| `data`    | `WaSqliteClientEvents`\[`T`\] | 事件数据    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 事件名 |
+| `data` | `WaSqliteClientEvents`\[`T`\] | 事件数据 |
 
 #### Returns
 
@@ -190,7 +190,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 
 `WaSqliteClientBase.dispatchEvent`
 
----
+***
 
 ### execute() \{#execute\}
 
@@ -198,15 +198,15 @@ Defined in: packages/utils/dist/tools/event.d.ts:60
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:281](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L281)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:281](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L281)
 
 串行执行 SQL。
 
 #### Parameters
 
-| Parameter   | Type                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `sql`       | `string`                                                                                     |
+| Parameter | Type |
+| ------ | ------ |
+| `sql` | `string` |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] |
 
 #### Returns
@@ -217,7 +217,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:281](https://github.
 
 `WaSqliteClientBase.execute`
 
----
+***
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -231,16 +231,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 #### Type Parameters
 
-| Type Parameter                                                             |
-| -------------------------------------------------------------------------- |
-| <a id="type-parameter-t-2"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-2"></a> `T` *extends* keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter  | Type                                                                                             | Description |
-| ---------- | ------------------------------------------------------------------------------------------------ | ----------- |
-| `type`     | `T`                                                                                              | 事件名      |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 事件名 |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器 |
 
 #### Returns
 
@@ -252,29 +252,29 @@ Defined in: packages/utils/dist/tools/event.d.ts:40
 
 `WaSqliteClientBase.hasEventListener`
 
----
+***
 
 ### init() \{#init\}
 
 ```ts
 init(
-   dbName,
-   options,
+   dbName, 
+   options, 
    owner?
 ): Promise<void>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:120](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L120)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L120)
 
 初始化数据库。相同 identity 可重复调用，冲突配置会明确拒绝。
 
 #### Parameters
 
-| Parameter | Type       | Description                                                                                               |
-| --------- | ---------- | --------------------------------------------------------------------------------------------------------- |
-| `dbName`  | `string`   | 库名                                                                                                      |
-| `options` | `TOptions` | 平台加载配置                                                                                              |
-| `owner?`  | `string`   | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](#release)） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `dbName` | `string` | 库名 |
+| `options` | `TOptions` | 平台加载配置 |
+| `owner?` | `string` | 持有者键：SharedWorker 上每个标签页的适配器各给一个，交还时凭它（[WaSqliteClientBase.release](#release)） |
 
 #### Returns
 
@@ -284,7 +284,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:120](https://github.
 
 `WaSqliteClientBase.init`
 
----
+***
 
 ### release() \{#release\}
 
@@ -292,15 +292,15 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:120](https://github.
 release(owner): Promise<void>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:179](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L179)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L179)
 
 一个持有者退出：摘掉它带键登记的监听，交还它那一份持有；最后一份交还时关库，关完还能再 `init`（US-314 B2.3b）。
 
 #### Parameters
 
-| Parameter | Type     | Description                                             |
-| --------- | -------- | ------------------------------------------------------- |
-| `owner`   | `string` | `init` 时给的持有者键；没持有过的、已经交还过的只摘监听 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `owner` | `string` | `init` 时给的持有者键；没持有过的、已经交还过的只摘监听 |
 
 #### Returns
 
@@ -316,7 +316,7 @@ SharedWorker 里只有这一个客户端，每个标签页都连着它：一个�
 
 `WaSqliteClientBase.release`
 
----
+***
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -336,7 +336,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:62
 
 `WaSqliteClientBase.removeAllEventListeners`
 
----
+***
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -352,16 +352,16 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 #### Type Parameters
 
-| Type Parameter                                                             |
-| -------------------------------------------------------------------------- |
-| <a id="type-parameter-t-3"></a> `T` _extends_ keyof `WaSqliteClientEvents` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-3"></a> `T` *extends* keyof `WaSqliteClientEvents` |
 
 #### Parameters
 
-| Parameter  | Type                                                                                             | Description |
-| ---------- | ------------------------------------------------------------------------------------------------ | ----------- |
-| `type`     | `T`                                                                                              | 事件名      |
-| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `T` | 事件名 |
+| `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`WaSqliteClientEvents`\[`T`\]&gt; | 监听器 |
 
 #### Returns
 
@@ -371,7 +371,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 
 `WaSqliteClientBase.removeEventListener`
 
----
+***
 
 ### rollbackOrphanTransaction() \{#rollbackorphantransaction\}
 
@@ -379,7 +379,7 @@ Defined in: packages/utils/dist/tools/event.d.ts:49
 rollbackOrphanTransaction(): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:199](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L199)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L199)
 
 连接上有没结束的事务就回滚它（US-314 B2.3b）。
 
@@ -402,7 +402,7 @@ Error 客户端未就绪
 
 `WaSqliteClientBase.rollbackOrphanTransaction`
 
----
+***
 
 ### setChangeEventsMuted() \{#setchangeeventsmuted\}
 
@@ -410,15 +410,15 @@ Error 客户端未就绪
 setChangeEventsMuted(muted): void;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:222](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L222)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L222)
 
 暂停 / 恢复变更事件采集。
 
 #### Parameters
 
-| Parameter | Type      | Description                                        |
-| --------- | --------- | -------------------------------------------------- |
-| `muted`   | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `muted` | `boolean` | `true` 时 update hook 直接忽略写入，不入批也不派发 |
 
 #### Returns
 
@@ -432,7 +432,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:222](https://github.
 
 `WaSqliteClientBase.setChangeEventsMuted`
 
----
+***
 
 ### version() \{#version\}
 
@@ -440,7 +440,7 @@ Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:222](https://github.
 version(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:209](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L209)
+Defined in: [rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts:209](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L209)
 
 获取 SQLite 版本号。
 

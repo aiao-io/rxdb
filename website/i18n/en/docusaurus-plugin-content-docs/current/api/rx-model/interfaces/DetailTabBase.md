@@ -1,6 +1,6 @@
 # DetailTabBase
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L15)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L15)
 
 详情页标签基础配置
 
@@ -17,11 +17,11 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:15](https://github.com/aia
 key: string;
 ```
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L17)
 
 标签唯一标识
 
----
+***
 
 ### label \{#label\}
 
@@ -29,11 +29,11 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:17](https://github.com/aia
 label: string;
 ```
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L19)
 
 标签显示名称
 
----
+***
 
 ### type \{#type\}
 
@@ -41,6 +41,6 @@ Defined in: [rx-model/src/entity-detail/interfaces.ts:19](https://github.com/aia
 type: DetailTabType;
 ```
 
-Defined in: [rx-model/src/entity-detail/interfaces.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/interfaces.ts#L21)
+Defined in: [rx-model/src/entity-detail/interfaces.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/interfaces.ts#L21)
 
 标签类型

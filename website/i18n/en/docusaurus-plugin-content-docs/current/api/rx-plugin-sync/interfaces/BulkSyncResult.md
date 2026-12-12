@@ -1,6 +1,6 @@
 # BulkSyncResult
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L82)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L82)
 
 批量同步结果
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:82](https://github.com/aiao-io/rx/b
 durationMs: number;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L110)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L110)
 
 总耗时（毫秒）
 
----
+***
 
 ### failed \{#failed\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:110](https://github.com/aiao-io/rx/
 failed: number;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L91)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L91)
 
 失败的仓库数量
 
----
+***
 
 ### results \{#results\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:91](https://github.com/aiao-io/rx/b
 results: object[];
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L100)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L100)
 
 每个仓库的详细结果
 
@@ -69,7 +69,7 @@ success: boolean;
 点名（或枚举出）的仓库按顺序在前。`'push'` 在 `includeRelated`（默认）时连同它们所在的连通分量一起推，
 带进来的关联仓各占一条、排在后面；按同步类型或开关跳过的关联仓不列出。
 
----
+***
 
 ### succeeded \{#succeeded\}
 
@@ -77,6 +77,6 @@ success: boolean;
 succeeded: number;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L86)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L86)
 
 成功的仓库数量

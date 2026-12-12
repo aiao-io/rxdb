@@ -30,15 +30,15 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:72
 
 #### Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
-| `move`    | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `move` | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
----
+***
 
 ### restore() \{#restore\}
 
@@ -54,7 +54,7 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:74
 
 `void`
 
----
+***
 
 ### setError() \{#seterror\}
 
@@ -68,15 +68,15 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:78
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setPending() \{#setpending\}
 
@@ -90,8 +90,8 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:76
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `pending` | `boolean` |
 
 #### Returns

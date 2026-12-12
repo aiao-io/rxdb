@@ -21,7 +21,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:84
 
 最近一次执行错误；空查询与归一化后为空不视为错误
 
----
+***
 
 ### hasMore$ \{#hasmore\}
 
@@ -33,7 +33,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:86
 
 是否还有下一页结果可加载
 
----
+***
 
 ### results$ \{#results\}
 
@@ -45,7 +45,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:80
 
 响应式只读快照；数组与元素均在运行时冻结
 
----
+***
 
 ### state$ \{#state\}
 
@@ -73,7 +73,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:92
 
 `void`
 
----
+***
 
 ### destroy() \{#destroy\}
 
@@ -89,7 +89,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:96
 
 `void`
 
----
+***
 
 ### loadMore() \{#loadmore\}
 
@@ -105,7 +105,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:90
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### retry() \{#retry\}
 
@@ -121,7 +121,7 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:94
 
 `void`
 
----
+***
 
 ### setQuery() \{#setquery\}
 
@@ -135,9 +135,9 @@ Defined in: packages/rx-plugin-search/dist/types.d.ts:88
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `query`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | `string` |
 
 #### Returns
 

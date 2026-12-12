@@ -1,29 +1,34 @@
 # useRepositoryQuery()
 
 ```ts
-function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
+function useRepositoryQuery<T, TOptions, RT>(
+   EntityType, 
+   method, 
+   defaultValue, 
+   options
+): RxDBResource<RT>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/hooks.ts#L124)
+Defined in: [rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L124)
 
 RxDB 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                |
-| <a id="type-parameter-rt"></a> `RT`                                                            |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-toptions"></a> `TOptions` |
+| <a id="type-parameter-rt"></a> `RT` |
 
 ## Parameters
 
-| Parameter      | Type                                                                     | Description                                            |
-| -------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `EntityType`   | `T`                                                                      | 实体类。                                               |
-| `method`       | `string`                                                                 | 仓库上的查询方法名。                                   |
-| `defaultValue` | `RT`                                                                     | 订阅到首个值之前的占位值。                             |
-| `options`      | [`UseOptions`](/api/rx-vue/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项，可以是常量、getter、`Ref` 或 `ComputedRef`。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | `T` | 实体类。 |
+| `method` | `string` | 仓库上的查询方法名。 |
+| `defaultValue` | `RT` | 订阅到首个值之前的占位值。 |
+| `options` | [`UseOptions`](/api/rx-vue/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项，可以是常量、getter、`Ref` 或 `ComputedRef`。 |
 
 ## Returns
 

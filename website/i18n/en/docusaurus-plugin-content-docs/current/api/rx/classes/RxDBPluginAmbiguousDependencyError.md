@@ -1,6 +1,6 @@
 # RxDBPluginAmbiguousDependencyError
 
-Defined in: [rx/src/RxDBError.ts:505](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L505)
+Defined in: [rx/src/RxDBError.ts:505](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L505)
 
 `plugin:*` 依赖指向了多个同名插件 —— 无法裁决该注入哪一个（US-015 AC#14 / D4）。
 
@@ -26,14 +26,14 @@ Defined in: [rx/src/RxDBError.ts:505](https://github.com/aiao-io/rx/blob/9d98c94
 new RxDBPluginAmbiguousDependencyError(dependency, candidates): RxDBPluginAmbiguousDependencyError;
 ```
 
-Defined in: [rx/src/RxDBError.ts:508](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L508)
+Defined in: [rx/src/RxDBError.ts:508](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L508)
 
 #### Parameters
 
-| Parameter    | Type                | Description                              |
-| ------------ | ------------------- | ---------------------------------------- |
-| `dependency` | `string`            | 触发歧义的依赖键（如 `'plugin:search'`） |
-| `candidates` | readonly `string`[] | 全部同名候选的构造来源名                 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `dependency` | `string` | 触发歧义的依赖键（如 `'plugin:search'`） |
+| `candidates` | readonly `string`[] | 全部同名候选的构造来源名 |
 
 #### Returns
 
@@ -51,11 +51,11 @@ Defined in: [rx/src/RxDBError.ts:508](https://github.com/aiao-io/rx/blob/9d98c94
 readonly candidates: readonly string[];
 ```
 
-Defined in: [rx/src/RxDBError.ts:512](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L512)
+Defined in: [rx/src/RxDBError.ts:512](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L512)
 
 全部同名候选的构造来源名
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -69,7 +69,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -77,9 +77,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "RX_PLUGIN_AMBIGUOUS_DEPENDENCY";
 ```
 
-Defined in: [rx/src/RxDBError.ts:506](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L506)
+Defined in: [rx/src/RxDBError.ts:506](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L506)
 
----
+***
 
 ### dependency \{#dependency\}
 
@@ -87,11 +87,11 @@ Defined in: [rx/src/RxDBError.ts:506](https://github.com/aiao-io/rx/blob/9d98c94
 readonly dependency: string;
 ```
 
-Defined in: [rx/src/RxDBError.ts:510](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L510)
+Defined in: [rx/src/RxDBError.ts:510](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L510)
 
 触发歧义的依赖键（如 `'plugin:search'`）
 
----
+***
 
 ### message \{#message\}
 
@@ -105,7 +105,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -119,7 +119,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -133,7 +133,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -174,7 +174,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -213,9 +213,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -226,7 +226,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -238,9 +238,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

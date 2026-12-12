@@ -4,7 +4,7 @@
 function default(ctx): void;
 ```
 
-Defined in: [rx-taro/src/index.ts:95](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L95)
+Defined in: [rx-taro/src/index.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-taro/src/index.ts#L95)
 
 **`Experimental`**
 
@@ -16,9 +16,9 @@ vite 读配置赛跑。平台不是 `weapp` / `tt`、或编译器不是 vite 时
 
 ## Parameters
 
-| Parameter | Type                                                                | Description           |
-| --------- | ------------------------------------------------------------------- | --------------------- |
-| `ctx`     | [`TaroPluginContext`](/api/rx-taro/interfaces/TaroPluginContext.md) | Taro 注入的插件上下文 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ctx` | [`TaroPluginContext`](/api/rx-taro/interfaces/TaroPluginContext.md) | Taro 注入的插件上下文 |
 
 ## Returns
 

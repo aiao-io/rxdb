@@ -1,6 +1,6 @@
 # EntityPermissionOptions
 
-Defined in: [rx/src/entity/entity-options.interface.ts:154](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L154)
+Defined in: [rx/src/entity/entity-options.interface.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L154)
 
 实体的写操作权限声明
 
@@ -36,11 +36,11 @@ class ExchangeRate extends EntityBase {}
 create?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:156](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L156)
+Defined in: [rx/src/entity/entity-options.interface.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L156)
 
 新增
 
----
+***
 
 ### delete? \{#delete\}
 
@@ -48,11 +48,11 @@ Defined in: [rx/src/entity/entity-options.interface.ts:156](https://github.com/a
 delete?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:160](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L160)
+Defined in: [rx/src/entity/entity-options.interface.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L160)
 
 删除
 
----
+***
 
 ### update? \{#update\}
 
@@ -60,6 +60,6 @@ Defined in: [rx/src/entity/entity-options.interface.ts:160](https://github.com/a
 update?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:158](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L158)
+Defined in: [rx/src/entity/entity-options.interface.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L158)
 
 修改

@@ -1,6 +1,6 @@
 # RemoteEntityInvalidatedEvent
 
-Defined in: [rx/src/rx-events.ts:643](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L643)
+Defined in: [rx/src/rx-events.ts:643](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L643)
 
 远端实体失效事件（US-023）。
 
@@ -18,14 +18,14 @@ Defined in: [rx/src/rx-events.ts:643](https://github.com/aiao-io/rx/blob/167a80d
 new RemoteEntityInvalidatedEvent(namespace, entity): RemoteEntityInvalidatedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:646](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L646)
+Defined in: [rx/src/rx-events.ts:646](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L646)
 
 #### Parameters
 
-| Parameter   | Type     | Description |
-| ----------- | -------- | ----------- |
-| `namespace` | `string` | 命名空间    |
-| `entity`    | `string` | 实体名称    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 命名空间 |
+| `entity` | `string` | 实体名称 |
 
 #### Returns
 
@@ -39,11 +39,11 @@ Defined in: [rx/src/rx-events.ts:646](https://github.com/aiao-io/rx/blob/167a80d
 readonly entity: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:650](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L650)
+Defined in: [rx/src/rx-events.ts:650](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L650)
 
 实体名称
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -51,11 +51,11 @@ Defined in: [rx/src/rx-events.ts:650](https://github.com/aiao-io/rx/blob/167a80d
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:648](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L648)
+Defined in: [rx/src/rx-events.ts:648](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L648)
 
 命名空间
 
----
+***
 
 ### type \{#type\}
 
@@ -63,4 +63,4 @@ Defined in: [rx/src/rx-events.ts:648](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "REMOTE_ENTITY_INVALIDATED" = REMOTE_ENTITY_INVALIDATED_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:644](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L644)
+Defined in: [rx/src/rx-events.ts:644](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L644)

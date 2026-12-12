@@ -4,7 +4,7 @@
 type WorkingTreeOriginBreakdown = Readonly<Record<WriteEntryOrigin, number>>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:39](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-working-tree/src/working-tree/status.ts#L39)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L39)
 
 未提交条目按来源的分布。
 

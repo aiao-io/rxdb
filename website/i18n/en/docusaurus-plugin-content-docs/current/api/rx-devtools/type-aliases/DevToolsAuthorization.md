@@ -1,20 +1,20 @@
 # DevToolsAuthorization
 
 ```ts
-type DevToolsAuthorization =
+type DevToolsAuthorization = 
   | {
-      outcome: 'allowed';
-    }
+  outcome: "allowed";
+}
   | {
-      outcome: 'silent-drop';
-    }
+  outcome: "silent-drop";
+}
   | {
-      error: DevToolsErrorPayload;
-      outcome: 'rejected';
-    };
+  error: DevToolsErrorPayload;
+  outcome: "rejected";
+};
 ```
 
-Defined in: [rx-devtools/src/v2/authorization.ts:125](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/authorization.ts#L125)
+Defined in: [rx-devtools/src/v2/authorization.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/authorization.ts#L125)
 
 授权结论。
 

@@ -11,9 +11,9 @@ Defined in: packages/rx-adapter-encrypted/dist/encrypt-patch.d.ts:19
 
 ## Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| `args`    | [`PatchWalkArgs`](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `args` | [`PatchWalkArgs`](/api/rx-adapter-encrypted/interfaces/PatchWalkArgs.md) |
 
 ## Returns
 

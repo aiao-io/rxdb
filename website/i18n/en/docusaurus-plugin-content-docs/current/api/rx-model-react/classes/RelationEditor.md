@@ -27,10 +27,10 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:23
 
 #### Parameters
 
-| Parameter   | Type                                                                                                                                                                    | Description                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `items?`    | \| [`RelatedEntityItem`](/api/rx-model-react/interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](/api/rx-model-react/interfaces/RelatedEntityItem.md)[]) | 候选实体列表，或每次打开时重新求值的工厂函数 |
-| `nullable?` | `boolean`                                                                                                                                                               | 是否允许空值，为 true 时列表首项为“(空)”     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `items?` | \| [`RelatedEntityItem`](/api/rx-model-react/interfaces/RelatedEntityItem.md)[] \| (() => [`RelatedEntityItem`](/api/rx-model-react/interfaces/RelatedEntityItem.md)[]) | 候选实体列表，或每次打开时重新求值的工厂函数 |
+| `nullable?` | `boolean` | 是否允许空值，为 true 时列表首项为“(空)” |
 
 #### Returns
 
@@ -62,9 +62,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:33
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `rect`    | `RectProps` |
+| Parameter | Type |
+| ------ | ------ |
+| `rect` | `RectProps` |
 
 #### Returns
 
@@ -74,7 +74,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:33
 
 `IEditor.adjustPosition`
 
----
+***
 
 ### getValue() \{#getvalue\}
 
@@ -94,7 +94,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:29
 
 `IEditor.getValue`
 
----
+***
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -108,9 +108,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:31
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `target`  | `HTMLElement` |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | `HTMLElement` |
 
 #### Returns
 
@@ -120,7 +120,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:31
 
 `IEditor.isEditorElement`
 
----
+***
 
 ### onEnd() \{#onend\}
 
@@ -140,7 +140,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:27
 
 `IEditor.onEnd`
 
----
+***
 
 ### onStart() \{#onstart\}
 
@@ -154,9 +154,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/relation-editor.d.ts:25
 
 #### Parameters
 
-| Parameter | Type                          |
-| --------- | ----------------------------- |
-| `ctx`     | `EditContext`&lt;`string`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`string`&gt; |
 
 #### Returns
 

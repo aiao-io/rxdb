@@ -1,6 +1,6 @@
 # DevToolsProvider
 
-Defined in: [rx-devtools/src/provider/types.ts:172](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L172)
+Defined in: [rx-devtools/src/provider/types.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L172)
 
 一个领域的 provider 实现。
 
@@ -18,7 +18,7 @@ Defined in: [rx-devtools/src/provider/types.ts:172](https://github.com/aiao-io/r
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L174)
+Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L174)
 
 本 provider 的声明；授权矩阵的第二层直接读它。
 
@@ -30,16 +30,16 @@ Defined in: [rx-devtools/src/provider/types.ts:174](https://github.com/aiao-io/r
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L188)
+Defined in: [rx-devtools/src/provider/types.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L188)
 
 执行一个操作。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                                                                            |
-| ----------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `operation` | `string`  | 已授权的操作名。                                                                                       |
-| `params`    | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operation` | `string` | 已授权的操作名。 |
+| `params` | `unknown` | 已通过 wire 层通用校验、但未按操作解释的参数；实现负责领域级校验 （例如路径合法性 → `invalid_path`）。 |
 
 #### Returns
 

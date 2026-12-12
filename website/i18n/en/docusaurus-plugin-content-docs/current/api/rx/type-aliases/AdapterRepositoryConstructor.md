@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'AdapterRepositoryConstructor⟨Adapter, RT⟩'
+sidebar_label: "AdapterRepositoryConstructor⟨Adapter, RT⟩"
 ---
 
 # AdapterRepositoryConstructor`<Adapter, RT>`
@@ -8,22 +8,22 @@ sidebar_label: 'AdapterRepositoryConstructor⟨Adapter, RT⟩'
 type AdapterRepositoryConstructor<Adapter, RT> = new (adapter, EntityType) => RT;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:135](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L135)
+Defined in: [rx/src/rx-adapter.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L135)
 
 适配器仓储的构造器类型（由 `RxDBAdapterBase.repository()` 登记）
 
 ## Type Parameters
 
-| Type Parameter                                                                                                 | Default type                                                     |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| <a id="type-parameter-adapter"></a> `Adapter` _extends_ `object`                                               | [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md)          |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-adapter"></a> `Adapter` *extends* `object` | [`RxDBAdapterBase`](/api/rx/classes/RxDBAdapterBase.md) |
+| <a id="type-parameter-rt"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
 
 ## Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
-| `adapter`    | `Adapter`                                          |
+| Parameter | Type |
+| ------ | ------ |
+| `adapter` | `Adapter` |
 | `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Returns

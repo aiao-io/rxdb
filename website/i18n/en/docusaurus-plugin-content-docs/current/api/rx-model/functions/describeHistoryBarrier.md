@@ -1,20 +1,24 @@
 # describeHistoryBarrier()
 
 ```ts
-function describeHistoryBarrier(operation, barrier, i18n?): string | null;
+function describeHistoryBarrier(
+   operation, 
+   barrier, 
+   i18n?
+): string | null;
 ```
 
-Defined in: [rx-model/src/entity-list/history-barrier.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/history-barrier.ts#L16)
+Defined in: [rx-model/src/entity-list/history-barrier.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/history-barrier.ts#L16)
 
 撤销 / 重做按钮停用时的说明。
 
 ## Parameters
 
-| Parameter   | Type                                                                                    | Description                                                            |
-| ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `operation` | `"undo"` \| `"redo"`                                                                    | 撤销还是重做                                                           |
-| `barrier`   | \| \{ `branchIds`: readonly `string`[]; `reason`: `"inherited_by_branch"`; \} \| `null` | 栈停下的原因：`HistoryScopeAPI.undoBarrier$` / `redoBarrier$` 的当前值 |
-| `i18n?`     | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)                                    | -                                                                      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operation` | `"undo"` \| `"redo"` | 撤销还是重做 |
+| `barrier` | \| \{ `branchIds`: readonly `string`[]; `reason`: `"inherited_by_branch"`; \} \| `null` | 栈停下的原因：`HistoryScopeAPI.undoBarrier$` / `redoBarrier$` 的当前值 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

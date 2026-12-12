@@ -4,13 +4,13 @@
 function startCase(value): string;
 ```
 
-Defined in: [utils/src/string/startCase.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/startCase.ts#L10)
+Defined in: [utils/src/string/startCase.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/startCase.ts#L10)
 
 ## Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 ## Returns
 

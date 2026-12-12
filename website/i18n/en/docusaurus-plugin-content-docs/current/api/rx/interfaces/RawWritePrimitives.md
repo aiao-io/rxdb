@@ -1,6 +1,6 @@
 # RawWritePrimitives
 
-Defined in: [rx/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L73)
+Defined in: [rx/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L73)
 
 未经拦截的五个写原语
 
@@ -21,50 +21,50 @@ Defined in: [rx/src/capture/capture-interceptor.ts:73](https://github.com/aiao-i
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L91)
+Defined in: [rx/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L91)
 
 未拦截的 `deleteByIds`
 
 #### Parameters
 
-| Parameter    | Type       |
-| ------------ | ---------- |
-| `entityName` | `string`   |
-| `ids`        | `string`[] |
+| Parameter | Type |
+| ------ | ------ |
+| `entityName` | `string` |
+| `ids` | `string`[] |
 
 #### Returns
 
 `Observable`&lt;`void`&gt;
 
----
+***
 
 ### mergeChanges() \{#mergechanges\}
 
 ```ts
 mergeChanges(
-   actions,
-   localChanges?,
+   actions, 
+   localChanges?, 
    disableTriggers?
 ): Promise<number | void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L78)
+Defined in: [rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L78)
 
 未拦截的本地 `mergeChanges` 重载
 
 #### Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
-| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) |
+| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean` |
 
 #### Returns
 
 `Promise`&lt;`number` \| `void`&gt;
 
----
+***
 
 ### switchBranch() \{#switchbranch\}
 
@@ -72,21 +72,21 @@ Defined in: [rx/src/capture/capture-interceptor.ts:78](https://github.com/aiao-i
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L85)
+Defined in: [rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L85)
 
 未拦截的 `switchBranch`
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### transaction() \{#transaction\}
 
@@ -94,22 +94,22 @@ Defined in: [rx/src/capture/capture-interceptor.ts:85](https://github.com/aiao-i
 transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L75)
+Defined in: [rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L75)
 
 未拦截的 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)
 
 #### Parameters
 
-| Parameter         | Type                                                       |
-| ----------------- | ---------------------------------------------------------- |
-| `fun`             | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
-| `transactionLog?` | `boolean`                                                  |
+| Parameter | Type |
+| ------ | ------ |
+| `fun` | [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
+| `transactionLog?` | `boolean` |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
----
+***
 
 ### upsertMany() \{#upsertmany\}
 
@@ -117,22 +117,22 @@ Defined in: [rx/src/capture/capture-interceptor.ts:75](https://github.com/aiao-i
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L88)
+Defined in: [rx/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L88)
 
 未拦截的 `upsertMany`
 
 #### Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter    | Type     |
-| ------------ | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entityName` | `string` |
-| `data`       | `T`[]    |
+| `data` | `T`[] |
 
 #### Returns
 

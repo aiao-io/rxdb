@@ -1,6 +1,6 @@
 # RxDBOptions
 
-Defined in: [rx/src/rx.interface.ts:85](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L85)
+Defined in: [rx/src/rx.interface.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L85)
 
 RxDB 顶层配置
 
@@ -16,14 +16,14 @@ RxDB 顶层配置
 context?: RxDBContext;
 ```
 
-Defined in: [rx/src/rx.interface.ts:192](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L192)
+Defined in: [rx/src/rx.interface.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L192)
 
 环境上下文
 
 `userId` 用来填 `createdBy` / `updatedBy` 审计字段，`clientId` 用来在同步时认出本端发出的变更。
 运行时可通过 `RxDB.context` setter 整体替换（`clientId` 会被合并保留）。
 
----
+***
 
 ### dbName \{#dbname\}
 
@@ -31,7 +31,7 @@ Defined in: [rx/src/rx.interface.ts:192](https://github.com/aiao-io/rx/blob/80fa
 dbName: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:93](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L93)
+Defined in: [rx/src/rx.interface.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L93)
 
 数据库名称
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx.interface.ts:93](https://github.com/aiao-io/rx/blob/80fa5
 同一物理 SQLite 文件的命名空间。RxDB 会自动追加 `@<RX_DB_NAME_SUFFIX>`
 后缀以避免版本演进时与旧库冲突 —— 业务方传进来的就是用户可读的"逻辑名"。
 
----
+***
 
 ### entities \{#entities\}
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/rx.interface.ts:93](https://github.com/aiao-io/rx/blob/80fa5
 entities: EntityType[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:102](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L102)
+Defined in: [rx/src/rx.interface.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L102)
 
 所有实体
 
@@ -56,7 +56,7 @@ Defined in: [rx/src/rx.interface.ts:102](https://github.com/aiao-io/rx/blob/80fa
 多对多中间表（见 `./entity/many-to-many-entity.ts`）不需要出现在这里，
 `SchemaManager.init()` 会在解析关系时自动追加。
 
----
+***
 
 ### entityStorage? \{#entitystorage\}
 
@@ -64,11 +64,11 @@ Defined in: [rx/src/rx.interface.ts:102](https://github.com/aiao-io/rx/blob/80fa
 entityStorage?: readonly EntityStorageOverride[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:164](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L164)
+Defined in: [rx/src/rx.interface.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L164)
 
 本实例的只读生成列与非唯一加速索引；构造时校验快照，不改实体类元数据。
 
----
+***
 
 ### identity? \{#identity\}
 
@@ -76,7 +76,7 @@ Defined in: [rx/src/rx.interface.ts:164](https://github.com/aiao-io/rx/blob/80fa
 identity?: RxDBIdentity;
 ```
 
-Defined in: [rx/src/rx.interface.ts:184](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L184)
+Defined in: [rx/src/rx.interface.ts:184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L184)
 
 本地库所属的身份（US-035）
 
@@ -96,7 +96,7 @@ Defined in: [rx/src/rx.interface.ts:184](https://github.com/aiao-io/rx/blob/80fa
 构造时校验并取自有副本；两个字段都必须是非空字符串，未登录要显式写 `RX_ANONYMOUS_SUBJECT`。
 防的是误混，不是保密：本地库不加密时，能读浏览器存储的人仍然读得到每个身份的库。
 
----
+***
 
 ### migrations? \{#migrations\}
 
@@ -104,14 +104,14 @@ Defined in: [rx/src/rx.interface.ts:184](https://github.com/aiao-io/rx/blob/80fa
 migrations?: MigrationType[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:136](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L136)
+Defined in: [rx/src/rx.interface.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L136)
 
 升级脚本
 
 按 `name.localeCompare` 顺序执行，已存在的会被跳过；
 与 `RxDBMigration` 表的记录做幂等控制。
 
----
+***
 
 ### multiInstance? \{#multiinstance\}
 
@@ -119,7 +119,7 @@ Defined in: [rx/src/rx.interface.ts:136](https://github.com/aiao-io/rx/blob/80fa
 multiInstance?: boolean;
 ```
 
-Defined in: [rx/src/rx.interface.ts:111](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L111)
+Defined in: [rx/src/rx.interface.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L111)
 
 是否启用多个 JavaScript realm 之间的数据库事件协调。
 
@@ -128,7 +128,7 @@ Defined in: [rx/src/rx.interface.ts:111](https://github.com/aiao-io/rx/blob/80fa
 默认 `true`，通过 `BroadcastChannel` 与 Web Locks 协调多个浏览器 tab。
 微信小程序逻辑层只有单 realm 且没有这些 Web API，必须显式设为 `false`。
 
----
+***
 
 ### readOnly? \{#readonly\}
 
@@ -136,7 +136,7 @@ Defined in: [rx/src/rx.interface.ts:111](https://github.com/aiao-io/rx/blob/80fa
 readOnly?: boolean;
 ```
 
-Defined in: [rx/src/rx.interface.ts:128](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L128)
+Defined in: [rx/src/rx.interface.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L128)
 
 只读实例
 
@@ -153,7 +153,7 @@ Defined in: [rx/src/rx.interface.ts:128](https://github.com/aiao-io/rx/blob/80fa
 写会落进**它的**库，只读实例的写防线看不见这一笔。要在只读实例上建实体，经它的
 `entityManager.instantiate()` / `createEntityRef()`。
 
----
+***
 
 ### sync \{#sync\}
 
@@ -161,13 +161,13 @@ Defined in: [rx/src/rx.interface.ts:128](https://github.com/aiao-io/rx/blob/80fa
 sync: SyncOptions;
 ```
 
-Defined in: [rx/src/rx.interface.ts:143](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L143)
+Defined in: [rx/src/rx.interface.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L143)
 
 默认的同步配置
 
 各仓库的 [SyncType](/api/rx/enumerations/SyncType.md) 会从这里继承，未声明的字段落到全局兜底。
 
----
+***
 
 ### syncOverrides? \{#syncoverrides\}
 
@@ -175,7 +175,7 @@ Defined in: [rx/src/rx.interface.ts:143](https://github.com/aiao-io/rx/blob/80fa
 syncOverrides?: readonly EntitySyncOverride[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:161](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L161)
+Defined in: [rx/src/rx.interface.ts:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L161)
 
 本实例对指定实体的同步配置覆盖
 

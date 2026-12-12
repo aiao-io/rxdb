@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'ReadableStore⟨T⟩'
+sidebar_label: "ReadableStore⟨T⟩"
 ---
 
 # ReadableStore`<T>`
 
-Defined in: [rx-admin/src/store.ts:10](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L10)
+Defined in: [rx-admin/src/store.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L10)
 
 同步快照 + 订阅源。
 
@@ -19,8 +19,8 @@ Angular 的 `toSignal`。`value` 必须在输入未变时保持引用稳定。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -31,11 +31,11 @@ Angular 的 `toSignal`。`value` 必须在输入未变时保持引用稳定。
 readonly changes$: Observable<T>;
 ```
 
-Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L14)
+Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L14)
 
 回放当前值并推送后续变更的可观察对象。
 
----
+***
 
 ### value \{#value\}
 
@@ -43,7 +43,7 @@ Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/9d98c9
 readonly value: T;
 ```
 
-Defined in: [rx-admin/src/store.ts:12](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L12)
+Defined in: [rx-admin/src/store.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L12)
 
 当前值的同步快照。
 
@@ -55,15 +55,15 @@ Defined in: [rx-admin/src/store.ts:12](https://github.com/aiao-io/rx/blob/9d98c9
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-admin/src/store.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L20)
+Defined in: [rx-admin/src/store.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L20)
 
 订阅后续变更，不回放当前值。
 
 #### Parameters
 
-| Parameter  | Type                | Description |
-| ---------- | ------------------- | ----------- |
-| `listener` | (`value`) => `void` | 变更回调。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `listener` | (`value`) => `void` | 变更回调。 |
 
 #### Returns
 

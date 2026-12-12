@@ -4,15 +4,15 @@
 function normalizeSingleStatementSql(sql): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L16)
+Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L16)
 
 去除末尾分号与空白，便于后续判断是否为单语句。
 
 ## Parameters
 
-| Parameter | Type     | Description     |
-| --------- | -------- | --------------- |
-| `sql`     | `string` | 原始 SQL 字符串 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sql` | `string` | 原始 SQL 字符串 |
 
 ## Returns
 

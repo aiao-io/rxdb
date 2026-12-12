@@ -4,14 +4,14 @@
 function sha256Hex(message): string;
 ```
 
-Defined in: [rx/src/system/sha256.ts:134](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/sha256.ts#L134)
+Defined in: [rx/src/system/sha256.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sha256.ts#L134)
 
 算一段字节的 SHA-256。
 
 ## Parameters
 
-| Parameter | Type         | Description                  |
-| --------- | ------------ | ---------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `message` | `Uint8Array` | 待摘要的字节；**不会**被改动 |
 
 ## Returns

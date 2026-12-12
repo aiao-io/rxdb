@@ -1,6 +1,6 @@
 # BomCycleError
 
-Defined in: [rx-plugin-bom/src/types.ts:111](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L111)
+Defined in: [rx-plugin-bom/src/types.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L111)
 
 环违约（US-509）：写入期被存储层判环拒绝。
 
@@ -23,14 +23,14 @@ Defined in: [rx-plugin-bom/src/types.ts:111](https://github.com/aiao-io/rx/blob/
 new BomCycleError(path, unionOnly?): BomCycleError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:120](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L120)
+Defined in: [rx-plugin-bom/src/types.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L120)
 
 #### Parameters
 
-| Parameter    | Type       | Default value | Description                            |
-| ------------ | ---------- | ------------- | -------------------------------------- |
-| `path`       | `string`[] | `undefined`   | 环路径（物料 id 序列）。               |
-| `unionOnly?` | `boolean`  | `false`       | 是否只是并集环（路径上无边同时生效）。 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `path` | `string`[] | `undefined` | 环路径（物料 id 序列）。 |
+| `unionOnly?` | `boolean` | `false` | 是否只是并集环（路径上无边同时生效）。 |
 
 #### Returns
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`cause`](/api/rx-plugin-bom/classes/BomError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -62,11 +62,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "BOM_CYCLE" = 'BOM_CYCLE';
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:113](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L113)
+Defined in: [rx-plugin-bom/src/types.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L113)
 
 三框架原样透传的稳定错误码。
 
----
+***
 
 ### message \{#message\}
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`message`](/api/rx-plugin-bom/classes/BomError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`name`](/api/rx-plugin-bom/classes/BomError.md#name)
 
----
+***
 
 ### path \{#path\}
 
@@ -102,11 +102,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly path: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:122](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L122)
+Defined in: [rx-plugin-bom/src/types.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L122)
 
 环路径（物料 id 序列）。
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`stack`](/api/rx-plugin-bom/classes/BomError.md#stack)
 
----
+***
 
 ### unionOnly \{#uniononly\}
 
@@ -128,11 +128,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly unionOnly: boolean = false;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:124](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L124)
+Defined in: [rx-plugin-bom/src/types.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L124)
 
 是否只是并集环（路径上无边同时生效）。
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -166,7 +166,7 @@ not capture any frames.
 get payload(): object;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:116](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L116)
+Defined in: [rx-plugin-bom/src/types.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L116)
 
 与消息同源的结构化错误信息。
 
@@ -203,7 +203,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -242,9 +242,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -255,7 +255,7 @@ a();
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -267,9 +267,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -1,25 +1,27 @@
 # readActiveRestoreSession()
 
 ```ts
-function readActiveRestoreSession(executor, branchId): Promise<WorkingTreeRestoreSessionInfo | null>;
+function readActiveRestoreSession(executor, branchId): Promise<
+  | WorkingTreeRestoreSessionInfo
+  | null>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:471](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L471)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:471](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L471)
 
 读当前分支那个未结束的恢复会话，没有就是 `null`。
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description    |
-| ---------- | ------------------------------------------------------------------ | -------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 当前事务执行器 |
-| `branchId` | `string`                                                           | 目标分支       |
+| `branchId` | `string` | 目标分支 |
 
 ## Returns
 
 `Promise`&lt;
-\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
-\| `null`&gt;
+  \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+  \| `null`&gt;
 
 见 [WorkingTreeRestoreSessionInfo](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)；无未结束会话时为 `null`
 

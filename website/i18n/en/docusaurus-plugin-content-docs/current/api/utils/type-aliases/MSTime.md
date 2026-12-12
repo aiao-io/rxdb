@@ -1,10 +1,13 @@
 # MSTime
 
 ```ts
-type MSTime = `${number}` | `${number}${MSUnitAnyCase}` | `${number} ${MSUnitAnyCase}`;
+type MSTime = 
+  | `${number}`
+  | `${number}${MSUnitAnyCase}`
+  | `${number} ${MSUnitAnyCase}`;
 ```
 
-Defined in: [utils/src/date/msTimeToMilliseconds.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/msTimeToMilliseconds.ts#L58)
+Defined in: [utils/src/date/msTimeToMilliseconds.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/msTimeToMilliseconds.ts#L91)
 
 `ms` 时间字符串。
 

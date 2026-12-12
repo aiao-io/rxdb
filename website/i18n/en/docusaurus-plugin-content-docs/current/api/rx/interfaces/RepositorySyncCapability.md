@@ -1,6 +1,6 @@
 # RepositorySyncCapability
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L95)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L95)
 
 某个同步类型的同步能力
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao
 readonly offlineWrite: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L116)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L116)
 
 远端不可达时能否先落本地、恢复连接后重放
 
@@ -22,7 +22,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:116](https://github.com/aia
 （`create` / `update` / `delete` / `findByIds` / `fetchMetadata`），没有 changelog
 端点，但它有本地行缓存可写、有出站队列可重放。
 
----
+***
 
 ### pull \{#pull\}
 
@@ -30,11 +30,11 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:116](https://github.com/aia
 readonly pull: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L97)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L97)
 
 能否从远端拉取
 
----
+***
 
 ### push \{#push\}
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao
 readonly push: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L106)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L106)
 
 能否走 changelog 推送管道（`remoteAdapter.mergeChanges`）
 

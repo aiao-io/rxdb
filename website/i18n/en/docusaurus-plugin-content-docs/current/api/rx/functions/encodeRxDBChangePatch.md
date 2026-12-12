@@ -1,19 +1,23 @@
 # encodeRxDBChangePatch()
 
 ```ts
-function encodeRxDBChangePatch(metadata, patch, resolveEntityMetadata?): Record<string, unknown> | null;
+function encodeRxDBChangePatch(
+   metadata, 
+   patch, 
+   resolveEntityMetadata?
+): Record<string, unknown> | null;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:302](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L302)
+Defined in: [rx/src/system/change-codec.ts:302](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L302)
 
 把实体的字段变更包（`patch`）按列类型重新编码，让它在落盘 / 跨网络时仍是合法 JSON。
 
 ## Parameters
 
-| Parameter                | Type                                                                                           | Description                                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `metadata`               | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                     | 实体元数据，用来查每个 key 的实际类型                                                                        |
-| `patch`                  | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined`                 | 字段级变更；`null` / `undefined` 直接透传为 `null`                                                           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据，用来查每个 key 的实际类型 |
+| `patch` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; \| `null` \| `undefined` | 字段级变更；`null` / `undefined` 直接透传为 `null` |
 | `resolveEntityMetadata?` | [`RxDBChangeEntityMetadataResolver`](/api/rx/type-aliases/RxDBChangeEntityMetadataResolver.md) | 当 `key` 是外键且元数据上没声明映射时，用它 反向查对端实体的 `id` 字段类型（比如多对多中间表只声明本侧外键） |
 
 ## Returns

@@ -1,26 +1,10 @@
 # DEVTOOLS_V2_MESSAGE_TYPES
 
 ```ts
-const DEVTOOLS_V2_MESSAGE_TYPES: readonly [
-  'PROTOCOL_HELLO',
-  'HANDSHAKE',
-  'HANDSHAKE_ACK',
-  'DISCONNECT',
-  'PING',
-  'PONG',
-  'CLEAR_EVENT_BUFFER',
-  'REQUEST',
-  'RESPONSE',
-  'ERROR',
-  'EVENT',
-  'TRANSFER_START',
-  'TRANSFER_CHUNK',
-  'TRANSFER_COMPLETE',
-  'TRANSFER_CANCEL'
-];
+const DEVTOOLS_V2_MESSAGE_TYPES: readonly ["PROTOCOL_HELLO", "HANDSHAKE", "HANDSHAKE_ACK", "DISCONNECT", "PING", "PONG", "CLEAR_EVENT_BUFFER", "REQUEST", "RESPONSE", "ERROR", "EVENT", "TRANSFER_START", "TRANSFER_CHUNK", "TRANSFER_COMPLETE", "TRANSFER_CANCEL"];
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L50)
+Defined in: [rx-devtools/src/v2/wire.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L50)
 
 v2 消息类型。
 

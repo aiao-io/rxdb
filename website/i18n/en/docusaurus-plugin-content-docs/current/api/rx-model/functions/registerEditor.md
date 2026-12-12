@@ -4,7 +4,7 @@
 function registerEditor(name, editor): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-factory.ts#L55)
+Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-factory.ts#L55)
 
 注册自定义编辑器
 
@@ -12,10 +12,10 @@ Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:55](https://githu
 
 ## Parameters
 
-| Parameter | Type      | Description |
-| --------- | --------- | ----------- |
-| `name`    | `string`  | 编辑器名称  |
-| `editor`  | `unknown` | 编辑器实例  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 编辑器名称 |
+| `editor` | `unknown` | 编辑器实例 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # PaletteState
 
-Defined in: [rx-admin/src/palette/controller.ts:66](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L66)
+Defined in: [rx-admin/src/palette/controller.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L66)
 
 命令面板状态。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/palette/controller.ts:66](https://github.com/aiao-io/r
 readonly failed: readonly string[];
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L74)
+Defined in: [rx-admin/src/palette/controller.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L74)
 
 搜索失败的异步源标识。
 
----
+***
 
 ### groups \{#groups\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/palette/controller.ts:74](https://github.com/aiao-io/r
 readonly groups: PaletteGroup[];
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L76)
+Defined in: [rx-admin/src/palette/controller.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L76)
 
 分组结果。
 
----
+***
 
 ### loading \{#loading\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/palette/controller.ts:76](https://github.com/aiao-io/r
 readonly loading: boolean;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L72)
+Defined in: [rx-admin/src/palette/controller.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L72)
 
 有异步源正在搜索。
 
----
+***
 
 ### mode \{#mode\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-admin/src/palette/controller.ts:72](https://github.com/aiao-io/r
 readonly mode: "recent" | "results";
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L82)
+Defined in: [rx-admin/src/palette/controller.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L82)
 
 `recent`：空查询时的最近使用 / 建议；`results`：查询结果。
 
----
+***
 
 ### open \{#open\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-admin/src/palette/controller.ts:82](https://github.com/aiao-io/r
 readonly open: boolean;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L68)
+Defined in: [rx-admin/src/palette/controller.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L68)
 
 是否打开。
 
----
+***
 
 ### query \{#query\}
 
@@ -72,11 +72,11 @@ Defined in: [rx-admin/src/palette/controller.ts:68](https://github.com/aiao-io/r
 readonly query: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L70)
+Defined in: [rx-admin/src/palette/controller.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L70)
 
 查询文本。
 
----
+***
 
 ### selectedIndex \{#selectedindex\}
 
@@ -84,11 +84,11 @@ Defined in: [rx-admin/src/palette/controller.ts:70](https://github.com/aiao-io/r
 readonly selectedIndex: number;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L80)
+Defined in: [rx-admin/src/palette/controller.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L80)
 
 选中项下标。
 
----
+***
 
 ### total \{#total\}
 
@@ -96,6 +96,6 @@ Defined in: [rx-admin/src/palette/controller.ts:80](https://github.com/aiao-io/r
 readonly total: number;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L78)
+Defined in: [rx-admin/src/palette/controller.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L78)
 
 结果总数。

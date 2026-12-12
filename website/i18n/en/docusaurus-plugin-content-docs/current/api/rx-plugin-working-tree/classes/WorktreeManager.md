@@ -1,6 +1,6 @@
 # WorktreeManager
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L151)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L151)
 
 检出位的入口：`rxdb.workingTree.checkouts`。
 
@@ -10,23 +10,23 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:151](https:
 
 ```ts
 new WorktreeManager(
-   rxdb,
-   runEnabled,
+   rxdb, 
+   runEnabled, 
    options
 ): WorktreeManager;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:167](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L167)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L167)
 
 由工作树门面构造，一个 RxDB 实例一个。
 
 #### Parameters
 
-| Parameter    | Type                                                                                                 | Description                          |
-| ------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                                    | 主实例                               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 主实例 |
 | `runEnabled` | [`WorktreeTransactionRunner`](/api/rx-plugin-working-tree/type-aliases/WorktreeTransactionRunner.md) | 门面的受管事务；主库事务都经它的门禁 |
-| `options`    | [`WorktreeOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOptions.md) \| `undefined`        | 插件的 `worktrees` 选项              |
+| `options` | [`WorktreeOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOptions.md) \| `undefined` | 插件的 `worktrees` 选项 |
 
 #### Returns
 
@@ -40,15 +40,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:167](https:
 add(branchId, options?): Promise<Worktree>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:328](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L328)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:328](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L328)
 
 开一个可写检出位：登记、持有分支、建那套影子表、播种，一笔主库事务做完；建好不挂，本上下文认领它。
 
 #### Parameters
 
-| Parameter  | Type                                                                                 | Description                                                                           |
-| ---------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                             | 要在检出位里检出的分支；本地要有完整数据                                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `branchId` | `string` | 要在检出位里检出的分支；本地要有完整数据 |
 | `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) | 见 [WorktreeAddOptions](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
@@ -74,7 +74,7 @@ WorktreeBranchHeldError 分支已被持有：主检出位正停在它上面，�
 （检出位里切分支只推进它，B2.2）。没给名字时取分支 id，被占了就加 `-2`、`-3`。
 GitHub Desktop 建完会切过去，对应 [WorktreeManager.mount](#mount)。
 
----
+***
 
 ### attach() \{#attach\}
 
@@ -82,15 +82,15 @@ GitHub Desktop 建完会切过去，对应 [WorktreeManager.mount](#mount)。
 attach(id): Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L231)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L231)
 
 再打开一个持久归属的检出位，不重建快照。
 
 #### Parameters
 
-| Parameter | Type     | Description                                         |
-| --------- | -------- | --------------------------------------------------- |
-| `id`      | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
 
 #### Returns
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https:
 [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `in_use`：它正在别处打开着；`not_found`：没有这个持久、已建完的检出位，
 或者登记行还在、快照库却已经不在了（此时连带回收登记行）；`schema_mismatch`：建它之后应用的实体结构变了，要重新打开一个
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -111,7 +111,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:231](https:
 dispose(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L183)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L183)
 
 **`Internal`**
 
@@ -121,7 +121,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:183](https:
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### list() \{#list\}
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:183](https:
 list(): Promise<Worktree[]>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:285](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L285)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L285)
 
 本库登记着的全部检出位，按登记时间排序。
 
@@ -139,7 +139,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:285](https:
 
 登记行
 
----
+***
 
 ### mount() \{#mount\}
 
@@ -147,15 +147,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:285](https:
 mount(id): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L347)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L347)
 
 让主实例挂上一个可写检出位：此后读写都落在那套影子表上，捕获、提交记在它持有的分支上。
 
 #### Parameters
 
-| Parameter | Type     | Description                                         |
-| --------- | -------- | --------------------------------------------------- |
-| `id`      | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | 检出位 id（[WorktreeManager.list](#list) 里那一行） |
 
 #### Returns
 
@@ -175,7 +175,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https:
 应用升级改了实体、或插件建在表上的附属对象变了，指纹就不符：在挂载的这笔事务里按新结构整套重建（US-314 B2.6），
 见 `#rebuild`。
 
----
+***
 
 ### mountMain() \{#mountmain\}
 
@@ -183,7 +183,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:347](https:
 mountMain(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:352](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L352)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:352](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L352)
 
 让主实例挂回主检出位；认领着的可写检出位照旧认领着。
 
@@ -191,7 +191,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:352](https:
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### open() \{#open\}
 
@@ -199,15 +199,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:352](https:
 open(target, options?): Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L201)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L201)
 
 以只读方式打开另一条分支，或当前分支上一个可达提交的完整数据；不切换分支、不动工作树。
 
 #### Parameters
 
-| Parameter  | Type                                                                                   | Description                                                                             |
-| ---------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         | `{ branchId }` 分支视图，`{ commitId }` 提交视图                                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) | `{ branchId }` 分支视图，`{ commitId }` 提交视图 |
 | `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) | 见 [WorktreeOpenOptions](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
@@ -221,7 +221,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:201](https:
 [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) 没配置快照库、后端不支持、运行时没有 Web Locks；分支不存在或本地只有
 metadata；提交不可达、路径上有认不出的实体、或有进行中的恢复（与 `restore()` 同一口径）
 
----
+***
 
 ### prune() \{#prune\}
 
@@ -229,7 +229,7 @@ metadata；提交不可达、路径上有认不出的实体、或有进行中的
 prune(): Promise<readonly string[]>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:307](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L307)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:307](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L307)
 
 回收没人在用的检出位：会话归属的，没建完的（`building`），以及持有的分支已经不在了的可写检出位。持久归属且已建完的留着。
 还回收没有登记行的孤儿表集（US-314 B2.6）：影子表、分支上的持有键或激活态行还在，登记行却没了。
@@ -251,7 +251,7 @@ AggregateError 有检出位没回收掉；其余的照常回收
 没配快照库时只读检出位跳过（它们的库连不上）；可写检出位的表在主库里，照常回收。
 连接期判定有孤儿（判据同上、且锁没人持有）时，插件在连上之后跑一次，见 `worktree-startup-reclaim.ts`。
 
----
+***
 
 ### release() \{#release\}
 
@@ -259,15 +259,15 @@ AggregateError 有检出位没回收掉；其余的照常回收
 release(id): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L364)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L364)
 
 交出对一个可写检出位的认领：挂在它上面就先挂回主检出位，再还锁。表集、持有键与登记行都留着。
 
 #### Parameters
 
-| Parameter | Type     | Description                             |
-| --------- | -------- | --------------------------------------- |
-| `id`      | `string` | 检出位 id；本上下文没认领它时什么也不做 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | 检出位 id；本上下文没认领它时什么也不做 |
 
 #### Returns
 
@@ -277,7 +277,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https:
 
 持久归属的之后任何一处都能再 [WorktreeManager.mount](#mount)；会话归属的留给 `prune()` 回收。
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -285,15 +285,15 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:364](https:
 remove(id): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L377)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L377)
 
 删掉一个可写检出位：挂在它上面就先挂回主检出位，再一笔事务删表集、放开持有的分支、删登记行。
 
 #### Parameters
 
-| Parameter | Type     | Description                           |
-| --------- | -------- | ------------------------------------- |
-| `id`      | `string` | 检出位 id；登记行已经不在时什么也不做 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | 检出位 id；登记行已经不在时什么也不做 |
 
 #### Returns
 
@@ -307,7 +307,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https:
 
 未提交的改动留在分支上：检出位里的写都记进了那条分支的变更日志，之后切过去照样读得到（git 删 worktree 时它们会丢，这里不会）。
 
----
+***
 
 ### rename() \{#rename\}
 
@@ -315,16 +315,16 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:377](https:
 rename(id, name): Promise<Worktree>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L392)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L392)
 
 给一个可写检出位改名（GitHub Desktop 的 Rename…）。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                |
-| --------- | -------- | ---------------------------------------------------------- |
-| `id`      | `string` | 检出位 id                                                  |
-| `name`    | `string` | 新名字：去掉首尾空白后不能为空，不能与另一个可写检出位重名 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | 检出位 id |
+| `name` | `string` | 新名字：去掉首尾空白后不能为空，不能与另一个可写检出位重名 |
 
 #### Returns
 
@@ -340,7 +340,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https:
 
 主检出位没有登记行，改不了名。名字只是给人看的标签：表集、持有键与锁都按 id 走，改名不碰它们，也不用认领。
 
----
+***
 
 ### stop() \{#stop\}
 
@@ -348,7 +348,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:392](https:
 stop(): void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L177)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L177)
 
 **`Internal`**
 

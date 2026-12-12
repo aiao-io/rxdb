@@ -1,6 +1,6 @@
 # WorkingTreeEntryCountMismatchError
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:87](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/working-tree/status.ts#L87)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L87)
 
 冗余列与实际条目行数对不上。
 
@@ -20,23 +20,23 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:87](https://githu
 
 ```ts
 new WorkingTreeEntryCountMismatchError(
-   branchId,
-   expected,
+   branchId, 
+   expected, 
    actual
 ): WorkingTreeEntryCountMismatchError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:95](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/working-tree/status.ts#L95)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L95)
 
 只由 [assertWorkingTreeEntryCountIntact](/api/rx-plugin-working-tree/functions/assertWorkingTreeEntryCountIntact.md) 构造；两个偏差方向都走这里。
 
 #### Parameters
 
-| Parameter  | Type     | Description        |
-| ---------- | -------- | ------------------ |
-| `branchId` | `string` | 出问题的分支       |
-| `expected` | `number` | 冗余列说的数       |
-| `actual`   | `number` | 条目表里真实的行数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `branchId` | `string` | 出问题的分支 |
+| `expected` | `number` | 冗余列说的数 |
+| `actual` | `number` | 条目表里真实的行数 |
 
 #### Returns
 
@@ -59,11 +59,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:95](https://githu
 readonly actual: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:101](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/working-tree/status.ts#L101)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L101)
 
 条目表里真实的行数
 
----
+***
 
 ### branchId \{#branchid\}
 
@@ -71,11 +71,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:101](https://gith
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:97](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/working-tree/status.ts#L97)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L97)
 
 出问题的分支
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -89,7 +89,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### expected \{#expected\}
 
@@ -97,11 +97,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly expected: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/working-tree/status.ts#L99)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L99)
 
 冗余列说的数
 
----
+***
 
 ### message \{#message\}
 
@@ -115,7 +115,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -129,7 +129,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -143,7 +143,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -184,7 +184,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -223,9 +223,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -236,7 +236,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -248,9 +248,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

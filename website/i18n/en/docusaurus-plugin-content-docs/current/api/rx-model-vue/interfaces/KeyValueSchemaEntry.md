@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-field.utils.d.ts:13
 
 键的显示名称
 
----
+***
 
 ### nullable? \{#nullable\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-field.utils.d.ts:19
 
 是否可为空
 
----
+***
 
 ### required? \{#required\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-field.utils.d.ts:17
 
 是否必填
 
----
+***
 
 ### type? \{#type\}
 

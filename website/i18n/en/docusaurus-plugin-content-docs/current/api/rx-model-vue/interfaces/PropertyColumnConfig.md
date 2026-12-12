@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:36
 
 枚举项完整定义（type=enum 时使用，支持 text 国际化、icon 图标；优先级高于 enumValues）
 
----
+***
 
 ### enumValues? \{#enumvalues\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:34
 
 枚举值列表（type=enum 时使用，不含图标/i18n 时的简短形式）
 
----
+***
 
 ### field \{#field\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:26
 
 字段名（record 中的键）
 
----
+***
 
 ### format? \{#format\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:48
 
 字段语义标注（决定展示形态与编辑器选择，不改变运行时值类型）
 
----
+***
 
 ### i18n? \{#i18n\}
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:24
 
 组件翻译与格式化运行时。
 
----
+***
 
 ### keyValueSchema? \{#keyvalueschema\}
 
@@ -76,7 +76,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:44
 
 keyValue 属性 Schema—定义允许的键以及对应的值类型
 
----
+***
 
 ### nullable? \{#nullable\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:38
 
 是否允许 null（type=enum 时使用）
 
----
+***
 
 ### options? \{#options\}
 
@@ -100,7 +100,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:52
 
 枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
 
----
+***
 
 ### readonly? \{#readonly\}
 
@@ -112,7 +112,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:32
 
 属性级只读：整列不挂编辑器（布尔列禁用开关），键盘切换、剪贴板粘贴、Delete 清空同样拒写
 
----
+***
 
 ### relatedItems? \{#relateditems\}
 
@@ -127,7 +127,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:59
 每项包含 `id`（外键值）和 `displayName`（单元格显示文本）。
 列更新时重新传入新列表即可刷新编辑器选项。
 
----
+***
 
 ### relatedItemsProvider? \{#relateditemsprovider\}
 
@@ -146,7 +146,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:66
 
 [`RelatedEntityItem`](/api/rx-model-vue/interfaces/RelatedEntityItem.md)[]
 
----
+***
 
 ### sort? \{#sort\}
 
@@ -158,7 +158,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:42
 
 是否启用排序
 
----
+***
 
 ### title? \{#title\}
 
@@ -170,7 +170,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:28
 
 列标题（默认用 field）
 
----
+***
 
 ### type \{#type\}
 
@@ -182,7 +182,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:30
 
 属性类型
 
----
+***
 
 ### width? \{#width\}
 

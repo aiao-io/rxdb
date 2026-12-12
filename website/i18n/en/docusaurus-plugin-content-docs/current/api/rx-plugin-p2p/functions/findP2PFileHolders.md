@@ -4,16 +4,16 @@
 function findP2PFileHolders(records, contentHash): readonly P2PManifestRecord[];
 ```
 
-Defined in: [rx-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L149)
+Defined in: [rx-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/manifest.ts#L149)
 
 从同步结果中取出某内容的持有声明。
 
 ## Parameters
 
-| Parameter     | Type                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `records`     | readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[] |
-| `contentHash` | `string`                                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `records` | readonly [`P2PManifestRecord`](/api/rx-plugin-p2p/interfaces/P2PManifestRecord.md)[] |
+| `contentHash` | `string` |
 
 ## Returns
 

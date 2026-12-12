@@ -4,15 +4,15 @@
 function parseEntityFieldsDescriptor(value): EntityFieldsDescriptor;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L983)
+Defined in: [rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L983)
 
 解析并校验来自网络或存储的字段描述。
 
 ## Parameters
 
-| Parameter | Type      | Description    |
-| --------- | --------- | -------------- |
-| `value`   | `unknown` | 任意未受信输入 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | 任意未受信输入 |
 
 ## Returns
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/entity/entity-field.utils.ts:983](https://github.com/aiao-io
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) `dtoVersion` 不匹配、已知键缺失或类型错误、
-值非 JSON-safe，或字段组合违反 INV-4 / INV-5 / INV-6
+  值非 JSON-safe，或字段组合违反 INV-4 / INV-5 / INV-6
 
 ## Remarks
 

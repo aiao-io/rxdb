@@ -1,20 +1,24 @@
 # transformEntityValueToSql()
 
 ```ts
-function transformEntityValueToSql(metadata, entity, opts?): Promise<SQLiteEntityData>;
+function transformEntityValueToSql(
+   metadata, 
+   entity, 
+   opts?
+): Promise<SQLiteEntityData>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:376](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L376)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:376](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L376)
 
 将实体值转换为 SQLite 格式
 
 ## Parameters
 
-| Parameter  | Type                                                                                          | Description                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                    | 实体元数据                                                                       |
-| `entity`   | [`EntityData`](/api/rx/type-aliases/EntityData.md)                                            | 实体对象                                                                         |
-| `opts?`    | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md) & `object` | 可选加密上下文；当包含 keyring 时，会自动加密 `property.encrypted === true` 的列 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `entity` | [`EntityData`](/api/rx/type-aliases/EntityData.md) | 实体对象 |
+| `opts?` | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md) & `object` | 可选加密上下文；当包含 keyring 时，会自动加密 `property.encrypted === true` 的列 |
 
 ## Returns
 

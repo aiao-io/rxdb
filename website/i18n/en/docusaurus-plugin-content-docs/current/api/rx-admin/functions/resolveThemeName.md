@@ -1,20 +1,24 @@
 # resolveThemeName()
 
 ```ts
-function resolveThemeName(name, systemDark, themes): string;
+function resolveThemeName(
+   name, 
+   systemDark, 
+   themes
+): string;
 ```
 
-Defined in: [rx-admin/src/theme/themes.ts:83](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/themes.ts#L83)
+Defined in: [rx-admin/src/theme/themes.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/themes.ts#L83)
 
 把主题偏好解析成具体主题名。
 
 ## Parameters
 
-| Parameter    | Type                                                                | Description                         |
-| ------------ | ------------------------------------------------------------------- | ----------------------------------- |
-| `name`       | `string`                                                            | 偏好里的主题名，`system` 跟随系统。 |
-| `systemDark` | `boolean`                                                           | 系统当前是否深色。                  |
-| `themes`     | readonly [`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[] | 可选主题。                          |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 偏好里的主题名，`system` 跟随系统。 |
+| `systemDark` | `boolean` | 系统当前是否深色。 |
+| `themes` | readonly [`ThemeOption`](/api/rx-admin/interfaces/ThemeOption.md)[] | 可选主题。 |
 
 ## Returns
 

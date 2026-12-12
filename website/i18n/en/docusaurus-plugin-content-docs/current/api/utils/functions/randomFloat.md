@@ -4,17 +4,17 @@
 function randomFloat(min?, max?): number;
 ```
 
-Defined in: [utils/src/random/randomFloat.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/random/randomFloat.ts#L17)
+Defined in: [utils/src/random/randomFloat.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/random/randomFloat.ts#L17)
 
 生成指定范围内的随机浮点数
 使用 Math.random() 生成 0 到 1 之间的随机数，然后映射到指定范围
 
 ## Parameters
 
-| Parameter | Type     | Default value             | Description                                      |
-| --------- | -------- | ------------------------- | ------------------------------------------------ |
-| `min?`    | `number` | `Number.MIN_SAFE_INTEGER` | 最小值（包含），默认为 Number.MIN_SAFE_INTEGER   |
-| `max?`    | `number` | `Number.MAX_SAFE_INTEGER` | 最大值（不包含），默认为 Number.MAX_SAFE_INTEGER |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `min?` | `number` | `Number.MIN_SAFE_INTEGER` | 最小值（包含），默认为 Number.MIN_SAFE_INTEGER |
+| `max?` | `number` | `Number.MAX_SAFE_INTEGER` | 最大值（不包含），默认为 Number.MAX_SAFE_INTEGER |
 
 ## Returns
 

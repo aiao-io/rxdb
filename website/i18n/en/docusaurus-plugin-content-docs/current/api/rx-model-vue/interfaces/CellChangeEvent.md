@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:23
 
 变更所在列索引
 
----
+***
 
 ### field \{#field\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:27
 
 变更的字段名
 
----
+***
 
 ### record \{#record\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:31
 
 变更所在行记录
 
----
+***
 
 ### row \{#row\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:25
 
 变更所在行索引
 
----
+***
 
 ### value \{#value\}
 

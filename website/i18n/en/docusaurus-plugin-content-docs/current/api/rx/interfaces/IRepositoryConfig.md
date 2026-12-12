@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'IRepositoryConfig⟨RT⟩'
+sidebar_label: "IRepositoryConfig⟨RT⟩"
 ---
 
 # IRepositoryConfig`<RT>`
 
-Defined in: [rx/src/rx.types.ts:59](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.types.ts#L59)
+Defined in: [rx/src/rx.types.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L59)
 
 IRepositoryConfig 统一注册配置
 
@@ -17,9 +17,9 @@ IRepositoryConfig 统一注册配置
 
 ## Type Parameters
 
-| Type Parameter                                                                                                 | Default type                                                     |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-rt"></a> `RT` *extends* [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) | [`RepositoryInstance`](/api/rx/interfaces/RepositoryInstance.md) |
 
 ## Properties
 
@@ -29,34 +29,34 @@ IRepositoryConfig 统一注册配置
 class: RepositoryConstructor<RT>;
 ```
 
-Defined in: [rx/src/rx.types.ts:65](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.types.ts#L65)
+Defined in: [rx/src/rx.types.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L65)
 
----
+***
 
 ### entityGenerator? \{#entitygenerator\}
 
 ```ts
-entityGenerator?: (metadata) =>
+entityGenerator?: (metadata) => 
   | EntityType
   | EntityType[];
 ```
 
-Defined in: [rx/src/rx.types.ts:63](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.types.ts#L63)
+Defined in: [rx/src/rx.types.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L63)
 
 根据 [EntityMetadata](/api/rx/type-aliases/EntityMetadata.md) 动态生成 Entity 类（中间表等场景）
 
 #### Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 #### Returns
 
-\| [`EntityType`](/api/rx/type-aliases/EntityType.md)
-\| [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
+  \| [`EntityType`](/api/rx/type-aliases/EntityType.md)
+  \| [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
 
----
+***
 
 ### unsupportedPermissionRules? \{#unsupportedpermissionrules\}
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/rx.types.ts:63](https://github.com/aiao-io/rx/blob/80fa56e05
 unsupportedPermissionRules?: string;
 ```
 
-Defined in: [rx/src/rx.types.ts:105](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.types.ts#L105)
+Defined in: [rx/src/rx.types.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L105)
 
 本仓储撑不住规则形式的写权限（US-029）时，**不支持的理由**。
 
@@ -83,7 +83,7 @@ rxdb.repository('GraphRepository', {
 });
 ```
 
----
+***
 
 ### unsupportedSyncTypes? \{#unsupportedsynctypes\}
 
@@ -91,7 +91,7 @@ rxdb.repository('GraphRepository', {
 unsupportedSyncTypes?: Partial<Record<SyncType, string>>;
 ```
 
-Defined in: [rx/src/rx.types.ts:87](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.types.ts#L87)
+Defined in: [rx/src/rx.types.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L87)
 
 本仓储撑不住的同步策略，键是策略、值是**不支持的理由**。
 

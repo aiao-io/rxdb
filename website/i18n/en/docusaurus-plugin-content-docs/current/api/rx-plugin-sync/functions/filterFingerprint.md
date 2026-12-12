@@ -4,15 +4,15 @@
 function filterFingerprint(filter): string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:332](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L332)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:332](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L332)
 
 实体同步规则的指纹：规则变了，分区进度要重建
 
 ## Parameters
 
-| Parameter | Type                                                            | Description                            |
-| --------- | --------------------------------------------------------------- | -------------------------------------- |
-| `filter`  | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则；没有规则时为 `undefined` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `filter` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md) \| `undefined` | 实体同步规则；没有规则时为 `undefined` |
 
 ## Returns
 

@@ -132,7 +132,6 @@ OPFS 恢复及 `cleanupIncompleteRestore()` 要求 `workerOwnership: 'caller'`�
 只是底层 SQLite 实现换成 sqlite-wasm + 派生 VFS 加载逻辑。
 
 入口分层：
-
 - core 共享类型与函数（从 `@aiao/rx-adapter-sqlite-core` 再导出）
 - 适配器主体 `RxDBAdapterSqlite`
 - 客户端 `SqliteClient`，负责 SQLite 连接、变更拦截与批量派发
@@ -140,41 +139,41 @@ OPFS 恢复及 `cleanupIncompleteRestore()` 要求 `workerOwnership: 'caller'`�
 
 ## Classes
 
-| Class                                                                                   | Description                               |
-| --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [RxDBAdapterSqlite](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqlite.md)           | 浏览器 @subframe7536/sqlite-wasm 适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                  |
-| [SqliteClient](/api/rx-adapter-sqlite-wasm/classes/SqliteClient.md)                     | 类型安全的同步事件调度器。                |
-| [SqliteRepository](/api/rx-adapter-sqlite-wasm/classes/SqliteRepository.md)             | 操作实体仓库                              |
+| Class | Description |
+| ------ | ------ |
+| [RxDBAdapterSqlite](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqlite.md) | 浏览器 @subframe7536/sqlite-wasm 适配器。 |
+| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类 |
+| [SqliteClient](/api/rx-adapter-sqlite-wasm/classes/SqliteClient.md) | 类型安全的同步事件调度器。 |
+| [SqliteRepository](/api/rx-adapter-sqlite-wasm/classes/SqliteRepository.md) | 操作实体仓库 |
 
 ## Interfaces
 
-| Interface                                                                                | Description                                     |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [GenerateSqlResult](/api/rx-adapter-sqlite-wasm/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
-| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite-wasm/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
-| [SqliteOptions](/api/rx-adapter-sqlite-wasm/interfaces/SqliteOptions.md)                 | SQLite 适配器配置接口                           |
+| Interface | Description |
+| ------ | ------ |
+| [GenerateSqlResult](/api/rx-adapter-sqlite-wasm/interfaces/GenerateSqlResult.md) | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
+| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite-wasm/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。 |
+| [SqliteOptions](/api/rx-adapter-sqlite-wasm/interfaces/SqliteOptions.md) | SQLite 适配器配置接口 |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                               |
-| -------------------------------------------------------------------- | ----------------------------------------- |
+| Type Alias | Description |
+| ------ | ------ |
 | [SupportVFS](/api/rx-adapter-sqlite-wasm/type-aliases/SupportVFS.md) | 支持的 @subframe7536/sqlite-wasm 存储预设 |
 
 ## Variables
 
-| Variable                                                                                              | Description                               |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [buildRuleGroup](/api/rx-adapter-sqlite-wasm/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件               |
-| [ROWID](/api/rx-adapter-sqlite-wasm/variables/ROWID.md)                                               | sqlite 行 id 列名                         |
-| [SQLITE\_WASM\_VFS\_LIST](/api/rx-adapter-sqlite-wasm/variables/SQLITE_WASM_VFS_LIST.md)              | -                                         |
-| [sqliteGetTableName](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableName.md)                     | 拼主表集的物理名：`<命名空间>$<逻辑名>`。 |
-| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。              |
+| Variable | Description |
+| ------ | ------ |
+| [buildRuleGroup](/api/rx-adapter-sqlite-wasm/variables/buildRuleGroup.md) | 生成 ruleGroup sql 查询条件 |
+| [ROWID](/api/rx-adapter-sqlite-wasm/variables/ROWID.md) | sqlite 行 id 列名 |
+| [SQLITE\_WASM\_VFS\_LIST](/api/rx-adapter-sqlite-wasm/variables/SQLITE_WASM_VFS_LIST.md) | - |
+| [sqliteGetTableName](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableName.md) | 拼主表集的物理名：`<命名空间>$<逻辑名>`。 |
+| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。 |
 
 ## Functions
 
-| Function                                                                            | Description                            |
-| ----------------------------------------------------------------------------------- | -------------------------------------- |
-| [createSqliteClient](/api/rx-adapter-sqlite-wasm/functions/createSqliteClient.md)   | 创建并初始化 sqlite-wasm 客户端。      |
-| [releaseComlinkProxy](/api/rx-adapter-sqlite-wasm/functions/releaseComlinkProxy.md) | 释放 Comlink 代理占用的 MessagePort。  |
-| [sqliteLoad](/api/rx-adapter-sqlite-wasm/functions/sqliteLoad.md)                   | 加载并初始化 @subframe7536/sqlite-wasm |
+| Function | Description |
+| ------ | ------ |
+| [createSqliteClient](/api/rx-adapter-sqlite-wasm/functions/createSqliteClient.md) | 创建并初始化 sqlite-wasm 客户端。 |
+| [releaseComlinkProxy](/api/rx-adapter-sqlite-wasm/functions/releaseComlinkProxy.md) | 释放 Comlink 代理占用的 MessagePort。 |
+| [sqliteLoad](/api/rx-adapter-sqlite-wasm/functions/sqliteLoad.md) | 加载并初始化 @subframe7536/sqlite-wasm |

@@ -4,15 +4,15 @@
 function normalizeBomError(cause): BomError | undefined;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:222](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/types.ts#L222)
+Defined in: [rx-plugin-bom/src/types.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L222)
 
 把底层适配器错误归一为 BOM 错误类
 
 ## Parameters
 
-| Parameter | Type      | Description                      |
-| --------- | --------- | -------------------------------- |
-| `cause`   | `unknown` | 底层错误（适配器抛出的包装错误） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `cause` | `unknown` | 底层错误（适配器抛出的包装错误） |
 
 ## Returns
 

@@ -4,21 +4,21 @@
 function createBroadcastTopic<T>(event): BroadcastTopic<T>;
 ```
 
-Defined in: [utils/src/@browser/broadcast-channel-pool.ts:53](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/broadcast-channel-pool.ts#L53)
+Defined in: [utils/src/@browser/broadcast-channel-pool.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/broadcast-channel-pool.ts#L53)
 
 创建一个 BroadcastChannel 主题。
 
 ## Type Parameters
 
-| Type Parameter                    | Default type |
-| --------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | `unknown` |
 
 ## Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `event`   | `string` | 频道名称    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `event` | `string` | 频道名称 |
 
 ## Returns
 

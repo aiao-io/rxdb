@@ -1,6 +1,6 @@
 # PreferencesStore
 
-Defined in: [rx-admin/src/preferences/store.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L82)
+Defined in: [rx-admin/src/preferences/store.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L82)
 
 偏好状态树：深合并更新、按约束清洗、防抖持久化差异、跨标签同步。
 
@@ -21,14 +21,14 @@ Defined in: [rx-admin/src/preferences/store.ts:82](https://github.com/aiao-io/rx
 new PreferencesStore(options): PreferencesStore;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:113](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L113)
+Defined in: [rx-admin/src/preferences/store.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L113)
 
 创建偏好存储并同步加载已保存的偏好。
 
 #### Parameters
 
-| Parameter | Type                                                                             | Description                |
-| --------- | -------------------------------------------------------------------------------- | -------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`PreferencesStoreOptions`](/api/rx-admin/interfaces/PreferencesStoreOptions.md) | 存储、默认值、约束与扩展。 |
 
 #### Returns
@@ -47,11 +47,11 @@ Defined in: [rx-admin/src/preferences/store.ts:113](https://github.com/aiao-io/r
 readonly defaults: AdminPreferences;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:94](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L94)
+Defined in: [rx-admin/src/preferences/store.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L94)
 
 生效的默认树（应用默认值 + 扩展默认值）。
 
----
+***
 
 ### hasDiff \{#hasdiff\}
 
@@ -59,7 +59,7 @@ Defined in: [rx-admin/src/preferences/store.ts:94](https://github.com/aiao-io/rx
 readonly hasDiff: ReadableStore<boolean>;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:96](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L96)
+Defined in: [rx-admin/src/preferences/store.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L96)
 
 是否存在相对默认值的改动，驱动「重置」红点。
 
@@ -73,7 +73,7 @@ Defined in: [rx-admin/src/preferences/store.ts:96](https://github.com/aiao-io/rx
 get changes$(): Observable<AdminPreferences>;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:104](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L104)
+Defined in: [rx-admin/src/preferences/store.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L104)
 
 回放当前偏好并推送后续变更。
 
@@ -87,7 +87,7 @@ Defined in: [rx-admin/src/preferences/store.ts:104](https://github.com/aiao-io/r
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
----
+***
 
 ### value \{#value\}
 
@@ -97,7 +97,7 @@ Defined in: [rx-admin/src/preferences/store.ts:104](https://github.com/aiao-io/r
 get value(): AdminPreferences;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L99)
+Defined in: [rx-admin/src/preferences/store.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L99)
 
 当前偏好的同步快照。
 
@@ -119,7 +119,7 @@ Defined in: [rx-admin/src/preferences/store.ts:99](https://github.com/aiao-io/rx
 destroy(): void;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:207](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L207)
+Defined in: [rx-admin/src/preferences/store.ts:207](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L207)
 
 落盘并移除宿主监听。
 
@@ -127,28 +127,28 @@ Defined in: [rx-admin/src/preferences/store.ts:207](https://github.com/aiao-io/r
 
 `void`
 
----
+***
 
 ### diff() \{#diff\}
 
 ```ts
-diff():
+diff(): 
   | DeepPartial<AdminPreferences>
   | null;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:170](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L170)
+Defined in: [rx-admin/src/preferences/store.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L170)
 
 相对默认值的差异。
 
 #### Returns
 
-\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
-\| `null`
+  \| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
+  \| `null`
 
 差异；无差异返回 `null`。
 
----
+***
 
 ### exportJson() \{#exportjson\}
 
@@ -156,7 +156,7 @@ Defined in: [rx-admin/src/preferences/store.ts:170](https://github.com/aiao-io/r
 exportJson(): string;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:178](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L178)
+Defined in: [rx-admin/src/preferences/store.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L178)
 
 导出可复制 / 分享的偏好配置。
 
@@ -166,7 +166,7 @@ Defined in: [rx-admin/src/preferences/store.ts:178](https://github.com/aiao-io/r
 
 相对默认值的差异 JSON，无差异为 `{}`。
 
----
+***
 
 ### flush() \{#flush\}
 
@@ -174,7 +174,7 @@ Defined in: [rx-admin/src/preferences/store.ts:178](https://github.com/aiao-io/r
 flush(): void;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:196](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L196)
+Defined in: [rx-admin/src/preferences/store.ts:196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L196)
 
 立即把待定的写入落盘；本实例没有未保存的改动时什么都不写（不会用旧状态覆盖其他标签刚写入的值）。
 
@@ -182,7 +182,7 @@ Defined in: [rx-admin/src/preferences/store.ts:196](https://github.com/aiao-io/r
 
 `void`
 
----
+***
 
 ### importJson() \{#importjson\}
 
@@ -190,15 +190,15 @@ Defined in: [rx-admin/src/preferences/store.ts:196](https://github.com/aiao-io/r
 importJson(json): ImportResult;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:187](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L187)
+Defined in: [rx-admin/src/preferences/store.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L187)
 
 导入偏好配置：以导出内容整体替换当前偏好（相对默认值），非法取值经清洗回到默认。
 
 #### Parameters
 
-| Parameter | Type     | Description                            |
-| --------- | -------- | -------------------------------------- |
-| `json`    | `string` | [exportJson](#exportjson) 产出的文本。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `json` | `string` | [exportJson](#exportjson) 产出的文本。 |
 
 #### Returns
 
@@ -206,7 +206,7 @@ Defined in: [rx-admin/src/preferences/store.ts:187](https://github.com/aiao-io/r
 
 成功，或失败原因；失败时当前偏好保持不变。
 
----
+***
 
 ### reset() \{#reset\}
 
@@ -214,7 +214,7 @@ Defined in: [rx-admin/src/preferences/store.ts:187](https://github.com/aiao-io/r
 reset(): void;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:162](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L162)
+Defined in: [rx-admin/src/preferences/store.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L162)
 
 回到默认树并清除已保存的差异。
 
@@ -222,7 +222,7 @@ Defined in: [rx-admin/src/preferences/store.ts:162](https://github.com/aiao-io/r
 
 `void`
 
----
+***
 
 ### setPath() \{#setpath\}
 
@@ -230,22 +230,22 @@ Defined in: [rx-admin/src/preferences/store.ts:162](https://github.com/aiao-io/r
 setPath(path, value): void;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:157](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L157)
+Defined in: [rx-admin/src/preferences/store.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L157)
 
 按点分路径写入单个值。
 
 #### Parameters
 
-| Parameter | Type      | Description                         |
-| --------- | --------- | ----------------------------------- |
-| `path`    | `string`  | 偏好路径，如 `theme.colorPrimary`。 |
-| `value`   | `unknown` | 新值。                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `path` | `string` | 偏好路径，如 `theme.colorPrimary`。 |
+| `value` | `unknown` | 新值。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -253,15 +253,15 @@ Defined in: [rx-admin/src/preferences/store.ts:157](https://github.com/aiao-io/r
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:140](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L140)
+Defined in: [rx-admin/src/preferences/store.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L140)
 
 订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description |
-| ---------- | ------------------- | ----------- |
-| `listener` | (`value`) => `void` | 变更回调。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `listener` | (`value`) => `void` | 变更回调。 |
 
 #### Returns
 
@@ -273,7 +273,7 @@ Defined in: [rx-admin/src/preferences/store.ts:140](https://github.com/aiao-io/r
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
----
+***
 
 ### update() \{#update\}
 
@@ -281,15 +281,15 @@ Defined in: [rx-admin/src/preferences/store.ts:140](https://github.com/aiao-io/r
 update(patch): void;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:148](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L148)
+Defined in: [rx-admin/src/preferences/store.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L148)
 
 深合并补丁，清洗后提交并防抖持久化。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                 | Description              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
-| `patch`   | [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt; | 偏好补丁，数组整体替换。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `patch` | [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt; | 偏好补丁，数组整体替换。 |
 
 #### Returns
 

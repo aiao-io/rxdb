@@ -98,49 +98,49 @@ RxDB Admin Angular - 后台外壳的 Angular 绑定
 
 ## Classes
 
-| Class                                                                                               | Description                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [AdminBrandComponent](/api/rx-admin-angular/classes/AdminBrandComponent.md)                         | 品牌区：Logo 图片、图标与应用名，点击回首页。偏好关闭 Logo 时不渲染。 没有 Logo 图片时显示 `icon` 模板（`AdminLayoutComponent` 把 `[brandIcon]` 插槽转交到这里）。                            |
-| [AdminBreadcrumbComponent](/api/rx-admin-angular/classes/AdminBreadcrumbComponent.md)               | 面包屑：当前页在菜单中的路径。偏好关闭、只有一级且要求隐藏、或没有匹配时不渲染。                                                                                                              |
-| [AdminCommandPaletteComponent](/api/rx-admin-angular/classes/AdminCommandPaletteComponent.md)       | 命令面板：聚合菜单、命令与应用注册的来源（如全文搜索），键盘上下选择、回车执行。 以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。                                              |
-| [AdminFooterComponent](/api/rx-admin-angular/classes/AdminFooterComponent.md)                       | 页脚：版权信息与备案号。布局不显示页脚时不渲染。                                                                                                                                              |
-| [AdminHeaderComponent](/api/rx-admin-angular/classes/AdminHeaderComponent.md)                       | 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。                                                                                                              |
-| [AdminHeaderMenuComponent](/api/rx-admin-angular/classes/AdminHeaderMenuComponent.md)               | 顶部导航的水平菜单：分组悬停展开子项，当前页高亮。                                                                                                                                            |
-| [AdminHeaderWidgetsComponent](/api/rx-admin-angular/classes/AdminHeaderWidgetsComponent.md)         | 顶栏部件区：按偏好的顺序与显隐渲染搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口。                                                                                                        |
-| [AdminLayoutComponent](/api/rx-admin-angular/classes/AdminLayoutComponent.md)                       | 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。 |
-| [AdminLockScreenComponent](/api/rx-admin-angular/classes/AdminLockScreenComponent.md)               | 锁屏：模态 `<dialog>` 遮住界面，Esc 不能关闭；未设置密码时先要求设置，忘记密码可重置（数据不受影响）。 未锁定时 `<dialog>` 保持关闭。                                                         |
-| [AdminMenuTreeComponent](/api/rx-admin-angular/classes/AdminMenuTreeComponent.md)                   | 侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。                                                                                                                  |
-| [AdminPageDirective](/api/rx-admin-angular/classes/AdminPageDirective.md)                           | 标记 `AdminLayoutComponent` 的页面内容，让「刷新」能重新创建它。                                                                                                                              |
-| [AdminPreferencesDrawerComponent](/api/rx-admin-angular/classes/AdminPreferencesDrawerComponent.md) | 偏好抽屉：由 schema 驱动的五个页签，页脚提供重置 / 复制 / 导入配置。 以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。                                                       |
-| [AdminSidebarComponent](/api/rx-admin-angular/classes/AdminSidebarComponent.md)                     | 侧栏：品牌、菜单树、折叠按钮、宽度拖拽；折叠时可悬停展开，移动端是抽屉。布局不需要侧栏时不渲染。                                                                                              |
-| [AdminTabbarComponent](/api/rx-admin-angular/classes/AdminTabbarComponent.md)                       | 页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。偏好关闭或还没有页签时不渲染。                                                                                       |
-| [AdminWatermarkComponent](/api/rx-admin-angular/classes/AdminWatermarkComponent.md)                 | 水印：平铺的旋转文字覆盖层，不拦截任何交互。偏好关闭或文案为空时不渲染。                                                                                                                      |
+| Class | Description |
+| ------ | ------ |
+| [AdminBrandComponent](/api/rx-admin-angular/classes/AdminBrandComponent.md) | 品牌区：Logo 图片、图标与应用名，点击回首页。偏好关闭 Logo 时不渲染。 没有 Logo 图片时显示 `icon` 模板（`AdminLayoutComponent` 把 `[brandIcon]` 插槽转交到这里）。 |
+| [AdminBreadcrumbComponent](/api/rx-admin-angular/classes/AdminBreadcrumbComponent.md) | 面包屑：当前页在菜单中的路径。偏好关闭、只有一级且要求隐藏、或没有匹配时不渲染。 |
+| [AdminCommandPaletteComponent](/api/rx-admin-angular/classes/AdminCommandPaletteComponent.md) | 命令面板：聚合菜单、命令与应用注册的来源（如全文搜索），键盘上下选择、回车执行。 以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。 |
+| [AdminFooterComponent](/api/rx-admin-angular/classes/AdminFooterComponent.md) | 页脚：版权信息与备案号。布局不显示页脚时不渲染。 |
+| [AdminHeaderComponent](/api/rx-admin-angular/classes/AdminHeaderComponent.md) | 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。 |
+| [AdminHeaderMenuComponent](/api/rx-admin-angular/classes/AdminHeaderMenuComponent.md) | 顶部导航的水平菜单：分组悬停展开子项，当前页高亮。 |
+| [AdminHeaderWidgetsComponent](/api/rx-admin-angular/classes/AdminHeaderWidgetsComponent.md) | 顶栏部件区：按偏好的顺序与显隐渲染搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口。 |
+| [AdminLayoutComponent](/api/rx-admin-angular/classes/AdminLayoutComponent.md) | 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。 |
+| [AdminLockScreenComponent](/api/rx-admin-angular/classes/AdminLockScreenComponent.md) | 锁屏：模态 `<dialog>` 遮住界面，Esc 不能关闭；未设置密码时先要求设置，忘记密码可重置（数据不受影响）。 未锁定时 `<dialog>` 保持关闭。 |
+| [AdminMenuTreeComponent](/api/rx-admin-angular/classes/AdminMenuTreeComponent.md) | 侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。 |
+| [AdminPageDirective](/api/rx-admin-angular/classes/AdminPageDirective.md) | 标记 `AdminLayoutComponent` 的页面内容，让「刷新」能重新创建它。 |
+| [AdminPreferencesDrawerComponent](/api/rx-admin-angular/classes/AdminPreferencesDrawerComponent.md) | 偏好抽屉：由 schema 驱动的五个页签，页脚提供重置 / 复制 / 导入配置。 以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。 |
+| [AdminSidebarComponent](/api/rx-admin-angular/classes/AdminSidebarComponent.md) | 侧栏：品牌、菜单树、折叠按钮、宽度拖拽；折叠时可悬停展开，移动端是抽屉。布局不需要侧栏时不渲染。 |
+| [AdminTabbarComponent](/api/rx-admin-angular/classes/AdminTabbarComponent.md) | 页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。偏好关闭或还没有页签时不渲染。 |
+| [AdminWatermarkComponent](/api/rx-admin-angular/classes/AdminWatermarkComponent.md) | 水印：平铺的旋转文字覆盖层，不拦截任何交互。偏好关闭或文案为空时不渲染。 |
 
 ## Interfaces
 
-| Interface                                                                | Description                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Interface | Description |
+| ------ | ------ |
 | [MenuExtraContext](/api/rx-admin-angular/interfaces/MenuExtraContext.md) | 菜单项附加内容模板的上下文：`let-node` 即当前菜单节点。 |
 
 ## Type Aliases
 
-| Type Alias                                                                   | Description                                                                                                                                                               |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [AdminIcon](/api/rx-admin-angular/type-aliases/AdminIcon.md)                 | 菜单、面包屑与命令面板条目使用的图标类型：`@lucide/angular` 的图标输入（图标类、图标数据或图标名）。 创建外壳时以它作为泛型参数：`createAdminShell<AdminIcon>({ ... })`。 |
-| [MenuExtraTemplate](/api/rx-admin-angular/type-aliases/MenuExtraTemplate.md) | 菜单项右侧的附加内容模板（徽标、计数）。                                                                                                                                  |
+| Type Alias | Description |
+| ------ | ------ |
+| [AdminIcon](/api/rx-admin-angular/type-aliases/AdminIcon.md) | 菜单、面包屑与命令面板条目使用的图标类型：`@lucide/angular` 的图标输入（图标类、图标数据或图标名）。 创建外壳时以它作为泛型参数：`createAdminShell<AdminIcon>({ ... })`。 |
+| [MenuExtraTemplate](/api/rx-admin-angular/type-aliases/MenuExtraTemplate.md) | 菜单项右侧的附加内容模板（徽标、计数）。 |
 
 ## Variables
 
-| Variable                                                       | Description              |
-| -------------------------------------------------------------- | ------------------------ |
+| Variable | Description |
+| ------ | ------ |
 | [ADMIN\_SHELL](/api/rx-admin-angular/variables/ADMIN_SHELL.md) | 当前注入器中的后台外壳。 |
 
 ## Functions
 
-| Function                                                                      | Description                                                                                                                                                              |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [injectAdminShell](/api/rx-admin-angular/functions/injectAdminShell.md)       | 读取最近的外壳，须在注入上下文中调用。                                                                                                                                   |
-| [injectAdminStore](/api/rx-admin-angular/functions/injectAdminStore.md)       | 把外壳的可读存储桥接为 signal：值变化时依赖它的模板 / `computed` 重新计算；随当前注入上下文销毁而退订。 须在注入上下文（构造函数或字段初始化器）中调用。                 |
-| [injectAdminText](/api/rx-admin-angular/functions/injectAdminText.md)         | 翻译函数。在模板、`computed` 或 `effect` 里调用时会建立对 `shell.text` 的信号依赖， 因此语言或目录变化后，OnPush + zoneless 的组件也会重新渲染。须在注入上下文中调用。   |
-| [interceptNavigation](/api/rx-admin-angular/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。                                                                                            |
-| [provideAdminShell](/api/rx-admin-angular/functions/provideAdminShell.md)     | 提供外壳，并在环境初始化时把外壳绑定到浏览器（快捷键、主题、布局变量、标题），注入器销毁时解除。 环境初始化早于任何组件的首次渲染，因此不会出现主题闪烁；`attach` 幂等。 |
+| Function | Description |
+| ------ | ------ |
+| [injectAdminShell](/api/rx-admin-angular/functions/injectAdminShell.md) | 读取最近的外壳，须在注入上下文中调用。 |
+| [injectAdminStore](/api/rx-admin-angular/functions/injectAdminStore.md) | 把外壳的可读存储桥接为 signal：值变化时依赖它的模板 / `computed` 重新计算；随当前注入上下文销毁而退订。 须在注入上下文（构造函数或字段初始化器）中调用。 |
+| [injectAdminText](/api/rx-admin-angular/functions/injectAdminText.md) | 翻译函数。在模板、`computed` 或 `effect` 里调用时会建立对 `shell.text` 的信号依赖， 因此语言或目录变化后，OnPush + zoneless 的组件也会重新渲染。须在注入上下文中调用。 |
+| [interceptNavigation](/api/rx-admin-angular/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。 |
+| [provideAdminShell](/api/rx-admin-angular/functions/provideAdminShell.md) | 提供外壳，并在环境初始化时把外壳绑定到浏览器（快捷键、主题、布局变量、标题），注入器销毁时解除。 环境初始化早于任何组件的首次渲染，因此不会出现主题闪烁；`attach` 幂等。 |

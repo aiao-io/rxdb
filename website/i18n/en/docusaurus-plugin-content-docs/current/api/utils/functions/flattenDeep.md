@@ -4,21 +4,21 @@
 function flattenDeep<T>(array): T[];
 ```
 
-Defined in: [utils/src/array/flattenDeep.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/flattenDeep.ts#L11)
+Defined in: [utils/src/array/flattenDeep.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/array/flattenDeep.ts#L11)
 
 将任意深度的嵌套数组完全扁平化为一维数组
 
 ## Type Parameters
 
-| Type Parameter                    | Description        |
-| --------------------------------- | ------------------ |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素的基础类型 |
 
 ## Parameters
 
-| Parameter | Type                     | Description        |
-| --------- | ------------------------ | ------------------ |
-| `array`   | `NestedArray`&lt;`T`&gt; | 任意深度的嵌套数组 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `array` | `NestedArray`&lt;`T`&gt; | 任意深度的嵌套数组 |
 
 ## Returns
 

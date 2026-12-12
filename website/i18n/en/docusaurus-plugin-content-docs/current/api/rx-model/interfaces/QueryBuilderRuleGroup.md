@@ -1,32 +1,32 @@
 ---
-sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
+sidebar_label: "QueryBuilderRuleGroup⟨T⟩"
 ---
 
 # QueryBuilderRuleGroup`<T>`
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L81)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L81)
 
 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        | Description |
-| --------------------------------- | ----------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型    |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 实体类型 |
 
 ## Properties
 
 ### combinator \{#combinator\}
 
 ```ts
-combinator: 'and' | 'or';
+combinator: "and" | "or";
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L90)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L90)
 
 逻辑组合符
 
----
+***
 
 ### id \{#id\}
 
@@ -34,11 +34,11 @@ Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:90](https:
 id: string;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L85)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L85)
 
 规则组唯一标识符
 
----
+***
 
 ### rules \{#rules\}
 
@@ -48,6 +48,6 @@ rules: (
   | QueryBuilderRule<T>)[];
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L95)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L95)
 
 子规则列表（支持嵌套）

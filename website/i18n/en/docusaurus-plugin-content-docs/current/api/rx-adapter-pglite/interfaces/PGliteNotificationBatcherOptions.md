@@ -1,6 +1,6 @@
 # PGliteNotificationBatcherOptions
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L39)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L39)
 
 [PGliteNotificationBatcher](/api/rx-adapter-pglite/classes/PGliteNotificationBatcher.md) 的入参。
 
@@ -12,11 +12,11 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:39](https://gi
 readonly batchTimeout?: number;
 ```
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L45)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L45)
 
 trailing 防抖间隔（毫秒），默认 [DEFAULT\_NOTIFY\_BATCH\_TIMEOUT\_MS](/api/rx-adapter-pglite/variables/DEFAULT_NOTIFY_BATCH_TIMEOUT_MS.md)。
 
----
+***
 
 ### emit \{#emit\}
 
@@ -24,21 +24,21 @@ trailing 防抖间隔（毫秒），默认 [DEFAULT\_NOTIFY\_BATCH\_TIMEOUT\_MS]
 readonly emit: (event) => void;
 ```
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L43)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L43)
 
 冲刷时派发一条聚合后的变更事件。
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
-| `event`   | [`PGliteChangeEvent`](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | [`PGliteChangeEvent`](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### maxBatchWait? \{#maxbatchwait\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:43](https://gi
 readonly maxBatchWait?: number;
 ```
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L47)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L47)
 
 窗口硬上限（毫秒），默认 [DEFAULT\_NOTIFY\_MAX\_BATCH\_WAIT\_MS](/api/rx-adapter-pglite/variables/DEFAULT_NOTIFY_MAX_BATCH_WAIT_MS.md)。
 
----
+***
 
 ### maxPendingEvents? \{#maxpendingevents\}
 
@@ -58,11 +58,11 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:47](https://gi
 readonly maxPendingEvents?: number;
 ```
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L49)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L49)
 
 窗口容量上限，默认 [DEFAULT\_NOTIFY\_MAX\_PENDING\_EVENTS](/api/rx-adapter-pglite/variables/DEFAULT_NOTIFY_MAX_PENDING_EVENTS.md)。
 
----
+***
 
 ### onParseError? \{#onparseerror\}
 
@@ -70,21 +70,21 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:49](https://gi
 readonly onParseError?: (error) => void;
 ```
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L51)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L51)
 
 解析 payload 失败时的上报口；不传则丢弃。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### resolveDbName \{#resolvedbname\}
 
@@ -92,7 +92,7 @@ Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:51](https://gi
 readonly resolveDbName: () => string;
 ```
 
-Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L41)
+Defined in: [rx-adapter-pglite/src/notify/notification-batcher.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/notify/notification-batcher.ts#L41)
 
 取当前数据库名；用 getter 而不是值，是因为 `init()` 之后它才确定。
 

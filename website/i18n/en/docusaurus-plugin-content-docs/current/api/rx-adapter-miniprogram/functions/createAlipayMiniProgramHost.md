@@ -4,7 +4,7 @@
 function createAlipayMiniProgramHost(my, options): MiniProgramHost;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L68)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay.ts#L68)
 
 把支付宝全局 `my` 适配成宿主。
 
@@ -18,9 +18,9 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay.ts:68](https://github.com/a
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                                              |
-| --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `my`      | [`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md)                 | 支付宝全局 `my`                                          |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `my` | [`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md) | 支付宝全局 `my` |
 | `options` | [`AlipayMiniProgramHostOptions`](/api/rx-adapter-miniprogram/interfaces/AlipayMiniProgramHostOptions.md) | 随机数 Worker、逻辑层 `WebAssembly` 与可选的真实全局对象 |
 
 ## Returns

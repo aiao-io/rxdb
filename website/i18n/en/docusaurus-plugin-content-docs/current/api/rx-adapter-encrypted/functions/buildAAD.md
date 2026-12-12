@@ -4,7 +4,7 @@
 function buildAAD(parts): Uint8Array;
 ```
 
-Defined in: [rx-adapter-encrypted/src/envelope.ts:190](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L190)
+Defined in: [rx-adapter-encrypted/src/envelope.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L190)
 
 v2 确定性 AAD 构造器。
 
@@ -13,15 +13,15 @@ v2 确定性 AAD 构造器。
 
 ## Parameters
 
-| Parameter                 | Type                                                                                                                                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `parts`                   | \{ `columnName`: `string`; `databaseNamespace`: `string`; `entityNamespace`: `string`; `kid`: `string`; `primaryKey`: [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md); `tableName`: `string`; \} |
-| `parts.columnName`        | `string`                                                                                                                                                                                                |
-| `parts.databaseNamespace` | `string`                                                                                                                                                                                                |
-| `parts.entityNamespace`   | `string`                                                                                                                                                                                                |
-| `parts.kid`               | `string`                                                                                                                                                                                                |
-| `parts.primaryKey`        | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)                                                                                                                                                  |
-| `parts.tableName`         | `string`                                                                                                                                                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `parts` | \{ `columnName`: `string`; `databaseNamespace`: `string`; `entityNamespace`: `string`; `kid`: `string`; `primaryKey`: [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md); `tableName`: `string`; \} |
+| `parts.columnName` | `string` |
+| `parts.databaseNamespace` | `string` |
+| `parts.entityNamespace` | `string` |
+| `parts.kid` | `string` |
+| `parts.primaryKey` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| `parts.tableName` | `string` |
 
 ## Returns
 

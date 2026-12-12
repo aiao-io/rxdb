@@ -1,6 +1,6 @@
 # ThemeOption
 
-Defined in: [rx-admin/src/theme/themes.ts:2](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/themes.ts#L2)
+Defined in: [rx-admin/src/theme/themes.ts:2](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/themes.ts#L2)
 
 可选主题：名称与明暗。名称必须与应用样式里启用的主题一致。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/theme/themes.ts:2](https://github.com/aiao-io/rx/blob/
 readonly dark: boolean;
 ```
 
-Defined in: [rx-admin/src/theme/themes.ts:6](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/themes.ts#L6)
+Defined in: [rx-admin/src/theme/themes.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/themes.ts#L6)
 
 是否深色主题。
 
----
+***
 
 ### name \{#name\}
 
@@ -24,6 +24,6 @@ Defined in: [rx-admin/src/theme/themes.ts:6](https://github.com/aiao-io/rx/blob/
 readonly name: string;
 ```
 
-Defined in: [rx-admin/src/theme/themes.ts:4](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/themes.ts#L4)
+Defined in: [rx-admin/src/theme/themes.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/themes.ts#L4)
 
 主题名，即 `data-theme` 的值。

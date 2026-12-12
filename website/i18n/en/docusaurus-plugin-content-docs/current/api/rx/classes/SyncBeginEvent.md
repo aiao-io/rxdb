@@ -1,6 +1,6 @@
 # SyncBeginEvent
 
-Defined in: [rx/src/rx-events.ts:490](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L490)
+Defined in: [rx/src/rx-events.ts:490](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L490)
 
 同步开始事件
 
@@ -14,13 +14,13 @@ Defined in: [rx/src/rx-events.ts:490](https://github.com/aiao-io/rx/blob/167a80d
 new SyncBeginEvent(direction): SyncBeginEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:493](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L493)
+Defined in: [rx/src/rx-events.ts:493](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L493)
 
 #### Parameters
 
-| Parameter   | Type                                                     | Description |
-| ----------- | -------------------------------------------------------- | ----------- |
-| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向 |
 
 #### Returns
 
@@ -34,11 +34,11 @@ Defined in: [rx/src/rx-events.ts:493](https://github.com/aiao-io/rx/blob/167a80d
 readonly direction: SyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:495](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L495)
+Defined in: [rx/src/rx-events.ts:495](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L495)
 
 同步方向
 
----
+***
 
 ### type \{#type\}
 
@@ -46,4 +46,4 @@ Defined in: [rx/src/rx-events.ts:495](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "SYNC_BEGIN" = SYNC_BEGIN_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:491](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L491)
+Defined in: [rx/src/rx-events.ts:491](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L491)

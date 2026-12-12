@@ -4,7 +4,7 @@
 function cycleConstraintDdlForRemotePg(): string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/cycle-constraint-ddl.ts:9](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/cycle-constraint-ddl.ts#L9)
+Defined in: [rx-plugin-bom/src/resolve/cycle-constraint-ddl.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/cycle-constraint-ddl.ts#L9)
 
 生成远端 PostgreSQL 的BOM可达性、判环与增量维护部署DDL。
 

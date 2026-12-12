@@ -4,7 +4,7 @@
 function withPatchedOpfsProxyWorker<T>(options, run): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L189)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L189)
 
 用 Proxy 临时替换 `globalThis.Worker`，把 OPFS proxy worker 的脚本 URL 重写到 `opfsProxyPath`。
 
@@ -16,16 +16,16 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://gi
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                                                                        | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) \| `undefined` | 加载选项；缺失 opfs/opfsProxyPath 时直通 `run` |
-| `run`     | () => `Promise`&lt;`T`&gt;                                                                  | 在 Worker 被 patch 期间执行的异步加载函数      |
+| `run` | () => `Promise`&lt;`T`&gt; | 在 Worker 被 patch 期间执行的异步加载函数 |
 
 ## Returns
 

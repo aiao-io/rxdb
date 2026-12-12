@@ -4,15 +4,15 @@
 function repositoryKey(repository): string;
 ```
 
-Defined in: [rx/src/sync-contract/cascade-contract.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/cascade-contract.ts#L42)
+Defined in: [rx/src/sync-contract/cascade-contract.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/cascade-contract.ts#L42)
 
 把仓库标识渲染成 `namespace:entity`（依赖图与错误消息共用的键格式）
 
 ## Parameters
 
-| Parameter    | Type                                                                 | Description |
-| ------------ | -------------------------------------------------------------------- | ----------- |
-| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 仓库标识    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `repository` | [`RepositoryIdentifier`](/api/rx/interfaces/RepositoryIdentifier.md) | 仓库标识 |
 
 ## Returns
 

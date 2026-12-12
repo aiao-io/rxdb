@@ -1,6 +1,6 @@
 # PendingChangeCountAdapter
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:248](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L248)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:248](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L248)
 
 一次数清多个仓库待拉数的远端适配器（US-236），可选能力
 
@@ -22,16 +22,16 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:248](https://github.com/aiao-io/r
 countPendingChanges(probes, branchIds): Promise<number[]>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:256](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L256)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L256)
 
 数清一批探针
 
 #### Parameters
 
-| Parameter   | Type                                                                                    | Description                                    |
-| ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `probes`    | readonly [`PendingChangeProbe`](/api/rx-plugin-sync/interfaces/PendingChangeProbe.md)[] | 探针                                           |
-| `branchIds` | readonly `string`[]                                                                     | 只数这些分支（当前分支及其祖先），与拉取同口径 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `probes` | readonly [`PendingChangeProbe`](/api/rx-plugin-sync/interfaces/PendingChangeProbe.md)[] | 探针 |
+| `branchIds` | readonly `string`[] | 只数这些分支（当前分支及其祖先），与拉取同口径 |
 
 #### Returns
 

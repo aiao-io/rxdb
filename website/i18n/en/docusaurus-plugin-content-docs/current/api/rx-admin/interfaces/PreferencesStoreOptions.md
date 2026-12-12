@@ -1,6 +1,6 @@
 # PreferencesStoreOptions
 
-Defined in: [rx-admin/src/preferences/store.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L44)
+Defined in: [rx-admin/src/preferences/store.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L44)
 
 [PreferencesStore](/api/rx-admin/classes/PreferencesStore.md) 的构造选项。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/preferences/store.ts:44](https://github.com/aiao-io/rx
 readonly constraints?: Readonly<Record<string, PreferenceConstraint>>;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L52)
+Defined in: [rx-admin/src/preferences/store.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L52)
 
 叶子取值约束，通常由 `deriveConstraints` 派生。
 
----
+***
 
 ### debounceMs? \{#debouncems\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/preferences/store.ts:52](https://github.com/aiao-io/rx
 readonly debounceMs?: number;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L58)
+Defined in: [rx-admin/src/preferences/store.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L58)
 
 持久化防抖毫秒数，缺省 150。
 
----
+***
 
 ### defaults? \{#defaults\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/preferences/store.ts:58](https://github.com/aiao-io/rx
 readonly defaults?: AdminPreferences;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L50)
+Defined in: [rx-admin/src/preferences/store.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L50)
 
 应用级默认树，缺省 [defaultPreferences](/api/rx-admin/variables/defaultPreferences.md)。
 
----
+***
 
 ### extensions? \{#extensions\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-admin/src/preferences/store.ts:50](https://github.com/aiao-io/rx
 readonly extensions?: readonly PreferenceExtension[];
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L54)
+Defined in: [rx-admin/src/preferences/store.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L54)
 
 业务扩展偏好，默认值并入默认树。
 
----
+***
 
 ### host? \{#host\}
 
@@ -60,36 +60,36 @@ Defined in: [rx-admin/src/preferences/store.ts:54](https://github.com/aiao-io/rx
 readonly host?: PreferencesHost;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L60)
+Defined in: [rx-admin/src/preferences/store.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L60)
 
 宿主事件源：跨标签同步与页面隐藏时落盘；缺省不监听。
 
----
+***
 
 ### migrateLegacy? \{#migratelegacy\}
 
 ```ts
-readonly migrateLegacy?: (storage) =>
+readonly migrateLegacy?: (storage) => 
   | DeepPartial<AdminPreferences>
   | null;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L56)
+Defined in: [rx-admin/src/preferences/store.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L56)
 
 首次使用（存储为空）时读取旧版本键，返回要并入的偏好补丁。
 
 #### Parameters
 
-| Parameter | Type                                                     |
-| --------- | -------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `storage` | [`StorageLike`](/api/rx-admin/interfaces/StorageLike.md) |
 
 #### Returns
 
-\| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
-\| `null`
+  \| [`DeepPartial`](/api/rx-admin/type-aliases/DeepPartial.md)&lt;[`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md)&gt;
+  \| `null`
 
----
+***
 
 ### storage \{#storage\}
 
@@ -97,11 +97,11 @@ Defined in: [rx-admin/src/preferences/store.ts:56](https://github.com/aiao-io/rx
 readonly storage: StorageLike;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L46)
+Defined in: [rx-admin/src/preferences/store.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L46)
 
 持久化介质。
 
----
+***
 
 ### storageKey? \{#storagekey\}
 
@@ -109,6 +109,6 @@ Defined in: [rx-admin/src/preferences/store.ts:46](https://github.com/aiao-io/rx
 readonly storageKey?: string;
 ```
 
-Defined in: [rx-admin/src/preferences/store.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/store.ts#L48)
+Defined in: [rx-admin/src/preferences/store.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/store.ts#L48)
 
 存储键，缺省 [PREFERENCES\_STORAGE\_KEY](/api/rx-admin/variables/PREFERENCES_STORAGE_KEY.md)。

@@ -4,7 +4,7 @@
 function difference<T>(array1, array2): T[];
 ```
 
-Defined in: [utils/src/array/difference.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/difference.ts#L30)
+Defined in: [utils/src/array/difference.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/array/difference.ts#L30)
 
 计算两个数组的差异，返回仅存在于第一个数组中且不在第二个数组中的元素
 元素比较使用严格相等运算符 (===)，因此对象仅在引用相同时被视为相等
@@ -12,16 +12,16 @@ Defined in: [utils/src/array/difference.ts:30](https://github.com/aiao-io/rx/blo
 
 ## Type Parameters
 
-| Type Parameter                    | Description    |
-| --------------------------------- | -------------- |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素的类型 |
 
 ## Parameters
 
-| Parameter | Type  | Description                        |
-| --------- | ----- | ---------------------------------- |
-| `array1`  | `T`[] | 源数组，从中筛选差异元素           |
-| `array2`  | `T`[] | 比较数组，用于判断元素是否应被排除 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `array1` | `T`[] | 源数组，从中筛选差异元素 |
+| `array2` | `T`[] | 比较数组，用于判断元素是否应被排除 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # RxDBReadOnlyError
 
-Defined in: [rx/src/RxDBError.ts:238](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L238)
+Defined in: [rx/src/RxDBError.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L238)
 
 只读实例上调用了公开写入口（US-313）
 
@@ -22,14 +22,14 @@ Defined in: [rx/src/RxDBError.ts:238](https://github.com/aiao-io/rx/blob/9d98c94
 new RxDBReadOnlyError(operation, entity?): RxDBReadOnlyError;
 ```
 
-Defined in: [rx/src/RxDBError.ts:241](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L241)
+Defined in: [rx/src/RxDBError.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L241)
 
 #### Parameters
 
-| Parameter   | Type     | Description                                                                                   |
-| ----------- | -------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `operation` | `string` | 被拒的写入口，如 `create`、`update`、`delete`、`reorder`、`mutations`、`notifyExternalUpdate` |
-| `entity?`   | `string` | 被写的实体名；批量写入口不止一个实体时为 `undefined`                                          |
+| `entity?` | `string` | 被写的实体名；批量写入口不止一个实体时为 `undefined` |
 
 #### Returns
 
@@ -53,7 +53,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -61,9 +61,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "RX_READ_ONLY";
 ```
 
-Defined in: [rx/src/RxDBError.ts:239](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L239)
+Defined in: [rx/src/RxDBError.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L239)
 
----
+***
 
 ### entity? \{#entity\}
 
@@ -71,11 +71,11 @@ Defined in: [rx/src/RxDBError.ts:239](https://github.com/aiao-io/rx/blob/9d98c94
 readonly entity?: string;
 ```
 
-Defined in: [rx/src/RxDBError.ts:245](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L245)
+Defined in: [rx/src/RxDBError.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L245)
 
 被写的实体名；批量写入口不止一个实体时为 `undefined`
 
----
+***
 
 ### message \{#message\}
 
@@ -89,7 +89,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -103,7 +103,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### operation \{#operation\}
 
@@ -111,11 +111,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly operation: string;
 ```
 
-Defined in: [rx/src/RxDBError.ts:243](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/RxDBError.ts#L243)
+Defined in: [rx/src/RxDBError.ts:243](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/RxDBError.ts#L243)
 
 被拒的写入口，如 `create`、`update`、`delete`、`reorder`、`mutations`、`notifyExternalUpdate`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -129,7 +129,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -170,7 +170,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -209,9 +209,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -222,7 +222,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -234,9 +234,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

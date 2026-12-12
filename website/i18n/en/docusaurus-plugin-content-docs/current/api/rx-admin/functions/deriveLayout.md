@@ -4,15 +4,15 @@
 function deriveLayout(input): LayoutState;
 ```
 
-Defined in: [rx-admin/src/layout/layout-state.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/layout-state.ts#L77)
+Defined in: [rx-admin/src/layout/layout-state.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/layout-state.ts#L77)
 
 由偏好、视口与菜单推导布局。
 
 ## Parameters
 
-| Parameter | Type                                                     | Description                    |
-| --------- | -------------------------------------------------------- | ------------------------------ |
-| `input`   | [`LayoutInput`](/api/rx-admin/interfaces/LayoutInput.md) | 偏好、视口、最大化与菜单状态。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `input` | [`LayoutInput`](/api/rx-admin/interfaces/LayoutInput.md) | 偏好、视口、最大化与菜单状态。 |
 
 ## Returns
 

@@ -4,6 +4,6 @@
 type ExtAttrScope = keyof typeof EXT_SCOPE_ENTITIES;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:69](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L69)
+Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L69)
 
 扩展属性所在的三种实体作用域。

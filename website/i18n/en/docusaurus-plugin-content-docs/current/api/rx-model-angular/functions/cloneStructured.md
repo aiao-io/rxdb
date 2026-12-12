@@ -10,16 +10,16 @@ Defined in: packages/rx-model/dist/structural-equal.d.ts:12
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `value`   | `T`                                  |
-| `seen?`   | `WeakMap`&lt;`object`, `unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `T` |
+| `seen?` | `WeakMap`&lt;`object`, `unknown`&gt; |
 
 ## Returns
 

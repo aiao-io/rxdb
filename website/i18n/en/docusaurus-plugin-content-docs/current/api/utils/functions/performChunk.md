@@ -4,7 +4,7 @@
 function performChunk<T>(array, consumer): PerformChunkHandle;
 ```
 
-Defined in: [utils/src/@browser/perform-chunk.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/perform-chunk.ts#L58)
+Defined in: [utils/src/@browser/perform-chunk.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/perform-chunk.ts#L58)
 
 分片执行任务
 只能在浏览器环境中执行
@@ -12,16 +12,16 @@ Defined in: [utils/src/@browser/perform-chunk.ts:58](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter                    | Description  |
-| --------------------------------- | ------------ |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素类型 |
 
 ## Parameters
 
-| Parameter  | Type                        | Description    |
-| ---------- | --------------------------- | -------------- |
-| `array`    | `T`[]                       | 要执行的数据组 |
-| `consumer` | (`data`, `index`) => `void` | 消费者函数     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `array` | `T`[] | 要执行的数据组 |
+| `consumer` | (`data`, `index`) => `void` | 消费者函数 |
 
 ## Returns
 

@@ -4,15 +4,15 @@
 function useSearch(source, options?): UseSearchReturn;
 ```
 
-Defined in: [rx-plugin-search-vue/src/use-search.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-vue/src/use-search.ts#L115)
+Defined in: [rx-plugin-search-vue/src/use-search.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search-vue/src/use-search.ts#L115)
 
 将 `SearchHandle` 的响应式输出适配为 Vue composable。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                              | Description                                                                                                                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`   | `MaybeRefOrGetter`&lt;[`SearchSourceLike`](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md)&gt;          | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）； 接受值 / `Ref` / getter，解析值变化时重建 handle                                                                                      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | `MaybeRefOrGetter`&lt;[`SearchSourceLike`](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md)&gt; | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）； 接受值 / `Ref` / getter，解析值变化时重建 handle |
 | `options?` | `MaybeRefOrGetter`&lt;[`SearchOptions`](/api/rx-plugin-search-vue/interfaces/SearchOptions.md) \| `undefined`&gt; | 单次调用级 [SearchOptions](/api/rx-plugin-search-vue/interfaces/SearchOptions.md)；接受值 / `Ref` / getter， 语义变化（`collections` / `debounce` / `pageSize` / `snippetLength`）时重建 handle |
 
 ## Returns
@@ -23,7 +23,7 @@ Defined in: [rx-plugin-search-vue/src/use-search.ts:115](https://github.com/aiao
 
 ```vue
 <script setup>
-const { query, results, state } = useSearch(db, { debounce: 200 });
+  const { query, results, state } = useSearch(db, { debounce: 200 });
 </script>
 <template><input v-model="query" /></template>
 ```

@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts:40
 
 拖动的是行还是列
 
----
+***
 
 ### source \{#source\}
 
@@ -40,7 +40,7 @@ readonly col: number;
 readonly row: number;
 ```
 
----
+***
 
 ### target \{#target\}
 

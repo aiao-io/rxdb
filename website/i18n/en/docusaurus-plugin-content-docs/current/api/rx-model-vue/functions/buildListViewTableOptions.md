@@ -1,7 +1,11 @@
 # buildListViewTableOptions()
 
 ```ts
-function buildListViewTableOptions(state, columns, i18n?): Partial<ListTableConstructorOptions>;
+function buildListViewTableOptions(
+   state, 
+   columns, 
+   i18n?
+): Partial<ListTableConstructorOptions>;
 ```
 
 Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:37
@@ -10,11 +14,11 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:37
 
 ## Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
-| `state`   | [`ListViewState`](/api/rx-model-vue/interfaces/ListViewState.md) |
-| `columns` | readonly `ColumnDefine`[]                                        |
-| `i18n?`   | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)         |
+| Parameter | Type |
+| ------ | ------ |
+| `state` | [`ListViewState`](/api/rx-model-vue/interfaces/ListViewState.md) |
+| `columns` | readonly `ColumnDefine`[] |
+| `i18n?` | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) |
 
 ## Returns
 

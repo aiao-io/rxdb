@@ -4,22 +4,22 @@
 function derive<S, R>(sources, project): ReadableStore<R>;
 ```
 
-Defined in: [rx-admin/src/store.ts:92](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L92)
+Defined in: [rx-admin/src/store.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L92)
 
 由多个存储派生只读存储。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-s"></a> `S` _extends_ readonly [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
-| <a id="type-parameter-r"></a> `R`                                                                                                    |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-s"></a> `S` *extends* readonly [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md)&lt;`unknown`&gt;[] |
+| <a id="type-parameter-r"></a> `R` |
 
 ## Parameters
 
-| Parameter | Type                 | Description  |
-| --------- | -------------------- | ------------ |
-| `sources` | `S`                  | 源存储。     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sources` | `S` | 源存储。 |
 | `project` | (...`values`) => `R` | 纯投影函数。 |
 
 ## Returns

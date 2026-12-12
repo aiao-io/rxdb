@@ -4,14 +4,14 @@
 function registerSystemEntities(entities): void;
 ```
 
-Defined in: [rx/src/system/system-entities.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L92)
+Defined in: [rx/src/system/system-entities.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system-entities.ts#L92)
 
 登记插件贡献的系统表
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description                      |
-| ---------- | ------------------------------------------------------------- | -------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 插件的系统实体类，顺序即建表顺序 |
 
 ## Returns

@@ -1,17 +1,17 @@
 ---
-sidebar_label: 'Store⟨T⟩'
+sidebar_label: "Store⟨T⟩"
 ---
 
 # Store`<T>`
 
-Defined in: [rx-admin/src/store.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L24)
+Defined in: [rx-admin/src/store.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L24)
 
 可写的响应式存储，按引用去重。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Implements
@@ -26,15 +26,15 @@ Defined in: [rx-admin/src/store.ts:24](https://github.com/aiao-io/rx/blob/9d98c9
 new Store<T>(initial): Store<T>;
 ```
 
-Defined in: [rx-admin/src/store.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L38)
+Defined in: [rx-admin/src/store.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L38)
 
 创建存储。
 
 #### Parameters
 
 | Parameter | Type | Description |
-| --------- | ---- | ----------- |
-| `initial` | `T`  | 初始值。    |
+| ------ | ------ | ------ |
+| `initial` | `T` | 初始值。 |
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: [rx-admin/src/store.ts:38](https://github.com/aiao-io/rx/blob/9d98c9
 readonly changes$: Observable<T>;
 ```
 
-Defined in: [rx-admin/src/store.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L27)
+Defined in: [rx-admin/src/store.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L27)
 
 回放当前值并推送后续变更。
 
@@ -66,7 +66,7 @@ Defined in: [rx-admin/src/store.ts:27](https://github.com/aiao-io/rx/blob/9d98c9
 get value(): T;
 ```
 
-Defined in: [rx-admin/src/store.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L30)
+Defined in: [rx-admin/src/store.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L30)
 
 当前值的同步快照。
 
@@ -88,21 +88,21 @@ Defined in: [rx-admin/src/store.ts:30](https://github.com/aiao-io/rx/blob/9d98c9
 set(next): void;
 ```
 
-Defined in: [rx-admin/src/store.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L47)
+Defined in: [rx-admin/src/store.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L47)
 
 写入新值；与当前值同引用时不通知。
 
 #### Parameters
 
 | Parameter | Type | Description |
-| --------- | ---- | ----------- |
-| `next`    | `T`  | 新值。      |
+| ------ | ------ | ------ |
+| `next` | `T` | 新值。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -110,15 +110,15 @@ Defined in: [rx-admin/src/store.ts:47](https://github.com/aiao-io/rx/blob/9d98c9
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-admin/src/store.ts:65](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L65)
+Defined in: [rx-admin/src/store.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L65)
 
 订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description |
-| ---------- | ------------------- | ----------- |
-| `listener` | (`value`) => `void` | 变更回调。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `listener` | (`value`) => `void` | 变更回调。 |
 
 #### Returns
 
@@ -130,7 +130,7 @@ Defined in: [rx-admin/src/store.ts:65](https://github.com/aiao-io/rx/blob/9d98c9
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
----
+***
 
 ### update() \{#update\}
 
@@ -138,15 +138,15 @@ Defined in: [rx-admin/src/store.ts:65](https://github.com/aiao-io/rx/blob/9d98c9
 update(project): void;
 ```
 
-Defined in: [rx-admin/src/store.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L56)
+Defined in: [rx-admin/src/store.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L56)
 
 以当前值计算下一个值。
 
 #### Parameters
 
-| Parameter | Type               | Description |
-| --------- | ------------------ | ----------- |
-| `project` | (`current`) => `T` | 纯函数。    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `project` | (`current`) => `T` | 纯函数。 |
 
 #### Returns
 

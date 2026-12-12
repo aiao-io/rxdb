@@ -1,6 +1,6 @@
 # RxDBEntityChangeDirective
 
-Defined in: [rx-angular/src/rx-change-detector.directive.ts:61](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/rx-change-detector.directive.ts#L61)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/rx-change-detector.directive.ts#L61)
 
 RxDB 实体变化指令
 如果你使用了 `changeDetection: ChangeDetectionStrategy.OnPush`
@@ -15,7 +15,7 @@ RxDB 实体变化指令
 <div [rxdbChangeDetector]="todo">{{ todo.title }}</div>
 
 <!-- 输入停止 200ms 后才重渲染 -->
-<div [debounceTime]="200" [rxdbChangeDetector]="todo">{{ todo.title }}</div>
+<div [rxdbChangeDetector]="todo" [debounceTime]="200">{{ todo.title }}</div>
 ```
 
 ## Remarks
@@ -35,7 +35,7 @@ RxDB 实体变化指令
 new RxDBEntityChangeDirective(): RxDBEntityChangeDirective;
 ```
 
-Defined in: [rx-angular/src/rx-change-detector.directive.ts:92](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/rx-change-detector.directive.ts#L92)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/rx-change-detector.directive.ts#L92)
 
 #### Returns
 
@@ -49,7 +49,7 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:92](https://github.c
 readonly auditTime: InputSignal<number>;
 ```
 
-Defined in: [rx-angular/src/rx-change-detector.directive.ts:90](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/rx-change-detector.directive.ts#L90)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/rx-change-detector.directive.ts#L90)
 
 采样窗口，**单位毫秒**。默认 `0` 表示不采样。
 
@@ -60,7 +60,7 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:90](https://github.c
 
 仅正有限值生效；`0`、负值、`NaN`、`Infinity` 表示不挂入该 operator（RAN-011）。
 
----
+***
 
 ### debounceTime \{#debouncetime\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:90](https://github.c
 readonly debounceTime: InputSignal<number>;
 ```
 
-Defined in: [rx-angular/src/rx-change-detector.directive.ts:79](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/rx-change-detector.directive.ts#L79)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/rx-change-detector.directive.ts#L79)
 
 防抖窗口，**单位毫秒**。默认 `0` 表示不防抖（每次 patch 都同步触发一次变更检测）。
 
@@ -79,7 +79,7 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:79](https://github.c
 
 仅正有限值生效；`0`、负值、`NaN`、`Infinity` 表示不挂入该 operator（RAN-011）。
 
----
+***
 
 ### rxdbChangeDetector \{#rxdbchangedetector\}
 
@@ -87,6 +87,6 @@ Defined in: [rx-angular/src/rx-change-detector.directive.ts:79](https://github.c
 readonly rxdbChangeDetector: InputSignal<any>;
 ```
 
-Defined in: [rx-angular/src/rx-change-detector.directive.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/rx-change-detector.directive.ts#L68)
+Defined in: [rx-angular/src/rx-change-detector.directive.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/rx-change-detector.directive.ts#L68)
 
 要监听的实体实例。为 `undefined` 时不建立订阅（可安全地绑定尚未加载的实体）。

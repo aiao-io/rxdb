@@ -14,7 +14,7 @@ readonly kind: "file" | "directory";
 
 Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:324
 
----
+***
 
 ### lastModified \{#lastmodified\}
 
@@ -26,7 +26,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 
 最后修改时间（epoch 毫秒）。
 
----
+***
 
 ### size \{#size\}
 

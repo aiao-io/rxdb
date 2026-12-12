@@ -1,21 +1,26 @@
 # createWorkingTreeCaptureRuntime()
 
 ```ts
-function createWorkingTreeCaptureRuntime(adapter, entityManager, entities, databaseSync): WorkingTreeCaptureRuntime;
+function createWorkingTreeCaptureRuntime(
+   adapter, 
+   entityManager, 
+   entities, 
+   databaseSync
+): WorkingTreeCaptureRuntime;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:666](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L666)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:666](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L666)
 
 按一个库的实体登记造出捕获运行时
 
 ## Parameters
 
-| Parameter       | Type                                                                                                                        | Description                                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `adapter`       | `PhysicalTableNameSource`                                                                                                   | -                                                                                                          |
-| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md)                                                                      | 捕获时用来实例化工作树单元                                                                                 |
-| `entities`      | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]                                                               | 这个库注册的全部业务实体（`rxdb.config.entities`）                                                         |
-| `databaseSync`  | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传库级 `rxdb.config.sync` 时只按「实体优先、否则继承库级」解析 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `adapter` | `PhysicalTableNameSource` | - |
+| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 捕获时用来实例化工作树单元 |
+| `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 这个库注册的全部业务实体（`rxdb.config.entities`） |
+| `databaseSync` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 实例解析器 `rxdb.entitySync`（含实例覆盖）；传库级 `rxdb.config.sync` 时只按「实体优先、否则继承库级」解析 |
 
 ## Returns
 

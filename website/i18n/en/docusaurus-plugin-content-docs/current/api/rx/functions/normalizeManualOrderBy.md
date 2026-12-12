@@ -4,29 +4,29 @@
 function normalizeManualOrderBy<O>(metadata, options): O;
 ```
 
-Defined in: [rx/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L77)
+Defined in: [rx/src/sortable/sortable.utils.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable.utils.ts#L77)
 
 给手动排序实体的查询补上默认排序
 
 ## Type Parameters
 
-| Type Parameter                                       |
-| ---------------------------------------------------- |
-| <a id="type-parameter-o"></a> `O` _extends_ `object` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-o"></a> `O` *extends* `object` |
 
 ## Parameters
 
-| Parameter  | Type                                                                                      | Description                  |
-| ---------- | ----------------------------------------------------------------------------------------- | ---------------------------- |
-| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据                   |
-| `options`  | `O`                                                                                       | 调用方的查询选项，不会被改写 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | `Pick`&lt;[`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md), `"manualOrder"`&gt; | 实体元数据 |
+| `options` | `O` | 调用方的查询选项，不会被改写 |
 
 ## Returns
 
 `O`
 
 未给 `orderBy`（或给了空数组）时补成 `[分组字段… asc, sortOrder asc, id asc]` 的新对象；
-其余情况原样返回
+  其余情况原样返回
 
 ## Remarks
 

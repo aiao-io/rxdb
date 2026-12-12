@@ -1,6 +1,6 @@
 # DevToolsPanelUploadSource
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L77)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L77)
 
 上传的字节来源。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:77](https://github.com/aiao-io
 readonly totalBytes: number;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:79](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L79)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L79)
 
 总字节数；用于 `TRANSFER_START` 的 `totalBytes` 与限额预检。
 
@@ -24,20 +24,20 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:79](https://github.com/aiao-io
 read(offset, length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:88](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L88)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L88)
 
 读取 `[offset, offset + length)`。
 
 #### Parameters
 
-| Parameter | Type     | Description                        |
-| --------- | -------- | ---------------------------------- |
-| `offset`  | `number` | 起始偏移，等于此前已发出的字节数。 |
-| `length`  | `number` | 需要的字节数，恒 ≤ 256 KiB。       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `offset` | `number` | 起始偏移，等于此前已发出的字节数。 |
+| `length` | `number` | 需要的字节数，恒 ≤ 256 KiB。 |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
 恰好 `length` 个字节；长度不符视为来源实现错误，本次上传以
-`operation_failed` 结束并发出 `TRANSFER_CANCEL`。
+  `operation_failed` 结束并发出 `TRANSFER_CANCEL`。

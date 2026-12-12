@@ -1,26 +1,30 @@
 # createDevToolsV2Message()
 
 ```ts
-function createDevToolsV2Message<TType>(type, payload, options): DevToolsV2Envelope<TType>;
+function createDevToolsV2Message<TType>(
+   type, 
+   payload, 
+   options
+): DevToolsV2Envelope<TType>;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:431](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L431)
+Defined in: [rx-devtools/src/v2/wire.ts:431](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L431)
 
 构造一条 v2 消息。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                                                                                                                                                                                                           | Description |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-ttype"></a> `TType` _extends_ \| `"HANDSHAKE"` \| `"HANDSHAKE_ACK"` \| `"EVENT"` \| `"DISCONNECT"` \| `"PING"` \| `"PROTOCOL_HELLO"` \| `"PONG"` \| `"CLEAR_EVENT_BUFFER"` \| `"REQUEST"` \| `"RESPONSE"` \| `"ERROR"` \| `"TRANSFER_START"` \| `"TRANSFER_CHUNK"` \| `"TRANSFER_COMPLETE"` \| `"TRANSFER_CANCEL"` | 消息类型。  |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-ttype"></a> `TType` *extends* \| `"HANDSHAKE"` \| `"HANDSHAKE_ACK"` \| `"EVENT"` \| `"DISCONNECT"` \| `"PING"` \| `"PROTOCOL_HELLO"` \| `"PONG"` \| `"CLEAR_EVENT_BUFFER"` \| `"REQUEST"` \| `"RESPONSE"` \| `"ERROR"` \| `"TRANSFER_START"` \| `"TRANSFER_CHUNK"` \| `"TRANSFER_COMPLETE"` \| `"TRANSFER_CANCEL"` | 消息类型。 |
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                                 |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `type`    | `TType`                                                                                  | 消息类型。                                  |
-| `payload` | [`DevToolsV2PayloadMap`](/api/rx-devtools/interfaces/DevToolsV2PayloadMap.md)\[`TType`\] | 与类型匹配的载荷。                          |
-| `options` | [`DevToolsV2MessageOptions`](/api/rx-devtools/interfaces/DevToolsV2MessageOptions.md)    | session、序号、时间戳与（双向消息的）方向。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `TType` | 消息类型。 |
+| `payload` | [`DevToolsV2PayloadMap`](/api/rx-devtools/interfaces/DevToolsV2PayloadMap.md)\[`TType`\] | 与类型匹配的载荷。 |
+| `options` | [`DevToolsV2MessageOptions`](/api/rx-devtools/interfaces/DevToolsV2MessageOptions.md) | session、序号、时间戳与（双向消息的）方向。 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # WorktreeTableSetSeed
 
-Defined in: [rx/src/system/worktree-table-set.ts:27](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/worktree-table-set.ts#L27)
+Defined in: [rx/src/system/worktree-table-set.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L27)
 
 建一套可写检出位的表时铺进去的数据（US-314 B1.5），见适配器的 `createWorktreeTableSet`。
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:27](https://github.com/aiao-io/
 readonly actions: SwitchVersionActions;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:36](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/worktree-table-set.ts#L36)
+Defined in: [rx/src/system/worktree-table-set.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L36)
 
 主检出位所在分支走到持有分支的增量。
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:36](https://github.com/aiao-io/
 
 补丁是变更日志里的存储形态，加密列是信封；只含这套表的成员实体，落在表集之外的键整笔拒绝。
 
----
+***
 
 ### branchId \{#branchid\}
 
@@ -32,6 +32,6 @@ Defined in: [rx/src/system/worktree-table-set.ts:36](https://github.com/aiao-io/
 readonly branchId: string;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:29](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/worktree-table-set.ts#L29)
+Defined in: [rx/src/system/worktree-table-set.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L29)
 
 持有分支：此后这套表上的写记在它名下

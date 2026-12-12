@@ -1,6 +1,6 @@
 # ISqlDialect
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L12)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L12)
 
 SQL 方言接口
 定义数据库特定的 SQL 语法转换方法
@@ -13,15 +13,15 @@ SQL 方言接口
 escapeIdentifier(identifier): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L31)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L31)
 
 转义标识符（表名、列名等）
 
 #### Parameters
 
-| Parameter    | Type     | Description |
-| ------------ | -------- | ----------- |
-| `identifier` | `string` | 标识符      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `identifier` | `string` | 标识符 |
 
 #### Returns
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-i
 
 转义后的标识符
 
----
+***
 
 ### getConcatOperator() \{#getconcatoperator\}
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-i
 getConcatOperator(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L43)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L43)
 
 获取字符串连接操作符
 
@@ -47,7 +47,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-i
 
 字符串连接操作符
 
----
+***
 
 ### getJsonExtractOperator() \{#getjsonextractoperator\}
 
@@ -55,7 +55,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-i
 getJsonExtractOperator(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L37)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L37)
 
 获取 JSON 提取操作符
 
@@ -65,7 +65,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-i
 
 JSON 提取操作符
 
----
+***
 
 ### getParameterPlaceholder() \{#getparameterplaceholder\}
 
@@ -73,15 +73,15 @@ JSON 提取操作符
 getParameterPlaceholder(index): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L24)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L24)
 
 获取参数占位符
 
 #### Parameters
 
-| Parameter | Type     | Description           |
-| --------- | -------- | --------------------- |
-| `index`   | `number` | 参数索引（从 1 开始） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `index` | `number` | 参数索引（从 1 开始） |
 
 #### Returns
 
@@ -89,7 +89,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-i
 
 占位符字符串
 
----
+***
 
 ### getReturningClause() \{#getreturningclause\}
 
@@ -97,7 +97,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-i
 getReturningClause(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L17)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L17)
 
 获取自增主键的 RETURNING 子句
 

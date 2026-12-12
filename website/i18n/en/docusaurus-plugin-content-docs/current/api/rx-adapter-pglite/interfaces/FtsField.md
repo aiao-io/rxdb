@@ -1,6 +1,6 @@
 # FtsField
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L27)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/types.ts#L27)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [rx-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/r
 readonly arrayKind?: FtsArrayKind;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L43)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/types.ts#L43)
 
 数组列的物理形态，仅在 `isArray === true` 时有意义。
 
@@ -18,7 +18,7 @@ Defined in: [rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/r
 对 `PropertyType.stringArray` 的建表映射一致。此前无条件按 JSONB 生成
 `jsonb_array_elements_text(NEW.<col>)`，在适配器**自己建的表**上是 42883（PGL-007）。
 
----
+***
 
 ### isArray \{#isarray\}
 
@@ -26,14 +26,13 @@ Defined in: [rx-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/r
 readonly isArray: boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L35)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/types.ts#L35)
 
 是否为 `StringArrayProperty`：
-
-- `true` → 数组列，trigger 按 [FtsField.arrayKind](#arraykind) 展开成空格分隔文本
+- `true`  → 数组列，trigger 按 [FtsField.arrayKind](#arraykind) 展开成空格分隔文本
 - `false` → 普通 `TEXT` 列，trigger 直接读 `NEW.<field>`
 
----
+***
 
 ### name \{#name\}
 
@@ -41,6 +40,6 @@ Defined in: [rx-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/r
 readonly name: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L29)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/fts/types.ts#L29)
 
 字段列名（必须与原表列名一致）

@@ -1,6 +1,6 @@
 # P2PFileManifestEntity
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L24)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L24)
 
 经同步复制的 P2P 持有声明；文件字节仍由 P2P 通道传输。
 
@@ -23,8 +23,8 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 
 #### Parameters
 
-| Parameter   | Type      |
-| ----------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `initData?` | `unknown` |
 
 #### Returns
@@ -43,11 +43,11 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 chunkHashes: string[];
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L34)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L34)
 
 每块的 SHA-256，按块序排列。
 
----
+***
 
 ### chunkSize \{#chunksize\}
 
@@ -55,11 +55,11 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:34](https://github.co
 chunkSize: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L32)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L32)
 
 定长块大小。
 
----
+***
 
 ### contentHash \{#contenthash\}
 
@@ -67,11 +67,11 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:32](https://github.co
 contentHash: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L26)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L26)
 
 整个文件的 SHA-256（小写 hex）。
 
----
+***
 
 ### createdAt \{#createdat\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`createdAt`](/api/rx/classes/EntityBase.md#createdat)
 
----
+***
 
 ### createdBy? \{#createdby\}
 
@@ -105,7 +105,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`createdBy`](/api/rx/classes/EntityBase.md#createdby)
 
----
+***
 
 ### fileName \{#filename\}
 
@@ -113,11 +113,11 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 fileName: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L28)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L28)
 
 展示用文件名。
 
----
+***
 
 ### holderId \{#holderid\}
 
@@ -125,11 +125,11 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:28](https://github.co
 holderId: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L38)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L38)
 
 由认证主体与设备派生的持有者 ID。
 
----
+***
 
 ### id \{#id\}
 
@@ -146,7 +146,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`id`](/api/rx/classes/EntityBase.md#id)
 
----
+***
 
 ### remove \{#remove\}
 
@@ -166,7 +166,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`remove`](/api/rx/classes/EntityBase.md#remove)
 
----
+***
 
 ### reset \{#reset\}
 
@@ -186,7 +186,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`reset`](/api/rx/classes/EntityBase.md#reset)
 
----
+***
 
 ### save \{#save\}
 
@@ -212,7 +212,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`save`](/api/rx/classes/EntityBase.md#save)
 
----
+***
 
 ### size \{#size\}
 
@@ -220,11 +220,11 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 size: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L30)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L30)
 
 文件字节数。
 
----
+***
 
 ### sourceUrl \{#sourceurl\}
 
@@ -232,11 +232,11 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:30](https://github.co
 sourceUrl: string | null;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L36)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L36)
 
 服务器回退下载地址；没有时为空。
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -244,7 +244,7 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:36](https://github.co
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L40)
+Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L40)
 
 EntityBase 的 Date 时间戳是清单 wire `updatedAt` 的本地时间源。
 
@@ -252,7 +252,7 @@ EntityBase 的 Date 时间戳是清单 wire `updatedAt` 的本地时间源。
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedAt`](/api/rx/classes/EntityBase.md#updatedat)
 
----
+***
 
 ### updatedBy? \{#updatedby\}
 
@@ -269,7 +269,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedBy`](/api/rx/classes/EntityBase.md#updatedby)
 
----
+***
 
 ### count \{#count\}
 
@@ -283,15 +283,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description               |
-| --------- | ------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                             | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -304,7 +304,7 @@ Observable 包装的数量
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`count`](/api/rx/classes/EntityBase.md#count)
 
----
+***
 
 ### find \{#find\}
 
@@ -318,15 +318,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description                                 |
-| --------- | ----------------------------------------------------------------------- | ------------------------------------------- |
-| `this`    | new () => `T`                                                           | -                                           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
@@ -339,7 +339,7 @@ Observable 包装的实体实例数组
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`find`](/api/rx/classes/EntityBase.md#find)
 
----
+***
 
 ### findAll \{#findall\}
 
@@ -353,15 +353,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                                   |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
-| `this`    | new () => `T`                                                                 | -                                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
@@ -374,7 +374,7 @@ Observable 包装的实体实例数组
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findAll`](/api/rx/classes/EntityBase.md#findall)
 
----
+***
 
 ### findByCursor \{#findbycursor\}
 
@@ -388,15 +388,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                    | Description                                   |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `this`    | new () => `T`                                                                           | -                                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -409,7 +409,7 @@ Observable 包装的实体实例数组
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findByCursor`](/api/rx/classes/EntityBase.md#findbycursor)
 
----
+***
 
 ### findOne \{#findone\}
 
@@ -423,15 +423,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description               |
-| --------- | ----------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                                 | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -444,7 +444,7 @@ Observable 包装的实体实例或 null
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findOne`](/api/rx/classes/EntityBase.md#findone)
 
----
+***
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -458,15 +458,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                      | Description               |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                                             | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -479,7 +479,7 @@ Observable 包装的实体实例
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findOneOrFail`](/api/rx/classes/EntityBase.md#findoneorfail)
 
----
+***
 
 ### get \{#get\}
 
@@ -493,16 +493,16 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type          | Description      |
-| --------- | ------------- | ---------------- |
-| `this`    | new () => `T` | -                |
-| `id`      | `T`\[`"id"`\] | 实体的唯一标识符 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
+| `id` | `T`\[`"id"`\] | 实体的唯一标识符 |
 
 #### Returns
 

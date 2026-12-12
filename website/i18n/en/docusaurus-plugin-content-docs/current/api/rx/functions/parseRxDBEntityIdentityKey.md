@@ -4,7 +4,7 @@
 function parseRxDBEntityIdentityKey(key): RxDBEntityId;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:484](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L484)
+Defined in: [rx/src/system/change-codec.ts:484](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L484)
 
 [getRxDBEntityIdentityKey](/api/rx/functions/getRxDBEntityIdentityKey.md) 的逆运算；不带前缀时视为"非身份键"，
 原样返回 —— 这样 `parseRxDBEntityIdentityKey(decodeRxDBEntityIdentityKey(x)) === x`
@@ -12,9 +12,9 @@ Defined in: [rx/src/system/change-codec.ts:484](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 
 ## Returns
 

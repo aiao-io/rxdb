@@ -4,14 +4,14 @@
 function computeRxDBSchemaFingerprint(entities): string;
 ```
 
-Defined in: [rx/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/schema-fingerprint.ts#L42)
+Defined in: [rx/src/backup/schema-fingerprint.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/schema-fingerprint.ts#L42)
 
 计算实体结构指纹。
 
 ## Parameters
 
-| Parameter  | Type                                                          | Description              |
-| ---------- | ------------------------------------------------------------- | ------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 实体类（可混入系统实体） |
 
 ## Returns

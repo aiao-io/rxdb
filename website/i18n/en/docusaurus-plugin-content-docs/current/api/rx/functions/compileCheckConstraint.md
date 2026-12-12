@@ -4,16 +4,16 @@
 function compileCheckConstraint(metadata, check): CompiledCheckConstraint;
 ```
 
-Defined in: [rx/src/entity/check-constraint.ts:468](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L468)
+Defined in: [rx/src/entity/check-constraint.ts:468](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/check-constraint.ts#L468)
 
 编译实体级 CHECK。
 
 ## Parameters
 
-| Parameter  | Type                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       |
-| `check`    | [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
+| `check` | [`EntityCheckMetadataOptions`](/api/rx/interfaces/EntityCheckMetadataOptions.md) |
 
 ## Returns
 

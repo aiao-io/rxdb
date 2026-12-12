@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'GraphQueryResult⟨T⟩'
+sidebar_label: "GraphQueryResult⟨T⟩"
 ---
 
 # GraphQueryResult`<T>`
@@ -8,14 +8,14 @@ sidebar_label: 'GraphQueryResult⟨T⟩'
 type GraphQueryResult<T> = T[] & object;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:145](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L145)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L145)
 
 带资源截断状态的图查询数组。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Type Declaration

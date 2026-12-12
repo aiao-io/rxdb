@@ -4,7 +4,7 @@
 function isEqual(a, b): boolean;
 ```
 
-Defined in: [utils/src/object/isEqual.ts:187](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/isEqual.ts#L187)
+Defined in: [utils/src/object/isEqual.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/isEqual.ts#L187)
 
 深度比较两个值是否相等
 
@@ -14,7 +14,6 @@ Defined in: [utils/src/object/isEqual.ts:187](https://github.com/aiao-io/rx/blob
 通用对象按**自有可枚举**键比较，字符串键与 symbol 键同等对待。
 
 已知边界：
-
 - 数组逐位比较，稀疏数组的空洞与 `undefined` 不相等（与 `createStableKey` 一致）。
 - `Map` 的 key 按引用比较，只有 value 深比较（与 `Map#get` 的查找语义一致）。
 - 仅覆盖 `toString` 的对象（如 `URL`、`Error`）按 `toString()` 结果比较。
@@ -23,10 +22,10 @@ Defined in: [utils/src/object/isEqual.ts:187](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type      | Description |
-| --------- | --------- | ----------- |
-| `a`       | `unknown` | 第一个值    |
-| `b`       | `unknown` | 第二个值    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `a` | `unknown` | 第一个值 |
+| `b` | `unknown` | 第二个值 |
 
 ## Returns
 

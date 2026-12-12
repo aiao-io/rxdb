@@ -4,7 +4,7 @@
 function switch_branch(adapter, options): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:254](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L254)
+Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:254](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L254)
 
 切换当前活跃分支并应用所需的数据迁移。
 
@@ -16,10 +16,10 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:254](https://g
 
 ## Parameters
 
-| Parameter | Type                                                                                    | Description                                                                  |
-| --------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                                                |
-| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md)                      | 包含可选的目标 branchId（省略即「留在当前激活分支」）与 SwitchVersionActions |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器 |
+| `options` | [`SwitchBranchOptions`](/api/rx/interfaces/SwitchBranchOptions.md) | 包含可选的目标 branchId（省略即「留在当前激活分支」）与 SwitchVersionActions |
 
 ## Returns
 

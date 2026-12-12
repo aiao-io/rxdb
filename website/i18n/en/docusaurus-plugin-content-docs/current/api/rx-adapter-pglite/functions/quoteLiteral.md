@@ -4,15 +4,15 @@
 function quoteLiteral(value): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L200)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L200)
 
 把字符串拼成 SQL 字符串字面量。
 
 ## Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `value`   | `string` | 字符串原文  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` | 字符串原文 |
 
 ## Returns
 

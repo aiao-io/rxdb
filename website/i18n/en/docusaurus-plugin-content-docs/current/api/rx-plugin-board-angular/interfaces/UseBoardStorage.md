@@ -1,6 +1,6 @@
 # UseBoardStorage
 
-Defined in: [rx-plugin-board-angular/src/use-board.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L62)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/use-board.ts#L62)
 
 本地记录存储：记住上次打开的板（默认 localStorage，测试注入内存表）。
 
@@ -12,19 +12,19 @@ Defined in: [rx-plugin-board-angular/src/use-board.ts:62](https://github.com/aia
 get(key): string | null;
 ```
 
-Defined in: [rx-plugin-board-angular/src/use-board.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L63)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/use-board.ts#L63)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 
 #### Returns
 
 `string` \| `null`
 
----
+***
 
 ### set() \{#set\}
 
@@ -32,14 +32,14 @@ Defined in: [rx-plugin-board-angular/src/use-board.ts:63](https://github.com/aia
 set(key, value): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/use-board.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/use-board.ts#L64)
+Defined in: [rx-plugin-board-angular/src/use-board.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/use-board.ts#L64)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
+| `value` | `string` |
 
 #### Returns
 

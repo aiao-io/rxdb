@@ -1,6 +1,6 @@
 # GraphEntityBase
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L26)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L26)
 
 图实体装饰器配置
 定义了图结构所需的边关系和遍历能力
@@ -24,8 +24,8 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 
 #### Parameters
 
-| Parameter   | Type      |
-| ----------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `initData?` | `unknown` |
 
 #### Returns
@@ -53,7 +53,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`createdAt`](/api/rx/classes/EntityBase.md#createdat)
 
----
+***
 
 ### createdBy? \{#createdby\}
 
@@ -70,7 +70,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`createdBy`](/api/rx/classes/EntityBase.md#createdby)
 
----
+***
 
 ### id \{#id\}
 
@@ -87,7 +87,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`id`](/api/rx/classes/EntityBase.md#id)
 
----
+***
 
 ### remove \{#remove\}
 
@@ -107,7 +107,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`remove`](/api/rx/classes/EntityBase.md#remove)
 
----
+***
 
 ### reset \{#reset\}
 
@@ -127,7 +127,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`reset`](/api/rx/classes/EntityBase.md#reset)
 
----
+***
 
 ### save \{#save\}
 
@@ -153,7 +153,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`save`](/api/rx/classes/EntityBase.md#save)
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -170,7 +170,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:41
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedAt`](/api/rx/classes/EntityBase.md#updatedat)
 
----
+***
 
 ### updatedBy? \{#updatedby\}
 
@@ -187,7 +187,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedBy`](/api/rx/classes/EntityBase.md#updatedby)
 
----
+***
 
 ### addEdge \{#addedge\}
 
@@ -195,24 +195,24 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 static addEdge: <T>(this, from, to, weight?, properties?) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:124](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L124)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L124)
 
 添加边
 
 #### Type Parameters
 
-| Type Parameter                  |
-| ------------------------------- |
-| `T` _extends_ `GraphEntityBase` |
+| Type Parameter |
+| ------ |
+| `T` *extends* `GraphEntityBase` |
 
 #### Parameters
 
-| Parameter     | Type                                                                                                       | Description    |
-| ------------- | ---------------------------------------------------------------------------------------------------------- | -------------- |
-| `this`        | new () => `T`                                                                                              | -              |
-| `from`        | `T`                                                                                                        | 起始节点       |
-| `to`          | `T`                                                                                                        | 目标节点       |
-| `weight?`     | `number` \| `null`                                                                                         | 边权重（可选） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
+| `from` | `T` | 起始节点 |
+| `to` | `T` | 目标节点 |
+| `weight?` | `number` \| `null` | 边权重（可选） |
 | `properties?` | \| [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) \| `null` | 边属性（可选） |
 
 #### Returns
@@ -227,7 +227,7 @@ const userB = new User();
 await User.addEdge(userA, userB, 8, { category: 'colleague' });
 ```
 
----
+***
 
 ### count \{#count\}
 
@@ -241,15 +241,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                      | Description               |
-| --------- | ------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                             | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -262,7 +262,7 @@ Observable 包装的数量
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`count`](/api/rx/classes/EntityBase.md#count)
 
----
+***
 
 ### countNeighbors \{#countneighbors\}
 
@@ -270,22 +270,22 @@ Observable 包装的数量
 static countNeighbors: <T, U>(this, options) => Promise<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L68)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L68)
 
 统计邻居节点数量
 
 #### Type Parameters
 
-| Type Parameter                  | Default type |
-| ------------------------------- | ------------ |
-| `T` _extends_ `GraphEntityBase` | -            |
-| `U` _extends_ `object`          | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| `T` *extends* `GraphEntityBase` | - |
+| `U` *extends* `object` | `object` |
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                              | Description  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `this`    | new () => `T`                                                                                                                                                                                     | -            |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;new () => `T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;new () => `T`&gt;, `U`&gt; | 邻居查询选项 |
 
 #### Returns
@@ -303,7 +303,7 @@ User.countNeighbors$({ entityId: 'user1', level: 1 }).subscribe(count => {
 });
 ```
 
----
+***
 
 ### countNeighbors$ \{#countneighbors-1\}
 
@@ -311,29 +311,29 @@ User.countNeighbors$({ entityId: 'user1', level: 1 }).subscribe(count => {
 static countNeighbors$: <T, U>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L74)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L74)
 
 统计邻居节点数量的响应式版本。
 
 #### Type Parameters
 
-| Type Parameter                  | Default type |
-| ------------------------------- | ------------ |
-| `T` _extends_ `GraphEntityBase` | -            |
-| `U` _extends_ `object`          | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| `T` *extends* `GraphEntityBase` | - |
+| `U` *extends* `object` | `object` |
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `this`    | new () => `T`                                                                                                                                                                                     |
+| Parameter | Type |
+| ------ | ------ |
+| `this` | new () => `T` |
 | `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;new () => `T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;new () => `T`&gt;, `U`&gt; |
 
 #### Returns
 
 `Observable`&lt;`number`&gt;
 
----
+***
 
 ### find \{#find\}
 
@@ -347,15 +347,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description                                 |
-| --------- | ----------------------------------------------------------------------- | ------------------------------------------- |
-| `this`    | new () => `T`                                                           | -                                           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件、limit、offset 等 |
 
 #### Returns
@@ -368,7 +368,7 @@ Observable 包装的实体实例数组
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`find`](/api/rx/classes/EntityBase.md#find)
 
----
+***
 
 ### findAll \{#findall\}
 
@@ -382,15 +382,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description                                   |
-| --------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
-| `this`    | new () => `T`                                                                 | -                                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件和排序（不限制数量） |
 
 #### Returns
@@ -403,7 +403,7 @@ Observable 包装的实体实例数组
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findAll`](/api/rx/classes/EntityBase.md#findall)
 
----
+***
 
 ### findByCursor \{#findbycursor\}
 
@@ -417,15 +417,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                    | Description                                   |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `this`    | new () => `T`                                                                           | -                                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;new () => `T`&gt; | 游标分页选项，包含 orderBy、before/after 游标 |
 
 #### Returns
@@ -438,7 +438,7 @@ Observable 包装的实体实例数组
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findByCursor`](/api/rx/classes/EntityBase.md#findbycursor)
 
----
+***
 
 ### findNeighbors \{#findneighbors\}
 
@@ -446,22 +446,22 @@ Observable 包装的实体实例数组
 static findNeighbors: <T, U>(this, options) => Promise<GraphQueryResult<NeighborResult<new () => T, GraphEdgeInfoType<U>>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L43)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L43)
 
 查询邻居节点（带边信息）
 
 #### Type Parameters
 
-| Type Parameter                  | Default type |
-| ------------------------------- | ------------ |
-| `T` _extends_ `GraphEntityBase` | -            |
-| `U` _extends_ `object`          | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| `T` *extends* `GraphEntityBase` | - |
+| `U` *extends* `object` | `object` |
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                              | Description                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `this`    | new () => `T`                                                                                                                                                                                     | -                                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;new () => `T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;new () => `T`&gt;, `U`&gt; | 邻居查询选项，包含起始节点、方向、跳数等 |
 
 #### Returns
@@ -481,7 +481,7 @@ User.findNeighbors$({ entityId: 'user1', level: 1 }).subscribe(neighbors => {
 });
 ```
 
----
+***
 
 ### findNeighbors$ \{#findneighbors-1\}
 
@@ -489,29 +489,29 @@ User.findNeighbors$({ entityId: 'user1', level: 1 }).subscribe(neighbors => {
 static findNeighbors$: <T, U>(this, options) => Observable<GraphQueryResult<NeighborResult<new () => T, GraphEdgeInfoType<U>>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L49)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L49)
 
 查询邻居节点的响应式版本。
 
 #### Type Parameters
 
-| Type Parameter                  | Default type |
-| ------------------------------- | ------------ |
-| `T` _extends_ `GraphEntityBase` | -            |
-| `U` _extends_ `object`          | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| `T` *extends* `GraphEntityBase` | - |
+| `U` *extends* `object` | `object` |
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `this`    | new () => `T`                                                                                                                                                                                     |
+| Parameter | Type |
+| ------ | ------ |
+| `this` | new () => `T` |
 | `options` | [`FindNeighborsOptions`](/api/rx-plugin-graph/interfaces/FindNeighborsOptions.md)&lt;new () => `T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;new () => `T`&gt;, `U`&gt; |
 
 #### Returns
 
 `Observable`&lt;[`GraphQueryResult`](/api/rx-plugin-graph/type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](/api/rx-plugin-graph/interfaces/NeighborResult.md)&lt;new () => `T`, [`GraphEdgeInfoType`](/api/rx-plugin-graph/type-aliases/GraphEdgeInfoType.md)&lt;`U`&gt;&gt;&gt;&gt;
 
----
+***
 
 ### findOne \{#findone\}
 
@@ -525,15 +525,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                          | Description               |
-| --------- | ----------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                                 | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -546,7 +546,7 @@ Observable 包装的实体实例或 null
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findOne`](/api/rx/classes/EntityBase.md#findone)
 
----
+***
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -560,15 +560,15 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type                                                                                      | Description               |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
-| `this`    | new () => `T`                                                                             | -                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;new () => `T`&gt; | 查询选项，包含 where 条件 |
 
 #### Returns
@@ -581,7 +581,7 @@ Observable 包装的实体实例
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`findOneOrFail`](/api/rx/classes/EntityBase.md#findoneorfail)
 
----
+***
 
 ### findPaths \{#findpaths\}
 
@@ -589,22 +589,22 @@ Observable 包装的实体实例
 static findPaths: <T, U>(this, options) => Promise<GraphQueryResult<GraphPath<new () => T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:98](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L98)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L98)
 
 查询两个节点之间的所有路径
 
 #### Type Parameters
 
-| Type Parameter                  | Default type |
-| ------------------------------- | ------------ |
-| `T` _extends_ `GraphEntityBase` | -            |
-| `U` _extends_ `object`          | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| `T` *extends* `GraphEntityBase` | - |
+| `U` *extends* `object` | `object` |
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                      | Description                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `this`    | new () => `T`                                                                                                                                                                             | -                                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
 | `options` | [`FindPathsOptions`](/api/rx-plugin-graph/interfaces/FindPathsOptions.md)&lt;new () => `T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;new () => `T`&gt;, `U`&gt; | 路径查询选项，包含起点、终点、深度限制等 |
 
 #### Returns
@@ -627,7 +627,7 @@ City.findPaths$({
 });
 ```
 
----
+***
 
 ### findPaths$ \{#findpaths-1\}
 
@@ -635,29 +635,29 @@ City.findPaths$({
 static findPaths$: <T, U>(this, options) => Observable<GraphQueryResult<GraphPath<new () => T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L104)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L104)
 
 查询路径的响应式版本。
 
 #### Type Parameters
 
-| Type Parameter                  | Default type |
-| ------------------------------- | ------------ |
-| `T` _extends_ `GraphEntityBase` | -            |
-| `U` _extends_ `object`          | `object`     |
+| Type Parameter | Default type |
+| ------ | ------ |
+| `T` *extends* `GraphEntityBase` | - |
+| `U` *extends* `object` | `object` |
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `this`    | new () => `T`                                                                                                                                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `this` | new () => `T` |
 | `options` | [`FindPathsOptions`](/api/rx-plugin-graph/interfaces/FindPathsOptions.md)&lt;new () => `T`, [`GraphWhere`](/api/rx-plugin-graph/type-aliases/GraphWhere.md)&lt;new () => `T`&gt;, `U`&gt; |
 
 #### Returns
 
 `Observable`&lt;[`GraphQueryResult`](/api/rx-plugin-graph/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-plugin-graph/interfaces/GraphPath.md)&lt;new () => `T`&gt;&gt;&gt;
 
----
+***
 
 ### get \{#get\}
 
@@ -671,16 +671,16 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter |
+| ------ |
+| `T` *extends* [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
 
 #### Parameters
 
-| Parameter | Type          | Description      |
-| --------- | ------------- | ---------------- |
-| `this`    | new () => `T` | -                |
-| `id`      | `T`\[`"id"`\] | 实体的唯一标识符 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
+| `id` | `T`\[`"id"`\] | 实体的唯一标识符 |
 
 #### Returns
 
@@ -692,7 +692,7 @@ Observable 包装的实体实例
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`get`](/api/rx/classes/EntityBase.md#get)
 
----
+***
 
 ### removeEdge \{#removeedge\}
 
@@ -700,23 +700,23 @@ Observable 包装的实体实例
 static removeEdge: <T>(this, from, to) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:143](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/GraphEntityBase.ts#L143)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L143)
 
 移除边
 
 #### Type Parameters
 
-| Type Parameter                  |
-| ------------------------------- |
-| `T` _extends_ `GraphEntityBase` |
+| Type Parameter |
+| ------ |
+| `T` *extends* `GraphEntityBase` |
 
 #### Parameters
 
-| Parameter | Type          | Description |
-| --------- | ------------- | ----------- |
-| `this`    | new () => `T` | -           |
-| `from`    | `T`           | 起始节点    |
-| `to`      | `T`           | 目标节点    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `this` | new () => `T` | - |
+| `from` | `T` | 起始节点 |
+| `to` | `T` | 目标节点 |
 
 #### Returns
 

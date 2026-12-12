@@ -1,19 +1,19 @@
 # WorkingTreeDiscardResult
 
 ```ts
-type WorkingTreeDiscardResult =
+type WorkingTreeDiscardResult = 
   | {
-      discardedCount: number;
-      ok: true;
-      workingTreeRevision: number;
-    }
+  discardedCount: number;
+  ok: true;
+  workingTreeRevision: number;
+}
   | {
-      conflict: CommitConflict;
-      ok: false;
-    };
+  conflict: CommitConflict;
+  ok: false;
+};
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L58)
+Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L58)
 
 一次 `discard()` 的结果。
 
@@ -53,7 +53,7 @@ readonly workingTreeRevision: number;
 
 丢弃之后的工作树 revision；no-op 时是原值
 
----
+***
 
 ### Type Literal
 

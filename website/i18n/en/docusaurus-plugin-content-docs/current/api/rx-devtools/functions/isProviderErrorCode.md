@@ -1,38 +1,18 @@
 # isProviderErrorCode()
 
 ```ts
-function isProviderErrorCode(
-  value
-): value is
-  | 'permission_denied'
-  | 'provider_unsupported'
-  | 'provider_unavailable'
-  | 'invalid_path'
-  | 'resource_not_found'
-  | 'resource_conflict'
-  | 'storage_quota_exceeded'
-  | 'payload_too_large'
-  | 'payload_encoding_invalid'
-  | 'transfer_sequence_invalid'
-  | 'transfer_size_exceeded'
-  | 'transfer_incomplete'
-  | 'transfer_closed'
-  | 'snapshot_expired'
-  | 'snapshot_busy'
-  | 'snapshot_too_large'
-  | 'export_unsupported'
-  | 'operation_failed';
+function isProviderErrorCode(value): value is "permission_denied" | "provider_unsupported" | "provider_unavailable" | "invalid_path" | "resource_not_found" | "resource_conflict" | "storage_quota_exceeded" | "payload_too_large" | "payload_encoding_invalid" | "transfer_sequence_invalid" | "transfer_size_exceeded" | "transfer_incomplete" | "transfer_closed" | "snapshot_expired" | "snapshot_busy" | "snapshot_too_large" | "export_unsupported" | "operation_failed";
 ```
 
-Defined in: [rx-devtools/src/v2/errors.ts:117](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/errors.ts#L117)
+Defined in: [rx-devtools/src/v2/errors.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L117)
 
 判断值是否为 provider 错误码。
 
 ## Parameters
 
-| Parameter | Type      | Description |
-| --------- | --------- | ----------- |
-| `value`   | `unknown` | 待检查值。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | 待检查值。 |
 
 ## Returns
 

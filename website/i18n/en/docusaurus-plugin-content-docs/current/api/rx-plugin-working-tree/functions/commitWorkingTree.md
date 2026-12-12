@@ -1,21 +1,26 @@
 # commitWorkingTree()
 
 ```ts
-function commitWorkingTree(executor, context, message, options): Promise<CommitResult>;
+function commitWorkingTree(
+   executor, 
+   context, 
+   message, 
+   options
+): Promise<CommitResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:275](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L275)
+Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:275](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L275)
 
 提交当前分支工作树里的全部未提交单元（FR-041）。
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description                                                                                     |
-| ---------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)         | 调用方那个写事务的执行器；本函数**不自己开事务**                                                |
-| `context`  | `CommitWriteContext`                                                       | 见 CommitWriteContext：造 commit 行的实体管理器与 at-rest 判定上下文                            |
-| `message`  | `string`                                                                   | 用户消息；落库前 trim，空消息由 `writeCommit()` 拒绝                                            |
-| `options`  | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) | 见 [CommitOptions](/api/rx-plugin-working-tree/interfaces/CommitOptions.md)；三个捕获位全部必填 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个写事务的执行器；本函数**不自己开事务** |
+| `context` | `CommitWriteContext` | 见 CommitWriteContext：造 commit 行的实体管理器与 at-rest 判定上下文 |
+| `message` | `string` | 用户消息；落库前 trim，空消息由 `writeCommit()` 拒绝 |
+| `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) | 见 [CommitOptions](/api/rx-plugin-working-tree/interfaces/CommitOptions.md)；三个捕获位全部必填 |
 
 ## Returns
 

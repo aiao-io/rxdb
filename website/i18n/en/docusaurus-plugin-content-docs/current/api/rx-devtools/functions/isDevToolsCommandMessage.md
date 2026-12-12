@@ -4,14 +4,14 @@
 function isDevToolsCommandMessage(message): message is DevToolsCommandMessage;
 ```
 
-Defined in: [rx-devtools/src/types.ts:697](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L697)
+Defined in: [rx-devtools/src/types.ts:697](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L697)
 
 判断合法消息是否为允许进入页面处理器的命令。
 
 ## Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `message` | [`AnyDevToolsMessage`](/api/rx-devtools/type-aliases/AnyDevToolsMessage.md) |
 
 ## Returns

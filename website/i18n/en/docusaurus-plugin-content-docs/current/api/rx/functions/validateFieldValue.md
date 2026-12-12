@@ -4,16 +4,16 @@
 function validateFieldValue(descriptor, value): FieldValidationError | null;
 ```
 
-Defined in: [rx/src/entity/entity-value.utils.ts:673](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L673)
+Defined in: [rx/src/entity/entity-value.utils.ts:673](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-value.utils.ts#L673)
 
 按 [EntityFieldDescriptor](/api/rx/type-aliases/EntityFieldDescriptor.md) 校验单个字段值。
 
 ## Parameters
 
-| Parameter    | Type                                                                     | Description                                                                 |
-| ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `descriptor` | [`EntityFieldDescriptor`](/api/rx/type-aliases/EntityFieldDescriptor.md) | 来自 `describeEntityFields()` 或 `parseEntityFieldsDescriptor()` 的字段描述 |
-| `value`      | `unknown`                                                                | 待校验的值                                                                  |
+| `value` | `unknown` | 待校验的值 |
 
 ## Returns
 

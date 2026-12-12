@@ -4,14 +4,14 @@
 function isRepositorySyncEnabled(repoSync?): boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L234)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L234)
 
 判定仓库的同步开关是否处于启用状态
 
 ## Parameters
 
-| Parameter   | Type                                                                           | Description                                                   |
-| ----------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `repoSync?` | [`RepositorySyncSwitch`](/api/rx/interfaces/RepositorySyncSwitch.md) \| `null` | 该仓库在当前分支上的同步记录；查不到时传 `undefined` / `null` |
 
 ## Returns
@@ -28,6 +28,6 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aia
 ## Example
 
 ```ts
-isRepositorySyncEnabled(undefined); // true —— 还没同步过
+isRepositorySyncEnabled(undefined);        // true —— 还没同步过
 isRepositorySyncEnabled({ enabled: false }); // false
 ```

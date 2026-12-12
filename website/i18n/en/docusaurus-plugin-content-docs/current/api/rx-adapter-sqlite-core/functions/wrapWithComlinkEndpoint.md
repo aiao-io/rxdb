@@ -4,22 +4,22 @@
 function wrapWithComlinkEndpoint<T>(directClient, options): Promise<T | Remote<T>>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:159](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L159)
+Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L159)
 
 为一次客户端连接创建独立的 Comlink 子端口。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md) |
 
 ## Parameters
 
-| Parameter      | Type                                                                                               | Description                                   |
-| -------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `directClient` | `T`                                                                                                | 主线程客户端实例，未配置 transport 时原样返回 |
-| `options`      | [`CreateSqliteClientOptions`](/api/rx-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 与所有权配置                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `directClient` | `T` | 主线程客户端实例，未配置 transport 时原样返回 |
+| `options` | [`CreateSqliteClientOptions`](/api/rx-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 与所有权配置 |
 
 ## Returns
 

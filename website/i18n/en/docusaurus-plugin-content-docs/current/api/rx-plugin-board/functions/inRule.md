@@ -4,23 +4,23 @@
 function inRule<F, V>(field, values): object;
 ```
 
-Defined in: [rx-plugin-board/src/query.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/query.ts#L23)
+Defined in: [rx-plugin-board/src/query.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/query.ts#L23)
 
 `field IN [...]` 规则。
 
 ## Type Parameters
 
-| Type Parameter                                       |
-| ---------------------------------------------------- |
-| <a id="type-parameter-f"></a> `F` _extends_ `string` |
-| <a id="type-parameter-v"></a> `V` _extends_ `string` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-f"></a> `F` *extends* `string` |
+| <a id="type-parameter-v"></a> `V` *extends* `string` |
 
 ## Parameters
 
-| Parameter | Type           |
-| --------- | -------------- |
-| `field`   | `F`            |
-| `values`  | readonly `V`[] |
+| Parameter | Type |
+| ------ | ------ |
+| `field` | `F` |
+| `values` | readonly `V`[] |
 
 ## Returns
 
@@ -35,7 +35,7 @@ field: F;
 ### operator
 
 ```ts
-operator: 'in';
+operator: "in";
 ```
 
 ### value

@@ -4,15 +4,15 @@
 function releaseComlinkProxy(client): boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:232](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L232)
+Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:232](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L232)
 
 释放 Comlink 代理占用的 MessagePort。
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                                                                                                                                        |
-| --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `client`  | `unknown` | [wrapWithComlink](/api/rx-adapter-sqlite-core/functions/wrapWithComlink.md) / [wrapWithComlinkEndpoint](/api/rx-adapter-sqlite-core/functions/wrapWithComlinkEndpoint.md) 的返回值，或 `undefined` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `client` | `unknown` | [wrapWithComlink](/api/rx-adapter-sqlite-core/functions/wrapWithComlink.md) / [wrapWithComlinkEndpoint](/api/rx-adapter-sqlite-core/functions/wrapWithComlinkEndpoint.md) 的返回值，或 `undefined` |
 
 ## Returns
 

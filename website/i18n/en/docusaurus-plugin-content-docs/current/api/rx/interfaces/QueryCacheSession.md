@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'QueryCacheSession⟨T⟩'
+sidebar_label: "QueryCacheSession⟨T⟩"
 ---
 
 # QueryCacheSession`<T>`
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
 
 一个 QueryCache 实体一份的引擎会话。
 
@@ -15,9 +15,9 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://githu
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Description |
-| ---------------------------------------------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
 
 ## Methods
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://githu
 clear(): void;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
 
 清空记忆。
 
@@ -41,7 +41,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://githu
 `Repository.destroy()`（记忆表每条都挂着 `setTimeout`，不清会把仓储连同闭包
 钉在事件循环上直到窗口自己走完）。
 
----
+***
 
 ### createPrimary() \{#createprimary\}
 
@@ -49,15 +49,15 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://githu
 createPrimary(localAdapter, remoteAdapter): QueryCachePrimary<T>;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
 
 建一个主仓储。
 
 #### Parameters
 
-| Parameter       | Type     | Description          |
-| --------------- | -------- | -------------------- |
-| `localAdapter`  | `object` | 本次发射的本地适配器 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `localAdapter` | `object` | 本次发射的本地适配器 |
 | `remoteAdapter` | `object` | 本次发射的远端适配器 |
 
 #### Returns

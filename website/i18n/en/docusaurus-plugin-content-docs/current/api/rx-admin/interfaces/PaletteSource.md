@@ -1,6 +1,6 @@
 # PaletteSource
 
-Defined in: [rx-admin/src/palette/controller.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L24)
+Defined in: [rx-admin/src/palette/controller.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L24)
 
 结果来源。同步源提供全量候选由面板模糊过滤；异步源自行按查询返回（如全文搜索）。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/palette/controller.ts:24](https://github.com/aiao-io/r
 readonly groupLabel?: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L30)
+Defined in: [rx-admin/src/palette/controller.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L30)
 
 分组标题字面量。
 
----
+***
 
 ### groupLabelKey? \{#grouplabelkey\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/palette/controller.ts:30](https://github.com/aiao-io/r
 readonly groupLabelKey?: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L28)
+Defined in: [rx-admin/src/palette/controller.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L28)
 
 分组标题翻译键。
 
----
+***
 
 ### id \{#id\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/palette/controller.ts:28](https://github.com/aiao-io/r
 readonly id: string;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L26)
+Defined in: [rx-admin/src/palette/controller.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L26)
 
 唯一标识。
 
----
+***
 
 ### items? \{#items\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-admin/src/palette/controller.ts:26](https://github.com/aiao-io/r
 readonly items?: () => readonly PaletteItem[];
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L32)
+Defined in: [rx-admin/src/palette/controller.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L32)
 
 同步源：返回全量候选。
 
@@ -56,7 +56,7 @@ Defined in: [rx-admin/src/palette/controller.ts:32](https://github.com/aiao-io/r
 
 readonly [`PaletteItem`](/api/rx-admin/interfaces/PaletteItem.md)[]
 
----
+***
 
 ### minQueryLength? \{#minquerylength\}
 
@@ -64,11 +64,11 @@ readonly [`PaletteItem`](/api/rx-admin/interfaces/PaletteItem.md)[]
 readonly minQueryLength?: number;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L36)
+Defined in: [rx-admin/src/palette/controller.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L36)
 
 异步源触发搜索的最短查询长度，缺省 1。
 
----
+***
 
 ### remember? \{#remember\}
 
@@ -76,11 +76,11 @@ Defined in: [rx-admin/src/palette/controller.ts:36](https://github.com/aiao-io/r
 readonly remember?: boolean;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L38)
+Defined in: [rx-admin/src/palette/controller.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L38)
 
 选中后是否记入最近使用；缺省同步源记录、异步源不记录。
 
----
+***
 
 ### search? \{#search\}
 
@@ -88,16 +88,16 @@ Defined in: [rx-admin/src/palette/controller.ts:38](https://github.com/aiao-io/r
 readonly search?: (query, signal) => Promise<readonly PaletteItem[]>;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L34)
+Defined in: [rx-admin/src/palette/controller.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L34)
 
 异步源：按查询搜索，查询变化时 `signal` 会被中止。
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `query`   | `string`      |
-| `signal`  | `AbortSignal` |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | `string` |
+| `signal` | `AbortSignal` |
 
 #### Returns
 

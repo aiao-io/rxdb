@@ -1,6 +1,6 @@
 # ExplosionOptions
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:71](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L71)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L71)
 
 数量展开选项。
 
@@ -12,13 +12,13 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:71](https://github.com/aiao
 budgets?: ExpansionBudgets;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:80](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L80)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L80)
 
 预算，与 `expandBom` 同一结算（取消 → 深度 → 返回路径数 → 展开数），触顶标 truncated：路径节点是需求行与
 虚拟件穿透，返回路径数含根。产出行（副产 / 废料 / 联产品）、未命中的阶梯行、未分摊的替代成员及其下的子树
 不是数量遍历的路径节点、不计预算，这类结构上展开可能先于数量展开截断。
 
----
+***
 
 ### params? \{#params\}
 
@@ -26,11 +26,11 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:80](https://github.com/aiao
 params?: Record<string, string>;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:74](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L74)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L74)
 
 公式参数（公式行按语法版本求值用）。
 
----
+***
 
 ### plannedQty \{#plannedqty\}
 
@@ -38,9 +38,9 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:74](https://github.com/aiao
 plannedQty: PlannedQuantity;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:72](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L72)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L72)
 
----
+***
 
 ### signal? \{#signal\}
 
@@ -48,4 +48,4 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:72](https://github.com/aiao
 signal?: AbortSignal;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:81](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L81)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L81)

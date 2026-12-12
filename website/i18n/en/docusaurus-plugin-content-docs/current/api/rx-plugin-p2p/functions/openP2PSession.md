@@ -4,14 +4,14 @@
 function openP2PSession(options): P2PPeerSession;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L749)
+Defined in: [rx-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/session.ts#L749)
 
 在已建立的字节通道上打开会话：双方先交换 hello 并认证对端，之后多个协议在同一条通道上复用。
 
 ## Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`P2PSessionOptions`](/api/rx-plugin-p2p/interfaces/P2PSessionOptions.md) |
 
 ## Returns

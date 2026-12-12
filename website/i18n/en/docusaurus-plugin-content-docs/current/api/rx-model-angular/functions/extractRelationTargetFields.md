@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 ## Parameters
 
-| Parameter  | Type                                                                               | Description    |
-| ---------- | ---------------------------------------------------------------------------------- | -------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                         | 实体元数据     |
-| `config?`  | [`FieldExtractorConfig`](/api/rx-model-angular/interfaces/FieldExtractorConfig.md) | 字段提取器配置 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `config?` | [`FieldExtractorConfig`](/api/rx-model-angular/interfaces/FieldExtractorConfig.md) | 字段提取器配置 |
 
 ## Returns
 

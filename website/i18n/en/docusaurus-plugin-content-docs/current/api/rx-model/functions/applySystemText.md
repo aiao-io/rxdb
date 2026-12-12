@@ -1,10 +1,14 @@
 # applySystemText()
 
 ```ts
-function applySystemText(table, text, columns?): PendingWrite[];
+function applySystemText(
+   table, 
+   text, 
+   columns?
+): PendingWrite[];
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:296](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L296)
+Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:296](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-clipboard.ts#L296)
 
 从系统剪贴板文本（TSV）收集待写入操作。
 布尔列自动将文本转为布尔值（true/1/yes/是 → true，false/0/no/否/空 → false），
@@ -13,10 +17,10 @@ Defined in: [rx-model/src/entity-table/vtable/table-clipboard.ts:296](https://gi
 
 ## Parameters
 
-| Parameter  | Type                                           | Description                                                    |
-| ---------- | ---------------------------------------------- | -------------------------------------------------------------- |
-| `table`    | `ListTableAll`                                 | 目标表格实例                                                   |
-| `text`     | `string`                                       | 系统剪贴板文本（TSV 格式，按 \n 分行、\t 分列）                |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
+| `text` | `string` | 系统剪贴板文本（TSV 格式，按 \n 分行、\t 分列） |
 | `columns?` | readonly `Record`&lt;`string`, `unknown`&gt;[] | 列定义列表（可选），用于读取列属性类型、枚举选项与列级只读标记 |
 
 ## Returns

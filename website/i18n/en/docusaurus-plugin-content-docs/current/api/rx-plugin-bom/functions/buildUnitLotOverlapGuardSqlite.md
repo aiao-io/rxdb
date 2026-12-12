@@ -4,7 +4,7 @@
 function buildUnitLotOverlapGuardSqlite(metadata): string[];
 ```
 
-Defined in: [rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts:102](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts#L102)
+Defined in: [rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts#L102)
 
 SQLite 侧三维重叠守卫：`bom_line_occurrence` 的 BEFORE INSERT / BEFORE UPDATE 触发器，
 同 `lineId` 的既有行（按 id 排除自身）与 NEW 行三维同时相交即 RAISE(ABORT, 带 detail 消息)。
@@ -12,8 +12,8 @@ SQLite 侧三维重叠守卫：`bom_line_occurrence` 的 BEFORE INSERT / BEFORE 
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
 
 ## Returns

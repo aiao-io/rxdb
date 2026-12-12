@@ -4,7 +4,7 @@
 function createSearchState(): object;
 ```
 
-Defined in: [rx-plugin-search/src/core/search-state.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-state.ts#L59)
+Defined in: [rx-plugin-search/src/core/search-state.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/search-state.ts#L59)
 
 创建一个全新的搜索状态机。
 
@@ -28,7 +28,9 @@ Defined in: [rx-plugin-search/src/core/search-state.ts:59](https://github.com/ai
 ### error$
 
 ```ts
-error$: Observable<SearchExecutionError | undefined>;
+error$: Observable<
+  | SearchExecutionError
+  | undefined>;
 ```
 
 error 派生流；空查询/正常完成时为 undefined
@@ -52,7 +54,7 @@ results 派生流
 ### snapshot
 
 ```ts
-snapshot: () => (SearchStateSnapshot = current);
+snapshot: () => SearchStateSnapshot = current;
 ```
 
 当前帧（同步读取）
@@ -79,9 +81,9 @@ beginQuery(query): void;
 
 #### Parameters
 
-| Parameter | Type     | Description                                           |
-| --------- | -------- | ----------------------------------------------------- |
-| `query`   | `string` | 原始查询字符串（已经过 setQuery → debounce 之后传入） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `query` | `string` | 原始查询字符串（已经过 setQuery → debounce 之后传入） |
 
 #### Returns
 
@@ -121,9 +123,9 @@ rejectQuery(error): void;
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
-| `error`   | [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | [`SearchExecutionError`](/api/rx-plugin-search/classes/SearchExecutionError.md) |
 
 #### Returns
 
@@ -139,10 +141,10 @@ resolveResults(results, hasMore): void;
 
 #### Parameters
 
-| Parameter | Type                                                                          |
-| --------- | ----------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `results` | readonly [`SearchResult`](/api/rx-plugin-search/interfaces/SearchResult.md)[] |
-| `hasMore` | `boolean`                                                                     |
+| `hasMore` | `boolean` |
 
 #### Returns
 

@@ -7,21 +7,21 @@ function rsaGenerateKey(modulusLength?): Promise<{
 }>;
 ```
 
-Defined in: [utils/src/crypto/rsaGenerateKey.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/rsaGenerateKey.ts#L55)
+Defined in: [utils/src/crypto/rsaGenerateKey.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/crypto/rsaGenerateKey.ts#L55)
 
 生成 RSA 密钥对
 
 ## Parameters
 
-| Parameter        | Type     | Default value | Description                                   |
-| ---------------- | -------- | ------------- | --------------------------------------------- |
-| `modulusLength?` | `number` | `2048`        | 模数长度，默认 2048，可选值：1024、2048、4096 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `modulusLength?` | `number` | `2048` | 模数长度，默认 2048，可选值：1024、2048、4096 |
 
 ## Returns
 
 `Promise`&lt;\{
-`privateKey`: `string`;
-`publicKey`: `string`;
+  `privateKey`: `string`;
+  `publicKey`: `string`;
 \}&gt;
 
 包含公钥和私钥 PEM 格式字符串的对象

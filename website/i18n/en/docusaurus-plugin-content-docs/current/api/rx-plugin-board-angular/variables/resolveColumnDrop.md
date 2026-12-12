@@ -1,15 +1,12 @@
 # resolveColumnDrop
 
 ```ts
-const resolveColumnDrop: (
-  columns,
-  columnIds,
-  movedId,
-  x
-) => {
+const resolveColumnDrop: (columns, columnIds, movedId, x) => 
+  | {
   nextId: UUID | null;
   prevId: UUID | null;
-} | null;
+}
+  | null;
 ```
 
 Defined in: packages/rx-plugin-board/dist/drop-resolution.d.ts:86
@@ -18,17 +15,17 @@ Defined in: packages/rx-plugin-board/dist/drop-resolution.d.ts:86
 
 ## Parameters
 
-| Parameter   | Type                                                                             |
-| ----------- | -------------------------------------------------------------------------------- |
-| `columns`   | readonly [`ColumnDropView`](/api/rx-plugin-board/interfaces/ColumnDropView.md)[] |
-| `columnIds` | readonly [`UUID`](/api/rx/type-aliases/UUID.md)[]                                |
-| `movedId`   | [`UUID`](/api/rx/type-aliases/UUID.md)                                           |
-| `x`         | `number`                                                                         |
+| Parameter | Type |
+| ------ | ------ |
+| `columns` | readonly [`ColumnDropView`](/api/rx-plugin-board/interfaces/ColumnDropView.md)[] |
+| `columnIds` | readonly [`UUID`](/api/rx/type-aliases/UUID.md)[] |
+| `movedId` | [`UUID`](/api/rx/type-aliases/UUID.md) |
+| `x` | `number` |
 
 ## Returns
 
-\| \{
-`nextId`: [`UUID`](/api/rx/type-aliases/UUID.md) \| `null`;
-`prevId`: [`UUID`](/api/rx/type-aliases/UUID.md) \| `null`;
+  \| \{
+  `nextId`: [`UUID`](/api/rx/type-aliases/UUID.md) \| `null`;
+  `prevId`: [`UUID`](/api/rx/type-aliases/UUID.md) \| `null`;
 \}
-\| `null`
+  \| `null`

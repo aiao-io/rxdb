@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'InjectEntityListReturn⟨T⟩'
+sidebar_label: "InjectEntityListReturn⟨T⟩"
 ---
 
 # InjectEntityListReturn`<T>`
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L121)
+Defined in: [rx-model-angular/src/headless/bindings.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L121)
 
 InjectEntityListReturn 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                       | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -22,9 +22,9 @@ InjectEntityListReturn 的控制器与响应式快照。
 readonly controller: EntityListController<T>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L122)
+Defined in: [rx-model-angular/src/headless/bindings.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L122)
 
----
+***
 
 ### snapshot \{#snapshot\}
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-angular/src/headless/bindings.ts:122](https://github.com/a
 readonly snapshot: Signal<EntityListSnapshot<T>>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L123)
+Defined in: [rx-model-angular/src/headless/bindings.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L123)

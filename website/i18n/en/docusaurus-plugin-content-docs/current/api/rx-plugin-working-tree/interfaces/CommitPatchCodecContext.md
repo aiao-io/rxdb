@@ -1,6 +1,6 @@
 # CommitPatchCodecContext
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L94)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L94)
 
 commit 侧 patch 编解码与 at-rest 校验所需的上下文。
 
@@ -21,7 +21,7 @@ commit 侧 patch 编解码与 at-rest 校验所需的上下文。
 readonly isEncryptedAtRest?: CommitEncryptedAtRestRecognizer;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L102)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L102)
 
 at-rest 形态判定器；**缺省不等于放行**。
 
@@ -30,7 +30,7 @@ at-rest 形态判定器；**缺省不等于放行**。
 只有「这一批 patch 里压根没有加密列的值要判」时才可以不给。一旦有值要判而它缺席，
 [assertCommitUnitsEncryptedAtRest](/api/rx-plugin-working-tree/functions/assertCommitUnitsEncryptedAtRest.md) 抛 [CommitEncryptedAtRestError](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)。
 
----
+***
 
 ### resolveEntityMetadata? \{#resolveentitymetadata\}
 
@@ -38,7 +38,7 @@ at-rest 形态判定器；**缺省不等于放行**。
 readonly resolveEntityMetadata?: RxDBChangeEntityMetadataResolver;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
 
 外键列反查对端实体元数据；缺省时外键列按本实体已声明的类型处理
 
@@ -46,31 +46,31 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts
 
 [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md).[`resolveEntityMetadata`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md#resolveentitymetadata)
 
----
+***
 
 ### resolveTargetMetadata \{#resolvetargetmetadata\}
 
 ```ts
-readonly resolveTargetMetadata: (entity, namespace) =>
+readonly resolveTargetMetadata: (entity, namespace) => 
   | Readonly<EntityMetadataType>
   | undefined;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
 
 按 `(entity, namespace)` 解析 patch 所属实体的元数据
 
 #### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
-| `entity`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `entity` | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-\| `undefined`
+  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+  \| `undefined`
 
 #### Inherited from
 

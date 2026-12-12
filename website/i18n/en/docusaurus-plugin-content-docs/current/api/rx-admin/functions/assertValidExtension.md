@@ -4,15 +4,15 @@
 function assertValidExtension(extension): void;
 ```
 
-Defined in: [rx-admin/src/preferences/schema/extension.ts:39](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/schema/extension.ts#L39)
+Defined in: [rx-admin/src/preferences/schema/extension.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/extension.ts#L39)
 
 校验扩展声明本身，注册时调用，非法立即抛错。
 
 ## Parameters
 
-| Parameter   | Type                                                                     | Description |
-| ----------- | ------------------------------------------------------------------------ | ----------- |
-| `extension` | [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md) | 扩展声明。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `extension` | [`PreferenceExtension`](/api/rx-admin/interfaces/PreferenceExtension.md) | 扩展声明。 |
 
 ## Returns
 

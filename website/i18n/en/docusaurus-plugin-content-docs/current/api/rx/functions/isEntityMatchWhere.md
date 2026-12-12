@@ -4,22 +4,22 @@
 function isEntityMatchWhere<T>(entity, ruleGroup): boolean;
 ```
 
-Defined in: [rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/query-matching.utils.ts#L398)
+Defined in: [rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/query-matching.utils.ts#L398)
 
 判断实体是否匹配规则组
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter   | Type                                                        | Description                                                                             |
-| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `entity`    | `object` \| `null` \| `undefined`                           | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
-| `ruleGroup` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt; | 规则组                                                                                  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `object` \| `null` \| `undefined` | 待判定的实体；`null` / `undefined`（INSERT 的 inversePatch、DELETE 的 patch）一律不匹配 |
+| `ruleGroup` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`T`&gt; | 规则组 |
 
 ## Returns
 

@@ -1,19 +1,19 @@
 ---
-sidebar_label: 'ActionResource⟨Options, RT⟩'
+sidebar_label: "ActionResource⟨Options, RT⟩"
 ---
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rx-angular/src/use-action.ts:16](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-action.ts#L16)
+Defined in: [rx-angular/src/use-action.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-action.ts#L16)
 
 [useAction](/api/rx-angular/functions/useAction.md) 的返回值。
 
 ## Type Parameters
 
-| Type Parameter                                | Description                             |
-| --------------------------------------------- | --------------------------------------- |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-options"></a> `Options` | `execute` 的入参类型；无入参时为 `void` |
-| <a id="type-parameter-rt"></a> `RT`           | 异步函数的返回值类型                    |
+| <a id="type-parameter-rt"></a> `RT` | 异步函数的返回值类型 |
 
 ## Properties
 
@@ -23,21 +23,21 @@ Defined in: [rx-angular/src/use-action.ts:16](https://github.com/aiao-io/rx/blob
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rx-angular/src/use-action.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-action.ts#L20)
+Defined in: [rx-angular/src/use-action.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-action.ts#L20)
 
 触发一次调用；错误原样冒泡给调用方。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | `Options` |
 
 #### Returns
 
 `Promise`&lt;`RT`&gt;
 
----
+***
 
 ### isPending \{#ispending\}
 
@@ -45,6 +45,6 @@ Defined in: [rx-angular/src/use-action.ts:20](https://github.com/aiao-io/rx/blob
 readonly isPending: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/use-action.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-action.ts#L18)
+Defined in: [rx-angular/src/use-action.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-action.ts#L18)
 
 是否还有在途调用；并发时按**计数**判断，最后一个 settle 后才回到 `false`。

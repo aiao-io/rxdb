@@ -1,6 +1,6 @@
 # CompiledAdvancedIndex
 
-Defined in: [rx/src/entity/advanced-index.ts:12](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L12)
+Defined in: [rx/src/entity/advanced-index.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L12)
 
 高级索引的物理定义，与普通索引使用不同的托管命名范围。
 
@@ -12,9 +12,9 @@ Defined in: [rx/src/entity/advanced-index.ts:12](https://github.com/aiao-io/rx/b
 columns: readonly string[];
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:14](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L14)
+Defined in: [rx/src/entity/advanced-index.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L14)
 
----
+***
 
 ### definition \{#definition\}
 
@@ -22,9 +22,9 @@ Defined in: [rx/src/entity/advanced-index.ts:14](https://github.com/aiao-io/rx/b
 definition: string;
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:20](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L20)
+Defined in: [rx/src/entity/advanced-index.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L20)
 
----
+***
 
 ### expression? \{#expression\}
 
@@ -32,9 +32,9 @@ Defined in: [rx/src/entity/advanced-index.ts:20](https://github.com/aiao-io/rx/b
 expression?: string;
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:15](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L15)
+Defined in: [rx/src/entity/advanced-index.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L15)
 
----
+***
 
 ### method \{#method\}
 
@@ -42,9 +42,9 @@ Defined in: [rx/src/entity/advanced-index.ts:15](https://github.com/aiao-io/rx/b
 method: StorageIndexMethod;
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:16](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L16)
+Defined in: [rx/src/entity/advanced-index.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L16)
 
----
+***
 
 ### name \{#name\}
 
@@ -52,9 +52,9 @@ Defined in: [rx/src/entity/advanced-index.ts:16](https://github.com/aiao-io/rx/b
 name: string;
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:13](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L13)
+Defined in: [rx/src/entity/advanced-index.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L13)
 
----
+***
 
 ### operatorClass? \{#operatorclass\}
 
@@ -62,9 +62,9 @@ Defined in: [rx/src/entity/advanced-index.ts:13](https://github.com/aiao-io/rx/b
 operatorClass?: "jsonb_ops";
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:18](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L18)
+Defined in: [rx/src/entity/advanced-index.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L18)
 
----
+***
 
 ### requiredExtensions \{#requiredextensions\}
 
@@ -72,9 +72,9 @@ Defined in: [rx/src/entity/advanced-index.ts:18](https://github.com/aiao-io/rx/b
 requiredExtensions: readonly string[];
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:19](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L19)
+Defined in: [rx/src/entity/advanced-index.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L19)
 
----
+***
 
 ### unique \{#unique\}
 
@@ -82,4 +82,4 @@ Defined in: [rx/src/entity/advanced-index.ts:19](https://github.com/aiao-io/rx/b
 unique: boolean;
 ```
 
-Defined in: [rx/src/entity/advanced-index.ts:17](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/advanced-index.ts#L17)
+Defined in: [rx/src/entity/advanced-index.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/advanced-index.ts#L17)

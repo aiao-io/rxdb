@@ -1,6 +1,6 @@
 # FieldOptionDisplay
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:168](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L168)
+Defined in: [rx/src/entity/cascade-options.interface.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L168)
 
 单个枚举选项的展示元数据。
 
@@ -17,9 +17,9 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:168](https://github.com/
 color?: string;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L170)
+Defined in: [rx/src/entity/cascade-options.interface.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L170)
 
----
+***
 
 ### disabled? \{#disabled\}
 
@@ -27,9 +27,9 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:170](https://github.com/
 disabled?: boolean;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L171)
+Defined in: [rx/src/entity/cascade-options.interface.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L171)
 
----
+***
 
 ### label? \{#label\}
 
@@ -37,4 +37,4 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:171](https://github.com/
 label?: string;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:169](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L169)
+Defined in: [rx/src/entity/cascade-options.interface.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L169)

@@ -4,7 +4,7 @@
 function buildCreateFtsTableSql(table, fields): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts#L18)
+Defined in: [rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts#L18)
 
 生成单个 collection 的 FTS5 外部内容虚拟表 DDL。
 
@@ -16,10 +16,10 @@ Defined in: [rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://git
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                                            |
-| --------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `table`   | `string`                                                                    | 业务表名（不带 `_fts_` 前缀）                          |
-| `fields`  | readonly [`FtsField`](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)[] | 参与 FTS5 索引的字段（顺序保留，作为 FTS5 列声明顺序） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `string` | 业务表名（不带 `_fts_` 前缀） |
+| `fields` | readonly [`FtsField`](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)[] | 参与 FTS5 索引的字段（顺序保留，作为 FTS5 列声明顺序） |
 
 ## Returns
 

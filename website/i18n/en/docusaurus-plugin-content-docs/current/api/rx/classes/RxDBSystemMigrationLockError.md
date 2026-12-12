@@ -1,6 +1,6 @@
 # RxDBSystemMigrationLockError
 
-Defined in: [rx/src/system/migration.ts:201](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/migration.ts#L201)
+Defined in: [rx/src/system/migration.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L201)
 
 拿不到系统迁移所需的排他锁，本次迁移整体未执行
 
@@ -26,13 +26,13 @@ sqlite 系走各自绑定的等价判据。两种情况下 DDL 一行都没落�
 new RxDBSystemMigrationLockError(cause): RxDBSystemMigrationLockError;
 ```
 
-Defined in: [rx/src/system/migration.ts:204](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/migration.ts#L204)
+Defined in: [rx/src/system/migration.ts:204](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L204)
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `cause`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `cause` | `unknown` |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -70,7 +70,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -78,13 +78,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "RxDBSystemMigrationLockError" = 'RxDBSystemMigrationLockError';
 ```
 
-Defined in: [rx/src/system/migration.ts:202](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/migration.ts#L202)
+Defined in: [rx/src/system/migration.ts:202](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L202)
 
 #### Overrides
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -139,7 +139,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -178,9 +178,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -191,7 +191,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -203,9 +203,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

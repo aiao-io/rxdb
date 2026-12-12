@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'PersistedState⟨T⟩'
+sidebar_label: "PersistedState⟨T⟩"
 ---
 
 # PersistedState`<T>`
 
-Defined in: [rx-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-persisted-state.ts#L55)
+Defined in: [rx-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-persisted-state.ts#L55)
 
 某个 `namespace + name` 的持久化状态。
 
 ## Type Parameters
 
-| Type Parameter                    | Description |
-| --------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` | 状态值类型  |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | 状态值类型 |
 
 ## Properties
 
@@ -22,7 +22,7 @@ Defined in: [rx-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rx
 readonly persistError: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rx-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-persisted-state.ts#L71)
+Defined in: [rx-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-persisted-state.ts#L71)
 
 最近一次持久化失败；写盘成功后自动清空。
 
@@ -31,7 +31,7 @@ Defined in: [rx-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rx
 配额超限、循环引用、`BigInt` 等都会让写盘失败而内存值照常更新 ——
 只有这个字段能让调用方知道数据没落盘。
 
----
+***
 
 ### value \{#value\}
 
@@ -39,7 +39,7 @@ Defined in: [rx-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rx
 readonly value: Ref<T>;
 ```
 
-Defined in: [rx-vue/src/use-persisted-state.ts:63](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-persisted-state.ts#L63)
+Defined in: [rx-vue/src/use-persisted-state.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-persisted-state.ts#L63)
 
 可读写的状态引用；同 `namespace + name` 始终是**同一个** `Ref`。
 

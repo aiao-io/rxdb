@@ -1,21 +1,26 @@
 # restoreWorkingTree()
 
 ```ts
-function restoreWorkingTree(executor, context, target, options): Promise<WorkingTreeRestoreResult>;
+function restoreWorkingTree(
+   executor, 
+   context, 
+   target, 
+   options
+): Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:396](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L396)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:396](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L396)
 
 把目标 commit 的内容作为新的未提交变更写回当前工作树（FR-013）。
 
 ## Parameters
 
-| Parameter  | Type                                                                                             | Description                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                               | 调用方那个写事务的执行器；本函数**不自己开事务**                                                                                |
-| `context`  | `CommitWriteContext`                                                                             | 见 CommitWriteContext：造条目行的实体管理器与 codec 解析上下文                                                                  |
-| `target`   | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 见 [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)；`entities` 缺省即整个 commit |
-| `options`  | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     | 见 [WorkingTreeRestoreOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)；三个捕获位全部必填       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个写事务的执行器；本函数**不自己开事务** |
+| `context` | `CommitWriteContext` | 见 CommitWriteContext：造条目行的实体管理器与 codec 解析上下文 |
+| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) | 见 [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)；`entities` 缺省即整个 commit |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) | 见 [WorkingTreeRestoreOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)；三个捕获位全部必填 |
 
 ## Returns
 

@@ -4,7 +4,7 @@
 function isBoolean(value): value is boolean;
 ```
 
-Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isBoolean.ts#L15)
+Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/isBoolean.ts#L15)
 
 检查值是否为布尔原始值。
 
@@ -15,9 +15,9 @@ Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter | Type      | Description |
-| --------- | --------- | ----------- |
-| `value`   | `unknown` | 要检查的值  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | 要检查的值 |
 
 ## Returns
 
@@ -28,6 +28,6 @@ Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob
 ## Example
 
 ```ts
-isBoolean(false); // true
+isBoolean(false);              // true
 isBoolean(new Boolean(false)); // false
 ```

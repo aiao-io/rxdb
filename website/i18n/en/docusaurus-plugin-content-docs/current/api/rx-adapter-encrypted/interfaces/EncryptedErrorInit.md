@@ -1,6 +1,6 @@
 # EncryptedErrorInit
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L44)
+Defined in: [rx-adapter-encrypted/src/errors.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L44)
 
 所有加密错误共享的结构化上下文。字段均可安全用于错误分诊。
 
@@ -12,9 +12,9 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:44](https://github.com/aiao-io/r
 cause?: unknown;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L49)
+Defined in: [rx-adapter-encrypted/src/errors.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L49)
 
----
+***
 
 ### entity? \{#entity\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:49](https://github.com/aiao-io/r
 entity?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L46)
+Defined in: [rx-adapter-encrypted/src/errors.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L46)
 
----
+***
 
 ### hint? \{#hint\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:46](https://github.com/aiao-io/r
 hint?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L48)
+Defined in: [rx-adapter-encrypted/src/errors.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L48)
 
----
+***
 
 ### message? \{#message\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:48](https://github.com/aiao-io/r
 message?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L45)
+Defined in: [rx-adapter-encrypted/src/errors.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L45)
 
----
+***
 
 ### property? \{#property\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:45](https://github.com/aiao-io/r
 property?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L47)
+Defined in: [rx-adapter-encrypted/src/errors.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/errors.ts#L47)

@@ -1,19 +1,23 @@
 # restoreTableRecords()
 
 ```ts
-function restoreTableRecords(table, records, committed): void;
+function restoreTableRecords(
+   table, 
+   records, 
+   committed
+): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L115)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L115)
 
 把表格行恢复成最近一次提交的顺序
 
 ## Parameters
 
-| Parameter   | Type                                                                            | Description                            |
-| ----------- | ------------------------------------------------------------------------------- | -------------------------------------- |
-| `table`     | `ListTableAll`                                                                  | 目标表格实例                           |
-| `records`   | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[]          | 交给表格的那份记录数组（会被原地改回） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
+| `records` | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 交给表格的那份记录数组（会被原地改回） |
 | `committed` | readonly [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 最近一次 `setRecords` 时记下的顺序副本 |
 
 ## Returns

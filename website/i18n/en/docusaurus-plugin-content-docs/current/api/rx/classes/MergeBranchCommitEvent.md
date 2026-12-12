@@ -1,6 +1,6 @@
 # MergeBranchCommitEvent
 
-Defined in: [rx/src/rx-events.ts:466](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L466)
+Defined in: [rx/src/rx-events.ts:466](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L466)
 
 分支合并提交事件
 
@@ -16,13 +16,13 @@ Defined in: [rx/src/rx-events.ts:466](https://github.com/aiao-io/rx/blob/167a80d
 new MergeBranchCommitEvent(sourceBranch, targetBranch): MergeBranchCommitEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L452)
+Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L452)
 
 #### Parameters
 
-| Parameter      | Type     | Description  |
-| -------------- | -------- | ------------ |
-| `sourceBranch` | `string` | 源分支名称   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sourceBranch` | `string` | 源分支名称 |
 | `targetBranch` | `string` | 目标分支名称 |
 
 #### Returns
@@ -41,7 +41,7 @@ Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/167a80d
 readonly sourceBranch: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L454)
+Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L454)
 
 源分支名称
 
@@ -49,7 +49,7 @@ Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/167a80d
 
 [`MergeBranchEventBase`](/api/rx/classes/MergeBranchEventBase.md).[`sourceBranch`](/api/rx/classes/MergeBranchEventBase.md#sourcebranch)
 
----
+***
 
 ### targetBranch \{#targetbranch\}
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/167a80d
 readonly targetBranch: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L456)
+Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L456)
 
 目标分支名称
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/167a80d
 
 [`MergeBranchEventBase`](/api/rx/classes/MergeBranchEventBase.md).[`targetBranch`](/api/rx/classes/MergeBranchEventBase.md#targetbranch)
 
----
+***
 
 ### type \{#type\}
 
@@ -73,4 +73,4 @@ Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "MERGE_BRANCH_COMMIT" = MERGE_BRANCH_COMMIT;
 ```
 
-Defined in: [rx/src/rx-events.ts:467](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L467)
+Defined in: [rx/src/rx-events.ts:467](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L467)

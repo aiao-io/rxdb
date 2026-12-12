@@ -1,6 +1,6 @@
 # EffectiveDomain
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:24](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L24)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L24)
 
 有效域（US-518）：日期 × 序列 × 批次三维的积。
 
@@ -17,9 +17,9 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:24](https://github.com/aiao-i
 effectiveFrom: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:25](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L25)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L25)
 
----
+***
 
 ### effectiveTo \{#effectiveto\}
 
@@ -27,9 +27,9 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:25](https://github.com/aiao-i
 effectiveTo: Date | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:26](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L26)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L26)
 
----
+***
 
 ### lotCodes \{#lotcodes\}
 
@@ -37,9 +37,9 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:26](https://github.com/aiao-i
 lotCodes: string[] | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:29](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L29)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L29)
 
----
+***
 
 ### unitFrom \{#unitfrom\}
 
@@ -47,9 +47,9 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:29](https://github.com/aiao-i
 unitFrom: number | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:27](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L27)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L27)
 
----
+***
 
 ### unitTo \{#unitto\}
 
@@ -57,4 +57,4 @@ Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:27](https://github.com/aiao-i
 unitTo: number | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:28](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L28)
+Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L28)

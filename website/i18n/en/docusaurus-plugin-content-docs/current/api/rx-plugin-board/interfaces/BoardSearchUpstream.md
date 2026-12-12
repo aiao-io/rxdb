@@ -1,6 +1,6 @@
 # BoardSearchUpstream
 
-Defined in: [rx-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L41)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/search/board-search-source.ts#L41)
 
 上游全文源：取全部命中所需的单 collection 检索（插件实例或测试替身）。
 
@@ -10,21 +10,21 @@ Defined in: [rx-plugin-board/src/search/board-search-source.ts:41](https://githu
 
 ```ts
 searchCollection(
-   collection,
-   query,
+   collection, 
+   query, 
    options?
 ): SearchHandle;
 ```
 
-Defined in: [rx-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/search/board-search-source.ts#L42)
+Defined in: [rx-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/search/board-search-source.ts#L42)
 
 #### Parameters
 
-| Parameter    | Type                                                                 |
-| ------------ | -------------------------------------------------------------------- |
-| `collection` | `string`                                                             |
-| `query`      | `string`                                                             |
-| `options?`   | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `collection` | `string` |
+| `query` | `string` |
+| `options?` | [`SearchOptions`](/api/rx-plugin-search/interfaces/SearchOptions.md) |
 
 #### Returns
 

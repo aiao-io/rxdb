@@ -4,16 +4,16 @@
 function retitleTabs(state, resolve): TabsState;
 ```
 
-Defined in: [rx-admin/src/tabs/tabs-ops.ts:219](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/tabs/tabs-ops.ts#L219)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/tabs/tabs-ops.ts#L219)
 
 按解析函数更新页签标题（语言切换后重新取菜单标题）。
 
 ## Parameters
 
-| Parameter | Type                                                 | Description                                   |
-| --------- | ---------------------------------------------------- | --------------------------------------------- |
-| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。                                    |
-| `resolve` | (`url`) => `string` \| `undefined`                   | 由地址返回标题；返回 `undefined` 保持原标题。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `state` | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。 |
+| `resolve` | (`url`) => `string` \| `undefined` | 由地址返回标题；返回 `undefined` 保持原标题。 |
 
 ## Returns
 

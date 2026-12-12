@@ -1,6 +1,6 @@
 # RxDBBackupArchiveWriter
 
-Defined in: [rx/src/backup/backup-archive.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L136)
+Defined in: [rx/src/backup/backup-archive.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L136)
 
 流式归档写入器。
 
@@ -29,14 +29,14 @@ const trailer = await writer.finish();
 new RxDBBackupArchiveWriter(sink, signal?): RxDBBackupArchiveWriter;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:146](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L146)
+Defined in: [rx/src/backup/backup-archive.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L146)
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `sink`    | `WritableStreamDefaultWriter`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
-| `signal?` | `AbortSignal`                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `sink` | `WritableStreamDefaultWriter`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| `signal?` | `AbortSignal` |
 
 #### Returns
 
@@ -50,21 +50,21 @@ Defined in: [rx/src/backup/backup-archive.ts:146](https://github.com/aiao-io/rx/
 beginEntry(header): Promise<void>;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L171)
+Defined in: [rx/src/backup/backup-archive.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L171)
 
 开始一个条目。上一个文件必须已写满声明的字节数。
 
 #### Parameters
 
-| Parameter | Type                                                                   | Description |
-| --------- | ---------------------------------------------------------------------- | ----------- |
-| `header`  | [`RxDBBackupEntryHeader`](/api/rx/interfaces/RxDBBackupEntryHeader.md) | 条目头      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `header` | [`RxDBBackupEntryHeader`](/api/rx/interfaces/RxDBBackupEntryHeader.md) | 条目头 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### finish() \{#finish\}
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/backup/backup-archive.ts:171](https://github.com/aiao-io/rx/
 finish(): Promise<RxDBBackupTrailer>;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L210)
+Defined in: [rx/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L210)
 
 写结束标记。结束标记本身不进摘要。
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rx/
 
 结束标记内容
 
----
+***
 
 ### writeData() \{#writedata\}
 
@@ -90,22 +90,22 @@ Defined in: [rx/src/backup/backup-archive.ts:210](https://github.com/aiao-io/rx/
 writeData(bytes): Promise<void>;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L193)
+Defined in: [rx/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L193)
 
 写当前文件的一段数据；超过 [RX\_BACKUP\_CHUNK\_SIZE](/api/rx/variables/RX_BACKUP_CHUNK_SIZE.md) 的输入会被切成多帧。
 输入缓冲区只读不改，返回后调用方可以复用。
 
 #### Parameters
 
-| Parameter | Type         | Description |
-| --------- | ------------ | ----------- |
-| `bytes`   | `Uint8Array` | 数据        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `bytes` | `Uint8Array` | 数据 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### writeManifest() \{#writemanifest\}
 
@@ -113,15 +113,15 @@ Defined in: [rx/src/backup/backup-archive.ts:193](https://github.com/aiao-io/rx/
 writeManifest(manifest): Promise<void>;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L156)
+Defined in: [rx/src/backup/backup-archive.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-archive.ts#L156)
 
 写魔数与 manifest。必须是第一次调用。
 
 #### Parameters
 
-| Parameter  | Type                                                             | Description |
-| ---------- | ---------------------------------------------------------------- | ----------- |
-| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | 归档元数据  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | 归档元数据 |
 
 #### Returns
 

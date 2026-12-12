@@ -4,16 +4,16 @@
 function assertSwitchTargetIntact(executor, targetBranchId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
+Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
 
 校验**目标**分支的提交图可达完好（FR-051、SC-013）。
 
 ## Parameters
 
-| Parameter        | Type                                                               | Description                |
-| ---------------- | ------------------------------------------------------------------ | -------------------------- |
-| `executor`       | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个只读事务的执行器 |
-| `targetBranchId` | `string`                                                           | 要切过去的分支 id          |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个只读事务的执行器 |
+| `targetBranchId` | `string` | 要切过去的分支 id |
 
 ## Returns
 

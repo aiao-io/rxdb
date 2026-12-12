@@ -4,7 +4,7 @@
 const DEVTOOLS_PLATFORM_ERROR_KEYS: Readonly<Record<DevToolsErrorOrigin, readonly string[]>>;
 ```
 
-Defined in: [rx-devtools/src/v2/error-mapping.ts:186](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/error-mapping.ts#L186)
+Defined in: [rx-devtools/src/v2/error-mapping.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/error-mapping.ts#L186)
 
 本模块登记的全部平台错误码，按来源分组。
 

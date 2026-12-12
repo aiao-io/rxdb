@@ -1,17 +1,17 @@
 ---
-sidebar_label: 'EntityChangeResource⟨T⟩'
+sidebar_label: "EntityChangeResource⟨T⟩"
 ---
 
 # EntityChangeResource`<T>`
 
-Defined in: [rx-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-entity-change.ts#L44)
+Defined in: [rx-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-entity-change.ts#L44)
 
 实体 patch 到 Vue 响应式系统的桥接结果。
 
 ## Type Parameters
 
-| Type Parameter                    | Description  |
-| --------------------------------- | ------------ |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 实体实例类型 |
 
 ## Properties
@@ -22,11 +22,11 @@ Defined in: [rx-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rx/b
 readonly error: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rx-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-entity-change.ts#L57)
+Defined in: [rx-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-entity-change.ts#L57)
 
 patch 流的错误；实体切换时复位。
 
----
+***
 
 ### revision \{#revision\}
 
@@ -34,11 +34,11 @@ patch 流的错误；实体切换时复位。
 readonly revision: ComputedRef<number>;
 ```
 
-Defined in: [rx-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-entity-change.ts#L59)
+Defined in: [rx-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-entity-change.ts#L59)
 
 已收到的 patch 次数，从 `0` 起算；用于调试与测试断言。
 
----
+***
 
 ### value \{#value\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rx/b
 readonly value: Readonly<ShallowRef<T | undefined>>;
 ```
 
-Defined in: [rx-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-entity-change.ts#L55)
+Defined in: [rx-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-entity-change.ts#L55)
 
 与入参**同一个**实体实例（不是副本）；每次 patch 都强制触发依赖方重新求值。
 

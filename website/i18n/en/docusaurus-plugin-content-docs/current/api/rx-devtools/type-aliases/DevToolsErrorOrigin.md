@@ -1,10 +1,10 @@
 # DevToolsErrorOrigin
 
 ```ts
-type DevToolsErrorOrigin = 'dom' | 'node' | 'rust';
+type DevToolsErrorOrigin = "dom" | "node" | "rust";
 ```
 
-Defined in: [rx-devtools/src/v2/error-mapping.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/error-mapping.ts#L36)
+Defined in: [rx-devtools/src/v2/error-mapping.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/error-mapping.ts#L36)
 
 错误的来源平台。
 

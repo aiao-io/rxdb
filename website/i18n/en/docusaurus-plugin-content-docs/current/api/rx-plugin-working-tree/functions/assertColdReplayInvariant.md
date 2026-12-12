@@ -4,15 +4,15 @@
 function assertColdReplayInvariant(input): void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:365](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L365)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:365](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L365)
 
 核验冷重放不变量
 
 ## Parameters
 
-| Parameter | Type                                                                                             | Description                         |
-| --------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| `input`   | [`ColdReplayInvariantInput`](/api/rx-plugin-working-tree/interfaces/ColdReplayInvariantInput.md) | HEAD 投影、全部单元、业务表实际内容 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `input` | [`ColdReplayInvariantInput`](/api/rx-plugin-working-tree/interfaces/ColdReplayInvariantInput.md) | HEAD 投影、全部单元、业务表实际内容 |
 
 ## Returns
 

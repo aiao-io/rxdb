@@ -1,11 +1,11 @@
 ---
-sidebar_label: 'WorkingTreeQueryState⟨T⟩'
+sidebar_label: "WorkingTreeQueryState⟨T⟩"
 ---
 
 # WorkingTreeQueryState`<T>`
 
 ```ts
-type WorkingTreeQueryState<T> =
+type WorkingTreeQueryState<T> = 
   | WorkingTreeIdleState
   | WorkingTreeLoadingState
   | WorkingTreeSuccessState<T>
@@ -13,14 +13,14 @@ type WorkingTreeQueryState<T> =
   | WorkingTreeErrorState;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L113)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L113)
 
 查询的可观测状态：比命令**恰好多一个** empty（§4）。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Remarks

@@ -4,16 +4,16 @@
 function createMediaQueryStore(matchMedia, query): object;
 ```
 
-Defined in: [rx-admin/src/media.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/media.ts#L22)
+Defined in: [rx-admin/src/media.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/media.ts#L22)
 
 把媒体查询的匹配状态做成响应式存储。
 
 ## Parameters
 
-| Parameter    | Type                                                                    | Description                                             |
-| ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `matchMedia` | [`MatchMedia`](/api/rx-admin/type-aliases/MatchMedia.md) \| `undefined` | 宿主的 `matchMedia`；缺省（SSR / 测试）时恒为 `false`。 |
-| `query`      | `string`                                                                | 媒体查询。                                              |
+| `query` | `string` | 媒体查询。 |
 
 ## Returns
 

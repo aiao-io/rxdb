@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'UpdateDataCache⟨T⟩'
+sidebar_label: "UpdateDataCache⟨T⟩"
 ---
 
 # UpdateDataCache`<T>`
 
-Defined in: [rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L123)
+Defined in: [rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L123)
 
 更新数据的缓存管理器
 用于缓存序列化后的实体数据,避免重复序列化
@@ -16,9 +16,9 @@ Defined in: [rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Constructors
 
@@ -28,14 +28,14 @@ Defined in: [rx/src/query/merge-update.utils.ts:123](https://github.com/aiao-io/
 new UpdateDataCache<T>(data, serialize): UpdateDataCache<T>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L128)
+Defined in: [rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L128)
 
 #### Parameters
 
-| Parameter   | Type                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `data`      | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
-| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt;                                                                  |
+| Parameter | Type |
+| ------ | ------ |
+| `data` | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] |
+| `serialize` | (`event`) => `InstanceType`&lt;`T`&gt; |
 
 #### Returns
 
@@ -46,27 +46,27 @@ Defined in: [rx/src/query/merge-update.utils.ts:128](https://github.com/aiao-io/
 ### getData() \{#getdata\}
 
 ```ts
-getData(id):
+getData(id): 
   | RxDBEntityLocalUpdatedEventData<T>
   | undefined;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L183)
+Defined in: [rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L183)
 
 获取原始更新数据
 
 #### Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
-| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 #### Returns
 
-\| [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;
-\| `undefined`
+  \| [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;
+  \| `undefined`
 
----
+***
 
 ### getSerializedBefore() \{#getserializedbefore\}
 
@@ -74,7 +74,7 @@ Defined in: [rx/src/query/merge-update.utils.ts:183](https://github.com/aiao-io/
 getSerializedBefore(id): InstanceType<T> | undefined;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:169](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L169)
+Defined in: [rx/src/query/merge-update.utils.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L169)
 
 获取序列化后的更新前数据
 
@@ -89,15 +89,15 @@ where 判定错误。这里以更新后实体为底叠加本批合并后的 inve
 
 #### Parameters
 
-| Parameter | Type                                                   | Description |
-| --------- | ------------------------------------------------------ | ----------- |
-| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | 实体 id     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | 实体 id |
 
 #### Returns
 
 `InstanceType`&lt;`T`&gt; \| `undefined`
 
----
+***
 
 ### getSerializedUpdate() \{#getserializedupdate\}
 
@@ -105,15 +105,15 @@ where 判定错误。这里以更新后实体为底叠加本批合并后的 inve
 getSerializedUpdate(id): InstanceType<T> | undefined;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L142)
+Defined in: [rx/src/query/merge-update.utils.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L142)
 
 获取序列化后的更新数据
 
 #### Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
-| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 #### Returns
 

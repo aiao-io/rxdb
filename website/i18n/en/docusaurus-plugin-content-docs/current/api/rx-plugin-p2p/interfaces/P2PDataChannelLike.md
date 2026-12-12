@@ -1,6 +1,6 @@
 # P2PDataChannelLike
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L11)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L11)
 
 浏览器 `RTCDataChannel` 的最小接口。
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:11](https://github.co
 binaryType: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L15)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L15)
 
 适配器会设为 `arraybuffer`。
 
----
+***
 
 ### bufferedAmount \{#bufferedamount\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:15](https://github.co
 readonly bufferedAmount: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L17)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L17)
 
 已排队但尚未发出的字节数。
 
----
+***
 
 ### bufferedAmountLowThreshold \{#bufferedamountlowthreshold\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:17](https://github.co
 bufferedAmountLowThreshold: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L19)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L19)
 
 `bufferedamountlow` 事件的触发阈值，适配器会设置它。
 
----
+***
 
 ### readyState \{#readystate\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:19](https://github.co
 readonly readyState: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L13)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L13)
 
 通道状态：`connecting` / `open` / `closing` / `closed`。
 
@@ -60,22 +60,22 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:13](https://github.co
 addEventListener(type, listener): void;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L25)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L25)
 
 订阅通道事件。
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
-| `type`     | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
-| `listener` | (`event`) => `void`                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
+| `listener` | (`event`) => `void` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### close() \{#close\}
 
@@ -83,7 +83,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:25](https://github.co
 close(): void;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L23)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L23)
 
 关闭通道。
 
@@ -91,7 +91,7 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:23](https://github.co
 
 `void`
 
----
+***
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -99,22 +99,22 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:23](https://github.co
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L27)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L27)
 
 退订通道事件。
 
 #### Parameters
 
-| Parameter  | Type                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
-| `type`     | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
-| `listener` | (`event`) => `void`                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | [`P2PDataChannelEvent`](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md) |
+| `listener` | (`event`) => `void` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### send() \{#send\}
 
@@ -122,15 +122,15 @@ Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:27](https://github.co
 send(data): void;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L21)
+Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L21)
 
 发送一条二进制消息。
 
 #### Parameters
 
-| Parameter | Type                                                        |
-| --------- | ----------------------------------------------------------- |
-| `data`    | `ArrayBuffer` \| `ArrayBufferView`&lt;`ArrayBufferLike`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `data` | `ArrayBuffer` \| `ArrayBufferView`&lt;`ArrayBufferLike`&gt; |
 
 #### Returns
 

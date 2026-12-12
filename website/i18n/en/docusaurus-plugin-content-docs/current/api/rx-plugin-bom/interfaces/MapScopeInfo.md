@@ -1,6 +1,6 @@
 # MapScopeInfo
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:36](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L36)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L36)
 
 范围信息（保存校验与覆盖率共用）。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:36](https://github.com/aiao-io
 ebomRootHeaderId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:39](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L39)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L39)
 
----
+***
 
 ### mbomRootHeaderId \{#mbomrootheaderid\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:39](https://github.com/aiao-io
 mbomRootHeaderId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:40](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L40)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L40)
 
----
+***
 
 ### orgId \{#orgid\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:40](https://github.com/aiao-io
 orgId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:38](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L38)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L38)
 
----
+***
 
 ### scopeId \{#scopeid\}
 
@@ -42,4 +42,4 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:38](https://github.com/aiao-io
 scopeId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:37](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/bom-map.ts#L37)
+Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L37)

@@ -1,6 +1,6 @@
 # RxDBPluginStorage
 
-Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/plugin.ts#L24)
+Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/plugin.ts#L24)
 
 把 [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md) 安装到单个 RxDB 实例的插件生命周期对象。
 
@@ -29,15 +29,15 @@ Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rx/b
 new RxDBPluginStorage(rxdb, options?): RxDBPluginStorage;
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/plugin.ts#L38)
+Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/plugin.ts#L38)
 
 创建 storage 插件生命周期对象。
 
 #### Parameters
 
-| Parameter  | Type                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                                           |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
 | `options?` | [`RxDBStoragePluginOptions`](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) |
 
 #### Returns
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rx/b
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/plugin.ts#L28)
+Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/plugin.ts#L28)
 
 已迁移到作用域拆卸，宿主不再调用 `destroy()`。
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rx/b
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
----
+***
 
 ### name \{#name\}
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rx/b
 readonly name: "storage";
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/plugin.ts#L30)
+Defined in: [rx-plugin-storage/src/plugin.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/plugin.ts#L30)
 
 RxDB 插件唯一名称。
 
@@ -80,7 +80,7 @@ RxDB 插件唯一名称。
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -104,7 +104,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 get storage(): RxdbFileStorage | undefined;
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/plugin.ts#L33)
+Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/plugin.ts#L33)
 
 当前连接纪元的文件存储服务；安装前与拆卸后为 `undefined`。
 
@@ -120,15 +120,15 @@ Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rx/b
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/plugin.ts#L44)
+Defined in: [rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/plugin.ts#L44)
 
 建服务、挂 `rxdb.storage`、注册 metadata 实体，三步各自登记撤销条目。
 
 #### Parameters
 
-| Parameter | Type                                                     |
-| --------- | -------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) |
 
 #### Returns
 

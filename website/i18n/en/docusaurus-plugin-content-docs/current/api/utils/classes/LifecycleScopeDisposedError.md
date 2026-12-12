@@ -1,6 +1,6 @@
 # LifecycleScopeDisposedError
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L56)
+Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L56)
 
 在已释放（`disposed`）或正在释放（`disposing`）的作用域上登记时抛出。
 
@@ -24,12 +24,12 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:56](https://github
 new LifecycleScopeDisposedError(message): LifecycleScopeDisposedError;
 ```
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L58)
+Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L58)
 
 #### Parameters
 
-| Parameter | Type     | Description                      |
-| --------- | -------- | -------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `message` | `string` | 含作用域标签与条目标签的诊断信息 |
 
 #### Returns
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -68,7 +68,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -82,7 +82,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -96,7 +96,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -137,7 +137,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -176,9 +176,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -189,7 +189,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -201,9 +201,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

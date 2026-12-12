@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'UseEntityListResult⟨T⟩'
+sidebar_label: "UseEntityListResult⟨T⟩"
 ---
 
 # UseEntityListResult`<T>`
 
-Defined in: [rx-model-react/src/headless.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L63)
+Defined in: [rx-model-react/src/headless.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/headless.ts#L63)
 
 UseEntityListResult 的控制器与响应式快照。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                     | Default type                                                           |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-react/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -22,9 +22,9 @@ UseEntityListResult 的控制器与响应式快照。
 readonly controller: EntityListController<T>;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L64)
+Defined in: [rx-model-react/src/headless.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/headless.ts#L64)
 
----
+***
 
 ### snapshot \{#snapshot\}
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-react/src/headless.ts:64](https://github.com/aiao-io/rx/bl
 readonly snapshot: EntityListSnapshot<T>;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L65)
+Defined in: [rx-model-react/src/headless.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/headless.ts#L65)

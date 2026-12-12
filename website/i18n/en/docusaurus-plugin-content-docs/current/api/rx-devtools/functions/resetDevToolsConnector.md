@@ -4,7 +4,7 @@
 function resetDevToolsConnector(): void;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:1104](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector.ts#L1104)
+Defined in: [rx-devtools/src/connector.ts:1104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L1104)
 
 重置全局 AiaoRX DevTools 连接器。
 

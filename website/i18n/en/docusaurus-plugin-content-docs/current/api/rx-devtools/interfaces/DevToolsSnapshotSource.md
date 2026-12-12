@@ -1,6 +1,6 @@
 # DevToolsSnapshotSource
 
-Defined in: [rx-devtools/src/provider/types.ts:61](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L61)
+Defined in: [rx-devtools/src/provider/types.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L61)
 
 快照的物化来源，由持有 storage 全局独占锁的一方实现。
 
@@ -12,15 +12,15 @@ Defined in: [rx-devtools/src/provider/types.ts:61](https://github.com/aiao-io/rx
 capture(signal): Promise<DevToolsSnapshotCaptureResult>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L73)
+Defined in: [rx-devtools/src/provider/types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L73)
 
 在 storage 全局独占锁内物化元数据与已提交的逻辑文件。
 
 #### Parameters
 
-| Parameter | Type          | Description                                            |
-| --------- | ------------- | ------------------------------------------------------ |
-| `signal`  | `AbortSignal` | 中止信号；已中止或中止后应尽快停止等待并回收临时资源。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `signal` | `AbortSignal` | 中止信号；已中止或中止后应尽快停止等待并回收临时资源。 |
 
 #### Returns
 

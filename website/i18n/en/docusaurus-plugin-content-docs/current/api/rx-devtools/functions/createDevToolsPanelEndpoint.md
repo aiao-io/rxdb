@@ -4,15 +4,15 @@
 function createDevToolsPanelEndpoint(ports): DevToolsPanelEndpoint;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:904](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L904)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:904](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L904)
 
 创建 panel 侧数据面客户端。
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description      |
-| --------- | ----------------------------------------------------------------------------------------- | ---------------- |
-| `ports`   | [`DevToolsPanelEndpointPorts`](/api/rx-devtools/interfaces/DevToolsPanelEndpointPorts.md) | 收发回调与时钟。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ports` | [`DevToolsPanelEndpointPorts`](/api/rx-devtools/interfaces/DevToolsPanelEndpointPorts.md) | 收发回调与时钟。 |
 
 ## Returns
 

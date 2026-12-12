@@ -1,21 +1,21 @@
 # WorkingTreeEnableIfEmptyResult
 
 ```ts
-type WorkingTreeEnableIfEmptyResult =
+type WorkingTreeEnableIfEmptyResult = 
   | {
-      capability: CommitCapabilityInfo;
-      kind: 'enabled';
-    }
+  capability: CommitCapabilityInfo;
+  kind: "enabled";
+}
   | {
-      capability: CommitCapabilityInfo;
-      kind: 'already_enabled';
-    }
+  capability: CommitCapabilityInfo;
+  kind: "already_enabled";
+}
   | {
-      kind: 'not_empty';
-    };
+  kind: "not_empty";
+};
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L106)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L106)
 
 [WorkingTreeManager.enableIfEmpty](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#enableifempty) 的三种结局。
 
@@ -26,7 +26,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:106]
 ```ts
 {
   capability: CommitCapabilityInfo;
-  kind: 'enabled';
+  kind: "enabled";
 }
 ```
 
@@ -46,14 +46,14 @@ readonly kind: "enabled";
 
 判别位：本次调用完成了启用
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
   capability: CommitCapabilityInfo;
-  kind: 'already_enabled';
+  kind: "already_enabled";
 }
 ```
 
@@ -73,13 +73,13 @@ readonly kind: "already_enabled";
 
 判别位：库本来就已启用，本次调用什么都没改
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
-  kind: 'not_empty';
+  kind: "not_empty";
 }
 ```
 

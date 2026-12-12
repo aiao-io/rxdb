@@ -1,22 +1,22 @@
 # DevToolsPanelDownloadResult
 
 ```ts
-type DevToolsPanelDownloadResult =
+type DevToolsPanelDownloadResult = 
   | {
-      outcome: 'received';
-      result: unknown;
-    }
+  outcome: "received";
+  result: unknown;
+}
   | {
-      outcome: 'delivered-at-source';
-      result: unknown;
-    }
+  outcome: "delivered-at-source";
+  result: unknown;
+}
   | {
-      error: DevToolsErrorPayload;
-      outcome: 'failed';
-    };
+  error: DevToolsErrorPayload;
+  outcome: "failed";
+};
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:103](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L103)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L103)
 
 一次下载的结果。
 

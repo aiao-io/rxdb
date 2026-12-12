@@ -1,6 +1,6 @@
 # WorktreesResource
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L36)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L36)
 
 [useWorktrees](/api/rx-plugin-working-tree-angular/functions/useWorktrees.md) 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。
 
@@ -25,22 +25,22 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:36](https://git
 readonly add: (branchId, options?) => Promise<Worktree>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L68)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L68)
 
 开一个可写检出位（建好不挂，本上下文认领它）；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter  | Type                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `branchId` | `string`                                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `branchId` | `string` |
 | `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
----
+***
 
 ### addState \{#addstate\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:68](https://git
 readonly addState: Signal<WorkingTreeCommandState<Worktree>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L46)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L46)
 
 上一次 `add()` 的相位：建好的可写检出位的登记行
 
----
+***
 
 ### attach \{#attach\}
 
@@ -60,21 +60,21 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:46](https://git
 readonly attach: (id) => Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L64)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L64)
 
 再打开一个持久归属的检出位；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
----
+***
 
 ### attachState \{#attachstate\}
 
@@ -82,11 +82,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:64](https://git
 readonly attachState: Signal<WorkingTreeCommandState<WorktreeView>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L42)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L42)
 
 上一次 `attach()` 的相位；**没有 empty**
 
----
+***
 
 ### list \{#list\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:42](https://git
 readonly list: () => Promise<readonly Worktree[]>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L60)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L60)
 
 读登记着的检出位。
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:60](https://git
 
 `Promise`&lt;readonly [`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
----
+***
 
 ### listState \{#liststate\}
 
@@ -110,11 +110,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:60](https://git
 readonly listState: Signal<WorkingTreeQueryState<readonly Worktree[]>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L38)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L38)
 
 上一次 `list()` 的相位；没有登记着的检出位是 `empty`
 
----
+***
 
 ### mount \{#mount\}
 
@@ -122,21 +122,21 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:38](https://git
 readonly mount: (id) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L70)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L70)
 
 让主实例挂上一个可写检出位；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### mounted \{#mounted\}
 
@@ -144,11 +144,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:70](https://git
 readonly mounted: Signal<WorktreeTableSet>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L58)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L58)
 
 本实例此刻挂的那套表；换挂收尾之后才变，重建之后是同后缀的新实例
 
----
+***
 
 ### mountMain \{#mountmain\}
 
@@ -156,7 +156,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:58](https://git
 readonly mountMain: () => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L72)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L72)
 
 让主实例挂回主检出位。
 
@@ -164,7 +164,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:72](https://git
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### mountMainState \{#mountmainstate\}
 
@@ -172,11 +172,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:72](https://git
 readonly mountMainState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L50)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L50)
 
 上一次 `mountMain()` 的相位
 
----
+***
 
 ### mountState \{#mountstate\}
 
@@ -184,11 +184,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:50](https://git
 readonly mountState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L48)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L48)
 
 上一次 `mount()` 的相位
 
----
+***
 
 ### open \{#open\}
 
@@ -196,22 +196,22 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:48](https://git
 readonly open: (target, options?) => Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L62)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L62)
 
 打开一个只读检出位；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter  | Type                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------- |
-| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) |
 | `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
----
+***
 
 ### openState \{#openstate\}
 
@@ -219,11 +219,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:62](https://git
 readonly openState: Signal<WorkingTreeCommandState<WorktreeView>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L40)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L40)
 
 上一次 `open()` 的相位；**没有 empty**
 
----
+***
 
 ### prune \{#prune\}
 
@@ -231,7 +231,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:40](https://git
 readonly prune: () => Promise<readonly string[]>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:66](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L66)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L66)
 
 回收没人在用的检出位（含没有登记行的孤儿表集）；之后自动重读登记表。
 
@@ -239,7 +239,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:66](https://git
 
 `Promise`&lt;readonly `string`[]&gt;
 
----
+***
 
 ### pruneState \{#prunestate\}
 
@@ -247,11 +247,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:66](https://git
 readonly pruneState: Signal<WorkingTreeCommandState<readonly string[]>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L44)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L44)
 
 上一次 `prune()` 的相位；回收零个也是结果
 
----
+***
 
 ### release \{#release\}
 
@@ -259,21 +259,21 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:44](https://git
 readonly release: (id) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L74)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L74)
 
 交出对一个可写检出位的认领。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### releaseState \{#releasestate\}
 
@@ -281,11 +281,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:74](https://git
 readonly releaseState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L52)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L52)
 
 上一次 `release()` 的相位
 
----
+***
 
 ### remove \{#remove\}
 
@@ -293,21 +293,21 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:52](https://git
 readonly remove: (id) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L76)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L76)
 
 删掉一个可写检出位（未提交的改动留在它持有的分支上）；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### removeState \{#removestate\}
 
@@ -315,11 +315,11 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:76](https://git
 readonly removeState: Signal<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L54)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L54)
 
 上一次 `remove()` 的相位
 
----
+***
 
 ### rename \{#rename\}
 
@@ -327,22 +327,22 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:54](https://git
 readonly rename: (id, name) => Promise<Worktree>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L78)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L78)
 
 给一个可写检出位改名；之后自动重读登记表。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
+| `name` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
----
+***
 
 ### renameState \{#renamestate\}
 
@@ -350,6 +350,6 @@ Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:78](https://git
 readonly renameState: Signal<WorkingTreeCommandState<Worktree>>;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L56)
+Defined in: [rx-plugin-working-tree-angular/src/use-worktrees.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-worktrees.ts#L56)
 
 上一次 `rename()` 的相位：改名之后的登记行

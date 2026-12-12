@@ -1,6 +1,6 @@
 # VersionedTransactionGuard
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L170)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L170)
 
 一个事务单元内的 QueryCache / 其余实体混用守卫
 
@@ -22,14 +22,14 @@ spec.md 场景 7 明确排除了这个前提。
 record(entityName): void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L177)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L177)
 
 登记本事务内的一次实体操作
 
 #### Parameters
 
-| Parameter    | Type     | Description      |
-| ------------ | -------- | ---------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entityName` | `string` | 被操作实体的名字 |
 
 #### Returns

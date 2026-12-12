@@ -18,7 +18,7 @@ readonly activeTab?: string;
 
 Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:17
 
----
+***
 
 ### data? \{#data\}
 
@@ -32,7 +32,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:74
 
 [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`data`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#data)
 
----
+***
 
 ### entity? \{#entity\}
 
@@ -46,7 +46,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:75
 
 [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`entity`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#entity)
 
----
+***
 
 ### fields \{#fields\}
 
@@ -60,7 +60,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:73
 
 [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`fields`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#fields)
 
----
+***
 
 ### i18n? \{#i18n\}
 
@@ -74,7 +74,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:77
 
 [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`i18n`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#i18n)
 
----
+***
 
 ### mode? \{#mode\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:76
 
 [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`mode`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#mode)
 
----
+***
 
 ### open? \{#open\}
 
@@ -98,7 +98,7 @@ readonly open?: boolean;
 
 Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:18
 
----
+***
 
 ### relatedEntityProvider? \{#relatedentityprovider\}
 
@@ -112,7 +112,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:78
 
 [`EntityFormControllerOptions`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md).[`relatedEntityProvider`](/api/rx-model-vue/interfaces/EntityFormControllerOptions.md#relatedentityprovider)
 
----
+***
 
 ### tabs? \{#tabs\}
 

@@ -4,15 +4,15 @@
 function createDevToolsNativeFilesProvider(ports): DevToolsNativeFilesProvider;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:181](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-files-provider.ts#L181)
+Defined in: [rx-devtools/src/native/native-files-provider.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L181)
 
 建一个原生文件后端的 `files` provider。
 
 ## Parameters
 
-| Parameter | Type                                                                                                  | Description                                          |
-| --------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `ports`   | [`DevToolsNativeFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsNativeFilesProviderPorts.md) | 宿主文件能力、真实传输上限与（可选的）诊断快照端口。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ports` | [`DevToolsNativeFilesProviderPorts`](/api/rx-devtools/interfaces/DevToolsNativeFilesProviderPorts.md) | 宿主文件能力、真实传输上限与（可选的）诊断快照端口。 |
 
 ## Returns
 

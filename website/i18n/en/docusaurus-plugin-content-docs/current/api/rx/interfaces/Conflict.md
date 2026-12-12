@@ -1,6 +1,6 @@
 # Conflict
 
-Defined in: [rx/src/sync-contract/conflict.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L8)
+Defined in: [rx/src/sync-contract/conflict.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L8)
 
 冲突信息
 
@@ -14,11 +14,11 @@ Defined in: [rx/src/sync-contract/conflict.ts:8](https://github.com/aiao-io/rx/b
 base?: Record<string, unknown>;
 ```
 
-Defined in: [rx/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L27)
+Defined in: [rx/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L27)
 
 共同祖先数据（用于三方合并，可选）
 
----
+***
 
 ### entityKey \{#entitykey\}
 
@@ -26,11 +26,11 @@ Defined in: [rx/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/rx/
 entityKey: string;
 ```
 
-Defined in: [rx/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L12)
+Defined in: [rx/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L12)
 
 实体键：`${namespace}:${entity}:${entityId}`
 
----
+***
 
 ### local \{#local\}
 
@@ -38,11 +38,11 @@ Defined in: [rx/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/rx/
 local: IRxDBChange;
 ```
 
-Defined in: [rx/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L17)
+Defined in: [rx/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L17)
 
 本地变更
 
----
+***
 
 ### remote \{#remote\}
 
@@ -50,6 +50,6 @@ Defined in: [rx/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/rx/
 remote: IRxDBChange;
 ```
 
-Defined in: [rx/src/sync-contract/conflict.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L22)
+Defined in: [rx/src/sync-contract/conflict.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L22)
 
 远程变更

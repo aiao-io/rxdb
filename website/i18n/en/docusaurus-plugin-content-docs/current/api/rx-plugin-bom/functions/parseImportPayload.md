@@ -4,7 +4,7 @@
 function parseImportPayload(payload): ImportRecord[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:264](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L264)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L264)
 
 解析并结构校验导入载荷（已 `JSON.parse` 的 JSON 值）。
 
@@ -16,8 +16,8 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:264](https://github.co
 
 ## Parameters
 
-| Parameter | Type      | Description                  |
-| --------- | --------- | ---------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `payload` | `unknown` | 已解析的 JSON 值（记录数组） |
 
 ## Returns

@@ -1,6 +1,6 @@
 # TimezoneEntry
 
-Defined in: [rx-admin/src/widgets/timezone.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/timezone.ts#L50)
+Defined in: [rx-admin/src/widgets/timezone.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/timezone.ts#L50)
 
 时区列表条目。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/widgets/timezone.ts:50](https://github.com/aiao-io/rx/
 readonly city: string;
 ```
 
-Defined in: [rx-admin/src/widgets/timezone.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/timezone.ts#L56)
+Defined in: [rx-admin/src/widgets/timezone.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/timezone.ts#L56)
 
 城市名（取自 IANA 名）。
 
----
+***
 
 ### offset \{#offset\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/widgets/timezone.ts:56](https://github.com/aiao-io/rx/
 readonly offset: string;
 ```
 
-Defined in: [rx-admin/src/widgets/timezone.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/timezone.ts#L58)
+Defined in: [rx-admin/src/widgets/timezone.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/timezone.ts#L58)
 
 当前时刻的 UTC 偏移，如 `GMT+8`。
 
----
+***
 
 ### region \{#region\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/widgets/timezone.ts:58](https://github.com/aiao-io/rx/
 readonly region: TimezoneRegion;
 ```
 
-Defined in: [rx-admin/src/widgets/timezone.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/timezone.ts#L54)
+Defined in: [rx-admin/src/widgets/timezone.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/timezone.ts#L54)
 
 地理分组。
 
----
+***
 
 ### zone \{#zone\}
 
@@ -48,6 +48,6 @@ Defined in: [rx-admin/src/widgets/timezone.ts:54](https://github.com/aiao-io/rx/
 readonly zone: string;
 ```
 
-Defined in: [rx-admin/src/widgets/timezone.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/timezone.ts#L52)
+Defined in: [rx-admin/src/widgets/timezone.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/widgets/timezone.ts#L52)
 
 IANA 名。

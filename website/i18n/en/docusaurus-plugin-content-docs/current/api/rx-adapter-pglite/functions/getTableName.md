@@ -4,16 +4,16 @@
 function getTableName(entityName, namespace?): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L51)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table-name-resolver.ts#L51)
 
 拼出形如 `"public"."users"` 的完全限定表名（带双引号转义）。
 
 ## Parameters
 
-| Parameter    | Type     | Default value | Description              |
-| ------------ | -------- | ------------- | ------------------------ |
-| `entityName` | `string` | `undefined`   | 表名                     |
-| `namespace?` | `string` | `'public'`    | schema 名，默认 `public` |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `entityName` | `string` | `undefined` | 表名 |
+| `namespace?` | `string` | `'public'` | schema 名，默认 `public` |
 
 ## Returns
 

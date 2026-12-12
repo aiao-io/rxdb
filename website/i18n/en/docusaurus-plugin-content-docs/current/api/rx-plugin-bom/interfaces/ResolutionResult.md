@@ -1,6 +1,6 @@
 # ResolutionResult
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:109](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L109)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L109)
 
 一次解析的结果：有效行集 + manifest。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:109](https://github.com/aia
 manifest: ResolutionManifest;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:110](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L110)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L110)
 
----
+***
 
 ### occurrences \{#occurrences\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:110](https://github.com/aia
 occurrences: ResolvedLineOccurrence[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:111](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L111)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L111)

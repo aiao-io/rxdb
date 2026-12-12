@@ -1,6 +1,6 @@
 # ConflictDetectedEvent
 
-Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L536)
+Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L536)
 
 冲突检测事件
 
@@ -12,21 +12,21 @@ Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rx/blob/167a80d
 
 ```ts
 new ConflictDetectedEvent(
-   conflicts,
-   resolved,
+   conflicts, 
+   resolved, 
    deferred
 ): ConflictDetectedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L539)
+Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L539)
 
 #### Parameters
 
-| Parameter   | Type                                           | Description      |
-| ----------- | ---------------------------------------------- | ---------------- |
-| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 发现的冲突列表   |
-| `resolved`  | `number`                                       | 已自动解决的数量 |
-| `deferred`  | `number`                                       | 延迟处理的数量   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `conflicts` | [`Conflict`](/api/rx/interfaces/Conflict.md)[] | 发现的冲突列表 |
+| `resolved` | `number` | 已自动解决的数量 |
+| `deferred` | `number` | 延迟处理的数量 |
 
 #### Returns
 
@@ -40,11 +40,11 @@ Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rx/blob/167a80d
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L541)
+Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L541)
 
 发现的冲突列表
 
----
+***
 
 ### deferred \{#deferred\}
 
@@ -52,11 +52,11 @@ Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rx/blob/167a80d
 readonly deferred: number;
 ```
 
-Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L545)
+Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L545)
 
 延迟处理的数量
 
----
+***
 
 ### resolved \{#resolved\}
 
@@ -64,11 +64,11 @@ Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rx/blob/167a80d
 readonly resolved: number;
 ```
 
-Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L543)
+Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L543)
 
 已自动解决的数量
 
----
+***
 
 ### type \{#type\}
 
@@ -76,4 +76,4 @@ Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "CONFLICT_DETECTED" = CONFLICT_DETECTED_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:537](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L537)
+Defined in: [rx/src/rx-events.ts:537](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L537)

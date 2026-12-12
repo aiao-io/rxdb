@@ -1,6 +1,6 @@
 # BranchMaterializationSource
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
 
 远端快照来源：工作树物化流水线与业务数据之间的唯一接缝。
 
@@ -23,14 +23,14 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://
 freezeIntent(targetBranchId): Promise<BranchMaterializationIntent>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
 
 冻结这次物化的意图。
 
 #### Parameters
 
-| Parameter        | Type     | Description         |
-| ---------------- | -------- | ------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `targetBranchId` | `string` | 要物化的目标分支 id |
 
 #### Returns
@@ -43,7 +43,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://
 
 跑在**任何事务之外**：它要问远端，而网络 I/O 握着写事务不放会把整个库锁到超时。
 
----
+***
 
 ### pages() \{#pages\}
 
@@ -51,14 +51,14 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://
 pages(request): AsyncIterable<BranchMaterializationPagePayload>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
 
 按页交出这份快照。
 
 #### Parameters
 
-| Parameter | Type                                                                                         | Description                                                                                   |
-| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `request` | [`BranchMaterializationPageRequest`](/api/rx/interfaces/BranchMaterializationPageRequest.md) | 见 [BranchMaterializationPageRequest](/api/rx/interfaces/BranchMaterializationPageRequest.md) |
 
 #### Returns
@@ -75,7 +75,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://
 **每一页由工作树各自开一笔事务落库**，所以序列在第 N 页上抛出时，前 N 页已经在库里了
 ——下一次切换会接着第 N 页拉。
 
----
+***
 
 ### projectPage() \{#projectpage\}
 
@@ -83,14 +83,14 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://
 projectPage(context): Promise<SwitchVersionActions<EntityType>>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
 
 把一页快照投影成本地写操作。
 
 #### Parameters
 
-| Parameter | Type                                                                                                     | Description                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`BranchMaterializationProjectionContext`](/api/rx/interfaces/BranchMaterializationProjectionContext.md) | 见 [BranchMaterializationProjectionContext](/api/rx/interfaces/BranchMaterializationProjectionContext.md) |
 
 #### Returns
@@ -104,7 +104,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://
 跑在**屏障那笔事务**里，按页序逐页调；只算不写——写入由工作树经受信调用点统一落库，
 来源方不必为屏障里的写另开一张受信入口的票。
 
----
+***
 
 ### resolveIntentDrift() \{#resolveintentdrift\}
 
@@ -112,14 +112,14 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://
 resolveIntentDrift(context): Promise<string | undefined>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
 
 判定冻结之后本地的同步配置是否已经漂移。
 
 #### Parameters
 
-| Parameter | Type                                                                                               | Description                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rx/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns
@@ -133,7 +133,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://
 续用旧 staging 之前与屏障复核时各调一次，都只能读本地、**不得问远端**：
 屏障里握着写事务。漂移的 staging 不能投影——它是按另一份 scope 或过滤条件拉下来的。
 
----
+***
 
 ### settle() \{#settle\}
 
@@ -141,14 +141,14 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://
 settle(context): Promise<void>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
 
 在屏障里结算来源方自己的状态（例如目标分支的同步水位）。
 
 #### Parameters
 
-| Parameter | Type                                                                                               | Description                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`BranchMaterializationBarrierContext`](/api/rx/interfaces/BranchMaterializationBarrierContext.md) | 见 [BranchMaterializationBarrierContext](/api/rx/interfaces/BranchMaterializationBarrierContext.md) |
 
 #### Returns

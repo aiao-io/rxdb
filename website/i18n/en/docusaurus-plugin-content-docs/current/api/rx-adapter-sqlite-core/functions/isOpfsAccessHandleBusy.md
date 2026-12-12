@@ -4,15 +4,15 @@
 function isOpfsAccessHandleBusy(fileName): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:187](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L187)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L187)
 
 OPFS 根目录下的库文件此刻是否被别的上下文占着同步访问句柄。
 
 ## Parameters
 
-| Parameter  | Type     | Description |
-| ---------- | -------- | ----------- |
-| `fileName` | `string` | 库文件名    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fileName` | `string` | 库文件名 |
 
 ## Returns
 

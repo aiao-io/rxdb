@@ -4,16 +4,16 @@
 function normalizeDecimalString(input, field): string;
 ```
 
-Defined in: [rx-plugin-bom/src/decimal.utils.ts:113](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/decimal.utils.ts#L113)
+Defined in: [rx-plugin-bom/src/decimal.utils.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/decimal.utils.ts#L113)
 
 把入口输入规范化为规范十进制串
 
 ## Parameters
 
-| Parameter | Type      | Description                                  |
-| --------- | --------- | -------------------------------------------- |
-| `input`   | `unknown` | 入口值（接受指数写法、前导零、尾随零、`-0`） |
-| `field`   | `string`  | 字段名（错误消息点名用）                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `input` | `unknown` | 入口值（接受指数写法、前导零、尾随零、`-0`） |
+| `field` | `string` | 字段名（错误消息点名用） |
 
 ## Returns
 

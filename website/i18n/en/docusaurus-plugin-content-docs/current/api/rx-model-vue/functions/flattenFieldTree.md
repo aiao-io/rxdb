@@ -1,7 +1,11 @@
 # flattenFieldTree()
 
 ```ts
-function flattenFieldTree(nodes, separator?, prefix?): object[];
+function flattenFieldTree(
+   nodes, 
+   separator?, 
+   prefix?
+): object[];
 ```
 
 Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:71
@@ -10,11 +14,11 @@ Defined in: packages/rx-model/dist/query-builder/utils/field-tree.d.ts:71
 
 ## Parameters
 
-| Parameter    | Type                                                               | Description              |
-| ------------ | ------------------------------------------------------------------ | ------------------------ |
-| `nodes`      | [`FieldTreeNode`](/api/rx-model-vue/interfaces/FieldTreeNode.md)[] | 字段树节点               |
-| `separator?` | `string`                                                           | 层级分隔符（默认 ' › '） |
-| `prefix?`    | `string`                                                           | 前缀路径（递归用）       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `nodes` | [`FieldTreeNode`](/api/rx-model-vue/interfaces/FieldTreeNode.md)[] | 字段树节点 |
+| `separator?` | `string` | 层级分隔符（默认 ' › '） |
+| `prefix?` | `string` | 前缀路径（递归用） |
 
 ## Returns
 

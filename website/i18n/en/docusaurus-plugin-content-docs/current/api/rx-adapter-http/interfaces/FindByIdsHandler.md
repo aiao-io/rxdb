@@ -1,6 +1,6 @@
 # FindByIdsHandler
 
-Defined in: [rx-adapter-http/src/http.interface.ts:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L137)
+Defined in: [rx-adapter-http/src/http.interface.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L137)
 
 `findByIds` 的协议 mapping。
 
@@ -17,22 +17,22 @@ Defined in: [rx-adapter-http/src/http.interface.ts:137](https://github.com/aiao-
 parse(body, ctx): unknown[];
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:141](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L141)
+Defined in: [rx-adapter-http/src/http.interface.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L141)
 
 解析已 JSON 解码的响应体
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `body`    | `unknown`                                                                 |
-| `ctx`     | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `body` | `unknown` |
+| `ctx` | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
 
 #### Returns
 
 `unknown`[]
 
----
+***
 
 ### request() \{#request\}
 
@@ -40,15 +40,15 @@ Defined in: [rx-adapter-http/src/http.interface.ts:141](https://github.com/aiao-
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L139)
+Defined in: [rx-adapter-http/src/http.interface.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L139)
 
 产出本块请求描述。纯函数，不碰网络
 
 #### Parameters
 
-| Parameter | Type                                                                      |
-| --------- | ------------------------------------------------------------------------- |
-| `ctx`     | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | [`FindByIdsContext`](/api/rx-adapter-http/interfaces/FindByIdsContext.md) |
 
 #### Returns
 

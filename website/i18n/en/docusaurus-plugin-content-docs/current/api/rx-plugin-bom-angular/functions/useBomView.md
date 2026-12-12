@@ -4,16 +4,16 @@
 function useBomView(db, input): BomViewBinding;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/use-bom-view.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/use-bom-view.ts#L40)
+Defined in: [rx-plugin-bom-angular/src/use-bom-view.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/use-bom-view.ts#L40)
 
 在 Angular 注入上下文绑定显式数据库上的共享 BOM 控制器，随宿主销毁释放。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                  | Description                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `db`      | \| [`RxDB`](/api/rx/classes/RxDB.md) \| `Signal`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;                                                                             | 已连接并安装 BOM 插件的数据库；普通值（只读一次）或 `Signal`                |
-| `input`   | \| [`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) \| `Signal`&lt;[`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md)&gt; | 完整解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）或 `Signal` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `db` | \| [`RxDB`](/api/rx/classes/RxDB.md) \| `Signal`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; | 已连接并安装 BOM 插件的数据库；普通值（只读一次）或 `Signal` |
+| `input` | \| [`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md) \| `Signal`&lt;[`BomViewInput`](/api/rx-plugin-bom-angular/interfaces/BomViewInput.md)&gt; | 完整解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）或 `Signal` |
 
 ## Returns
 

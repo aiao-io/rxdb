@@ -4,15 +4,15 @@
 function canonicalize(value): string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:346](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L346)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:346](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L346)
 
 与键序无关的 JSON 编码
 
 ## Parameters
 
-| Parameter | Type      | Description                                  |
-| --------- | --------- | -------------------------------------------- |
-| `value`   | `unknown` | 任意可 JSON 化的值；`Date` 按 ISO 字符串编码 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | 任意可 JSON 化的值；`Date` 按 ISO 字符串编码 |
 
 ## Returns
 

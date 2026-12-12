@@ -1,17 +1,17 @@
 # MiniProgramFileLayout
 
 ```ts
-type MiniProgramFileLayout =
+type MiniProgramFileLayout = 
   | {
-      kind: 'single';
-    }
+  kind: "single";
+}
   | {
-      chunkBytes: number;
-      kind: 'chunked';
-    };
+  chunkBytes: number;
+  kind: "chunked";
+};
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L77)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L77)
 
 数据库文件在宿主文件系统上的存储布局。
 

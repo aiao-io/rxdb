@@ -1,20 +1,24 @@
 # extractFieldsFromMetadata()
 
 ```ts
-function extractFieldsFromMetadata(metadata, allModels, config?): FieldMetadata[];
+function extractFieldsFromMetadata(
+   metadata, 
+   allModels, 
+   config?
+): FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L148)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L148)
 
 从 EntityMetadata 提取字段（支持递归关系）
 
 ## Parameters
 
-| Parameter   | Type                                                                        | Description      |
-| ----------- | --------------------------------------------------------------------------- | ---------------- |
-| `metadata`  | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                  | 实体元数据       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
 | `allModels` | `Map`&lt;`string`, [`ModelInfo`](/api/rx-model/interfaces/ModelInfo.md)&gt; | 所有模型的映射表 |
-| `config?`   | [`FieldExtractorConfig`](/api/rx-model/interfaces/FieldExtractorConfig.md)  | 字段提取器配置   |
+| `config?` | [`FieldExtractorConfig`](/api/rx-model/interfaces/FieldExtractorConfig.md) | 字段提取器配置 |
 
 ## Returns
 
@@ -25,7 +29,6 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](h
 ## Remarks
 
 此函数会递归提取实体的所有字段，包括：
-
 1. 系统字段（id, createdAt, updatedAt 等）
 2. 实体属性字段
 3. 外键字段
@@ -34,7 +37,11 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](h
 ## Example
 
 ```typescript
-const fields = extractFieldsFromMetadata(userMetadata, modelMap, `{ relationQueryDeep: 3 }`);
+const fields = extractFieldsFromMetadata(
+  userMetadata,
+  modelMap,
+  `{ relationQueryDeep: 3 }`
+);
 // 返回: [
 //   { name: 'id', displayName: 'ID', type: 'string' },
 //   { name: 'name', displayName: '姓名', type: 'string' },

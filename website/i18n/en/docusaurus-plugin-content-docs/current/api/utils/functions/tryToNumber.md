@@ -4,22 +4,22 @@
 function tryToNumber<T>(value): number | T;
 ```
 
-Defined in: [utils/src/number/tryToNumber.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/number/tryToNumber.ts#L26)
+Defined in: [utils/src/number/tryToNumber.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/number/tryToNumber.ts#L26)
 
 安全地将值转换为数字，只在能转换为有效数字时才转换
 如果无法转换为有效数字（NaN、无穷大等），则返回原值不变
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type | Description    |
-| --------- | ---- | -------------- |
-| `value`   | `T`  | 要尝试转换的值 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `T` | 要尝试转换的值 |
 
 ## Returns
 

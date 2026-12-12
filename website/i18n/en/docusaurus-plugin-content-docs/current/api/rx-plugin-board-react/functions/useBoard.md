@@ -4,16 +4,16 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [rx-plugin-board-react/src/use-board.ts:222](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/use-board.ts#L222)
+Defined in: [rx-plugin-board-react/src/use-board.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-react/src/use-board.ts#L222)
 
 看板领域桥：React state + 动作集合。卸载时自动释放全部订阅。
 
 ## Parameters
 
-| Parameter  | Type                                                                          | Description                                                       |
-| ---------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                             | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
-| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-react/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-react/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage） |
 
 ## Returns
 

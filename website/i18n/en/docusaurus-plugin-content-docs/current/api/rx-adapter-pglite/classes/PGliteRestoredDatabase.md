@@ -1,6 +1,6 @@
 # PGliteRestoredDatabase
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L21)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L21)
 
 恢复到内存目标后得到的一次性数据库句柄。
 
@@ -26,23 +26,23 @@ await rxdb.connect('pglite');
 
 ```ts
 new PGliteRestoredDatabase(
-   pglite,
-   rxdb,
+   pglite, 
+   rxdb, 
    extensions
 ): PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L32)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L32)
 
 **`Internal`**
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `pglite`     | `PGlite`                          |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `extensions` | readonly `string`[]               |
+| Parameter | Type |
+| ------ | ------ |
+| `pglite` | `PGlite` |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `extensions` | readonly `string`[] |
 
 #### Returns
 
@@ -58,7 +58,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:32](https:
 get consumed(): boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L27)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L27)
 
 句柄是否已被领取或关闭。
 
@@ -74,7 +74,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:27](https:
 assertAdoptableBy(rxdb, extensions): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L50)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L50)
 
 **`Internal`**
 
@@ -82,10 +82,10 @@ adapter 连接前的准入检查：领取方必须是恢复时校验过的那个
 
 #### Parameters
 
-| Parameter    | Type                              | Description                                              |
-| ------------ | --------------------------------- | -------------------------------------------------------- |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) | 领取方                                                   |
-| `extensions` | readonly `string`[]               | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 领取方 |
+| `extensions` | readonly `string`[] | 领取方 adapter 的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns
 
@@ -100,7 +100,7 @@ adapter 连接前的准入检查：领取方必须是恢复时校验过的那个
 
 RxDBBackupError `invalid_state` 不是校验过的实例、扩展不一致或已领取
 
----
+***
 
 ### close() \{#close\}
 
@@ -108,7 +108,7 @@ RxDBBackupError `invalid_state` 不是校验过的实例、扩展不一致或已
 close(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L75)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L75)
 
 丢弃未被领取的实例；已领取时什么都不做（实例归 adapter 管）。
 
@@ -116,7 +116,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https:
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### take() \{#take\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:75](https:
 take(dbName, extensions): PGlite;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L68)
+Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-restored-database.ts#L68)
 
 **`Internal`**
 
@@ -132,9 +132,9 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-restored-database.ts:68](https:
 
 #### Parameters
 
-| Parameter    | Type                | Description                                         |
-| ------------ | ------------------- | --------------------------------------------------- |
-| `dbName`     | `string`            | 领取方的库名（`rxdb.config.dbName`）                |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `dbName` | `string` | 领取方的库名（`rxdb.config.dbName`） |
 | `extensions` | readonly `string`[] | 领取方加载的扩展（`pgliteBackupExtensions` 的结果） |
 
 #### Returns

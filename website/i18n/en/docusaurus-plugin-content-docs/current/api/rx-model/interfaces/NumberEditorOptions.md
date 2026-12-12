@@ -1,6 +1,6 @@
 # NumberEditorOptions
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L7)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L7)
 
 数字编辑器的可选行为配置
 
@@ -12,11 +12,11 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:7](https://githu
 bigint?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L9)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L9)
 
 true 为 64 位大整数模式（值类型 bigint）
 
----
+***
 
 ### max? \{#max\}
 
@@ -24,11 +24,11 @@ true 为 64 位大整数模式（值类型 bigint）
 max?: number;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L13)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L13)
 
 最大值（含）
 
----
+***
 
 ### min? \{#min\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:13](https://gith
 min?: number;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L11)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L11)
 
 最小值（含）
 
----
+***
 
 ### step? \{#step\}
 
@@ -48,6 +48,6 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:11](https://gith
 step?: number;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L15)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L15)
 
 取值步长（相对 min 对齐，容差 1e-8）

@@ -1,23 +1,30 @@
 # createListTable()
 
 ```ts
-function createListTable(container, records, columns, isDarkMode, options?, i18n?): ListTableAll;
+function createListTable(
+   container, 
+   records, 
+   columns, 
+   isDarkMode, 
+   options?, 
+   i18n?
+): ListTableAll;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-factory.ts#L104)
+Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-factory.ts#L104)
 
 创建 VTable ListTable 实例
 
 ## Parameters
 
-| Parameter    | Type                                                                   | Description                    |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------ |
-| `container`  | `HTMLElement`                                                          | 挂载容器元素                   |
-| `records`    | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
-| `columns`    | `ColumnsDefine` \| `undefined`                                         | 列定义                         |
-| `isDarkMode` | `boolean`                                                              | 是否暗色主题                   |
-| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                         | 额外选项（可选），覆盖默认配置 |
-| `i18n?`      | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)                   | -                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `container` | `HTMLElement` | 挂载容器元素 |
+| `records` | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 表格行数据 |
+| `columns` | `ColumnsDefine` \| `undefined` | 列定义 |
+| `isDarkMode` | `boolean` | 是否暗色主题 |
+| `options?` | `Partial`&lt;`ListTableConstructorOptions`&gt; | 额外选项（可选），覆盖默认配置 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

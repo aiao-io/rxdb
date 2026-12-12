@@ -1,6 +1,6 @@
 # BomLineEditor
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L72)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L72)
 
 经共享领域命令保存合法发生项的原生表单（对齐 React `BomLineEditor`、Vue `BomLineEditor`）。
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:72](https://github.com
 new BomLineEditor(): BomLineEditor;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:89](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L89)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L89)
 
 #### Returns
 
@@ -31,11 +31,11 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:89](https://github.com
 readonly commands: InputSignal<BomViewCommands>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:79](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L79)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L79)
 
 共享控制器命令，原样透传。
 
----
+***
 
 ### disabled \{#disabled\}
 
@@ -43,9 +43,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:79](https://github.com
 readonly disabled: Signal<boolean>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:85](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L85)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L85)
 
----
+***
 
 ### editor \{#editor\}
 
@@ -53,9 +53,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:85](https://github.com
 readonly editor: Signal<BomLineEditorState>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:81](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L81)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L81)
 
----
+***
 
 ### error \{#error\}
 
@@ -63,9 +63,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:81](https://github.com
 readonly error: Signal<unknown>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:86](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L86)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L86)
 
----
+***
 
 ### errorText \{#errortext\}
 
@@ -73,21 +73,21 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:86](https://github.com
 readonly errorText: (error) => string = bomErrorText;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:87](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L87)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L87)
 
 原样呈现领域错误消息及结构化信息，不在框架层重建业务错误。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### fields \{#fields\}
 
@@ -95,9 +95,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:87](https://github.com
 readonly fields: WritableSignal<BomEditorFields>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:83](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L83)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L83)
 
----
+***
 
 ### formError \{#formerror\}
 
@@ -105,9 +105,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:83](https://github.com
 readonly formError: WritableSignal<unknown>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:84](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L84)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L84)
 
----
+***
 
 ### inputs \{#inputs\}
 
@@ -115,9 +115,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:84](https://github.com
 readonly inputs: readonly object[];
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L80)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L80)
 
----
+***
 
 ### state \{#state\}
 
@@ -125,11 +125,11 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:80](https://github.com
 readonly state: InputSignal<BomViewState>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L77)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L77)
 
 共享控制器发布的视图状态（`useBomView` 的 `state()`）。
 
----
+***
 
 ### utcHintId \{#utchintid\}
 
@@ -137,9 +137,9 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:77](https://github.com
 protected readonly utcHintId: string;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:75](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L75)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L75)
 
----
+***
 
 ### value \{#value\}
 
@@ -149,7 +149,7 @@ readonly value: Signal<
   | null>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L82)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L82)
 
 ## Methods
 
@@ -159,19 +159,19 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:82](https://github.com
 save(event): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:102](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L102)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L102)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### update() \{#update\}
 
@@ -179,14 +179,14 @@ Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:102](https://github.co
 update(field, event): void;
 ```
 
-Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:97](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L97)
+Defined in: [rx-plugin-bom-angular/src/bom-line-editor.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-angular/src/bom-line-editor.ts#L97)
 
 #### Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `field`   | keyof [`BomEditorFields`](/api/rx-plugin-bom/interfaces/BomEditorFields.md) |
-| `event`   | `Event`                                                                     |
+| Parameter | Type |
+| ------ | ------ |
+| `field` | keyof [`BomEditorFields`](/api/rx-plugin-bom/interfaces/BomEditorFields.md) |
+| `event` | `Event` |
 
 #### Returns
 

@@ -19,10 +19,10 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 #### Default
 
 ```ts
-DEFAULT_OPERATORS;
+DEFAULT_OPERATORS
 ```
 
----
+***
 
 ### useDefaultOperators? \{#usedefaultoperators\}
 
@@ -37,5 +37,5 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 #### Default
 
 ```ts
-true;
+true
 ```

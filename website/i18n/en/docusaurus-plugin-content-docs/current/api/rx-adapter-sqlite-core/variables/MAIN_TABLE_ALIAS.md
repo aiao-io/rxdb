@@ -1,10 +1,10 @@
 # MAIN_TABLE_ALIAS
 
 ```ts
-const MAIN_TABLE_ALIAS: '_';
+const MAIN_TABLE_ALIAS: "_";
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L14)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L14)
 
 表别名相关的**叶子**工具模块
 

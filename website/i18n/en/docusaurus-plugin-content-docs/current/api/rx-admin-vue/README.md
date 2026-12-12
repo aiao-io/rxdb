@@ -118,35 +118,35 @@ rx-admin-vue - 后台外壳的 Vue 绑定
 
 ## Interfaces
 
-| Interface                                                                          | Description                                                                                                                        |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [AdminLayoutProps](/api/rx-admin-vue/interfaces/AdminLayoutProps.md)               | [AdminLayout](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；路由出口是默认插槽，其余扩展点见插槽签名。                |
-| [AdminShellProviderProps](/api/rx-admin-vue/interfaces/AdminShellProviderProps.md) | [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性。                                                   |
-| [HeaderProps](/api/rx-admin-vue/interfaces/HeaderProps.md)                         | [Header](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与扩展内容走 `brand-icon` / `start` / `end` 插槽。     |
-| [MenuTreeProps](/api/rx-admin-vue/interfaces/MenuTreeProps.md)                     | [MenuTree](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；菜单项右侧附加内容走 `extra` 插槽。                          |
-| [SidebarProps](/api/rx-admin-vue/interfaces/SidebarProps.md)                       | [Sidebar](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与菜单项附加内容走 `brand-icon` / `menu-extra` 插槽。 |
+| Interface | Description |
+| ------ | ------ |
+| [AdminLayoutProps](/api/rx-admin-vue/interfaces/AdminLayoutProps.md) | [AdminLayout](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；路由出口是默认插槽，其余扩展点见插槽签名。 |
+| [AdminShellProviderProps](/api/rx-admin-vue/interfaces/AdminShellProviderProps.md) | [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性。 |
+| [HeaderProps](/api/rx-admin-vue/interfaces/HeaderProps.md) | [Header](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与扩展内容走 `brand-icon` / `start` / `end` 插槽。 |
+| [MenuTreeProps](/api/rx-admin-vue/interfaces/MenuTreeProps.md) | [MenuTree](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；菜单项右侧附加内容走 `extra` 插槽。 |
+| [SidebarProps](/api/rx-admin-vue/interfaces/SidebarProps.md) | [Sidebar](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；品牌图标与菜单项附加内容走 `brand-icon` / `menu-extra` 插槽。 |
 
 ## Type Aliases
 
-| Type Alias                                                           | Description                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [BrandProps](/api/rx-admin-vue/type-aliases/BrandProps.md)           | [Brand](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性：Vue 版没有属性，没有 Logo 图片时显示的图标走 `icon` 插槽。                                                                                                                                                                                                   |
+| Type Alias | Description |
+| ------ | ------ |
+| [BrandProps](/api/rx-admin-vue/type-aliases/BrandProps.md) | [Brand](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性：Vue 版没有属性，没有 Logo 图片时显示的图标走 `icon` 插槽。 |
 | [RenderMenuExtra](/api/rx-admin-vue/type-aliases/RenderMenuExtra.md) | 菜单项右侧附加内容（徽标、计数）的作用域插槽签名，对应 React 的 `renderMenuExtra`。 在 [AdminLayout](/api/rx-admin-vue/variables/AdminShellProvider.md) / [Sidebar](/api/rx-admin-vue/variables/AdminShellProvider.md) 上插槽名是 `menu-extra`，在 [MenuTree](/api/rx-admin-vue/variables/AdminShellProvider.md) 上是 `extra`。 |
 
 ## Variables
 
-| Variable                                                                | Description                                                                      |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Variable | Description |
+| ------ | ------ |
 | [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md) | 为子树提供外壳，并在挂载期间把外壳绑定到浏览器（快捷键、主题、布局变量、标题）。 |
 
 ## Functions
 
-| Function                                                                  | Description                                                                                                                                                                        |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [interceptNavigation](/api/rx-admin-vue/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。                                                                                                      |
-| [useAdminShell](/api/rx-admin-vue/functions/useAdminShell.md)             | 读取最近的外壳。                                                                                                                                                                   |
-| [useAdminStore](/api/rx-admin-vue/functions/useAdminStore.md)             | 订阅一个外壳存储，返回随之更新的只读 ref；组件卸载（作用域释放）时自动退订。 值用 `shallowRef` 承载：存储里的快照是不可变的，不需要也不应该被 Vue 深层代理（菜单图标是组件对象）。 |
-| [useAdminText](/api/rx-admin-vue/functions/useAdminText.md)               | 翻译函数，语言或目录变化时模板重新渲染：每次调用都会读取文案修订号，渲染副作用因此依赖它。                                                                                         |
+| Function | Description |
+| ------ | ------ |
+| [interceptNavigation](/api/rx-admin-vue/functions/interceptNavigation.md) | 普通左键点击由外壳接管为 SPA 导航；带修饰键、中键仍交给浏览器（新标签打开）。 |
+| [useAdminShell](/api/rx-admin-vue/functions/useAdminShell.md) | 读取最近的外壳。 |
+| [useAdminStore](/api/rx-admin-vue/functions/useAdminStore.md) | 订阅一个外壳存储，返回随之更新的只读 ref；组件卸载（作用域释放）时自动退订。 值用 `shallowRef` 承载：存储里的快照是不可变的，不需要也不应该被 Vue 深层代理（菜单图标是组件对象）。 |
+| [useAdminText](/api/rx-admin-vue/functions/useAdminText.md) | 翻译函数，语言或目录变化时模板重新渲染：每次调用都会读取文案修订号，渲染副作用因此依赖它。 |
 
 ## References
 
@@ -154,79 +154,79 @@ rx-admin-vue - 后台外壳的 Vue 绑定
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Brand \{#brand\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Breadcrumb \{#breadcrumb\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### CommandPalette \{#commandpalette\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Footer \{#footer\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Header \{#header\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### HeaderMenu \{#headermenu\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### HeaderWidgets \{#headerwidgets\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### LockScreen \{#lockscreen\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### MenuTree \{#menutree\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### PreferencesDrawer \{#preferencesdrawer\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Sidebar \{#sidebar\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Tabbar \{#tabbar\}
 
 Renames and re-exports [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md)
 
----
+***
 
 ### Watermark \{#watermark\}
 

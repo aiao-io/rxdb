@@ -1,6 +1,6 @@
 # DevToolsChunkSource
 
-Defined in: [rx-devtools/src/provider/types.ts:134](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L134)
+Defined in: [rx-devtools/src/provider/types.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L134)
 
 分块传输的字节来源；[DevToolsChunkSink](/api/rx-devtools/interfaces/DevToolsChunkSink.md) 的反向。
 
@@ -22,7 +22,7 @@ main 整体缓存文件」这条约束一旦只靠纪律维持，就会在某次
 readonly totalBytes: number;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:136](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L136)
+Defined in: [rx-devtools/src/provider/types.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L136)
 
 总字节数；用于 `TRANSFER_START` 的 `totalBytes` 与限额预检。
 
@@ -34,7 +34,7 @@ Defined in: [rx-devtools/src/provider/types.ts:136](https://github.com/aiao-io/r
 close(): Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:158](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L158)
+Defined in: [rx-devtools/src/provider/types.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L158)
 
 释放这次读取占用的句柄。
 
@@ -50,7 +50,7 @@ Defined in: [rx-devtools/src/provider/types.ts:158](https://github.com/aiao-io/r
 区分终态，是因为它有「临时产物要不要转正」这个决定；读侧没有任何东西需要转正，
 因此只有一个出口，也就不存在漏掉某一条终态路径的可能。
 
----
+***
 
 ### read() \{#read\}
 
@@ -58,20 +58,20 @@ Defined in: [rx-devtools/src/provider/types.ts:158](https://github.com/aiao-io/r
 read(offset, length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:146](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L146)
+Defined in: [rx-devtools/src/provider/types.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L146)
 
 读取 `[offset, offset + length)`。
 
 #### Parameters
 
-| Parameter | Type     | Description                          |
-| --------- | -------- | ------------------------------------ |
-| `offset`  | `number` | 起始偏移，等于此前已读出的字节数。   |
-| `length`  | `number` | 需要的字节数，恒 ≤ 256 KiB 且 \> 0。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `offset` | `number` | 起始偏移，等于此前已读出的字节数。 |
+| `length` | `number` | 需要的字节数，恒 ≤ 256 KiB 且 \> 0。 |
 
 #### Returns
 
 `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;
 
 恰好 `length` 个字节。长度不符视为实现错误，本次传输以 `operation_failed`
-终结——短读被当成正常结果的话，对端收到的是一个静默截断的文件。
+  终结——短读被当成正常结果的话，对端收到的是一个静默截断的文件。

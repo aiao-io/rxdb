@@ -1,6 +1,6 @@
 # TauriOptions
 
-Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
+Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
 
 Tauri 适配器选项。
 
@@ -41,7 +41,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 [`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`batchTimeout`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#batchtimeout)
 
----
+***
 
 ### databaseName? \{#databasename\}
 
@@ -63,7 +63,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 [`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`databaseName`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#databasename)
 
----
+***
 
 ### repositories? \{#repositories\}
 
@@ -77,7 +77,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
 
 [`DesktopOptions`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md).[`repositories`](/api/rx-adapter-tauri/interfaces/DesktopOptions.md#repositories)
 
----
+***
 
 ### transport \{#transport\}
 
@@ -85,7 +85,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
 readonly transport: DesktopHostTransport;
 ```
 
-Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
+Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
 
 与 Rust 宿主通信的传输层，通常由 [createTauriHostTransport](/api/rx-adapter-tauri/functions/createTauriHostTransport.md) 建。
 

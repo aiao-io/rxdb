@@ -4,7 +4,7 @@
 const injectEntityFormHeadless: (options) => InjectEntityFormReturn = injectEntityForm;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L101)
+Defined in: [rx-model-angular/src/headless/bindings.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L101)
 
 injectEntityFormHeadless 的等价命名别名。
 
@@ -12,8 +12,8 @@ injectEntityFormHeadless 的等价命名别名。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityFormControllerOptions`](/api/rx-model-angular/interfaces/EntityFormControllerOptions.md)&gt; |
 
 ## Returns

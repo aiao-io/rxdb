@@ -4,16 +4,16 @@
 function assertRxDBBackupCompatible(manifest, expected): void;
 ```
 
-Defined in: [rx/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-manifest.ts#L138)
+Defined in: [rx/src/backup/backup-manifest.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-manifest.ts#L138)
 
 判定归档能否恢复到目标配置。
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description                                                                    |
-| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)           | [parseRxDBBackupManifest](/api/rx/functions/parseRxDBBackupManifest.md) 的结果 |
-| `expected` | [`RxDBBackupCompatibility`](/api/rx/interfaces/RxDBBackupCompatibility.md) | 目标侧期望                                                                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | [parseRxDBBackupManifest](/api/rx/functions/parseRxDBBackupManifest.md) 的结果 |
+| `expected` | [`RxDBBackupCompatibility`](/api/rx/interfaces/RxDBBackupCompatibility.md) | 目标侧期望 |
 
 ## Returns
 

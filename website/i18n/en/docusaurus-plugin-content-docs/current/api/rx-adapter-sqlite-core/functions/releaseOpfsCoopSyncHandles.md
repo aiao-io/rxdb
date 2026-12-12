@@ -4,16 +4,16 @@
 function releaseOpfsCoopSyncHandles(vfs): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:165](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L165)
+Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L165)
 
 交出 `OPFSCoopSyncVFS` 留下的同步访问句柄与临时目录：库文件的句柄（包括此后才开出来的）、临时目录里的句柄，
 再放开临时目录的锁（US-221）。
 
 ## Parameters
 
-| Parameter | Type     | Description                                                                                |
-| --------- | -------- | ------------------------------------------------------------------------------------------ |
-| `vfs`     | `object` | 不再使用的 `OPFSCoopSyncVFS` 实例（wa-sqlite 与 `@subframe7536/sqlite-wasm` 是同一份实现） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `vfs` | `object` | 不再使用的 `OPFSCoopSyncVFS` 实例（wa-sqlite 与 `@subframe7536/sqlite-wasm` 是同一份实现） |
 
 ## Returns
 

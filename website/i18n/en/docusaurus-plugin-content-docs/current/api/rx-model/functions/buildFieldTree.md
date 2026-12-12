@@ -4,16 +4,16 @@
 function buildFieldTree(fields, i18n?): FieldTreeNode[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/field-tree.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L83)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/field-tree.ts#L83)
 
 将扁平字段列表转换为树结构
 
 ## Parameters
 
-| Parameter | Type                                                           | Description          |
-| --------- | -------------------------------------------------------------- | -------------------- |
-| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 扁平的字段元数据列表 |
-| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)           | -                    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 扁平的字段元数据列表 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
 
 ## Returns
 
@@ -24,7 +24,6 @@ Defined in: [rx-model/src/query-builder/utils/field-tree.ts:83](https://github.c
 ## Description
 
 将 `orders.items.productName` 这样的扁平路径转换为嵌套树结构：
-
 ```
 orders
 └── items

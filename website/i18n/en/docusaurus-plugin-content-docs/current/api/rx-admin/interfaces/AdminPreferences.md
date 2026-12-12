@@ -1,6 +1,6 @@
 # AdminPreferences
 
-Defined in: [rx-admin/src/preferences/types.ts:41](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L41)
+Defined in: [rx-admin/src/preferences/types.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L41)
 
 后台外壳的全局偏好树。
 
@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/preferences/types.ts:41](https://github.com/aiao-io/rx
 app: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L43)
+Defined in: [rx-admin/src/preferences/types.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L43)
 
 应用级行为。
 
@@ -92,7 +92,7 @@ watermarkContent: string;
 
 水印文案，空串使用宿主提供的默认文案。
 
----
+***
 
 ### breadcrumb \{#breadcrumb\}
 
@@ -100,7 +100,7 @@ watermarkContent: string;
 breadcrumb: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:119](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L119)
+Defined in: [rx-admin/src/preferences/types.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L119)
 
 面包屑。
 
@@ -144,7 +144,7 @@ styleType: BreadcrumbStyle;
 
 风格。
 
----
+***
 
 ### content \{#content\}
 
@@ -152,7 +152,7 @@ styleType: BreadcrumbStyle;
 content: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L64)
+Defined in: [rx-admin/src/preferences/types.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L64)
 
 内容区。
 
@@ -204,7 +204,7 @@ right: number;
 top: number;
 ```
 
----
+***
 
 ### copyright \{#copyright\}
 
@@ -212,7 +212,7 @@ top: number;
 copyright: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:164](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L164)
+Defined in: [rx-admin/src/preferences/types.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L164)
 
 版权信息。
 
@@ -264,7 +264,7 @@ icpLink: string;
 
 备案链接。
 
----
+***
 
 ### extension \{#extension\}
 
@@ -272,11 +272,11 @@ icpLink: string;
 extension: Record<string, unknown>;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:220](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L220)
+Defined in: [rx-admin/src/preferences/types.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L220)
 
 应用注册的扩展偏好，键为扩展 key。
 
----
+***
 
 ### footer \{#footer\}
 
@@ -284,7 +284,7 @@ Defined in: [rx-admin/src/preferences/types.ts:220](https://github.com/aiao-io/r
 footer: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:155](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L155)
+Defined in: [rx-admin/src/preferences/types.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L155)
 
 页脚。
 
@@ -312,7 +312,7 @@ height: number;
 
 高度（px）。
 
----
+***
 
 ### header \{#header\}
 
@@ -320,7 +320,7 @@ height: number;
 header: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:112](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L112)
+Defined in: [rx-admin/src/preferences/types.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L112)
 
 顶栏。
 
@@ -340,7 +340,7 @@ menuAlign: MenuAlign;
 
 顶部导航菜单对齐。
 
----
+***
 
 ### logo \{#logo\}
 
@@ -348,7 +348,7 @@ menuAlign: MenuAlign;
 logo: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:179](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L179)
+Defined in: [rx-admin/src/preferences/types.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L179)
 
 Logo。
 
@@ -376,7 +376,7 @@ source: string;
 
 图片地址，空串只显示文字。
 
----
+***
 
 ### navigation \{#navigation\}
 
@@ -384,7 +384,7 @@ source: string;
 navigation: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:105](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L105)
+Defined in: [rx-admin/src/preferences/types.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L105)
 
 导航菜单。
 
@@ -404,7 +404,7 @@ styleType: NavigationStyle;
 
 菜单风格。
 
----
+***
 
 ### palette \{#palette\}
 
@@ -412,7 +412,7 @@ styleType: NavigationStyle;
 palette: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:199](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L199)
+Defined in: [rx-admin/src/preferences/types.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L199)
 
 命令面板。
 
@@ -432,7 +432,7 @@ recents: number;
 
 空查询时显示的最近使用条数，0 关闭。
 
----
+***
 
 ### shortcuts \{#shortcuts\}
 
@@ -440,7 +440,7 @@ recents: number;
 shortcuts: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:206](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L206)
+Defined in: [rx-admin/src/preferences/types.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L206)
 
 快捷键。
 
@@ -460,7 +460,7 @@ enable: boolean;
 
 总开关。
 
----
+***
 
 ### sidebar \{#sidebar\}
 
@@ -468,7 +468,7 @@ enable: boolean;
 sidebar: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:88](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L88)
+Defined in: [rx-admin/src/preferences/types.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L88)
 
 侧栏。
 
@@ -528,7 +528,7 @@ width: number;
 
 展开宽度（px）。
 
----
+***
 
 ### tabbar \{#tabbar\}
 
@@ -536,7 +536,7 @@ width: number;
 tabbar: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:132](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L132)
+Defined in: [rx-admin/src/preferences/types.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L132)
 
 页签栏。
 
@@ -620,7 +620,7 @@ wheelable: boolean;
 
 滚轮横向滚动页签。
 
----
+***
 
 ### theme \{#theme\}
 
@@ -628,7 +628,7 @@ wheelable: boolean;
 theme: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L73)
+Defined in: [rx-admin/src/preferences/types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L73)
 
 主题装饰层。
 
@@ -680,7 +680,7 @@ semiDarkSidebar: boolean;
 
 半深色侧栏。
 
----
+***
 
 ### transition \{#transition\}
 
@@ -688,7 +688,7 @@ semiDarkSidebar: boolean;
 transition: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:188](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L188)
+Defined in: [rx-admin/src/preferences/types.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L188)
 
 页面切换。
 
@@ -724,7 +724,7 @@ progress: boolean;
 
 顶部进度条。
 
----
+***
 
 ### widget \{#widget\}
 
@@ -732,7 +732,7 @@ progress: boolean;
 widget: object;
 ```
 
-Defined in: [rx-admin/src/preferences/types.ts:213](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/types.ts#L213)
+Defined in: [rx-admin/src/preferences/types.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/types.ts#L213)
 
 顶栏部件。
 

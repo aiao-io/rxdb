@@ -1,19 +1,23 @@
 # restoreSqliteDatabase()
 
 ```ts
-function restoreSqliteDatabase(source, input, options): Promise<SqliteRestoreOutcome>;
+function restoreSqliteDatabase(
+   source, 
+   input, 
+   options
+): Promise<SqliteRestoreOutcome>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:737](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L737)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:737](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L737)
 
 把 [writeSqliteBackup](/api/rx-adapter-sqlite-core/functions/writeSqliteBackup.md) 产出的归档恢复进一个空的 SQLite 库。
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description        |
-| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
-| `source`  | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                            | 归档字节流         |
-| `input`   | [`SqliteRestoreInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreInput.md)     | adapter 上下文     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | `ReadableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; | 归档字节流 |
+| `input` | [`SqliteRestoreInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreInput.md) | adapter 上下文 |
 | `options` | [`SqliteRestoreOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteRestoreOptions.md) | 取消信号与阶段回调 |
 
 ## Returns

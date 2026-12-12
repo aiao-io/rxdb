@@ -1,6 +1,6 @@
 # RxDBSystemVersionState
 
-Defined in: [rx/src/system/migration.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L116)
+Defined in: [rx/src/system/migration.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L116)
 
 从迁移记录里读出来的两个版本号
 
@@ -19,11 +19,11 @@ Defined in: [rx/src/system/migration.ts:116](https://github.com/aiao-io/rx/blob/
 codecVersion: number;
 ```
 
-Defined in: [rx/src/system/migration.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L121)
+Defined in: [rx/src/system/migration.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L121)
 
 变更编解码版本，`0` 表示库里还没有水位行
 
----
+***
 
 ### schemaVersion \{#schemaversion\}
 
@@ -31,6 +31,6 @@ Defined in: [rx/src/system/migration.ts:121](https://github.com/aiao-io/rx/blob/
 schemaVersion: number;
 ```
 
-Defined in: [rx/src/system/migration.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L118)
+Defined in: [rx/src/system/migration.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L118)
 
 系统表结构版本，`0` 表示库里还没有水位行

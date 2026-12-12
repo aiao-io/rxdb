@@ -1,6 +1,6 @@
 # RemoteChangeRejection
 
-Defined in: [rx/src/rx-adapter.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L75)
+Defined in: [rx/src/rx-adapter.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L75)
 
 远端拒绝一条本地变更的原因
 
@@ -12,27 +12,27 @@ Defined in: [rx/src/rx-adapter.ts:75](https://github.com/aiao-io/rx/blob/167a80d
 code: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L77)
+Defined in: [rx/src/rx-adapter.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L77)
 
 数据库 SQLSTATE，例如 `42501`
 
----
+***
 
 ### dependsOn? \{#dependson\}
 
 ```ts
-dependsOn?:
+dependsOn?: 
   | RemoteEntityRef
   | {
   constraint: string;
 };
 ```
 
-Defined in: [rx/src/rx-adapter.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L85)
+Defined in: [rx/src/rx-adapter.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L85)
 
 `reason = 'dependency'` 时指向父实体；无法定位时给出约束名
 
----
+***
 
 ### entity \{#entity\}
 
@@ -40,11 +40,11 @@ Defined in: [rx/src/rx-adapter.ts:85](https://github.com/aiao-io/rx/blob/167a80d
 entity: RemoteEntityRef;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L83)
+Defined in: [rx/src/rx-adapter.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L83)
 
 被拒的实体
 
----
+***
 
 ### message \{#message\}
 
@@ -52,18 +52,18 @@ Defined in: [rx/src/rx-adapter.ts:83](https://github.com/aiao-io/rx/blob/167a80d
 message: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L81)
+Defined in: [rx/src/rx-adapter.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L81)
 
 远端原始消息
 
----
+***
 
 ### reason \{#reason\}
 
 ```ts
-reason: 'denied' | 'gone' | 'dependency';
+reason: "denied" | "gone" | "dependency";
 ```
 
-Defined in: [rx/src/rx-adapter.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L79)
+Defined in: [rx/src/rx-adapter.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L79)
 
 归类：权限拒绝 / 目标行已不存在 / 依赖的实体不可用

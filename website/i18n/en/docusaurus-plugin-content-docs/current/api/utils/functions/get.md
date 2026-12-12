@@ -1,10 +1,14 @@
 # get()
 
 ```ts
-function get<T>(obj, path, defaultValue?): T;
+function get<T>(
+   obj, 
+   path, 
+   defaultValue?
+): T;
 ```
 
-Defined in: [utils/src/object/get.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/get.ts#L35)
+Defined in: [utils/src/object/get.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/get.ts#L35)
 
 安全读取点号、方括号或逗号分隔的嵌套路径
 
@@ -18,17 +22,17 @@ Defined in: [utils/src/object/get.ts:35](https://github.com/aiao-io/rx/blob/167a
 
 ## Type Parameters
 
-| Type Parameter                    | Default type | Description          |
-| --------------------------------- | ------------ | -------------------- |
-| <a id="type-parameter-t"></a> `T` | `unknown`    | 调用方期望的返回类型 |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | `unknown` | 调用方期望的返回类型 |
 
 ## Parameters
 
-| Parameter       | Type      | Description          |
-| --------------- | --------- | -------------------- |
-| `obj`           | `unknown` | 要查询的值           |
-| `path`          | `string`  | 属性路径             |
-| `defaultValue?` | `T`       | 路径不存在时的默认值 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `obj` | `unknown` | 要查询的值 |
+| `path` | `string` | 属性路径 |
+| `defaultValue?` | `T` | 路径不存在时的默认值 |
 
 ## Returns
 

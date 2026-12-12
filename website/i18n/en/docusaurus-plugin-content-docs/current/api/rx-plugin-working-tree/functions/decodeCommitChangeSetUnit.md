@@ -4,16 +4,16 @@
 function decodeCommitChangeSetUnit(context, row): CommitChangeUnitContent;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:258](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L258)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:258](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L258)
 
 把一行 `rxdb_commit_change_set` 还原成变更单元内容。
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                                              |
-| --------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文；本函数不判定 at-rest，因此不需要判定器 |
-| `row`     | [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md)                   | 落库行的九列                                             |
+| `row` | [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md) | 落库行的九列 |
 
 ## Returns
 

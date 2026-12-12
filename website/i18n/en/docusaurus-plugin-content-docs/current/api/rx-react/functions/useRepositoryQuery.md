@@ -1,29 +1,34 @@
 # useRepositoryQuery()
 
 ```ts
-function useRepositoryQuery<T, TOptions, TResult>(EntityType, method, defaultValue, options): RxDBResource<TResult>;
+function useRepositoryQuery<T, TOptions, TResult>(
+   EntityType, 
+   method, 
+   defaultValue, 
+   options
+): RxDBResource<TResult>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/hooks.ts#L71)
+Defined in: [rx-react/src/hooks.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L71)
 
 把实体静态仓库的 Observable 查询接入 React render 生命周期。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
-| <a id="type-parameter-toptions"></a> `TOptions`                                                |
-| <a id="type-parameter-tresult"></a> `TResult`                                                  |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-toptions"></a> `TOptions` |
+| <a id="type-parameter-tresult"></a> `TResult` |
 
 ## Parameters
 
-| Parameter      | Type                                                                       | Description                                          |
-| -------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `EntityType`   | `T`                                                                        | 实体类型；其静态面必须提供 `method` 指定的仓库查询。 |
-| `method`       | `string`                                                                   | 静态仓库查询方法名。                                 |
-| `defaultValue` | `TResult`                                                                  | 首次订阅前以及实体类型变化时使用的占位值。           |
-| `options`      | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项常量或幂等 factory。                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | `T` | 实体类型；其静态面必须提供 `method` 指定的仓库查询。 |
+| `method` | `string` | 静态仓库查询方法名。 |
+| `defaultValue` | `TResult` | 首次订阅前以及实体类型变化时使用的占位值。 |
+| `options` | [`UseOptions`](/api/rx-react/type-aliases/UseOptions.md)&lt;`TOptions`&gt; | 查询选项常量或幂等 factory。 |
 
 ## Returns
 

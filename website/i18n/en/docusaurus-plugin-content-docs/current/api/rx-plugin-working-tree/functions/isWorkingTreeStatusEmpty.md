@@ -4,15 +4,15 @@
 function isWorkingTreeStatusEmpty(status): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:273](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L273)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:273](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L273)
 
 `status()` 的空：没有未提交变更。
 
 ## Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `status`  | [`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `status` | [`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md) |
 
 ## Returns
 

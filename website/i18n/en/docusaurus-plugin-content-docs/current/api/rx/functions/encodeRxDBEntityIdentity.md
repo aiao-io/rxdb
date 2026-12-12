@@ -4,7 +4,7 @@
 function encodeRxDBEntityIdentity(id): Uint8Array;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:433](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L433)
+Defined in: [rx/src/system/change-codec.ts:433](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L433)
 
 为 AAD（Additional Authenticated Data）和身份键编码实体标识。
 
@@ -14,15 +14,14 @@ Defined in: [rx/src/system/change-codec.ts:433](https://github.com/aiao-io/rx/bl
   而不需要外部 schema 提示。
 
 用例：
-
 1. 加密 adapter 把这段字节作为 AES-GCM 的 AAD，参与完整性校验；
 2. [getRxDBEntityIdentityKey](/api/rx/functions/getRxDBEntityIdentityKey.md) 再把它 hex 化，得到稳定的"身份键"字符串。
 
 ## Parameters
 
-| Parameter | Type                                                   |
-| --------- | ------------------------------------------------------ |
-| `id`      | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) |
 
 ## Returns
 

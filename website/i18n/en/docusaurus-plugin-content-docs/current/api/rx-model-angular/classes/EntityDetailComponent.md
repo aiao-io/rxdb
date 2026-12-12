@@ -1,6 +1,6 @@
 # EntityDetailComponent
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L98)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L98)
 
 Tab 式实体详情组件：基础表单 Tab + 每个一对多/多对多关系一个表格 Tab；
 create 模式先生成内存草稿实体，校验通过并保存时才落库；
@@ -15,7 +15,7 @@ edit 模式按 `entityId`（路由输入或 DIALOG_DATA）从 Repository 加载�
 new EntityDetailComponent(): EntityDetailComponent;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L369)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:369](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L369)
 
 #### Returns
 
@@ -29,11 +29,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:369](https://gi
 readonly activeRelationName: Signal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:293](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L293)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:293](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L293)
 
 当前活动关系 tab 的 relationName（用于子实体注册关系）
 
----
+***
 
 ### activeTab \{#activetab\}
 
@@ -41,9 +41,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:293](https://gi
 readonly activeTab: Signal<DetailTab | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:316](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L316)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:316](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L316)
 
----
+***
 
 ### activeTabKey \{#activetabkey\}
 
@@ -51,9 +51,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:316](https://gi
 readonly activeTabKey: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:311](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L311)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:311](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L311)
 
----
+***
 
 ### creationChain \{#creationchain\}
 
@@ -61,11 +61,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:311](https://gi
 readonly creationChain: Signal<string[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:280](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L280)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:280](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L280)
 
 创建链路：当前实体 + 祖先链路，传递给子 entity-list 以阻断循环创建（祖先链路 input 优先，缺省回退 DIALOG_DATA）
 
----
+***
 
 ### creationChainInput \{#creationchaininput\}
 
@@ -73,7 +73,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:280](https://gi
 readonly creationChainInput: InputSignal<string[] | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:245](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L245)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L245)
 
 祖先创建链路（实体类型 `namespace:name`）的 input，用于阻断循环创建。
 
@@ -82,7 +82,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:245](https://gi
 绑定名是 `creationChain`，与 React / Vue 的同名 prop 对齐；同名类成员 `creationChain`
 是追加了当前实体之后的有效链路（main 起就公开），所以 input 以别名声明。
 
----
+***
 
 ### delegateSave \{#delegatesave\}
 
@@ -90,11 +90,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:245](https://gi
 readonly delegateSave: InputSignal<boolean | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:237](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L237)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:237](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L237)
 
 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
----
+***
 
 ### dialogTitle \{#dialogtitle\}
 
@@ -102,11 +102,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:237](https://gi
 readonly dialogTitle: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:272](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L272)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L272)
 
 弹框标题
 
----
+***
 
 ### draftEntitySignal \{#draftentitysignal\}
 
@@ -114,11 +114,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:272](https://gi
 readonly draftEntitySignal: WritableSignal<EntityInstance | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:259](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L259)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L259)
 
 暴露草稿实体给模板（关系 tab 的 entity-list 需要）
 
----
+***
 
 ### draftFormData \{#draftformdata\}
 
@@ -126,11 +126,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:259](https://gi
 readonly draftFormData: WritableSignal<EntityFormData>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:256](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L256)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L256)
 
 当前表单编辑数据（create 模式下跟踪用户输入）
 
----
+***
 
 ### editChain \{#editchain\}
 
@@ -138,11 +138,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:256](https://gi
 readonly editChain: Signal<string[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:290](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L290)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:290](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L290)
 
 已打开详情对话框的记录 id 栈（input 优先，缺省回退 DIALOG_DATA，含当前记录），关系 tab 列表据此阻断无限套娃
 
----
+***
 
 ### editChainInput \{#editchaininput\}
 
@@ -150,7 +150,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:290](https://gi
 readonly editChainInput: InputSignal<string[] | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:231](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L231)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:231](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L231)
 
 已打开详情对话框的记录 id 栈（含当前记录）的 input。
 
@@ -159,7 +159,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:231](https://gi
 绑定名是 `editChain`，与 React / Vue 的同名 prop 对齐；同名类成员 `editChain`
 是 input 与 DIALOG_DATA 合并后的有效值（main 起就公开），所以 input 以别名声明。
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -167,9 +167,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:231](https://gi
 readonly entityId: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:213](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L213)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L213)
 
----
+***
 
 ### fieldChanged \{#fieldchanged\}
 
@@ -177,9 +177,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:213](https://gi
 readonly fieldChanged: OutputEmitterRef<FormFieldChangeEvent>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:249](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L249)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L249)
 
----
+***
 
 ### fixedFormData \{#fixedformdata\}
 
@@ -187,11 +187,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:249](https://gi
 readonly fixedFormData: InputSignal<EntityFormData | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:234](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L234)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:234](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L234)
 
 预填充的外键数据（不可编辑），用于级联新增场景
 
----
+***
 
 ### formCancelled \{#formcancelled\}
 
@@ -199,9 +199,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:234](https://gi
 readonly formCancelled: OutputEmitterRef<void>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:248](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L248)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:248](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L248)
 
----
+***
 
 ### formData \{#formdata\}
 
@@ -209,9 +209,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:248](https://gi
 readonly formData: InputSignal<EntityFormData | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L221)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L221)
 
----
+***
 
 ### formErrors \{#formerrors\}
 
@@ -219,11 +219,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:221](https://gi
 readonly formErrors: WritableSignal<FormValidationResult | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:262](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L262)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L262)
 
 校验错误面板：最近一次提交的校验结果（React/Vue 同语义，US-104）。
 
----
+***
 
 ### formFields \{#formfields\}
 
@@ -231,9 +231,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:262](https://gi
 readonly formFields: InputSignal<FormFieldConfig[] | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:220](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L220)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L220)
 
----
+***
 
 ### formMode \{#formmode\}
 
@@ -241,9 +241,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:220](https://gi
 readonly formMode: InputSignal<FormMode | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:222](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L222)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L222)
 
----
+***
 
 ### formSubmitted \{#formsubmitted\}
 
@@ -251,9 +251,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:222](https://gi
 readonly formSubmitted: OutputEmitterRef<EntityFormData>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:247](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L247)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L247)
 
----
+***
 
 ### isCreateMode \{#iscreatemode\}
 
@@ -261,11 +261,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:247](https://gi
 readonly isCreateMode: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:253](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L253)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:253](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L253)
 
 是否使用外部保存模式（create 模式下，保存/取消按钮在 tabs 下面，而非 form 内）
 
----
+***
 
 ### isEditPending \{#iseditpending\}
 
@@ -273,12 +273,12 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:253](https://gi
 protected readonly isEditPending: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:206](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L206)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L206)
 
 编辑目标未就绪（查询未发射或已失败）：拦截提交，表单内部动作隐藏，tabs 下方只留取消。
 没有注入数据库时无从加载，`entityId` 只随表单数据透传，不算等待。
 
----
+***
 
 ### loadError \{#loaderror\}
 
@@ -286,11 +286,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:206](https://gi
 protected readonly loadError: Signal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:200](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L200)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L200)
 
 加载失败原因（编辑实体查询报错）：实体未就绪期间只剩取消可用，原因需可见。
 
----
+***
 
 ### metadata \{#metadata\}
 
@@ -300,9 +300,9 @@ readonly metadata: InputSignal<
   | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:219](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L219)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L219)
 
----
+***
 
 ### name \{#name\}
 
@@ -310,9 +310,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:219](https://gi
 readonly name: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:212](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L212)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L212)
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -320,9 +320,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:212](https://gi
 readonly namespace: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:211](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L211)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:211](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L211)
 
----
+***
 
 ### parentEntityForRelation \{#parententityforrelation\}
 
@@ -330,11 +330,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:211](https://gi
 readonly parentEntityForRelation: Signal<EntityInstance | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:267](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L267)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L267)
 
 父实体（草稿或已保存实例），用于关系 tab 的 entity-list
 
----
+***
 
 ### relatedEntityProvider \{#relatedentityprovider\}
 
@@ -344,9 +344,9 @@ readonly relatedEntityProvider: InputSignal<
   | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:223](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L223)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:223](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L223)
 
----
+***
 
 ### saveError \{#saveerror\}
 
@@ -354,11 +354,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:223](https://gi
 readonly saveError: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:264](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L264)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L264)
 
 保存失败原因（校验错误以外的落库错误）。
 
----
+***
 
 ### tabGroupName \{#tabgroupname\}
 
@@ -366,11 +366,11 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:264](https://gi
 readonly tabGroupName: string;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L216)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L216)
 
 唯一的 radio group name，避免多个 EntityDetailComponent 实例之间的 radio 冲突
 
----
+***
 
 ### tabs \{#tabs\}
 
@@ -378,9 +378,9 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:216](https://gi
 readonly tabs: Signal<DetailTab[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:298](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L298)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:298](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L298)
 
----
+***
 
 ### validationErrors \{#validationerrors\}
 
@@ -388,7 +388,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:298](https://gi
 readonly validationErrors: OutputEmitterRef<FormValidationResult>;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:250](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L250)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L250)
 
 ## Accessors
 
@@ -400,7 +400,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:250](https://gi
 get delegateSaveValue(): boolean;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:358](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L358)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:358](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L358)
 
 是否委托保存（input 优先，缺省回退 DIALOG_DATA）
 
@@ -408,7 +408,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:358](https://gi
 
 `boolean`
 
----
+***
 
 ### displayedFormErrors \{#displayedformerrors\}
 
@@ -418,13 +418,13 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:358](https://gi
 get displayedFormErrors(): FormValidationResult | null;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:335](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L335)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:335](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L335)
 
 ##### Returns
 
 [`FormValidationResult`](/api/rx-model-angular/interfaces/FormValidationResult.md) \| `null`
 
----
+***
 
 ### fixedFormDataValue \{#fixedformdatavalue\}
 
@@ -434,7 +434,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:335](https://gi
 get fixedFormDataValue(): EntityFormData | undefined;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:353](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L353)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:353](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L353)
 
 预填充外键数据（input 优先，缺省回退 DIALOG_DATA）
 
@@ -442,7 +442,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:353](https://gi
 
 [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) \| `undefined`
 
----
+***
 
 ### formDataValue \{#formdatavalue\}
 
@@ -452,13 +452,13 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:353](https://gi
 get formDataValue(): EntityFormData;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:340](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L340)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:340](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L340)
 
 ##### Returns
 
 [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md)
 
----
+***
 
 ### formFieldsValue \{#formfieldsvalue\}
 
@@ -468,13 +468,13 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:340](https://gi
 get formFieldsValue(): FormFieldConfig[];
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:326](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L326)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:326](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L326)
 
 ##### Returns
 
 [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[]
 
----
+***
 
 ### formModeValue \{#formmodevalue\}
 
@@ -484,32 +484,32 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:326](https://gi
 get formModeValue(): FormMode;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:344](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L344)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:344](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L344)
 
 ##### Returns
 
 [`FormMode`](/api/rx-model-angular/type-aliases/FormMode.md)
 
----
+***
 
 ### metadataValue \{#metadatavalue\}
 
 #### Get Signature
 
 ```ts
-get metadataValue():
+get metadataValue(): 
   | Readonly<EntityMetadataType>
   | undefined;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:321](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L321)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:321](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L321)
 
 ##### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-\| `undefined`
+  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+  \| `undefined`
 
----
+***
 
 ### modelI18n \{#modeli18n\}
 
@@ -519,32 +519,32 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:321](https://gi
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:365](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L365)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:365](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L365)
 
 ##### Returns
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
----
+***
 
 ### relatedEntityProviderValue \{#relatedentityprovidervalue\}
 
 #### Get Signature
 
 ```ts
-get relatedEntityProviderValue():
+get relatedEntityProviderValue(): 
   | RelatedEntityProvider
   | undefined;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:348](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L348)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:348](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L348)
 
 ##### Returns
 
-\| [`RelatedEntityProvider`](/api/rx-model-angular/interfaces/RelatedEntityProvider.md)
-\| `undefined`
+  \| [`RelatedEntityProvider`](/api/rx-model-angular/interfaces/RelatedEntityProvider.md)
+  \| `undefined`
 
----
+***
 
 ### t \{#t\}
 
@@ -554,7 +554,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:348](https://gi
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:362](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L362)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:362](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L362)
 
 ##### Returns
 
@@ -568,24 +568,24 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:362](https://gi
 buildFixedFormData(tab): EntityFormData | undefined;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:519](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L519)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:519](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L519)
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `tab`     | [`DetailTableTab`](/api/rx-model-angular/interfaces/DetailTableTab.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `tab` | [`DetailTableTab`](/api/rx-model-angular/interfaces/DetailTableTab.md) |
 
 #### Returns
 
 [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) \| `undefined`
 
----
+***
 
 ### buildFixedQuery() \{#buildfixedquery\}
 
 ```ts
-buildFixedQuery(tab):
+buildFixedQuery(tab): 
   | {
   combinator: "and";
   rules: unknown[];
@@ -593,23 +593,23 @@ buildFixedQuery(tab):
   | undefined;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:504](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L504)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:504](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L504)
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `tab`     | [`DetailTableTab`](/api/rx-model-angular/interfaces/DetailTableTab.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `tab` | [`DetailTableTab`](/api/rx-model-angular/interfaces/DetailTableTab.md) |
 
 #### Returns
 
-\| \{
-`combinator`: `"and"`;
-`rules`: `unknown`[];
+  \| \{
+  `combinator`: `"and"`;
+  `rules`: `unknown`[];
 \}
-\| `undefined`
+  \| `undefined`
 
----
+***
 
 ### onCancel() \{#oncancel\}
 
@@ -617,13 +617,13 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:504](https://gi
 onCancel(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:500](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L500)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:500](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L500)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onFieldChanged() \{#onfieldchanged\}
 
@@ -631,19 +631,19 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:500](https://gi
 onFieldChanged(event): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:450](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L450)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:450](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L450)
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `event`   | [`FormFieldChangeEvent`](/api/rx-model-angular/interfaces/FormFieldChangeEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | [`FormFieldChangeEvent`](/api/rx-model-angular/interfaces/FormFieldChangeEvent.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onFormCancelled() \{#onformcancelled\}
 
@@ -651,13 +651,13 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:450](https://gi
 onFormCancelled(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:443](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L443)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:443](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L443)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onFormDataChanged() \{#onformdatachanged\}
 
@@ -665,19 +665,19 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:443](https://gi
 onFormDataChanged(data): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:407](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L407)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:407](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L407)
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `data`    | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `data` | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onFormSubmitted() \{#onformsubmitted\}
 
@@ -685,19 +685,19 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:407](https://gi
 onFormSubmitted(data): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:411](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L411)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:411](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L411)
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `data`    | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `data` | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onSave() \{#onsave\}
 
@@ -705,7 +705,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:411](https://gi
 onSave(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:466](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L466)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:466](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L466)
 
 外部保存按钮（create 模式）
 
@@ -713,7 +713,7 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:466](https://gi
 
 `void`
 
----
+***
 
 ### onValidationErrors() \{#onvalidationerrors\}
 
@@ -721,19 +721,19 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:466](https://gi
 onValidationErrors(result): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:459](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L459)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:459](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L459)
 
 #### Parameters
 
-| Parameter | Type                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| `result`  | [`FormValidationResult`](/api/rx-model-angular/interfaces/FormValidationResult.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `result` | [`FormValidationResult`](/api/rx-model-angular/interfaces/FormValidationResult.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### selectTab() \{#selecttab\}
 
@@ -741,13 +741,13 @@ Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:459](https://gi
 selectTab(key): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:390](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L390)
+Defined in: [rx-model-angular/src/entity-detail/entity-detail.ts:390](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-detail/entity-detail.ts#L390)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 
 #### Returns
 

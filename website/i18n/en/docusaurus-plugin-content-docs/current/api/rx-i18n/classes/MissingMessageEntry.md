@@ -1,6 +1,6 @@
 # MissingMessageEntry
 
-Defined in: [rx-i18n/src/entities.ts:117](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L117)
+Defined in: [rx-i18n/src/entities.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L117)
 
 缺失 key 的本地诊断行。
 
@@ -24,11 +24,11 @@ new MissingMessageEntry(): MissingMessageEntry;
 id: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:119](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L119)
+Defined in: [rx-i18n/src/entities.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L119)
 
 语言、命名空间、key 的编码。
 
----
+***
 
 ### key \{#key\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-i18n/src/entities.ts:119](https://github.com/aiao-io/rx/blob/9d9
 key: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:125](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L125)
+Defined in: [rx-i18n/src/entities.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L125)
 
 缺失键。
 
----
+***
 
 ### locale \{#locale\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-i18n/src/entities.ts:125](https://github.com/aiao-io/rx/blob/9d9
 locale: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:121](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L121)
+Defined in: [rx-i18n/src/entities.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L121)
 
 缺失时语言。
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-i18n/src/entities.ts:121](https://github.com/aiao-io/rx/blob/9d9
 namespace: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:123](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L123)
+Defined in: [rx-i18n/src/entities.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L123)
 
 命名空间。
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -72,6 +72,6 @@ Defined in: [rx-i18n/src/entities.ts:123](https://github.com/aiao-io/rx/blob/9d9
 updatedAt: Date;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:127](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L127)
+Defined in: [rx-i18n/src/entities.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L127)
 
 首次观察时间。

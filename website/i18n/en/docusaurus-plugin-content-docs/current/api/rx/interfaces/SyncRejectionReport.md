@@ -1,6 +1,6 @@
 # SyncRejectionReport
 
-Defined in: [rx/src/sync-state.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L47)
+Defined in: [rx/src/sync-state.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L47)
 
 一个被远端拒绝的实体，推送提交处上报用
 
@@ -21,27 +21,27 @@ Defined in: [rx/src/sync-state.ts:47](https://github.com/aiao-io/rx/blob/167a80d
 code: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L57)
+Defined in: [rx/src/sync-state.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L57)
 
 数据库 SQLSTATE，如 `42501`、`RX001`、`23503`
 
----
+***
 
 ### dependsOn? \{#dependson\}
 
 ```ts
-dependsOn?:
+dependsOn?: 
   | RemoteEntityRef
   | {
   constraint: string;
 };
 ```
 
-Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L63)
+Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L63)
 
 依赖失败时指向父实体；定位不到父实体时给出约束名
 
----
+***
 
 ### entity \{#entity\}
 
@@ -49,11 +49,11 @@ Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rx/blob/167a80d
 entity: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L51)
+Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L51)
 
 实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -61,11 +61,11 @@ Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rx/blob/167a80d
 entityId: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L53)
+Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L53)
 
 被拒实体的主键
 
----
+***
 
 ### message \{#message\}
 
@@ -73,11 +73,11 @@ Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rx/blob/167a80d
 message: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L61)
+Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L61)
 
 远端原始消息
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -85,30 +85,30 @@ Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rx/blob/167a80d
 namespace: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L49)
+Defined in: [rx/src/sync-state.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L49)
 
 实体命名空间
 
----
+***
 
 ### op \{#op\}
 
 ```ts
-op: 'INSERT' | 'UPDATE' | 'DELETE';
+op: "INSERT" | "UPDATE" | "DELETE";
 ```
 
-Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L55)
+Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L55)
 
 合并后的远端操作（取远端回执，不是单条源变更的类型）
 
----
+***
 
 ### reason \{#reason\}
 
 ```ts
-reason: 'denied' | 'gone' | 'dependency';
+reason: "denied" | "gone" | "dependency";
 ```
 
-Defined in: [rx/src/sync-state.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L59)
+Defined in: [rx/src/sync-state.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L59)
 
 归类：`denied` 被 RLS 拒绝；`gone` 行已不存在；`dependency` 依赖的父实体失败

@@ -4,22 +4,22 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/use-entity-change.ts#L101)
+Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-entity-change.ts#L101)
 
 把实体的 patch 流桥接到 Vue 响应式系统，让原地修改能实时反映到视图。
 
 ## Type Parameters
 
-| Type Parameter                                        | Description  |
-| ----------------------------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ `unknown` | 实体实例类型 |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* `unknown` | 实体实例类型 |
 
 ## Parameters
 
-| Parameter  | Type                                                                   | Description                                                              |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `entity`   | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt;                           | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅 |
-| `options?` | [`EntityChangeOptions`](/api/rx-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-vue/interfaces/EntityChangeOptions.md)  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `MaybeRefOrGetter`&lt;`T` \| `undefined`&gt; | 要监听的实体实例；可为常量、`Ref` 或 getter。为 `undefined` 时不建立订阅 |
+| `options?` | [`EntityChangeOptions`](/api/rx-vue/interfaces/EntityChangeOptions.md) | 见 [EntityChangeOptions](/api/rx-vue/interfaces/EntityChangeOptions.md) |
 
 ## Returns
 

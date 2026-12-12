@@ -4,7 +4,7 @@
 function isIgnorableDetachedVersionEventError(error): boolean;
 ```
 
-Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/detached-event-error.ts#L30)
+Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/detached-event-error.ts#L30)
 
 **`Internal`**
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.co
 
 ## Parameters
 
-| Parameter | Type      | Description    |
-| --------- | --------- | -------------- |
-| `error`   | `unknown` | 任务抛出的错误 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `error` | `unknown` | 任务抛出的错误 |
 
 ## Returns
 
@@ -25,7 +25,6 @@ Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.co
 ## Remarks
 
 包括：
-
 - errno 44 = ENODEV（Emscripten IDBFS 连接关闭）
 - name === 'AbortError'
 - adapter shutdown 错误（统一字符串匹配模式）

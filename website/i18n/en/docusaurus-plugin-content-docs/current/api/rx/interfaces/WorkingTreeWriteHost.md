@@ -1,6 +1,6 @@
 # WorkingTreeWriteHost
 
-Defined in: [rx/src/capture/capture-interceptor.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L57)
+Defined in: [rx/src/capture/capture-interceptor.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L57)
 
 一次写调用的**宿主**：真实适配器本身，或事务内的 executor 门面
 
@@ -22,21 +22,21 @@ Defined in: [rx/src/capture/capture-interceptor.ts:57](https://github.com/aiao-i
 runInTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L59)
+Defined in: [rx/src/capture/capture-interceptor.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L59)
 
 新开（真实适配器）或复用（executor 门面）一个事务
 
 #### Type Parameters
 
-| Type Parameter                                                                                         |
-| ------------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`TransactionFun`](/api/rx/type-aliases/TransactionFun.md) |
 
 #### Parameters
 
-| Parameter         | Type      |
-| ----------------- | --------- |
-| `fun`             | `T`       |
+| Parameter | Type |
+| ------ | ------ |
+| `fun` | `T` |
 | `transactionLog?` | `boolean` |
 
 #### Returns

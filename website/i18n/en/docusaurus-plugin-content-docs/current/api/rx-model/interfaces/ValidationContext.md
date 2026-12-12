@@ -1,6 +1,6 @@
 # ValidationContext
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L37)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L37)
 
 验证上下文
 
@@ -12,11 +12,11 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:37](https
 enum?: unknown[];
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L61)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L61)
 
 枚举值
 
----
+***
 
 ### fieldType \{#fieldtype\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:61](https
 fieldType: PropertyType;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L41)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L41)
 
 字段类型
 
----
+***
 
 ### operator \{#operator\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:41](https
 operator: OperatorName;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L46)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L46)
 
 操作符
 
----
+***
 
 ### pattern? \{#pattern\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:46](https
 pattern?: string;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L66)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L66)
 
 正则验证
 
----
+***
 
 ### required? \{#required\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:66](https
 required?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L56)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L56)
 
 是否必填
 
----
+***
 
 ### value \{#value\}
 
@@ -72,6 +72,6 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:56](https
 value: unknown;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/validation.interface.ts#L51)
+Defined in: [rx-model/src/query-builder/models/validation.interface.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L51)
 
 当前值

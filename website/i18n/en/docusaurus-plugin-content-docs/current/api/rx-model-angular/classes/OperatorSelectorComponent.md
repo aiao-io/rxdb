@@ -1,6 +1,6 @@
 # OperatorSelectorComponent
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L33)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L33)
 
 操作符选择器组件
 
@@ -11,7 +11,6 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 支持搜索过滤和键盘导航。
 
 支持两种使用方式：
-
 1. 直接模板使用：监听 `(operatorChange)` output 事件
 2. 通过 NgComponentOutlet 注入：传入 `operatorChangeFn` 回调 input
 
@@ -35,9 +34,9 @@ new OperatorSelectorComponent(): OperatorSelectorComponent;
 readonly fieldMetadata: InputSignal<FieldMetadata | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
 
----
+***
 
 ### fieldType \{#fieldtype\}
 
@@ -45,9 +44,9 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 readonly fieldType: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
 
----
+***
 
 ### operatorChange \{#operatorchange\}
 
@@ -55,11 +54,11 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 readonly operatorChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L53)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L53)
 
 直接模板使用时的 output 事件
 
----
+***
 
 ### operatorChangeFn \{#operatorchangefn\}
 
@@ -67,11 +66,11 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 readonly operatorChangeFn: InputSignal<((op) => void) | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L50)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L50)
 
 通过 NgComponentOutlet 注入时使用的回调 input
 
----
+***
 
 ### operatorOptions \{#operatoroptions\}
 
@@ -79,9 +78,9 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 readonly operatorOptions: Signal<object[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
 
----
+***
 
 ### selectedOperator \{#selectedoperator\}
 
@@ -89,7 +88,7 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 readonly selectedOperator: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L47)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L47)
 
 ## Accessors
 
@@ -101,13 +100,13 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L58)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L58)
 
 ##### Returns
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
----
+***
 
 ### t \{#t\}
 
@@ -117,7 +116,7 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L55)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L55)
 
 ##### Returns
 
@@ -131,13 +130,13 @@ Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selec
 onOperatorChange(op): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L62)
+Defined in: [rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L62)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `op`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `op` | `string` |
 
 #### Returns
 

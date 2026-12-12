@@ -1,6 +1,6 @@
 # LocalePreferences
 
-Defined in: [rx-i18n/src/locale.ts:2](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/locale.ts#L2)
+Defined in: [rx-i18n/src/locale.ts:2](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/locale.ts#L2)
 
 locale 回退链的唯一数据契约，供 UI 与数据翻译共用。
 
@@ -12,11 +12,11 @@ locale 回退链的唯一数据契约，供 UI 与数据翻译共用。
 defaultLocale: string;
 ```
 
-Defined in: [rx-i18n/src/locale.ts:10](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/locale.ts#L10)
+Defined in: [rx-i18n/src/locale.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/locale.ts#L10)
 
 调用方默认语言：UI 应用默认语言或数据实体默认内容语言。
 
----
+***
 
 ### deviceLocale \{#devicelocale\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-i18n/src/locale.ts:10](https://github.com/aiao-io/rx/blob/9d98c9
 deviceLocale: string;
 ```
 
-Defined in: [rx-i18n/src/locale.ts:8](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/locale.ts#L8)
+Defined in: [rx-i18n/src/locale.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/locale.ts#L8)
 
 宿主语言。
 
----
+***
 
 ### devicePreferredLocale? \{#devicepreferredlocale\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-i18n/src/locale.ts:8](https://github.com/aiao-io/rx/blob/9d98c94
 devicePreferredLocale?: string | null;
 ```
 
-Defined in: [rx-i18n/src/locale.ts:6](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/locale.ts#L6)
+Defined in: [rx-i18n/src/locale.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/locale.ts#L6)
 
 当前设备上用户显式选择的语言。
 
----
+***
 
 ### locale? \{#locale\}
 
@@ -48,6 +48,6 @@ Defined in: [rx-i18n/src/locale.ts:6](https://github.com/aiao-io/rx/blob/9d98c94
 locale?: string;
 ```
 
-Defined in: [rx-i18n/src/locale.ts:4](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/locale.ts#L4)
+Defined in: [rx-i18n/src/locale.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/locale.ts#L4)
 
 显式请求语言。

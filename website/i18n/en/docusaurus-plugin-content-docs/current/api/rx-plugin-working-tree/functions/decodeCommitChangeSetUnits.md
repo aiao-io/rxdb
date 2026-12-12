@@ -4,16 +4,16 @@
 function decodeCommitChangeSetUnits(context, rows): readonly CommitChangeUnitContent[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L287)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L287)
 
 [decodeCommitChangeSetUnit](/api/rx-plugin-working-tree/functions/decodeCommitChangeSetUnit.md) 的批量版本，**保持入参顺序**。
 
 ## Parameters
 
-| Parameter | Type                                                                                                     | Description                        |
-| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文                   |
-| `rows`    | readonly [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md)[]        | 落库行，调用方按 `sequence` 排好序 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `context` | [`WorkingTreePatchCodecContext`](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md) | 元数据解析上下文 |
+| `rows` | readonly [`CommitChangeSetRow`](/api/rx-plugin-working-tree/type-aliases/CommitChangeSetRow.md)[] | 落库行，调用方按 `sequence` 排好序 |
 
 ## Returns
 

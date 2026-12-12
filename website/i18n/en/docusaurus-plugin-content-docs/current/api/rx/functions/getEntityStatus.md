@@ -4,21 +4,21 @@
 function getEntityStatus<T>(target): EntityStatus<T>;
 ```
 
-Defined in: [rx/src/rx-utils.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L99)
+Defined in: [rx/src/rx-utils.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L99)
 
 获取实体状态。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `target`  | `object` | 实体实例    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | `object` | 实体实例 |
 
 ## Returns
 

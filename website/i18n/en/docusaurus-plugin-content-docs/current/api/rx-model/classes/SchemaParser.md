@@ -1,6 +1,6 @@
 # SchemaParser
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L102)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L102)
 
 Schema 解析服务
 负责将 RxDB EntityMetadata 转换为 QueryBuilder 可用的字段元数据
@@ -13,12 +13,12 @@ Schema 解析服务
 new SchemaParser(options?): SchemaParser;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L110)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L110)
 
 #### Parameters
 
-| Parameter  | Type                                                                     | Description                              |
-| ---------- | ------------------------------------------------------------------------ | ---------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器配置（含关系目标字段递归解析缓存） |
 
 #### Returns
@@ -33,14 +33,14 @@ Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:110](h
 parse(metadata): FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L134)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L134)
 
 从 EntityMetadata 解析字段元数据
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description     |
-| ---------- | ---------------------------------------------------------- | --------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | RxDB 实体元数据 |
 
 #### Returns
@@ -57,7 +57,7 @@ const fields = parser.parse(userMetadata);
 // [{ name: 'id', displayName: 'ID', type: 'string' }, ...]
 ```
 
----
+***
 
 ### parseMany() \{#parsemany\}
 
@@ -65,14 +65,14 @@ const fields = parser.parse(userMetadata);
 parseMany(metadataMap): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L196)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L196)
 
 从多个 EntityMetadata 批量解析
 
 #### Parameters
 
-| Parameter     | Type                                                                                                      | Description            |
-| ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;&gt; | 实体名称到元数据的映射 |
 
 #### Returns

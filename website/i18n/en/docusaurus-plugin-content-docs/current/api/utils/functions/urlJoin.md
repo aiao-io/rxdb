@@ -4,7 +4,7 @@
 function urlJoin(...paths): string;
 ```
 
-Defined in: [utils/src/string/urlJoin.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/urlJoin.ts#L199)
+Defined in: [utils/src/string/urlJoin.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/urlJoin.ts#L199)
 
 拼接 URL / 路径片段
 
@@ -14,7 +14,6 @@ Defined in: [utils/src/string/urlJoin.ts:199](https://github.com/aiao-io/rx/blob
 
 任一片段里的查询串（`?` 起）都移到全部路径段之后，不参与路径归一化。
 查询串与路径之间只在三处会被改动：
-
 - 多段合并：首段原样保留，后续以 `?` 开头的片段改以 `&` 接上（只有一个 `?` 的空段不贡献内容），
   以 `&` / `#` 开头的片段原样追加；
 - 路径与查询串的接缝：前缀自带的末尾 `/` 不留在 `?` 之前（`'http://x.com/'` + `'?a=1'` 得 `'http://x.com?a=1'`）；
@@ -25,8 +24,8 @@ Defined in: [utils/src/string/urlJoin.ts:199](https://github.com/aiao-io/rx/blob
 
 ## Parameters
 
-| Parameter  | Type                     | Description                   |
-| ---------- | ------------------------ | ----------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | ...`paths` | (`string` \| `number`)[] | 片段，必须是 string 或 number |
 
 ## Returns

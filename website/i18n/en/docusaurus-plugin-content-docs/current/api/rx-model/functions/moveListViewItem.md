@@ -1,26 +1,30 @@
 # moveListViewItem()
 
 ```ts
-function moveListViewItem<T>(items, index, direction): T[];
+function moveListViewItem<T>(
+   items, 
+   index, 
+   direction
+): T[];
 ```
 
-Defined in: [rx-model/src/entity-list/list-view.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/list-view.ts#L133)
+Defined in: [rx-model/src/entity-list/list-view.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view.ts#L133)
 
 移动字段或排序规则，越过边界时保留原顺序。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter   | Type           |
-| ----------- | -------------- |
-| `items`     | readonly `T`[] |
-| `index`     | `number`       |
-| `direction` | `-1` \| `1`    |
+| Parameter | Type |
+| ------ | ------ |
+| `items` | readonly `T`[] |
+| `index` | `number` |
+| `direction` | `-1` \| `1` |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # SyncErrorEvent
 
-Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L520)
+Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L520)
 
 同步错误事件
 
@@ -14,14 +14,14 @@ Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rx/blob/167a80d
 new SyncErrorEvent(direction, error): SyncErrorEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L523)
+Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L523)
 
 #### Parameters
 
-| Parameter   | Type                                                     | Description |
-| ----------- | -------------------------------------------------------- | ----------- |
-| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向    |
-| `error`     | `Error`                                                  | 错误信息    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `direction` | [`SyncDirection`](/api/rx/type-aliases/SyncDirection.md) | 同步方向 |
+| `error` | `Error` | 错误信息 |
 
 #### Returns
 
@@ -35,11 +35,11 @@ Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rx/blob/167a80d
 readonly direction: SyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L525)
+Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L525)
 
 同步方向
 
----
+***
 
 ### error \{#error\}
 
@@ -47,11 +47,11 @@ Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rx/blob/167a80d
 readonly error: Error;
 ```
 
-Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L527)
+Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L527)
 
 错误信息
 
----
+***
 
 ### type \{#type\}
 
@@ -59,4 +59,4 @@ Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "SYNC_ERROR" = SYNC_ERROR_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:521](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L521)
+Defined in: [rx/src/rx-events.ts:521](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L521)

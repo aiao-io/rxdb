@@ -104,7 +104,6 @@ RxDB Workspace 插件
 工作空间插件，为尚未入库的 NEW 实体草稿提供本地恢复能力
 
 主要功能：
-
 - NEW 草稿缓存（`list()` / `discard()`）
 - IndexedDB 持久化与安装时自动恢复
 - 跨标签页同步（BroadcastChannel）
@@ -112,26 +111,26 @@ RxDB Workspace 插件
 
 ## Classes
 
-| Class                                                                          | Description                                |
-| ------------------------------------------------------------------------------ | ------------------------------------------ |
+| Class | Description |
+| ------ | ------ |
 | [WorkspaceFlushError](/api/rx-plugin-workspace/classes/WorkspaceFlushError.md) | `flush()` 因部分草稿无法结构化克隆而失败。 |
 
 ## Interfaces
 
-| Interface                                                                                       | Description                                            |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [RxDBPluginWorkspaceOptions](/api/rx-plugin-workspace/interfaces/RxDBPluginWorkspaceOptions.md) | Workspace 插件配置。                                   |
-| [WorkspaceCacheEntry](/api/rx-plugin-workspace/interfaces/WorkspaceCacheEntry.md)               | RxDBPluginWorkspace.list 返回的草稿深快照。            |
-| [WorkspaceCorruptedEntry](/api/rx-plugin-workspace/interfaces/WorkspaceCorruptedEntry.md)       | 无法解码的记录；`key` 原样保留，便于调用方定位并清理。 |
+| Interface | Description |
+| ------ | ------ |
+| [RxDBPluginWorkspaceOptions](/api/rx-plugin-workspace/interfaces/RxDBPluginWorkspaceOptions.md) | Workspace 插件配置。 |
+| [WorkspaceCacheEntry](/api/rx-plugin-workspace/interfaces/WorkspaceCacheEntry.md) | RxDBPluginWorkspace.list 返回的草稿深快照。 |
+| [WorkspaceCorruptedEntry](/api/rx-plugin-workspace/interfaces/WorkspaceCorruptedEntry.md) | 无法解码的记录；`key` 原样保留，便于调用方定位并清理。 |
 
 ## Type Aliases
 
-| Type Alias                                                                    | Description                            |
-| ----------------------------------------------------------------------------- | -------------------------------------- |
+| Type Alias | Description |
+| ------ | ------ |
 | [WorkspaceCacheId](/api/rx-plugin-workspace/type-aliases/WorkspaceCacheId.md) | `namespace:entity:id` 三段式草稿主键。 |
 
 ## Variables
 
-| Variable                                                                         | Description                         |
-| -------------------------------------------------------------------------------- | ----------------------------------- |
+| Variable | Description |
+| ------ | ------ |
 | [rxDBPluginWorkspace](/api/rx-plugin-workspace/variables/rxDBPluginWorkspace.md) | 安装或取得已安装的 workspace 插件。 |

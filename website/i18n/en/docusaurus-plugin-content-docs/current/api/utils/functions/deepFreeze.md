@@ -4,22 +4,22 @@
 function deepFreeze<T>(target): Readonly<T>;
 ```
 
-Defined in: [utils/src/object/deepFreeze.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/deepFreeze.ts#L62)
+Defined in: [utils/src/object/deepFreeze.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/deepFreeze.ts#L62)
 
 深度冻结对象及其所有嵌套属性，使其不可修改
 递归遍历对象的所有属性，对每个对象和函数属性调用 Object.freeze()
 
 ## Type Parameters
 
-| Type Parameter                                       | Description |
-| ---------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `object` | 对象类型    |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* `object` | 对象类型 |
 
 ## Parameters
 
-| Parameter | Type | Description      |
-| --------- | ---- | ---------------- |
-| `target`  | `T`  | 要深度冻结的对象 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | `T` | 要深度冻结的对象 |
 
 ## Returns
 

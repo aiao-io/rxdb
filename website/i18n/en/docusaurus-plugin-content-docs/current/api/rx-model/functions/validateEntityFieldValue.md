@@ -1,20 +1,24 @@
 # validateEntityFieldValue()
 
 ```ts
-function validateEntityFieldValue(field, value, i18n?): FieldValidationError | null;
+function validateEntityFieldValue(
+   field, 
+   value, 
+   i18n?
+): FieldValidationError | null;
 ```
 
-Defined in: [rx-model/src/entity-value.utils.ts:361](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L361)
+Defined in: [rx-model/src/entity-value.utils.ts:361](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-value.utils.ts#L361)
 
 校验单个字段值是否满足字段配置约束
 
 ## Parameters
 
-| Parameter | Type                                                                 | Description    |
-| --------- | -------------------------------------------------------------------- | -------------- |
-| `field`   | [`EntityFieldConfig`](/api/rx-model/interfaces/EntityFieldConfig.md) | 字段配置       |
-| `value`   | `unknown`                                                            | 待校验的字段值 |
-| `i18n?`   | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)                 | -              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `field` | [`EntityFieldConfig`](/api/rx-model/interfaces/EntityFieldConfig.md) | 字段配置 |
+| `value` | `unknown` | 待校验的字段值 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

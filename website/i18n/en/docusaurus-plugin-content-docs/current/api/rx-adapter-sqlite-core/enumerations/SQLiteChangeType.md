@@ -1,6 +1,6 @@
 # SQLiteChangeType
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L25)
 
 与 C API 一致的 SQLite 变更类型常量
 
@@ -12,9 +12,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:25](https://
 SQLITE_DELETE: 9;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L26)
 
----
+***
 
 ### SQLITE\_INSERT \{#sqlite_insert\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:26](https://
 SQLITE_INSERT: 18;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L27)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L27)
 
----
+***
 
 ### SQLITE\_UPDATE \{#sqlite_update\}
 
@@ -32,4 +32,4 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:27](https://
 SQLITE_UPDATE: 23;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L28)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-backend.interface.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-backend.interface.ts#L28)

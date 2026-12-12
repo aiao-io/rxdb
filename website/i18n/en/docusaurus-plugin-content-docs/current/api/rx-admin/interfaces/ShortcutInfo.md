@@ -1,6 +1,6 @@
 # ShortcutInfo
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L58)
+Defined in: [rx-admin/src/shortcuts/registry.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L58)
 
 界面列出的快捷键信息。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:58](https://github.com/aiao-io/r
 readonly combo: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L62)
+Defined in: [rx-admin/src/shortcuts/registry.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L62)
 
 组合键文本。
 
----
+***
 
 ### enabled \{#enabled\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:62](https://github.com/aiao-io/r
 readonly enabled: boolean;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L72)
+Defined in: [rx-admin/src/shortcuts/registry.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L72)
 
 是否启用（总开关开启且未被单独关闭）。
 
----
+***
 
 ### id \{#id\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:72](https://github.com/aiao-io/r
 readonly id: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L60)
+Defined in: [rx-admin/src/shortcuts/registry.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L60)
 
 标识。
 
----
+***
 
 ### keys \{#keys\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:60](https://github.com/aiao-io/r
 readonly keys: string[];
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L68)
+Defined in: [rx-admin/src/shortcuts/registry.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L68)
 
 键帽。
 
----
+***
 
 ### label? \{#label\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:68](https://github.com/aiao-io/r
 readonly label?: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:66](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L66)
+Defined in: [rx-admin/src/shortcuts/registry.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L66)
 
 说明字面量。
 
----
+***
 
 ### labelKey? \{#labelkey\}
 
@@ -72,11 +72,11 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:66](https://github.com/aiao-io/r
 readonly labelKey?: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L64)
+Defined in: [rx-admin/src/shortcuts/registry.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L64)
 
 说明翻译键。
 
----
+***
 
 ### text \{#text\}
 
@@ -84,6 +84,6 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:64](https://github.com/aiao-io/r
 readonly text: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:70](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/registry.ts#L70)
+Defined in: [rx-admin/src/shortcuts/registry.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L70)
 
 连成一行的键帽文本。

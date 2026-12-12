@@ -23,5 +23,5 @@ ID 生成器
 #### Default
 
 ```ts
-generateId();
+generateId()
 ```

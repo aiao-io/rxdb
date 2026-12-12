@@ -1,15 +1,15 @@
 ---
-sidebar_label: 'RxDBResource⟨T⟩'
+sidebar_label: "RxDBResource⟨T⟩"
 ---
 
 # RxDBResource`<T>`
 
-Defined in: [rx-angular/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L23)
+Defined in: [rx-angular/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L23)
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Properties
@@ -20,11 +20,11 @@ Defined in: [rx-angular/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/9d98
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L27)
+Defined in: [rx-angular/src/hooks.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L27)
 
 资源的错误
 
----
+***
 
 ### hasValue \{#hasvalue\}
 
@@ -32,11 +32,11 @@ Defined in: [rx-angular/src/hooks.ts:27](https://github.com/aiao-io/rx/blob/9d98
 readonly hasValue: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L33)
+Defined in: [rx-angular/src/hooks.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L33)
 
 资源是否有值
 
----
+***
 
 ### isEmpty \{#isempty\}
 
@@ -44,11 +44,11 @@ Defined in: [rx-angular/src/hooks.ts:33](https://github.com/aiao-io/rx/blob/9d98
 readonly isEmpty: Signal<boolean | undefined>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L31)
+Defined in: [rx-angular/src/hooks.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L31)
 
 资源是否为空
 
----
+***
 
 ### isLoading \{#isloading\}
 
@@ -56,11 +56,11 @@ Defined in: [rx-angular/src/hooks.ts:31](https://github.com/aiao-io/rx/blob/9d98
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L29)
+Defined in: [rx-angular/src/hooks.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L29)
 
 资源的加载状态
 
----
+***
 
 ### value \{#value\}
 
@@ -68,6 +68,6 @@ Defined in: [rx-angular/src/hooks.ts:29](https://github.com/aiao-io/rx/blob/9d98
 readonly value: Signal<T>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:25](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L25)
+Defined in: [rx-angular/src/hooks.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L25)
 
 资源的值

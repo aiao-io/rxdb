@@ -4,7 +4,7 @@
 function useRxDBRef(): RxDBRef<RxDB>;
 ```
 
-Defined in: [rx-vue/src/rx-vue.ts:210](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/rx-vue.ts#L210)
+Defined in: [rx-vue/src/rx-vue.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/rx-vue.ts#L210)
 
 获取已提供的 RxDB 响应式引用。
 

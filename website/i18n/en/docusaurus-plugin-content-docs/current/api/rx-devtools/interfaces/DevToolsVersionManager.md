@@ -1,6 +1,6 @@
 # DevToolsVersionManager
 
-Defined in: [rx-devtools/src/connector-types.ts:53](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L53)
+Defined in: [rx-devtools/src/connector-types.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L53)
 
 DevTools 实际调用的分支写操作子集。
 
@@ -25,21 +25,21 @@ DevTools 实际调用的分支写操作子集。
 createBranch(name): Promise<unknown>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L57)
+Defined in: [rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L57)
 
 按名字建分支。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
----
+***
 
 ### removeBranch() \{#removebranch\}
 
@@ -47,21 +47,21 @@ Defined in: [rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/r
 removeBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L59)
+Defined in: [rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L59)
 
 删除指定分支。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `branchId` | `string` |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
----
+***
 
 ### switchBranch() \{#switchbranch\}
 
@@ -69,14 +69,14 @@ Defined in: [rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/r
 switchBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L55)
+Defined in: [rx-devtools/src/connector-types.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L55)
 
 切到指定分支。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `branchId` | `string` |
 
 #### Returns

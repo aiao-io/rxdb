@@ -1,6 +1,6 @@
 # WorktreeTableSetHooks
 
-Defined in: [rx/src/rx-plugin.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L14)
+Defined in: [rx/src/rx-plugin.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L14)
 
 插件对可写检出位那套表的贡献（US-314 B2.5）。
 
@@ -17,22 +17,22 @@ Defined in: [rx/src/rx-plugin.ts:14](https://github.com/aiao-io/rx/blob/167a80d1
 created(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L21)
+Defined in: [rx/src/rx-plugin.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L21)
 
 一套可写检出位的表刚建好、播完种，还在建它的那笔事务里。
 
 #### Parameters
 
-| Parameter  | Type                                                               | Description                                                                          |
-| ---------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 建表的那笔事务；在它上面建附属对象，抛错整笔回滚                                     |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)          | 刚建好的那套表。执行器的 `tableSet` 是发起事务的实例挂的那套（通常是主表集），不是它 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 建表的那笔事务；在它上面建附属对象，抛错整笔回滚 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 刚建好的那套表。执行器的 `tableSet` 是发起事务的实例挂的那套（通常是主表集），不是它 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### fingerprint() \{#fingerprint\}
 
@@ -40,14 +40,14 @@ Defined in: [rx/src/rx-plugin.ts:21](https://github.com/aiao-io/rx/blob/167a80d1
 fingerprint(tableSet): string;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L32)
+Defined in: [rx/src/rx-plugin.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L32)
 
 本插件在这套表上建的附属对象长什么样（US-314 B2.6），并进检出位的指纹。
 
 #### Parameters
 
-| Parameter  | Type                                                      | Description                    |
-| ---------- | --------------------------------------------------------- | ------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 那套表；只看它的成员，不看后缀 |
 
 #### Returns

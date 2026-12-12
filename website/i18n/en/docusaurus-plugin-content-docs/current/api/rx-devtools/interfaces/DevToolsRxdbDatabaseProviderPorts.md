@@ -1,6 +1,6 @@
 # DevToolsRxdbDatabaseProviderPorts
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L58)
+Defined in: [rx-devtools/src/rx/database-provider.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L58)
 
 `database` provider 的构造端口。
 
@@ -12,11 +12,11 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:58](https://github.com/aiao
 readonly canClearI18nMissing?: boolean;
 ```
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:92](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L92)
+Defined in: [rx-devtools/src/rx/database-provider.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L92)
 
 当前session确实允许清空诊断。
 
----
+***
 
 ### getEntityMetadata \{#getentitymetadata\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:92](https://github.com/aiao
 getEntityMetadata: GetEntityMetadataFn;
 ```
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L77)
+Defined in: [rx-devtools/src/rx/database-provider.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L77)
 
 实体元数据读取函数；异常按上游语义透传（不遮罩等于明文泄漏）。
 
----
+***
 
 ### i18n? \{#i18n\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:77](https://github.com/aiao
 readonly i18n?: DevToolsI18nPort;
 ```
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:90](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L90)
+Defined in: [rx-devtools/src/rx/database-provider.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L90)
 
 应用显式提供的国际化运行时。
 
----
+***
 
 ### runtime \{#runtime\}
 
@@ -48,7 +48,7 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:90](https://github.com/aiao
 readonly runtime: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L80)
+Defined in: [rx-devtools/src/rx/database-provider.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L80)
 
 仅用于 descriptor 显示。
 
@@ -60,22 +60,22 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:80](https://github.com/aiao
 emitEvent(eventType, data): void;
 ```
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:88](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L88)
+Defined in: [rx-devtools/src/rx/database-provider.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L88)
 
 把一条已遮罩、已序列化的 RxDB 事件推给对端。
 
 #### Parameters
 
-| Parameter   | Type      | Description                  |
-| ----------- | --------- | ---------------------------- |
-| `eventType` | `string`  | `RxDBEventMap` 的键。        |
-| `data`      | `unknown` | 事件载荷；调用方不再持有它。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `eventType` | `string` | `RxDBEventMap` 的键。 |
+| `data` | `unknown` | 事件载荷；调用方不再持有它。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### getRxDB() \{#getrxdb\}
 
@@ -83,7 +83,7 @@ Defined in: [rx-devtools/src/rx/database-provider.ts:88](https://github.com/aiao
 getRxDB(): DevToolsRxDB | undefined;
 ```
 
-Defined in: [rx-devtools/src/rx/database-provider.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/rx/database-provider.ts#L74)
+Defined in: [rx-devtools/src/rx/database-provider.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/rx/database-provider.ts#L74)
 
 取当前 RxDB 实例。
 

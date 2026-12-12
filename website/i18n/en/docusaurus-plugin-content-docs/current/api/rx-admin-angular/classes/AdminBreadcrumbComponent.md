@@ -1,6 +1,6 @@
 # AdminBreadcrumbComponent
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:17](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L17)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L17)
 
 面包屑：当前页在菜单中的路径。偏好关闭、只有一级且要求隐藏、或没有匹配时不渲染。
 
@@ -30,9 +30,9 @@ protected readonly breadcrumb: Signal<{
 }>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L23)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L23)
 
----
+***
 
 ### items \{#items\}
 
@@ -40,9 +40,9 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:23](https://git
 protected readonly items: Signal<BreadcrumbItem<LucideIconInput>[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:21](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L21)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L21)
 
----
+***
 
 ### prefs \{#prefs\}
 
@@ -50,9 +50,9 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:21](https://git
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L22)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L22)
 
----
+***
 
 ### t \{#t\}
 
@@ -60,22 +60,22 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:22](https://git
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L20)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L20)
 
 翻译外壳文案。
 
 #### Parameters
 
-| Parameter | Type                                | Description |
-| --------- | ----------------------------------- | ----------- |
-| `key`     | `string`                            | 文案键。    |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | `string` | 文案键。 |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### visible \{#visible\}
 
@@ -83,7 +83,7 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:20](https://git
 protected readonly visible: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L24)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L24)
 
 ## Methods
 
@@ -93,14 +93,14 @@ Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:24](https://git
 protected go(event, item): void;
 ```
 
-Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L30)
+Defined in: [rx-admin-angular/src/layout/breadcrumb.component.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/breadcrumb.component.ts#L30)
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
-| `event`   | `MouseEvent`                                                                            |
-| `item`    | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`LucideIconInput`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `MouseEvent` |
+| `item` | [`BreadcrumbItem`](/api/rx-admin/interfaces/BreadcrumbItem.md)&lt;`LucideIconInput`&gt; |
 
 #### Returns
 

@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'SuccessResult⟨T⟩'
+sidebar_label: "SuccessResult⟨T⟩"
 ---
 
 # SuccessResult`<T>`
 
-Defined in: [utils/src/type-definition/result-types.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/type-definition/result-types.ts#L4)
+Defined in: [utils/src/type-definition/result-types.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/type-definition/result-types.ts#L4)
 
 成功结果。
 
 ## Type Parameters
 
-| Type Parameter                    | Default type |
-| --------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | `unknown` |
 
 ## Properties
 
@@ -22,4 +22,4 @@ Defined in: [utils/src/type-definition/result-types.ts:4](https://github.com/aia
 data: T;
 ```
 
-Defined in: [utils/src/type-definition/result-types.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/type-definition/result-types.ts#L5)
+Defined in: [utils/src/type-definition/result-types.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/type-definition/result-types.ts#L5)

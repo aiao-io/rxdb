@@ -1,6 +1,6 @@
 # RxDBBranch
 
-Defined in: [rx/src/system/branch.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L138)
+Defined in: [rx/src/system/branch.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L138)
 
 分支表
 
@@ -56,11 +56,11 @@ new RxDBBranch(): RxDBBranch;
 activated: boolean;
 ```
 
-Defined in: [rx/src/system/branch.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L157)
+Defined in: [rx/src/system/branch.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L157)
 
 是否激活
 
----
+***
 
 ### activeKey? \{#activekey\}
 
@@ -68,7 +68,7 @@ Defined in: [rx/src/system/branch.ts:157](https://github.com/aiao-io/rx/blob/167
 activeKey?: string | null;
 ```
 
-Defined in: [rx/src/system/branch.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L176)
+Defined in: [rx/src/system/branch.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L176)
 
 持有键：主检出位停在本分支时为 `ACTIVE_BRANCH_KEY`，被可写检出位持有时为那个检出位的持有键，
 没人持有时为 `null`
@@ -87,7 +87,7 @@ Defined in: [rx/src/system/branch.ts:176](https://github.com/aiao-io/rx/blob/167
 先过 `WorktreeBranchHeldError.throwIfHeld`：点亮写的是哨兵，正好把持有键覆盖掉，唯一约束撞不上。
 清旧哨兵也只能按值清，按「非空」清会连持有键一起抹掉。
 
----
+***
 
 ### changes$ \{#changes\}
 
@@ -95,11 +95,11 @@ Defined in: [rx/src/system/branch.ts:176](https://github.com/aiao-io/rx/blob/167
 changes$: RelationEntitiesObservable<typeof RxDBChange>;
 ```
 
-Defined in: [rx/src/system/branch.ts:208](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L208)
+Defined in: [rx/src/system/branch.ts:208](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L208)
 
 变更
 
----
+***
 
 ### children$ \{#children\}
 
@@ -107,11 +107,11 @@ Defined in: [rx/src/system/branch.ts:208](https://github.com/aiao-io/rx/blob/167
 children$: RelationEntitiesObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/branch.ts:218](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L218)
+Defined in: [rx/src/system/branch.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L218)
 
 子分支
 
----
+***
 
 ### createdAt? \{#createdat\}
 
@@ -119,17 +119,17 @@ Defined in: [rx/src/system/branch.ts:218](https://github.com/aiao-io/rx/blob/167
 createdAt?: Date | null;
 ```
 
-Defined in: [rx/src/system/branch.ts:192](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L192)
+Defined in: [rx/src/system/branch.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L192)
 
 创建时间
 
 #### Default
 
 ```ts
-new Date();
+new Date()
 ```
 
----
+***
 
 ### fromChangeId? \{#fromchangeid\}
 
@@ -137,11 +137,11 @@ new Date();
 fromChangeId?: number | null;
 ```
 
-Defined in: [rx/src/system/branch.ts:186](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L186)
+Defined in: [rx/src/system/branch.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L186)
 
 来源变更 ID
 
----
+***
 
 ### id \{#id\}
 
@@ -149,11 +149,11 @@ Defined in: [rx/src/system/branch.ts:186](https://github.com/aiao-io/rx/blob/167
 id: string;
 ```
 
-Defined in: [rx/src/system/branch.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L143)
+Defined in: [rx/src/system/branch.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L143)
 
 id
 
----
+***
 
 ### local \{#local\}
 
@@ -161,11 +161,11 @@ id
 local: boolean;
 ```
 
-Defined in: [rx/src/system/branch.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L147)
+Defined in: [rx/src/system/branch.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L147)
 
 本地分支
 
----
+***
 
 ### parent$ \{#parent\}
 
@@ -173,11 +173,11 @@ Defined in: [rx/src/system/branch.ts:147](https://github.com/aiao-io/rx/blob/167
 parent$: RelationEntityObservable<typeof RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/branch.ts:203](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L203)
+Defined in: [rx/src/system/branch.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L203)
 
 父分支
 
----
+***
 
 ### parentId? \{#parentid\}
 
@@ -185,11 +185,11 @@ Defined in: [rx/src/system/branch.ts:203](https://github.com/aiao-io/rx/blob/167
 parentId?: string | null;
 ```
 
-Defined in: [rx/src/system/branch.ts:181](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L181)
+Defined in: [rx/src/system/branch.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L181)
 
 父分支 ID
 
----
+***
 
 ### remote \{#remote\}
 
@@ -197,11 +197,11 @@ Defined in: [rx/src/system/branch.ts:181](https://github.com/aiao-io/rx/blob/167
 remote: boolean;
 ```
 
-Defined in: [rx/src/system/branch.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L152)
+Defined in: [rx/src/system/branch.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L152)
 
 线上已有分支
 
----
+***
 
 ### remove \{#remove\}
 
@@ -209,7 +209,7 @@ Defined in: [rx/src/system/branch.ts:152](https://github.com/aiao-io/rx/blob/167
 remove: () => Promise<RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/branch.ts:269](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L269)
+Defined in: [rx/src/system/branch.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L269)
 
 删除
 
@@ -217,7 +217,7 @@ Defined in: [rx/src/system/branch.ts:269](https://github.com/aiao-io/rx/blob/167
 
 `Promise`&lt;`RxDBBranch`&gt;
 
----
+***
 
 ### reset \{#reset\}
 
@@ -225,7 +225,7 @@ Defined in: [rx/src/system/branch.ts:269](https://github.com/aiao-io/rx/blob/167
 reset: () => void;
 ```
 
-Defined in: [rx/src/system/branch.ts:273](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L273)
+Defined in: [rx/src/system/branch.ts:273](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L273)
 
 重置数据
 
@@ -233,7 +233,7 @@ Defined in: [rx/src/system/branch.ts:273](https://github.com/aiao-io/rx/blob/167
 
 `void`
 
----
+***
 
 ### save \{#save\}
 
@@ -241,7 +241,7 @@ Defined in: [rx/src/system/branch.ts:273](https://github.com/aiao-io/rx/blob/167
 save: () => Promise<RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/branch.ts:277](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L277)
+Defined in: [rx/src/system/branch.ts:277](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L277)
 
 保存
 
@@ -249,7 +249,7 @@ Defined in: [rx/src/system/branch.ts:277](https://github.com/aiao-io/rx/blob/167
 
 `Promise`&lt;`RxDBBranch`&gt;
 
----
+***
 
 ### syncs$ \{#syncs\}
 
@@ -257,11 +257,11 @@ Defined in: [rx/src/system/branch.ts:277](https://github.com/aiao-io/rx/blob/167
 syncs$: RelationEntitiesObservable<typeof RxDBSync>;
 ```
 
-Defined in: [rx/src/system/branch.ts:213](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L213)
+Defined in: [rx/src/system/branch.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L213)
 
 syncs - 此分支的 Repository 同步记录
 
----
+***
 
 ### updatedAt? \{#updatedat\}
 
@@ -269,17 +269,17 @@ syncs - 此分支的 Repository 同步记录
 updatedAt?: Date | null;
 ```
 
-Defined in: [rx/src/system/branch.ts:198](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L198)
+Defined in: [rx/src/system/branch.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L198)
 
 更新时间
 
 #### Default
 
 ```ts
-new Date();
+new Date()
 ```
 
----
+***
 
 ### \[ENTITY\_STATIC\_TYPES\] \{#entity_static_types\}
 
@@ -287,9 +287,9 @@ new Date();
 static [ENTITY_STATIC_TYPES]: RxDBBranchStaticTypes;
 ```
 
-Defined in: [rx/src/system/branch.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L139)
+Defined in: [rx/src/system/branch.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L139)
 
----
+***
 
 ### count \{#count\}
 
@@ -297,21 +297,21 @@ Defined in: [rx/src/system/branch.ts:139](https://github.com/aiao-io/rx/blob/167
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [rx/src/system/branch.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L224)
+Defined in: [rx/src/system/branch.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L224)
 
 count 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                    | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`CountOptions`](/api/rx/interfaces/CountOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项 |
 
 #### Returns
 
 `Observable`&lt;`number`&gt;
 
----
+***
 
 ### find \{#find\}
 
@@ -319,21 +319,21 @@ count 查询
 static find: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [rx/src/system/branch.ts:229](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L229)
+Defined in: [rx/src/system/branch.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L229)
 
 find 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                              | Description |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`[]&gt;
 
----
+***
 
 ### findAll \{#findall\}
 
@@ -341,21 +341,21 @@ find 查询
 static findAll: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [rx/src/system/branch.ts:236](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L236)
+Defined in: [rx/src/system/branch.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L236)
 
 findAll 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                    | Description |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`FindAllOptions`](/api/rx/interfaces/FindAllOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`[]&gt;
 
----
+***
 
 ### findByCursor \{#findbycursor\}
 
@@ -363,21 +363,21 @@ findAll 查询
 static findByCursor: (options) => Observable<RxDBBranch[]>;
 ```
 
-Defined in: [rx/src/system/branch.ts:243](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L243)
+Defined in: [rx/src/system/branch.ts:243](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L243)
 
 findByCursor 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                              | Description |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`FindByCursorOptions`](/api/rx/interfaces/FindByCursorOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`[]&gt;
 
----
+***
 
 ### findOne \{#findone\}
 
@@ -385,21 +385,21 @@ findByCursor 查询
 static findOne: (options) => Observable<RxDBBranch | null>;
 ```
 
-Defined in: [rx/src/system/branch.ts:250](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L250)
+Defined in: [rx/src/system/branch.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L250)
 
 findOne 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                    | Description |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`FindOneOptions`](/api/rx/interfaces/FindOneOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch` \| `null`&gt;
 
----
+***
 
 ### findOneOrFail \{#findoneorfail\}
 
@@ -407,21 +407,21 @@ findOne 查询
 static findOneOrFail: (options) => Observable<RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/branch.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L257)
+Defined in: [rx/src/system/branch.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L257)
 
 findOneOrFail 查询
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                | Description |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;_typeof_ `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`FindOneOrFailOptions`](/api/rx/interfaces/FindOneOrFailOptions.md)&lt;*typeof* `RxDBBranch`, [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md), [`RxDBBranchOrderByField`](/api/rx/type-aliases/RxDBBranchOrderByField.md)&gt; | 查询选项 |
 
 #### Returns
 
 `Observable`&lt;`RxDBBranch`&gt;
 
----
+***
 
 ### get \{#get\}
 
@@ -429,15 +429,15 @@ findOneOrFail 查询
 static get: (options) => Observable<RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/branch.ts:264](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/branch.ts#L264)
+Defined in: [rx/src/system/branch.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/branch.ts#L264)
 
 get 查询
 
 #### Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `options` | `string` | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | `string` | 查询选项 |
 
 #### Returns
 

@@ -1,17 +1,17 @@
 ---
-sidebar_label: 'FixedRowDragOptions⟨Id⟩'
+sidebar_label: "FixedRowDragOptions⟨Id⟩"
 ---
 
 # FixedRowDragOptions`<Id>`
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L27)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L27)
 
 [FixedRowDrag](/api/utils/classes/FixedRowDrag.md) 的构造参数。
 
 ## Type Parameters
 
-| Type Parameter                      |
-| ----------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-id"></a> `Id` |
 
 ## Properties
@@ -22,7 +22,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:27](https://github.com/aiao-io
 ids: () => readonly Id[];
 ```
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L38)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L38)
 
 列表当前的 id 序列（与渲染顺序一致）。起拖时取快照；拖拽中每帧、每次指针移动与松手时复核，
 一旦与快照不同（插入、删除、切组、重排）就取消会话、不回调 `onDrop`
@@ -31,7 +31,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:38](https://github.com/aiao-io
 
 readonly `Id`[]
 
----
+***
 
 ### listElement \{#listelement\}
 
@@ -39,7 +39,7 @@ readonly `Id`[]
 listElement: () => HTMLElement;
 ```
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L33)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L33)
 
 列表本体（全部行的总高度容器）；落点按指针相对它顶边的偏移换算
 
@@ -47,7 +47,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:33](https://github.com/aiao-io
 
 `HTMLElement`
 
----
+***
 
 ### onChange \{#onchange\}
 
@@ -55,21 +55,21 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:33](https://github.com/aiao-io
 onChange: (state) => void;
 ```
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L40)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L40)
 
 落点变化时回调；拖拽结束（松手或取消）时回调 `null`
 
 #### Parameters
 
-| Parameter | Type                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| `state`   | [`FixedRowDragState`](/api/utils/interfaces/FixedRowDragState.md) \| `null` |
+| Parameter | Type |
+| ------ | ------ |
+| `state` | [`FixedRowDragState`](/api/utils/interfaces/FixedRowDragState.md) \| `null` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onDrop \{#ondrop\}
 
@@ -77,21 +77,21 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:40](https://github.com/aiao-io
 onDrop: (drop) => void;
 ```
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L42)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L42)
 
 松手且列表未变时回调落点
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `drop`    | [`FixedRowDrop`](/api/utils/interfaces/FixedRowDrop.md)&lt;`Id`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `drop` | [`FixedRowDrop`](/api/utils/interfaces/FixedRowDrop.md)&lt;`Id`&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### rowHeight \{#rowheight\}
 
@@ -99,11 +99,11 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:42](https://github.com/aiao-io
 rowHeight: number;
 ```
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L29)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L29)
 
 行高（px），必须是正有限数；虚拟列表的 itemSize
 
----
+***
 
 ### scrollElement \{#scrollelement\}
 
@@ -111,7 +111,7 @@ Defined in: [utils/src/@browser/fixed-row-drag.ts:29](https://github.com/aiao-io
 scrollElement: () => HTMLElement;
 ```
 
-Defined in: [utils/src/@browser/fixed-row-drag.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/fixed-row-drag.ts#L31)
+Defined in: [utils/src/@browser/fixed-row-drag.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/fixed-row-drag.ts#L31)
 
 滚动容器；贴近它的上下沿时自动滚动。传函数是因为框架里元素引用常常晚于控制器创建
 

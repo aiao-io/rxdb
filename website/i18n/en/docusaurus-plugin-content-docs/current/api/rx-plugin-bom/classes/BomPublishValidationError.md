@@ -1,6 +1,6 @@
 # BomPublishValidationError
 
-Defined in: [rx-plugin-bom/src/types.ts:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L49)
+Defined in: [rx-plugin-bom/src/types.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L49)
 
 发布转移的聚合校验失败（US-507 AC#5）。
 
@@ -21,14 +21,14 @@ Defined in: [rx-plugin-bom/src/types.ts:49](https://github.com/aiao-io/rx/blob/9
 new BomPublishValidationError(subject, detail): BomPublishValidationError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L50)
+Defined in: [rx-plugin-bom/src/types.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L50)
 
 #### Parameters
 
-| Parameter | Type     | Description                                   |
-| --------- | -------- | --------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `subject` | `string` | 校验点（如 `item_revision` / `bom_header`）。 |
-| `detail`  | `string` | -                                             |
+| `detail` | `string` | - |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`cause`](/api/rx-plugin-bom/classes/BomError.md#cause)
 
----
+***
 
 ### detail \{#detail\}
 
@@ -60,9 +60,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:53](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L53)
+Defined in: [rx-plugin-bom/src/types.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L53)
 
----
+***
 
 ### message \{#message\}
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`message`](/api/rx-plugin-bom/classes/BomError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`name`](/api/rx-plugin-bom/classes/BomError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -104,7 +104,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`stack`](/api/rx-plugin-bom/classes/BomError.md#stack)
 
----
+***
 
 ### subject \{#subject\}
 
@@ -112,11 +112,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L52)
+Defined in: [rx-plugin-bom/src/types.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L52)
 
 校验点（如 `item_revision` / `bom_header`）。
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -157,7 +157,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -196,9 +196,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -209,7 +209,7 @@ a();
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -221,9 +221,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

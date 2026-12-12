@@ -4,7 +4,7 @@
 function pick<T, Keys>(obj, keys): Pick<T, Keys>;
 ```
 
-Defined in: [utils/src/object/pick.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/pick.ts#L25)
+Defined in: [utils/src/object/pick.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/pick.ts#L25)
 
 从对象中选取指定的属性，创建并返回一个新对象
 只包含指定的自有属性，忽略继承属性和不存在的属性
@@ -12,17 +12,17 @@ Defined in: [utils/src/object/pick.ts:25](https://github.com/aiao-io/rx/blob/167
 
 ## Type Parameters
 
-| Type Parameter                                                                     | Description            |
-| ---------------------------------------------------------------------------------- | ---------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `object`                               | 输入对象的类型         |
-| <a id="type-parameter-keys"></a> `Keys` _extends_ `string` \| `number` \| `symbol` | 要选取的属性键集合类型 |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* `object` | 输入对象的类型 |
+| <a id="type-parameter-keys"></a> `Keys` *extends* `string` \| `number` \| `symbol` | 要选取的属性键集合类型 |
 
 ## Parameters
 
-| Parameter | Type     | Description                              |
-| --------- | -------- | ---------------------------------------- |
-| `obj`     | `T`      | 源对象，如果为null/undefined则返回空对象 |
-| `keys`    | `Keys`[] | 要选取的属性键数组                       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `obj` | `T` | 源对象，如果为null/undefined则返回空对象 |
+| `keys` | `Keys`[] | 要选取的属性键数组 |
 
 ## Returns
 

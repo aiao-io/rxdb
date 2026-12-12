@@ -1,6 +1,6 @@
 # CatalogMessage
 
-Defined in: [rx-i18n/src/catalog.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L18)
+Defined in: [rx-i18n/src/catalog.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L18)
 
 单条目录消息的结构。
 
@@ -12,11 +12,11 @@ Defined in: [rx-i18n/src/catalog.ts:18](https://github.com/aiao-io/rx/blob/9d98c
 readonly key: string;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L24)
+Defined in: [rx-i18n/src/catalog.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L24)
 
 文案键。
 
----
+***
 
 ### locale \{#locale\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-i18n/src/catalog.ts:24](https://github.com/aiao-io/rx/blob/9d98c
 readonly locale: string;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L20)
+Defined in: [rx-i18n/src/catalog.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L20)
 
 规范化语言。
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-i18n/src/catalog.ts:20](https://github.com/aiao-io/rx/blob/9d98c
 readonly namespace: string;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L22)
+Defined in: [rx-i18n/src/catalog.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L22)
 
 命名空间。
 
----
+***
 
 ### value \{#value\}
 
@@ -48,6 +48,6 @@ Defined in: [rx-i18n/src/catalog.ts:22](https://github.com/aiao-io/rx/blob/9d98c
 readonly value: string;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L26)
+Defined in: [rx-i18n/src/catalog.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L26)
 
 ICU 源文案。

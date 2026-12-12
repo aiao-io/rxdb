@@ -1,6 +1,6 @@
 # EntityDetailController
 
-Defined in: [rx-model/src/entity-detail/headless.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L32)
+Defined in: [rx-model/src/entity-detail/headless.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L32)
 
 详情页的 Tab、草稿、保存与取消状态。
 
@@ -12,12 +12,12 @@ Defined in: [rx-model/src/entity-detail/headless.ts:32](https://github.com/aiao-
 new EntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L52)
+Defined in: [rx-model/src/entity-detail/headless.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L52)
 
 #### Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`EntityDetailControllerOptions`](/api/rx-model/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns
@@ -32,7 +32,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:52](https://github.com/aiao-
 readonly form: EntityFormController;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L45)
+Defined in: [rx-model/src/entity-detail/headless.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L45)
 
 同一详情实例使用的共享表单控制器。
 
@@ -46,7 +46,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:45](https://github.com/aiao-
 get snapshot(): EntityDetailSnapshot;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L48)
+Defined in: [rx-model/src/entity-detail/headless.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L48)
 
 读取详情页当前状态。
 
@@ -62,7 +62,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:48](https://github.com/aiao-
 cancel(): void;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L88)
+Defined in: [rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L88)
 
 恢复最近宿主输入，并使正在保存的旧会话失效。
 
@@ -70,7 +70,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-
 
 `void`
 
----
+***
 
 ### close() \{#close\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:88](https://github.com/aiao-
 close(): void;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L140)
+Defined in: [rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L140)
 
 关闭当前详情会话，使迟到保存不能关闭后续会话。
 
@@ -86,7 +86,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao
 
 `void`
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:140](https://github.com/aiao
 dispose(): void;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L154)
+Defined in: [rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L154)
 
 释放表单订阅和资源，阻止迟到任务更新。
 
@@ -102,7 +102,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao
 
 `void`
 
----
+***
 
 ### open() \{#open\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:154](https://github.com/aiao
 open(): void;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L147)
+Defined in: [rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L147)
 
 打开一个新的详情会话。
 
@@ -118,7 +118,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao
 
 `void`
 
----
+***
 
 ### save() \{#save\}
 
@@ -126,21 +126,21 @@ Defined in: [rx-model/src/entity-detail/headless.ts:147](https://github.com/aiao
 save(onSave?): Promise<EntityFormSubmitResult>;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L95)
+Defined in: [rx-model/src/entity-detail/headless.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L95)
 
 持久化当前草稿；重入、过期会话和销毁后的迟到结果均不会回写界面。
 
 #### Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `onSave?` | (`result`) => `void` \| `Promise`&lt;`void`&gt; |
 
 #### Returns
 
 `Promise`&lt;[`EntityFormSubmitResult`](/api/rx-model/type-aliases/EntityFormSubmitResult.md)&gt;
 
----
+***
 
 ### selectTab() \{#selecttab\}
 
@@ -148,26 +148,26 @@ Defined in: [rx-model/src/entity-detail/headless.ts:95](https://github.com/aiao-
 selectTab(key): void;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L71)
+Defined in: [rx-model/src/entity-detail/headless.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L71)
 
 激活已声明的 Tab，未知 key 会抛错。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setField() \{#setfield\}
 
 ```ts
-setField(field, value):
+setField(field, value): 
   | {
   event: FormFieldChangeEvent;
   ok: true;
@@ -178,29 +178,29 @@ setField(field, value):
 };
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L78)
+Defined in: [rx-model/src/entity-detail/headless.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L78)
 
 沿用表单的严格解析和只读约束修改字段。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `field`   | `string`  |
-| `value`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `field` | `string` |
+| `value` | `unknown` |
 
 #### Returns
 
-\| \{
-`event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
-`ok`: `true`;
+  \| \{
+  `event`: [`FormFieldChangeEvent`](/api/rx-model/interfaces/FormFieldChangeEvent.md);
+  `ok`: `true`;
 \}
-\| \{
-`ok`: `false`;
-`result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
+  \| \{
+  `ok`: `false`;
+  `result`: [`FormValidationResult`](/api/rx-model/interfaces/FormValidationResult.md);
 \}
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -208,21 +208,21 @@ Defined in: [rx-model/src/entity-detail/headless.ts:78](https://github.com/aiao-
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L65)
+Defined in: [rx-model/src/entity-detail/headless.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L65)
 
 订阅详情状态事件，返回取消订阅函数。
 
 #### Parameters
 
-| Parameter  | Type             |
-| ---------- | ---------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `listener` | `DetailListener` |
 
 #### Returns
 
 () => `void`
 
----
+***
 
 ### validate() \{#validate\}
 
@@ -230,7 +230,7 @@ Defined in: [rx-model/src/entity-detail/headless.ts:65](https://github.com/aiao-
 validate(): FormValidationResult;
 ```
 
-Defined in: [rx-model/src/entity-detail/headless.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/headless.ts#L83)
+Defined in: [rx-model/src/entity-detail/headless.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-detail/headless.ts#L83)
 
 校验当前草稿并同步字段错误。
 

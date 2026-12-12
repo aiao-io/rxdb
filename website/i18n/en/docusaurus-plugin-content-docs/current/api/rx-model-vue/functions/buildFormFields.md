@@ -1,7 +1,11 @@
 # buildFormFields()
 
 ```ts
-function buildFormFields(metadata, mode, i18n?): FormFieldConfig[];
+function buildFormFields(
+   metadata, 
+   mode, 
+   i18n?
+): FormFieldConfig[];
 ```
 
 Defined in: packages/rx-model/dist/entity-form/form-fields.d.ts:11
@@ -10,11 +14,11 @@ Defined in: packages/rx-model/dist/entity-form/form-fields.d.ts:11
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
-| `mode`     | [`FormMode`](/api/rx-model-vue/type-aliases/FormMode.md)   | 表单模式    |
-| `i18n?`    | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md)   | -           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
+| `mode` | [`FormMode`](/api/rx-model-vue/type-aliases/FormMode.md) | 表单模式 |
+| `i18n?` | [`ModelI18n`](/api/rx-model-vue/interfaces/ModelI18n.md) | - |
 
 ## Returns
 

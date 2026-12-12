@@ -4,15 +4,15 @@
 function getOptionGroupChildren(maxDepth?): string[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/field-tree.ts:359](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L359)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:359](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/field-tree.ts#L359)
 
 获取 CascadeSelect 的 optionGroupChildren 配置
 
 ## Parameters
 
-| Parameter   | Type     | Default value | Description       |
-| ----------- | -------- | ------------- | ----------------- |
-| `maxDepth?` | `number` | `10`          | 最大深度，默认 10 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `maxDepth?` | `number` | `10` | 最大深度，默认 10 |
 
 ## Returns
 

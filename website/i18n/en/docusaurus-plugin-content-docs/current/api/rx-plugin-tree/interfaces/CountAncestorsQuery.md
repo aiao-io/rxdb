@@ -1,19 +1,19 @@
 ---
-sidebar_label: 'CountAncestorsQuery⟨T⟩'
+sidebar_label: "CountAncestorsQuery⟨T⟩"
 ---
 
 # CountAncestorsQuery`<T>`
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L43)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L43)
 
 CountAncestors 查询任务
 统计指定实体的祖先节点数量
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,14 +23,14 @@ CountAncestors 查询任务
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L45)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L45)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'countAncestors';
+type: "countAncestors";
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L44)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L44)

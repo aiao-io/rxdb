@@ -5,7 +5,6 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:16
 标签（数组）输入编辑器
 
 浮层显示标签芯片 + 输入框，适合编辑 stringArray / numberArray 类型。
-
 - Enter 或逗号：添加当前输入为新标签
 - Backspace（输入框为空时）：移除最后一个标签
 - 点击 × ：移除对应标签
@@ -32,9 +31,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:25
 
 #### Parameters
 
-| Parameter | Type                                                       | Description                           |
-| --------- | ---------------------------------------------------------- | ------------------------------------- |
-| `mode?`   | [`TagsMode`](/api/rx-model-react/type-aliases/TagsMode.md) | 标签模式，'string'（默认）或 'number' |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `mode?` | [`TagsMode`](/api/rx-model-react/type-aliases/TagsMode.md) | 标签模式，'string'（默认）或 'number' |
 
 #### Returns
 
@@ -72,7 +71,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:29
 
 `IEditor.getValue`
 
----
+***
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -86,9 +85,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:33
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `el`      | `HTMLElement` \| `EventTarget` |
+| Parameter | Type |
+| ------ | ------ |
+| `el` | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -98,7 +97,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:33
 
 `IEditor.isEditorElement`
 
----
+***
 
 ### onEnd() \{#onend\}
 
@@ -118,7 +117,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:31
 
 `IEditor.onEnd`
 
----
+***
 
 ### onStart() \{#onstart\}
 
@@ -132,9 +131,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/tags-editor.d.ts:27
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `ctx`     | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

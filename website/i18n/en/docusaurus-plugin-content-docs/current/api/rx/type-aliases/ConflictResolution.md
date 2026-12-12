@@ -1,23 +1,23 @@
 # ConflictResolution
 
 ```ts
-type ConflictResolution =
+type ConflictResolution = 
   | {
-      type: 'KEEP_LOCAL';
-    }
+  type: "KEEP_LOCAL";
+}
   | {
-      type: 'KEEP_REMOTE';
-    }
+  type: "KEEP_REMOTE";
+}
   | {
-      merged: Record<string, unknown>;
-      type: 'MERGE';
-    }
+  merged: Record<string, unknown>;
+  type: "MERGE";
+}
   | {
-      type: 'DEFER';
-    };
+  type: "DEFER";
+};
 ```
 
-Defined in: [rx/src/sync-contract/conflict.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/conflict.ts#L47)
+Defined in: [rx/src/sync-contract/conflict.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/conflict.ts#L47)
 
 冲突解决结果
 

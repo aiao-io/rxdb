@@ -1,6 +1,6 @@
 # PersistedStateRegistry
 
-Defined in: [utils/src/@browser/persisted-state.ts:173](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/persisted-state.ts#L173)
+Defined in: [utils/src/@browser/persisted-state.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/persisted-state.ts#L173)
 
 按 `namespace` / `name` 两级复用的持久化状态注册表。
 
@@ -36,12 +36,12 @@ theme.set('light'); // 落盘到 'my-app:theme' 并通知订阅者
 new PersistedStateRegistry(options?): PersistedStateRegistry;
 ```
 
-Defined in: [utils/src/@browser/persisted-state.ts:180](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/persisted-state.ts#L180)
+Defined in: [utils/src/@browser/persisted-state.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/persisted-state.ts#L180)
 
 #### Parameters
 
-| Parameter  | Type                                                                                      | Description                                                                                |
-| ---------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`PersistedStateRegistryOptions`](/api/utils/interfaces/PersistedStateRegistryOptions.md) | 见 [PersistedStateRegistryOptions](/api/utils/interfaces/PersistedStateRegistryOptions.md) |
 
 #### Returns
@@ -54,29 +54,29 @@ Defined in: [utils/src/@browser/persisted-state.ts:180](https://github.com/aiao-
 
 ```ts
 entry<T>(
-   namespace,
-   name,
+   namespace, 
+   name, 
    initialValue
 ): PersistedStateEntry<T>;
 ```
 
-Defined in: [utils/src/@browser/persisted-state.ts:198](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/persisted-state.ts#L198)
+Defined in: [utils/src/@browser/persisted-state.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/persisted-state.ts#L198)
 
 取得（必要时创建）某个键的状态入口。
 
 #### Type Parameters
 
-| Type Parameter                    | Description |
-| --------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` | 状态值类型  |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | 状态值类型 |
 
 #### Parameters
 
-| Parameter      | Type     | Description                                        |
-| -------------- | -------- | -------------------------------------------------- |
-| `namespace`    | `string` | 命名空间；与 `name` 各自转义后组成持久化键         |
-| `name`         | `string` | 键名                                               |
-| `initialValue` | `T`      | **仅首次注册生效**的初值；盘上已有值时以盘上值为准 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 命名空间；与 `name` 各自转义后组成持久化键 |
+| `name` | `string` | 键名 |
+| `initialValue` | `T` | **仅首次注册生效**的初值；盘上已有值时以盘上值为准 |
 
 #### Returns
 
@@ -93,37 +93,37 @@ Defined in: [utils/src/@browser/persisted-state.ts:198](https://github.com/aiao-
 首次创建时会把解析出的初值**立即落盘一次**：这样「初值即约定」在盘上可见，
 也让 `undefined` 初值顺手清掉可能遗留的旧键。
 
----
+***
 
 ### find() \{#find\}
 
 ```ts
-find<T>(namespace, name):
+find<T>(namespace, name): 
   | PersistedStateEntry<T>
   | undefined;
 ```
 
-Defined in: [utils/src/@browser/persisted-state.ts:227](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/persisted-state.ts#L227)
+Defined in: [utils/src/@browser/persisted-state.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/persisted-state.ts#L227)
 
 查已登记的状态入口，没有就返回 `undefined`。
 
 #### Type Parameters
 
-| Type Parameter                      | Description |
-| ----------------------------------- | ----------- |
-| <a id="type-parameter-t-1"></a> `T` | 状态值类型  |
+| Type Parameter | Description |
+| ------ | ------ |
+| <a id="type-parameter-t-1"></a> `T` | 状态值类型 |
 
 #### Parameters
 
-| Parameter   | Type     | Description |
-| ----------- | -------- | ----------- |
-| `namespace` | `string` | 命名空间    |
-| `name`      | `string` | 键名        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 命名空间 |
+| `name` | `string` | 键名 |
 
 #### Returns
 
-\| [`PersistedStateEntry`](/api/utils/interfaces/PersistedStateEntry.md)&lt;`T`&gt;
-\| `undefined`
+  \| [`PersistedStateEntry`](/api/utils/interfaces/PersistedStateEntry.md)&lt;`T`&gt;
+  \| `undefined`
 
 已登记时是 [PersistedStateRegistry.entry](#entry) 交出的**同一个**对象，否则 `undefined`
 

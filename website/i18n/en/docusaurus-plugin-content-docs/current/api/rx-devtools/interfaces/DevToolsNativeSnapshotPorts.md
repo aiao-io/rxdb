@@ -1,6 +1,6 @@
 # DevToolsNativeSnapshotPorts
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L64)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L64)
 
 原生快照来源的构造端口。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:64](https://github
 readonly lock: DevToolsSnapshotLock;
 ```
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:66](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L66)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L66)
 
 storage 全局独占锁。
 
@@ -24,7 +24,7 @@ storage 全局独占锁。
 epoch(): Promise<string>;
 ```
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L73)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L73)
 
 当前 capture epoch。
 
@@ -36,7 +36,7 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:73](https://github
 
 只要求「同一时点内两次调用相等」，不要求单调或可解析——本模块只做等值比较。
 
----
+***
 
 ### readCommittedFiles() \{#readcommittedfiles\}
 
@@ -44,21 +44,21 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:73](https://github
 readCommittedFiles(signal): Promise<readonly DevToolsSnapshotEntry[]>;
 ```
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L77)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L77)
 
 锁内读出全部**已提交**的逻辑文件；在途上传的临时产物不得出现。
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `signal`  | `AbortSignal` |
+| Parameter | Type |
+| ------ | ------ |
+| `signal` | `AbortSignal` |
 
 #### Returns
 
 `Promise`&lt;readonly [`DevToolsSnapshotEntry`](/api/rx-devtools/interfaces/DevToolsSnapshotEntry.md)[]&gt;
 
----
+***
 
 ### readMetadata() \{#readmetadata\}
 
@@ -66,15 +66,15 @@ Defined in: [rx-devtools/src/native/native-snapshot-source.ts:77](https://github
 readMetadata(signal): Promise<readonly DevToolsSnapshotEntry[]>;
 ```
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:75](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L75)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L75)
 
 锁内读出全部元数据行。
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `signal`  | `AbortSignal` |
+| Parameter | Type |
+| ------ | ------ |
+| `signal` | `AbortSignal` |
 
 #### Returns
 

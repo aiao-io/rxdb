@@ -1,6 +1,6 @@
 # SidebarDrag
 
-Defined in: [rx-admin/src/layout/sidebar-drag.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L18)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/sidebar-drag.ts#L18)
 
 一次侧栏宽度拖拽。
 
@@ -16,23 +16,23 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:18](https://github.com/aiao-io/
 
 ```ts
 new SidebarDrag(
-   preferences,
-   handle,
+   preferences, 
+   handle, 
    startX
 ): SidebarDrag;
 ```
 
-Defined in: [rx-admin/src/layout/sidebar-drag.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L38)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/sidebar-drag.ts#L38)
 
 开始一次拖动，宽度以此刻的偏好宽度为起点。
 
 #### Parameters
 
-| Parameter     | Type                                                            | Description                                                     |
-| ------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| `preferences` | [`PreferencesStore`](/api/rx-admin/classes/PreferencesStore.md) | 松手时提交宽度的偏好存储。                                      |
-| `handle`      | `Element`                                                       | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
-| `startX`      | `number`                                                        | 按下时的指针横坐标。                                            |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `preferences` | [`PreferencesStore`](/api/rx-admin/classes/PreferencesStore.md) | 松手时提交宽度的偏好存储。 |
+| `handle` | `Element` | 拖拽手柄，必须渲染在侧栏占位元素（`.admin-sidebar-slot`）之内。 |
+| `startX` | `number` | 按下时的指针横坐标。 |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:38](https://github.com/aiao-io/
 get width(): number;
 ```
 
-Defined in: [rx-admin/src/layout/sidebar-drag.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L27)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/sidebar-drag.ts#L27)
 
 当前宽度：拖动中是预览值，结束后停在最后一次的值。
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:27](https://github.com/aiao-io/
 cancel(): void;
 ```
 
-Defined in: [rx-admin/src/layout/sidebar-drag.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L71)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/sidebar-drag.ts#L71)
 
 放弃：撤掉预览，偏好保持拖动前的宽度。重复调用无效。
 
@@ -76,7 +76,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:71](https://github.com/aiao-io/
 
 `void`
 
----
+***
 
 ### end() \{#end\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:71](https://github.com/aiao-io/
 end(): void;
 ```
 
-Defined in: [rx-admin/src/layout/sidebar-drag.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L62)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/sidebar-drag.ts#L62)
 
 松手：把预览宽度提交到偏好，并撤掉预览。重复调用无效。
 
@@ -92,7 +92,7 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:62](https://github.com/aiao-io/
 
 `void`
 
----
+***
 
 ### move() \{#move\}
 
@@ -100,14 +100,14 @@ Defined in: [rx-admin/src/layout/sidebar-drag.ts:62](https://github.com/aiao-io/
 move(clientX): number;
 ```
 
-Defined in: [rx-admin/src/layout/sidebar-drag.ts:53](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/sidebar-drag.ts#L53)
+Defined in: [rx-admin/src/layout/sidebar-drag.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/sidebar-drag.ts#L53)
 
 指针移动：按位移换算宽度（限制在 [SIDEBAR\_WIDTH\_RANGE](/api/rx-admin/variables/SIDEBAR_WIDTH_RANGE.md)）并预览。
 
 #### Parameters
 
-| Parameter | Type     | Description      |
-| --------- | -------- | ---------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `clientX` | `number` | 指针当前横坐标。 |
 
 #### Returns

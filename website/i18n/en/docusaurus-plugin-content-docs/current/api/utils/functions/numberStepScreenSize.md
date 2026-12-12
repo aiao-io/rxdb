@@ -1,21 +1,25 @@
 # numberStepScreenSize()
 
 ```ts
-function numberStepScreenSize(value, step?, devicePixelRatio?): number;
+function numberStepScreenSize(
+   value, 
+   step?, 
+   devicePixelRatio?
+): number;
 ```
 
-Defined in: [utils/src/number/numberStepScreenSize.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/number/numberStepScreenSize.ts#L16)
+Defined in: [utils/src/number/numberStepScreenSize.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/number/numberStepScreenSize.ts#L16)
 
 根据设备像素比调整数值后，按步长取整
 主要用于处理不同DPI屏幕下的尺寸计算，确保在高分辨率屏幕上保持合适的步长
 
 ## Parameters
 
-| Parameter           | Type     | Default value | Description                          |
-| ------------------- | -------- | ------------- | ------------------------------------ |
-| `value`             | `number` | `undefined`   | 原始数值                             |
-| `step?`             | `number` | `80`          | 步长间隔，默认80                     |
-| `devicePixelRatio?` | `number` | `1`           | 设备像素比，默认1，用于高DPI屏幕调整 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `value` | `number` | `undefined` | 原始数值 |
+| `step?` | `number` | `80` | 步长间隔，默认80 |
+| `devicePixelRatio?` | `number` | `1` | 设备像素比，默认1，用于高DPI屏幕调整 |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # EntityOperationRule
 
-Defined in: [rx/src/entity/entity-options.interface.ts:62](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L62)
+Defined in: [rx/src/entity/entity-options.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L62)
 
 规则形式的写权限：调用者在**这一行所属的作用域**上要有 `requires` 这项成员权限（US-029）
 
@@ -17,7 +17,7 @@ epic-015 的六项（`read` / `edit` / `comment` / `review` / `merge` / `manage`
 ## Example
 
 ```typescript
-permissions: `{ update: { requires: 'edit' } }`;
+permissions: `{ update: { requires: 'edit' } }`
 ```
 
 ## Properties
@@ -28,6 +28,6 @@ permissions: `{ update: { requires: 'edit' } }`;
 readonly requires: string;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:64](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L64)
+Defined in: [rx/src/entity/entity-options.interface.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L64)
 
 所需的成员权限名，非空字符串

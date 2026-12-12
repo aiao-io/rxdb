@@ -1,6 +1,6 @@
 # RxDBSyncIdentityBinding
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L147)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L147)
 
 本地库绑定的同步身份：单行，第一次与远端交换数据时写下（US-033）
 
@@ -30,11 +30,11 @@ new RxDBSyncIdentityBinding(): RxDBSyncIdentityBinding;
 createdAt: Date;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L155)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L155)
 
 创建时间
 
----
+***
 
 ### id \{#id\}
 
@@ -42,11 +42,11 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/ai
 id: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L149)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L149)
 
 固定为 `'singleton'`
 
----
+***
 
 ### identityFingerprint \{#identityfingerprint\}
 
@@ -54,23 +54,23 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/ai
 identityFingerprint: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L153)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L153)
 
 绑定身份的指纹，见 `identityFingerprint()`
 
----
+***
 
 ### identityKind \{#identitykind\}
 
 ```ts
-identityKind: 'anon' | 'user';
+identityKind: "anon" | "user";
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L151)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L151)
 
 绑定身份的种类
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -78,6 +78,6 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/ai
 updatedAt: Date;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L157)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L157)
 
 更新时间

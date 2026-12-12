@@ -1,17 +1,17 @@
 # WorkingTreeBranchFromCommitCheck
 
 ```ts
-type WorkingTreeBranchFromCommitCheck =
+type WorkingTreeBranchFromCommitCheck = 
   | {
-      ok: true;
-    }
+  ok: true;
+}
   | {
-      ok: false;
-      reason: WorkingTreeBranchFromCommitRejection;
-    };
+  ok: false;
+  reason: WorkingTreeBranchFromCommitRejection;
+};
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L38)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L38)
 
 [WorkingTreeManager.checkBranchFromCommit](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#checkbranchfromcommit) 的结果
 
@@ -33,7 +33,7 @@ readonly ok: true;
 
 判别位：能拿来建分支
 
----
+***
 
 ### Type Literal
 

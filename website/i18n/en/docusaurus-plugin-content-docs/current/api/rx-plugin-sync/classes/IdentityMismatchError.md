@@ -1,6 +1,6 @@
 # IdentityMismatchError
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:284](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/scoped-sync.ts#L284)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:284](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L284)
 
 本地库绑定的身份与当前会话的身份对不上
 
@@ -22,23 +22,23 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:284](https://github.com/aiao-io/r
 
 ```ts
 new IdentityMismatchError(
-   boundIdentityKind,
-   currentIdentityKind,
-   boundFingerprint,
+   boundIdentityKind, 
+   currentIdentityKind, 
+   boundFingerprint, 
    currentFingerprint
 ): IdentityMismatchError;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/scoped-sync.ts#L285)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L285)
 
 #### Parameters
 
-| Parameter             | Type                                                                           | Description          |
-| --------------------- | ------------------------------------------------------------------------------ | -------------------- |
-| `boundIdentityKind`   | [`ScopedIdentityKind`](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md) | 本地库绑定的身份种类 |
-| `currentIdentityKind` | [`ScopedIdentityKind`](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md) | 当前会话的身份种类   |
-| `boundFingerprint`    | `string`                                                                       | 本地库绑定的身份指纹 |
-| `currentFingerprint`  | `string`                                                                       | 当前会话的身份指纹   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `boundIdentityKind` | [`ScopedIdentityKind`](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md) | 本地库绑定的身份种类 |
+| `currentIdentityKind` | [`ScopedIdentityKind`](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md) | 当前会话的身份种类 |
+| `boundFingerprint` | `string` | 本地库绑定的身份指纹 |
+| `currentFingerprint` | `string` | 当前会话的身份指纹 |
 
 #### Returns
 
@@ -56,11 +56,11 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/r
 readonly boundFingerprint: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:291](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/scoped-sync.ts#L291)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:291](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L291)
 
 本地库绑定的身份指纹
 
----
+***
 
 ### boundIdentityKind \{#boundidentitykind\}
 
@@ -68,11 +68,11 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:291](https://github.com/aiao-io/r
 readonly boundIdentityKind: ScopedIdentityKind;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:287](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/scoped-sync.ts#L287)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L287)
 
 本地库绑定的身份种类
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -86,7 +86,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`cause`](/api/rx/classes/RxDBIdentityMismatchError.md#cause)
 
----
+***
 
 ### clientKey \{#clientkey\}
 
@@ -102,7 +102,7 @@ Defined in: packages/rx/dist/system/identity-binding.d.ts:105
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`clientKey`](/api/rx/classes/RxDBIdentityMismatchError.md#clientkey)
 
----
+***
 
 ### currentFingerprint \{#currentfingerprint\}
 
@@ -110,11 +110,11 @@ Defined in: packages/rx/dist/system/identity-binding.d.ts:105
 readonly currentFingerprint: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:293](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/scoped-sync.ts#L293)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:293](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L293)
 
 当前会话的身份指纹
 
----
+***
 
 ### currentIdentityKind \{#currentidentitykind\}
 
@@ -122,11 +122,11 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:293](https://github.com/aiao-io/r
 readonly currentIdentityKind: ScopedIdentityKind;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:289](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/scoped-sync.ts#L289)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L289)
 
 当前会话的身份种类
 
----
+***
 
 ### foundKeys \{#foundkeys\}
 
@@ -142,7 +142,7 @@ Defined in: packages/rx/dist/system/identity-binding.d.ts:107
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`foundKeys`](/api/rx/classes/RxDBIdentityMismatchError.md#foundkeys)
 
----
+***
 
 ### message \{#message\}
 
@@ -156,7 +156,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`message`](/api/rx/classes/RxDBIdentityMismatchError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -170,7 +170,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`name`](/api/rx/classes/RxDBIdentityMismatchError.md#name)
 
----
+***
 
 ### scopes? \{#scopes\}
 
@@ -199,7 +199,7 @@ readonly remote: string;
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`scopes`](/api/rx/classes/RxDBIdentityMismatchError.md#scopes)
 
----
+***
 
 ### source \{#source\}
 
@@ -215,7 +215,7 @@ Defined in: packages/rx/dist/system/identity-binding.d.ts:103
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`source`](/api/rx/classes/RxDBIdentityMismatchError.md#source)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -229,7 +229,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`stack`](/api/rx/classes/RxDBIdentityMismatchError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -270,7 +270,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -309,9 +309,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -322,7 +322,7 @@ a();
 
 [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`captureStackTrace`](/api/rx/classes/RxDBIdentityMismatchError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -334,9 +334,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

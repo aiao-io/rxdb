@@ -4,15 +4,15 @@
 function indexTextForFts(value): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L70)
+Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L70)
 
 索引侧变换：把文本中的每段连续 CJK 替换为空格分隔的 unigram + bigram 序列。
 
 ## Parameters
 
-| Parameter | Type     | Description  |
-| --------- | -------- | ------------ |
-| `value`   | `string` | 原始字段文本 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` | 原始字段文本 |
 
 ## Returns
 
@@ -34,5 +34,5 @@ CJK 段与紧邻的拉丁/数字之间会补一个空格（SQLC-013）：`unicod
 
 ```ts
 indexTextForFts('rxdb 全文搜索'); // 'rxdb 全文 文搜 搜索'
-indexTextForFts('rxdb搜索'); // 'rxdb 搜索'
+indexTextForFts('rxdb搜索');      // 'rxdb 搜索'
 ```

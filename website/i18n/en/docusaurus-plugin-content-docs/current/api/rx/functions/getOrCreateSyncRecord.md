@@ -1,20 +1,24 @@
 # getOrCreateSyncRecord()
 
 ```ts
-function getOrCreateSyncRecord(repoSyncRepo, params, instantiate): Promise<RxDBSync>;
+function getOrCreateSyncRecord(
+   repoSyncRepo, 
+   params, 
+   instantiate
+): Promise<RxDBSync>;
 ```
 
-Defined in: [rx/src/sync-contract/sync-record-utils.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-record-utils.ts#L124)
+Defined in: [rx/src/sync-contract/sync-record-utils.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-record-utils.ts#L124)
 
 取出（或首次创建）某个 repository/branch 的同步水位记录
 
 ## Parameters
 
-| Parameter      | Type                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `repoSyncRepo` | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;_typeof_ [`RxDBSync`](/api/rx/classes/RxDBSync.md)&gt; |
-| `params`       | `GetOrCreateSyncRecordParams`                                                                                |
-| `instantiate`  | () => [`RxDBSync`](/api/rx/classes/RxDBSync.md)                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `repoSyncRepo` | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;*typeof* [`RxDBSync`](/api/rx/classes/RxDBSync.md)&gt; |
+| `params` | `GetOrCreateSyncRecordParams` |
+| `instantiate` | () => [`RxDBSync`](/api/rx/classes/RxDBSync.md) |
 
 ## Returns
 

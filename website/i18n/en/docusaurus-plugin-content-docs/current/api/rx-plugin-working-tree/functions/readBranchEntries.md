@@ -4,16 +4,16 @@
 function readBranchEntries(executor, branchId): Promise<WorkingTreeEntry[]>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:253](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L253)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:253](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L253)
 
 读一条分支当前全部未提交条目，按 `id` 升序
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description            |
-| ---------- | ------------------------------------------------------------------ | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器 |
-| `branchId` | `string`                                                           | 要读的分支 id          |
+| `branchId` | `string` | 要读的分支 id |
 
 ## Returns
 

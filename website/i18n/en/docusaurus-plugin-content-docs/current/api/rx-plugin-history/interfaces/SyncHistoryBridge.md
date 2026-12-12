@@ -1,6 +1,6 @@
 # SyncHistoryBridge
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L33)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L33)
 
 **`Internal`**
 
@@ -18,7 +18,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:33](https://github.com
 readonly pushInFlight: PushInFlightRegistry;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L42)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L42)
 
 「哪些变更此刻正在飞往远端」的登记处。
 
@@ -36,7 +36,7 @@ push 与 undo 唯一的会合点，主人是 [VersionManager](/api/rx-plugin-his
 beginPullableSettlement(): number;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L72)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L72)
 
 pull 开始前签发结算令牌。
 
@@ -52,7 +52,7 @@ pull 开始前签发结算令牌。
 必须在真正发起 pull **之前**取：拉取期间到达的远端事件描述的是快照之后的新变更，
 结算时要能看出来，否则「完整同步」的归零会把它们一起吞掉。
 
----
+***
 
 ### captureUndoHistory() \{#captureundohistory\}
 
@@ -60,14 +60,14 @@ pull 开始前签发结算令牌。
 captureUndoHistory(branchId): () => void;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L60)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L60)
 
 捕获来源分支当前撤销会话；回调在换挂后仍只使该代会话失效。
 
 #### Parameters
 
-| Parameter  | Type     | Description        |
-| ---------- | -------- | ------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `branchId` | `string` | 同步读取的来源分支 |
 
 #### Returns
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com
 
 () => `void`
 
----
+***
 
 ### clearUndoHistory() \{#clearundohistory\}
 
@@ -84,7 +84,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:60](https://github.com
 clearUndoHistory(): void;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L52)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L52)
 
 与远端合并之后清空当前分支的 undo/redo —— 合并前的内容已经 undo 不回去了
 
@@ -92,7 +92,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com
 
 `void`
 
----
+***
 
 ### incrementPullableCount() \{#incrementpullablecount\}
 
@@ -100,21 +100,21 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:52](https://github.com
 incrementPullableCount(count): void;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L109)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L109)
 
 远端事件到达时累加待拉计数。
 
 #### Parameters
 
-| Parameter | Type     | Description                      |
-| --------- | -------- | -------------------------------- |
-| `count`   | `number` | 本次事件里属于当前激活分支的条数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `count` | `number` | 本次事件里属于当前激活分支的条数 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### reconcilePullableCount() \{#reconcilepullablecount\}
 
@@ -122,16 +122,16 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:109](https://github.co
 reconcilePullableCount(token, count): boolean;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L102)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L102)
 
 用远端水位线校准待拉计数。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                    |
-| --------- | -------- | -------------------------------------------------------------- |
-| `token`   | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
-| `count`   | `number` | 按各仓库持久化水位线算出的待拉总数                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `token` | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `count` | `number` | 按各仓库持久化水位线算出的待拉总数 |
 
 #### Returns
 
@@ -140,7 +140,7 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.co
 用上了为 `true`；令牌签发之后有 pull 结算过（或会话重置）时为 `false`：
 这次数的是拉取之前的游标，计数不动，调用方该重算（US-233）
 
----
+***
 
 ### settleAbortedPull() \{#settleabortedpull\}
 
@@ -148,16 +148,16 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:102](https://github.co
 settleAbortedPull(token, pulled): void;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L92)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L92)
 
 按一次抛错 pull 已落库的部分结算待拉计数。
 
 #### Parameters
 
-| Parameter | Type     | Description                                                    |
-| --------- | -------- | -------------------------------------------------------------- |
-| `token`   | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
-| `pulled`  | `number` | 抛错前已经真实落库的条数，一条都没落时传 0                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `token` | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `pulled` | `number` | 抛错前已经真实落库的条数，一条都没落时传 0 |
 
 #### Returns
 
@@ -167,35 +167,35 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:92](https://github.com
 
 令牌必须收回，否则代次永远停在旧值，后续结算全被判成「并发」。
 
----
+***
 
 ### settlePull() \{#settlepull\}
 
 ```ts
 settlePull(
-   token,
-   options,
+   token, 
+   options, 
    result
 ): void;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L81)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L81)
 
 按一次成功 pull 的实际覆盖范围结算待拉计数。
 
 #### Parameters
 
-| Parameter | Type                                                              | Description                                                    |
-| --------- | ----------------------------------------------------------------- | -------------------------------------------------------------- |
-| `token`   | `number`                                                          | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
-| `options` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) \| `undefined` | 发起 pull 时的选项                                             |
-| `result`  | [`PullResult`](/api/rx/interfaces/PullResult.md)                  | pull 的结果                                                    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `token` | `number` | [beginPullableSettlement](#beginpullablesettlement) 签发的令牌 |
+| `options` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) \| `undefined` | 发起 pull 时的选项 |
+| `result` | [`PullResult`](/api/rx/interfaces/PullResult.md) | pull 的结果 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### syncing() \{#syncing\}
 
@@ -203,21 +203,21 @@ Defined in: [rx-plugin-history/src/sync-history-bridge.ts:81](https://github.com
 syncing<T>(fn): Promise<T>;
 ```
 
-Defined in: [rx-plugin-history/src/sync-history-bridge.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/sync-history-bridge.ts#L49)
+Defined in: [rx-plugin-history/src/sync-history-bridge.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/sync-history-bridge.ts#L49)
 
 在可重入同步上下文中执行：期间产生的本地写入不进 undo/redo 栈。
 
 #### Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type                       | Description |
-| --------- | -------------------------- | ----------- |
-| `fn`      | () => `Promise`&lt;`T`&gt; | 同步动作    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fn` | () => `Promise`&lt;`T`&gt; | 同步动作 |
 
 #### Returns
 

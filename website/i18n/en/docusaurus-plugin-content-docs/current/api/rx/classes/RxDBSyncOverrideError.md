@@ -1,6 +1,6 @@
 # RxDBSyncOverrideError
 
-Defined in: [rx/src/entity/sync-override.ts:53](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/sync-override.ts#L53)
+Defined in: [rx/src/entity/sync-override.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L53)
 
 实例级同步覆盖配置非法。
 
@@ -19,23 +19,23 @@ Defined in: [rx/src/entity/sync-override.ts:53](https://github.com/aiao-io/rx/bl
 
 ```ts
 new RxDBSyncOverrideError(
-   reason,
-   index,
-   entity,
+   reason, 
+   index, 
+   entity, 
    detail
 ): RxDBSyncOverrideError;
 ```
 
-Defined in: [rx/src/entity/sync-override.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/sync-override.ts#L60)
+Defined in: [rx/src/entity/sync-override.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L60)
 
 #### Parameters
 
-| Parameter | Type                                                                                 | Description                                             |
-| --------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `reason`  | [`RxDBSyncOverrideErrorReason`](/api/rx/type-aliases/RxDBSyncOverrideErrorReason.md) | 非法原因                                                |
-| `index`   | `number`                                                                             | 条目下标                                                |
-| `entity`  | `string` \| `undefined`                                                              | 目标实体的 `namespace.name`；认不出实体时为 `undefined` |
-| `detail`  | `string`                                                                             | 补充说明                                                |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `reason` | [`RxDBSyncOverrideErrorReason`](/api/rx/type-aliases/RxDBSyncOverrideErrorReason.md) | 非法原因 |
+| `index` | `number` | 条目下标 |
+| `entity` | `string` \| `undefined` | 目标实体的 `namespace.name`；认不出实体时为 `undefined` |
+| `detail` | `string` | 补充说明 |
 
 #### Returns
 
@@ -59,7 +59,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### entity \{#entity\}
 
@@ -67,11 +67,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly entity: string | undefined;
 ```
 
-Defined in: [rx/src/entity/sync-override.ts:63](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/sync-override.ts#L63)
+Defined in: [rx/src/entity/sync-override.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L63)
 
 目标实体的 `namespace.name`；认不出实体时为 `undefined`
 
----
+***
 
 ### index \{#index\}
 
@@ -79,11 +79,11 @@ Defined in: [rx/src/entity/sync-override.ts:63](https://github.com/aiao-io/rx/bl
 readonly index: number;
 ```
 
-Defined in: [rx/src/entity/sync-override.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/sync-override.ts#L62)
+Defined in: [rx/src/entity/sync-override.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L62)
 
 条目下标
 
----
+***
 
 ### message \{#message\}
 
@@ -97,7 +97,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -111,7 +111,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### reason \{#reason\}
 
@@ -119,11 +119,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: RxDBSyncOverrideErrorReason;
 ```
 
-Defined in: [rx/src/entity/sync-override.ts:61](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/entity/sync-override.ts#L61)
+Defined in: [rx/src/entity/sync-override.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L61)
 
 非法原因
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -137,7 +137,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -178,7 +178,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -217,9 +217,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -230,7 +230,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -242,9 +242,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

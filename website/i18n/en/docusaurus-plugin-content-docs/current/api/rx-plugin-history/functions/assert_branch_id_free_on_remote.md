@@ -4,7 +4,7 @@
 function assert_branch_id_free_on_remote(version, branchId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L88)
+Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/create-branch.ts#L88)
 
 **`Internal`**
 
@@ -12,10 +12,10 @@ Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                                    | Description          |
-| ---------- | ----------------------------------------------------------------------- | -------------------- |
-| `version`  | [`VersionManager`](/api/rx-plugin-history/interfaces/VersionManager.md) | 取远端配置与远端仓库 |
-| `branchId` | `string`                                                                | 要建的分支 id        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `version` | [`VersionManager`](/api/rx-plugin-history/interfaces/VersionManager.md) | 取远端配置与远端仓库 |
+| `branchId` | `string` | 要建的分支 id |
 
 ## Returns
 

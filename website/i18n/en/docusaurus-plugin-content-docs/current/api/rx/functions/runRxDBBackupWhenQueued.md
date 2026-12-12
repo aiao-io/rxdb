@@ -1,25 +1,29 @@
 # runRxDBBackupWhenQueued()
 
 ```ts
-function runRxDBBackupWhenQueued<T>(queue, task, options): Promise<T>;
+function runRxDBBackupWhenQueued<T>(
+   queue, 
+   task, 
+   options
+): Promise<T>;
 ```
 
-Defined in: [rx/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L28)
+Defined in: [rx/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-queue.ts#L28)
 
 在 adapter 的串行队列里执行备份任务，排队本身有时限、可取消。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                |
-| --------- | ------------------------------------------------------------------------ | -------------------------- |
-| `queue`   | [`AsyncQueueExecutor`](/api/utils/classes/AsyncQueueExecutor.md)         | adapter 的串行队列         |
-| `task`    | () => `Promise`&lt;`T`&gt;                                               | 轮到时执行的任务           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `queue` | [`AsyncQueueExecutor`](/api/utils/classes/AsyncQueueExecutor.md) | adapter 的串行队列 |
+| `task` | () => `Promise`&lt;`T`&gt; | 轮到时执行的任务 |
 | `options` | [`RxDBBackupQueueOptions`](/api/rx/interfaces/RxDBBackupQueueOptions.md) | 取消信号、排队时限与操作名 |
 
 ## Returns

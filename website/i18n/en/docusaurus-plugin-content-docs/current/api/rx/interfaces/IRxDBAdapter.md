@@ -1,6 +1,6 @@
 # IRxDBAdapter
 
-Defined in: [rx/src/rx-adapter.ts:269](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L269)
+Defined in: [rx/src/rx-adapter.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L269)
 
 RxDB 数据库适配器接口
 
@@ -17,7 +17,7 @@ RxDB 数据库适配器接口
 readonly name: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:271](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L271)
+Defined in: [rx/src/rx-adapter.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L271)
 
 适配器名，与 `RxDB.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/rx-adapter.ts:271](https://github.com/aiao-io/rx/blob/167a80
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:282](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L282)
+Defined in: [rx/src/rx-adapter.ts:282](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L282)
 
 建立连接并把系统表补到当前水位。
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/rx-adapter.ts:282](https://github.com/aiao-io/rx/blob/167a80
 建表与系统迁移都在这里发生（见 `isCurrentRxDBSystemVersion`），因此它可能很慢，
 也可能因为库比本进程新而抛 `UnsupportedRxDBSystemVersionError`。
 
----
+***
 
 ### disconnect() \{#disconnect\}
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/rx-adapter.ts:282](https://github.com/aiao-io/rx/blob/167a80
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:291](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L291)
+Defined in: [rx/src/rx-adapter.ts:291](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L291)
 
 断开连接并释放底层句柄。
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/rx-adapter.ts:291](https://github.com/aiao-io/rx/blob/167a80
 与 `RxDB.destroy()` 不同，断开是**可逆**的：同一个适配器实例之后还能再 `connect()`。
 实现须幂等——未连接时调用是空操作而不是抛错。
 
----
+***
 
 ### getRepository() \{#getrepository\}
 
@@ -73,22 +73,22 @@ Defined in: [rx/src/rx-adapter.ts:291](https://github.com/aiao-io/rx/blob/167a80
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:308](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L308)
+Defined in: [rx/src/rx-adapter.ts:308](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L308)
 
 取该实体在**本适配器**上的仓储实例。
 
 #### Type Parameters
 
-| Type Parameter                                                                                              | Default type                                                  |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md)              | -                                                             |
-| <a id="type-parameter-rt"></a> `RT` _extends_ [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | - |
+| <a id="type-parameter-rt"></a> `RT` *extends* [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; | [`IRepository`](/api/rx/interfaces/IRepository.md)&lt;`T`&gt; |
 
 #### Parameters
 
-| Parameter    | Type |
-| ------------ | ---- |
-| `EntityType` | `T`  |
+| Parameter | Type |
+| ------ | ------ |
+| `EntityType` | `T` |
 
 #### Returns
 
@@ -99,7 +99,7 @@ Defined in: [rx/src/rx-adapter.ts:308](https://github.com/aiao-io/rx/blob/167a80
 返回的是适配器轴的仓储（见 [AdapterRepositoryConstructor](/api/rx/type-aliases/AdapterRepositoryConstructor.md)），
 与用户通常拿到的门面仓储 `RxDB.getRepository()` 不是同一个对象。
 
----
+***
 
 ### isTableExisted() \{#istableexisted\}
 
@@ -107,14 +107,14 @@ Defined in: [rx/src/rx-adapter.ts:308](https://github.com/aiao-io/rx/blob/167a80
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:335](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L335)
+Defined in: [rx/src/rx-adapter.ts:335](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L335)
 
 该实体对应的表在库里是否已存在。
 
 #### Parameters
 
-| Parameter    | Type                                               |
-| ------------ | -------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Returns
@@ -125,7 +125,7 @@ Defined in: [rx/src/rx-adapter.ts:335](https://github.com/aiao-io/rx/blob/167a80
 
 问的是**物理表**，不是元数据里有没有登记这个实体。
 
----
+***
 
 ### mutations() \{#mutations\}
 
@@ -133,27 +133,27 @@ Defined in: [rx/src/rx-adapter.ts:335](https://github.com/aiao-io/rx/blob/167a80
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:327](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L327)
+Defined in: [rx/src/rx-adapter.ts:327](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L327)
 
 批量修改实体（创建/更新/删除）
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    |
-| --------- | ----------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
----
+***
 
 ### rawQuery()? \{#rawquery\}
 
@@ -161,15 +161,15 @@ Defined in: [rx/src/rx-adapter.ts:327](https://github.com/aiao-io/rx/blob/167a80
 rawQuery?(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:349](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L349)
+Defined in: [rx/src/rx-adapter.ts:349](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L349)
 
 执行原始 SQL 查询（条件 UPDATE 等绕过 ORM 的场景）
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `sql`     | `string`    |
+| Parameter | Type |
+| ------ | ------ |
+| `sql` | `string` |
 | `params?` | `unknown`[] |
 
 #### Returns
@@ -186,7 +186,7 @@ Defined in: [rx/src/rx-adapter.ts:349](https://github.com/aiao-io/rx/blob/167a80
 
 走这里的写不经过实体 Proxy，因此也不会产生实体事件，缓存里的实例不会自动刷新。
 
----
+***
 
 ### removeMany() \{#removemany\}
 
@@ -194,20 +194,20 @@ Defined in: [rx/src/rx-adapter.ts:349](https://github.com/aiao-io/rx/blob/167a80
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:322](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L322)
+Defined in: [rx/src/rx-adapter.ts:322](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L322)
 
 批量删除实体。
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-2"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                        |
-| ---------- | --------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
@@ -216,7 +216,7 @@ Defined in: [rx/src/rx-adapter.ts:322](https://github.com/aiao-io/rx/blob/167a80
 
 被删除的实体
 
----
+***
 
 ### saveMany() \{#savemany\}
 
@@ -224,20 +224,20 @@ Defined in: [rx/src/rx-adapter.ts:322](https://github.com/aiao-io/rx/blob/167a80
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:315](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L315)
+Defined in: [rx/src/rx-adapter.ts:315](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L315)
 
 批量写入实体（不存在则插入，存在则更新）。
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-3"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-3"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                        |
-| ---------- | --------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entities` | `InstanceType`&lt;`T`&gt;[] |
 
 #### Returns
@@ -246,7 +246,7 @@ Defined in: [rx/src/rx-adapter.ts:315](https://github.com/aiao-io/rx/blob/167a80
 
 落库后的实体；主键、数据库端默认值等由库回填的字段在这里才有值
 
----
+***
 
 ### version() \{#version\}
 
@@ -254,7 +254,7 @@ Defined in: [rx/src/rx-adapter.ts:315](https://github.com/aiao-io/rx/blob/167a80
 version(): Promise<string>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:299](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L299)
+Defined in: [rx/src/rx-adapter.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L299)
 
 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
 

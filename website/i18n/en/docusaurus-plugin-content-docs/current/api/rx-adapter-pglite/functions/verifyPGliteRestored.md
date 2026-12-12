@@ -4,16 +4,16 @@
 function verifyPGliteRestored(db, manifest): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:180](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L180)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L180)
 
 校验恢复出来的库确实是 manifest 声明的那个库，而不只是一堆摘要正确的字节。
 
 ## Parameters
 
-| Parameter  | Type                                                                      | Description                                          |
-| ---------- | ------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `db`       | [`PGliteQueryable`](/api/rx-adapter-pglite/interfaces/PGliteQueryable.md) | 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口 |
-| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md)          | 归档 manifest                                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `db` | [`PGliteQueryable`](/api/rx-adapter-pglite/interfaces/PGliteQueryable.md) | 已在恢复出的数据目录上启动的 PGlite 或等价的查询入口 |
+| `manifest` | [`RxDBBackupManifest`](/api/rx/interfaces/RxDBBackupManifest.md) | 归档 manifest |
 
 ## Returns
 

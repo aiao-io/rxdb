@@ -1,6 +1,6 @@
 # PlatformSource
 
-Defined in: [rx-admin/src/shortcuts/combo.ts:150](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/combo.ts#L150)
+Defined in: [rx-admin/src/shortcuts/combo.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L150)
 
 `navigator` 里与平台判断相关的字段。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:150](https://github.com/aiao-io/rx/
 readonly platform?: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/combo.ts:152](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/combo.ts#L152)
+Defined in: [rx-admin/src/shortcuts/combo.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L152)
 
 已废弃但普遍可用的平台名。
 
----
+***
 
 ### userAgent? \{#useragent\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin/src/shortcuts/combo.ts:152](https://github.com/aiao-io/rx/
 readonly userAgent?: string;
 ```
 
-Defined in: [rx-admin/src/shortcuts/combo.ts:154](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/combo.ts#L154)
+Defined in: [rx-admin/src/shortcuts/combo.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L154)
 
 UA 字符串。
 
----
+***
 
 ### userAgentData? \{#useragentdata\}
 
@@ -36,7 +36,7 @@ UA 字符串。
 readonly userAgentData?: object;
 ```
 
-Defined in: [rx-admin/src/shortcuts/combo.ts:156](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/shortcuts/combo.ts#L156)
+Defined in: [rx-admin/src/shortcuts/combo.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L156)
 
 UA Client Hints。
 

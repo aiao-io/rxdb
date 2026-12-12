@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'DevToolsMessage⟨T⟩'
+sidebar_label: "DevToolsMessage⟨T⟩"
 ---
 
 # DevToolsMessage`<T>`
 
-Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L89)
+Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L89)
 
 基础消息结构。
 
@@ -30,9 +30,9 @@ Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/9d9
 
 ## Type Parameters
 
-| Type Parameter                    | Default type |
-| --------------------------------- | ------------ |
-| <a id="type-parameter-t"></a> `T` | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` | `unknown` |
 
 ## Properties
 
@@ -42,9 +42,9 @@ Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/9d9
 direction: MessageDirection;
 ```
 
-Defined in: [rx-devtools/src/types.ts:91](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L91)
+Defined in: [rx-devtools/src/types.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L91)
 
----
+***
 
 ### payload \{#payload\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-devtools/src/types.ts:91](https://github.com/aiao-io/rx/blob/9d9
 payload: T;
 ```
 
-Defined in: [rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L93)
+Defined in: [rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L93)
 
----
+***
 
 ### sequence \{#sequence\}
 
@@ -62,19 +62,19 @@ Defined in: [rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx/blob/9d9
 sequence: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:95](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L95)
+Defined in: [rx-devtools/src/types.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L95)
 
----
+***
 
 ### source \{#source\}
 
 ```ts
-source: '@aiao/rx-devtools';
+source: "@aiao/rx-devtools";
 ```
 
-Defined in: [rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L90)
+Defined in: [rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L90)
 
----
+***
 
 ### tabId? \{#tabid\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx/blob/9d9
 tabId?: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L96)
+Defined in: [rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L96)
 
----
+***
 
 ### timestamp \{#timestamp\}
 
@@ -92,9 +92,9 @@ Defined in: [rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx/blob/9d9
 timestamp: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L94)
+Defined in: [rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L94)
 
----
+***
 
 ### type \{#type\}
 
@@ -102,4 +102,4 @@ Defined in: [rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx/blob/9d9
 type: MessageType;
 ```
 
-Defined in: [rx-devtools/src/types.ts:92](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L92)
+Defined in: [rx-devtools/src/types.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L92)

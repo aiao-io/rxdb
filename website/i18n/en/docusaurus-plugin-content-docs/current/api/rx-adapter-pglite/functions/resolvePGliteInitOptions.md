@@ -1,10 +1,14 @@
 # resolvePGliteInitOptions()
 
 ```ts
-function resolvePGliteInitOptions(dbName, options, serverExtensions?): ResolvedPGliteClientOptions;
+function resolvePGliteInitOptions(
+   dbName, 
+   options, 
+   serverExtensions?
+): ResolvedPGliteClientOptions;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L69)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L69)
 
 把 [PGliteClientOptions](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) 规范化为 PGlite 构造函数能直接消费的形状。
 
@@ -17,10 +21,10 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter           | Type                                                                                                          | Default value                 | Description                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
-| `dbName`            | `string`                                                                                                      | `undefined`                   | 数据库名（用作 IndexedDB key）                                       |
-| `options`           | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md)                             | `undefined`                   | 原始用户选项                                                         |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `dbName` | `string` | `undefined` | 数据库名（用作 IndexedDB key） |
+| `options` | [`PGliteClientOptions`](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) | `undefined` | 原始用户选项 |
 | `serverExtensions?` | [`PGliteServerExtensionRequirements`](/api/rx-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md) | `NO_PGLITE_SERVER_EXTENSIONS` | 适配器按实体元数据装载的服务端扩展，见 `pglite-server-extensions.ts` |
 
 ## Returns

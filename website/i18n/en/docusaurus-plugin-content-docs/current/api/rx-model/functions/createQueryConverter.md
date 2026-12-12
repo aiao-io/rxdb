@@ -4,21 +4,21 @@
 function createQueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-converter.service.ts#L151)
+Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-converter.service.ts#L151)
 
 创建 QueryConverter 实例的工厂函数
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Parameters
 
-| Parameter  | Type                                                                         | Description |
-| ---------- | ---------------------------------------------------------------------------- | ----------- |
-| `options?` | [`QueryConverterOptions`](/api/rx-model/interfaces/QueryConverterOptions.md) | 转换选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | [`QueryConverterOptions`](/api/rx-model/interfaces/QueryConverterOptions.md) | 转换选项 |
 
 ## Returns
 

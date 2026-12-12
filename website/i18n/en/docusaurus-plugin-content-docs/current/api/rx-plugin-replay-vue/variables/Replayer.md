@@ -1,74 +1,53 @@
 # Replayer
 
 ```ts
-const Replayer: DefineComponent<
-  ExtractPropTypes<{
-    initialTime: {
-      default: undefined;
-      type: NumberConstructor;
-    };
-    replay: {
-      required: true;
-      type: PropType<ReplayManager>;
-    };
-    sessionId: {
-      required: true;
-      type: StringConstructor;
-    };
-  }>,
-  () => VNode<
-    RendererNode,
-    RendererElement,
-    {
-      [key: string]: any;
-    }
-  >,
-  {},
-  {},
-  {},
-  ComponentOptionsMixin,
-  ComponentOptionsMixin,
-  {
-    'commit-restore': (event) => boolean;
-    'time-change': (timeMs) => boolean;
-  },
-  string,
-  PublicProps,
-  ToResolvedProps<
-    ExtractPropTypes<{
-      initialTime: {
-        default: undefined;
-        type: NumberConstructor;
-      };
-      replay: {
-        required: true;
-        type: PropType<ReplayManager>;
-      };
-      sessionId: {
-        required: true;
-        type: StringConstructor;
-      };
-    }>,
-    {
-      'commit-restore': (event) => boolean;
-      'time-change': (timeMs) => boolean;
-    }
-  >,
-  {
-    initialTime: number;
-  },
-  {},
-  {},
-  {},
-  string,
-  ComponentProvideOptions,
-  true,
-  {},
-  any
->;
+const Replayer: DefineComponent<ExtractPropTypes<{
+  initialTime: {
+     default: undefined;
+     type: NumberConstructor;
+  };
+  replay: {
+     required: true;
+     type: PropType<ReplayManager>;
+  };
+  sessionId: {
+     required: true;
+     type: StringConstructor;
+  };
+}>, () => VNode<RendererNode, RendererElement, {
+[key: string]: any;
+}>, {
+}, {
+}, {
+}, ComponentOptionsMixin, ComponentOptionsMixin, {
+  "commit-restore": (event) => boolean;
+  "time-change": (timeMs) => boolean;
+}, string, PublicProps, ToResolvedProps<ExtractPropTypes<{
+  initialTime: {
+     default: undefined;
+     type: NumberConstructor;
+  };
+  replay: {
+     required: true;
+     type: PropType<ReplayManager>;
+  };
+  sessionId: {
+     required: true;
+     type: StringConstructor;
+  };
+}>, {
+  "commit-restore": (event) => boolean;
+  "time-change": (timeMs) => boolean;
+}>, {
+  initialTime: number;
+}, {
+}, {
+}, {
+}, string, ComponentProvideOptions, true, {
+}, any>;
 ```
 
-Defined in: [rx-plugin-replay-vue/src/replayer.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-replay-vue/src/replayer.ts#L36)
+Defined in: [rx-plugin-replay-vue/src/replayer.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay-vue/src/replayer.ts#L36)
 
 会话回放组件：在根 `div` 上挂核心的 `mountReplayer`，props 变化走 `update()`，卸载前 `destroy()`。
 
@@ -81,5 +60,5 @@ Defined in: [rx-plugin-replay-vue/src/replayer.ts:36](https://github.com/aiao-io
 ## Example
 
 ```vue
-<Replayer :replay="rxdb.replay" :session-id="sessionId" @commit-restore="event => log(event.result)" ref="replayer" />
+<Replayer ref="replayer" :replay="rxdb.replay" :session-id="sessionId" @commit-restore="event => log(event.result)" />
 ```

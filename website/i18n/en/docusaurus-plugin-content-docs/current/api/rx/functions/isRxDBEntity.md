@@ -4,21 +4,21 @@
 function isRxDBEntity<T>(target): target is InstanceType<T>;
 ```
 
-Defined in: [rx/src/rx-utils.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L116)
+Defined in: [rx/src/rx-utils.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L116)
 
 检查是否为 RxDB 实体。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type      | Description  |
-| --------- | --------- | ------------ |
-| `target`  | `unknown` | 要检查的对象 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | `unknown` | 要检查的对象 |
 
 ## Returns
 

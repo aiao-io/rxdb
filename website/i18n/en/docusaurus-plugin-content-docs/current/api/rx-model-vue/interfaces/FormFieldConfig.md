@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:14
 
 显示名称
 
----
+***
 
 ### encrypted? \{#encrypted\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:38
 
 是否为加密列
 
----
+***
 
 ### enumValues? \{#enumvalues\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:26
 
 枚举类型的可选值
 
----
+***
 
 ### field \{#field\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:12
 
 字段名
 
----
+***
 
 ### format? \{#format\}
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:34
 
 字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 
----
+***
 
 ### helpText? \{#helptext\}
 
@@ -76,7 +76,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:46
 
 帮助文本
 
----
+***
 
 ### hidden? \{#hidden\}
 
@@ -88,7 +88,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:40
 
 是否隐藏
 
----
+***
 
 ### keyValueSchema? \{#keyvalueschema\}
 
@@ -100,7 +100,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:28
 
 键值类型字段的 Schema
 
----
+***
 
 ### nullable? \{#nullable\}
 
@@ -112,7 +112,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:20
 
 是否可为空
 
----
+***
 
 ### options? \{#options\}
 
@@ -124,7 +124,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:36
 
 枚举/多选值的展示元数据（label / color / disabled）
 
----
+***
 
 ### order? \{#order\}
 
@@ -136,7 +136,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:42
 
 排序权重
 
----
+***
 
 ### placeholder? \{#placeholder\}
 
@@ -148,7 +148,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:44
 
 占位提示
 
----
+***
 
 ### readonly? \{#readonly\}
 
@@ -160,7 +160,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:18
 
 是否只读
 
----
+***
 
 ### relatedEntityName? \{#relatedentityname\}
 
@@ -172,7 +172,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:30
 
 关系字段关联的实体名
 
----
+***
 
 ### relatedNamespace? \{#relatednamespace\}
 
@@ -184,7 +184,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:32
 
 关系字段关联实体的命名空间
 
----
+***
 
 ### required? \{#required\}
 
@@ -196,7 +196,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:22
 
 是否必填
 
----
+***
 
 ### span? \{#span\}
 
@@ -208,7 +208,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:48
 
 占据的栅格列数（1 或 2）
 
----
+***
 
 ### type \{#type\}
 
@@ -220,7 +220,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:16
 
 字段类型
 
----
+***
 
 ### unique? \{#unique\}
 

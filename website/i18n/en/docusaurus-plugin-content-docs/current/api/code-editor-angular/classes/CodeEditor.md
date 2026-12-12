@@ -1,6 +1,6 @@
 # CodeEditor
 
-Defined in: [code-editor-angular/src/code-editor.ts:99](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L99)
+Defined in: [code-editor-angular/src/code-editor.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L99)
 
 CodeEditor Angular 组件
 
@@ -9,7 +9,12 @@ CodeEditor Angular 组件
 ## Example
 
 ```html
-<ao-code-editor (aoChange)="onCodeChange($event)" [(ngModel)]="code" language="typescript" theme="dark" />
+<ao-code-editor
+  [(ngModel)]="code"
+  language="typescript"
+  theme="dark"
+  (aoChange)="onCodeChange($event)"
+/>
 ```
 
 ## Implements
@@ -39,7 +44,7 @@ new CodeEditor(): CodeEditor;
 protected readonly _ariaDisabled: Signal<"true" | null>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:202](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L202)
+Defined in: [code-editor-angular/src/code-editor.ts:202](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L202)
 
 **`Internal`**
 
@@ -49,7 +54,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:202](https://github.com/aiao
 理由与 [buildCodeEditorContentAttributes](/api/code-editor/functions/buildCodeEditorContentAttributes.md) 一致。`protected` 是可见性下限 ——
 host 绑定表达式读不到 `#` 私有字段。
 
----
+***
 
 ### aoBlur \{#aoblur\}
 
@@ -57,11 +62,11 @@ host 绑定表达式读不到 `#` 私有字段。
 aoBlur: OutputEmitterRef<void>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:276](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L276)
+Defined in: [code-editor-angular/src/code-editor.ts:276](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L276)
 
 编辑器失去焦点，同时触发表单 touched。
 
----
+***
 
 ### aoChange \{#aochange\}
 
@@ -69,11 +74,11 @@ Defined in: [code-editor-angular/src/code-editor.ts:276](https://github.com/aiao
 aoChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:274](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L274)
+Defined in: [code-editor-angular/src/code-editor.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L274)
 
 文档内容变化（外部写入不触发，见 External）。
 
----
+***
 
 ### aoFocus \{#aofocus\}
 
@@ -81,11 +86,11 @@ Defined in: [code-editor-angular/src/code-editor.ts:274](https://github.com/aiao
 aoFocus: OutputEmitterRef<void>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:272](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L272)
+Defined in: [code-editor-angular/src/code-editor.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L272)
 
 编辑器获得焦点。
 
----
+***
 
 ### aoLanguageError \{#aolanguageerror\}
 
@@ -93,7 +98,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:272](https://github.com/aiao
 aoLanguageError: OutputEmitterRef<CodeEditorLanguageError>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:286](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L286)
+Defined in: [code-editor-angular/src/code-editor.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L286)
 
 语言解析或加载失败。
 
@@ -104,7 +109,7 @@ CEA-007：这条路径此前只有一条 `console.error`，宿主完全观测不
 降级策略不变（清空语言扩展退回纯文本），日志也保留，本事件是**新增的**观测通道。
 与 React 的 `onLanguageError` 属性、Vue 的 `language-error` 事件同载荷。
 
----
+***
 
 ### autoFocus \{#autofocus\}
 
@@ -112,17 +117,17 @@ CEA-007：这条路径此前只有一条 `console.error`，宿主完全观测不
 autoFocus: InputSignalWithTransform<boolean, unknown>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:206](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L206)
+Defined in: [code-editor-angular/src/code-editor.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L206)
 
 初始化后立即聚焦编辑器。**仅初始化生效**，后续变更被忽略。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### describedBy \{#describedby\}
 
@@ -130,7 +135,7 @@ false;
 describedBy: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:214](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L214)
+Defined in: [code-editor-angular/src/code-editor.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L214)
 
 补充说明元素的 id，写成内部 textbox 的 `aria-describedby`。可动态更新。
 
@@ -145,7 +150,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:214](https://github.com/aiao
 属性落在 CodeMirror 的 `.cm-content` 上 —— 承担 `role="textbox"` 的是它，
 不是本组件的宿主元素。三端同名同义。
 
----
+***
 
 ### disabled \{#disabled\}
 
@@ -153,14 +158,14 @@ Defined in: [code-editor-angular/src/code-editor.ts:214](https://github.com/aiao
 disabled: InputSignalWithTransform<boolean, unknown>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:223](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L223)
+Defined in: [code-editor-angular/src/code-editor.ts:223](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L223)
 
 禁用编辑（只读且不可聚焦）。可动态更新。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
 #### Remarks
@@ -169,7 +174,7 @@ false;
 用 Reactive Forms 时把控件设成 `disabled` 与在模板上写 `[disabled]="true"` 效果一样，
 但只解开其中一条不会恢复可编辑 —— 两条都得放开。
 
----
+***
 
 ### highlightWhitespace \{#highlightwhitespace\}
 
@@ -177,17 +182,17 @@ false;
 highlightWhitespace: InputSignalWithTransform<boolean, unknown>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:225](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L225)
+Defined in: [code-editor-angular/src/code-editor.ts:225](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L225)
 
 显示空白字符。可动态更新。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### indentUnit \{#indentunit\}
 
@@ -195,7 +200,7 @@ false;
 indentUnit: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:227](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L227)
+Defined in: [code-editor-angular/src/code-editor.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L227)
 
 一级缩进使用的字符串。可动态更新。
 
@@ -205,7 +210,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:227](https://github.com/aiao
 '  '（两个空格，三端一致）
 ```
 
----
+***
 
 ### indentWithTab \{#indentwithtab\}
 
@@ -213,17 +218,17 @@ Defined in: [code-editor-angular/src/code-editor.ts:227](https://github.com/aiao
 indentWithTab: InputSignalWithTransform<boolean, unknown>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:229](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L229)
+Defined in: [code-editor-angular/src/code-editor.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L229)
 
 允许 Tab 键缩进（会牺牲键盘可达性）。可动态更新。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### label \{#label\}
 
@@ -231,7 +236,7 @@ false;
 label: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:240](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L240)
+Defined in: [code-editor-angular/src/code-editor.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L240)
 
 可访问名称，写成内部 textbox 的 `aria-label`。可动态更新。
 
@@ -245,7 +250,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:240](https://github.com/aiao
 
 落点与 [CodeEditor.describedBy](#describedby) 相同。
 
----
+***
 
 ### labelledBy \{#labelledby\}
 
@@ -253,7 +258,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:240](https://github.com/aiao
 labelledBy: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:247](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L247)
+Defined in: [code-editor-angular/src/code-editor.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L247)
 
 承担标签的元素 id，写成内部 textbox 的 `aria-labelledby`。可动态更新。
 
@@ -267,7 +272,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:247](https://github.com/aiao
 
 落点与 [CodeEditor.describedBy](#describedby) 相同。
 
----
+***
 
 ### language \{#language\}
 
@@ -275,17 +280,17 @@ Defined in: [code-editor-angular/src/code-editor.ts:247](https://github.com/aiao
 language: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:231](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L231)
+Defined in: [code-editor-angular/src/code-editor.ts:231](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L231)
 
 语法高亮语言名，取值见 [languages](#languages)；`'plaintext'` 表示不高亮。可动态更新。
 
 #### Default Value
 
 ```ts
-'sql';
+'sql'
 ```
 
----
+***
 
 ### languages \{#languages\}
 
@@ -293,17 +298,17 @@ Defined in: [code-editor-angular/src/code-editor.ts:231](https://github.com/aiao
 languages: InputSignal<readonly CodeEditorLanguageDescription[]>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:233](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L233)
+Defined in: [code-editor-angular/src/code-editor.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L233)
 
 可选语言列表。可动态更新。
 
 #### Default Value
 
 ```ts
-SUPPORT_LANGUAGES;
+SUPPORT_LANGUAGES
 ```
 
----
+***
 
 ### lineWrapping \{#linewrapping\}
 
@@ -311,17 +316,17 @@ SUPPORT_LANGUAGES;
 lineWrapping: InputSignalWithTransform<boolean, unknown>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:249](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L249)
+Defined in: [code-editor-angular/src/code-editor.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L249)
 
 自动换行。可动态更新。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### placeholder \{#placeholder\}
 
@@ -329,17 +334,17 @@ false;
 placeholder: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:251](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L251)
+Defined in: [code-editor-angular/src/code-editor.ts:251](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L251)
 
 空文档时显示的占位文本。可动态更新。
 
 #### Default Value
 
 ```ts
-'';
+''
 ```
 
----
+***
 
 ### readonly \{#readonly\}
 
@@ -347,17 +352,17 @@ Defined in: [code-editor-angular/src/code-editor.ts:251](https://github.com/aiao
 readonly: InputSignalWithTransform<boolean, unknown>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:253](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L253)
+Defined in: [code-editor-angular/src/code-editor.ts:253](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L253)
 
 只读（仍可聚焦与选择）。可动态更新。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### root \{#root\}
 
@@ -365,11 +370,11 @@ false;
 root: InputSignal<Document | ShadowRoot | undefined>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:255](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L255)
+Defined in: [code-editor-angular/src/code-editor.ts:255](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L255)
 
 CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。**仅初始化生效**。
 
----
+***
 
 ### setup \{#setup\}
 
@@ -377,17 +382,17 @@ CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。**仅初始化生效**
 setup: InputSignal<CodeEditorSetup>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:257](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L257)
+Defined in: [code-editor-angular/src/code-editor.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L257)
 
 预设扩展集；`null` 表示不加载任何预设。可动态更新。
 
 #### Default Value
 
 ```ts
-'basic';
+'basic'
 ```
 
----
+***
 
 ### theme \{#theme\}
 
@@ -395,17 +400,17 @@ Defined in: [code-editor-angular/src/code-editor.ts:257](https://github.com/aiao
 theme: InputSignal<CodeEditorTheme>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:259](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L259)
+Defined in: [code-editor-angular/src/code-editor.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L259)
 
 主题。可动态更新。
 
 #### Default Value
 
 ```ts
-'light';
+'light'
 ```
 
----
+***
 
 ### value \{#value\}
 
@@ -413,14 +418,14 @@ Defined in: [code-editor-angular/src/code-editor.ts:259](https://github.com/aiao
 value: InputSignal<string>;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:268](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L268)
+Defined in: [code-editor-angular/src/code-editor.ts:268](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L268)
 
 文档内容。作为受控输入使用时由外部驱动；与 `ngModel`/`FormControl` 同时使用以表单为准。
 
 #### Default Value
 
 ```ts
-'';
+''
 ```
 
 #### Remarks
@@ -439,7 +444,7 @@ RV-071：一旦 [writeValue](#writevalue) 被调用过（即宿主绑了 `ngMode
 get host(): HTMLElement | null;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:304](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L304)
+Defined in: [code-editor-angular/src/code-editor.ts:304](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L304)
 
 CodeMirror 挂载所在的宿主元素；未初始化或已销毁时为 `null`。
 
@@ -452,7 +457,7 @@ Angular 的宿主是 `<ao-code-editor>` 元素本身，React / Vue 是组件渲�
 
 `HTMLElement` \| `null`
 
----
+***
 
 ### view \{#view\}
 
@@ -462,7 +467,7 @@ Angular 的宿主是 `<ao-code-editor>` 元素本身，React / Vue 是组件渲�
 get view(): EditorView | null;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:293](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L293)
+Defined in: [code-editor-angular/src/code-editor.ts:293](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L293)
 
 底层 CodeMirror `EditorView`；未初始化或已销毁时为 `null`。
 
@@ -482,19 +487,19 @@ Defined in: [code-editor-angular/src/code-editor.ts:293](https://github.com/aiao
 protected _dispatch_effects(effects): void | undefined;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:563](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L563)
+Defined in: [code-editor-angular/src/code-editor.ts:563](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L563)
 
 #### Parameters
 
-| Parameter | Type                                                                           |
-| --------- | ------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `effects` | \| `StateEffect`&lt;`unknown`&gt; \| readonly `StateEffect`&lt;`unknown`&gt;[] |
 
 #### Returns
 
 `void` \| `undefined`
 
----
+***
 
 ### \_get\_all\_extensions() \{#_get_all_extensions\}
 
@@ -502,13 +507,13 @@ Defined in: [code-editor-angular/src/code-editor.ts:563](https://github.com/aiao
 protected _get_all_extensions(): Extension[];
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:541](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L541)
+Defined in: [code-editor-angular/src/code-editor.ts:541](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L541)
 
 #### Returns
 
 `Extension`[]
 
----
+***
 
 ### blur() \{#blur\}
 
@@ -516,7 +521,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:541](https://github.com/aiao
 blur(): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:314](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L314)
+Defined in: [code-editor-angular/src/code-editor.ts:314](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L314)
 
 移开键盘焦点。未初始化时是空操作。
 
@@ -524,7 +529,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:314](https://github.com/aiao
 
 `void`
 
----
+***
 
 ### focus() \{#focus\}
 
@@ -532,7 +537,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:314](https://github.com/aiao
 focus(): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:309](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L309)
+Defined in: [code-editor-angular/src/code-editor.ts:309](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L309)
 
 把键盘焦点交给编辑器。未初始化时是空操作。
 
@@ -540,7 +545,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:309](https://github.com/aiao
 
 `void`
 
----
+***
 
 ### ngOnChanges() \{#ngonchanges\}
 
@@ -548,7 +553,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:309](https://github.com/aiao
 ngOnChanges(changes): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:352](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L352)
+Defined in: [code-editor-angular/src/code-editor.ts:352](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L352)
 
 A callback method that is invoked immediately after the
 default change detector has checked data-bound properties
@@ -557,8 +562,8 @@ children are checked.
 
 #### Parameters
 
-| Parameter | Type                                                         | Description             |
-| --------- | ------------------------------------------------------------ | ----------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `changes` | \{ \[`propName`: `string`\]: `SimpleChange`&lt;`any`&gt;; \} | The changed properties. |
 
 #### Returns
@@ -569,7 +574,7 @@ children are checked.
 
 `OnChanges.ngOnChanges`
 
----
+***
 
 ### ngOnDestroy() \{#ngondestroy\}
 
@@ -577,7 +582,7 @@ children are checked.
 ngOnDestroy(): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:407](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L407)
+Defined in: [code-editor-angular/src/code-editor.ts:407](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L407)
 
 A callback method that performs custom clean-up, invoked immediately
 before a directive, pipe, or service instance is destroyed.
@@ -590,7 +595,7 @@ before a directive, pipe, or service instance is destroyed.
 
 `OnDestroy.ngOnDestroy`
 
----
+***
 
 ### ngOnInit() \{#ngoninit\}
 
@@ -598,7 +603,7 @@ before a directive, pipe, or service instance is destroyed.
 ngOnInit(): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:318](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L318)
+Defined in: [code-editor-angular/src/code-editor.ts:318](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L318)
 
 A callback method that is invoked immediately after the
 default change detector has checked the directive's
@@ -614,7 +619,7 @@ It is invoked only once when the directive is instantiated.
 
 `OnInit.ngOnInit`
 
----
+***
 
 ### registerOnChange() \{#registeronchange\}
 
@@ -622,13 +627,13 @@ It is invoked only once when the directive is instantiated.
 registerOnChange(fn): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:444](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L444)
+Defined in: [code-editor-angular/src/code-editor.ts:444](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L444)
 
 #### Parameters
 
-| Parameter | Type                | Description                       |
-| --------- | ------------------- | --------------------------------- |
-| `fn`      | (`value`) => `void` | The callback function to register |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fn` | (`value`) => `void` | The callback function to register |
 
 #### Returns
 
@@ -670,7 +675,7 @@ host: {
 
 `ControlValueAccessor.registerOnChange`
 
----
+***
 
 ### registerOnTouched() \{#registerontouched\}
 
@@ -678,13 +683,13 @@ host: {
 registerOnTouched(fn): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:448](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L448)
+Defined in: [code-editor-angular/src/code-editor.ts:448](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L448)
 
 #### Parameters
 
-| Parameter | Type         | Description                       |
-| --------- | ------------ | --------------------------------- |
-| `fn`      | () => `void` | The callback function to register |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fn` | () => `void` | The callback function to register |
 
 #### Returns
 
@@ -724,7 +729,7 @@ host: {
 
 `ControlValueAccessor.registerOnTouched`
 
----
+***
 
 ### setDisabledState() \{#setdisabledstate\}
 
@@ -732,14 +737,14 @@ host: {
 setDisabledState(isDisabled): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:458](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L458)
+Defined in: [code-editor-angular/src/code-editor.ts:458](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L458)
 
 表单侧的禁用开关，由 Angular Forms 调用。
 
 #### Parameters
 
-| Parameter    | Type      |
-| ------------ | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `isDisabled` | `boolean` |
 
 #### Returns
@@ -755,7 +760,7 @@ Defined in: [code-editor-angular/src/code-editor.ts:458](https://github.com/aiao
 
 `ControlValueAccessor.setDisabledState`
 
----
+***
 
 ### setExtensions() \{#setextensions\}
 
@@ -763,15 +768,15 @@ Defined in: [code-editor-angular/src/code-editor.ts:458](https://github.com/aiao
 setExtensions(value): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:475](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L475)
+Defined in: [code-editor-angular/src/code-editor.ts:475](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L475)
 
 装入消费者自己的 CodeMirror 扩展。
 
 #### Parameters
 
-| Parameter | Type          | Description                                                        |
-| --------- | ------------- | ------------------------------------------------------------------ |
-| `value`   | `Extension`[] | 本次要生效的扩展；**整体替换**上一次传入的那批，传 `[]` 即全部撤下 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `Extension`[] | 本次要生效的扩展；**整体替换**上一次传入的那批，传 `[]` 即全部撤下 |
 
 #### Returns
 
@@ -785,7 +790,7 @@ CEA-003：早先这里发的是全局 `StateEffect.reconfigure.of(value)`，
 现在只重配 CodeEditor.#userExtensionsConf 这一个专属槽，
 组件自身的配置与消费者的扩展互不影响。
 
----
+***
 
 ### setLanguage() \{#setlanguage\}
 
@@ -793,15 +798,15 @@ CEA-003：早先这里发的是全局 `StateEffect.reconfigure.of(value)`，
 setLanguage(lang): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:492](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L492)
+Defined in: [code-editor-angular/src/code-editor.ts:492](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L492)
 
 命令式地（重新）应用语言配置。
 
 #### Parameters
 
-| Parameter | Type     | Description                                   |
-| --------- | -------- | --------------------------------------------- |
-| `lang`    | `string` | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `lang` | `string` | 语言名或别名；空串与 `'plaintext'` 表示不高亮 |
 
 #### Returns
 
@@ -816,7 +821,7 @@ CodeEditor.#syncLanguage 里的等价性判断，CEA-006，不会重复加载）
 
 解析失败时清空语言扩展退回纯文本，并经 [CodeEditor.aoLanguageError](#aolanguageerror) 报告。
 
----
+***
 
 ### writeValue() \{#writevalue\}
 
@@ -824,15 +829,15 @@ CodeEditor.#syncLanguage 里的等价性判断，CEA-006，不会重复加载）
 writeValue(value): void;
 ```
 
-Defined in: [code-editor-angular/src/code-editor.ts:427](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-angular/src/code-editor.ts#L427)
+Defined in: [code-editor-angular/src/code-editor.ts:427](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-angular/src/code-editor.ts#L427)
 
 `ControlValueAccessor` 的写入入口，由 Angular Forms 调用。
 
 #### Parameters
 
-| Parameter | Type      | Description                                        |
-| --------- | --------- | -------------------------------------------------- |
-| `value`   | `unknown` | `null` / `undefined` 规整成空串；`string` 原样写入 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | `null` / `undefined` 规整成空串；`string` 原样写入 |
 
 #### Returns
 

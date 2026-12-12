@@ -4,14 +4,14 @@
 function createDevToolsDesktopSettingsProvider(runtime): DevToolsProvider;
 ```
 
-Defined in: [rx-devtools/src/native/settings-provider.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/settings-provider.ts#L50)
+Defined in: [rx-devtools/src/native/settings-provider.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/settings-provider.ts#L50)
 
 建一个桌面 `settings` provider。
 
 ## Parameters
 
-| Parameter | Type                                     | Description                                |
-| --------- | ---------------------------------------- | ------------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `runtime` | `"browser"` \| `"electron"` \| `"tauri"` | 显示用的宿主来源（`electron` / `tauri`）。 |
 
 ## Returns

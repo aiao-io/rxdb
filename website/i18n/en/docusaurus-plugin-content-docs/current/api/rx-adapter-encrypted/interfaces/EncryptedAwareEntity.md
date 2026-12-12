@@ -1,6 +1,6 @@
 # EncryptedAwareEntity
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L48)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L48)
 
 schema 与查询安全校验所需的最小实体元数据形状。
 
@@ -12,9 +12,9 @@ schema 与查询安全校验所需的最小实体元数据形状。
 computedProperties?: readonly PropertyShape[];
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L53)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L53)
 
----
+***
 
 ### encryptedPropertyMap? \{#encryptedpropertymap\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:53](https://github.
 encryptedPropertyMap?: ReadonlyMap<string, PropertyShape>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L59)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L59)
 
----
+***
 
 ### foreignKeyColumnNames? \{#foreignkeycolumnnames\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:59](https://github.
 foreignKeyColumnNames?: readonly string[];
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L58)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L58)
 
----
+***
 
 ### foreignKeyNames? \{#foreignkeynames\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:58](https://github.
 foreignKeyNames?: readonly string[];
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L57)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L57)
 
----
+***
 
 ### indexes? \{#indexes\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:57](https://github.
 indexes?: readonly IndexShape[];
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L56)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L56)
 
----
+***
 
 ### name? \{#name\}
 
@@ -62,9 +62,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:56](https://github.
 name?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L49)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L49)
 
----
+***
 
 ### namespace? \{#namespace\}
 
@@ -72,9 +72,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:49](https://github.
 namespace?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L50)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L50)
 
----
+***
 
 ### properties? \{#properties\}
 
@@ -82,9 +82,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:50](https://github.
 properties?: readonly PropertyShape[];
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L52)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L52)
 
----
+***
 
 ### relationMap? \{#relationmap\}
 
@@ -92,9 +92,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:52](https://github.
 relationMap?: ReadonlyMap<string, RelationShape>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L55)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L55)
 
----
+***
 
 ### relations? \{#relations\}
 
@@ -102,9 +102,9 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:55](https://github.
 relations?: readonly RelationShape[];
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L54)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L54)
 
----
+***
 
 ### tableName? \{#tablename\}
 
@@ -112,4 +112,4 @@ Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:54](https://github.
 tableName?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/metadata-validation.ts#L51)
+Defined in: [rx-adapter-encrypted/src/metadata-validation.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/metadata-validation.ts#L51)

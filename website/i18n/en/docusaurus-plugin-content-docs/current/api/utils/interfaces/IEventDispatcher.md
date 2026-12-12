@@ -1,16 +1,16 @@
 ---
-sidebar_label: 'IEventDispatcher⟨Events⟩'
+sidebar_label: "IEventDispatcher⟨Events⟩"
 ---
 
 # IEventDispatcher`<Events>`
 
-Defined in: [utils/src/tools/event.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L9)
+Defined in: [utils/src/tools/event.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/tools/event.ts#L9)
 
 ## Type Parameters
 
-| Type Parameter                                                 | Default type                                    |
-| -------------------------------------------------------------- | ----------------------------------------------- |
-| <a id="type-parameter-events"></a> `Events` _extends_ `object` | [`EventMap`](/api/utils/interfaces/EventMap.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-events"></a> `Events` *extends* `object` | [`EventMap`](/api/utils/interfaces/EventMap.md) |
 
 ## Methods
 
@@ -20,26 +20,26 @@ Defined in: [utils/src/tools/event.ts:9](https://github.com/aiao-io/rx/blob/167a
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [utils/src/tools/event.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L10)
+Defined in: [utils/src/tools/event.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/tools/event.ts#L10)
 
 #### Type Parameters
 
-| Type Parameter                                                               |
-| ---------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `string` \| `number` \| `symbol` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter  | Type                                                                               |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `T` |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### dispatchEvent() \{#dispatchevent\}
 
@@ -47,26 +47,26 @@ Defined in: [utils/src/tools/event.ts:10](https://github.com/aiao-io/rx/blob/167
 dispatchEvent<T>(type, data): void;
 ```
 
-Defined in: [utils/src/tools/event.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L13)
+Defined in: [utils/src/tools/event.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/tools/event.ts#L13)
 
 #### Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-1"></a> `T` _extends_ `string` \| `number` \| `symbol` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `type`    | `T`             |
-| `data`    | `Events`\[`T`\] |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `T` |
+| `data` | `Events`\[`T`\] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### hasEventListener() \{#haseventlistener\}
 
@@ -74,26 +74,26 @@ Defined in: [utils/src/tools/event.ts:13](https://github.com/aiao-io/rx/blob/167
 hasEventListener<T>(type, listener): boolean;
 ```
 
-Defined in: [utils/src/tools/event.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L11)
+Defined in: [utils/src/tools/event.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/tools/event.ts#L11)
 
 #### Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-2"></a> `T` _extends_ `string` \| `number` \| `symbol` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-2"></a> `T` *extends* `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter  | Type                                                                               |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `T` |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### removeAllEventListeners() \{#removealleventlisteners\}
 
@@ -101,13 +101,13 @@ Defined in: [utils/src/tools/event.ts:11](https://github.com/aiao-io/rx/blob/167
 removeAllEventListeners(): void;
 ```
 
-Defined in: [utils/src/tools/event.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L14)
+Defined in: [utils/src/tools/event.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/tools/event.ts#L14)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -115,19 +115,19 @@ Defined in: [utils/src/tools/event.ts:14](https://github.com/aiao-io/rx/blob/167
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [utils/src/tools/event.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/event.ts#L12)
+Defined in: [utils/src/tools/event.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/tools/event.ts#L12)
 
 #### Type Parameters
 
-| Type Parameter                                                                 |
-| ------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-3"></a> `T` _extends_ `string` \| `number` \| `symbol` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-3"></a> `T` *extends* `string` \| `number` \| `symbol` |
 
 #### Parameters
 
-| Parameter  | Type                                                                               |
-| ---------- | ---------------------------------------------------------------------------------- |
-| `type`     | `T`                                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `T` |
 | `listener` | [`EventListener`](/api/utils/type-aliases/EventListener.md)&lt;`Events`\[`T`\]&gt; |
 
 #### Returns

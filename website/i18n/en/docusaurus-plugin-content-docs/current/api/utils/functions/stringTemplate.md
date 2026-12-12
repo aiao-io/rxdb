@@ -4,16 +4,16 @@
 function stringTemplate(templateString, data): string;
 ```
 
-Defined in: [utils/src/string/stringTemplate.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/stringTemplate.ts#L16)
+Defined in: [utils/src/string/stringTemplate.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/stringTemplate.ts#L16)
 
 使用对象路径替换模板中的 `${path}` 占位符
 
 ## Parameters
 
-| Parameter        | Type      | Description |
-| ---------------- | --------- | ----------- |
-| `templateString` | `string`  | 模板字符串  |
-| `data`           | `unknown` | 模板数据    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `templateString` | `string` | 模板字符串 |
+| `data` | `unknown` | 模板数据 |
 
 ## Returns
 

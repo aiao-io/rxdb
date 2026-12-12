@@ -1,6 +1,6 @@
 # RxDBPluginBase
 
-Defined in: [rx/src/rx-plugin.ts:194](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx-plugin.ts#L194)
+Defined in: [rx/src/rx-plugin.ts:194](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L194)
 
 RxDB 插件基类
 
@@ -26,13 +26,13 @@ RxDB 插件基类
 new RxDBPluginBase(rxdb): RxDBPluginBase;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx-plugin.ts#L195)
+Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L195)
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -46,4 +46,4 @@ Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rx/blob/80fa56e
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx-plugin.ts#L195)
+Defined in: [rx/src/rx-plugin.ts:195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L195)

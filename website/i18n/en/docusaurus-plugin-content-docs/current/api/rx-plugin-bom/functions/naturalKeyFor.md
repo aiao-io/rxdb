@@ -4,16 +4,16 @@
 function naturalKeyFor(kind, data): string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:198](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L198)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L198)
 
 按「父键 + 标识列」构造自然键（JSON 数组文本，如 `["revision","A001","RevA"]`）。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                     | Description                      |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `kind`    | \| `"item"` \| `"revision"` \| `"header"` \| `"line"` \| `"designator"` \| `"occurrence"` \| `"substitute_group"` \| `"operation_split"` | 记录层                           |
-| `data`    | `Record`&lt;`string`, `unknown`&gt;                                                                                                      | 记录数据（须携带本层全部标识列） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `kind` | \| `"item"` \| `"revision"` \| `"header"` \| `"line"` \| `"designator"` \| `"occurrence"` \| `"substitute_group"` \| `"operation_split"` | 记录层 |
+| `data` | `Record`&lt;`string`, `unknown`&gt; | 记录数据（须携带本层全部标识列） |
 
 ## Returns
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:198](https://github.co
 ## Throws
 
 [BomImportContractError](/api/rx-plugin-bom/classes/BomImportContractError.md) 标识列缺失或为空、批次集合不是字符串数组、生效日不是有效日期
-（点名自然键与字段，不逃逸 TypeError / SyntaxError / RangeError）
+  （点名自然键与字段，不逃逸 TypeError / SyntaxError / RangeError）
 
 ## Remarks
 

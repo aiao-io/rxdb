@@ -1,6 +1,6 @@
 # RawWriteGate()
 
-Defined in: [rx/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/raw-write-gate.ts#L26)
+Defined in: [rx/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/raw-write-gate.ts#L26)
 
 一次 raw 写的判定入口；由捕获运行时提供
 
@@ -13,19 +13,19 @@ Defined in: [rx/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rx/
 RawWriteGate<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [rx/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/raw-write-gate.ts#L34)
+Defined in: [rx/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/raw-write-gate.ts#L34)
 
 ## Type Parameters
 
-| Type Parameter                    | Description                          |
-| --------------------------------- | ------------------------------------ |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 语句执行体的返回类型；放行时原样透传 |
 
 ## Parameters
 
-| Parameter | Type                              | Description            |
-| --------- | --------------------------------- | ---------------------- |
-| `sql`     | `string`                          | 待判定的语句原文       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sql` | `string` | 待判定的语句原文 |
 | `execute` | () => `T` \| `Promise`&lt;`T`&gt; | **还没被调用的**执行体 |
 
 ## Returns

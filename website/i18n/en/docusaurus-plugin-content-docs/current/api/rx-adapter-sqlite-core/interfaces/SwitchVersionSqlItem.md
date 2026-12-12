@@ -1,6 +1,6 @@
 # SwitchVersionSqlItem
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L84)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L84)
 
 版本切换中某一类操作（删除/插入/更新）的 SQL 集合及其变更记录。
 
@@ -12,12 +12,12 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:84](https
 beforeInserts?: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L95)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L95)
 
 更新项是否排在全部插入之前执行（声明了区间排他的实体，US-030 AC#14）。
 语句已按「收窄类在前」排好，见核心 `orderExclusionUpdates`。
 
----
+***
 
 ### changes \{#changes\}
 
@@ -25,9 +25,9 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:95](https
 changes: Map<RxDBEntityId, SwitchVersionChangeData>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L90)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L90)
 
----
+***
 
 ### ids \{#ids\}
 
@@ -35,9 +35,9 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:90](https
 ids: Set<RxDBEntityId>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L86)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L86)
 
----
+***
 
 ### metadata \{#metadata\}
 
@@ -45,9 +45,9 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:86](https
 metadata: EntityMetadata;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L85)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L85)
 
----
+***
 
 ### selectStatements? \{#selectstatements\}
 
@@ -55,9 +55,9 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:85](https
 selectStatements?: SqliteStatement[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L88)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L88)
 
----
+***
 
 ### statements \{#statements\}
 
@@ -65,9 +65,9 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:88](https
 statements: SqliteStatement[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L87)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L87)
 
----
+***
 
 ### successResults? \{#successresults\}
 
@@ -75,4 +75,4 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:87](https
 successResults?: SqliteSuccessResult;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L89)
+Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L89)

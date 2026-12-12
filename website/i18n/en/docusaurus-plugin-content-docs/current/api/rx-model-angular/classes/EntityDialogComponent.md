@@ -1,6 +1,6 @@
 # EntityDialogComponent
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L27)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L27)
 
 对话框外壳组件（CDK Dialog 内使用）：支持拖拽（CdkDrag）、8 向缩放与全屏切换。
 
@@ -16,7 +16,7 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:27](h
 new EntityDialogComponent(): EntityDialogComponent;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L52)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L52)
 
 #### Returns
 
@@ -30,9 +30,9 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:52](h
 readonly closeRequested: OutputEmitterRef<void>;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L40)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L40)
 
----
+***
 
 ### isFullscreen \{#isfullscreen\}
 
@@ -40,9 +40,9 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:40](h
 readonly isFullscreen: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L42)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L42)
 
----
+***
 
 ### isInDialog \{#isindialog\}
 
@@ -50,9 +50,9 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:42](h
 readonly isInDialog: boolean;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L43)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L43)
 
----
+***
 
 ### title \{#title\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:43](h
 readonly title: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L39)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L39)
 
 ## Accessors
 
@@ -72,13 +72,13 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:39](h
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L48)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L48)
 
 ##### Returns
 
 [`ModelI18n`](/api/rx-model-angular/interfaces/ModelI18n.md)
 
----
+***
 
 ### t \{#t\}
 
@@ -88,7 +88,7 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:48](h
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L45)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L45)
 
 ##### Returns
 
@@ -102,13 +102,13 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:45](h
 close(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L68)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L68)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### ngAfterViewInit() \{#ngafterviewinit\}
 
@@ -116,7 +116,7 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:68](h
 ngAfterViewInit(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L63)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L63)
 
 A callback method that is invoked immediately after
 Angular has completed initialization of a component's view.
@@ -130,7 +130,7 @@ It is invoked only once when the view is instantiated.
 
 `AfterViewInit.ngAfterViewInit`
 
----
+***
 
 ### startResize() \{#startresize\}
 
@@ -138,20 +138,20 @@ It is invoked only once when the view is instantiated.
 startResize(e, dir): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L107)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L107)
 
 #### Parameters
 
-| Parameter | Type         |
-| --------- | ------------ |
-| `e`       | `MouseEvent` |
-| `dir`     | `string`     |
+| Parameter | Type |
+| ------ | ------ |
+| `e` | `MouseEvent` |
+| `dir` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### toggleFullscreen() \{#togglefullscreen\}
 
@@ -159,7 +159,7 @@ Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:107](
 toggleFullscreen(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L73)
+Defined in: [rx-model-angular/src/entity-dialog/entity-dialog.component.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-dialog/entity-dialog.component.ts#L73)
 
 #### Returns
 

@@ -4,14 +4,14 @@
 type TransactionFun = (executor) => Promise<unknown>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:401](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts#L401)
+Defined in: [rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:401](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts#L401)
 
 事务回调。
 
 ## Parameters
 
-| Parameter  | Type                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `executor` | [`SqliteTransactionExecutor`](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md) |
 
 ## Returns

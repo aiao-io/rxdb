@@ -1,10 +1,14 @@
 # get_switch_version_actions()
 
 ```ts
-function get_switch_version_actions(changes, isPatch, actions?): SwitchVersionActions;
+function get_switch_version_actions(
+   changes, 
+   isPatch, 
+   actions?
+): SwitchVersionActions;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:247](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L247)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L247)
 
 **`Internal`**
 
@@ -12,11 +16,11 @@ Defined in: [rx-plugin-history/src/switch-branch-actions.ts:247](https://github.
 
 ## Parameters
 
-| Parameter  | Type                                                                 | Description                                              |
-| ---------- | -------------------------------------------------------------------- | -------------------------------------------------------- |
-| `changes`  | [`RxDBChange`](/api/rx/classes/RxDBChange.md)[]                      | 需要计算的变更；按 `id` 排序，正向从小到大、逆向从大到小 |
-| `isPatch`  | `boolean`                                                            | `true` 正向应用 `patch`，`false` 逆向应用 `inversePatch` |
-| `actions?` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 叠加到的已有结果；缺省新建                               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `changes` | [`RxDBChange`](/api/rx/classes/RxDBChange.md)[] | 需要计算的变更；按 `id` 排序，正向从小到大、逆向从大到小 |
+| `isPatch` | `boolean` | `true` 正向应用 `patch`，`false` 逆向应用 `inversePatch` |
+| `actions?` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 叠加到的已有结果；缺省新建 |
 
 ## Returns
 

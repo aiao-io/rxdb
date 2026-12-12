@@ -1,6 +1,6 @@
 # EntityRemoteUpdatedEvent
 
-Defined in: [rx/src/rx-events.ts:373](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L373)
+Defined in: [rx/src/rx-events.ts:373](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L373)
 
 远程实体更新事件
 
@@ -12,12 +12,12 @@ Defined in: [rx/src/rx-events.ts:373](https://github.com/aiao-io/rx/blob/167a80d
 new EntityRemoteUpdatedEvent(entities): EntityRemoteUpdatedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L375)
+Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L375)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entities` | [`RxDBEntityRemoteUpdatedEventData`](/api/rx/interfaces/RxDBEntityRemoteUpdatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -32,14 +32,14 @@ Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/167a80d
 readonly entities: RxDBEntityRemoteUpdatedEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L375)
+Defined in: [rx/src/rx-events.ts:375](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L375)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'ENTITY_REMOTE_UPDATE' = ENTITY_REMOTE_UPDATE_EVENT;
+type: "ENTITY_REMOTE_UPDATE" = ENTITY_REMOTE_UPDATE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:374](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L374)
+Defined in: [rx/src/rx-events.ts:374](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L374)

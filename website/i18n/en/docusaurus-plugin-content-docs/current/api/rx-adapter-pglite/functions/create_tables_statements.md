@@ -1,15 +1,19 @@
 # create_tables_statements()
 
 ```ts
-function create_tables_statements<T>(adapter, tableSet, EntityTypes, entities?): Promise<string[]>;
+function create_tables_statements<T>(
+   adapter, 
+   tableSet, 
+   EntityTypes, 
+   entities?
+): Promise<string[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:83](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L83)
+Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L83)
 
 生成多张表的创建语句列表
 
 按**阶段**排序，而不是按传入顺序边建表边建 trigger：
-
 1. `CREATE SCHEMA`（所有非 public namespace）
 2. 全部 `CREATE TABLE` 与 `ADD COLUMN`
 3. 全部索引与 `ADD CONSTRAINT`（外键、区间排他：必须等所有表与关系列建完）
@@ -21,18 +25,18 @@ Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:83](https://gith
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter     | Type                                                                       | Description            |
-| ------------- | -------------------------------------------------------------------------- | ---------------------- |
-| `adapter`     | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例      |
-| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                      |
-| `EntityTypes` | `T`[]                                                                      | 实体类型数组           |
-| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                | 可选的初始数据实体数组 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `adapter` | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | - |
+| `EntityTypes` | `T`[] | 实体类型数组 |
+| `entities?` | `InstanceType`&lt;`T`&gt;[] | 可选的初始数据实体数组 |
 
 ## Returns
 

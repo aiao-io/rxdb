@@ -4,7 +4,7 @@
 function cn(...inputs): string;
 ```
 
-Defined in: [rx-model/src/cn.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/cn.ts#L19)
+Defined in: [rx-model/src/cn.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/cn.ts#L19)
 
 拼接 CSS 类名（clsx 的薄封装）。
 
@@ -14,8 +14,8 @@ Defined in: [rx-model/src/cn.ts:19](https://github.com/aiao-io/rx/blob/167a80d18
 
 ## Parameters
 
-| Parameter   | Type           | Description                                      |
-| ----------- | -------------- | ------------------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | ...`inputs` | `ClassValue`[] | 字符串类名、条件对象或数组，falsy 值会被自动忽略 |
 
 ## Returns
@@ -27,6 +27,6 @@ Defined in: [rx-model/src/cn.ts:19](https://github.com/aiao-io/rx/blob/167a80d18
 ## Example
 
 ```ts
-cn('tab-content flex-col', isForm ? 'overflow-auto p-4' : 'overflow-hidden');
+cn('tab-content flex-col', isForm ? 'overflow-auto p-4' : 'overflow-hidden')
 // 'tab-content flex-col overflow-auto p-4'
 ```

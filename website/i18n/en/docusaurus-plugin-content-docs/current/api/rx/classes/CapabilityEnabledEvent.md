@@ -1,6 +1,6 @@
 # CapabilityEnabledEvent
 
-Defined in: [rx/src/rx-events.ts:661](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L661)
+Defined in: [rx/src/rx-events.ts:661](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L661)
 
 能力启用事件（FR-037）。
 
@@ -17,12 +17,12 @@ Defined in: [rx/src/rx-events.ts:661](https://github.com/aiao-io/rx/blob/167a80d
 new CapabilityEnabledEvent(capability): CapabilityEnabledEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L664)
+Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L664)
 
 #### Parameters
 
-| Parameter    | Type     | Description                                         |
-| ------------ | -------- | --------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `capability` | `string` | 能力名，与 `RxDBSystemContribution.capability` 同值 |
 
 #### Returns
@@ -37,11 +37,11 @@ Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rx/blob/167a80d
 readonly capability: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L666)
+Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L666)
 
 能力名，与 `RxDBSystemContribution.capability` 同值
 
----
+***
 
 ### type \{#type\}
 
@@ -49,4 +49,4 @@ Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rx/blob/167a80d
 readonly type: "CAPABILITY_ENABLED" = CAPABILITY_ENABLED_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:662](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L662)
+Defined in: [rx/src/rx-events.ts:662](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L662)

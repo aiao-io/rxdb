@@ -1,6 +1,6 @@
 # SyncConflictReport
 
-Defined in: [rx/src/sync-state.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L21)
+Defined in: [rx/src/sync-state.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L21)
 
 一次冲突判定的结果，冲突发生处上报用
 
@@ -16,11 +16,11 @@ Defined in: [rx/src/sync-state.ts:21](https://github.com/aiao-io/rx/blob/167a80d
 entity: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L25)
+Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L25)
 
 实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -28,11 +28,11 @@ Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/167a80d
 entityId: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L27)
+Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L27)
 
 判定涉及的实体主键
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -40,18 +40,18 @@ Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/167a80d
 namespace: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L23)
+Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L23)
 
 实体命名空间
 
----
+***
 
 ### winner \{#winner\}
 
 ```ts
-winner: 'local' | 'remote';
+winner: "local" | "remote";
 ```
 
-Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L29)
+Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L29)
 
 谁赢了：`remote` 意味着离线期间的本地改动被丢弃

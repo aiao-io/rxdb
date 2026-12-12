@@ -113,68 +113,68 @@ await rxdb.syncManager.sync();
 
 ## Classes
 
-| Class                                                                                         | Description                                                                  |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [IdentityMismatchError](/api/rx-plugin-sync/classes/IdentityMismatchError.md)                 | 本地库绑定的身份与当前会话的身份对不上                                       |
-| [RemoteBackendMismatchError](/api/rx-plugin-sync/classes/RemoteBackendMismatchError.md)       | 远端身份与本地同步记录所属的远端对不上                                       |
-| [RxDBBucketCleanupBlockedError](/api/rx-plugin-sync/classes/RxDBBucketCleanupBlockedError.md) | 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033）             |
-| [RxDBForeignKeyCycleError](/api/rx-plugin-sync/classes/RxDBForeignKeyCycleError.md)           | 外键成环的仓库没有被同步（US-038）                                           |
-| [RxDBPluginSync](/api/rx-plugin-sync/classes/RxDBPluginSync.md)                               | 推拉同步 / 冲突 / 仓库依赖序插件。                                           |
-| [RxDBSyncBucketProgress](/api/rx-plugin-sync/classes/RxDBSyncBucketProgress.md)               | 一个分区的拉取进度：每个（实体、分支、分区、同步规则指纹）一行（US-033）     |
-| [RxDBSyncBucketRow](/api/rx-plugin-sync/classes/RxDBSyncBucketRow.md)                         | 本地行与分区的映射：一个本地实体行由哪些（分区、规则指纹）同步而来（US-033） |
-| [RxDBSyncIdentityBinding](/api/rx-plugin-sync/classes/RxDBSyncIdentityBinding.md)             | 本地库绑定的同步身份：单行，第一次与远端交换数据时写下（US-033）             |
+| Class | Description |
+| ------ | ------ |
+| [IdentityMismatchError](/api/rx-plugin-sync/classes/IdentityMismatchError.md) | 本地库绑定的身份与当前会话的身份对不上 |
+| [RemoteBackendMismatchError](/api/rx-plugin-sync/classes/RemoteBackendMismatchError.md) | 远端身份与本地同步记录所属的远端对不上 |
+| [RxDBBucketCleanupBlockedError](/api/rx-plugin-sync/classes/RxDBBucketCleanupBlockedError.md) | 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033） |
+| [RxDBForeignKeyCycleError](/api/rx-plugin-sync/classes/RxDBForeignKeyCycleError.md) | 外键成环的仓库没有被同步（US-038） |
+| [RxDBPluginSync](/api/rx-plugin-sync/classes/RxDBPluginSync.md) | 推拉同步 / 冲突 / 仓库依赖序插件。 |
+| [RxDBSyncBucketProgress](/api/rx-plugin-sync/classes/RxDBSyncBucketProgress.md) | 一个分区的拉取进度：每个（实体、分支、分区、同步规则指纹）一行（US-033） |
+| [RxDBSyncBucketRow](/api/rx-plugin-sync/classes/RxDBSyncBucketRow.md) | 本地行与分区的映射：一个本地实体行由哪些（分区、规则指纹）同步而来（US-033） |
+| [RxDBSyncIdentityBinding](/api/rx-plugin-sync/classes/RxDBSyncIdentityBinding.md) | 本地库绑定的同步身份：单行，第一次与远端交换数据时写下（US-033） |
 
 ## Interfaces
 
-| Interface                                                                                              | Description                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [BulkSyncOptions](/api/rx-plugin-sync/interfaces/BulkSyncOptions.md)                                   | 批量同步选项                                                                                                                              |
-| [BulkSyncResult](/api/rx-plugin-sync/interfaces/BulkSyncResult.md)                                     | 批量同步结果                                                                                                                              |
-| [CheckRepositoryUpdatesResult](/api/rx-plugin-sync/interfaces/CheckRepositoryUpdatesResult.md)         | 仓库更新检查结果。                                                                                                                        |
-| [CleanupExpiredOptions](/api/rx-plugin-sync/interfaces/CleanupExpiredOptions.md)                       | 过期数据清理选项                                                                                                                          |
-| [CleanupExpiredResult](/api/rx-plugin-sync/interfaces/CleanupExpiredResult.md)                         | 过期数据清理结果                                                                                                                          |
-| [DependencyCycle](/api/rx-plugin-sync/interfaces/DependencyCycle.md)                                   | 外键成的环（强连通分量，US-038）                                                                                                          |
-| [DependencyForeignKey](/api/rx-plugin-sync/interfaces/DependencyForeignKey.md)                         | 依赖图上的一条外键：`from` 的 `properties` 指向 `to`                                                                                      |
-| [GetAllRepositorySyncStatusFilter](/api/rx-plugin-sync/interfaces/GetAllRepositorySyncStatusFilter.md) | getAllRepositorySyncStatus 的过滤选项                                                                                                     |
-| [PendingChangeCountAdapter](/api/rx-plugin-sync/interfaces/PendingChangeCountAdapter.md)               | 一次数清多个仓库待拉数的远端适配器（US-236），可选能力                                                                                    |
-| [PendingChangeProbe](/api/rx-plugin-sync/interfaces/PendingChangeProbe.md)                             | 待拉数探针：一个仓库（分区实体细到一个区）在游标之后、不是本库推上去的日志条数（US-236）                                                  |
-| [QueryCacheOutboxFailure](/api/rx-plugin-sync/interfaces/QueryCacheOutboxFailure.md)                   | 一次重放失败。                                                                                                                            |
-| [QueryCacheOutboxResult](/api/rx-plugin-sync/interfaces/QueryCacheOutboxResult.md)                     | 一轮出站重放的结果，[flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) 的返回值。                            |
-| [RebindRemoteBackendResult](/api/rx-plugin-sync/interfaces/RebindRemoteBackendResult.md)               | `SyncManager.rebindRemoteBackend()` 的结果                                                                                                |
-| [RepositorySyncStatus](/api/rx-plugin-sync/interfaces/RepositorySyncStatus.md)                         | 仓库同步状态                                                                                                                              |
-| [ScopedEntitySyncInfo](/api/rx-plugin-sync/interfaces/ScopedEntitySyncInfo.md)                         | 实体在远端的登记信息：[ScopedSyncAdapter.getEntitySyncInfo](/api/rx-plugin-sync/interfaces/ScopedSyncAdapter.md#getentitysyncinfo) 的答案 |
-| [ScopedSyncAdapter](/api/rx-plugin-sync/interfaces/ScopedSyncAdapter.md)                               | 按授权分区只读同步（US-033）需要远端适配器提供的协议                                                                                      |
-| [ScopedSyncIdentitySource](/api/rx-plugin-sync/interfaces/ScopedSyncIdentitySource.md)                 | 能报告「本地库该绑定给谁」的远端适配器                                                                                                    |
-| [SyncBranchesResult](/api/rx-plugin-sync/interfaces/SyncBranchesResult.md)                             | [SyncManager.syncBranches](/api/rx-plugin-sync/interfaces/SyncManager.md#syncbranches) 一轮的结果。                                       |
-| [SyncManager](/api/rx-plugin-sync/interfaces/SyncManager.md)                                           | 同步管理器                                                                                                                                |
+| Interface | Description |
+| ------ | ------ |
+| [BulkSyncOptions](/api/rx-plugin-sync/interfaces/BulkSyncOptions.md) | 批量同步选项 |
+| [BulkSyncResult](/api/rx-plugin-sync/interfaces/BulkSyncResult.md) | 批量同步结果 |
+| [CheckRepositoryUpdatesResult](/api/rx-plugin-sync/interfaces/CheckRepositoryUpdatesResult.md) | 仓库更新检查结果。 |
+| [CleanupExpiredOptions](/api/rx-plugin-sync/interfaces/CleanupExpiredOptions.md) | 过期数据清理选项 |
+| [CleanupExpiredResult](/api/rx-plugin-sync/interfaces/CleanupExpiredResult.md) | 过期数据清理结果 |
+| [DependencyCycle](/api/rx-plugin-sync/interfaces/DependencyCycle.md) | 外键成的环（强连通分量，US-038） |
+| [DependencyForeignKey](/api/rx-plugin-sync/interfaces/DependencyForeignKey.md) | 依赖图上的一条外键：`from` 的 `properties` 指向 `to` |
+| [GetAllRepositorySyncStatusFilter](/api/rx-plugin-sync/interfaces/GetAllRepositorySyncStatusFilter.md) | getAllRepositorySyncStatus 的过滤选项 |
+| [PendingChangeCountAdapter](/api/rx-plugin-sync/interfaces/PendingChangeCountAdapter.md) | 一次数清多个仓库待拉数的远端适配器（US-236），可选能力 |
+| [PendingChangeProbe](/api/rx-plugin-sync/interfaces/PendingChangeProbe.md) | 待拉数探针：一个仓库（分区实体细到一个区）在游标之后、不是本库推上去的日志条数（US-236） |
+| [QueryCacheOutboxFailure](/api/rx-plugin-sync/interfaces/QueryCacheOutboxFailure.md) | 一次重放失败。 |
+| [QueryCacheOutboxResult](/api/rx-plugin-sync/interfaces/QueryCacheOutboxResult.md) | 一轮出站重放的结果，[flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) 的返回值。 |
+| [RebindRemoteBackendResult](/api/rx-plugin-sync/interfaces/RebindRemoteBackendResult.md) | `SyncManager.rebindRemoteBackend()` 的结果 |
+| [RepositorySyncStatus](/api/rx-plugin-sync/interfaces/RepositorySyncStatus.md) | 仓库同步状态 |
+| [ScopedEntitySyncInfo](/api/rx-plugin-sync/interfaces/ScopedEntitySyncInfo.md) | 实体在远端的登记信息：[ScopedSyncAdapter.getEntitySyncInfo](/api/rx-plugin-sync/interfaces/ScopedSyncAdapter.md#getentitysyncinfo) 的答案 |
+| [ScopedSyncAdapter](/api/rx-plugin-sync/interfaces/ScopedSyncAdapter.md) | 按授权分区只读同步（US-033）需要远端适配器提供的协议 |
+| [ScopedSyncIdentitySource](/api/rx-plugin-sync/interfaces/ScopedSyncIdentitySource.md) | 能报告「本地库该绑定给谁」的远端适配器 |
+| [SyncBranchesResult](/api/rx-plugin-sync/interfaces/SyncBranchesResult.md) | [SyncManager.syncBranches](/api/rx-plugin-sync/interfaces/SyncManager.md#syncbranches) 一轮的结果。 |
+| [SyncManager](/api/rx-plugin-sync/interfaces/SyncManager.md) | 同步管理器 |
 
 ## Type Aliases
 
-| Type Alias                                                                                 | Description                                                          |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [DependencyGraph](/api/rx-plugin-sync/type-aliases/DependencyGraph.md)                     | 依赖图 键：`{namespace}:{entity}`。                                  |
-| [RxDBForeignKeyCycleReason](/api/rx-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 外键成环的仓库推拉不了的原因（US-038）                               |
-| [RxDBPluginSyncOptions](/api/rx-plugin-sync/type-aliases/RxDBPluginSyncOptions.md)         | 本插件当前不接受任何选项                                             |
-| [ScopedIdentityKind](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md)               | 绑定身份的种类：未登录的访客共用一个 `anon`，登录用户各自一个 `user` |
-| [ScopedSyncIdentity](/api/rx-plugin-sync/type-aliases/ScopedSyncIdentity.md)               | 同步插件绑定本地库时用的身份，与核心的 `RxDBIdentity` 同形状         |
-| [SyncBranchSkipReason](/api/rx-plugin-sync/type-aliases/SyncBranchSkipReason.md)           | 一条远端分支本轮被跳过的具体原因。                                   |
+| Type Alias | Description |
+| ------ | ------ |
+| [DependencyGraph](/api/rx-plugin-sync/type-aliases/DependencyGraph.md) | 依赖图 键：`{namespace}:{entity}`。 |
+| [RxDBForeignKeyCycleReason](/api/rx-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 外键成环的仓库推拉不了的原因（US-038） |
+| [RxDBPluginSyncOptions](/api/rx-plugin-sync/type-aliases/RxDBPluginSyncOptions.md) | 本插件当前不接受任何选项 |
+| [ScopedIdentityKind](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md) | 绑定身份的种类：未登录的访客共用一个 `anon`，登录用户各自一个 `user` |
+| [ScopedSyncIdentity](/api/rx-plugin-sync/type-aliases/ScopedSyncIdentity.md) | 同步插件绑定本地库时用的身份，与核心的 `RxDBIdentity` 同形状 |
+| [SyncBranchSkipReason](/api/rx-plugin-sync/type-aliases/SyncBranchSkipReason.md) | 一条远端分支本轮被跳过的具体原因。 |
 
 ## Variables
 
-| Variable                                                          | Description    |
-| ----------------------------------------------------------------- | -------------- |
+| Variable | Description |
+| ------ | ------ |
 | [rxDBPluginSync](/api/rx-plugin-sync/variables/rxDBPluginSync.md) | 同步插件工厂。 |
 
 ## Functions
 
-| Function                                                                                  | Description                                                                                           |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [canonicalize](/api/rx-plugin-sync/functions/canonicalize.md)                             | 与键序无关的 JSON 编码                                                                                |
-| [countQueryCacheOutbox](/api/rx-plugin-sync/functions/countQueryCacheOutbox.md)           | 数一遍所有 QueryCache 仓库在当前分支上还没推回远端的变更行。                                          |
-| [filterFingerprint](/api/rx-plugin-sync/functions/filterFingerprint.md)                   | 实体同步规则的指纹：规则变了，分区进度要重建                                                          |
-| [flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md)           | 把某个 QueryCache 仓库积压的离线改动重放回远端。                                                      |
-| [identityFingerprint](/api/rx-plugin-sync/functions/identityFingerprint.md)               | 身份指纹：对「后端标识 + 身份」取 SHA-256                                                             |
-| [pendingQueryCacheWriteIds](/api/rx-plugin-sync/functions/pendingQueryCacheWriteIds.md)   | 取出某个 QueryCache 仓库当前**被出站队列占着**的实体 id。                                             |
+| Function | Description |
+| ------ | ------ |
+| [canonicalize](/api/rx-plugin-sync/functions/canonicalize.md) | 与键序无关的 JSON 编码 |
+| [countQueryCacheOutbox](/api/rx-plugin-sync/functions/countQueryCacheOutbox.md) | 数一遍所有 QueryCache 仓库在当前分支上还没推回远端的变更行。 |
+| [filterFingerprint](/api/rx-plugin-sync/functions/filterFingerprint.md) | 实体同步规则的指纹：规则变了，分区进度要重建 |
+| [flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) | 把某个 QueryCache 仓库积压的离线改动重放回远端。 |
+| [identityFingerprint](/api/rx-plugin-sync/functions/identityFingerprint.md) | 身份指纹：对「后端标识 + 身份」取 SHA-256 |
+| [pendingQueryCacheWriteIds](/api/rx-plugin-sync/functions/pendingQueryCacheWriteIds.md) | 取出某个 QueryCache 仓库当前**被出站队列占着**的实体 id。 |
 | [queryCacheEntityIdentifier](/api/rx-plugin-sync/functions/queryCacheEntityIdentifier.md) | QueryCache 适配器契约里的实体标识：`public` 命名空间写裸实体名，其余命名空间写成 `namespace:entity`。 |
-| [scopedDatabaseName](/api/rx-plugin-sync/functions/scopedDatabaseName.md)                 | 按身份算本地库名                                                                                      |
-| [scopedIdentityKind](/api/rx-plugin-sync/functions/scopedIdentityKind.md)                 | 身份的种类                                                                                            |
+| [scopedDatabaseName](/api/rx-plugin-sync/functions/scopedDatabaseName.md) | 按身份算本地库名 |
+| [scopedIdentityKind](/api/rx-plugin-sync/functions/scopedIdentityKind.md) | 身份的种类 |

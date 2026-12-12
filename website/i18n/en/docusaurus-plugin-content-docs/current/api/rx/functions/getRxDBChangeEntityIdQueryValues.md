@@ -4,7 +4,7 @@
 function getRxDBChangeEntityIdQueryValues(ids): string[];
 ```
 
-Defined in: [rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L370)
+Defined in: [rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L370)
 
 把一组 ID 拆成"用于 SQL `IN (...)` 列表"的字符串集合。
 
@@ -14,9 +14,9 @@ Defined in: [rx/src/system/change-codec.ts:370](https://github.com/aiao-io/rx/bl
 
 ## Parameters
 
-| Parameter | Type                                                              |
-| --------- | ----------------------------------------------------------------- |
-| `ids`     | readonly [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `ids` | readonly [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)[] |
 
 ## Returns
 

@@ -4,16 +4,16 @@
 function compileConditionalUniqueIndex(metadata, index): CompiledConditionalUniqueIndex;
 ```
 
-Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L64)
+Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/conditional-unique-index.ts#L64)
 
 编译条件唯一索引。
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description                             |
-| ---------- | -------------------------------------------------------------------------------- | --------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       | `transitionMetadata()` 产出的实体元数据 |
-| `index`    | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) | 声明了 `where` 的索引                   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `transitionMetadata()` 产出的实体元数据 |
+| `index` | [`EntityIndexMetadataOptions`](/api/rx/interfaces/EntityIndexMetadataOptions.md) | 声明了 `where` 的索引 |
 
 ## Returns
 
@@ -24,4 +24,4 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/ai
 ## Throws
 
 [RxDBError](/api/rx/classes/RxDBError.md) 没有 `unique`、列不存在、where 不在单行白名单内、
-索引 `name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#9 / AC#15）
+  索引 `name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#9 / AC#15）

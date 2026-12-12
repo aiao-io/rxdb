@@ -1,6 +1,6 @@
 # QueryDragDropState
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L28)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L28)
 
 拖拽状态快照。
 
@@ -12,9 +12,9 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:28](ht
 depth?: number;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L33)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L33)
 
----
+***
 
 ### draggedItemId \{#draggeditemid\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:33](ht
 draggedItemId: string | null;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L29)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L29)
 
----
+***
 
 ### dropMode \{#dropmode\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:29](ht
 dropMode: QueryDropMode | null;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L31)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L31)
 
----
+***
 
 ### isValidTarget \{#isvalidtarget\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:31](ht
 isValidTarget: boolean;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L32)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L32)
 
----
+***
 
 ### targetItemId \{#targetitemid\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:32](ht
 targetItemId: string | null;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L30)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L30)

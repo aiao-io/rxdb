@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:33
 
 ## Parameters
 
-| Parameter  | Type                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| `state`    | [`ListViewState`](/api/rx-model-vue/interfaces/ListViewState.md)                                     |
+| Parameter | Type |
+| ------ | ------ |
+| `state` | [`ListViewState`](/api/rx-model-vue/interfaces/ListViewState.md) |
 | `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` |
 
 ## Returns

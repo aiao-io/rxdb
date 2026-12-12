@@ -4,15 +4,15 @@
 function isWorkingTreeDiffEmpty(diff): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:283](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L283)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:283](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L283)
 
 `diff()` 的空：这一页没有可展示的改动。
 
 ## Parameters
 
-| Parameter | Type                                                                           |
-| --------- | ------------------------------------------------------------------------------ |
-| `diff`    | [`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `diff` | [`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md) |
 
 ## Returns
 

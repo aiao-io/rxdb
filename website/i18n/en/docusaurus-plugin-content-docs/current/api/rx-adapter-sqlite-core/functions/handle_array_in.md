@@ -1,21 +1,26 @@
 # handle_array_in()
 
 ```ts
-function handle_array_in(entityMetadata, originalField, rule, tableAlias?): string | null;
+function handle_array_in(
+   entityMetadata, 
+   originalField, 
+   rule, 
+   tableAlias?
+): string | null;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:530](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L530)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:530](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L530)
 
 处理数组字段的 in/notIn 查询
 
 ## Parameters
 
-| Parameter        | Type                                                       | Default value      | Description                                                   |
-| ---------------- | ---------------------------------------------------------- | ------------------ | ------------------------------------------------------------- |
-| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `undefined`        | -                                                             |
-| `originalField`  | `string`                                                   | `undefined`        | -                                                             |
-| `rule`           | `QueryRuleValue`                                           | `undefined`        | -                                                             |
-| `tableAlias?`    | `string`                                                   | `MAIN_TABLE_ALIAS` | 列所在表的别名：EXISTS 子查询里是子查询根表，不是顶层主表 `_` |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `undefined` | - |
+| `originalField` | `string` | `undefined` | - |
+| `rule` | `QueryRuleValue` | `undefined` | - |
+| `tableAlias?` | `string` | `MAIN_TABLE_ALIAS` | 列所在表的别名：EXISTS 子查询里是子查询根表，不是顶层主表 `_` |
 
 ## Returns
 

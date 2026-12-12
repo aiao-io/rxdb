@@ -1,6 +1,6 @@
 # CodeEditorProps
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L55)
+Defined in: [code-editor-react/src/CodeEditor.tsx:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L55)
 
 `CodeEditor` 的属性。未列出的属性透传给宿主 `div`（`className` / `style` /
 `data-*` / DOM 事件等），`children` / `dangerouslySetInnerHTML` / `onChange` 除外。
@@ -23,7 +23,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.about`
 
----
+***
 
 ### accessKey? \{#accesskey\}
 
@@ -37,7 +37,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.accessKey`
 
----
+***
 
 ### aria-activedescendant? \{#aria-activedescendant\}
 
@@ -53,7 +53,7 @@ Identifies the currently active element when DOM focus is on a composite widget,
 
 `CodeEditorHostProps.aria-activedescendant`
 
----
+***
 
 ### aria-atomic? \{#aria-atomic\}
 
@@ -69,7 +69,7 @@ Indicates whether assistive technologies will present all, or only parts of, the
 
 `CodeEditorHostProps.aria-atomic`
 
----
+***
 
 ### aria-autocomplete? \{#aria-autocomplete\}
 
@@ -86,7 +86,7 @@ presented if they are made.
 
 `CodeEditorHostProps.aria-autocomplete`
 
----
+***
 
 ### aria-braillelabel? \{#aria-braillelabel\}
 
@@ -106,7 +106,7 @@ aria-label.
 
 `CodeEditorHostProps.aria-braillelabel`
 
----
+***
 
 ### aria-brailleroledescription? \{#aria-brailleroledescription\}
 
@@ -126,7 +126,7 @@ aria-roledescription.
 
 `CodeEditorHostProps.aria-brailleroledescription`
 
----
+***
 
 ### aria-busy? \{#aria-busy\}
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.aria-busy`
 
----
+***
 
 ### aria-checked? \{#aria-checked\}
 
@@ -154,14 +154,14 @@ Indicates the current "checked" state of checkboxes, radio buttons, and other wi
 
 #### See
 
-- aria-pressed
-- aria-selected.
+ - aria-pressed
+ - aria-selected.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-checked`
 
----
+***
 
 ### aria-colcount? \{#aria-colcount\}
 
@@ -181,7 +181,7 @@ aria-colindex.
 
 `CodeEditorHostProps.aria-colcount`
 
----
+***
 
 ### aria-colindex? \{#aria-colindex\}
 
@@ -195,14 +195,14 @@ Defines an element's column index or position with respect to the total number o
 
 #### See
 
-- aria-colcount
-- aria-colspan.
+ - aria-colcount
+ - aria-colspan.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-colindex`
 
----
+***
 
 ### aria-colindextext? \{#aria-colindextext\}
 
@@ -222,7 +222,7 @@ aria-rowindextext.
 
 `CodeEditorHostProps.aria-colindextext`
 
----
+***
 
 ### aria-colspan? \{#aria-colspan\}
 
@@ -236,14 +236,14 @@ Defines the number of columns spanned by a cell or gridcell within a table, grid
 
 #### See
 
-- aria-colindex
-- aria-rowspan.
+ - aria-colindex
+ - aria-rowspan.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-colspan`
 
----
+***
 
 ### aria-controls? \{#aria-controls\}
 
@@ -263,7 +263,7 @@ aria-owns.
 
 `CodeEditorHostProps.aria-controls`
 
----
+***
 
 ### aria-current? \{#aria-current\}
 
@@ -279,7 +279,7 @@ Indicates the element that represents the current item within a container or set
 
 `CodeEditorHostProps.aria-current`
 
----
+***
 
 ### aria-describedby? \{#aria-describedby\}
 
@@ -299,7 +299,7 @@ aria-labelledby
 
 `CodeEditorHostProps.aria-describedby`
 
----
+***
 
 ### aria-description? \{#aria-description\}
 
@@ -319,7 +319,7 @@ related aria-describedby.
 
 `CodeEditorHostProps.aria-description`
 
----
+***
 
 ### aria-details? \{#aria-details\}
 
@@ -339,7 +339,7 @@ aria-describedby.
 
 `CodeEditorHostProps.aria-details`
 
----
+***
 
 ### aria-disabled? \{#aria-disabled\}
 
@@ -353,14 +353,14 @@ Indicates that the element is perceivable but disabled, so it is not editable or
 
 #### See
 
-- aria-hidden
-- aria-readonly.
+ - aria-hidden
+ - aria-readonly.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-disabled`
 
----
+***
 
 ### ~~aria-dropeffect?~~ \{#aria-dropeffect\}
 
@@ -380,7 +380,7 @@ in ARIA 1.1
 
 `CodeEditorHostProps.aria-dropeffect`
 
----
+***
 
 ### aria-errormessage? \{#aria-errormessage\}
 
@@ -394,14 +394,14 @@ Identifies the element that provides an error message for the object.
 
 #### See
 
-- aria-invalid
-- aria-describedby.
+ - aria-invalid
+ - aria-describedby.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-errormessage`
 
----
+***
 
 ### aria-expanded? \{#aria-expanded\}
 
@@ -417,7 +417,7 @@ Indicates whether the element, or another grouping element it controls, is curre
 
 `CodeEditorHostProps.aria-expanded`
 
----
+***
 
 ### aria-flowto? \{#aria-flowto\}
 
@@ -434,7 +434,7 @@ allows assistive technology to override the general default of reading in docume
 
 `CodeEditorHostProps.aria-flowto`
 
----
+***
 
 ### ~~aria-grabbed?~~ \{#aria-grabbed\}
 
@@ -454,12 +454,12 @@ in ARIA 1.1
 
 `CodeEditorHostProps.aria-grabbed`
 
----
+***
 
 ### aria-haspopup? \{#aria-haspopup\}
 
 ```ts
-"aria-haspopup"?:
+"aria-haspopup"?: 
   | boolean
   | "true"
   | "false"
@@ -478,7 +478,7 @@ Indicates the availability and type of interactive popup element, such as menu o
 
 `CodeEditorHostProps.aria-haspopup`
 
----
+***
 
 ### aria-hidden? \{#aria-hidden\}
 
@@ -498,7 +498,7 @@ aria-disabled.
 
 `CodeEditorHostProps.aria-hidden`
 
----
+***
 
 ### aria-invalid? \{#aria-invalid\}
 
@@ -518,7 +518,7 @@ aria-errormessage.
 
 `CodeEditorHostProps.aria-invalid`
 
----
+***
 
 ### aria-keyshortcuts? \{#aria-keyshortcuts\}
 
@@ -534,7 +534,7 @@ Indicates keyboard shortcuts that an author has implemented to activate or give 
 
 `CodeEditorHostProps.aria-keyshortcuts`
 
----
+***
 
 ### aria-label? \{#aria-label\}
 
@@ -554,7 +554,7 @@ aria-labelledby.
 
 `CodeEditorHostProps.aria-label`
 
----
+***
 
 ### aria-labelledby? \{#aria-labelledby\}
 
@@ -574,7 +574,7 @@ aria-describedby.
 
 `CodeEditorHostProps.aria-labelledby`
 
----
+***
 
 ### aria-level? \{#aria-level\}
 
@@ -590,7 +590,7 @@ Defines the hierarchical level of an element within a structure.
 
 `CodeEditorHostProps.aria-level`
 
----
+***
 
 ### aria-live? \{#aria-live\}
 
@@ -606,7 +606,7 @@ Indicates that an element will be updated, and describes the types of updates th
 
 `CodeEditorHostProps.aria-live`
 
----
+***
 
 ### aria-modal? \{#aria-modal\}
 
@@ -622,7 +622,7 @@ Indicates whether an element is modal when displayed.
 
 `CodeEditorHostProps.aria-modal`
 
----
+***
 
 ### aria-multiline? \{#aria-multiline\}
 
@@ -638,7 +638,7 @@ Indicates whether a text box accepts multiple lines of input or only a single li
 
 `CodeEditorHostProps.aria-multiline`
 
----
+***
 
 ### aria-multiselectable? \{#aria-multiselectable\}
 
@@ -654,7 +654,7 @@ Indicates that the user may select more than one item from the current selectabl
 
 `CodeEditorHostProps.aria-multiselectable`
 
----
+***
 
 ### aria-orientation? \{#aria-orientation\}
 
@@ -670,7 +670,7 @@ Indicates whether the element's orientation is horizontal, vertical, or unknown/
 
 `CodeEditorHostProps.aria-orientation`
 
----
+***
 
 ### aria-owns? \{#aria-owns\}
 
@@ -691,7 +691,7 @@ aria-controls.
 
 `CodeEditorHostProps.aria-owns`
 
----
+***
 
 ### aria-placeholder? \{#aria-placeholder\}
 
@@ -708,7 +708,7 @@ A hint could be a sample value or a brief description of the expected format.
 
 `CodeEditorHostProps.aria-placeholder`
 
----
+***
 
 ### aria-posinset? \{#aria-posinset\}
 
@@ -728,7 +728,7 @@ aria-setsize.
 
 `CodeEditorHostProps.aria-posinset`
 
----
+***
 
 ### aria-pressed? \{#aria-pressed\}
 
@@ -742,14 +742,14 @@ Indicates the current "pressed" state of toggle buttons.
 
 #### See
 
-- aria-checked
-- aria-selected.
+ - aria-checked
+ - aria-selected.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-pressed`
 
----
+***
 
 ### aria-readonly? \{#aria-readonly\}
 
@@ -769,12 +769,12 @@ aria-disabled.
 
 `CodeEditorHostProps.aria-readonly`
 
----
+***
 
 ### aria-relevant? \{#aria-relevant\}
 
 ```ts
-"aria-relevant"?:
+"aria-relevant"?: 
   | "all"
   | "text"
   | "additions"
@@ -799,7 +799,7 @@ aria-atomic.
 
 `CodeEditorHostProps.aria-relevant`
 
----
+***
 
 ### aria-required? \{#aria-required\}
 
@@ -815,7 +815,7 @@ Indicates that user input is required on the element before a form may be submit
 
 `CodeEditorHostProps.aria-required`
 
----
+***
 
 ### aria-roledescription? \{#aria-roledescription\}
 
@@ -831,7 +831,7 @@ Defines a human-readable, author-localized description for the role of an elemen
 
 `CodeEditorHostProps.aria-roledescription`
 
----
+***
 
 ### aria-rowcount? \{#aria-rowcount\}
 
@@ -851,7 +851,7 @@ aria-rowindex.
 
 `CodeEditorHostProps.aria-rowcount`
 
----
+***
 
 ### aria-rowindex? \{#aria-rowindex\}
 
@@ -865,14 +865,14 @@ Defines an element's row index or position with respect to the total number of r
 
 #### See
 
-- aria-rowcount
-- aria-rowspan.
+ - aria-rowcount
+ - aria-rowspan.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-rowindex`
 
----
+***
 
 ### aria-rowindextext? \{#aria-rowindextext\}
 
@@ -892,7 +892,7 @@ aria-colindextext.
 
 `CodeEditorHostProps.aria-rowindextext`
 
----
+***
 
 ### aria-rowspan? \{#aria-rowspan\}
 
@@ -906,14 +906,14 @@ Defines the number of rows spanned by a cell or gridcell within a table, grid, o
 
 #### See
 
-- aria-rowindex
-- aria-colspan.
+ - aria-rowindex
+ - aria-colspan.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-rowspan`
 
----
+***
 
 ### aria-selected? \{#aria-selected\}
 
@@ -927,14 +927,14 @@ Indicates the current "selected" state of various widgets.
 
 #### See
 
-- aria-checked
-- aria-pressed.
+ - aria-checked
+ - aria-pressed.
 
 #### Inherited from
 
 `CodeEditorHostProps.aria-selected`
 
----
+***
 
 ### aria-setsize? \{#aria-setsize\}
 
@@ -954,7 +954,7 @@ aria-posinset.
 
 `CodeEditorHostProps.aria-setsize`
 
----
+***
 
 ### aria-sort? \{#aria-sort\}
 
@@ -970,7 +970,7 @@ Indicates if items in a table or grid are sorted in ascending or descending orde
 
 `CodeEditorHostProps.aria-sort`
 
----
+***
 
 ### aria-valuemax? \{#aria-valuemax\}
 
@@ -986,7 +986,7 @@ Defines the maximum allowed value for a range widget.
 
 `CodeEditorHostProps.aria-valuemax`
 
----
+***
 
 ### aria-valuemin? \{#aria-valuemin\}
 
@@ -1002,7 +1002,7 @@ Defines the minimum allowed value for a range widget.
 
 `CodeEditorHostProps.aria-valuemin`
 
----
+***
 
 ### aria-valuenow? \{#aria-valuenow\}
 
@@ -1022,7 +1022,7 @@ aria-valuetext.
 
 `CodeEditorHostProps.aria-valuenow`
 
----
+***
 
 ### aria-valuetext? \{#aria-valuetext\}
 
@@ -1038,12 +1038,12 @@ Defines the human readable text alternative of aria-valuenow for a range widget.
 
 `CodeEditorHostProps.aria-valuetext`
 
----
+***
 
 ### autoCapitalize? \{#autocapitalize\}
 
 ```ts
-autoCapitalize?:
+autoCapitalize?: 
   | string & object
   | "none"
   | "off"
@@ -1059,7 +1059,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.autoCapitalize`
 
----
+***
 
 ### autoCorrect? \{#autocorrect\}
 
@@ -1073,7 +1073,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.autoCorrect`
 
----
+***
 
 ### autoFocus? \{#autofocus\}
 
@@ -1081,14 +1081,14 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 autoFocus?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:177](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L177)
+Defined in: [code-editor-react/src/CodeEditor.tsx:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L177)
 
 挂载后立即聚焦编辑器。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
 #### Remarks
@@ -1100,7 +1100,7 @@ false;
 
 `CodeEditorHostProps.autoFocus`
 
----
+***
 
 ### autoSave? \{#autosave\}
 
@@ -1114,7 +1114,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.autoSave`
 
----
+***
 
 ### className? \{#classname\}
 
@@ -1128,7 +1128,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.className`
 
----
+***
 
 ### color? \{#color\}
 
@@ -1142,7 +1142,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.color`
 
----
+***
 
 ### content? \{#content\}
 
@@ -1156,7 +1156,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.content`
 
----
+***
 
 ### contentEditable? \{#contenteditable\}
 
@@ -1170,7 +1170,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.contentEditable`
 
----
+***
 
 ### contextMenu? \{#contextmenu\}
 
@@ -1184,7 +1184,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.contextMenu`
 
----
+***
 
 ### datatype? \{#datatype\}
 
@@ -1198,7 +1198,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.datatype`
 
----
+***
 
 ### defaultChecked? \{#defaultchecked\}
 
@@ -1212,7 +1212,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.defaultChecked`
 
----
+***
 
 ### defaultValue? \{#defaultvalue\}
 
@@ -1226,7 +1226,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.defaultValue`
 
----
+***
 
 ### describedBy? \{#describedby\}
 
@@ -1234,7 +1234,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 describedBy?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:137](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L137)
+Defined in: [code-editor-react/src/CodeEditor.tsx:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L137)
 
 补充说明元素的 id，写成内部 textbox 的 `aria-describedby`。
 
@@ -1242,7 +1242,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:137](https://github.com/aiao-i
 
 落点与 [CodeEditorProps.label](#label) 相同。
 
----
+***
 
 ### dir? \{#dir\}
 
@@ -1256,7 +1256,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.dir`
 
----
+***
 
 ### disabled? \{#disabled\}
 
@@ -1264,14 +1264,14 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 disabled?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:116](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L116)
+Defined in: [code-editor-react/src/CodeEditor.tsx:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L116)
 
 禁用：只读且不可编辑，并向辅助技术报告 `aria-disabled`。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
 #### Remarks
@@ -1279,7 +1279,7 @@ false;
 与 `readonly` 是独立的两个属性，任一为真都会让编辑器不可编辑；
 区别在于禁用还会写出 `aria-disabled` 并抑制 `autoFocus`。
 
----
+***
 
 ### draggable? \{#draggable\}
 
@@ -1293,7 +1293,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.draggable`
 
----
+***
 
 ### enterKeyHint? \{#enterkeyhint\}
 
@@ -1307,7 +1307,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.enterKeyHint`
 
----
+***
 
 ### exportparts? \{#exportparts\}
 
@@ -1325,7 +1325,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.exportparts`
 
----
+***
 
 ### hidden? \{#hidden\}
 
@@ -1339,7 +1339,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.hidden`
 
----
+***
 
 ### highlightWhitespace? \{#highlightwhitespace\}
 
@@ -1347,17 +1347,17 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 highlightWhitespace?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:169](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L169)
+Defined in: [code-editor-react/src/CodeEditor.tsx:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L169)
 
 显示空白字符。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### id? \{#id\}
 
@@ -1371,7 +1371,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.id`
 
----
+***
 
 ### indentUnit? \{#indentunit\}
 
@@ -1379,7 +1379,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 indentUnit?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L157)
+Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L157)
 
 一级缩进使用的字符串。
 
@@ -1389,7 +1389,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-i
 '  '（两个空格，三端一致）
 ```
 
----
+***
 
 ### indentWithTab? \{#indentwithtab\}
 
@@ -1397,14 +1397,14 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-i
 indentWithTab?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:151](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L151)
+Defined in: [code-editor-react/src/CodeEditor.tsx:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L151)
 
 允许 Tab 键缩进。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
 #### Remarks
@@ -1412,7 +1412,7 @@ false;
 打开后 Tab 不再移动焦点，键盘用户会被困在编辑器里 —— 这是可达性取舍，
 三端默认一致地关闭。
 
----
+***
 
 ### inert? \{#inert\}
 
@@ -1430,7 +1430,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.inert`
 
----
+***
 
 ### inlist? \{#inlist\}
 
@@ -1444,12 +1444,12 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.inlist`
 
----
+***
 
 ### inputMode? \{#inputmode\}
 
 ```ts
-inputMode?:
+inputMode?: 
   | "none"
   | "search"
   | "text"
@@ -1472,7 +1472,7 @@ Hints at the type of data that might be entered by the user while editing the el
 
 `CodeEditorHostProps.inputMode`
 
----
+***
 
 ### is? \{#is\}
 
@@ -1492,7 +1492,7 @@ Specify that a standard HTML element should behave like a defined custom built-i
 
 `CodeEditorHostProps.is`
 
----
+***
 
 ### itemID? \{#itemid\}
 
@@ -1506,7 +1506,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.itemID`
 
----
+***
 
 ### itemProp? \{#itemprop\}
 
@@ -1520,7 +1520,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.itemProp`
 
----
+***
 
 ### itemRef? \{#itemref\}
 
@@ -1534,7 +1534,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.itemRef`
 
----
+***
 
 ### itemScope? \{#itemscope\}
 
@@ -1548,7 +1548,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.itemScope`
 
----
+***
 
 ### itemType? \{#itemtype\}
 
@@ -1562,7 +1562,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.itemType`
 
----
+***
 
 ### label? \{#label\}
 
@@ -1570,7 +1570,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 label?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L125)
+Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L125)
 
 可访问名称，写成内部 textbox 的 `aria-label`。
 
@@ -1581,7 +1581,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-i
 
 与直接透传给宿主的 `aria-label` 不冲突：那一份留在宿主元素上不动。
 
----
+***
 
 ### labelledBy? \{#labelledby\}
 
@@ -1589,7 +1589,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-i
 labelledBy?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:131](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L131)
+Defined in: [code-editor-react/src/CodeEditor.tsx:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L131)
 
 承担标签的元素 id，写成内部 textbox 的 `aria-labelledby`。
 
@@ -1597,7 +1597,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:131](https://github.com/aiao-i
 
 落点与 [CodeEditorProps.label](#label) 相同。
 
----
+***
 
 ### lang? \{#lang\}
 
@@ -1611,7 +1611,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.lang`
 
----
+***
 
 ### language? \{#language\}
 
@@ -1619,17 +1619,17 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 language?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:90](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L90)
+Defined in: [code-editor-react/src/CodeEditor.tsx:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L90)
 
 语法高亮语言名或别名；`''` 与 `'plaintext'` 表示不高亮。
 
 #### Default Value
 
 ```ts
-'sql';
+'sql'
 ```
 
----
+***
 
 ### languages? \{#languages\}
 
@@ -1637,14 +1637,14 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:90](https://github.com/aiao-io
 languages?: readonly CodeEditorLanguageDescription[];
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:100](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L100)
+Defined in: [code-editor-react/src/CodeEditor.tsx:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L100)
 
 候选语言列表；空列表表示不高亮。
 
 #### Default Value
 
 ```ts
-SUPPORT_LANGUAGES;
+SUPPORT_LANGUAGES
 ```
 
 #### Remarks
@@ -1654,7 +1654,7 @@ SUPPORT_LANGUAGES;
 description 是否真的换了 —— 只有真换了才重新 `load()`。但这两层判断本身仍要跑，
 稳定引用（模块级常量或 `useMemo`）更省。
 
----
+***
 
 ### lineWrapping? \{#linewrapping\}
 
@@ -1662,17 +1662,17 @@ description 是否真的换了 —— 只有真换了才重新 `load()`。但这
 lineWrapping?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:163](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L163)
+Defined in: [code-editor-react/src/CodeEditor.tsx:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L163)
 
 自动换行。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### nonce? \{#nonce\}
 
@@ -1686,7 +1686,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.nonce`
 
----
+***
 
 ### onAbort? \{#onabort\}
 
@@ -1700,7 +1700,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAbort`
 
----
+***
 
 ### onAbortCapture? \{#onabortcapture\}
 
@@ -1714,7 +1714,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAbortCapture`
 
----
+***
 
 ### onAnimationEnd? \{#onanimationend\}
 
@@ -1728,7 +1728,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAnimationEnd`
 
----
+***
 
 ### onAnimationEndCapture? \{#onanimationendcapture\}
 
@@ -1742,7 +1742,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAnimationEndCapture`
 
----
+***
 
 ### onAnimationIteration? \{#onanimationiteration\}
 
@@ -1756,7 +1756,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAnimationIteration`
 
----
+***
 
 ### onAnimationIterationCapture? \{#onanimationiterationcapture\}
 
@@ -1770,7 +1770,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAnimationIterationCapture`
 
----
+***
 
 ### onAnimationStart? \{#onanimationstart\}
 
@@ -1784,7 +1784,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAnimationStart`
 
----
+***
 
 ### onAnimationStartCapture? \{#onanimationstartcapture\}
 
@@ -1798,7 +1798,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAnimationStartCapture`
 
----
+***
 
 ### onAuxClick? \{#onauxclick\}
 
@@ -1812,7 +1812,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAuxClick`
 
----
+***
 
 ### onAuxClickCapture? \{#onauxclickcapture\}
 
@@ -1826,7 +1826,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onAuxClickCapture`
 
----
+***
 
 ### onBeforeInput? \{#onbeforeinput\}
 
@@ -1840,7 +1840,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onBeforeInput`
 
----
+***
 
 ### onBeforeInputCapture? \{#onbeforeinputcapture\}
 
@@ -1854,7 +1854,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onBeforeInputCapture`
 
----
+***
 
 ### onBeforeToggle? \{#onbeforetoggle\}
 
@@ -1868,7 +1868,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onBeforeToggle`
 
----
+***
 
 ### onBlur? \{#onblur\}
 
@@ -1882,7 +1882,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onBlur`
 
----
+***
 
 ### onBlurCapture? \{#onblurcapture\}
 
@@ -1896,7 +1896,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onBlurCapture`
 
----
+***
 
 ### onCanPlay? \{#oncanplay\}
 
@@ -1910,7 +1910,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCanPlay`
 
----
+***
 
 ### onCanPlayCapture? \{#oncanplaycapture\}
 
@@ -1924,7 +1924,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCanPlayCapture`
 
----
+***
 
 ### onCanPlayThrough? \{#oncanplaythrough\}
 
@@ -1938,7 +1938,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCanPlayThrough`
 
----
+***
 
 ### onCanPlayThroughCapture? \{#oncanplaythroughcapture\}
 
@@ -1952,7 +1952,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCanPlayThroughCapture`
 
----
+***
 
 ### onChange? \{#onchange\}
 
@@ -1960,15 +1960,15 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 onChange?: (value) => void;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:78](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L78)
+Defined in: [code-editor-react/src/CodeEditor.tsx:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L78)
 
 用户编辑导致的内容变化。程序化写入（`value` 同步）**不**触发。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 #### Returns
 
@@ -1979,7 +1979,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:78](https://github.com/aiao-io
 回调用 ref 承接，不进 effect 依赖 —— 宿主写内联箭头函数时
 每次渲染都是新引用，进依赖就等于每次渲染都重装 update listener。
 
----
+***
 
 ### onChangeCapture? \{#onchangecapture\}
 
@@ -1993,7 +1993,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onChangeCapture`
 
----
+***
 
 ### onClick? \{#onclick\}
 
@@ -2007,7 +2007,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onClick`
 
----
+***
 
 ### onClickCapture? \{#onclickcapture\}
 
@@ -2021,7 +2021,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onClickCapture`
 
----
+***
 
 ### onCompositionEnd? \{#oncompositionend\}
 
@@ -2035,7 +2035,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCompositionEnd`
 
----
+***
 
 ### onCompositionEndCapture? \{#oncompositionendcapture\}
 
@@ -2049,7 +2049,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCompositionEndCapture`
 
----
+***
 
 ### onCompositionStart? \{#oncompositionstart\}
 
@@ -2063,7 +2063,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCompositionStart`
 
----
+***
 
 ### onCompositionStartCapture? \{#oncompositionstartcapture\}
 
@@ -2077,7 +2077,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCompositionStartCapture`
 
----
+***
 
 ### onCompositionUpdate? \{#oncompositionupdate\}
 
@@ -2091,7 +2091,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCompositionUpdate`
 
----
+***
 
 ### onCompositionUpdateCapture? \{#oncompositionupdatecapture\}
 
@@ -2105,7 +2105,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCompositionUpdateCapture`
 
----
+***
 
 ### onContextMenu? \{#oncontextmenu\}
 
@@ -2119,7 +2119,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onContextMenu`
 
----
+***
 
 ### onContextMenuCapture? \{#oncontextmenucapture\}
 
@@ -2133,7 +2133,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onContextMenuCapture`
 
----
+***
 
 ### onCopy? \{#oncopy\}
 
@@ -2147,7 +2147,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCopy`
 
----
+***
 
 ### onCopyCapture? \{#oncopycapture\}
 
@@ -2161,7 +2161,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCopyCapture`
 
----
+***
 
 ### onCut? \{#oncut\}
 
@@ -2175,7 +2175,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCut`
 
----
+***
 
 ### onCutCapture? \{#oncutcapture\}
 
@@ -2189,7 +2189,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onCutCapture`
 
----
+***
 
 ### onDoubleClick? \{#ondoubleclick\}
 
@@ -2203,7 +2203,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDoubleClick`
 
----
+***
 
 ### onDoubleClickCapture? \{#ondoubleclickcapture\}
 
@@ -2217,7 +2217,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDoubleClickCapture`
 
----
+***
 
 ### onDrag? \{#ondrag\}
 
@@ -2231,7 +2231,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDrag`
 
----
+***
 
 ### onDragCapture? \{#ondragcapture\}
 
@@ -2245,7 +2245,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragCapture`
 
----
+***
 
 ### onDragEnd? \{#ondragend\}
 
@@ -2259,7 +2259,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragEnd`
 
----
+***
 
 ### onDragEndCapture? \{#ondragendcapture\}
 
@@ -2273,7 +2273,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragEndCapture`
 
----
+***
 
 ### onDragEnter? \{#ondragenter\}
 
@@ -2287,7 +2287,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragEnter`
 
----
+***
 
 ### onDragEnterCapture? \{#ondragentercapture\}
 
@@ -2301,7 +2301,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragEnterCapture`
 
----
+***
 
 ### onDragExit? \{#ondragexit\}
 
@@ -2315,7 +2315,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragExit`
 
----
+***
 
 ### onDragExitCapture? \{#ondragexitcapture\}
 
@@ -2329,7 +2329,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragExitCapture`
 
----
+***
 
 ### onDragLeave? \{#ondragleave\}
 
@@ -2343,7 +2343,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragLeave`
 
----
+***
 
 ### onDragLeaveCapture? \{#ondragleavecapture\}
 
@@ -2357,7 +2357,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragLeaveCapture`
 
----
+***
 
 ### onDragOver? \{#ondragover\}
 
@@ -2371,7 +2371,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragOver`
 
----
+***
 
 ### onDragOverCapture? \{#ondragovercapture\}
 
@@ -2385,7 +2385,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragOverCapture`
 
----
+***
 
 ### onDragStart? \{#ondragstart\}
 
@@ -2399,7 +2399,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragStart`
 
----
+***
 
 ### onDragStartCapture? \{#ondragstartcapture\}
 
@@ -2413,7 +2413,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDragStartCapture`
 
----
+***
 
 ### onDrop? \{#ondrop\}
 
@@ -2427,7 +2427,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDrop`
 
----
+***
 
 ### onDropCapture? \{#ondropcapture\}
 
@@ -2441,7 +2441,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDropCapture`
 
----
+***
 
 ### onDurationChange? \{#ondurationchange\}
 
@@ -2455,7 +2455,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDurationChange`
 
----
+***
 
 ### onDurationChangeCapture? \{#ondurationchangecapture\}
 
@@ -2469,7 +2469,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onDurationChangeCapture`
 
----
+***
 
 ### onEmptied? \{#onemptied\}
 
@@ -2483,7 +2483,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onEmptied`
 
----
+***
 
 ### onEmptiedCapture? \{#onemptiedcapture\}
 
@@ -2497,7 +2497,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onEmptiedCapture`
 
----
+***
 
 ### onEncrypted? \{#onencrypted\}
 
@@ -2511,7 +2511,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onEncrypted`
 
----
+***
 
 ### onEncryptedCapture? \{#onencryptedcapture\}
 
@@ -2525,7 +2525,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onEncryptedCapture`
 
----
+***
 
 ### onEnded? \{#onended\}
 
@@ -2539,7 +2539,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onEnded`
 
----
+***
 
 ### onEndedCapture? \{#onendedcapture\}
 
@@ -2553,7 +2553,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onEndedCapture`
 
----
+***
 
 ### onError? \{#onerror\}
 
@@ -2567,7 +2567,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onError`
 
----
+***
 
 ### onErrorCapture? \{#onerrorcapture\}
 
@@ -2581,7 +2581,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onErrorCapture`
 
----
+***
 
 ### onFocus? \{#onfocus\}
 
@@ -2595,7 +2595,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onFocus`
 
----
+***
 
 ### onFocusCapture? \{#onfocuscapture\}
 
@@ -2609,7 +2609,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onFocusCapture`
 
----
+***
 
 ### onGotPointerCapture? \{#ongotpointercapture\}
 
@@ -2623,7 +2623,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onGotPointerCapture`
 
----
+***
 
 ### onGotPointerCaptureCapture? \{#ongotpointercapturecapture\}
 
@@ -2637,7 +2637,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onGotPointerCaptureCapture`
 
----
+***
 
 ### onInput? \{#oninput\}
 
@@ -2651,7 +2651,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onInput`
 
----
+***
 
 ### onInputCapture? \{#oninputcapture\}
 
@@ -2665,7 +2665,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onInputCapture`
 
----
+***
 
 ### onInvalid? \{#oninvalid\}
 
@@ -2679,7 +2679,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onInvalid`
 
----
+***
 
 ### onInvalidCapture? \{#oninvalidcapture\}
 
@@ -2693,7 +2693,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onInvalidCapture`
 
----
+***
 
 ### onKeyDown? \{#onkeydown\}
 
@@ -2707,7 +2707,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onKeyDown`
 
----
+***
 
 ### onKeyDownCapture? \{#onkeydowncapture\}
 
@@ -2721,7 +2721,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onKeyDownCapture`
 
----
+***
 
 ### ~~onKeyPress?~~ \{#onkeypress\}
 
@@ -2739,7 +2739,7 @@ Use `onKeyUp` or `onKeyDown` instead
 
 `CodeEditorHostProps.onKeyPress`
 
----
+***
 
 ### ~~onKeyPressCapture?~~ \{#onkeypresscapture\}
 
@@ -2757,7 +2757,7 @@ Use `onKeyUpCapture` or `onKeyDownCapture` instead
 
 `CodeEditorHostProps.onKeyPressCapture`
 
----
+***
 
 ### onKeyUp? \{#onkeyup\}
 
@@ -2771,7 +2771,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onKeyUp`
 
----
+***
 
 ### onKeyUpCapture? \{#onkeyupcapture\}
 
@@ -2785,7 +2785,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onKeyUpCapture`
 
----
+***
 
 ### onLanguageError? \{#onlanguageerror\}
 
@@ -2793,15 +2793,15 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 onLanguageError?: (error) => void;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:196](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L196)
+Defined in: [code-editor-react/src/CodeEditor.tsx:196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L196)
 
 语言解析或加载失败。
 
 #### Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
-| `error`   | [`CodeEditorLanguageError`](/api/code-editor/interfaces/CodeEditorLanguageError.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | [`CodeEditorLanguageError`](/api/code-editor/interfaces/CodeEditorLanguageError.md) |
 
 #### Returns
 
@@ -2816,7 +2816,7 @@ CER-004：这条路径此前只有一条 `console.error`，宿主完全观测不
 
 与 `onChange` 同样用 ref 承接，不进语言 effect 的依赖。
 
----
+***
 
 ### onLoad? \{#onload\}
 
@@ -2830,7 +2830,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoad`
 
----
+***
 
 ### onLoadCapture? \{#onloadcapture\}
 
@@ -2844,7 +2844,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadCapture`
 
----
+***
 
 ### onLoadedData? \{#onloadeddata\}
 
@@ -2858,7 +2858,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadedData`
 
----
+***
 
 ### onLoadedDataCapture? \{#onloadeddatacapture\}
 
@@ -2872,7 +2872,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadedDataCapture`
 
----
+***
 
 ### onLoadedMetadata? \{#onloadedmetadata\}
 
@@ -2886,7 +2886,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadedMetadata`
 
----
+***
 
 ### onLoadedMetadataCapture? \{#onloadedmetadatacapture\}
 
@@ -2900,7 +2900,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadedMetadataCapture`
 
----
+***
 
 ### onLoadStart? \{#onloadstart\}
 
@@ -2914,7 +2914,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadStart`
 
----
+***
 
 ### onLoadStartCapture? \{#onloadstartcapture\}
 
@@ -2928,7 +2928,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLoadStartCapture`
 
----
+***
 
 ### onLostPointerCapture? \{#onlostpointercapture\}
 
@@ -2942,7 +2942,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLostPointerCapture`
 
----
+***
 
 ### onLostPointerCaptureCapture? \{#onlostpointercapturecapture\}
 
@@ -2956,7 +2956,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onLostPointerCaptureCapture`
 
----
+***
 
 ### onMouseDown? \{#onmousedown\}
 
@@ -2970,7 +2970,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseDown`
 
----
+***
 
 ### onMouseDownCapture? \{#onmousedowncapture\}
 
@@ -2984,7 +2984,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseDownCapture`
 
----
+***
 
 ### onMouseEnter? \{#onmouseenter\}
 
@@ -2998,7 +2998,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseEnter`
 
----
+***
 
 ### onMouseLeave? \{#onmouseleave\}
 
@@ -3012,7 +3012,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseLeave`
 
----
+***
 
 ### onMouseMove? \{#onmousemove\}
 
@@ -3026,7 +3026,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseMove`
 
----
+***
 
 ### onMouseMoveCapture? \{#onmousemovecapture\}
 
@@ -3040,7 +3040,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseMoveCapture`
 
----
+***
 
 ### onMouseOut? \{#onmouseout\}
 
@@ -3054,7 +3054,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseOut`
 
----
+***
 
 ### onMouseOutCapture? \{#onmouseoutcapture\}
 
@@ -3068,7 +3068,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseOutCapture`
 
----
+***
 
 ### onMouseOver? \{#onmouseover\}
 
@@ -3082,7 +3082,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseOver`
 
----
+***
 
 ### onMouseOverCapture? \{#onmouseovercapture\}
 
@@ -3096,7 +3096,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseOverCapture`
 
----
+***
 
 ### onMouseUp? \{#onmouseup\}
 
@@ -3110,7 +3110,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseUp`
 
----
+***
 
 ### onMouseUpCapture? \{#onmouseupcapture\}
 
@@ -3124,7 +3124,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onMouseUpCapture`
 
----
+***
 
 ### onPaste? \{#onpaste\}
 
@@ -3138,7 +3138,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPaste`
 
----
+***
 
 ### onPasteCapture? \{#onpastecapture\}
 
@@ -3152,7 +3152,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPasteCapture`
 
----
+***
 
 ### onPause? \{#onpause\}
 
@@ -3166,7 +3166,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPause`
 
----
+***
 
 ### onPauseCapture? \{#onpausecapture\}
 
@@ -3180,7 +3180,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPauseCapture`
 
----
+***
 
 ### onPlay? \{#onplay\}
 
@@ -3194,7 +3194,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPlay`
 
----
+***
 
 ### onPlayCapture? \{#onplaycapture\}
 
@@ -3208,7 +3208,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPlayCapture`
 
----
+***
 
 ### onPlaying? \{#onplaying\}
 
@@ -3222,7 +3222,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPlaying`
 
----
+***
 
 ### onPlayingCapture? \{#onplayingcapture\}
 
@@ -3236,7 +3236,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPlayingCapture`
 
----
+***
 
 ### onPointerCancel? \{#onpointercancel\}
 
@@ -3250,7 +3250,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerCancel`
 
----
+***
 
 ### onPointerCancelCapture? \{#onpointercancelcapture\}
 
@@ -3264,7 +3264,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerCancelCapture`
 
----
+***
 
 ### onPointerDown? \{#onpointerdown\}
 
@@ -3278,7 +3278,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerDown`
 
----
+***
 
 ### onPointerDownCapture? \{#onpointerdowncapture\}
 
@@ -3292,7 +3292,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerDownCapture`
 
----
+***
 
 ### onPointerEnter? \{#onpointerenter\}
 
@@ -3306,7 +3306,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerEnter`
 
----
+***
 
 ### onPointerLeave? \{#onpointerleave\}
 
@@ -3320,7 +3320,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerLeave`
 
----
+***
 
 ### onPointerMove? \{#onpointermove\}
 
@@ -3334,7 +3334,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerMove`
 
----
+***
 
 ### onPointerMoveCapture? \{#onpointermovecapture\}
 
@@ -3348,7 +3348,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerMoveCapture`
 
----
+***
 
 ### onPointerOut? \{#onpointerout\}
 
@@ -3362,7 +3362,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerOut`
 
----
+***
 
 ### onPointerOutCapture? \{#onpointeroutcapture\}
 
@@ -3376,7 +3376,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerOutCapture`
 
----
+***
 
 ### onPointerOver? \{#onpointerover\}
 
@@ -3390,7 +3390,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerOver`
 
----
+***
 
 ### onPointerOverCapture? \{#onpointerovercapture\}
 
@@ -3404,7 +3404,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerOverCapture`
 
----
+***
 
 ### onPointerUp? \{#onpointerup\}
 
@@ -3418,7 +3418,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerUp`
 
----
+***
 
 ### onPointerUpCapture? \{#onpointerupcapture\}
 
@@ -3432,7 +3432,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onPointerUpCapture`
 
----
+***
 
 ### onProgress? \{#onprogress\}
 
@@ -3446,7 +3446,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onProgress`
 
----
+***
 
 ### onProgressCapture? \{#onprogresscapture\}
 
@@ -3460,7 +3460,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onProgressCapture`
 
----
+***
 
 ### onRateChange? \{#onratechange\}
 
@@ -3474,7 +3474,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onRateChange`
 
----
+***
 
 ### onRateChangeCapture? \{#onratechangecapture\}
 
@@ -3488,7 +3488,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onRateChangeCapture`
 
----
+***
 
 ### onReset? \{#onreset\}
 
@@ -3502,7 +3502,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onReset`
 
----
+***
 
 ### onResetCapture? \{#onresetcapture\}
 
@@ -3516,7 +3516,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onResetCapture`
 
----
+***
 
 ### onScroll? \{#onscroll\}
 
@@ -3530,7 +3530,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onScroll`
 
----
+***
 
 ### onScrollCapture? \{#onscrollcapture\}
 
@@ -3544,7 +3544,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onScrollCapture`
 
----
+***
 
 ### onScrollEnd? \{#onscrollend\}
 
@@ -3558,7 +3558,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onScrollEnd`
 
----
+***
 
 ### onScrollEndCapture? \{#onscrollendcapture\}
 
@@ -3572,7 +3572,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onScrollEndCapture`
 
----
+***
 
 ### onSeeked? \{#onseeked\}
 
@@ -3586,7 +3586,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSeeked`
 
----
+***
 
 ### onSeekedCapture? \{#onseekedcapture\}
 
@@ -3600,7 +3600,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSeekedCapture`
 
----
+***
 
 ### onSeeking? \{#onseeking\}
 
@@ -3614,7 +3614,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSeeking`
 
----
+***
 
 ### onSeekingCapture? \{#onseekingcapture\}
 
@@ -3628,7 +3628,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSeekingCapture`
 
----
+***
 
 ### onSelect? \{#onselect\}
 
@@ -3642,7 +3642,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSelect`
 
----
+***
 
 ### onSelectCapture? \{#onselectcapture\}
 
@@ -3656,7 +3656,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSelectCapture`
 
----
+***
 
 ### onStalled? \{#onstalled\}
 
@@ -3670,7 +3670,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onStalled`
 
----
+***
 
 ### onStalledCapture? \{#onstalledcapture\}
 
@@ -3684,7 +3684,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onStalledCapture`
 
----
+***
 
 ### onSubmit? \{#onsubmit\}
 
@@ -3698,7 +3698,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSubmit`
 
----
+***
 
 ### onSubmitCapture? \{#onsubmitcapture\}
 
@@ -3712,7 +3712,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSubmitCapture`
 
----
+***
 
 ### onSuspend? \{#onsuspend\}
 
@@ -3726,7 +3726,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSuspend`
 
----
+***
 
 ### onSuspendCapture? \{#onsuspendcapture\}
 
@@ -3740,7 +3740,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onSuspendCapture`
 
----
+***
 
 ### onTimeUpdate? \{#ontimeupdate\}
 
@@ -3754,7 +3754,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTimeUpdate`
 
----
+***
 
 ### onTimeUpdateCapture? \{#ontimeupdatecapture\}
 
@@ -3768,7 +3768,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTimeUpdateCapture`
 
----
+***
 
 ### onToggle? \{#ontoggle\}
 
@@ -3782,7 +3782,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onToggle`
 
----
+***
 
 ### onTouchCancel? \{#ontouchcancel\}
 
@@ -3796,7 +3796,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchCancel`
 
----
+***
 
 ### onTouchCancelCapture? \{#ontouchcancelcapture\}
 
@@ -3810,7 +3810,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchCancelCapture`
 
----
+***
 
 ### onTouchEnd? \{#ontouchend\}
 
@@ -3824,7 +3824,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchEnd`
 
----
+***
 
 ### onTouchEndCapture? \{#ontouchendcapture\}
 
@@ -3838,7 +3838,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchEndCapture`
 
----
+***
 
 ### onTouchMove? \{#ontouchmove\}
 
@@ -3852,7 +3852,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchMove`
 
----
+***
 
 ### onTouchMoveCapture? \{#ontouchmovecapture\}
 
@@ -3866,7 +3866,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchMoveCapture`
 
----
+***
 
 ### onTouchStart? \{#ontouchstart\}
 
@@ -3880,7 +3880,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchStart`
 
----
+***
 
 ### onTouchStartCapture? \{#ontouchstartcapture\}
 
@@ -3894,7 +3894,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTouchStartCapture`
 
----
+***
 
 ### onTransitionCancel? \{#ontransitioncancel\}
 
@@ -3908,7 +3908,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionCancel`
 
----
+***
 
 ### onTransitionCancelCapture? \{#ontransitioncancelcapture\}
 
@@ -3922,7 +3922,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionCancelCapture`
 
----
+***
 
 ### onTransitionEnd? \{#ontransitionend\}
 
@@ -3936,7 +3936,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionEnd`
 
----
+***
 
 ### onTransitionEndCapture? \{#ontransitionendcapture\}
 
@@ -3950,7 +3950,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionEndCapture`
 
----
+***
 
 ### onTransitionRun? \{#ontransitionrun\}
 
@@ -3964,7 +3964,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionRun`
 
----
+***
 
 ### onTransitionRunCapture? \{#ontransitionruncapture\}
 
@@ -3978,7 +3978,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionRunCapture`
 
----
+***
 
 ### onTransitionStart? \{#ontransitionstart\}
 
@@ -3992,7 +3992,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionStart`
 
----
+***
 
 ### onTransitionStartCapture? \{#ontransitionstartcapture\}
 
@@ -4006,7 +4006,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onTransitionStartCapture`
 
----
+***
 
 ### onVolumeChange? \{#onvolumechange\}
 
@@ -4020,7 +4020,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onVolumeChange`
 
----
+***
 
 ### onVolumeChangeCapture? \{#onvolumechangecapture\}
 
@@ -4034,7 +4034,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onVolumeChangeCapture`
 
----
+***
 
 ### onWaiting? \{#onwaiting\}
 
@@ -4048,7 +4048,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onWaiting`
 
----
+***
 
 ### onWaitingCapture? \{#onwaitingcapture\}
 
@@ -4062,7 +4062,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onWaitingCapture`
 
----
+***
 
 ### onWheel? \{#onwheel\}
 
@@ -4076,7 +4076,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onWheel`
 
----
+***
 
 ### onWheelCapture? \{#onwheelcapture\}
 
@@ -4090,7 +4090,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.onWheelCapture`
 
----
+***
 
 ### part? \{#part\}
 
@@ -4108,7 +4108,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.part`
 
----
+***
 
 ### placeholder? \{#placeholder\}
 
@@ -4116,11 +4116,11 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 placeholder?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:102](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L102)
+Defined in: [code-editor-react/src/CodeEditor.tsx:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L102)
 
 空文档时显示的占位文本。
 
----
+***
 
 ### popover? \{#popover\}
 
@@ -4134,7 +4134,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.popover`
 
----
+***
 
 ### popoverTarget? \{#popovertarget\}
 
@@ -4148,7 +4148,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.popoverTarget`
 
----
+***
 
 ### popoverTargetAction? \{#popovertargetaction\}
 
@@ -4162,7 +4162,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.popoverTargetAction`
 
----
+***
 
 ### prefix? \{#prefix\}
 
@@ -4176,7 +4176,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.prefix`
 
----
+***
 
 ### property? \{#property\}
 
@@ -4190,7 +4190,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.property`
 
----
+***
 
 ### radioGroup? \{#radiogroup\}
 
@@ -4204,7 +4204,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.radioGroup`
 
----
+***
 
 ### readonly? \{#readonly\}
 
@@ -4212,17 +4212,17 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 readonly?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:108](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L108)
+Defined in: [code-editor-react/src/CodeEditor.tsx:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L108)
 
 只读：仍可聚焦、可选择、可复制，但不能改。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### ref? \{#ref\}
 
@@ -4230,11 +4230,11 @@ false;
 ref?: Ref<CodeEditorHandle>;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:57](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L57)
+Defined in: [code-editor-react/src/CodeEditor.tsx:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L57)
 
 命令式句柄，见 [CodeEditorHandle](/api/code-editor-react/interfaces/CodeEditorHandle.md)。
 
----
+***
 
 ### rel? \{#rel\}
 
@@ -4248,7 +4248,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.rel`
 
----
+***
 
 ### resource? \{#resource\}
 
@@ -4262,7 +4262,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.resource`
 
----
+***
 
 ### results? \{#results\}
 
@@ -4276,7 +4276,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.results`
 
----
+***
 
 ### rev? \{#rev\}
 
@@ -4290,7 +4290,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.rev`
 
----
+***
 
 ### role? \{#role\}
 
@@ -4304,7 +4304,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.role`
 
----
+***
 
 ### root? \{#root\}
 
@@ -4312,7 +4312,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 root?: Document | ShadowRoot;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:184](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L184)
+Defined in: [code-editor-react/src/CodeEditor.tsx:184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L184)
 
 CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。
 
@@ -4321,7 +4321,7 @@ CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。
 **仅首次挂载读取** —— CodeMirror 无法在构造后改 root。
 需要换 root 时请用 `key` 强制重建组件。
 
----
+***
 
 ### security? \{#security\}
 
@@ -4335,7 +4335,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.security`
 
----
+***
 
 ### setup? \{#setup\}
 
@@ -4343,17 +4343,17 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 setup?: CodeEditorSetup;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:143](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L143)
+Defined in: [code-editor-react/src/CodeEditor.tsx:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L143)
 
 CodeMirror 预设扩展集；`null` 表示不加载任何预设。
 
 #### Default Value
 
 ```ts
-'basic';
+'basic'
 ```
 
----
+***
 
 ### slot? \{#slot\}
 
@@ -4367,7 +4367,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.slot`
 
----
+***
 
 ### spellCheck? \{#spellcheck\}
 
@@ -4381,7 +4381,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.spellCheck`
 
----
+***
 
 ### style? \{#style\}
 
@@ -4395,7 +4395,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.style`
 
----
+***
 
 ### suppressContentEditableWarning? \{#suppresscontenteditablewarning\}
 
@@ -4409,7 +4409,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.suppressContentEditableWarning`
 
----
+***
 
 ### suppressHydrationWarning? \{#suppresshydrationwarning\}
 
@@ -4423,7 +4423,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.suppressHydrationWarning`
 
----
+***
 
 ### tabIndex? \{#tabindex\}
 
@@ -4437,7 +4437,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.tabIndex`
 
----
+***
 
 ### theme? \{#theme\}
 
@@ -4445,17 +4445,17 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 theme?: CodeEditorTheme;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:84](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L84)
+Defined in: [code-editor-react/src/CodeEditor.tsx:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L84)
 
 主题。
 
 #### Default Value
 
 ```ts
-'light';
+'light'
 ```
 
----
+***
 
 ### title? \{#title\}
 
@@ -4469,7 +4469,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.title`
 
----
+***
 
 ### translate? \{#translate\}
 
@@ -4483,7 +4483,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.translate`
 
----
+***
 
 ### typeof? \{#typeof\}
 
@@ -4497,7 +4497,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.typeof`
 
----
+***
 
 ### unselectable? \{#unselectable\}
 
@@ -4511,7 +4511,7 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 
 `CodeEditorHostProps.unselectable`
 
----
+***
 
 ### value? \{#value\}
 
@@ -4519,14 +4519,14 @@ Defined in: node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/i
 value?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor-react/src/CodeEditor.tsx#L71)
+Defined in: [code-editor-react/src/CodeEditor.tsx:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-react/src/CodeEditor.tsx#L71)
 
 文档内容。
 
 #### Default Value
 
 ```ts
-'';
+''
 ```
 
 #### Remarks
@@ -4540,7 +4540,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:71](https://github.com/aiao-io
 后接着隐藏前的状态编辑。隐藏期间本属性若有变化，重新显示时按同一规则补一次差量同步；
 没有变化则不会拿它覆盖隐藏前的文档。
 
----
+***
 
 ### vocab? \{#vocab\}
 

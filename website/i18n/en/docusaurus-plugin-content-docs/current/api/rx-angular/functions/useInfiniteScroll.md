@@ -4,22 +4,22 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rx-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-infinite-scroll.ts#L50)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-infinite-scroll.ts#L50)
 
 从当前 Angular 注入上下文创建无限滚动资源。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter    | Type                                                                                        | Description                                      |
-| ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `EntityType` | `T`                                                                                         | 实体构造器                                       |
-| `options`    | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项（`limit` / `orderBy` / `where` 等） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | `T` | 实体构造器 |
+| `options` | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项（`limit` / `orderBy` / `where` 等） |
 
 ## Returns
 

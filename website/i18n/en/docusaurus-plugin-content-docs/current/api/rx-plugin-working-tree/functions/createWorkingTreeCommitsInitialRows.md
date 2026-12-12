@@ -4,16 +4,16 @@
 function createWorkingTreeCommitsInitialRows(entityManager, branchIds): any[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts#L54)
+Defined in: [rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts#L54)
 
 造出 epic-006 持久层的全部初始行（§8 第 2–3 步）
 
 ## Parameters
 
-| Parameter       | Type                                                   | Description                             |
-| --------------- | ------------------------------------------------------ | --------------------------------------- |
-| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 用于 `instantiate()` 的实体管理器       |
-| `branchIds`     | readonly `string`[]                                    | 需要初始化的分支 id，顺序即代际发放顺序 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 用于 `instantiate()` 的实体管理器 |
+| `branchIds` | readonly `string`[] | 需要初始化的分支 id，顺序即代际发放顺序 |
 
 ## Returns
 

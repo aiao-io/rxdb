@@ -1,6 +1,6 @@
 # ReplayerHandle
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L31)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L31)
 
 [mountReplayer](/api/rx-plugin-replay/functions/mountReplayer.md) 返回的句柄。非就绪态 `play` / `pause` / `seek` 是空操作，`destroy()` 之后一切都是空操作。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:31](https://github.
 destroy(): void;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L41)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L41)
 
 停播、销毁 rrweb 回放、清空宿主元素。幂等。
 
@@ -20,7 +20,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:41](https://github.
 
 `void`
 
----
+***
 
 ### pause() \{#pause\}
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:41](https://github.
 pause(): void;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L37)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L37)
 
 停在当前时刻。
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:37](https://github.
 
 `void`
 
----
+***
 
 ### play() \{#play\}
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:37](https://github.
 play(): void;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L35)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L35)
 
 从当前时刻播放；已在末尾则从头播。
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:35](https://github.
 
 `void`
 
----
+***
 
 ### seek() \{#seek\}
 
@@ -60,21 +60,21 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:35](https://github.
 seek(timeMs): void;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L39)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L39)
 
 跳到相对会话起点 `timeMs` 处（超出范围按边界算）；加载中调用则加载完成后落在最后一次的时刻。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `timeMs`  | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `timeMs` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### update() \{#update\}
 
@@ -82,14 +82,14 @@ Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:39](https://github.
 update(options): void;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L33)
+Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L33)
 
 换 `replay` 或 `sessionId` 重新加载；只改 `initialTime` 等价于 `seek()`。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | `Partial`&lt;`Pick`&lt;[`ReplayerOptions`](/api/rx-plugin-replay/interfaces/ReplayerOptions.md), `"replay"` \| `"sessionId"` \| `"initialTime"`&gt;&gt; |
 
 #### Returns

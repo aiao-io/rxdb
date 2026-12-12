@@ -400,39 +400,39 @@ MIT
 
 ## Classes
 
-| Class                                                                                                            | Description                                                          |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [RxDBAdapterSupabase](/api/rx-adapter-supabase/classes/RxDBAdapterSupabase.md)                                   | Supabase 适配器                                                      |
-| [SupabaseConfigError](/api/rx-adapter-supabase/classes/SupabaseConfigError.md)                                   | 配置错误                                                             |
-| [SupabaseDataError](/api/rx-adapter-supabase/classes/SupabaseDataError.md)                                       | 数据错误                                                             |
-| [~~SupabaseNetworkError~~](/api/rx-adapter-supabase/classes/SupabaseNetworkError.md)                             | 网络错误                                                             |
-| [SupabaseRepository](/api/rx-adapter-supabase/classes/SupabaseRepository.md)                                     | Supabase Repository（Supabase 仓库） 提供对 Supabase 表的 CRUD 操作  |
-| [SupabaseSyncError](/api/rx-adapter-supabase/classes/SupabaseSyncError.md)                                       | Supabase 同步错误基类                                                |
-| [SupabaseTreeRepository](/api/rx-adapter-supabase/classes/SupabaseTreeRepository.md)                             | Supabase Tree Repository（Supabase 树形仓库） 提供树形结构的查询操作 |
-| [SupabaseUnsupportedPropertyTypeError](/api/rx-adapter-supabase/classes/SupabaseUnsupportedPropertyTypeError.md) | Supabase remote 遇到不支持的实体属性类型时抛出的配置错误。           |
+| Class | Description |
+| ------ | ------ |
+| [RxDBAdapterSupabase](/api/rx-adapter-supabase/classes/RxDBAdapterSupabase.md) | Supabase 适配器 |
+| [SupabaseConfigError](/api/rx-adapter-supabase/classes/SupabaseConfigError.md) | 配置错误 |
+| [SupabaseDataError](/api/rx-adapter-supabase/classes/SupabaseDataError.md) | 数据错误 |
+| [~~SupabaseNetworkError~~](/api/rx-adapter-supabase/classes/SupabaseNetworkError.md) | 网络错误 |
+| [SupabaseRepository](/api/rx-adapter-supabase/classes/SupabaseRepository.md) | Supabase Repository（Supabase 仓库） 提供对 Supabase 表的 CRUD 操作 |
+| [SupabaseSyncError](/api/rx-adapter-supabase/classes/SupabaseSyncError.md) | Supabase 同步错误基类 |
+| [SupabaseTreeRepository](/api/rx-adapter-supabase/classes/SupabaseTreeRepository.md) | Supabase Tree Repository（Supabase 树形仓库） 提供树形结构的查询操作 |
+| [SupabaseUnsupportedPropertyTypeError](/api/rx-adapter-supabase/classes/SupabaseUnsupportedPropertyTypeError.md) | Supabase remote 遇到不支持的实体属性类型时抛出的配置错误。 |
 
 ## Interfaces
 
-| Interface                                                                                           | Description                                                                                               |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [SupabaseAdapterOptions](/api/rx-adapter-supabase/interfaces/SupabaseAdapterOptions.md)             | Supabase Adapter 配置选项                                                                                 |
-| [SupabaseDataErrorOptions](/api/rx-adapter-supabase/interfaces/SupabaseDataErrorOptions.md)         | [SupabaseDataError](/api/rx-adapter-supabase/classes/SupabaseDataError.md) 从数据库错误体里保留下来的字段 |
-| [SupabaseEntityHistoryItem](/api/rx-adapter-supabase/interfaces/SupabaseEntityHistoryItem.md)       | 一条远端变更历史：`rxdb_entity_history()` 返回的一行（US-229）                                            |
-| [SupabaseEntityHistoryOptions](/api/rx-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 读变更历史的分页选项（US-229）                                                                            |
-| [SupabaseEntitySyncInfo](/api/rx-adapter-supabase/interfaces/SupabaseEntitySyncInfo.md)             | 实体在远端的同步登记（`rxdb_entity_sync_info()` 的结果，US-033）                                          |
-| [SupabasePendingChangeProbe](/api/rx-adapter-supabase/interfaces/SupabasePendingChangeProbe.md)     | 待拉数探针：`rxdb_pending_change_counts()` 的一项入参（US-236）                                           |
-| [SupabaseRlsCheckOptions](/api/rx-adapter-supabase/interfaces/SupabaseRlsCheckOptions.md)           | -                                                                                                         |
-| [SupabaseRlsCheckTable](/api/rx-adapter-supabase/interfaces/SupabaseRlsCheckTable.md)               | -                                                                                                         |
+| Interface | Description |
+| ------ | ------ |
+| [SupabaseAdapterOptions](/api/rx-adapter-supabase/interfaces/SupabaseAdapterOptions.md) | Supabase Adapter 配置选项 |
+| [SupabaseDataErrorOptions](/api/rx-adapter-supabase/interfaces/SupabaseDataErrorOptions.md) | [SupabaseDataError](/api/rx-adapter-supabase/classes/SupabaseDataError.md) 从数据库错误体里保留下来的字段 |
+| [SupabaseEntityHistoryItem](/api/rx-adapter-supabase/interfaces/SupabaseEntityHistoryItem.md) | 一条远端变更历史：`rxdb_entity_history()` 返回的一行（US-229） |
+| [SupabaseEntityHistoryOptions](/api/rx-adapter-supabase/interfaces/SupabaseEntityHistoryOptions.md) | 读变更历史的分页选项（US-229） |
+| [SupabaseEntitySyncInfo](/api/rx-adapter-supabase/interfaces/SupabaseEntitySyncInfo.md) | 实体在远端的同步登记（`rxdb_entity_sync_info()` 的结果，US-033） |
+| [SupabasePendingChangeProbe](/api/rx-adapter-supabase/interfaces/SupabasePendingChangeProbe.md) | 待拉数探针：`rxdb_pending_change_counts()` 的一项入参（US-236） |
+| [SupabaseRlsCheckOptions](/api/rx-adapter-supabase/interfaces/SupabaseRlsCheckOptions.md) | - |
+| [SupabaseRlsCheckTable](/api/rx-adapter-supabase/interfaces/SupabaseRlsCheckTable.md) | - |
 
 ## Type Aliases
 
-| Type Alias                                                                                        | Description                                                                                      |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Type Alias | Description |
+| ------ | ------ |
 | [SupabaseScopedSyncIdentity](/api/rx-adapter-supabase/type-aliases/SupabaseScopedSyncIdentity.md) | 同步插件绑定本地库时用的调用者身份，与 `RxDBAdapterSupabase.callerIdentity()` 同一编码（US-033） |
 
 ## Variables
 
-| Variable                                                                             | Description                                                                                |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| [ADAPTER\_NAME](/api/rx-adapter-supabase/variables/ADAPTER_NAME.md)                  | -                                                                                          |
+| Variable | Description |
+| ------ | ------ |
+| [ADAPTER\_NAME](/api/rx-adapter-supabase/variables/ADAPTER_NAME.md) | - |
 | [SUPABASE\_SDK\_VERSION](/api/rx-adapter-supabase/variables/SUPABASE_SDK_VERSION.md) | 适配器所基于的 @supabase/supabase-js 最低支持版本（与 package.json peerDependencies 对齐） |

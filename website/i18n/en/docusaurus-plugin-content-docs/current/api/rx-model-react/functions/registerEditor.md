@@ -12,10 +12,10 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:15
 
 ## Parameters
 
-| Parameter | Type      | Description |
-| --------- | --------- | ----------- |
-| `name`    | `string`  | 编辑器名称  |
-| `editor`  | `unknown` | 编辑器实例  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 编辑器名称 |
+| `editor` | `unknown` | 编辑器实例 |
 
 ## Returns
 

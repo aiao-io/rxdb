@@ -1,6 +1,6 @@
 # RxDBPluginGraph
 
-Defined in: [rx-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/plugin.ts#L16)
+Defined in: [rx-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/plugin.ts#L16)
 
 RxDB 插件接口
 
@@ -50,9 +50,9 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 
 #### Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
 
 #### Returns
 
@@ -70,7 +70,7 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:184
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/plugin.ts#L17)
+Defined in: [rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/plugin.ts#L17)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -87,7 +87,7 @@ Defined in: [rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rx/blo
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`lifecycle`](/api/rx/interfaces/IRxDBPlugin.md#lifecycle)
 
----
+***
 
 ### name \{#name\}
 
@@ -95,7 +95,7 @@ Defined in: [rx-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rx/blo
 name: Uncapitalize<string> = 'graph';
 ```
 
-Defined in: [rx-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/plugin.ts#L18)
+Defined in: [rx-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/plugin.ts#L18)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rx/blo
 
 [`IRxDBPlugin`](/api/rx/interfaces/IRxDBPlugin.md).[`name`](/api/rx/interfaces/IRxDBPlugin.md#name)
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -125,15 +125,15 @@ Defined in: packages/rx/dist/rx-plugin.d.ts:183
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/plugin.ts#L20)
+Defined in: [rx-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/plugin.ts#L20)
 
 安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                     | Description                                                           |
-| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 

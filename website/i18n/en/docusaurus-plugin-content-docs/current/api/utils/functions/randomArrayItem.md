@@ -4,21 +4,21 @@
 function randomArrayItem<T>(array): T | undefined;
 ```
 
-Defined in: [utils/src/random/randomArrayItem.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/random/randomArrayItem.ts#L7)
+Defined in: [utils/src/random/randomArrayItem.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/random/randomArrayItem.ts#L7)
 
 从数组中随机选择一个元素。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type           | Description |
-| --------- | -------------- | ----------- |
-| `array`   | readonly `T`[] | 候选数组    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `array` | readonly `T`[] | 候选数组 |
 
 ## Returns
 

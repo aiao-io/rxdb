@@ -1,19 +1,23 @@
 # readWorkingTreeDiff()
 
 ```ts
-function readWorkingTreeDiff(executor, branchId, options?): Promise<WorkingTreeDiff>;
+function readWorkingTreeDiff(
+   executor, 
+   branchId, 
+   options?
+): Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:272](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L272)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L272)
 
 摊开一条分支的 `HEAD ↔ 工作树` 差异（FR-005）。
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 调用方那个事务的执行器；本函数不自己开事务                                                    |
-| `branchId` | `string`                                                                                     | 要摊开的分支                                                                                  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) | 调用方那个事务的执行器；本函数不自己开事务 |
+| `branchId` | `string` | 要摊开的分支 |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) | 见 [WorkingTreeDiffOptions](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 ## Returns
@@ -25,7 +29,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:272](https://github
 ## Throws
 
 RxDBError 工作树状态行缺失时，或事务粒度下给了分页键时
-（见 assertPageableGranularity）
+  （见 assertPageableGranularity）
 
 ## Remarks
 

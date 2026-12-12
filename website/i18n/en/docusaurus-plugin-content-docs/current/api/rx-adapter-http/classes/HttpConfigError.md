@@ -1,6 +1,6 @@
 # HttpConfigError
 
-Defined in: [rx-adapter-http/src/errors.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L43)
+Defined in: [rx-adapter-http/src/errors.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L43)
 
 构造期配置校验失败（US-212 AC#31）。
 
@@ -18,21 +18,21 @@ Defined in: [rx-adapter-http/src/errors.ts:43](https://github.com/aiao-io/rx/blo
 
 ```ts
 new HttpConfigError(
-   message,
-   field,
+   message, 
+   field, 
    value
 ): HttpConfigError;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L44)
+Defined in: [rx-adapter-http/src/errors.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L44)
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `message` | `string`  |
-| `field`   | `string`  |
-| `value`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `message` | `string` |
+| `field` | `string` |
+| `value` | `unknown` |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`cause`](/api/rx-adapter-http/classes/HttpAdapterError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -64,13 +64,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L29)
 
 #### Inherited from
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`code`](/api/rx-adapter-http/classes/HttpAdapterError.md#code)
 
----
+***
 
 ### field \{#field\}
 
@@ -78,9 +78,9 @@ Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blo
 readonly field: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L46)
+Defined in: [rx-adapter-http/src/errors.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L46)
 
----
+***
 
 ### message \{#message\}
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`message`](/api/rx-adapter-http/classes/HttpAdapterError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`name`](/api/rx-adapter-http/classes/HttpAdapterError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -122,7 +122,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`stack`](/api/rx-adapter-http/classes/HttpAdapterError.md#stack)
 
----
+***
 
 ### value \{#value\}
 
@@ -130,9 +130,9 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly value: unknown;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-http/src/errors.ts#L47)
+Defined in: [rx-adapter-http/src/errors.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L47)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -173,7 +173,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -212,9 +212,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -225,7 +225,7 @@ a();
 
 [`HttpAdapterError`](/api/rx-adapter-http/classes/HttpAdapterError.md).[`captureStackTrace`](/api/rx-adapter-http/classes/HttpAdapterError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -237,9 +237,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

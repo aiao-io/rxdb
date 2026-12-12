@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'QueryTableController⟨T⟩'
+sidebar_label: "QueryTableController⟨T⟩"
 ---
 
 # QueryTableController`<T>`
@@ -14,9 +14,9 @@ QueryTable 的查询、分页、排序、选择状态；渲染可由消费方完
 
 ## Type Parameters
 
-| Type Parameter                                                                                                       | Default type                                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-angular/type-aliases/EntityInstance.md) |
 
 ## Constructors
 
@@ -30,8 +30,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:86
 
 #### Parameters
 
-| Parameter  | Type                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`EntityListControllerOptions`](/api/rx-model-angular/interfaces/EntityListControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -84,7 +84,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:126
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`clearSelection`](/api/rx-model-angular/classes/EntityListController.md#clearselection)
 
----
+***
 
 ### create() \{#create\}
 
@@ -98,9 +98,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:116
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `data`    | `Record`&lt;`string`, `unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `data` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
@@ -115,7 +115,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:116
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`create`](/api/rx-model-angular/classes/EntityListController.md#create)
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -135,7 +135,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:128
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`dispose`](/api/rx-model-angular/classes/EntityListController.md#dispose)
 
----
+***
 
 ### refresh() \{#refresh\}
 
@@ -149,8 +149,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:110
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                              |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `loader?` | (`context`) => \| [`EntityListLoadResult`](/api/rx-model-angular/interfaces/EntityListLoadResult.md)&lt;`T`&gt; \| `Promise`&lt;[`EntityListLoadResult`](/api/rx-model-angular/interfaces/EntityListLoadResult.md)&lt;`T`&gt;&gt; |
 
 #### Returns
@@ -161,7 +161,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:110
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`refresh`](/api/rx-model-angular/classes/EntityListController.md#refresh)
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -175,9 +175,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:120
 
 #### Parameters
 
-| Parameter | Type                |
-| --------- | ------------------- |
-| `ids`     | readonly `string`[] |
+| Parameter | Type |
+| ------ | ------ |
+| `ids` | readonly `string`[] |
 
 #### Returns
 
@@ -187,7 +187,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:120
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`remove`](/api/rx-model-angular/classes/EntityListController.md#remove)
 
----
+***
 
 ### select() \{#select\}
 
@@ -201,9 +201,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:122
 
 #### Parameters
 
-| Parameter | Type                |
-| --------- | ------------------- |
-| `ids`     | readonly `string`[] |
+| Parameter | Type |
+| ------ | ------ |
+| `ids` | readonly `string`[] |
 
 #### Returns
 
@@ -213,7 +213,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:122
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`select`](/api/rx-model-angular/classes/EntityListController.md#select)
 
----
+***
 
 ### setCapabilities() \{#setcapabilities\}
 
@@ -227,8 +227,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:108
 
 #### Parameters
 
-| Parameter      | Type                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `capabilities` | [`EntityCapabilities`](/api/rx-model-angular/interfaces/EntityCapabilities.md) \| `undefined` |
 
 #### Returns
@@ -239,7 +239,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:108
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setCapabilities`](/api/rx-model-angular/classes/EntityListController.md#setcapabilities)
 
----
+***
 
 ### setError() \{#seterror\}
 
@@ -253,9 +253,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:106
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 #### Returns
 
@@ -265,7 +265,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:106
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setError`](/api/rx-model-angular/classes/EntityListController.md#seterror)
 
----
+***
 
 ### setLoading() \{#setloading\}
 
@@ -279,8 +279,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:104
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `loading` | `boolean` |
 
 #### Returns
@@ -291,7 +291,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:104
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setLoading`](/api/rx-model-angular/classes/EntityListController.md#setloading)
 
----
+***
 
 ### setPage() \{#setpage\}
 
@@ -305,9 +305,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:100
 
 #### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
-| `page`      | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `page` | `number` |
 | `pageSize?` | `number` |
 
 #### Returns
@@ -318,7 +318,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:100
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setPage`](/api/rx-model-angular/classes/EntityListController.md#setpage)
 
----
+***
 
 ### setQuery() \{#setquery\}
 
@@ -332,9 +332,9 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:15
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `query`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | `unknown` |
 
 #### Returns
 
@@ -344,7 +344,7 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:15
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setQuery`](/api/rx-model-angular/classes/EntityListController.md#setquery)
 
----
+***
 
 ### setRecords() \{#setrecords\}
 
@@ -358,10 +358,10 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:102
 
 #### Parameters
 
-| Parameter | Type           |
-| --------- | -------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `records` | readonly `T`[] |
-| `total?`  | `number`       |
+| `total?` | `number` |
 
 #### Returns
 
@@ -371,7 +371,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:102
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setRecords`](/api/rx-model-angular/classes/EntityListController.md#setrecords)
 
----
+***
 
 ### setSorts() \{#setsorts\}
 
@@ -385,9 +385,9 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:16
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
-| `sorts`   | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
+| Parameter | Type |
+| ------ | ------ |
+| `sorts` | readonly [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[] |
 
 #### Returns
 
@@ -397,7 +397,7 @@ Defined in: packages/rx-model/dist/entity-table/headless.d.ts:16
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`setSorts`](/api/rx-model-angular/classes/EntityListController.md#setsorts)
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -411,8 +411,8 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:88
 
 #### Parameters
 
-| Parameter  | Type                      |
-| ---------- | ------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `listener` | `ListListener`&lt;`T`&gt; |
 
 #### Returns
@@ -423,7 +423,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:88
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`subscribe`](/api/rx-model-angular/classes/EntityListController.md#subscribe)
 
----
+***
 
 ### syncInput() \{#syncinput\}
 
@@ -437,9 +437,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:94
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
-| `input`   | [`EntityListInput`](/api/rx-model-angular/type-aliases/EntityListInput.md)&lt;`T`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `input` | [`EntityListInput`](/api/rx-model-angular/type-aliases/EntityListInput.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -454,7 +454,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:94
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`syncInput`](/api/rx-model-angular/classes/EntityListController.md#syncinput)
 
----
+***
 
 ### toggleSelection() \{#toggleselection\}
 
@@ -468,9 +468,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:124
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
@@ -480,7 +480,7 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:124
 
 [`EntityListController`](/api/rx-model-angular/classes/EntityListController.md).[`toggleSelection`](/api/rx-model-angular/classes/EntityListController.md#toggleselection)
 
----
+***
 
 ### update() \{#update\}
 
@@ -494,9 +494,9 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:118
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `id`      | `string`                            |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 | `changes` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns

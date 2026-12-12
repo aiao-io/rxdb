@@ -4,15 +4,15 @@
 function base64Encode(value): string;
 ```
 
-Defined in: [utils/src/crypto/base64Encode.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/base64Encode.ts#L36)
+Defined in: [utils/src/crypto/base64Encode.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/crypto/base64Encode.ts#L36)
 
 将 UTF-8 文本或字节数据编码为 Base64。
 
 ## Parameters
 
-| Parameter | Type                                                                             | Description            |
-| --------- | -------------------------------------------------------------------------------- | ---------------------- |
-| `value`   | `string` \| `number`[] \| `ArrayBuffer` \| `Uint8Array`&lt;`ArrayBufferLike`&gt; | UTF-8 字符串或字节数据 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` \| `number`[] \| `ArrayBuffer` \| `Uint8Array`&lt;`ArrayBufferLike`&gt; | UTF-8 字符串或字节数据 |
 
 ## Returns
 

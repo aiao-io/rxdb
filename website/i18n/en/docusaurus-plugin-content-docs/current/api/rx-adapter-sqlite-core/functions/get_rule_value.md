@@ -4,15 +4,15 @@
 function get_rule_value(rule): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:323](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L323)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:323](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L323)
 
 获取规则值的 SQL 表示
 
 ## Parameters
 
-| Parameter | Type             | Description |
-| --------- | ---------------- | ----------- |
-| `rule`    | `QueryRuleValue` | 规则对象    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rule` | `QueryRuleValue` | 规则对象 |
 
 ## Returns
 

@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/utils/date.d.ts:15
 
 ## Parameters
 
-| Parameter | Type                              | Description                 |
-| --------- | --------------------------------- | --------------------------- |
-| `ymd`     | `string` \| `null` \| `undefined` | YYYY-MM-DD 格式的日期字符串 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ymd` | `string` \| `null` \| `undefined` | YYYY-MM-DD 格式的日期字符串 |
 
 ## Returns
 

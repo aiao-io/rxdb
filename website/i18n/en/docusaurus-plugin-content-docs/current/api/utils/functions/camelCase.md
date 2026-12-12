@@ -4,7 +4,7 @@
 function camelCase(str): string;
 ```
 
-Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/camelCase.ts#L25)
+Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/camelCase.ts#L25)
 
 将字符串转换为驼峰命名格式
 驼峰命名规则：首字母小写，后续每个单词首字母大写，单词间无分隔符
@@ -12,9 +12,9 @@ Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blo
 
 ## Parameters
 
-| Parameter | Type     | Description                                |
-| --------- | -------- | ------------------------------------------ |
-| `str`     | `string` | 输入字符串，可以包含各种分隔符或混合大小写 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `str` | `string` | 输入字符串，可以包含各种分隔符或混合大小写 |
 
 ## Returns
 
@@ -25,19 +25,19 @@ Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blo
 ## Examples
 
 ```ts
-camelCase('hello-world'); // 返回 'helloWorld'
+camelCase('hello-world');      // 返回 'helloWorld'
 ```
 
 ```ts
-camelCase('Hello_World'); // 返回 'helloWorld'
+camelCase('Hello_World');      // 返回 'helloWorld'
 ```
 
 ```ts
-camelCase('hello world'); // 返回 'helloWorld'
+camelCase('hello world');      // 返回 'helloWorld'
 ```
 
 ```ts
-camelCase('HelloWorld'); // 返回 'helloWorld'
+camelCase('HelloWorld');       // 返回 'helloWorld'
 ```
 
 ```ts

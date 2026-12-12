@@ -6,7 +6,7 @@
 function pickBy<T, K>(object, predicate): Pick<T, K>;
 ```
 
-Defined in: [utils/src/object/pickBy.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/pickBy.ts#L10)
+Defined in: [utils/src/object/pickBy.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/pickBy.ts#L10)
 
 创建仅保留满足断言属性的新对象（键类型谓词重载）
 
@@ -14,16 +14,16 @@ Defined in: [utils/src/object/pickBy.ts:10](https://github.com/aiao-io/rx/blob/1
 
 ### Type Parameters
 
-| Type Parameter                                       |
-| ---------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `object` |
-| <a id="type-parameter-k"></a> `K` _extends_ `string` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* `object` |
+| <a id="type-parameter-k"></a> `K` *extends* `string` |
 
 ### Parameters
 
-| Parameter   | Type                           | Description      |
-| ----------- | ------------------------------ | ---------------- |
-| `object`    | `T`                            | 源对象           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `object` | `T` | 源对象 |
 | `predicate` | (`value`, `key`) => `key is K` | 收窄键的类型谓词 |
 
 ### Returns
@@ -38,7 +38,7 @@ Defined in: [utils/src/object/pickBy.ts:10](https://github.com/aiao-io/rx/blob/1
 function pickBy<T>(object, predicate): Partial<T>;
 ```
 
-Defined in: [utils/src/object/pickBy.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/pickBy.ts#L25)
+Defined in: [utils/src/object/pickBy.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/pickBy.ts#L25)
 
 创建仅保留满足断言属性的新对象
 
@@ -48,15 +48,15 @@ Defined in: [utils/src/object/pickBy.ts:25](https://github.com/aiao-io/rx/blob/1
 
 ### Type Parameters
 
-| Type Parameter                                         |
-| ------------------------------------------------------ |
-| <a id="type-parameter-t-1"></a> `T` _extends_ `object` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* `object` |
 
 ### Parameters
 
-| Parameter   | Type                          | Description          |
-| ----------- | ----------------------------- | -------------------- |
-| `object`    | `T`                           | 源对象               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `object` | `T` | 源对象 |
 | `predicate` | (`value`, `key`) => `boolean` | 返回 true 时保留属性 |
 
 ### Returns

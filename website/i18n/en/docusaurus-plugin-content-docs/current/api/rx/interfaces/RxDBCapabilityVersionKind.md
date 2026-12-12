@@ -1,6 +1,6 @@
 # RxDBCapabilityVersionKind
 
-Defined in: [rx/src/system/migration.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L148)
+Defined in: [rx/src/system/migration.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L148)
 
 版本不匹配时报给用户的「哪个号」——**插件能力自己的**。
 
@@ -21,11 +21,11 @@ Defined in: [rx/src/system/migration.ts:148](https://github.com/aiao-io/rx/blob/
 readonly capability: string;
 ```
 
-Defined in: [rx/src/system/migration.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L150)
+Defined in: [rx/src/system/migration.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L150)
 
 能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值
 
----
+***
 
 ### kind \{#kind\}
 
@@ -33,6 +33,6 @@ Defined in: [rx/src/system/migration.ts:150](https://github.com/aiao-io/rx/blob/
 readonly kind: string;
 ```
 
-Defined in: [rx/src/system/migration.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L153)
+Defined in: [rx/src/system/migration.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L153)
 
 该能力内部的号名，如 `'commit protocol'`；原样渲染进错误消息

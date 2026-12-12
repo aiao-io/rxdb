@@ -1,6 +1,6 @@
 # AmbiguousActiveBranchError
 
-Defined in: [rx/src/system/active-branch-guard.ts:160](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/active-branch-guard.ts#L160)
+Defined in: [rx/src/system/active-branch-guard.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L160)
 
 `RxDBBranch.activated` 有多行为真。
 
@@ -24,12 +24,12 @@ Defined in: [rx/src/system/active-branch-guard.ts:160](https://github.com/aiao-i
 new AmbiguousActiveBranchError(branchIds): AmbiguousActiveBranchError;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:175](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/active-branch-guard.ts#L175)
+Defined in: [rx/src/system/active-branch-guard.ts:175](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L175)
 
 #### Parameters
 
-| Parameter   | Type                | Description                           |
-| ----------- | ------------------- | ------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `branchIds` | readonly `string`[] | 全部 active 分支的 id，已按字典序排好 |
 
 #### Returns
@@ -48,11 +48,11 @@ Defined in: [rx/src/system/active-branch-guard.ts:175](https://github.com/aiao-i
 readonly branchIds: readonly string[];
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:177](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/active-branch-guard.ts#L177)
+Defined in: [rx/src/system/active-branch-guard.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L177)
 
 全部 active 分支的 id，已按字典序排好
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### code \{#code\}
 
@@ -74,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "ambiguous_active_branch" = 'ambiguous_active_branch';
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:173](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/active-branch-guard.ts#L173)
+Defined in: [rx/src/system/active-branch-guard.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L173)
 
 稳定错误码，恒为 `'ambiguous_active_branch'`
 
@@ -88,7 +88,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:173](https://github.com/aiao-i
 理由），成员的静态类型就是普通字符串字面量，因此本字面量与 `CommitErrorCode` 逐值兼容；
 且码表那侧有一条钉死键值逐字相同的测试。
 
----
+***
 
 ### message \{#message\}
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -130,7 +130,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -171,7 +171,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -210,9 +210,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -223,7 +223,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -235,9 +235,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

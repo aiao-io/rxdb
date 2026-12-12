@@ -4,16 +4,16 @@
 function readCurrentBranchId(tx, tableSet): Promise<string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L38)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L38)
 
 读当前分支 id（activated 优先，否则 main），供重建触发器使用。
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description                                                             |
-| ---------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `tx`       | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md) | 当前事务的执行器                                                        |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                | 本实例挂的表集：挂在可写检出位上时读的是那套表持有的分支（US-314 B1.4） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `tx` | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md) | 当前事务的执行器 |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | 本实例挂的表集：挂在可写检出位上时读的是那套表持有的分支（US-314 B1.4） |
 
 ## Returns
 

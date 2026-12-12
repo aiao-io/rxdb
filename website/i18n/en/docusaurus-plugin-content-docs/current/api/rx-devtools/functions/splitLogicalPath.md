@@ -1,31 +1,31 @@
 # splitLogicalPath()
 
 ```ts
-function splitLogicalPath(path):
+function splitLogicalPath(path): 
   | {
-      name: string;
-      parent: readonly string[];
-    }
+  name: string;
+  parent: readonly string[];
+}
   | undefined;
 ```
 
-Defined in: [rx-devtools/src/provider/logical-path.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/logical-path.ts#L72)
+Defined in: [rx-devtools/src/provider/logical-path.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/logical-path.ts#L72)
 
 把路径拆成「父目录段 + 末段」。
 
 ## Parameters
 
-| Parameter | Type      | Description       |
-| --------- | --------- | ----------------- |
-| `path`    | `unknown` | wire 上的路径值。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `path` | `unknown` | wire 上的路径值。 |
 
 ## Returns
 
-\| \{
-`name`: `string`;
-`parent`: readonly `string`[];
+  \| \{
+  `name`: `string`;
+  `parent`: readonly `string`[];
 \}
-\| `undefined`
+  \| `undefined`
 
 父目录段与末段；路径非法或指向根时为 `undefined`。
 

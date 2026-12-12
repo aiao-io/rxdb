@@ -4,15 +4,15 @@
 function parseLogicalPath(path): readonly string[] | undefined;
 ```
 
-Defined in: [rx-devtools/src/provider/logical-path.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/logical-path.ts#L46)
+Defined in: [rx-devtools/src/provider/logical-path.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/logical-path.ts#L46)
 
 把 wire 上的路径切成已校验的段。
 
 ## Parameters
 
-| Parameter | Type      | Description                           |
-| --------- | --------- | ------------------------------------- |
-| `path`    | `unknown` | wire 上的路径值；非字符串一律判非法。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `path` | `unknown` | wire 上的路径值；非字符串一律判非法。 |
 
 ## Returns
 

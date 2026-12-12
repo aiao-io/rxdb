@@ -4,14 +4,14 @@
 function useState(namespace): (name) => NamespacedState;
 ```
 
-Defined in: [rx-angular/src/use-state.ts:286](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-state.ts#L286)
+Defined in: [rx-angular/src/use-state.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-state.ts#L286)
 
 创建命名空间下的持久化状态读写入口。
 
 ## Parameters
 
-| Parameter   | Type     | Description                                  |
-| ----------- | -------- | -------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `namespace` | `string` | 状态命名空间，与 name 组成 localStorage 的键 |
 
 ## Returns

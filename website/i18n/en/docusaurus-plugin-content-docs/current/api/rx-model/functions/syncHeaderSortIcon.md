@@ -4,16 +4,16 @@
 function syncHeaderSortIcon(table, click): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L66)
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-operations.ts#L66)
 
 同步列头排序图标，不执行客户端排序
 
 ## Parameters
 
-| Parameter | Type                                                             | Description           |
-| --------- | ---------------------------------------------------------------- | --------------------- |
-| `table`   | `ListTableAll`                                                   | 目标表格实例          |
-| `click`   | [`HeaderSortClick`](/api/rx-model/interfaces/HeaderSortClick.md) | `sort_click` 事件参数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
+| `click` | [`HeaderSortClick`](/api/rx-model/interfaces/HeaderSortClick.md) | `sort_click` 事件参数 |
 
 ## Returns
 

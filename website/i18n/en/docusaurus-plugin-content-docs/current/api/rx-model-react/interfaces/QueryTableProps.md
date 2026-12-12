@@ -1,6 +1,6 @@
 # QueryTableProps
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L23)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L23)
 
 [QueryTable](/api/rx-model-react/variables/QueryTable.md) 的 props。
 
@@ -12,22 +12,22 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:23](https://github.
 cellClearable?: (record, field) => boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L39)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L39)
 
 业务层回调判断单元格是否可清空。
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `record`  | `Record`&lt;`string`, `unknown`&gt; |
-| `field`   | `string`                            |
+| Parameter | Type |
+| ------ | ------ |
+| `record` | `Record`&lt;`string`, `unknown`&gt; |
+| `field` | `string` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### cellErrorDetector? \{#cellerrordetector\}
 
@@ -35,22 +35,22 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:39](https://github.
 cellErrorDetector?: (record, field) => string | null;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L35)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L35)
 
 单元格错误检测器。
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
-| `field`   | `string`                                                                   |
+| Parameter | Type |
+| ------ | ------ |
+| `record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| `field` | `string` |
 
 #### Returns
 
 `string` \| `null`
 
----
+***
 
 ### columns \{#columns\}
 
@@ -58,11 +58,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:35](https://github.
 columns: ColumnsDefine;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L27)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L27)
 
 列定义。
 
----
+***
 
 ### emptyState? \{#emptystate\}
 
@@ -70,11 +70,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:27](https://github.
 emptyState?: ReactNode;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L55)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L55)
 
 空态插槽（对应 Angular 的 `[emptyState]` 内容投影）。
 
----
+***
 
 ### filterBar? \{#filterbar\}
 
@@ -82,11 +82,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:55](https://github.
 filterBar?: ReactNode;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L53)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L53)
 
 筛选栏插槽（对应 Angular 的 `[filterBar]` 内容投影）。
 
----
+***
 
 ### filteredCount? \{#filteredcount\}
 
@@ -94,11 +94,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:53](https://github.
 filteredCount?: number;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L45)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L45)
 
 筛选后结果数。
 
----
+***
 
 ### idField? \{#idfield\}
 
@@ -106,11 +106,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:45](https://github.
 idField?: string;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L29)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L29)
 
 主键字段名，缺省 `'id'`。
 
----
+***
 
 ### isDarkMode? \{#isdarkmode\}
 
@@ -118,11 +118,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:29](https://github.
 isDarkMode?: boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L37)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L37)
 
 暗色模式；缺省时自动探测。
 
----
+***
 
 ### loading? \{#loading\}
 
@@ -130,11 +130,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:37](https://github.
 loading?: boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L47)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L47)
 
 是否显示加载状态。
 
----
+***
 
 ### loadingMore? \{#loadingmore\}
 
@@ -142,11 +142,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:47](https://github.
 loadingMore?: boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L49)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L49)
 
 加载更多中。
 
----
+***
 
 ### loadMore? \{#loadmore\}
 
@@ -154,7 +154,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:49](https://github.
 loadMore?: () => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L51)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L51)
 
 触底时加载更多数据的回调，透传给 EntityTable。
 
@@ -162,7 +162,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:51](https://github.
 
 `void`
 
----
+***
 
 ### nonClearableFields? \{#nonclearablefields\}
 
@@ -170,11 +170,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:51](https://github.
 nonClearableFields?: ReadonlySet<string>;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L31)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L31)
 
 不可清空的字段集合。
 
----
+***
 
 ### onBatchUpdated? \{#onbatchupdated\}
 
@@ -182,21 +182,21 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:31](https://github.
 onBatchUpdated?: (mutations) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L63)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L63)
 
 批量变更。
 
 #### Parameters
 
-| Parameter   | Type                                                                     |
-| ----------- | ------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `mutations` | [`BatchChangeItem`](/api/rx-model-react/interfaces/BatchChangeItem.md)[] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onCellChanged? \{#oncellchanged\}
 
@@ -204,21 +204,21 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:63](https://github.
 onCellChanged?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L57)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L57)
 
 单元格变更。
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `event`   | [`CellChangeEvent`](/api/rx-model-react/interfaces/CellChangeEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | [`CellChangeEvent`](/api/rx-model-react/interfaces/CellChangeEvent.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onIconClicked? \{#oniconclicked\}
 
@@ -226,23 +226,23 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:57](https://github.
 onIconClicked?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L61)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L61)
 
 非删除类图标点击。
 
 #### Parameters
 
-| Parameter      | Type                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| `event`        | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md); \} |
-| `event.name`   | `string`                                                                                                      |
-| `event.record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md)                                    |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | \{ `name`: `string`; `record`: [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md); \} |
+| `event.name` | `string` |
+| `event.record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onRowDeleted? \{#onrowdeleted\}
 
@@ -250,21 +250,21 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:61](https://github.
 onRowDeleted?: (record) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L59)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L59)
 
 行删除。
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `record`  | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `record` | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onRowMoved? \{#onrowmoved\}
 
@@ -272,21 +272,21 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:59](https://github.
 onRowMoved?: (move) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L69)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L69)
 
 单行拖放：被拖行与落点前后邻居。
 
 #### Parameters
 
-| Parameter | Type                                                             |
-| --------- | ---------------------------------------------------------------- |
-| `move`    | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `move` | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onRowReordered? \{#onrowreordered\}
 
@@ -294,21 +294,21 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:69](https://github.
 onRowReordered?: (orderedIds) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L65)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L65)
 
 行重排。
 
 #### Parameters
 
-| Parameter    | Type       |
-| ------------ | ---------- |
+| Parameter | Type |
+| ------ | ------ |
 | `orderedIds` | `string`[] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onScrollNearBottom? \{#onscrollnearbottom\}
 
@@ -316,7 +316,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:65](https://github.
 onScrollNearBottom?: () => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L71)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L71)
 
 触底且未提供 loadMore 时输出。
 
@@ -324,7 +324,7 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:71](https://github.
 
 `void`
 
----
+***
 
 ### onSortClicked? \{#onsortclicked\}
 
@@ -332,23 +332,23 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:71](https://github.
 onSortClicked?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L73)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L73)
 
 列头排序点击。
 
 #### Parameters
 
-| Parameter     | Type                                          |
-| ------------- | --------------------------------------------- |
-| `event`       | \{ `field`: `unknown`; `order`: `unknown`; \} |
-| `event.field` | `unknown`                                     |
-| `event.order` | `unknown`                                     |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | \{ `field`: `unknown`; `order`: `unknown`; \} |
+| `event.field` | `unknown` |
+| `event.order` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### queryActive? \{#queryactive\}
 
@@ -356,11 +356,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:73](https://github.
 queryActive?: boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L41)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L41)
 
 查询条件是否激活（显示筛选状态标签）。
 
----
+***
 
 ### records \{#records\}
 
@@ -368,11 +368,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:41](https://github.
 records: EntityTableRecord[];
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L25)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L25)
 
 表格记录。
 
----
+***
 
 ### rowDragEnabled? \{#rowdragenabled\}
 
@@ -380,11 +380,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:25](https://github.
 rowDragEnabled?: boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L67)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L67)
 
 是否显示行拖动手柄，缺省 `true`。
 
----
+***
 
 ### tableOptions? \{#tableoptions\}
 
@@ -392,11 +392,11 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:67](https://github.
 tableOptions?: Partial<ListTableConstructorOptions>;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L33)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L33)
 
 透传给 VTable 的额外表格选项。
 
----
+***
 
 ### totalCount? \{#totalcount\}
 
@@ -404,6 +404,6 @@ Defined in: [rx-model-react/src/entity-table/query-table.tsx:33](https://github.
 totalCount?: number;
 ```
 
-Defined in: [rx-model-react/src/entity-table/query-table.tsx:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/query-table.tsx#L43)
+Defined in: [rx-model-react/src/entity-table/query-table.tsx:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-table/query-table.tsx#L43)
 
 结果总数（显示在筛选状态栏中）。

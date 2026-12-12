@@ -1,6 +1,6 @@
 # P2PReply
 
-Defined in: [rx-plugin-p2p/src/session/session.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L29)
+Defined in: [rx-plugin-p2p/src/session/session.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/session.ts#L29)
 
 一次请求的应答。
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:29](https://github.com/aiao-io
 readonly payload: Uint8Array;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/session.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L33)
+Defined in: [rx-plugin-p2p/src/session/session.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/session.ts#L33)
 
 二进制负载。
 
----
+***
 
 ### result \{#result\}
 
@@ -24,6 +24,6 @@ Defined in: [rx-plugin-p2p/src/session/session.ts:33](https://github.com/aiao-io
 readonly result: P2PJsonValue;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/session.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/session.ts#L31)
+Defined in: [rx-plugin-p2p/src/session/session.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/session.ts#L31)
 
 JSON 结果。

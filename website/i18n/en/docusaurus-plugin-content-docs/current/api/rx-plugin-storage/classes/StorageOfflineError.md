@@ -1,11 +1,10 @@
 # StorageOfflineError
 
-Defined in: [rx-plugin-storage/src/errors.ts:16](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L16)
+Defined in: [rx-plugin-storage/src/errors.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L16)
 
 远程资源不可达时抛出。
 
 触发条件：
-
 - `navigator.onLine === false`
 - `fetch()` 抛出 `TypeError`（多数浏览器在 DNS/网络/CORS/Mixed-Content 失败时使用此类型）
 
@@ -21,22 +20,22 @@ Defined in: [rx-plugin-storage/src/errors.ts:16](https://github.com/aiao-io/rx/b
 
 ```ts
 new StorageOfflineError(
-   opfsPath,
-   url,
+   opfsPath, 
+   url, 
    message?
 ): StorageOfflineError;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L23)
+Defined in: [rx-plugin-storage/src/errors.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L23)
 
 创建离线错误，可选覆盖默认消息。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `opfsPath` | `string` |
-| `url`      | `string` |
+| `url` | `string` |
 | `message?` | `string` |
 
 #### Returns
@@ -61,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -75,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -89,7 +88,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### opfsPath \{#opfspath\}
 
@@ -97,11 +96,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly opfsPath: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:18](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L18)
+Defined in: [rx-plugin-storage/src/errors.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L18)
 
 OPFS 内目标缓存路径（已规范化）。
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -115,7 +114,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### url \{#url\}
 
@@ -123,11 +122,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly url: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L20)
+Defined in: [rx-plugin-storage/src/errors.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L20)
 
 触发本次错误的远程 URL。
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -168,7 +167,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -207,9 +206,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -220,7 +219,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -232,9 +231,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

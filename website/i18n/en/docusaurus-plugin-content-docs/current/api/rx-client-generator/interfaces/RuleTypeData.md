@@ -1,6 +1,6 @@
 # RuleTypeData
 
-Defined in: [rx-client-generator/src/generators/entity-rules.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/entity-rules.ts#L27)
+Defined in: [rx-client-generator/src/generators/entity-rules.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L27)
 
 单条查询规则的类型描述。
 
@@ -17,9 +17,9 @@ Defined in: [rx-client-generator/src/generators/entity-rules.ts:27](https://gith
 entity: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/entity-rules.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/entity-rules.ts#L29)
+Defined in: [rx-client-generator/src/generators/entity-rules.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L29)
 
----
+***
 
 ### key \{#key\}
 
@@ -27,9 +27,9 @@ Defined in: [rx-client-generator/src/generators/entity-rules.ts:29](https://gith
 key: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/entity-rules.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/entity-rules.ts#L30)
+Defined in: [rx-client-generator/src/generators/entity-rules.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L30)
 
----
+***
 
 ### rule \{#rule\}
 
@@ -37,9 +37,9 @@ Defined in: [rx-client-generator/src/generators/entity-rules.ts:30](https://gith
 rule: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/entity-rules.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/entity-rules.ts#L28)
+Defined in: [rx-client-generator/src/generators/entity-rules.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L28)
 
----
+***
 
 ### subRuleGroup? \{#subrulegroup\}
 
@@ -47,9 +47,9 @@ Defined in: [rx-client-generator/src/generators/entity-rules.ts:28](https://gith
 subRuleGroup?: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/entity-rules.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/entity-rules.ts#L32)
+Defined in: [rx-client-generator/src/generators/entity-rules.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L32)
 
----
+***
 
 ### valueType? \{#valuetype\}
 
@@ -57,4 +57,4 @@ Defined in: [rx-client-generator/src/generators/entity-rules.ts:32](https://gith
 valueType?: string;
 ```
 
-Defined in: [rx-client-generator/src/generators/entity-rules.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/entity-rules.ts#L31)
+Defined in: [rx-client-generator/src/generators/entity-rules.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/entity-rules.ts#L31)

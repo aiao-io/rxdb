@@ -25,7 +25,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`createdAt`](/api/rx/classes/EntityBase.md#createdat)
 
----
+***
 
 ### createdBy? \{#createdby\}
 
@@ -42,7 +42,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`createdBy`](/api/rx/classes/EntityBase.md#createdby)
 
----
+***
 
 ### description \{#description\}
 
@@ -52,7 +52,7 @@ description: string | null;
 
 Defined in: packages/rx-plugin-board/dist/entities/board.entity.d.ts:7
 
----
+***
 
 ### id \{#id\}
 
@@ -69,7 +69,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`id`](/api/rx/classes/EntityBase.md#id)
 
----
+***
 
 ### remove \{#remove\}
 
@@ -89,7 +89,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`remove`](/api/rx/classes/EntityBase.md#remove)
 
----
+***
 
 ### reset \{#reset\}
 
@@ -109,7 +109,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`reset`](/api/rx/classes/EntityBase.md#reset)
 
----
+***
 
 ### save \{#save\}
 
@@ -135,7 +135,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`save`](/api/rx/classes/EntityBase.md#save)
 
----
+***
 
 ### title \{#title\}
 
@@ -145,7 +145,7 @@ title: string;
 
 Defined in: packages/rx-plugin-board/dist/entities/board.entity.d.ts:6
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -162,7 +162,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:41
 
 [`EntityBase`](/api/rx/classes/EntityBase.md).[`updatedAt`](/api/rx/classes/EntityBase.md#updatedat)
 
----
+***
 
 ### updatedBy? \{#updatedby\}
 

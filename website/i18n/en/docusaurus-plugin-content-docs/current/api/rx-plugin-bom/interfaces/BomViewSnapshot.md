@@ -1,6 +1,6 @@
 # BomViewSnapshot
 
-Defined in: [rx-plugin-bom/src/view-types.ts:18](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L18)
+Defined in: [rx-plugin-bom/src/view-types.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L18)
 
 同一读事务中的结构、数量与物料显示信息。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:18](https://github.com/aiao-io/rx/b
 expansion: ExpansionResult;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:19](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L19)
+Defined in: [rx-plugin-bom/src/view-types.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L19)
 
----
+***
 
 ### explosion \{#explosion\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:19](https://github.com/aiao-io/rx/b
 explosion: ExplosionResult | null;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:20](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L20)
+Defined in: [rx-plugin-bom/src/view-types.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L20)
 
----
+***
 
 ### items \{#items\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:20](https://github.com/aiao-io/rx/b
 items: readonly object[];
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:22](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L22)
+Defined in: [rx-plugin-bom/src/view-types.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L22)
 
----
+***
 
 ### quantityError \{#quantityerror\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-bom/src/view-types.ts:22](https://github.com/aiao-io/rx/b
 quantityError: unknown;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:21](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L21)
+Defined in: [rx-plugin-bom/src/view-types.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L21)
 
----
+***
 
 ### refreshing \{#refreshing\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-plugin-bom/src/view-types.ts:21](https://github.com/aiao-io/rx/b
 refreshing: boolean;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:23](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/view-types.ts#L23)
+Defined in: [rx-plugin-bom/src/view-types.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L23)

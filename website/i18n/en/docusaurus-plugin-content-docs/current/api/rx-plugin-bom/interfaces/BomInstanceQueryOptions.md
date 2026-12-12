@@ -1,6 +1,6 @@
 # BomInstanceQueryOptions
 
-Defined in: [rx-plugin-bom/src/instance.ts:8](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L8)
+Defined in: [rx-plugin-bom/src/instance.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L8)
 
 实例查询时点与预算；没有时点表示读取历史。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/instance.ts:8](https://github.com/aiao-io/rx/blob
 asOfDate?: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L9)
+Defined in: [rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L9)
 
----
+***
 
 ### maxDepth? \{#maxdepth\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/instance.ts:9](https://github.com/aiao-io/rx/blob
 maxDepth?: number;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L10)
+Defined in: [rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L10)
 
----
+***
 
 ### maxNodes? \{#maxnodes\}
 
@@ -32,4 +32,4 @@ Defined in: [rx-plugin-bom/src/instance.ts:10](https://github.com/aiao-io/rx/blo
 maxNodes?: number;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:11](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/instance.ts#L11)
+Defined in: [rx-plugin-bom/src/instance.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L11)

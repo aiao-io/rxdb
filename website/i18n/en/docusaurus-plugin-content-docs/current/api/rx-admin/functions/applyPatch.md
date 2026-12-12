@@ -4,22 +4,22 @@
 function applyPatch<T>(current, patch): T;
 ```
 
-Defined in: [rx-admin/src/preferences/merge.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/merge.ts#L42)
+Defined in: [rx-admin/src/preferences/merge.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/merge.ts#L42)
 
 深合并补丁：对象递归，数组与叶子整体替换，`undefined` 忽略，`null` 是有效值。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type      | Description |
-| --------- | --------- | ----------- |
-| `current` | `T`       | 当前值。    |
-| `patch`   | `unknown` | 补丁。      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `current` | `T` | 当前值。 |
+| `patch` | `unknown` | 补丁。 |
 
 ## Returns
 

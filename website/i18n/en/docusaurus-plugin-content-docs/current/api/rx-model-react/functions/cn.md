@@ -14,8 +14,8 @@ Defined in: packages/rx-model/dist/cn.d.ts:18
 
 ## Parameters
 
-| Parameter   | Type           | Description                                      |
-| ----------- | -------------- | ------------------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | ...`inputs` | `ClassValue`[] | 字符串类名、条件对象或数组，falsy 值会被自动忽略 |
 
 ## Returns
@@ -27,6 +27,6 @@ Defined in: packages/rx-model/dist/cn.d.ts:18
 ## Example
 
 ```ts
-cn('tab-content flex-col', isForm ? 'overflow-auto p-4' : 'overflow-hidden');
+cn('tab-content flex-col', isForm ? 'overflow-auto p-4' : 'overflow-hidden')
 // 'tab-content flex-col overflow-auto p-4'
 ```

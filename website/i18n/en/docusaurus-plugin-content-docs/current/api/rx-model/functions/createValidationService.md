@@ -4,14 +4,14 @@
 function createValidationService(options?): ValidationService;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:396](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L396)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:396](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L396)
 
 创建 ValidationService 实例的工厂函数
 
 ## Parameters
 
-| Parameter  | Type                                                                               | Description  |
-| ---------- | ---------------------------------------------------------------------------------- | ------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`ValidationServiceOptions`](/api/rx-model/interfaces/ValidationServiceOptions.md) | 校验服务选项 |
 
 ## Returns

@@ -1,6 +1,6 @@
 # WorktreeCommands
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L74)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L74)
 
 三端入口对外暴露的检出位命令；签名与 [WorktreeManager](/api/rx-plugin-working-tree/classes/WorktreeManager.md) 上的同名方法一致。
 
@@ -12,22 +12,22 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:74](https:
 readonly add: (branchId, options?) => Promise<Worktree>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L84)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L84)
 
 开一个可写检出位：登记、持有分支、建表、播种；建好不挂，本上下文认领它
 
 #### Parameters
 
-| Parameter  | Type                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `branchId` | `string`                                                                             |
+| Parameter | Type |
+| ------ | ------ |
+| `branchId` | `string` |
 | `options?` | [`WorktreeAddOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeAddOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)&gt;
 
----
+***
 
 ### attach \{#attach\}
 
@@ -35,21 +35,21 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:84](https:
 readonly attach: (id) => Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L80)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L80)
 
 再打开一个持久归属的检出位
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
----
+***
 
 ### list \{#list\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:80](https:
 readonly list: () => Promise<readonly Worktree[]>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L76)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L76)
 
 登记着的检出位；成功打开、再打开、关闭、放开、回收之后都会顺带重读
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https:
 
 `Promise`&lt;readonly [`Worktree`](/api/rx-plugin-working-tree/classes/Worktree.md)[]&gt;
 
----
+***
 
 ### mount \{#mount\}
 
@@ -73,21 +73,21 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:76](https:
 readonly mount: (id) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L86)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L86)
 
 让主实例挂上一个可写检出位；指纹不符时在挂载的那笔事务里重建
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### mountMain \{#mountmain\}
 
@@ -95,7 +95,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:86](https:
 readonly mountMain: () => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L88)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L88)
 
 让主实例挂回主检出位
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https:
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### open \{#open\}
 
@@ -111,22 +111,22 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:88](https:
 readonly open: (target, options?) => Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L78)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L78)
 
 打开一个只读检出位；交回的视图的 `close()` / `release()` / `refresh()` 之后同样重读登记表
 
 #### Parameters
 
-| Parameter  | Type                                                                                   |
-| ---------- | -------------------------------------------------------------------------------------- |
-| `target`   | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md)         |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | [`WorktreeTarget`](/api/rx-plugin-working-tree/type-aliases/WorktreeTarget.md) |
 | `options?` | [`WorktreeOpenOptions`](/api/rx-plugin-working-tree/interfaces/WorktreeOpenOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorktreeView`](/api/rx-plugin-working-tree/interfaces/WorktreeView.md)&gt;
 
----
+***
 
 ### prune \{#prune\}
 
@@ -134,7 +134,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:78](https:
 readonly prune: () => Promise<readonly string[]>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L82)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L82)
 
 回收没人在用的检出位（含没有登记行的孤儿表集）
 
@@ -142,7 +142,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https:
 
 `Promise`&lt;readonly `string`[]&gt;
 
----
+***
 
 ### release \{#release\}
 
@@ -150,21 +150,21 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:82](https:
 readonly release: (id) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L90)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L90)
 
 交出对一个可写检出位的认领
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### remove \{#remove\}
 
@@ -172,21 +172,21 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:90](https:
 readonly remove: (id) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L92)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L92)
 
 删掉一个可写检出位；未提交的改动留在它持有的分支上
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### rename \{#rename\}
 
@@ -194,16 +194,16 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:92](https:
 readonly rename: (id, name) => Promise<Worktree>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L94)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L94)
 
 给一个可写检出位改名
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `id`      | `string` |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `id` | `string` |
+| `name` | `string` |
 
 #### Returns
 

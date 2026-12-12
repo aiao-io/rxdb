@@ -1,6 +1,6 @@
 # VersionedDomain
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:187](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L187)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L187)
 
 版本化域的完整视图：表 / 列平面（继承自 [VersionedDomainView](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md)）加上实体平面
 
@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:187](ht
 readonly versionedTables: ReadonlySet<string>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L147)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L147)
 
 全部 tracked 实体的**可寻址表名**集合，小写、无引号、无点号 schema 限定
 
@@ -52,15 +52,15 @@ spec.md 明列的域外目标）切完正好等于 `post`，于是一条本该�
 classifyEntity(entityName, namespace?): VersionedEntityClass;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:219](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L219)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L219)
 
 这个实体进不进版本控制
 
 #### Parameters
 
-| Parameter    | Type     | Description                                          |
-| ------------ | -------- | ---------------------------------------------------- |
-| `entityName` | `string` | 实体名                                               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityName` | `string` | 实体名 |
 | `namespace?` | `string` | 已知时按身份精确匹配；省略时按裸名匹配（见 remarks） |
 
 #### Returns
@@ -79,7 +79,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:219](ht
 登记时，只有它们**一致**才作数；给出不同答案就回落到 `'tracked'`。含糊时判 untracked
 会让其中那张业务表静默退出版本控制，而 tracked 是可发现、可修的那个方向。
 
----
+***
 
 ### createTransactionGuard() \{#createtransactionguard\}
 
@@ -87,7 +87,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:219](ht
 createTransactionGuard(): VersionedTransactionGuard;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:240](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L240)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L240)
 
 开一个事务级的混用守卫
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:240](ht
 每次调用都给新实例：守卫持有的是**某一个事务**的已见类别，共享一个实例会让一个事务的
 混用污染下一个。
 
----
+***
 
 ### hasEntity() \{#hasentity\}
 
@@ -110,15 +110,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:240](ht
 hasEntity(entityName, namespace?): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L201)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L201)
 
 这个库登记过这个实体吗
 
 #### Parameters
 
-| Parameter    | Type     | Description                                        |
-| ------------ | -------- | -------------------------------------------------- |
-| `entityName` | `string` | 实体名                                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityName` | `string` | 实体名 |
 | `namespace?` | `string` | 已知时按身份精确匹配；省略时按裸名匹配任意一条登记 |
 
 #### Returns
@@ -134,28 +134,28 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:201](ht
 而捕获那一侧恰恰要靠这个差别判系统表——域认得的名字必定是业务实体（建域时系统表已被摘出去），
 于是「域里有」本身就是「它不是系统表」的证明，系统表名单只对域不认得的名字才有发言权。
 
----
+***
 
 ### isUntrackedField() \{#isuntrackedfield\}
 
 ```ts
 isUntrackedField(
-   entityName,
-   field,
+   entityName, 
+   field, 
    namespace?
 ): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:229](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L229)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L229)
 
 这个字段的变化构不构成业务净变化
 
 #### Parameters
 
-| Parameter    | Type     | Description                                                                      |
-| ------------ | -------- | -------------------------------------------------------------------------------- |
-| `entityName` | `string` | 实体名                                                                           |
-| `field`      | `string` | 实体属性名                                                                       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityName` | `string` | 实体名 |
+| `field` | `string` | 实体属性名 |
 | `namespace?` | `string` | 已知时按身份精确匹配；省略时按裸名匹配，口径同 [classifyEntity](#classifyentity) |
 
 #### Returns
@@ -164,7 +164,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:229](ht
 
 命中四类 untracked 中任意一类时为 `true`
 
----
+***
 
 ### untrackedFieldsOf() \{#untrackedfieldsof\}
 
@@ -172,15 +172,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:229](ht
 untrackedFieldsOf(table): ReadonlySet<string>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L155)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L155)
 
 取某张表上不构成业务净变化的列集合
 
 #### Parameters
 
-| Parameter | Type     | Description        |
-| --------- | -------- | ------------------ |
-| `table`   | `string` | 表名；大小写不敏感 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `string` | 表名；大小写不敏感 |
 
 #### Returns
 

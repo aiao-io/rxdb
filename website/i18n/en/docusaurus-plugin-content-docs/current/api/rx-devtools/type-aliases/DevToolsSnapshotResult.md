@@ -1,21 +1,21 @@
 # DevToolsSnapshotResult
 
 ```ts
-type DevToolsSnapshotResult =
+type DevToolsSnapshotResult = 
   | {
-      outcome: 'page';
-      page: DevToolsSnapshotPage;
-    }
+  outcome: "page";
+  page: DevToolsSnapshotPage;
+}
   | {
-      outcome: 'cancelled';
-    }
+  outcome: "cancelled";
+}
   | {
-      error: DevToolsErrorPayload;
-      outcome: 'rejected';
-    };
+  error: DevToolsErrorPayload;
+  outcome: "rejected";
+};
 ```
 
-Defined in: [rx-devtools/src/provider/snapshot.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L74)
+Defined in: [rx-devtools/src/provider/snapshot.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/snapshot.ts#L74)
 
 一次快照请求的结果。
 

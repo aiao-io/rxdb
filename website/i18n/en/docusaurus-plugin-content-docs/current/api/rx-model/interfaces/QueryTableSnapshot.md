@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'QueryTableSnapshot⟨T⟩'
+sidebar_label: "QueryTableSnapshot⟨T⟩"
 ---
 
 # QueryTableSnapshot`<T>`
 
-Defined in: [rx-model/src/entity-table/headless.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/headless.ts#L11)
+Defined in: [rx-model/src/entity-table/headless.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/headless.ts#L11)
 
 查询表格复用列表状态的无渲染快照。
 
@@ -14,9 +14,9 @@ Defined in: [rx-model/src/entity-table/headless.ts:11](https://github.com/aiao-i
 
 ## Type Parameters
 
-| Type Parameter                                                                                               | Default type                                                     |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model/type-aliases/EntityInstance.md) |
 
 ## Properties
 
@@ -26,13 +26,13 @@ Defined in: [rx-model/src/entity-table/headless.ts:11](https://github.com/aiao-i
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L21)
+Defined in: [rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L21)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`capabilities`](/api/rx-model/interfaces/EntityListSnapshot.md#capabilities)
 
----
+***
 
 ### error \{#error\}
 
@@ -40,13 +40,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:21](https://github.com/aiao-io
 readonly error: unknown;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L20)
+Defined in: [rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L20)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`error`](/api/rx-model/interfaces/EntityListSnapshot.md#error)
 
----
+***
 
 ### hasNext \{#hasnext\}
 
@@ -54,7 +54,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:20](https://github.com/aiao-io
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L17)
+Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L17)
 
 是否还有下一页；数据源未提供总数时为空。
 
@@ -62,7 +62,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`hasNext`](/api/rx-model/interfaces/EntityListSnapshot.md#hasnext)
 
----
+***
 
 ### loading \{#loading\}
 
@@ -70,13 +70,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:17](https://github.com/aiao-io
 readonly loading: boolean;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L19)
+Defined in: [rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L19)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`loading`](/api/rx-model/interfaces/EntityListSnapshot.md#loading)
 
----
+***
 
 ### page \{#page\}
 
@@ -84,13 +84,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:19](https://github.com/aiao-io
 readonly page: number;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L11)
+Defined in: [rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L11)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`page`](/api/rx-model/interfaces/EntityListSnapshot.md#page)
 
----
+***
 
 ### pageSize \{#pagesize\}
 
@@ -98,13 +98,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:11](https://github.com/aiao-io
 readonly pageSize: number;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L12)
+Defined in: [rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L12)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`pageSize`](/api/rx-model/interfaces/EntityListSnapshot.md#pagesize)
 
----
+***
 
 ### query \{#query\}
 
@@ -112,13 +112,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:12](https://github.com/aiao-io
 readonly query: unknown;
 ```
 
-Defined in: [rx-model/src/entity-table/headless.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/headless.ts#L12)
+Defined in: [rx-model/src/entity-table/headless.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/headless.ts#L12)
 
 #### Overrides
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`query`](/api/rx-model/interfaces/EntityListSnapshot.md#query)
 
----
+***
 
 ### records \{#records\}
 
@@ -126,13 +126,13 @@ Defined in: [rx-model/src/entity-table/headless.ts:12](https://github.com/aiao-i
 readonly records: readonly T[];
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L13)
+Defined in: [rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L13)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`records`](/api/rx-model/interfaces/EntityListSnapshot.md#records)
 
----
+***
 
 ### selectedIds \{#selectedids\}
 
@@ -140,13 +140,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:13](https://github.com/aiao-io
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L18)
+Defined in: [rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L18)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`selectedIds`](/api/rx-model/interfaces/EntityListSnapshot.md#selectedids)
 
----
+***
 
 ### sorts \{#sorts\}
 
@@ -154,13 +154,13 @@ Defined in: [rx-model/src/entity-list/headless.ts:18](https://github.com/aiao-io
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L10)
+Defined in: [rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L10)
 
 #### Inherited from
 
 [`EntityListSnapshot`](/api/rx-model/interfaces/EntityListSnapshot.md).[`sorts`](/api/rx-model/interfaces/EntityListSnapshot.md#sorts)
 
----
+***
 
 ### total \{#total\}
 
@@ -168,7 +168,7 @@ Defined in: [rx-model/src/entity-list/headless.ts:10](https://github.com/aiao-io
 readonly total: number | undefined;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L15)
+Defined in: [rx-model/src/entity-list/headless.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L15)
 
 已知总数；数据源未提供时为空。
 

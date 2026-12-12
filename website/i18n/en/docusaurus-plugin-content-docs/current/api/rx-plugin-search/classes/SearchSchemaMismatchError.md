@@ -1,6 +1,6 @@
 # SearchSchemaMismatchError
 
-Defined in: [rx-plugin-search/src/types.ts:143](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L143)
+Defined in: [rx-plugin-search/src/types.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L143)
 
 FTS5 迁移签名与当前 schema 冲突；启动即抛，阻止挂载。
 
@@ -16,21 +16,21 @@ FTS5 迁移签名与当前 schema 冲突；启动即抛，阻止挂载。
 
 ```ts
 new SearchSchemaMismatchError(
-   table,
-   expected,
+   table, 
+   expected, 
    actual
 ): SearchSchemaMismatchError;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:144](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L144)
+Defined in: [rx-plugin-search/src/types.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L144)
 
 #### Parameters
 
-| Parameter  | Type     | Description                                                |
-| ---------- | -------- | ---------------------------------------------------------- |
-| `table`    | `string` | 涉及表名                                                   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `string` | 涉及表名 |
 | `expected` | `string` | 期望的字段签名（当前代码 schema 推导出的、希望落库的签名） |
-| `actual`   | `string` | 数据库中已存在的、与 expected 冲突的旧字段签名             |
+| `actual` | `string` | 数据库中已存在的、与 expected 冲突的旧字段签名 |
 
 #### Returns
 
@@ -48,11 +48,11 @@ Defined in: [rx-plugin-search/src/types.ts:144](https://github.com/aiao-io/rx/bl
 readonly actual: string;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:150](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L150)
+Defined in: [rx-plugin-search/src/types.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L150)
 
 数据库中已存在的、与 expected 冲突的旧字段签名
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`cause`](/api/rx-plugin-search/classes/SearchError.md#cause)
 
----
+***
 
 ### expected \{#expected\}
 
@@ -74,11 +74,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly expected: string;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:148](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L148)
+Defined in: [rx-plugin-search/src/types.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L148)
 
 期望的字段签名（当前代码 schema 推导出的、希望落库的签名）
 
----
+***
 
 ### message \{#message\}
 
@@ -92,7 +92,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`message`](/api/rx-plugin-search/classes/SearchError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`name`](/api/rx-plugin-search/classes/SearchError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`stack`](/api/rx-plugin-search/classes/SearchError.md#stack)
 
----
+***
 
 ### table \{#table\}
 
@@ -128,11 +128,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly table: string;
 ```
 
-Defined in: [rx-plugin-search/src/types.ts:146](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-search/src/types.ts#L146)
+Defined in: [rx-plugin-search/src/types.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/types.ts#L146)
 
 涉及表名
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -173,7 +173,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -212,9 +212,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -225,7 +225,7 @@ a();
 
 [`SearchError`](/api/rx-plugin-search/classes/SearchError.md).[`captureStackTrace`](/api/rx-plugin-search/classes/SearchError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -237,9 +237,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

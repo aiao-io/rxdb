@@ -4,15 +4,15 @@
 function requiredQueryCacheColumns(metadata): ReadonlyMap<string, string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L51)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L51)
 
 算出「远端行必须自带」的列：本地表上 NOT NULL 且**建表时拿不到默认值**的那些。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description |
-| ---------- | ---------------------------------------------------------- | ----------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 实体元数据 |
 
 ## Returns
 

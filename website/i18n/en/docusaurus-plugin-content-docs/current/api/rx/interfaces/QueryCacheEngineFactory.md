@@ -1,6 +1,6 @@
 # QueryCacheEngineFactory
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L125)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L125)
 
 QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheEngine()` 登记。
 
@@ -18,20 +18,20 @@ QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `RxDB.queryC
 createSession<T>(context): QueryCacheSession<T>;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L131)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L131)
 
 为一个 QueryCache 实体建会话。
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                                    | Description                                                                                   |
-| --------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`QueryCacheSessionContext`](/api/rx/interfaces/QueryCacheSessionContext.md)&lt;`T`&gt; | 核心备好的一切，见 [QueryCacheSessionContext](/api/rx/interfaces/QueryCacheSessionContext.md) |
 
 #### Returns

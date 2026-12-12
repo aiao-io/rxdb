@@ -1,6 +1,6 @@
 # TransactionBeginEvent
 
-Defined in: [rx/src/rx-events.ts:385](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L385)
+Defined in: [rx/src/rx-events.ts:385](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L385)
 
 事务开始事件
 
@@ -12,12 +12,12 @@ Defined in: [rx/src/rx-events.ts:385](https://github.com/aiao-io/rx/blob/167a80d
 new TransactionBeginEvent(transactionId?): TransactionBeginEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L396)
+Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L396)
 
 #### Parameters
 
-| Parameter        | Type     | Description    |
-| ---------------- | -------- | -------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `transactionId?` | `string` | 本次事务的身份 |
 
 #### Returns
@@ -38,16 +38,16 @@ Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/167a80d
 readonly transactionId?: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L396)
+Defined in: [rx/src/rx-events.ts:396](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L396)
 
 本次事务的身份
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'TRANSACTION_BEGIN' = TRANSACTION_BEGIN;
+type: "TRANSACTION_BEGIN" = TRANSACTION_BEGIN;
 ```
 
-Defined in: [rx/src/rx-events.ts:386](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L386)
+Defined in: [rx/src/rx-events.ts:386](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L386)

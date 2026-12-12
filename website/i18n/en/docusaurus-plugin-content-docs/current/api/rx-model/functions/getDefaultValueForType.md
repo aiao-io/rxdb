@@ -4,15 +4,15 @@
 function getDefaultValueForType(type): unknown;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/value-input.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/value-input.ts#L65)
+Defined in: [rx-model/src/query-builder/utils/value-input.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/value-input.ts#L65)
 
 返回指定输入控件类型的默认值。
 
 ## Parameters
 
-| Parameter | Type     | Description                           |
-| --------- | -------- | ------------------------------------- |
-| `type`    | `string` | 输入控件类型（getInputType 的返回值） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `string` | 输入控件类型（getInputType 的返回值） |
 
 ## Returns
 

@@ -4,14 +4,14 @@
 function EntityDialog(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L41)
+Defined in: [rx-model-react/src/entity-dialog/entity-dialog.tsx:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-dialog/entity-dialog.tsx#L41)
 
 对话框外壳组件：标题栏（拖拽 / 全屏 / 关闭）+ 八向缩放 + 内容投影。
 
 ## Parameters
 
-| Parameter           | Type                                                                       |
-| ------------------- | -------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `__namedParameters` | [`EntityDialogProps`](/api/rx-model-react/interfaces/EntityDialogProps.md) |
 
 ## Returns

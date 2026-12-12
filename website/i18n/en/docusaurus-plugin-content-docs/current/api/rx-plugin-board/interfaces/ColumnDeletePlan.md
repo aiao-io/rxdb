@@ -1,6 +1,6 @@
 # ColumnDeletePlan
 
-Defined in: [rx-plugin-board/src/delete-service.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L35)
+Defined in: [rx-plugin-board/src/delete-service.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L35)
 
 列删除清单。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-board/src/delete-service.ts:35](https://github.com/aiao-i
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L37)
+Defined in: [rx-plugin-board/src/delete-service.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L37)
 
----
+***
 
 ### columnTitle \{#columntitle\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-board/src/delete-service.ts:37](https://github.com/aiao-i
 readonly columnTitle: string;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L38)
+Defined in: [rx-plugin-board/src/delete-service.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L38)
 
----
+***
 
 ### kind \{#kind\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-board/src/delete-service.ts:38](https://github.com/aiao-i
 readonly kind: "column";
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L36)
+Defined in: [rx-plugin-board/src/delete-service.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L36)
 
----
+***
 
 ### taskIds \{#taskids\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-board/src/delete-service.ts:36](https://github.com/aiao-i
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L39)
+Defined in: [rx-plugin-board/src/delete-service.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L39)
 
----
+***
 
 ### taskLabelIds \{#tasklabelids\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-plugin-board/src/delete-service.ts:39](https://github.com/aiao-i
 readonly taskLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L40)
+Defined in: [rx-plugin-board/src/delete-service.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L40)

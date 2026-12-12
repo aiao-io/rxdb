@@ -1,6 +1,6 @@
 # OperatorRegistry
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L31)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L31)
 
 操作符注册表服务
 管理可用操作符及其元数据
@@ -13,12 +13,12 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:31
 new OperatorRegistry(options?): OperatorRegistry;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L42)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L42)
 
 #### Parameters
 
-| Parameter  | Type                                                                             | Description          |
-| ---------- | -------------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`OperatorRegistryOptions`](/api/rx-model/interfaces/OperatorRegistryOptions.md) | 初始注册的操作符集合 |
 
 #### Returns
@@ -35,7 +35,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:42
 get size(): number;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L37)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L37)
 
 获取操作符数量
 
@@ -51,7 +51,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:37
 clear(): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:203](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L203)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L203)
 
 清空所有操作符
 
@@ -59,7 +59,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:20
 
 `void`
 
----
+***
 
 ### get() \{#get\}
 
@@ -67,15 +67,15 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:20
 get(key): OperatorDefinition | undefined;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L106)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L106)
 
 获取操作符定义
 
 #### Parameters
 
-| Parameter | Type                                                         | Description |
-| --------- | ------------------------------------------------------------ | ----------- |
-| `key`     | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值 |
 
 #### Returns
 
@@ -83,7 +83,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:10
 
 操作符定义或 undefined
 
----
+***
 
 ### getAll() \{#getall\}
 
@@ -91,7 +91,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:10
 getAll(): OperatorDefinition[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L115)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L115)
 
 获取所有操作符
 
@@ -101,7 +101,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:11
 
 所有操作符定义数组
 
----
+***
 
 ### getForField() \{#getforfield\}
 
@@ -109,15 +109,15 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:11
 getForField(field): OperatorDefinition[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:141](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L141)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L141)
 
 根据字段元数据获取适用的操作符
 
 #### Parameters
 
-| Parameter | Type                                                         | Description |
-| --------- | ------------------------------------------------------------ | ----------- |
-| `field`   | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) | 字段元数据  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `field` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) | 字段元数据 |
 
 #### Returns
 
@@ -125,7 +125,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:14
 
 适用的操作符数组
 
----
+***
 
 ### getForType() \{#getfortype\}
 
@@ -133,15 +133,15 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:14
 getForType(fieldType): OperatorDefinition[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L131)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L131)
 
 根据字段类型获取适用的操作符
 
 #### Parameters
 
-| Parameter   | Type                                                         | Description |
-| ----------- | ------------------------------------------------------------ | ----------- |
-| `fieldType` | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md) | 字段类型    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fieldType` | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md) | 字段类型 |
 
 #### Returns
 
@@ -156,7 +156,7 @@ const stringOperators = registry.getForType('string');
 // [{ key: '=', ... }, { key: 'contains', ... }, ...]
 ```
 
----
+***
 
 ### getValueType() \{#getvaluetype\}
 
@@ -164,15 +164,15 @@ const stringOperators = registry.getForType('string');
 getValueType(operatorKey): "array" | "single" | "range" | "none" | "subquery" | undefined;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:195](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L195)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L195)
 
 获取操作符的值类型
 
 #### Parameters
 
-| Parameter     | Type                                                         | Description |
-| ------------- | ------------------------------------------------------------ | ----------- |
-| `operatorKey` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operatorKey` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值 |
 
 #### Returns
 
@@ -180,7 +180,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:19
 
 值类型
 
----
+***
 
 ### isOperatorSupportedForField() \{#isoperatorsupportedforfield\}
 
@@ -188,16 +188,16 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:19
 isOperatorSupportedForField(operatorKey, field): boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:185](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L185)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L185)
 
 检查操作符是否支持指定字段
 
 #### Parameters
 
-| Parameter     | Type                                                         | Description |
-| ------------- | ------------------------------------------------------------ | ----------- |
-| `operatorKey` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值  |
-| `field`       | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) | 字段元数据  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operatorKey` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值 |
+| `field` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) | 字段元数据 |
 
 #### Returns
 
@@ -205,7 +205,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:18
 
 是否支持
 
----
+***
 
 ### isOperatorSupportedForType() \{#isoperatorsupportedfortype\}
 
@@ -213,16 +213,16 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:18
 isOperatorSupportedForType(operatorKey, fieldType): boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:173](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L173)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L173)
 
 检查操作符是否支持指定类型
 
 #### Parameters
 
-| Parameter     | Type                                                         | Description |
-| ------------- | ------------------------------------------------------------ | ----------- |
-| `operatorKey` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值  |
-| `fieldType`   | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md) | 字段类型    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operatorKey` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值 |
+| `fieldType` | [`PropertyType`](/api/rx-model/type-aliases/PropertyType.md) | 字段类型 |
 
 #### Returns
 
@@ -230,7 +230,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:17
 
 是否支持
 
----
+***
 
 ### register() \{#register\}
 
@@ -238,15 +238,15 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:17
 register(operator): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L75)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L75)
 
 注册新操作符
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description |
-| ---------- | ---------------------------------------------------------------------- | ----------- |
-| `operator` | [`OperatorDefinition`](/api/rx-model/interfaces/OperatorDefinition.md) | 操作符定义  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `operator` | [`OperatorDefinition`](/api/rx-model/interfaces/OperatorDefinition.md) | 操作符定义 |
 
 #### Returns
 
@@ -263,7 +263,7 @@ registry.register({
 });
 ```
 
----
+***
 
 ### registerMany() \{#registermany\}
 
@@ -271,21 +271,21 @@ registry.register({
 registerMany(operators): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L84)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L84)
 
 批量注册操作符
 
 #### Parameters
 
-| Parameter   | Type                                                                     | Description    |
-| ----------- | ------------------------------------------------------------------------ | -------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `operators` | [`OperatorDefinition`](/api/rx-model/interfaces/OperatorDefinition.md)[] | 操作符定义数组 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### reset() \{#reset\}
 
@@ -293,7 +293,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:84
 reset(): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L210)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L210)
 
 重置为默认操作符
 
@@ -301,7 +301,7 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:21
 
 `void`
 
----
+***
 
 ### unregister() \{#unregister\}
 
@@ -309,15 +309,15 @@ Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:21
 unregister(key): boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L96)
+Defined in: [rx-model/src/query-builder/services/operator-registry.service.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/operator-registry.service.ts#L96)
 
 移除操作符
 
 #### Parameters
 
-| Parameter | Type                                                         | Description |
-| --------- | ------------------------------------------------------------ | ----------- |
-| `key`     | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | [`OperatorName`](/api/rx-model/type-aliases/OperatorName.md) | 操作符键值 |
 
 #### Returns
 

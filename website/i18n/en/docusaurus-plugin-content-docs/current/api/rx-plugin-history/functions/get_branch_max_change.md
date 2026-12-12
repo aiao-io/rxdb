@@ -4,7 +4,7 @@
 function get_branch_max_change(changeRepository, branchId): Promise<RxDBChange | undefined>;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L382)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L382)
 
 **`Internal`**
 
@@ -12,10 +12,10 @@ Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.
 
 ## Parameters
 
-| Parameter          | Type                 | Description           |
-| ------------------ | -------------------- | --------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `changeRepository` | `BranchChangeReader` | 见 BranchChangeReader |
-| `branchId`         | `string`             | 分支 id               |
+| `branchId` | `string` | 分支 id |
 
 ## Returns
 

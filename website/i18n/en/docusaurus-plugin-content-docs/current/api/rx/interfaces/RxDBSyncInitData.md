@@ -1,6 +1,6 @@
 # RxDBSyncInitData
 
-Defined in: [rx/src/system/types.ts:507](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L507)
+Defined in: [rx/src/system/types.ts:507](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L507)
 
 初始化数据
 
@@ -12,17 +12,17 @@ Defined in: [rx/src/system/types.ts:507](https://github.com/aiao-io/rx/blob/167a
 createdAt?: Date | null;
 ```
 
-Defined in: [rx/src/system/types.ts:549](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L549)
+Defined in: [rx/src/system/types.ts:549](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L549)
 
 创建时间
 
 #### Default
 
 ```ts
-new Date();
+new Date()
 ```
 
----
+***
 
 ### enabled? \{#enabled\}
 
@@ -30,11 +30,11 @@ new Date();
 enabled?: boolean;
 ```
 
-Defined in: [rx/src/system/types.ts:544](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L544)
+Defined in: [rx/src/system/types.ts:544](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L544)
 
 是否启用
 
----
+***
 
 ### entity? \{#entity\}
 
@@ -42,11 +42,11 @@ Defined in: [rx/src/system/types.ts:544](https://github.com/aiao-io/rx/blob/167a
 entity?: string;
 ```
 
-Defined in: [rx/src/system/types.ts:519](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L519)
+Defined in: [rx/src/system/types.ts:519](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L519)
 
 实体
 
----
+***
 
 ### id? \{#id\}
 
@@ -54,11 +54,11 @@ Defined in: [rx/src/system/types.ts:519](https://github.com/aiao-io/rx/blob/167a
 id?: string;
 ```
 
-Defined in: [rx/src/system/types.ts:511](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L511)
+Defined in: [rx/src/system/types.ts:511](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L511)
 
 id
 
----
+***
 
 ### lastPulledAt? \{#lastpulledat\}
 
@@ -66,11 +66,11 @@ id
 lastPulledAt?: Date | null;
 ```
 
-Defined in: [rx/src/system/types.ts:536](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L536)
+Defined in: [rx/src/system/types.ts:536](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L536)
 
 最后拉取时间
 
----
+***
 
 ### lastPullRemoteChangeId? \{#lastpullremotechangeid\}
 
@@ -78,11 +78,11 @@ Defined in: [rx/src/system/types.ts:536](https://github.com/aiao-io/rx/blob/167a
 lastPullRemoteChangeId?: number | null;
 ```
 
-Defined in: [rx/src/system/types.ts:540](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L540)
+Defined in: [rx/src/system/types.ts:540](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L540)
 
 最后拉取的远程变更 ID
 
----
+***
 
 ### lastPushedAt? \{#lastpushedat\}
 
@@ -90,11 +90,11 @@ Defined in: [rx/src/system/types.ts:540](https://github.com/aiao-io/rx/blob/167a
 lastPushedAt?: Date | null;
 ```
 
-Defined in: [rx/src/system/types.ts:532](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L532)
+Defined in: [rx/src/system/types.ts:532](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L532)
 
 最后推送时间
 
----
+***
 
 ### lastPushedChangeId? \{#lastpushedchangeid\}
 
@@ -102,11 +102,11 @@ Defined in: [rx/src/system/types.ts:532](https://github.com/aiao-io/rx/blob/167a
 lastPushedChangeId?: number | null;
 ```
 
-Defined in: [rx/src/system/types.ts:528](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L528)
+Defined in: [rx/src/system/types.ts:528](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L528)
 
 最后推送的变更 ID
 
----
+***
 
 ### namespace? \{#namespace\}
 
@@ -114,11 +114,11 @@ Defined in: [rx/src/system/types.ts:528](https://github.com/aiao-io/rx/blob/167a
 namespace?: string;
 ```
 
-Defined in: [rx/src/system/types.ts:515](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L515)
+Defined in: [rx/src/system/types.ts:515](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L515)
 
 命名空间
 
----
+***
 
 ### syncType? \{#synctype\}
 
@@ -126,17 +126,17 @@ Defined in: [rx/src/system/types.ts:515](https://github.com/aiao-io/rx/blob/167a
 syncType?: "local" | "remote" | "filter" | "full" | "querycache" | "none";
 ```
 
-Defined in: [rx/src/system/types.ts:524](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L524)
+Defined in: [rx/src/system/types.ts:524](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L524)
 
 同步类型
 
 #### Default
 
 ```ts
-'none';
+'none'
 ```
 
----
+***
 
 ### updatedAt? \{#updatedat\}
 
@@ -144,12 +144,12 @@ Defined in: [rx/src/system/types.ts:524](https://github.com/aiao-io/rx/blob/167a
 updatedAt?: Date | null;
 ```
 
-Defined in: [rx/src/system/types.ts:554](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L554)
+Defined in: [rx/src/system/types.ts:554](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/types.ts#L554)
 
 更新时间
 
 #### Default
 
 ```ts
-new Date();
+new Date()
 ```

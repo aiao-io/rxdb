@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'BreadcrumbItem⟨TIcon⟩'
+sidebar_label: "BreadcrumbItem⟨TIcon⟩"
 ---
 
 # BreadcrumbItem`<TIcon>`
 
-Defined in: [rx-admin/src/layout/menu.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L22)
+Defined in: [rx-admin/src/layout/menu.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L22)
 
 面包屑项。
 
 ## Type Parameters
 
-| Type Parameter                            | Default type |
-| ----------------------------------------- | ------------ |
-| <a id="type-parameter-ticon"></a> `TIcon` | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-ticon"></a> `TIcon` | `unknown` |
 
 ## Properties
 
@@ -22,11 +22,11 @@ Defined in: [rx-admin/src/layout/menu.ts:22](https://github.com/aiao-io/rx/blob/
 readonly icon?: TIcon;
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L28)
+Defined in: [rx-admin/src/layout/menu.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L28)
 
 图标。
 
----
+***
 
 ### id \{#id\}
 
@@ -34,11 +34,11 @@ Defined in: [rx-admin/src/layout/menu.ts:28](https://github.com/aiao-io/rx/blob/
 readonly id: string;
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L24)
+Defined in: [rx-admin/src/layout/menu.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L24)
 
 标识。
 
----
+***
 
 ### label \{#label\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-admin/src/layout/menu.ts:24](https://github.com/aiao-io/rx/blob/
 readonly label: string;
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L26)
+Defined in: [rx-admin/src/layout/menu.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L26)
 
 文本。
 
----
+***
 
 ### route? \{#route\}
 
@@ -58,6 +58,6 @@ Defined in: [rx-admin/src/layout/menu.ts:26](https://github.com/aiao-io/rx/blob/
 readonly route?: string;
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L30)
+Defined in: [rx-admin/src/layout/menu.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L30)
 
 地址；无地址或最后一项不可点击。

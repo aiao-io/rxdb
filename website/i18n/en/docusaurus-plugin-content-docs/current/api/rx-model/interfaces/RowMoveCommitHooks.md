@@ -1,6 +1,6 @@
 # RowMoveCommitHooks
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L118)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L118)
 
 行拖放落库时与界面交互的钩子
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:118](https://github.c
 readonly enabled: boolean;
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L120)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L120)
 
 放下这一刻列表是否允许拖拽排序（[canReorderEntityList](/api/rx-model/functions/canReorderEntityList.md) 的结论）
 
@@ -24,21 +24,21 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:120](https://github.c
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L122)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L122)
 
 落库重排，通常是 `repository.reorder(move.id, { prevId, nextId })`
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `move`    | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `move` | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md) |
 
 #### Returns
 
 `Promise`&lt;`unknown`&gt;
 
----
+***
 
 ### restore() \{#restore\}
 
@@ -46,7 +46,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:122](https://github.c
 restore(): void;
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L124)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L124)
 
 把表格行恢复成最近一次已提交的顺序
 
@@ -54,7 +54,7 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:124](https://github.c
 
 `void`
 
----
+***
 
 ### setError() \{#seterror\}
 
@@ -62,21 +62,21 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:124](https://github.c
 setError(error): void;
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L128)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L128)
 
 显示（或用 `null` 清除）落库错误
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setPending() \{#setpending\}
 
@@ -84,14 +84,14 @@ Defined in: [rx-model/src/entity-list/manual-order-list.ts:128](https://github.c
 setPending(pending): void;
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L126)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L126)
 
 重排进行中状态变化
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | `pending` | `boolean` |
 
 #### Returns

@@ -1,13 +1,12 @@
 # RxDBIdentityMismatchError
 
-Defined in: [rx/src/system/identity-binding.ts:191](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/identity-binding.ts#L191)
+Defined in: [rx/src/system/identity-binding.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L191)
 
 身份对不上
 
 ## Remarks
 
 两种来源：
-
 - `database`：本地库绑定的是别的身份。连接被拒，本地数据一行不动；
 - `remote`：远端会话实际是别的身份。没有与远端交换任何数据，本地数据一行不动，待推变更留在原处。
 
@@ -29,25 +28,25 @@ scope 是后端地址、不含用户信息，写出原文才分得清是写法�
 
 ```ts
 new RxDBIdentityMismatchError(
-   source,
-   clientKey,
-   foundKeys,
+   source, 
+   clientKey, 
+   foundKeys, 
    scopes?
 ): RxDBIdentityMismatchError;
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:192](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/identity-binding.ts#L192)
+Defined in: [rx/src/system/identity-binding.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L192)
 
 #### Parameters
 
-| Parameter       | Type                                          | Description                                                                                                                                                   |
-| --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`        | `"remote"` \| `"database"`                    | 在哪一处发现对不上                                                                                                                                            |
-| `clientKey`     | `string`                                      | 本客户端声明的身份键                                                                                                                                          |
-| `foundKeys`     | readonly `string`[]                           | 另一边的身份键：库里绑定的（可能不止一个），或远端会话报告的                                                                                                  |
-| `scopes?`       | \{ `client`: `string`; `remote`: `string`; \} | 远端报告的 scope 与声明的不同时两边的原文：`client` 是本客户端声明的，`remote` 是远端适配器报告的。 scope 相同（只有 subject 不同）或来源是 `database` 时没有 |
-| `scopes.client` | `string`                                      | -                                                                                                                                                             |
-| `scopes.remote` | `string`                                      | -                                                                                                                                                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | `"remote"` \| `"database"` | 在哪一处发现对不上 |
+| `clientKey` | `string` | 本客户端声明的身份键 |
+| `foundKeys` | readonly `string`[] | 另一边的身份键：库里绑定的（可能不止一个），或远端会话报告的 |
+| `scopes?` | \{ `client`: `string`; `remote`: `string`; \} | 远端报告的 scope 与声明的不同时两边的原文：`client` 是本客户端声明的，`remote` 是远端适配器报告的。 scope 相同（只有 subject 不同）或来源是 `database` 时没有 |
+| `scopes.client` | `string` | - |
+| `scopes.remote` | `string` | - |
 
 #### Returns
 
@@ -71,7 +70,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### clientKey \{#clientkey\}
 
@@ -79,11 +78,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly clientKey: string;
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:196](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/identity-binding.ts#L196)
+Defined in: [rx/src/system/identity-binding.ts:196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L196)
 
 本客户端声明的身份键
 
----
+***
 
 ### foundKeys \{#foundkeys\}
 
@@ -91,11 +90,11 @@ Defined in: [rx/src/system/identity-binding.ts:196](https://github.com/aiao-io/r
 readonly foundKeys: readonly string[];
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:198](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/identity-binding.ts#L198)
+Defined in: [rx/src/system/identity-binding.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L198)
 
 另一边的身份键：库里绑定的（可能不止一个），或远端会话报告的
 
----
+***
 
 ### message \{#message\}
 
@@ -109,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -123,7 +122,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### scopes? \{#scopes\}
 
@@ -131,7 +130,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly scopes?: object;
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:203](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/identity-binding.ts#L203)
+Defined in: [rx/src/system/identity-binding.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L203)
 
 远端报告的 scope 与声明的不同时两边的原文：`client` 是本客户端声明的，`remote` 是远端适配器报告的。
 scope 相同（只有 subject 不同）或来源是 `database` 时没有
@@ -148,7 +147,7 @@ readonly client: string;
 readonly remote: string;
 ```
 
----
+***
 
 ### source \{#source\}
 
@@ -156,11 +155,11 @@ readonly remote: string;
 readonly source: "remote" | "database";
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:194](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx/src/system/identity-binding.ts#L194)
+Defined in: [rx/src/system/identity-binding.ts:194](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L194)
 
 在哪一处发现对不上
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -174,7 +173,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -215,7 +214,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -254,9 +253,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -267,7 +266,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -279,9 +278,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

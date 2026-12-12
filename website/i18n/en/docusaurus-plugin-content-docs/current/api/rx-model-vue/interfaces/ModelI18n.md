@@ -30,16 +30,16 @@ Defined in: packages/rx-model/dist/i18n.d.ts:14
 
 #### Parameters
 
-| Parameter  | Type                    |
-| ---------- | ----------------------- |
-| `value`    | `Date`                  |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `Date` |
 | `options?` | `DateTimeFormatOptions` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### formatNumber()? \{#formatnumber\}
 
@@ -53,16 +53,16 @@ Defined in: packages/rx-model/dist/i18n.d.ts:16
 
 #### Parameters
 
-| Parameter  | Type                  |
-| ---------- | --------------------- |
-| `value`    | `number`              |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `number` |
 | `options?` | `NumberFormatOptions` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### resolve()? \{#resolve\}
 
@@ -76,9 +76,9 @@ Defined in: packages/rx-model/dist/i18n.d.ts:8
 
 #### Parameters
 
-| Parameter    | Type     |
-| ------------ | -------- |
-| `key`        | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 | `namespace?` | `string` |
 
 #### Returns
@@ -91,14 +91,14 @@ Defined in: packages/rx-model/dist/i18n.d.ts:8
 readonly value?: string;
 ```
 
----
+***
 
 ### t() \{#t\}
 
 ```ts
 t(
-   key,
-   params?,
+   key, 
+   params?, 
    namespace?
 ): string;
 ```
@@ -109,11 +109,11 @@ Defined in: packages/rx-model/dist/i18n.d.ts:6
 
 #### Parameters
 
-| Parameter    | Type                                |
-| ------------ | ----------------------------------- |
-| `key`        | `string`                            |
-| `params?`    | `Record`&lt;`string`, `unknown`&gt; |
-| `namespace?` | `string`                            |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; |
+| `namespace?` | `string` |
 
 #### Returns
 

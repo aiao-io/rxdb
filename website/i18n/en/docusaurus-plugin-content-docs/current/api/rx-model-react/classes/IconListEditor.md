@@ -30,10 +30,10 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:37
 
 #### Parameters
 
-| Parameter       | Type                                                                                      | Description                     |
-| --------------- | ----------------------------------------------------------------------------------------- | ------------------------------- |
-| `config`        | \{ `values`: [`IconLabeledItem`](/api/rx-model-react/interfaces/IconLabeledItem.md)[]; \} | 编辑器配置（values 为条目列表） |
-| `config.values` | [`IconLabeledItem`](/api/rx-model-react/interfaces/IconLabeledItem.md)[]                  | -                               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `config` | \{ `values`: [`IconLabeledItem`](/api/rx-model-react/interfaces/IconLabeledItem.md)[]; \} | 编辑器配置（values 为条目列表） |
+| `config.values` | [`IconLabeledItem`](/api/rx-model-react/interfaces/IconLabeledItem.md)[] | - |
 
 #### Returns
 
@@ -57,7 +57,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`container`](/api/rx-model-react/classes/GlobalOverlayEditor.md#container)
 
----
+***
 
 ### ~~editCol~~ \{#editcol\}
 
@@ -71,7 +71,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`editCol`](/api/rx-model-react/classes/GlobalOverlayEditor.md#editcol)
 
----
+***
 
 ### ~~editorType~~ \{#editortype\}
 
@@ -87,7 +87,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`editorType`](/api/rx-model-react/classes/GlobalOverlayEditor.md#editortype)
 
----
+***
 
 ### ~~editRow~~ \{#editrow\}
 
@@ -101,7 +101,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`editRow`](/api/rx-model-react/classes/GlobalOverlayEditor.md#editrow)
 
----
+***
 
 ### ~~messages~~ \{#messages\}
 
@@ -115,12 +115,12 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`messages`](/api/rx-model-react/classes/GlobalOverlayEditor.md#messages)
 
----
+***
 
 ### ~~table~~ \{#table\}
 
 ```ts
-protected table:
+protected table: 
   | {
   getCellOriginValue(col, row): unknown;
 }
@@ -153,7 +153,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`focusedIndex`](/api/rx-model-react/classes/GlobalOverlayEditor.md#focusedindex)
 
----
+***
 
 ### ~~initialFocusIndex~~ \{#initialfocusindex\}
 
@@ -173,7 +173,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:28
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`initialFocusIndex`](/api/rx-model-react/classes/GlobalOverlayEditor.md#initialfocusindex)
 
----
+***
 
 ### ~~itemCount~~ \{#itemcount\}
 
@@ -207,9 +207,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `rect`    | `RectProps` |
+| Parameter | Type |
+| ------ | ------ |
+| `rect` | `RectProps` |
 
 #### Returns
 
@@ -219,7 +219,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`adjustPosition`](/api/rx-model-react/classes/GlobalOverlayEditor.md#adjustposition)
 
----
+***
 
 ### ~~buildRows()~~ \{#buildrows\}
 
@@ -231,9 +231,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:45
 
 #### Parameters
 
-| Parameter | Type             |
-| --------- | ---------------- |
-| `panel`   | `HTMLDivElement` |
+| Parameter | Type |
+| ------ | ------ |
+| `panel` | `HTMLDivElement` |
 
 #### Returns
 
@@ -243,7 +243,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:45
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`buildRows`](/api/rx-model-react/classes/GlobalOverlayEditor.md#buildrows)
 
----
+***
 
 ### ~~close()~~ \{#close\}
 
@@ -261,7 +261,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`close`](/api/rx-model-react/classes/GlobalOverlayEditor.md#close)
 
----
+***
 
 ### ~~getValue()~~ \{#getvalue\}
 
@@ -281,7 +281,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:43
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`getValue`](/api/rx-model-react/classes/GlobalOverlayEditor.md#getvalue)
 
----
+***
 
 ### ~~isEditorElement()~~ \{#iseditorelement\}
 
@@ -295,9 +295,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `target`  | `HTMLElement` |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | `HTMLElement` |
 
 #### Returns
 
@@ -307,7 +307,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`isEditorElement`](/api/rx-model-react/classes/GlobalOverlayEditor.md#iseditorelement)
 
----
+***
 
 ### ~~onDeleteKey()~~ \{#ondeletekey\}
 
@@ -325,7 +325,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:44
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onDeleteKey`](/api/rx-model-react/classes/GlobalOverlayEditor.md#ondeletekey)
 
----
+***
 
 ### ~~onEnd()~~ \{#onend\}
 
@@ -345,7 +345,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onEnd`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onend)
 
----
+***
 
 ### ~~onFocusChange()~~ \{#onfocuschange\}
 
@@ -357,10 +357,10 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:47
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
-| `prev`    | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
+| `prev` | `number` |
 
 #### Returns
 
@@ -370,7 +370,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:47
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onFocusChange`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onfocuschange)
 
----
+***
 
 ### ~~onRowClick()~~ \{#onrowclick\}
 
@@ -382,9 +382,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:46
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
 
 #### Returns
 
@@ -394,7 +394,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:46
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onRowClick`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onrowclick)
 
----
+***
 
 ### ~~onStart()~~ \{#onstart\}
 
@@ -408,9 +408,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:41
 
 #### Parameters
 
-| Parameter | Type                                 |
-| --------- | ------------------------------------ |
-| `ctx`     | `EditContext`&lt;`string`, `any`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`string`, `any`&gt; |
 
 #### Returns
 
@@ -420,7 +420,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts:41
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`onStart`](/api/rx-model-react/classes/GlobalOverlayEditor.md#onstart)
 
----
+***
 
 ### ~~refocusTable()~~ \{#refocustable\}
 
@@ -438,7 +438,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`refocusTable`](/api/rx-model-react/classes/GlobalOverlayEditor.md#refocustable)
 
----
+***
 
 ### ~~rowAt()~~ \{#rowat\}
 
@@ -450,9 +450,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
 
 #### Returns
 
@@ -462,7 +462,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 [`GlobalOverlayEditor`](/api/rx-model-react/classes/GlobalOverlayEditor.md).[`rowAt`](/api/rx-model-react/classes/GlobalOverlayEditor.md#rowat)
 
----
+***
 
 ### ~~setFocused()~~ \{#setfocused\}
 
@@ -474,9 +474,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
 
 #### Returns
 

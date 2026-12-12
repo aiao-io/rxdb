@@ -1,10 +1,10 @@
 # EntityOperation
 
 ```ts
-type EntityOperation = 'create' | 'update' | 'delete';
+type EntityOperation = "create" | "update" | "delete";
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:43](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-options.interface.ts#L43)
+Defined in: [rx/src/entity/entity-options.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L43)
 
 受权限约束的写操作
 

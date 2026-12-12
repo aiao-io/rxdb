@@ -4,23 +4,23 @@
 function describeEntityFields(metadata, resolve): EntityFieldsDescriptor;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L556)
+Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L556)
 
 生成一个实体的完整字段描述。
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description                                                     |
-| ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                 | 已完成 `transitionMetadata()` 的实体元数据                      |
-| `resolve`  | [`EntityMetadataResolver`](/api/rx/type-aliases/EntityMetadataResolver.md) | 关系目标解析器；返回 `undefined` 直接抛错，不猜测主键类型（D7） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 已完成 `transitionMetadata()` 的实体元数据 |
+| `resolve` | [`EntityMetadataResolver`](/api/rx/type-aliases/EntityMetadataResolver.md) | 关系目标解析器；返回 `undefined` 直接抛错，不猜测主键类型（D7） |
 
 ## Returns
 
 [`EntityFieldsDescriptor`](/api/rx/interfaces/EntityFieldsDescriptor.md)
 
 严格 JSON-safe 的字段描述；`fields` 顺序恒为
-`propertyMap` → `computedPropertyMap` → `relationMap`，各组内保持 Map 插入顺序（INV-6）
+  `propertyMap` → `computedPropertyMap` → `relationMap`，各组内保持 Map 插入顺序（INV-6）
 
 ## Throws
 

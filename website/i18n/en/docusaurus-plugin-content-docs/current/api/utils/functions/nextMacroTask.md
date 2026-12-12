@@ -4,16 +4,16 @@
 function nextMacroTask(fn): Timeout;
 ```
 
-Defined in: [utils/src/async/nextMacroTask.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/nextMacroTask.ts#L17)
+Defined in: [utils/src/async/nextMacroTask.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/nextMacroTask.ts#L17)
 
 在下一个宏任务中执行函数
 使用 setTimeout(fn, 0) 将函数推迟到当前执行栈清空后执行
 
 ## Parameters
 
-| Parameter | Type            | Description      |
-| --------- | --------------- | ---------------- |
-| `fn`      | () => `unknown` | 要延迟执行的函数 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fn` | () => `unknown` | 要延迟执行的函数 |
 
 ## Returns
 

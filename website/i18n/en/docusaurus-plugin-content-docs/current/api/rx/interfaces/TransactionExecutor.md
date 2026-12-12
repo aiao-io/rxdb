@@ -1,6 +1,6 @@
 # TransactionExecutor
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
 
 一次事务的作用域句柄。
 
@@ -37,7 +37,7 @@ await adapter.transaction(async executor => {
 readonly id: string;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
 
 事务标识，用于日志与断言。
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://gi
 
 **不要**用它判断两个 executor 是否同一个事务 —— 用对象标识（`a === b`）。
 
----
+***
 
 ### state \{#state\}
 
@@ -53,11 +53,11 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://gi
 readonly state: TransactionExecutorState;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
 
 生命周期状态。
 
----
+***
 
 ### tableSet \{#tableset\}
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:53](https://gi
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
 
 本事务落在哪一套业务表上：发起它的实例挂的那一套（US-314 可写检出位）
 
@@ -82,21 +82,21 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:62](https://gi
 getRepository<T>(EntityType): IRepository<T>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
 
 在本事务内取仓库。
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter    | Type | Description |
-| ------------ | ---- | ----------- |
-| `EntityType` | `T`  | 实体类型    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | `T` | 实体类型 |
 
 #### Returns
 
@@ -123,29 +123,29 @@ await adapter.transaction(async executor => {
 });
 ```
 
----
+***
 
 ### mergeChanges() \{#mergechanges\}
 
 ```ts
 mergeChanges(
-   actions,
-   localChanges?,
+   actions, 
+   localChanges?, 
    disableTriggers?
 ): Promise<void>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
 
 在本事务内应用压缩后的变更。
 
 #### Parameters
 
-| Parameter          | Type                                                                  | Description                            |
-| ------------------ | --------------------------------------------------------------------- | -------------------------------------- |
-| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合                   |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | 需要一并写入本地 `RxDBChange` 表的记录 |
-| `disableTriggers?` | `boolean`                                                             | 是否禁用变更触发器（pull 等场景）      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `actions` | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md) | 压缩后的变更操作集合 |
+| `localChanges?` | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | 需要一并写入本地 `RxDBChange` 表的记录 |
+| `disableTriggers?` | `boolean` | 是否禁用变更触发器（pull 等场景） |
 
 #### Returns
 
@@ -160,7 +160,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://g
 同步链路里 4 个事务体的主力写就是它（`merge-branch` / `cleanup-expired` /
 `pull-batch` / `pull-repository`）。
 
----
+***
 
 ### mutations() \{#mutations\}
 
@@ -168,27 +168,27 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://g
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
 
 在本事务内执行实体变更。
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-1"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description  |
-| --------- | ----------------------------------------------------------------------- | ------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量变更集合 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
----
+***
 
 ### query() \{#query\}
 
@@ -196,22 +196,22 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://gi
 query(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
 
 在本事务内执行原始查询，不再入队。
 
 #### Parameters
 
-| Parameter | Type                 | Description |
-| --------- | -------------------- | ----------- |
-| `sql`     | `string`             | SQL 语句    |
-| `params?` | readonly `unknown`[] | 绑定参数    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sql` | `string` | SQL 语句 |
+| `params?` | readonly `unknown`[] | 绑定参数 |
 
 #### Returns
 
 `Promise`&lt;[`RawQueryResult`](/api/rx/interfaces/RawQueryResult.md)&gt;
 
----
+***
 
 ### removeMany() \{#removemany\}
 
@@ -219,27 +219,27 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:70](https://gi
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
 
 在本事务内删除多个实体。
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-2"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-2"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                        | Description  |
-| ---------- | --------------------------- | ------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entities` | `InstanceType`&lt;`T`&gt;[] | 待删除的实体 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
----
+***
 
 ### run() \{#run\}
 
@@ -247,21 +247,21 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:139](https://g
 run<T>(fun): Promise<T>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
 
 嵌套内层工作：复用本事务，不新开，也不入队。
 
 #### Type Parameters
 
-| Type Parameter                      |
-| ----------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t-3"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type                                 | Description                           |
-| --------- | ------------------------------------ | ------------------------------------- |
-| `fun`     | (`executor`) => `Promise`&lt;`T`&gt; | 内层工作，参数是同一个事务的 executor |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fun` | (`executor`) => `Promise`&lt;`T`&gt; | 内层工作，参数是同一个事务的 executor |
 
 #### Returns
 
@@ -272,7 +272,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://g
 取代旧的 `runInTransaction()` —— 后者靠环境态判断「是否已在事务中」，
 拿它开一个语义上独立的并发事务会被静默并进当前事务。
 
----
+***
 
 ### saveMany() \{#savemany\}
 
@@ -280,20 +280,20 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://g
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
 
 在本事务内保存多个实体。
 
 #### Type Parameters
 
-| Type Parameter                                                                                   |
-| ------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t-4"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-4"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter  | Type                        | Description  |
-| ---------- | --------------------------- | ------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entities` | `InstanceType`&lt;`T`&gt;[] | 待保存的实体 |
 
 #### Returns
@@ -305,7 +305,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://g
 与 `adapter.saveMany()` 同语义，区别只在归属：这一份属于本事务。
 事务体内调 `adapter.saveMany()` 是**外部调用**，会重新排队并排在本事务之后。
 
----
+***
 
 ### tableRef() \{#tableref\}
 
@@ -313,15 +313,15 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://g
 tableRef(EntityType): string;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
 
 把实体解析成本后端的**物理表引用**，已按方言加好引号，可直接拼进 SQL。
 
 #### Parameters
 
-| Parameter    | Type                                               | Description |
-| ------------ | -------------------------------------------------- | ----------- |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md) | 实体类型 |
 
 #### Returns
 

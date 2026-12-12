@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:91
 
 ## Parameters
 
-| Parameter | Type                                                                         | Description        |
-| --------- | ---------------------------------------------------------------------------- | ------------------ |
-| `move`    | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md)             | 表格读出的拖放结果 |
-| `hooks`   | [`RowMoveCommitHooks`](/api/rx-model-react/interfaces/RowMoveCommitHooks.md) | 界面钩子           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `move` | [`RowMoveEvent`](/api/rx-model-react/interfaces/RowMoveEvent.md) | 表格读出的拖放结果 |
+| `hooks` | [`RowMoveCommitHooks`](/api/rx-model-react/interfaces/RowMoveCommitHooks.md) | 界面钩子 |
 
 ## Returns
 

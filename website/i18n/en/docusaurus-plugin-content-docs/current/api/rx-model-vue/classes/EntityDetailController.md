@@ -16,8 +16,8 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:30
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`EntityDetailControllerOptions`](/api/rx-model-vue/interfaces/EntityDetailControllerOptions.md) |
 
 #### Returns
@@ -70,7 +70,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:40
 
 `void`
 
----
+***
 
 ### close() \{#close\}
 
@@ -86,7 +86,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:46
 
 `void`
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -102,7 +102,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:50
 
 `void`
 
----
+***
 
 ### open() \{#open\}
 
@@ -118,7 +118,7 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:48
 
 `void`
 
----
+***
 
 ### save() \{#save\}
 
@@ -132,15 +132,15 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:42
 
 #### Parameters
 
-| Parameter | Type                                            |
-| --------- | ----------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `onSave?` | (`result`) => `void` \| `Promise`&lt;`void`&gt; |
 
 #### Returns
 
 `Promise`&lt;[`EntityFormSubmitResult`](/api/rx-model-vue/type-aliases/EntityFormSubmitResult.md)&gt;
 
----
+***
 
 ### selectTab() \{#selecttab\}
 
@@ -154,20 +154,20 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:34
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `key`     | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setField() \{#setfield\}
 
 ```ts
-setField(field, value):
+setField(field, value): 
   | {
   event: FormFieldChangeEvent;
   ok: true;
@@ -184,23 +184,23 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:36
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `field`   | `string`  |
-| `value`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `field` | `string` |
+| `value` | `unknown` |
 
 #### Returns
 
-\| \{
-`event`: [`FormFieldChangeEvent`](/api/rx-model-vue/interfaces/FormFieldChangeEvent.md);
-`ok`: `true`;
+  \| \{
+  `event`: [`FormFieldChangeEvent`](/api/rx-model-vue/interfaces/FormFieldChangeEvent.md);
+  `ok`: `true`;
 \}
-\| \{
-`ok`: `false`;
-`result`: [`FormValidationResult`](/api/rx-model-vue/interfaces/FormValidationResult.md);
+  \| \{
+  `ok`: `false`;
+  `result`: [`FormValidationResult`](/api/rx-model-vue/interfaces/FormValidationResult.md);
 \}
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -214,15 +214,15 @@ Defined in: packages/rx-model/dist/entity-detail/headless.d.ts:32
 
 #### Parameters
 
-| Parameter  | Type             |
-| ---------- | ---------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `listener` | `DetailListener` |
 
 #### Returns
 
 () => `void`
 
----
+***
 
 ### validate() \{#validate\}
 

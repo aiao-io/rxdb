@@ -1,12 +1,14 @@
 # makeEditorForReadonly()
 
 ```ts
-function makeEditorForReadonly(
-  editorName
-): string | IEditor<any, any> | ((args) => string | IEditor<any, any>) | undefined;
+function makeEditorForReadonly(editorName): 
+  | string
+  | IEditor<any, any>
+  | ((args) => string | IEditor<any, any>)
+  | undefined;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L143)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L143)
 
 构建编辑器函数：非只读行使用指定编辑器名称，只读行返回 undefined
 
@@ -14,15 +16,15 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:143](https://gith
 
 ## Parameters
 
-| Parameter    | Type     | Description              |
-| ------------ | -------- | ------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `editorName` | `string` | 非只读行使用的编辑器名称 |
 
 ## Returns
 
-\| `string`
-\| `IEditor`&lt;`any`, `any`&gt;
-\| ((`args`) => `string` \| `IEditor`&lt;`any`, `any`&gt;)
-\| `undefined`
+  \| `string`
+  \| `IEditor`&lt;`any`, `any`&gt;
+  \| ((`args`) => `string` \| `IEditor`&lt;`any`, `any`&gt;)
+  \| `undefined`
 
 可挂载到 ColumnDefine.editor 的编辑器回调

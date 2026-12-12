@@ -1,6 +1,6 @@
 # RichTextFormat
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L39)
+Defined in: [rx/src/entity/cascade-options.interface.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L39)
 
 富文本。
 
@@ -14,17 +14,17 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:39](https://github.com/a
 ### contentType \{#contenttype\}
 
 ```ts
-contentType: 'text/html' | 'text/markdown';
+contentType: "text/html" | "text/markdown";
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L41)
+Defined in: [rx/src/entity/cascade-options.interface.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L41)
 
----
+***
 
 ### kind \{#kind\}
 
 ```ts
-kind: 'richText';
+kind: "richText";
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L40)
+Defined in: [rx/src/entity/cascade-options.interface.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L40)

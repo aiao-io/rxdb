@@ -4,14 +4,14 @@
 function defaultListOrderBy(metadata): OrderBy<string>[];
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L109)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L109)
 
 列表未按列排序时的游标排序
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                | Description                          |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | \| `Pick`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, `"manualOrder"`&gt; \| `undefined` | 实体元数据；未注册实体为 `undefined` |
 
 ## Returns

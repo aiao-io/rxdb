@@ -1,6 +1,6 @@
 # RemoteBackendMismatchError
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:39](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/remote-backend.ts#L39)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L39)
 
 远端身份与本地同步记录所属的远端对不上
 
@@ -21,13 +21,13 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:39](https://github.com/aiao-io
 new RemoteBackendMismatchError(backendId, boundBackendIds): RemoteBackendMismatchError;
 ```
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/remote-backend.ts#L40)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L40)
 
 #### Parameters
 
-| Parameter         | Type                | Description                                                                                  |
-| ----------------- | ------------------- | -------------------------------------------------------------------------------------------- |
-| `backendId`       | `string`            | 远端此刻报告的身份                                                                           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `backendId` | `string` | 远端此刻报告的身份 |
 | `boundBackendIds` | readonly `string`[] | 本地同步记录绑定的、与 [RemoteBackendMismatchError.backendId](#backendid) 不同的身份（去重） |
 
 #### Returns
@@ -46,11 +46,11 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:40](https://github.com/aiao-io
 readonly backendId: string;
 ```
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/remote-backend.ts#L42)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L42)
 
 远端此刻报告的身份
 
----
+***
 
 ### boundBackendIds \{#boundbackendids\}
 
@@ -58,11 +58,11 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:42](https://github.com/aiao-io
 readonly boundBackendIds: readonly string[];
 ```
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-sync/src/remote-backend.ts#L44)
+Defined in: [rx-plugin-sync/src/remote-backend.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L44)
 
 本地同步记录绑定的、与 [RemoteBackendMismatchError.backendId](#backendid) 不同的身份（去重）
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### message \{#message\}
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -104,7 +104,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -118,7 +118,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -159,7 +159,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -198,9 +198,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -211,7 +211,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -223,9 +223,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

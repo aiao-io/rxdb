@@ -4,15 +4,15 @@
 function isUniqueConstraintViolation(cause): boolean;
 ```
 
-Defined in: [rx/src/system/migration.ts:224](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/migration.ts#L224)
+Defined in: [rx/src/system/migration.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L224)
 
 判定错误是否为唯一/主键约束冲突。
 
 ## Parameters
 
-| Parameter | Type      | Description          |
-| --------- | --------- | -------------------- |
-| `cause`   | `unknown` | 适配器抛出的原始错误 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `cause` | `unknown` | 适配器抛出的原始错误 |
 
 ## Returns
 

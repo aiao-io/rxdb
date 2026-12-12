@@ -1,6 +1,6 @@
 # OpfsStorageFilesystem
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L145)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L145)
 
 把文件内容写进浏览器 OPFS 的默认后端。
 
@@ -16,12 +16,12 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:145](https://gi
 new OpfsStorageFilesystem(rootDir): OpfsStorageFilesystem;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L153)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L153)
 
 #### Parameters
 
-| Parameter | Type     | Description                    |
-| --------- | -------- | ------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `rootDir` | `string` | 已规范化的存储根目录相对路径。 |
 
 #### Returns
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:153](https://gi
 readonly lockBackend: undefined = undefined;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L150)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L150)
 
 OPFS 下的跨上下文串行化由浏览器 Web Locks 承担，无需后端提供实现。
 
@@ -52,14 +52,14 @@ OPFS 下的跨上下文串行化由浏览器 Web Locks 承担，无需后端提�
 directoryExists(directoryPath): Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:166](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L166)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L166)
 
 判断目录是否存在。
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -70,7 +70,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:166](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`directoryExists`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#directoryexists)
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:166](https://gi
 dispose(): void;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:297](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L297)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:297](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L297)
 
 释放缓存的句柄与连接；服务销毁时调用一次。
 
@@ -90,7 +90,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:297](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`dispose`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#dispose)
 
----
+***
 
 ### ensureDirectory() \{#ensuredirectory\}
 
@@ -98,14 +98,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:297](https://gi
 ensureDirectory(directoryPath): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:161](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L161)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L161)
 
 创建目录及其缺失的父目录；已存在时是空操作。
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:161](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`ensureDirectory`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#ensuredirectory)
 
----
+***
 
 ### ensureRoot() \{#ensureroot\}
 
@@ -124,7 +124,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:161](https://gi
 ensureRoot(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L156)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L156)
 
 确保存储根目录存在；环境不支持时抛出 [StorageUnavailableError](/api/rx-plugin-storage/classes/StorageUnavailableError.md)。
 
@@ -136,7 +136,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:156](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`ensureRoot`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#ensureroot)
 
----
+***
 
 ### fileExists() \{#fileexists\}
 
@@ -144,14 +144,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:156](https://gi
 fileExists(filePath): Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L210)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L210)
 
 判断文件是否存在。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filePath` | `string` |
 
 #### Returns
@@ -162,7 +162,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:210](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`fileExists`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#fileexists)
 
----
+***
 
 ### list() \{#list\}
 
@@ -170,14 +170,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:210](https://gi
 list(directoryPath): AsyncGenerator<StorageFilesystemEntry>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L201)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L201)
 
 枚举目录的直属条目。
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -193,7 +193,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:201](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`list`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#list)
 
----
+***
 
 ### moveDirectory() \{#movedirectory\}
 
@@ -201,16 +201,16 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:201](https://gi
 moveDirectory(fromPath, toPath): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L287)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L287)
 
 原生移动目录；仅在 [StorageFilesystem.supportsDirectoryMove](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#supportsdirectorymove) 为真时调用。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `fromPath` | `string` |
-| `toPath`   | `string` |
+| `toPath` | `string` |
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:287](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`moveDirectory`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#movedirectory)
 
----
+***
 
 ### moveFile() \{#movefile\}
 
@@ -228,16 +228,16 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:287](https://gi
 moveFile(fromPath, toPath): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:272](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L272)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L272)
 
 原生移动文件；仅在 [StorageFilesystem.supportsFileMove](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#supportsfilemove) 为真时调用。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `fromPath` | `string` |
-| `toPath`   | `string` |
+| `toPath` | `string` |
 
 #### Returns
 
@@ -247,7 +247,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:272](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`moveFile`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#movefile)
 
----
+***
 
 ### openRead() \{#openread\}
 
@@ -255,14 +255,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:272](https://gi
 openRead(filePath): Promise<ReadableStream<Uint8Array<ArrayBufferLike>>>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:238](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L238)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L238)
 
 打开文件的读取流；文件不存在时抛出 NotFound。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filePath` | `string` |
 
 #### Returns
@@ -277,7 +277,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:238](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`openRead`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#openread)
 
----
+***
 
 ### openWrite() \{#openwrite\}
 
@@ -285,14 +285,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:238](https://gi
 openWrite(filePath): Promise<StorageFileWriter>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:244](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L244)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L244)
 
 打开文件的写入句柄，缺失的父目录一并创建。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filePath` | `string` |
 
 #### Returns
@@ -303,7 +303,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:244](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`openWrite`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#openwrite)
 
----
+***
 
 ### readBlob() \{#readblob\}
 
@@ -311,14 +311,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:244](https://gi
 readBlob(filePath): Promise<Blob>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L224)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L224)
 
 读取文件的完整内容。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filePath` | `string` |
 
 #### Returns
@@ -339,7 +339,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:224](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`readBlob`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#readblob)
 
----
+***
 
 ### removeDirectory() \{#removedirectory\}
 
@@ -347,14 +347,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:224](https://gi
 removeDirectory(directoryPath): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:180](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L180)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L180)
 
 递归删除目录；目录不存在时静默返回。
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -365,7 +365,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:180](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`removeDirectory`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#removedirectory)
 
----
+***
 
 ### removeFile() \{#removefile\}
 
@@ -373,14 +373,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:180](https://gi
 removeFile(filePath): Promise<void>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:250](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L250)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L250)
 
 删除文件；文件不存在时静默返回。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filePath` | `string` |
 
 #### Returns
@@ -391,7 +391,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:250](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`removeFile`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#removefile)
 
----
+***
 
 ### supportsDirectoryMove() \{#supportsdirectorymove\}
 
@@ -399,14 +399,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:250](https://gi
 supportsDirectoryMove(directoryPath): Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:282](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L282)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:282](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L282)
 
 判断目录是否支持原生移动；目录不存在时抛出 NotFound。
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `directoryPath` | `string` |
 
 #### Returns
@@ -417,7 +417,7 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:282](https://gi
 
 [`StorageFilesystem`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md).[`supportsDirectoryMove`](/api/rx-plugin-storage/interfaces/StorageFilesystem.md#supportsdirectorymove)
 
----
+***
 
 ### supportsFileMove() \{#supportsfilemove\}
 
@@ -425,14 +425,14 @@ Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:282](https://gi
 supportsFileMove(filePath): Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:267](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L267)
+Defined in: [rx-plugin-storage/src/filesystem/opfs-filesystem.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/opfs-filesystem.ts#L267)
 
 判断文件是否支持原生移动。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `filePath` | `string` |
 
 #### Returns

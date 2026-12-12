@@ -12,10 +12,10 @@ Defined in: packages/rx-model/dist/structural-equal.d.ts:10
 
 ## Parameters
 
-| Parameter | Type      | Description        |
-| --------- | --------- | ------------------ |
-| `a`       | `unknown` | 参与比较的第一个值 |
-| `b`       | `unknown` | 参与比较的第二个值 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `a` | `unknown` | 参与比较的第一个值 |
+| `b` | `unknown` | 参与比较的第二个值 |
 
 ## Returns
 

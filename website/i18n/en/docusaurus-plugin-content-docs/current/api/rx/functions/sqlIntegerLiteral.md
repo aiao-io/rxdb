@@ -4,15 +4,15 @@
 function sqlIntegerLiteral(value): string;
 ```
 
-Defined in: [rx/src/system/sql-literal.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L83)
+Defined in: [rx/src/system/sql-literal.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sql-literal.ts#L83)
 
 把整数拼成 SQL 数值字面量。
 
 ## Parameters
 
-| Parameter | Type     | Description                                |
-| --------- | -------- | ------------------------------------------ |
-| `value`   | `number` | 整数值（分支 generation、headRevision 等） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `number` | 整数值（分支 generation、headRevision 等） |
 
 ## Returns
 

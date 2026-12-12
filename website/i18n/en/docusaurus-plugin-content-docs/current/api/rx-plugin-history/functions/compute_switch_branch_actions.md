@@ -1,10 +1,14 @@
 # compute_switch_branch_actions()
 
 ```ts
-function compute_switch_branch_actions(readers, branchId, fromBranchId?): Promise<SwitchVersionActions<EntityType>>;
+function compute_switch_branch_actions(
+   readers, 
+   branchId, 
+   fromBranchId?
+): Promise<SwitchVersionActions<EntityType>>;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/switch-branch-actions.ts#L56)
+Defined in: [rx-plugin-history/src/switch-branch-actions.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L56)
 
 **`Internal`**
 
@@ -13,11 +17,11 @@ switch\_branch\_actions 的本体。
 
 ## Parameters
 
-| Parameter       | Type                                                                                          | Description                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `readers`       | [`SwitchBranchActionReaders`](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) | 见 [SwitchBranchActionReaders](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) |
-| `branchId`      | `string`                                                                                      | 要切换到的分支 id                                                                              |
-| `fromBranchId?` | `string`                                                                                      | 起点分支；不给就是主检出位激活的那一条                                                         |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `readers` | [`SwitchBranchActionReaders`](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) | 见 [SwitchBranchActionReaders](/api/rx-plugin-history/interfaces/SwitchBranchActionReaders.md) |
+| `branchId` | `string` | 要切换到的分支 id |
+| `fromBranchId?` | `string` | 起点分支；不给就是主检出位激活的那一条 |
 
 ## Returns
 

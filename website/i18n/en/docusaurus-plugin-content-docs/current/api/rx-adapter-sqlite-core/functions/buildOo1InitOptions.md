@@ -4,7 +4,7 @@
 function buildOo1InitOptions(options?): Record<string, unknown>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L240)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L240)
 
 从 `Oo1LoadOptions` 构造 Emscripten 模块初始化对象（喂给 `sqlite3InitModule`）。
 
@@ -12,9 +12,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:240](https://gi
 
 ## Parameters
 
-| Parameter  | Type                                                                         | Description |
-| ---------- | ---------------------------------------------------------------------------- | ----------- |
-| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项 |
 
 ## Returns
 

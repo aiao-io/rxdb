@@ -1,11 +1,10 @@
 # SyncManager
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L70)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L70)
 
 同步管理器
 
 负责整库与单仓库两个粒度的推拉同步：
-
 - `pull` / `push` / `sync`：整库
 - `pullRepository` / `pushRepository` / `syncRepository` / `bulkSync`：按仓库
 - `getRepositorySyncStatus` / `checkRepositoryUpdates` / `cleanupExpired`：状态与清理
@@ -33,11 +32,11 @@ US-025 阶段 D 之前这些入口挂在 `@aiao/rx-plugin-history` 的 `VersionM
 readonly history: SyncHistoryBridge;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:130](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L130)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L130)
 
 历史侧借来的那一小块面，由 `rxdb.versionManager.syncBridge` 提供
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -45,7 +44,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:130](https://github.com/aiao-io/r
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L129)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L129)
 
 宿主实例
 
@@ -59,7 +58,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:129](https://github.com/aiao-io/r
 get branchSwitchGeneration(): number;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L108)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L108)
 
 **`Internal`**
 
@@ -78,7 +77,7 @@ main→feature→main 之后 id 又对上了，但 main 的业务投影已经被
 
 `number`
 
----
+***
 
 ### pushInFlight \{#pushinflight\}
 
@@ -88,7 +87,7 @@ main→feature→main 之后 id 又对上了，但 main 的业务投影已经被
 get pushInFlight(): PushInFlightRegistry;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L91)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L91)
 
 **`Internal`**
 
@@ -104,7 +103,7 @@ undo 把认领区间当成已推 —— 各持一份，往返窗口内的一次�
 
 [`PushInFlightRegistry`](/api/rx-plugin-history/classes/PushInFlightRegistry.md)
 
----
+***
 
 ### remoteBackendId \{#remotebackendid\}
 
@@ -114,7 +113,7 @@ undo 把认领区间当成已推 —— 各持一份，往返窗口内的一次�
 get remoteBackendId(): string | null;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L120)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L120)
 
 **`Internal`**
 
@@ -136,7 +135,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:120](https://github.com/aiao-io/r
 bulkSync(options?): Promise<BulkSyncResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:701](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L701)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:701](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L701)
 
 批量同步多个 Repository
 
@@ -144,8 +143,8 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:701](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description  |
-| ---------- | ---------------------------------------------------------------------- | ------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`BulkSyncOptions`](/api/rx-plugin-sync/interfaces/BulkSyncOptions.md) | 批量同步选项 |
 
 #### Returns
@@ -167,7 +166,10 @@ console.log(`成功: ${result.succeeded}，失败: ${result.failed}`);
 
 // 同步指定 Repository
 const result = await rxdb.syncManager.bulkSync({
-  repositories: [{ namespace: 'public', entity: 'Todo' }, `{ namespace: 'public', entity: 'User' }`]
+  repositories: [
+    { namespace: 'public', entity: 'Todo' },
+    `{ namespace: 'public', entity: 'User' }`
+  ]
 });
 
 // 并发模式仅 pull：方向由 operation 选，push 只是推送选项对象
@@ -187,7 +189,7 @@ for (const item of result.results) {
 }
 ```
 
----
+***
 
 ### bulkSyncInSession() \{#bulksyncinsession\}
 
@@ -195,7 +197,7 @@ for (const item of result.results) {
 bulkSyncInSession(options?): Promise<BulkSyncResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:721](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L721)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:721](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L721)
 
 **`Internal`**
 
@@ -203,8 +205,8 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:721](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter  | Type                                                                   | Description                          |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`BulkSyncOptions`](/api/rx-plugin-sync/interfaces/BulkSyncOptions.md) | 同 [SyncManager.bulkSync](#bulksync) |
 
 #### Returns
@@ -218,7 +220,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:721](https://github.com/aiao-io/r
 只给已经排上队的同步入口内部用：`push()` 与带 `repositoryFilter` 的 `pull()` 逐仓库时走它。
 那时队列由外层入口占着，再经公开的 [SyncManager.bulkSync](#bulksync) 排一次就是等自己。
 
----
+***
 
 ### checkRepositoryUpdates() \{#checkrepositoryupdates\}
 
@@ -226,7 +228,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:721](https://github.com/aiao-io/r
 checkRepositoryUpdates(namespace, entity): Promise<CheckRepositoryUpdatesResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:580](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L580)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:580](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L580)
 
 检查远程是否有更新，不下载数据
 
@@ -235,10 +237,10 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:580](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type     | Description                 |
-| ----------- | -------- | --------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `namespace` | `string` | 实体命名空间（如 "public"） |
-| `entity`    | `string` | 实体名称（如 "Todo"）       |
+| `entity` | `string` | 实体名称（如 "Todo"） |
 
 #### Returns
 
@@ -257,19 +259,19 @@ if (result.hasUpdates) {
 }
 ```
 
----
+***
 
 ### cleanupExpired() \{#cleanupexpired\}
 
 ```ts
 cleanupExpired(
-   namespace,
-   entity,
+   namespace, 
+   entity, 
    options?
 ): Promise<CleanupExpiredResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:549](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L549)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:549](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L549)
 
 清理不再满足过滤条件的本地过期数据
 
@@ -278,11 +280,11 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:549](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type                                                                               | Description  |
-| ----------- | ---------------------------------------------------------------------------------- | ------------ |
-| `namespace` | `string`                                                                           | 实体命名空间 |
-| `entity`    | `string`                                                                           | 实体名称     |
-| `options?`  | [`CleanupExpiredOptions`](/api/rx-plugin-sync/interfaces/CleanupExpiredOptions.md) | 清理选项     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 实体命名空间 |
+| `entity` | `string` | 实体名称 |
+| `options?` | [`CleanupExpiredOptions`](/api/rx-plugin-sync/interfaces/CleanupExpiredOptions.md) | 清理选项 |
 
 #### Returns
 
@@ -307,7 +309,7 @@ const { removed } = await rxdb.syncManager.cleanupExpired('public', 'Order', {
 console.log(`Removed ${removed} expired records`);
 ```
 
----
+***
 
 ### destroy() \{#destroy\}
 
@@ -315,7 +317,7 @@ console.log(`Removed ${removed} expired records`);
 destroy(): void;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L155)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L155)
 
 拆掉 [init](#init) 装上的全部监听与订阅，并结束本纪元
 
@@ -328,7 +330,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:155](https://github.com/aiao-io/r
 断连或销毁实例时由插件调用。之后还在等适配器的在途操作（例如响应晚到的拉取）以 RxDBError 结束：
 本实例不会再有属于它的连接，一直等只会让调用方的 Promise 永远悬着。
 
----
+***
 
 ### getAllRepositorySyncStatus() \{#getallrepositorysyncstatus\}
 
@@ -336,7 +338,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:155](https://github.com/aiao-io/r
 getAllRepositorySyncStatus(filter?): Promise<RepositorySyncStatus[]>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:633](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L633)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:633](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L633)
 
 获取所有 Repository 的同步状态
 
@@ -344,8 +346,8 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:633](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter | Type                                                                                                     | Description  |
-| --------- | -------------------------------------------------------------------------------------------------------- | ------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `filter?` | [`GetAllRepositorySyncStatusFilter`](/api/rx-plugin-sync/interfaces/GetAllRepositorySyncStatusFilter.md) | 可选过滤条件 |
 
 #### Returns
@@ -372,7 +374,7 @@ const fullSync = await rxdb.syncManager.getAllRepositorySyncStatus({
 });
 ```
 
----
+***
 
 ### getCurrentBranch() \{#getcurrentbranch\}
 
@@ -380,7 +382,7 @@ const fullSync = await rxdb.syncManager.getAllRepositorySyncStatus({
 getCurrentBranch(): Promise<RxDBBranch>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:185](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L185)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L185)
 
 取当前分支；没有激活分支时激活（或新建）`main`。
 
@@ -393,7 +395,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:185](https://github.com/aiao-io/r
 同步链路里每条远端事件都要调它（`sync-listeners` 的 `filterByBranch`），
 热路径不开事务，见 `getCurrentBranch`。
 
----
+***
 
 ### getLocalRepositories() \{#getlocalrepositories\}
 
@@ -405,19 +407,19 @@ getLocalRepositories(): Promise<{
 }>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:169](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L169)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L169)
 
 取本地适配器上的系统表仓库；本纪元结束之后抛 RxDBError
 
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md);
-`branchRepository`: [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md);
-`changeRepository`: [`LocalRxDBChangeRepository`](/api/rx/interfaces/LocalRxDBChangeRepository.md);
+  `adapter`: [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md);
+  `branchRepository`: [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md);
+  `changeRepository`: [`LocalRxDBChangeRepository`](/api/rx/interfaces/LocalRxDBChangeRepository.md);
 \}&gt;
 
----
+***
 
 ### getRemoteRepositories() \{#getremoterepositories\}
 
@@ -429,19 +431,19 @@ getRemoteRepositories(): Promise<{
 }>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L174)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L174)
 
 取远端适配器上的系统表仓库；本纪元结束之后抛 RxDBError
 
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
-`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
-`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
+  `adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
+  `branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
+  `changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
 \}&gt;
 
----
+***
 
 ### getRepositoryDependencyGraph() \{#getrepositorydependencygraph\}
 
@@ -449,7 +451,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:174](https://github.com/aiao-io/r
 getRepositoryDependencyGraph(): DependencyGraph;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:819](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L819)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:819](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L819)
 
 获取所有 Repository 的依赖图
 
@@ -474,7 +476,7 @@ for (const [key, dep] of graph) {
 }
 ```
 
----
+***
 
 ### getRepositorySyncOrder() \{#getrepositorysyncorder\}
 
@@ -482,7 +484,7 @@ for (const [key, dep] of graph) {
 getRepositorySyncOrder(direction): RepositoryIdentifier[];
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:843](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L843)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:843](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L843)
 
 根据依赖关系获取 Repository 的同步顺序
 
@@ -490,8 +492,8 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:843](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type            | Description                                           |
-| ----------- | --------------- | ----------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `direction` | `SortDirection` | 排序方向：'pull'（父节点优先）或 'push'（子节点优先） |
 
 #### Returns
@@ -512,7 +514,7 @@ const pushOrder = rxdb.syncManager.getRepositorySyncOrder('push');
 // [Comment, Todo, User]
 ```
 
----
+***
 
 ### getRepositorySyncStatus() \{#getrepositorysyncstatus\}
 
@@ -520,12 +522,11 @@ const pushOrder = rxdb.syncManager.getRepositorySyncOrder('push');
 getRepositorySyncStatus(namespace, entity): Promise<RepositorySyncStatus>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:604](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L604)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:604](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L604)
 
 获取单个 Repository 的同步状态
 
 返回完整的同步状态信息，包括：
-
 - syncType（full/remote/local/disabled）
 - pushableCount（待推送的本地变更数）
 - pullableCount（可拉取的远程变更数）
@@ -533,10 +534,10 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:604](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type     | Description                 |
-| ----------- | -------- | --------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `namespace` | `string` | 实体命名空间（如 "public"） |
-| `entity`    | `string` | 实体名称（如 "Todo"）       |
+| `entity` | `string` | 实体名称（如 "Todo"） |
 
 #### Returns
 
@@ -552,7 +553,7 @@ console.log(`同步类型: ${status.syncType}`);
 console.log(`待推送: ${status.pushableCount}，可拉取: ${status.pullableCount}`);
 ```
 
----
+***
 
 ### init() \{#init\}
 
@@ -560,7 +561,7 @@ console.log(`待推送: ${status.pushableCount}，可拉取: ${status.pullableCo
 init(): void;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L134)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L134)
 
 装上 connected$ 自动回推与远端事件计数两条链路
 
@@ -568,7 +569,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:134](https://github.com/aiao-io/r
 
 `void`
 
----
+***
 
 ### pull() \{#pull\}
 
@@ -576,7 +577,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:134](https://github.com/aiao-io/r
 pull(options?): Promise<PullResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:232](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L232)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:232](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L232)
 
 从远程拉取变更并应用到本地数据库
 
@@ -584,9 +585,9 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:232](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter  | Type                                               | Description |
-| ---------- | -------------------------------------------------- | ----------- |
-| `options?` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) | 可选配置    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) | 可选配置 |
 
 #### Returns
 
@@ -609,19 +610,19 @@ console.log(`Pulled ${result.pulled} changes`);
 const result = await rxdb.syncManager.pull({ fetchAll: true });
 ```
 
----
+***
 
 ### pullRepository() \{#pullrepository\}
 
 ```ts
 pullRepository(
-   namespace,
-   entity,
+   namespace, 
+   entity, 
    options?
 ): Promise<PullRepositoryResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:388](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L388)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:388](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L388)
 
 拉取指定 Repository 的远程变更
 
@@ -629,11 +630,11 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:388](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type                                                                   | Description                 |
-| ----------- | ---------------------------------------------------------------------- | --------------------------- |
-| `namespace` | `string`                                                               | 实体命名空间（如 "public"） |
-| `entity`    | `string`                                                               | 实体名称（如 "Todo"）       |
-| `options?`  | [`PullRepositoryOptions`](/api/rx/interfaces/PullRepositoryOptions.md) | 拉取选项                    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 实体命名空间（如 "public"） |
+| `entity` | `string` | 实体名称（如 "Todo"） |
+| `options?` | [`PullRepositoryOptions`](/api/rx/interfaces/PullRepositoryOptions.md) | 拉取选项 |
 
 #### Returns
 
@@ -659,7 +660,7 @@ const result = await rxdb.syncManager.pullRepository('public', 'Todo', {
 });
 ```
 
----
+***
 
 ### push() \{#push\}
 
@@ -667,12 +668,11 @@ const result = await rxdb.syncManager.pullRepository('public', 'Todo', {
 push(options?): Promise<PushResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:286](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L286)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L286)
 
 将本地未同步的变更推送到远程数据库
 
 推送时会自动：
-
 1. 查询 lastPushedChangeId 之后的新变更
 2. 过滤已撤销的变更（revertChangeId != null）
 3. 压缩变更（INSERT→DELETE 丢弃，INSERT→UPDATE* 合并为 INSERT）
@@ -681,9 +681,9 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:286](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter  | Type                                               | Description |
-| ---------- | -------------------------------------------------- | ----------- |
-| `options?` | [`PushOptions`](/api/rx/interfaces/PushOptions.md) | 可选配置    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | [`PushOptions`](/api/rx/interfaces/PushOptions.md) | 可选配置 |
 
 #### Returns
 
@@ -706,19 +706,19 @@ console.log(`Pushed ${result.pushed} changes`);
 const result = await rxdb.syncManager.push({ batchSize: 500 });
 ```
 
----
+***
 
 ### pushRepository() \{#pushrepository\}
 
 ```ts
 pushRepository(
-   namespace,
-   entity,
+   namespace, 
+   entity, 
    options?
 ): Promise<PushRepositoryResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:444](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L444)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:444](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L444)
 
 推送指定 Repository 的本地变更
 
@@ -727,11 +727,11 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:444](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type                    | Description                 |
-| ----------- | ----------------------- | --------------------------- |
-| `namespace` | `string`                | 实体命名空间（如 "public"） |
-| `entity`    | `string`                | 实体名称（如 "User"）       |
-| `options?`  | `PushRepositoryOptions` | 推送选项                    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 实体命名空间（如 "public"） |
+| `entity` | `string` | 实体名称（如 "User"） |
+| `options?` | `PushRepositoryOptions` | 推送选项 |
 
 #### Returns
 
@@ -757,7 +757,7 @@ const result = await rxdb.syncManager.pushRepository('public', 'User', {
 });
 ```
 
----
+***
 
 ### rebindRemoteBackend() \{#rebindremotebackend\}
 
@@ -765,7 +765,7 @@ const result = await rxdb.syncManager.pushRepository('public', 'User', {
 rebindRemoteBackend(): Promise<RebindRemoteBackendResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:791](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L791)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:791](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L791)
 
 远端被重建之后，把本地同步记录改绑到远端当前的身份
 
@@ -802,7 +802,7 @@ try {
 }
 ```
 
----
+***
 
 ### refreshPullableCount() \{#refreshpullablecount\}
 
@@ -810,7 +810,7 @@ try {
 refreshPullableCount(): Promise<number>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:650](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L650)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:650](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L650)
 
 按各仓库持久化的远端水位线重新计算待拉变更数
 
@@ -829,7 +829,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:650](https://github.com/aiao-io/r
 这次结果作废、再数一遍（US-233）。连着 PULLABLE\_REFRESH\_ATTEMPTS 次都被拉取抢先就不再数：
 那几次拉取已经把计数结算到位。
 
----
+***
 
 ### sync() \{#sync\}
 
@@ -837,22 +837,21 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:650](https://github.com/aiao-io/r
 sync(options?): Promise<SyncResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:327](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L327)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:327](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L327)
 
 执行完整的同步操作（先 pull 再 push）
 
 推荐在重连后使用此方法，确保：
-
 1. 先获取远程最新变更（避免覆盖他人数据）
 2. 再推送本地变更
 
 #### Parameters
 
-| Parameter       | Type                                                                                                                            | Description |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options?`      | \{ `pull?`: [`PullOptions`](/api/rx/interfaces/PullOptions.md); `push?`: [`PushOptions`](/api/rx/interfaces/PushOptions.md); \} | 可选配置    |
-| `options.pull?` | [`PullOptions`](/api/rx/interfaces/PullOptions.md)                                                                              | -           |
-| `options.push?` | [`PushOptions`](/api/rx/interfaces/PushOptions.md)                                                                              | -           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | \{ `pull?`: [`PullOptions`](/api/rx/interfaces/PullOptions.md); `push?`: [`PushOptions`](/api/rx/interfaces/PushOptions.md); \} | 可选配置 |
+| `options.pull?` | [`PullOptions`](/api/rx/interfaces/PullOptions.md) | - |
+| `options.push?` | [`PushOptions`](/api/rx/interfaces/PushOptions.md) | - |
 
 #### Returns
 
@@ -872,7 +871,7 @@ const result = await rxdb.syncManager.sync();
 console.log(`Pulled ${result.pullResult.pulled}, Pushed ${result.pushResult.pushed}`);
 ```
 
----
+***
 
 ### syncBranches() \{#syncbranches\}
 
@@ -880,7 +879,7 @@ console.log(`Pulled ${result.pullResult.pulled}, Pushed ${result.pushResult.push
 syncBranches(): Promise<SyncBranchesResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:205](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L205)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L205)
 
 从远程同步所有分支信息到本地
 
@@ -905,19 +904,19 @@ const result = await rxdb.syncManager.syncBranches();
 console.log(`新增 ${result.created}，更新 ${result.updated}`);
 ```
 
----
+***
 
 ### syncRepository() \{#syncrepository\}
 
 ```ts
 syncRepository(
-   namespace,
-   entity,
+   namespace, 
+   entity, 
    options?
 ): Promise<SyncRepositoryResult>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:495](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L495)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:495](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L495)
 
 同步指定 Repository（先 pull 再 push）
 
@@ -926,11 +925,11 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:495](https://github.com/aiao-io/r
 
 #### Parameters
 
-| Parameter   | Type                    | Description                       |
-| ----------- | ----------------------- | --------------------------------- |
-| `namespace` | `string`                | 实体命名空间（如 "public"）       |
-| `entity`    | `string`                | 实体名称（如 "Todo"）             |
-| `options?`  | `SyncRepositoryOptions` | 同步选项（分别配置 pull 和 push） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `namespace` | `string` | 实体命名空间（如 "public"） |
+| `entity` | `string` | 实体名称（如 "Todo"） |
+| `options?` | `SyncRepositoryOptions` | 同步选项（分别配置 pull 和 push） |
 
 #### Returns
 
@@ -956,7 +955,7 @@ const result = await rxdb.syncManager.syncRepository('public', 'Todo', {
 });
 ```
 
----
+***
 
 ### verifyRemoteBackend() \{#verifyremotebackend\}
 
@@ -964,7 +963,7 @@ const result = await rxdb.syncManager.syncRepository('public', 'Todo', {
 verifyRemoteBackend(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-sync/src/SyncManager.ts:758](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/SyncManager.ts#L758)
+Defined in: [rx-plugin-sync/src/SyncManager.ts:758](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/SyncManager.ts#L758)
 
 **`Internal`**
 
@@ -977,7 +976,7 @@ Defined in: [rx-plugin-sync/src/SyncManager.ts:758](https://github.com/aiao-io/r
 #### Throws
 
 `RemoteBackendMismatchError` 有同步记录绑在别的远端身份上：远端被重建、
-变更日志被清空或远端地址换了库。错误同时写进 `rxdb.syncState` 的 `lastError`，一行都不写
+  变更日志被清空或远端地址换了库。错误同时写进 `rxdb.syncState` 的 `lastError`，一行都不写
 
 #### Remarks
 

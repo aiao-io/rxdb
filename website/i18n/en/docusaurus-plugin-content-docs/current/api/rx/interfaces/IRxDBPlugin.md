@@ -1,6 +1,6 @@
 # IRxDBPlugin
 
-Defined in: [rx/src/rx-plugin.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L80)
+Defined in: [rx/src/rx-plugin.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L80)
 
 RxDB 插件接口
 
@@ -38,7 +38,7 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 readonly inject?: readonly RxDBPluginDependency[];
 ```
 
-Defined in: [rx/src/rx-plugin.ts:162](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L162)
+Defined in: [rx/src/rx-plugin.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L162)
 
 声明本插件需要哪些依赖就绪之后才能安装。
 
@@ -72,7 +72,7 @@ async install(scope: LifecycleScope) {
 }
 ```
 
----
+***
 
 ### instanceLifecycle? \{#instancelifecycle\}
 
@@ -80,7 +80,7 @@ async install(scope: LifecycleScope) {
 readonly instanceLifecycle?: object;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L100)
+Defined in: [rx/src/rx-plugin.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L100)
 
 跟随实例的资源，只在 `RxDB.destroy()` 时收尾，普通断连不调用。
 
@@ -111,7 +111,7 @@ stop(): void;
 
 `void`
 
----
+***
 
 ### lifecycle? \{#lifecycle\}
 
@@ -119,7 +119,7 @@ stop(): void;
 readonly lifecycle?: "scoped";
 ```
 
-Defined in: [rx/src/rx-plugin.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L92)
+Defined in: [rx/src/rx-plugin.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L92)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -132,7 +132,7 @@ Defined in: [rx/src/rx-plugin.ts:92](https://github.com/aiao-io/rx/blob/167a80d1
 之所以要显式标记而不是去看 `install.length` 有没有形参：转译产物、`Function.prototype.bind`
 与压缩器都会改写形参个数，把它当契约会误判。
 
----
+***
 
 ### name \{#name\}
 
@@ -140,11 +140,11 @@ Defined in: [rx/src/rx-plugin.ts:92](https://github.com/aiao-io/rx/blob/167a80d1
 name: Uncapitalize<string>;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L108)
+Defined in: [rx/src/rx-plugin.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L108)
 
 插件名，用于日志与宿主侧的错误归因
 
----
+***
 
 ### system? \{#system\}
 
@@ -152,7 +152,7 @@ Defined in: [rx/src/rx-plugin.ts:108](https://github.com/aiao-io/rx/blob/167a80d
 readonly system?: RxDBSystemContribution;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L121)
+Defined in: [rx/src/rx-plugin.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L121)
 
 本插件对系统层的贡献：系统实体、初始行、系统迁移与能力认领。
 
@@ -165,7 +165,7 @@ Defined in: [rx/src/rx-plugin.ts:121](https://github.com/aiao-io/rx/blob/167a80d
 带本字段的插件必须在 `connect()` 之前 `use()`：晚了宿主会**抛错**而不是静默跳过。
 静默跳过的后果是一个「装了插件、表却没建」的库，而那不产生任何编译错误。
 
----
+***
 
 ### worktreeTableSet? \{#worktreetableset\}
 
@@ -173,7 +173,7 @@ Defined in: [rx/src/rx-plugin.ts:121](https://github.com/aiao-io/rx/blob/167a80d
 readonly worktreeTableSet?: WorktreeTableSetHooks;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L129)
+Defined in: [rx/src/rx-plugin.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L129)
 
 本插件对可写检出位那套表的贡献（US-314 B2.5），见 [WorktreeTableSetHooks](/api/rx/interfaces/WorktreeTableSetHooks.md)。
 
@@ -189,7 +189,7 @@ Defined in: [rx/src/rx-plugin.ts:129](https://github.com/aiao-io/rx/blob/167a80d
 destroy?(): void | Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L188)
+Defined in: [rx/src/rx-plugin.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L188)
 
 拆卸插件。
 
@@ -207,7 +207,7 @@ Defined in: [rx/src/rx-plugin.ts:188](https://github.com/aiao-io/rx/blob/167a80d
 版本里进行，并在迁移文档记录。在此之前调用契约不变——已迁移的插件删掉它即可，
 双版本插件保留它也不会被清理两次。
 
----
+***
 
 ### install() \{#install\}
 
@@ -215,15 +215,15 @@ Defined in: [rx/src/rx-plugin.ts:188](https://github.com/aiao-io/rx/blob/167a80d
 install(scope): void | Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin.ts:175](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin.ts#L175)
+Defined in: [rx/src/rx-plugin.ts:175](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin.ts#L175)
 
 安装插件。
 
 #### Parameters
 
-| Parameter | Type                                                     | Description                                                           |
-| --------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
-| `scope`   | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | [`LifecycleScope`](/api/utils/classes/LifecycleScope.md) | 本次连接纪元的插件激活作用域；一次 `acquire()` 只包一步可能抛错的获取 |
 
 #### Returns
 

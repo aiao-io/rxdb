@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:64
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                | Description                          |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | \| `Pick`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, `"manualOrder"`&gt; \| `undefined` | 实体元数据；未注册实体为 `undefined` |
 
 ## Returns

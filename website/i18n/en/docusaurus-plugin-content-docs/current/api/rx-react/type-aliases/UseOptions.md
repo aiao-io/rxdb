@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'UseOptions⟨T⟩'
+sidebar_label: "UseOptions⟨T⟩"
 ---
 
 # UseOptions`<T>`
@@ -8,14 +8,14 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T);
 ```
 
-Defined in: [rx-react/src/query-options.ts:13](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/query-options.ts#L13)
+Defined in: [rx-react/src/query-options.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/query-options.ts#L13)
 
 React 查询 hook 接受的选项形态。
 
 ## Type Parameters
 
-| Type Parameter                    | Description    |
-| --------------------------------- | -------------- |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 查询选项类型。 |
 
 ## Remarks

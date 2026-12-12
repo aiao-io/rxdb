@@ -4,16 +4,16 @@
 function getRxDBIdentityDatabaseName(baseName, identity): string;
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/identity-binding.ts#L145)
+Defined in: [rx/src/system/identity-binding.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L145)
 
 按身份算本地库名
 
 ## Parameters
 
-| Parameter  | Type                                                 | Description                        |
-| ---------- | ---------------------------------------------------- | ---------------------------------- |
-| `baseName` | `string`                                             | 应用自己的库名（用户可读的逻辑名） |
-| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md) | 应用声明的身份                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `baseName` | `string` | 应用自己的库名（用户可读的逻辑名） |
+| `identity` | [`RxDBIdentity`](/api/rx/interfaces/RxDBIdentity.md) | 应用声明的身份 |
 
 ## Returns
 

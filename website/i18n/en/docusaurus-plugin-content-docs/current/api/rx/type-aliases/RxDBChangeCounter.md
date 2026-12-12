@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'RxDBChangeCounter⟨W⟩'
+sidebar_label: "RxDBChangeCounter⟨W⟩"
 ---
 
 # RxDBChangeCounter`<W>`
@@ -8,23 +8,23 @@ sidebar_label: 'RxDBChangeCounter⟨W⟩'
 type RxDBChangeCounter<W> = (options) => Promise<number>;
 ```
 
-Defined in: [rx/src/sync-contract/change-records.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/change-records.ts#L18)
+Defined in: [rx/src/sync-contract/change-records.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/change-records.ts#L18)
 
 按条件数变更行。
 
 ## Type Parameters
 
-| Type Parameter                                                                                           |
-| -------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-w"></a> `W` _extends_ [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-w"></a> `W` *extends* [`RxDBChangeWhere`](/api/rx/type-aliases/RxDBChangeWhere.md) |
 
 ## Parameters
 
-| Parameter          | Type                                        |
-| ------------------ | ------------------------------------------- |
-| `options`          | \{ `groupBy?`: `string`[]; `where`: `W`; \} |
-| `options.groupBy?` | `string`[]                                  |
-| `options.where`    | `W`                                         |
+| Parameter | Type |
+| ------ | ------ |
+| `options` | \{ `groupBy?`: `string`[]; `where`: `W`; \} |
+| `options.groupBy?` | `string`[] |
+| `options.where` | `W` |
 
 ## Returns
 

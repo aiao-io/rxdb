@@ -1,6 +1,6 @@
 # DevToolsOptions
 
-Defined in: [rx-devtools/src/connector-types.ts:155](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L155)
+Defined in: [rx-devtools/src/connector-types.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L155)
 
 AiaoRX DevTools 配置选项。
 
@@ -12,14 +12,14 @@ AiaoRX DevTools 配置选项。
 allowOpaqueOrigin?: boolean;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:216](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L216)
+Defined in: [rx-devtools/src/connector-types.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L216)
 
 是否允许在 opaque origin（`location.origin === 'null'`）下用 `'*'` 广播消息。
 
 #### Default Value
 
 ```ts
-false;
+false
 ```
 
 #### Remarks
@@ -32,7 +32,7 @@ false;
 而不是偷偷退回 `'*'` 把消息广播给同页所有 frame。确实需要在 sandbox 里调试时，
 把本项设为 `true` 显式接受该风险。
 
----
+***
 
 ### capabilities? \{#capabilities\}
 
@@ -40,14 +40,14 @@ false;
 capabilities?: DevToolsCapability;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:186](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L186)
+Defined in: [rx-devtools/src/connector-types.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L186)
 
 授予 DevTools 的命令能力档。
 
 #### Default Value
 
 ```ts
-'full';
+'full'
 ```
 
 #### Remarks
@@ -56,7 +56,7 @@ Defined in: [rx-devtools/src/connector-types.ts:186](https://github.com/aiao-io/
 生产环境应显式降到 `'readonly'` 或 `'none'` —— 页面消息总线对同源脚本完全开放，
 档位决定了伪造命令最多能做到什么。语义见 [DevToolsCapability](/api/rx-devtools/type-aliases/DevToolsCapability.md)。
 
----
+***
 
 ### enabled? \{#enabled\}
 
@@ -64,14 +64,14 @@ Defined in: [rx-devtools/src/connector-types.ts:186](https://github.com/aiao-io/
 enabled?: boolean;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:175](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L175)
+Defined in: [rx-devtools/src/connector-types.ts:175](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L175)
 
 是否启用连接器。
 
 #### Default Value
 
 ```ts
-true;
+true
 ```
 
 #### Remarks
@@ -80,7 +80,7 @@ true;
 不订阅 RxDB 事件、不挂全局 helper。生产构建里关掉它即可完全消除
 「页面消息总线上出现实体数据」这条暴露面。
 
----
+***
 
 ### i18n? \{#i18n\}
 
@@ -88,11 +88,11 @@ true;
 i18n?: DevToolsI18nPort;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:157](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L157)
+Defined in: [rx-devtools/src/connector-types.ts:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L157)
 
 当前应用显式提供的国际化实例；省略时协议行为保持原样。
 
----
+***
 
 ### maxBufferSize? \{#maxbuffersize\}
 
@@ -100,21 +100,21 @@ Defined in: [rx-devtools/src/connector-types.ts:157](https://github.com/aiao-io/
 maxBufferSize?: number;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:164](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L164)
+Defined in: [rx-devtools/src/connector-types.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L164)
 
 握手完成前缓存的事件条数上限，超出按 FIFO 丢弃最旧的。
 
 #### Default Value
 
 ```ts
-100;
+100
 ```
 
 #### Throws
 
 RangeError 构造时传入非正安全整数
 
----
+***
 
 ### mutationPolicy? \{#mutationpolicy\}
 
@@ -122,14 +122,14 @@ RangeError 构造时传入非正安全整数
 mutationPolicy?: DevToolsMutationPolicy;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:201](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L201)
+Defined in: [rx-devtools/src/connector-types.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L201)
 
 页面是否为本次运行打开 v2 数据面的写路径。
 
 #### Default Value
 
 ```ts
-'omit';
+'omit'
 ```
 
 #### Remarks
@@ -142,7 +142,7 @@ Defined in: [rx-devtools/src/connector-types.ts:201](https://github.com/aiao-io/
 被拒时对端收到的是 `provider_unsupported`——与「没有这个领域」同形，
 不泄漏页面开了哪些写能力（见 [DevToolsMutationPolicy](/api/rx-devtools/type-aliases/DevToolsMutationPolicy.md)）。
 
----
+***
 
 ### providers? \{#providers\}
 
@@ -150,7 +150,7 @@ Defined in: [rx-devtools/src/connector-types.ts:201](https://github.com/aiao-io/
 providers?: DevToolsProviderOptions;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:226](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L226)
+Defined in: [rx-devtools/src/connector-types.ts:226](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L226)
 
 原生宿主（Electron / Tauri）的 provider 装配端口。
 
@@ -160,7 +160,7 @@ Defined in: [rx-devtools/src/connector-types.ts:226](https://github.com/aiao-io/
 桌面宿主必须显式给出：原生文件后端（`nativeFiles`）、`settings` 的语义 kind（`sqlite`），
 与显示用 `runtime`。省略任何一项都不做「猜一个」的兜底，而是退回浏览器形态。
 
----
+***
 
 ### transport? \{#transport\}
 
@@ -168,7 +168,7 @@ Defined in: [rx-devtools/src/connector-types.ts:226](https://github.com/aiao-io/
 transport?: DevToolsConnectorTransport;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:236](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-types.ts#L236)
+Defined in: [rx-devtools/src/connector-types.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L236)
 
 连接器的传输层；缺省为浏览器实现（window 总线 + MessageChannel 私有端口）。
 

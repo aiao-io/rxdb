@@ -1,6 +1,6 @@
 # MessageEntry
 
-Defined in: [rx-i18n/src/entities.ts:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L50)
+Defined in: [rx-i18n/src/entities.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L50)
 
 本地持久覆盖行，永不被远端目录清理。
 
@@ -24,11 +24,11 @@ new MessageEntry(): MessageEntry;
 id: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L52)
+Defined in: [rx-i18n/src/entities.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L52)
 
 locale、namespace、key 的确定性 JSON 编码。
 
----
+***
 
 ### key \{#key\}
 
@@ -36,11 +36,11 @@ locale、namespace、key 的确定性 JSON 编码。
 key: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:58](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L58)
+Defined in: [rx-i18n/src/entities.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L58)
 
 文案键。
 
----
+***
 
 ### locale \{#locale\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-i18n/src/entities.ts:58](https://github.com/aiao-io/rx/blob/9d98
 locale: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:54](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L54)
+Defined in: [rx-i18n/src/entities.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L54)
 
 规范化语言。
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-i18n/src/entities.ts:54](https://github.com/aiao-io/rx/blob/9d98
 namespace: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:56](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L56)
+Defined in: [rx-i18n/src/entities.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L56)
 
 命名空间。
 
----
+***
 
 ### source \{#source\}
 
@@ -72,11 +72,11 @@ Defined in: [rx-i18n/src/entities.ts:56](https://github.com/aiao-io/rx/blob/9d98
 source: MessageSource;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L62)
+Defined in: [rx-i18n/src/entities.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L62)
 
 本地覆盖的来源标记。
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -84,11 +84,11 @@ Defined in: [rx-i18n/src/entities.ts:62](https://github.com/aiao-io/rx/blob/9d98
 updatedAt: Date;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L64)
+Defined in: [rx-i18n/src/entities.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L64)
 
 最近更新时间。
 
----
+***
 
 ### value \{#value\}
 
@@ -96,6 +96,6 @@ Defined in: [rx-i18n/src/entities.ts:64](https://github.com/aiao-io/rx/blob/9d98
 value: string;
 ```
 
-Defined in: [rx-i18n/src/entities.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/entities.ts#L60)
+Defined in: [rx-i18n/src/entities.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/entities.ts#L60)
 
 ICU 源文案。

@@ -4,7 +4,7 @@
 const Replayer: ForwardRefExoticComponent<ReplayerProps & RefAttributes<ReplayerRef>>;
 ```
 
-Defined in: [rx-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-replay-react/src/replayer.tsx#L50)
+Defined in: [rx-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay-react/src/replayer.tsx#L50)
 
 会话回放组件：在一个 `div` 里挂核心的 `mountReplayer`，输入变化走 `update()`，卸载时 `destroy()`。
 
@@ -17,10 +17,5 @@ Defined in: [rx-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao
 
 ```tsx
 const replayer = useRef<ReplayerRef>(null);
-<Replayer
-  ref={replayer}
-  replay={rxdb.replay}
-  sessionId={sessionId}
-  onCommitRestore={event => console.log(event.result)}
-/>;
+<Replayer ref={replayer} replay={rxdb.replay} sessionId={sessionId} onCommitRestore={event => console.log(event.result)} />;
 ```

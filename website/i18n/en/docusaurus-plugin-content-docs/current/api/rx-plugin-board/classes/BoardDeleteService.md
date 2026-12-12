@@ -1,6 +1,6 @@
 # BoardDeleteService
 
-Defined in: [rx-plugin-board/src/delete-service.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L58)
+Defined in: [rx-plugin-board/src/delete-service.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L58)
 
 删除服务：事务外出清单、确认后事务内复核集合再按子先父后删除（见文件头）。
 
@@ -12,14 +12,14 @@ Defined in: [rx-plugin-board/src/delete-service.ts:58](https://github.com/aiao-i
 new BoardDeleteService(rxdb, ctx): BoardDeleteService;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L59)
+Defined in: [rx-plugin-board/src/delete-service.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L59)
 
 #### Parameters
 
-| Parameter | Type                                                                            |
-| --------- | ------------------------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
-| `ctx`     | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) |
+| `ctx` | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 
 #### Returns
 
@@ -33,21 +33,21 @@ Defined in: [rx-plugin-board/src/delete-service.ts:59](https://github.com/aiao-i
 executeDelete(plan): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:166](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L166)
+Defined in: [rx-plugin-board/src/delete-service.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L166)
 
 事务内复核并执行删除；集合与清单不一致时零写退出（`confirm_stale`）。
 
 #### Parameters
 
-| Parameter | Type                                                            |
-| --------- | --------------------------------------------------------------- |
-| `plan`    | [`DeletePlan`](/api/rx-plugin-board/type-aliases/DeletePlan.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `plan` | [`DeletePlan`](/api/rx-plugin-board/type-aliases/DeletePlan.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### planBoardDelete() \{#planboarddelete\}
 
@@ -55,21 +55,21 @@ Defined in: [rx-plugin-board/src/delete-service.ts:166](https://github.com/aiao-
 planBoardDelete(boardId): Promise<BoardDeletePlan>;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L121)
+Defined in: [rx-plugin-board/src/delete-service.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L121)
 
 板删除清单（事务外读取）。
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`BoardDeletePlan`](/api/rx-plugin-board/interfaces/BoardDeletePlan.md)&gt;
 
----
+***
 
 ### planColumnDelete() \{#plancolumndelete\}
 
@@ -77,21 +77,21 @@ Defined in: [rx-plugin-board/src/delete-service.ts:121](https://github.com/aiao-
 planColumnDelete(columnId): Promise<ColumnDeletePlan>;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L90)
+Defined in: [rx-plugin-board/src/delete-service.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L90)
 
 列删除清单（事务外读取）。
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;[`ColumnDeletePlan`](/api/rx-plugin-board/interfaces/ColumnDeletePlan.md)&gt;
 
----
+***
 
 ### planTaskDelete() \{#plantaskdelete\}
 
@@ -99,15 +99,15 @@ Defined in: [rx-plugin-board/src/delete-service.ts:90](https://github.com/aiao-i
 planTaskDelete(taskId): Promise<TaskDeletePlan>;
 ```
 
-Defined in: [rx-plugin-board/src/delete-service.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/delete-service.ts#L65)
+Defined in: [rx-plugin-board/src/delete-service.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/delete-service.ts#L65)
 
 任务删除清单（事务外读取，不持有事务）。
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter | Type |
+| ------ | ------ |
+| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 

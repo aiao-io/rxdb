@@ -1,6 +1,6 @@
 # ValidationService
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L101)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L101)
 
 校验服务
 负责验证 QueryBuilder 规则和值
@@ -13,12 +13,12 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:101](http
 new ValidationService(options?): ValidationService;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L107)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L107)
 
 #### Parameters
 
-| Parameter  | Type                                                                               | Description                  |
-| ---------- | ---------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`ValidationServiceOptions`](/api/rx-model/interfaces/ValidationServiceOptions.md) | 校验服务配置（自定义规则等） |
 
 #### Returns
@@ -33,7 +33,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:107](http
 getRules(): ValidationRule[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:274](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L274)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L274)
 
 获取所有校验规则
 
@@ -41,7 +41,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:274](http
 
 [`ValidationRule`](/api/rx-model/interfaces/ValidationRule.md)[]
 
----
+***
 
 ### registerRule() \{#registerrule\}
 
@@ -49,21 +49,21 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:274](http
 registerRule(rule): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:260](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L260)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L260)
 
 注册自定义校验规则
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
-| `rule`    | [`ValidationRule`](/api/rx-model/interfaces/ValidationRule.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rule` | [`ValidationRule`](/api/rx-model/interfaces/ValidationRule.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### unregisterRule() \{#unregisterrule\}
 
@@ -71,21 +71,21 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:260](http
 unregisterRule(name): boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:267](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L267)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L267)
 
 移除校验规则
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### validateGroup() \{#validategroup\}
 
@@ -93,22 +93,22 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:267](http
 validateGroup(group, fields): ValidationResult;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L224)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L224)
 
 校验整个规则组
 
 #### Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
-| `group`   | [`ValidationGroupInput`](/api/rx-model/type-aliases/ValidationGroupInput.md)        |
-| `fields`  | `Map`&lt;`string`, [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `group` | [`ValidationGroupInput`](/api/rx-model/type-aliases/ValidationGroupInput.md) |
+| `fields` | `Map`&lt;`string`, [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)&gt; |
 
 #### Returns
 
 [`ValidationResult`](/api/rx-model/interfaces/ValidationResult.md)
 
----
+***
 
 ### validateRule() \{#validaterule\}
 
@@ -116,16 +116,16 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:224](http
 validateRule(rule, field): ValidationResult;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L124)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L124)
 
 校验单条规则
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
-| `rule`    | `ValidationRuleInput`                                        |
-| `field`   | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rule` | `ValidationRuleInput` |
+| `field` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md) |
 
 #### Returns
 

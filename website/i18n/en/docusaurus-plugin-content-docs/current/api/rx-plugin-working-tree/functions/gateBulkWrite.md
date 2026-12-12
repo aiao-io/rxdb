@@ -4,22 +4,22 @@
 function gateBulkWrite<TResult>(request, run): TResult;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L110)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L110)
 
 判定一次批量写，放行时才调用写原语工厂
 
 ## Type Parameters
 
-| Type Parameter                                | Description                                  |
-| --------------------------------------------- | -------------------------------------------- |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-tresult"></a> `TResult` | 写原语的返回类型；门禁原样透传，不做任何包装 |
 
 ## Parameters
 
-| Parameter | Type                                                                                     | Description                  |
-| --------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `request` | [`BulkWriteGateRequest`](/api/rx-plugin-working-tree/interfaces/BulkWriteGateRequest.md) | 实体名、方法、目标类与能力位 |
-| `run`     | () => `TResult`                                                                          | **还没被调用的**写原语工厂   |
+| `run` | () => `TResult` | **还没被调用的**写原语工厂 |
 
 ## Returns
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](htt
 ## Throws
 
 [WorkingTreeWriteRejectedError](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md) 目标是版本化业务实体表且已启用提交能力时**同步**抛出；
-此时 `run` 一次都不会被调用
+  此时 `run` 一次都不会被调用
 
 ## Remarks
 

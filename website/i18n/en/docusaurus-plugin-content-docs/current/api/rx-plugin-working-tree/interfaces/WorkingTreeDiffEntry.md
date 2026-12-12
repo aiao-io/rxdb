@@ -1,6 +1,6 @@
 # WorkingTreeDiffEntry
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L70)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L70)
 
 一条未提交单元在 diff 里的样子。
 
@@ -22,11 +22,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:70](https://github.
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L81)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L81)
 
 实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -34,11 +34,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:81](https://github.
 readonly entityId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L84)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L84)
 
 实体主键
 
----
+***
 
 ### inversePatch \{#inversepatch\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:84](https://github.
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L93)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L93)
 
 逆向补丁
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -58,11 +58,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:93](https://github.
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L78)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L78)
 
 实体命名空间
 
----
+***
 
 ### operation \{#operation\}
 
@@ -70,11 +70,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:78](https://github.
 readonly operation: WorkingTreeEntryOperation;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L87)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L87)
 
 操作类型
 
----
+***
 
 ### origin \{#origin\}
 
@@ -82,11 +82,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:87](https://github.
 readonly origin: WriteEntryOrigin;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L96)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L96)
 
 变更来源；`remote_sync` **不豁免**（硬裁决 6）
 
----
+***
 
 ### patch \{#patch\}
 
@@ -94,11 +94,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:96](https://github.
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L90)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L90)
 
 正向补丁
 
----
+***
 
 ### transactionId \{#transactionid\}
 
@@ -106,11 +106,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:90](https://github.
 readonly transactionId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L75)
 
 所属事务 id；单次 `save()` 为 `null`
 
----
+***
 
 ### unitId \{#unitid\}
 
@@ -118,6 +118,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:75](https://github.
 readonly unitId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L72)
 
 变更单元 id；完整事务的全部实体共享同一个

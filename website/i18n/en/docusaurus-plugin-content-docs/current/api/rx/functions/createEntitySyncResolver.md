@@ -1,20 +1,24 @@
 # createEntitySyncResolver()
 
 ```ts
-function createEntitySyncResolver(databaseSync, overrides?, junctionEndpointsOf?): EntitySyncResolver;
+function createEntitySyncResolver(
+   databaseSync, 
+   overrides?, 
+   junctionEndpointsOf?
+): EntitySyncResolver;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L98)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L98)
 
 构造实体同步配置解析器。
 
 ## Parameters
 
-| Parameter              | Type                                                                                                                                                          | Description                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `databaseSync`         | [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| `undefined`                                                                                           | 数据库级默认 `sync`                                                        |
-| `overrides?`           | `ReadonlyMap`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md)&gt; | 实例级覆盖，以实体元数据为键；内部改按 `namespace:name` 查，省略即没有覆盖 |
-| `junctionEndpointsOf?` | [`JunctionEndpointsLookup`](/api/rx/type-aliases/JunctionEndpointsLookup.md)                                                                                  | 查多对多中间表的两端；省略时中间表与普通实体一样解析                       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `databaseSync` | [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| `undefined` | 数据库级默认 `sync` |
+| `overrides?` | `ReadonlyMap`&lt;`Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;, [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md)&gt; | 实例级覆盖，以实体元数据为键；内部改按 `namespace:name` 查，省略即没有覆盖 |
+| `junctionEndpointsOf?` | [`JunctionEndpointsLookup`](/api/rx/type-aliases/JunctionEndpointsLookup.md) | 查多对多中间表的两端；省略时中间表与普通实体一样解析 |
 
 ## Returns
 

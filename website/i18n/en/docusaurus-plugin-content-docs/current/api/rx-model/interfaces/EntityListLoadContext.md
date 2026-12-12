@@ -1,6 +1,6 @@
 # EntityListLoadContext
 
-Defined in: [rx-model/src/entity-list/headless.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L38)
+Defined in: [rx-model/src/entity-list/headless.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L38)
 
 查询数据源收到的请求上下文。
 
@@ -12,9 +12,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:38](https://github.com/aiao-io
 readonly page: number;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L41)
+Defined in: [rx-model/src/entity-list/headless.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L41)
 
----
+***
 
 ### pageSize \{#pagesize\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:41](https://github.com/aiao-io
 readonly pageSize: number;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L42)
+Defined in: [rx-model/src/entity-list/headless.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L42)
 
----
+***
 
 ### query \{#query\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:42](https://github.com/aiao-io
 readonly query: unknown;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L39)
+Defined in: [rx-model/src/entity-list/headless.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L39)
 
----
+***
 
 ### signal \{#signal\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-model/src/entity-list/headless.ts:39](https://github.com/aiao-io
 readonly signal: AbortSignal;
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L43)
+Defined in: [rx-model/src/entity-list/headless.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L43)
 
----
+***
 
 ### sorts \{#sorts\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-model/src/entity-list/headless.ts:43](https://github.com/aiao-io
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [rx-model/src/entity-list/headless.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/headless.ts#L40)
+Defined in: [rx-model/src/entity-list/headless.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/headless.ts#L40)

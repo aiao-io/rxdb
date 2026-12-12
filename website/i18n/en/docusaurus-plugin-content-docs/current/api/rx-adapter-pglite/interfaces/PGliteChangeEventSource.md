@@ -1,6 +1,6 @@
 # PGliteChangeEventSource
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:350](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L350)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:350](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L350)
 
 变更事件源：能挂/摘 [PGliteChangeType](/api/rx-adapter-pglite/enumerations/PGliteChangeType.md) 监听的客户端。
 
@@ -19,26 +19,26 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:350](https://github.com/aiao-
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L351)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L351)
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
-| `type`     | `T`                 |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `T` |
 | `listener` | (`event`) => `void` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -46,19 +46,19 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aiao-
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:352](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L352)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:352](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L352)
 
 #### Type Parameters
 
-| Type Parameter                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t-1"></a> `T` _extends_ keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-1"></a> `T` *extends* keyof [`PGliteClientEvents`](/api/rx-adapter-pglite/interfaces/PGliteClientEvents.md) |
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
-| `type`     | `T`                 |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `T` |
 | `listener` | (`event`) => `void` |
 
 #### Returns

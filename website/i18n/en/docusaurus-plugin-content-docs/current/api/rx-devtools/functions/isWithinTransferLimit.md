@@ -4,16 +4,16 @@
 function isWithinTransferLimit(totalBytes, negotiatedLimit): boolean;
 ```
 
-Defined in: [rx-devtools/src/provider/limits.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/limits.ts#L55)
+Defined in: [rx-devtools/src/provider/limits.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/limits.ts#L55)
 
 判断声明的总字节数是否在协商上限之内。
 
 ## Parameters
 
-| Parameter         | Type      | Description                                                                                             |
-| ----------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| `totalBytes`      | `unknown` | `TRANSFER_START` 声明的 `totalBytes`。                                                                  |
-| `negotiatedLimit` | `number`  | [resolveNegotiatedTransferLimit](/api/rx-devtools/functions/resolveNegotiatedTransferLimit.md) 的结果。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `totalBytes` | `unknown` | `TRANSFER_START` 声明的 `totalBytes`。 |
+| `negotiatedLimit` | `number` | [resolveNegotiatedTransferLimit](/api/rx-devtools/functions/resolveNegotiatedTransferLimit.md) 的结果。 |
 
 ## Returns
 

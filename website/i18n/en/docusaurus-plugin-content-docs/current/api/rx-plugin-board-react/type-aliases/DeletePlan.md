@@ -1,7 +1,10 @@
 # DeletePlan
 
 ```ts
-type DeletePlan = TaskDeletePlan | ColumnDeletePlan | BoardDeletePlan;
+type DeletePlan = 
+  | TaskDeletePlan
+  | ColumnDeletePlan
+  | BoardDeletePlan;
 ```
 
 Defined in: packages/rx-plugin-board/dist/delete-service.d.ts:44

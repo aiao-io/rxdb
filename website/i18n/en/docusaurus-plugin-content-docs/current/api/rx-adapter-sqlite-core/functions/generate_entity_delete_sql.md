@@ -1,26 +1,30 @@
 # generate_entity_delete_sql()
 
 ```ts
-function generate_entity_delete_sql<T>(metadata, tableSet, entity): object;
+function generate_entity_delete_sql<T>(
+   metadata, 
+   tableSet, 
+   entity
+): object;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/delete\_sql.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/delete_sql.ts#L8)
+Defined in: [rx-adapter-sqlite-core/src/entity/delete\_sql.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/delete_sql.ts#L8)
 
 生成删除实体的 sql 语句
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                       |
-| ---------- | ---------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)  |
-| `entity`   | `InstanceType`&lt;`T`&gt;                                  |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) |
+| `entity` | `InstanceType`&lt;`T`&gt; |
 
 ## Returns
 

@@ -4,16 +4,16 @@
 function parseTime(startDate, endDate): ParseTime;
 ```
 
-Defined in: [utils/src/date/parseTime.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/parseTime.ts#L33)
+Defined in: [utils/src/date/parseTime.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/parseTime.ts#L33)
 
 计算两个日期之间的时间差，并分解为年、月、日、时、分、秒
 
 ## Parameters
 
-| Parameter   | Type   | Description |
-| ----------- | ------ | ----------- |
-| `startDate` | `Date` | 开始日期    |
-| `endDate`   | `Date` | 结束日期    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `startDate` | `Date` | 开始日期 |
+| `endDate` | `Date` | 结束日期 |
 
 ## Returns
 

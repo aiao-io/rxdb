@@ -1,6 +1,6 @@
 # P2PSessionClosedError
 
-Defined in: [rx-plugin-p2p/src/session/errors.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/session/errors.ts#L29)
+Defined in: [rx-plugin-p2p/src/session/errors.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/errors.ts#L29)
 
 会话已结束；`code` 说明原因，跨 realm 也能识别。
 
@@ -14,23 +14,23 @@ Defined in: [rx-plugin-p2p/src/session/errors.ts:29](https://github.com/aiao-io/
 
 ```ts
 new P2PSessionClosedError(
-   code,
-   message,
+   code, 
+   message, 
    options?
 ): P2PSessionClosedError;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/errors.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/session/errors.ts#L40)
+Defined in: [rx-plugin-p2p/src/session/errors.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/errors.ts#L40)
 
 #### Parameters
 
-| Parameter             | Type                                                                            | Description                                            |
-| --------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `code`                | [`P2PSessionCloseCode`](/api/rx-plugin-p2p/type-aliases/P2PSessionCloseCode.md) | 结束原因                                               |
-| `message`             | `string`                                                                        | 可诊断的说明                                           |
-| `options?`            | \{ `cause?`: `unknown`; `peerReason?`: `string`; \}                             | `cause` 为底层原因；`peerReason` 为对端 bye 帧里的原因 |
-| `options.cause?`      | `unknown`                                                                       | -                                                      |
-| `options.peerReason?` | `string`                                                                        | -                                                      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `code` | [`P2PSessionCloseCode`](/api/rx-plugin-p2p/type-aliases/P2PSessionCloseCode.md) | 结束原因 |
+| `message` | `string` | 可诊断的说明 |
+| `options?` | \{ `cause?`: `unknown`; `peerReason?`: `string`; \} | `cause` 为底层原因；`peerReason` 为对端 bye 帧里的原因 |
+| `options.cause?` | `unknown` | - |
+| `options.peerReason?` | `string` | - |
 
 #### Returns
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### code \{#code\}
 
@@ -62,11 +62,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: P2PSessionCloseCode;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/errors.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/session/errors.ts#L31)
+Defined in: [rx-plugin-p2p/src/session/errors.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/errors.ts#L31)
 
 结束原因。
 
----
+***
 
 ### message \{#message\}
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### peerReason \{#peerreason\}
 
@@ -102,11 +102,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly peerReason: string | undefined;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/errors.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-p2p/src/session/errors.ts#L33)
+Defined in: [rx-plugin-p2p/src/session/errors.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/errors.ts#L33)
 
 对端在 bye 帧里给出的原因；只有 `peer_closed` 才有。
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -120,7 +120,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -161,7 +161,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -200,9 +200,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -213,7 +213,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -225,9 +225,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

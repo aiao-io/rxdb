@@ -1,20 +1,24 @@
 # nextGridFocus()
 
 ```ts
-function nextGridFocus(columns, currentId, direction): `${string}-${string}-${string}-${string}-${string}` | null;
+function nextGridFocus(
+   columns, 
+   currentId, 
+   direction
+): `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx-plugin-board/src/keyboard.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L47)
+Defined in: [rx-plugin-board/src/keyboard.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L47)
 
 焦点移动目标：上下在同列移动、到边界停住；左右跳到最近的非空列同一行（短列取末张）。
 
 ## Parameters
 
-| Parameter   | Type                                                                               |
-| ----------- | ---------------------------------------------------------------------------------- |
-| `columns`   | readonly [`BoardGridColumn`](/api/rx-plugin-board/interfaces/BoardGridColumn.md)[] |
-| `currentId` | `` `${string}-${string}-${string}-${string}-${string}` ``                          |
-| `direction` | [`BoardGridDirection`](/api/rx-plugin-board/type-aliases/BoardGridDirection.md)    |
+| Parameter | Type |
+| ------ | ------ |
+| `columns` | readonly [`BoardGridColumn`](/api/rx-plugin-board/interfaces/BoardGridColumn.md)[] |
+| `currentId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `direction` | [`BoardGridDirection`](/api/rx-plugin-board/type-aliases/BoardGridDirection.md) |
 
 ## Returns
 

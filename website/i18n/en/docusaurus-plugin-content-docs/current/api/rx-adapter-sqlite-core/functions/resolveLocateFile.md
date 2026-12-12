@@ -4,7 +4,7 @@
 function resolveLocateFile(options?): ((name) => string) | undefined;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L90)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L90)
 
 解析 Emscripten `locateFile` 钩子。
 
@@ -12,9 +12,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:90](https://git
 
 ## Parameters
 
-| Parameter  | Type                                                                         | Description |
-| ---------- | ---------------------------------------------------------------------------- | ----------- |
-| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | [`Oo1LoadOptions`](/api/rx-adapter-sqlite-core/interfaces/Oo1LoadOptions.md) | 加载选项 |
 
 ## Returns
 

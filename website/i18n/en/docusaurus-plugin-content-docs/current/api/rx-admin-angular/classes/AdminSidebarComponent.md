@@ -1,6 +1,6 @@
 # AdminSidebarComponent
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:19](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L19)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L19)
 
 侧栏：品牌、菜单树、折叠按钮、宽度拖拽；折叠时可悬停展开，移动端是抽屉。布局不需要侧栏时不渲染。
 
@@ -24,11 +24,11 @@ new AdminSidebarComponent(): AdminSidebarComponent;
 readonly brandIcon: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L40)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L40)
 
 品牌图标模板（没有 Logo 图片时显示）。
 
----
+***
 
 ### collapsed \{#collapsed\}
 
@@ -36,9 +36,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:40](https://github
 protected readonly collapsed: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:27](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L27)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L27)
 
----
+***
 
 ### hoverExpanded \{#hoverexpanded\}
 
@@ -46,9 +46,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:27](https://github
 protected readonly hoverExpanded: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L28)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L28)
 
----
+***
 
 ### isDark \{#isdark\}
 
@@ -56,9 +56,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:28](https://github
 protected readonly isDark: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:25](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L25)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L25)
 
----
+***
 
 ### layout \{#layout\}
 
@@ -66,9 +66,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:25](https://github
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L22)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L22)
 
----
+***
 
 ### menu \{#menu\}
 
@@ -76,11 +76,11 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:22](https://github
 readonly menu: InputSignal<readonly MenuNode<LucideIconInput>[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:37](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L37)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L37)
 
 菜单树。
 
----
+***
 
 ### menuExtra \{#menuextra\}
 
@@ -88,11 +88,11 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:37](https://github
 readonly menuExtra: InputSignal<MenuExtraTemplate | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L43)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L43)
 
 菜单项右侧附加内容的模板。
 
----
+***
 
 ### mobile \{#mobile\}
 
@@ -100,9 +100,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:43](https://github
 protected readonly mobile: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L26)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L26)
 
----
+***
 
 ### PanelLeftClose \{#panelleftclose\}
 
@@ -110,9 +110,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:26](https://github
 protected readonly PanelLeftClose: typeof LucidePanelLeftClose = LucidePanelLeftClose;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:33](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L33)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L33)
 
----
+***
 
 ### PanelLeftOpen \{#panelleftopen\}
 
@@ -120,9 +120,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:33](https://github
 protected readonly PanelLeftOpen: typeof LucidePanelLeftOpen = LucidePanelLeftOpen;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L34)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L34)
 
----
+***
 
 ### prefs \{#prefs\}
 
@@ -130,9 +130,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:34](https://github
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L24)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L24)
 
----
+***
 
 ### rail \{#rail\}
 
@@ -140,9 +140,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:24](https://github
 protected readonly rail: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:29](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L29)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L29)
 
----
+***
 
 ### semiDark \{#semidark\}
 
@@ -150,9 +150,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:29](https://github
 protected readonly semiDark: Signal<string | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L30)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L30)
 
----
+***
 
 ### shell \{#shell\}
 
@@ -160,9 +160,9 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:30](https://github
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L20)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L20)
 
----
+***
 
 ### t \{#t\}
 
@@ -170,22 +170,22 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:20](https://github
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:21](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L21)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L21)
 
 翻译外壳文案。
 
 #### Parameters
 
-| Parameter | Type                                | Description |
-| --------- | ----------------------------------- | ----------- |
-| `key`     | `string`                            | 文案键。    |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | `string` | 文案键。 |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### ui \{#ui\}
 
@@ -193,7 +193,7 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:21](https://github
 protected readonly ui: Signal<ShellUiState>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L23)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L23)
 
 ## Methods
 
@@ -203,13 +203,13 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:23](https://github
 protected hoverIn(): void;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L45)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L45)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### hoverOut() \{#hoverout\}
 
@@ -217,7 +217,7 @@ Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:45](https://github
 protected hoverOut(): void;
 ```
 
-Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/layout/sidebar.component.ts#L49)
+Defined in: [rx-admin-angular/src/layout/sidebar.component.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/sidebar.component.ts#L49)
 
 #### Returns
 

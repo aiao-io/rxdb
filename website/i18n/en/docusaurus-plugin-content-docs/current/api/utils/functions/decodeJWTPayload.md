@@ -4,7 +4,7 @@
 function decodeJWTPayload<T>(token): T;
 ```
 
-Defined in: [utils/src/crypto/decodeJWTPayload.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/decodeJWTPayload.ts#L32)
+Defined in: [utils/src/crypto/decodeJWTPayload.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/crypto/decodeJWTPayload.ts#L32)
 
 解码 JWT token 的 payload 段
 
@@ -12,15 +12,15 @@ Defined in: [utils/src/crypto/decodeJWTPayload.ts:32](https://github.com/aiao-io
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        | Description                                                         |
-| --------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; | 期望的 payload 结构，由调用方声明（默认 `Record<string, unknown>`） |
 
 ## Parameters
 
-| Parameter | Type     | Description                                   |
-| --------- | -------- | --------------------------------------------- |
-| `token`   | `string` | 形如 `header.payload.signature` 的 JWT 字符串 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `token` | `string` | 形如 `header.payload.signature` 的 JWT 字符串 |
 
 ## Returns
 

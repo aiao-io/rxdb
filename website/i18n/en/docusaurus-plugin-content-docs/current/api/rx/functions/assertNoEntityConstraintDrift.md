@@ -4,15 +4,15 @@
 function assertNoEntityConstraintDrift(report): void;
 ```
 
-Defined in: [rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/constraint-drift.ts#L106)
+Defined in: [rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/constraint-drift.ts#L106)
 
 断言一张实体表没有约束漂移。
 
 ## Parameters
 
-| Parameter | Type                                                                               | Description                                                                                   |
-| --------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `report`  | [`EntityConstraintDriftReport`](/api/rx/interfaces/EntityConstraintDriftReport.md) | 比对输入，见 [EntityConstraintDriftReport](/api/rx/interfaces/EntityConstraintDriftReport.md) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `report` | [`EntityConstraintDriftReport`](/api/rx/interfaces/EntityConstraintDriftReport.md) | 比对输入，见 [EntityConstraintDriftReport](/api/rx/interfaces/EntityConstraintDriftReport.md) |
 
 ## Returns
 

@@ -4,15 +4,15 @@
 function provideRxDB(source): EnvironmentProviders;
 ```
 
-Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/rx.provider.ts#L128)
+Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/rx.provider.ts#L128)
 
 配置 Angular 注入器使用的 RxDB 实例。
 
 ## Parameters
 
-| Parameter | Type                                                       | Description                               |
-| --------- | ---------------------------------------------------------- | ----------------------------------------- |
-| `source`  | [`RxDBSource`](/api/rx-angular/type-aliases/RxDBSource.md) | 数据库实例、Promise，或返回二者之一的工厂 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | [`RxDBSource`](/api/rx-angular/type-aliases/RxDBSource.md) | 数据库实例、Promise，或返回二者之一的工厂 |
 
 ## Returns
 
@@ -36,8 +36,8 @@ Angular 环境 providers
 
 ```typescript
 // 同步工厂（最常见）
-provideRxDB(setup_rx);
+provideRxDB(setup_rx)
 
 // 动态 import：桌面分支不进 web bundle
-provideRxDB(async () => (await import('./setup_rx_desktop')).default());
+provideRxDB(async () => (await import('./setup_rx_desktop')).default())
 ```

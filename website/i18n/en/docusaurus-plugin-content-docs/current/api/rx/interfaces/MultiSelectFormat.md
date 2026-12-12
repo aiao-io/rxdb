@@ -1,6 +1,6 @@
 # MultiSelectFormat
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L133)
+Defined in: [rx/src/entity/cascade-options.interface.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L133)
 
 多项选择。载体是 [StringArrayProperty](/api/rx/interfaces/StringArrayProperty.md)，此时其 `enum` 必填。
 
@@ -9,7 +9,7 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:133](https://github.com/
 ### kind \{#kind\}
 
 ```ts
-kind: 'multiSelect';
+kind: "multiSelect";
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L134)
+Defined in: [rx/src/entity/cascade-options.interface.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L134)

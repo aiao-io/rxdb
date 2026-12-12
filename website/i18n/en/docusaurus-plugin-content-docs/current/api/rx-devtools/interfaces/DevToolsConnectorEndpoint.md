@@ -1,6 +1,6 @@
 # DevToolsConnectorEndpoint
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:109](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L109)
+Defined in: [rx-devtools/src/v2/endpoint.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L109)
 
 connector 侧 v2 端点。
 
@@ -12,11 +12,11 @@ connector 侧 v2 端点。
 readonly inflightDownloads: number;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:119](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L119)
+Defined in: [rx-devtools/src/v2/endpoint.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L119)
 
 在途出站（下载）transfer 数。
 
----
+***
 
 ### inflightRequests \{#inflightrequests\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:119](https://github.com/aiao-io/rx/b
 readonly inflightRequests: number;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:115](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L115)
+Defined in: [rx-devtools/src/v2/endpoint.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L115)
 
 在途 request 数。
 
----
+***
 
 ### inflightTransfers \{#inflighttransfers\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:115](https://github.com/aiao-io/rx/b
 readonly inflightTransfers: number;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:117](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L117)
+Defined in: [rx-devtools/src/v2/endpoint.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L117)
 
 在途入站 transfer 数。
 
----
+***
 
 ### sessionId \{#sessionid\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:117](https://github.com/aiao-io/rx/b
 readonly sessionId: string;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:111](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L111)
+Defined in: [rx-devtools/src/v2/endpoint.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L111)
 
 本端点铸造的 session 身份；构造即固定，握手成功与否都不变。
 
----
+***
 
 ### sessionOpen \{#sessionopen\}
 
@@ -60,7 +60,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:111](https://github.com/aiao-io/rx/b
 readonly sessionOpen: boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:113](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L113)
+Defined in: [rx-devtools/src/v2/endpoint.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L113)
 
 是否已建立并仍持有 v2 session。
 
@@ -72,7 +72,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:113](https://github.com/aiao-io/rx/b
 dispose(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:139](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L139)
+Defined in: [rx-devtools/src/v2/endpoint.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L139)
 
 释放全部计时器、传输与订阅。
 
@@ -80,7 +80,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:139](https://github.com/aiao-io/rx/b
 
 `void`
 
----
+***
 
 ### emitEvent() \{#emitevent\}
 
@@ -88,16 +88,16 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:139](https://github.com/aiao-io/rx/b
 emitEvent(eventType, data): void;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:137](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L137)
+Defined in: [rx-devtools/src/v2/endpoint.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L137)
 
 把 provider 推上来的一条事件发给面板。
 
 #### Parameters
 
-| Parameter   | Type      | Description                                    |
-| ----------- | --------- | ---------------------------------------------- |
-| `eventType` | `string`  | 事件类型；语义由 provider 定义，端点不解释。   |
-| `data`      | `unknown` | 事件载荷；端点不加工，遮罩是 provider 的职责。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `eventType` | `string` | 事件类型；语义由 provider 定义，端点不解释。 |
+| `data` | `unknown` | 事件载荷；端点不加工，遮罩是 provider 的职责。 |
 
 #### Returns
 
@@ -111,7 +111,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:137](https://github.com/aiao-io/rx/b
 不满足发送条件时静默丢弃，且不报错——事件没有 `requestId`，对端没有任何在等的东西，
 回一条错误只会在 `none` 档上凭空造出一条下行帧。
 
----
+***
 
 ### receive() \{#receive\}
 
@@ -119,21 +119,21 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:137](https://github.com/aiao-io/rx/b
 receive(frame): void;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:123](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L123)
+Defined in: [rx-devtools/src/v2/endpoint.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L123)
 
 处理一帧入站数据；非本协议的值一律忽略。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `frame`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `frame` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### start() \{#start\}
 
@@ -141,7 +141,7 @@ Defined in: [rx-devtools/src/v2/endpoint.ts:123](https://github.com/aiao-io/rx/b
 start(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:121](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L121)
+Defined in: [rx-devtools/src/v2/endpoint.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L121)
 
 发出 eager v1 握手，开始协商。
 

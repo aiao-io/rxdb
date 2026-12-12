@@ -4,12 +4,11 @@
 function restoreStateMachine(snapshot, input): RestoreSnapshot;
 ```
 
-Defined in: [rx-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L66)
+Defined in: [rx-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/restore-machine.ts#L66)
 
 纯函数状态机：`(快照, 输入) → 新快照`。
 
 状态转换（US-537 技术笔记「切换用整页重载」表）：
-
 - 启动选择：无活动位置记录时选择新建、装载演示数据或恢复；只有新建与装载才连接；
   恢复失败 / 取消后回到这里或原看板（由宿主按是否有活动位置决定）。
 - 选择备份：文件选择本身不写库；已有库恢复先确认，取消不启动恢复。
@@ -22,10 +21,10 @@ Defined in: [rx-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-
 
 ## Parameters
 
-| Parameter  | Type                                                                    |
-| ---------- | ----------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `snapshot` | [`RestoreSnapshot`](/api/rx-plugin-board/interfaces/RestoreSnapshot.md) |
-| `input`    | [`RestoreInput`](/api/rx-plugin-board/type-aliases/RestoreInput.md)     |
+| `input` | [`RestoreInput`](/api/rx-plugin-board/type-aliases/RestoreInput.md) |
 
 ## Returns
 

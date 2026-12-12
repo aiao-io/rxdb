@@ -1,6 +1,6 @@
 # BulkSyncOptions
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L39)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L39)
 
 批量同步选项
 
@@ -12,17 +12,17 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:39](https://github.com/aiao-io/rx/b
 concurrency?: number;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L76)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L76)
 
 并发限制（只有 concurrent=true 时生效）
 
 #### Default
 
 ```ts
-3;
+3
 ```
 
----
+***
 
 ### concurrent? \{#concurrent\}
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:76](https://github.com/aiao-io/rx/b
 concurrent?: boolean;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L70)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L70)
 
 是否并发执行
 
@@ -41,10 +41,10 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:70](https://github.com/aiao-io/rx/b
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### operation? \{#operation\}
 
@@ -52,17 +52,17 @@ false;
 operation?: "push" | "sync" | "pull";
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L44)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L44)
 
 同步操作类型
 
 #### Default
 
 ```ts
-'sync';
+'sync'
 ```
 
----
+***
 
 ### pull? \{#pull\}
 
@@ -70,11 +70,11 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:44](https://github.com/aiao-io/rx/b
 pull?: PullRepositoryOptions;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L55)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L55)
 
 拉取选项（应用于所有仓库）
 
----
+***
 
 ### push? \{#push\}
 
@@ -82,11 +82,11 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:55](https://github.com/aiao-io/rx/b
 push?: PushRepositoryOptions;
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L60)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L60)
 
 推送选项（应用于所有仓库）
 
----
+***
 
 ### repositories? \{#repositories\}
 
@@ -94,7 +94,7 @@ Defined in: [rx-plugin-sync/src/bulk-sync.ts:60](https://github.com/aiao-io/rx/b
 repositories?: RepositoryIdentifier[];
 ```
 
-Defined in: [rx-plugin-sync/src/bulk-sync.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/bulk-sync.ts#L50)
+Defined in: [rx-plugin-sync/src/bulk-sync.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/bulk-sync.ts#L50)
 
 目标仓库列表
 如果为空，则同步所有启用的仓库

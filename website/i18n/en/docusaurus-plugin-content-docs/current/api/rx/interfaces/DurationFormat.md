@@ -1,6 +1,6 @@
 # DurationFormat
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L112)
+Defined in: [rx/src/entity/cascade-options.interface.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L112)
 
 时长。必须声明单位。
 
@@ -9,12 +9,12 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:112](https://github.com/
 ### kind \{#kind\}
 
 ```ts
-kind: 'duration';
+kind: "duration";
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L113)
+Defined in: [rx/src/entity/cascade-options.interface.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L113)
 
----
+***
 
 ### max? \{#max\}
 
@@ -22,9 +22,9 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:113](https://github.com/
 max?: number;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L116)
+Defined in: [rx/src/entity/cascade-options.interface.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L116)
 
----
+***
 
 ### min? \{#min\}
 
@@ -32,9 +32,9 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:116](https://github.com/
 min?: number;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L115)
+Defined in: [rx/src/entity/cascade-options.interface.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L115)
 
----
+***
 
 ### step? \{#step\}
 
@@ -42,14 +42,14 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:115](https://github.com/
 step?: number;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L117)
+Defined in: [rx/src/entity/cascade-options.interface.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L117)
 
----
+***
 
 ### unit \{#unit\}
 
 ```ts
-unit: 'd' | 'h' | 'min' | 'ms' | 's';
+unit: "d" | "h" | "min" | "ms" | "s";
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L114)
+Defined in: [rx/src/entity/cascade-options.interface.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L114)

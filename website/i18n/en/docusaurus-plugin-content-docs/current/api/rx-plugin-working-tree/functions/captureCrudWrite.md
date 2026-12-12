@@ -1,27 +1,32 @@
 # captureCrudWrite()
 
 ```ts
-function captureCrudWrite<TResult>(port, token, write, businessWrite): Promise<TResult>;
+function captureCrudWrite<TResult>(
+   port, 
+   token, 
+   write, 
+   businessWrite
+): Promise<TResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:448](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L448)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:448](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L448)
 
 把一次普通 CRUD 写入包进工作树捕获的四步（FR-039）
 
 ## Type Parameters
 
-| Type Parameter                                | Description        |
-| --------------------------------------------- | ------------------ |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-tresult"></a> `TResult` | 业务写入的返回类型 |
 
 ## Parameters
 
-| Parameter       | Type                                                                                         | Description                                         |
-| --------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `port`          | [`WorkingTreeCapturePort`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md) | 捕获端口，由调用方绑定到当前事务                    |
-| `token`         | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)           | 调用方在读取 / 实例化实体时捕获的 active 分支 token |
-| `write`         | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)                   | 这一次要捕获的写                                    |
-| `businessWrite` | () => `Promise`&lt;`TResult`&gt;                                                             | **尚未执行**的业务写入                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `port` | [`WorkingTreeCapturePort`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md) | 捕获端口，由调用方绑定到当前事务 |
+| `token` | [`ActiveBranchToken`](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md) | 调用方在读取 / 实例化实体时捕获的 active 分支 token |
+| `write` | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md) | 这一次要捕获的写 |
+| `businessWrite` | () => `Promise`&lt;`TResult`&gt; | **尚未执行**的业务写入 |
 
 ## Returns
 

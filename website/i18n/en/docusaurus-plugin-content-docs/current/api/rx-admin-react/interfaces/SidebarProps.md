@@ -1,6 +1,6 @@
 # SidebarProps
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:107](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-react/src/layout/sidebar.tsx#L107)
+Defined in: [rx-admin-react/src/layout/sidebar.tsx:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L107)
 
 [Sidebar](/api/rx-admin-react/functions/Sidebar.md) 的属性。
 
@@ -12,11 +12,11 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:107](https://github.com/aiao-
 readonly brandIcon?: ReactNode;
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:111](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-react/src/layout/sidebar.tsx#L111)
+Defined in: [rx-admin-react/src/layout/sidebar.tsx:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L111)
 
 品牌图标。
 
----
+***
 
 ### menu \{#menu\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:111](https://github.com/aiao-
 readonly menu: readonly MenuNode<ReactNode>[];
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:109](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-react/src/layout/sidebar.tsx#L109)
+Defined in: [rx-admin-react/src/layout/sidebar.tsx:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L109)
 
 菜单树。
 
----
+***
 
 ### renderMenuExtra? \{#rendermenuextra\}
 
@@ -36,6 +36,6 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:109](https://github.com/aiao-
 readonly renderMenuExtra?: RenderMenuExtra;
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:113](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-react/src/layout/sidebar.tsx#L113)
+Defined in: [rx-admin-react/src/layout/sidebar.tsx:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L113)
 
 菜单项右侧附加内容。

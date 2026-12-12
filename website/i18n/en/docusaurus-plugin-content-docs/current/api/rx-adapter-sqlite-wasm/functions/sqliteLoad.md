@@ -4,15 +4,15 @@
 function sqliteLoad(dbName, options): Promise<SQLiteDBCore>;
 ```
 
-Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:134](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L134)
+Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L134)
 
 加载并初始化 @subframe7536/sqlite-wasm
 
 ## Parameters
 
-| Parameter | Type                |
-| --------- | ------------------- |
-| `dbName`  | `string`            |
+| Parameter | Type |
+| ------ | ------ |
+| `dbName` | `string` |
 | `options` | `LoadModuleOptions` |
 
 ## Returns

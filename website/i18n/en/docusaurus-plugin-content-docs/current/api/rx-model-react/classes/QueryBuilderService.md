@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'QueryBuilderService⟨T⟩'
+sidebar_label: "QueryBuilderService⟨T⟩"
 ---
 
 # QueryBuilderService`<T>`
@@ -11,8 +11,8 @@ QueryBuilder 核心服务
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Constructors
@@ -27,8 +27,8 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter  | Type                                                                                                    | Description                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`QueryBuilderServiceOptions`](/api/rx-model-react/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 查询构建器配置（schema / initialQuery / 嵌套上限等） |
 
 #### Returns
@@ -47,7 +47,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 RxDB Query 格式的 Observable
 
----
+***
 
 ### rootGroup$ \{#rootgroup\}
 
@@ -59,7 +59,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 根规则组的 Observable
 
----
+***
 
 ### state$ \{#state\}
 
@@ -71,7 +71,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 状态变更的 Observable 流
 
----
+***
 
 ### validation$ \{#validation\}
 
@@ -97,16 +97,16 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter        | Type               |
-| ---------------- | ------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `parentGroupId?` | `string` \| `null` |
-| `combinator?`    | `"and"` \| `"or"`  |
+| `combinator?` | `"and"` \| `"or"` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### addRule() \{#addrule\}
 
@@ -120,16 +120,16 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter        | Type                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `parentGroupId?` | `string` \| `null`                                                                          |
-| `rule?`          | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `parentGroupId?` | `string` \| `null` |
+| `rule?` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### clear() \{#clear\}
 
@@ -145,7 +145,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 `void`
 
----
+***
 
 ### destroy() \{#destroy\}
 
@@ -161,7 +161,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 `void`
 
----
+***
 
 ### fromRxDBQuery() \{#fromrxdbquery\}
 
@@ -178,15 +178,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                        |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`   | \| [`QueryBuilderRuleGroup`](/api/rx-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rx-model-react/type-aliases/RuleGroup.md)&lt;`T`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | \| [`QueryBuilderRuleGroup`](/api/rx-model-react/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rx-model-react/type-aliases/RuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### getConfig() \{#getconfig\}
 
@@ -202,7 +202,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderConfig`](/api/rx-model-react/interfaces/QueryBuilderConfig.md)&lt;`T`&gt;
 
----
+***
 
 ### getFields() \{#getfields\}
 
@@ -218,7 +218,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)[]
 
----
+***
 
 ### getMaxNestingLevel() \{#getmaxnestinglevel\}
 
@@ -234,7 +234,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 `number`
 
----
+***
 
 ### getOperatorRegistry() \{#getoperatorregistry\}
 
@@ -250,7 +250,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`OperatorRegistry`](/api/rx-model-react/classes/OperatorRegistry.md)
 
----
+***
 
 ### getState() \{#getstate\}
 
@@ -266,7 +266,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderState`](/api/rx-model-react/interfaces/QueryBuilderState.md)&lt;`T`&gt;
 
----
+***
 
 ### isValid() \{#isvalid\}
 
@@ -282,14 +282,14 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 `boolean`
 
----
+***
 
 ### moveItem() \{#moveitem\}
 
 ```ts
 moveItem(
-   itemId,
-   targetGroupId,
+   itemId, 
+   targetGroupId, 
    targetIndex
 ): void;
 ```
@@ -300,17 +300,17 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
-| `itemId`        | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex`   | `number` |
+| `targetIndex` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -324,15 +324,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `itemId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setFields() \{#setfields\}
 
@@ -347,15 +347,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| `fields`  | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `fields` | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)[] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setMaxNestingLevel() \{#setmaxnestinglevel\}
 
@@ -369,15 +369,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `level`   | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `level` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### toRxDBQuery() \{#torxdbquery\}
 
@@ -393,7 +393,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`RuleGroup`](/api/rx-model-react/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
----
+***
 
 ### updateGroupCombinator() \{#updategroupcombinator\}
 
@@ -407,16 +407,16 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter    | Type              |
-| ------------ | ----------------- |
-| `groupId`    | `string`          |
+| Parameter | Type |
+| ------ | ------ |
+| `groupId` | `string` |
 | `combinator` | `"and"` \| `"or"` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### updateRule() \{#updaterule\}
 
@@ -430,16 +430,16 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 #### Parameters
 
-| Parameter | Type                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                                    |
+| Parameter | Type |
+| ------ | ------ |
+| `ruleId` | `string` |
 | `updates` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model-react/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### validate() \{#validate\}
 

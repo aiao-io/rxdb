@@ -1,6 +1,6 @@
 # RxDBIdentity
 
-Defined in: [rx/src/system/identity-binding.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/identity-binding.ts#L30)
+Defined in: [rx/src/system/identity-binding.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L30)
 
 本地库所属的身份
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/system/identity-binding.ts:30](https://github.com/aiao-io/rx
 readonly scope: string;
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/identity-binding.ts#L41)
+Defined in: [rx/src/system/identity-binding.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L41)
 
 后端标识：同一个身份在不同后端是不同的库
 
@@ -29,10 +29,10 @@ Defined in: [rx/src/system/identity-binding.ts:41](https://github.com/aiao-io/rx
 #### Example
 
 ```ts
-'https://project-a.supabase.co';
+'https://project-a.supabase.co'
 ```
 
----
+***
 
 ### subject \{#subject\}
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/system/identity-binding.ts:41](https://github.com/aiao-io/rx
 readonly subject: string;
 ```
 
-Defined in: [rx/src/system/identity-binding.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/identity-binding.ts#L49)
+Defined in: [rx/src/system/identity-binding.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/identity-binding.ts#L49)
 
 身份：未登录用 [RX\_ANONYMOUS\_SUBJECT](/api/rx/variables/RX_ANONYMOUS_SUBJECT.md)，登录用用户 id
 

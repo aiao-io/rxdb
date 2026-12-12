@@ -4,16 +4,16 @@
 function describeChunk(manifest, index): P2PChunkDescriptor;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L86)
+Defined in: [rx-plugin-p2p/src/chunking.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/chunking.ts#L86)
 
 根据清单返回一个块的描述。
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `manifest` | `Pick`&lt;[`P2PFileManifest`](/api/rx-plugin-p2p/interfaces/P2PFileManifest.md), `"size"` \| `"chunkSize"` \| `"chunkHashes"`&gt; |
-| `index`    | `number`                                                                                                                          |
+| `index` | `number` |
 
 ## Returns
 

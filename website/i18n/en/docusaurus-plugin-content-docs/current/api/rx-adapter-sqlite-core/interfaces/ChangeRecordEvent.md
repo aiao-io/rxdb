@@ -1,6 +1,6 @@
 # ChangeRecordEvent
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L8)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L8)
 
 SQLite update_hook 派发的单行变更事件载荷。
 由各后端 SqliteClient 收集后批量分发给 RxDB 上层。
@@ -13,9 +13,9 @@ SQLite update_hook 派发的单行变更事件载荷。
 dbName: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
 
----
+***
 
 ### rowId \{#rowid\}
 
@@ -23,9 +23,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://githu
 rowId: bigint;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
 
----
+***
 
 ### tableName \{#tablename\}
 
@@ -33,9 +33,9 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://githu
 tableName: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
 
----
+***
 
 ### type \{#type\}
 
@@ -43,4 +43,4 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://githu
 type: SQLiteChangeType;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L9)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L9)

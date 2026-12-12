@@ -4,7 +4,7 @@
 function createAlipayWasmRuntime(my, webAssembly): MiniProgramWasmRuntime;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts#L113)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-wasm.ts#L113)
 
 支付宝逻辑层的 wasm 运行时：按 readAlipayCodePackageWasm 取字节，交给标准 `WebAssembly.instantiate`。
 
@@ -13,10 +13,10 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-wasm.ts:113](https://github
 
 ## Parameters
 
-| Parameter     | Type                                                                                                                                                        | Description                |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `my`          | `Pick`&lt;[`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | 支付宝全局 `my`            |
-| `webAssembly` | [`AlipayStandardWasmApi`](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md)                                                                  | 逻辑层的标准 `WebAssembly` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `my` | `Pick`&lt;[`MiniProgramAlipayApi`](/api/rx-adapter-miniprogram/interfaces/MiniProgramAlipayApi.md), `"base64ToArrayBuffer"` \| `"getFileSystemManager"`&gt; | 支付宝全局 `my` |
+| `webAssembly` | [`AlipayStandardWasmApi`](/api/rx-adapter-miniprogram/interfaces/AlipayStandardWasmApi.md) | 逻辑层的标准 `WebAssembly` |
 
 ## Returns
 

@@ -4,16 +4,16 @@
 function evaluateCondition(ast, selection): boolean;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:468](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/config-condition.ts#L468)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:468](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L468)
 
 求值选择条件：特征未选中 = 该特征的值集合为空。
 
 ## Parameters
 
-| Parameter   | Type                                                              | Description                                                |
-| ----------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
-| `ast`       | [`ConditionAst`](/api/rx-plugin-bom/type-aliases/ConditionAst.md) | 已解析的条件 AST                                           |
-| `selection` | `Record`&lt;`string`, `string`[]&gt;                              | 配置输入（特征 code → 选中值集合；未给的特征按未选中求值） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ast` | [`ConditionAst`](/api/rx-plugin-bom/type-aliases/ConditionAst.md) | 已解析的条件 AST |
+| `selection` | `Record`&lt;`string`, `string`[]&gt; | 配置输入（特征 code → 选中值集合；未给的特征按未选中求值） |
 
 ## Returns
 

@@ -4,15 +4,15 @@
 function getRxDBBackupConstraintFingerprint(rxdb): string;
 ```
 
-Defined in: [rx/src/backup/backup-target.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L44)
+Defined in: [rx/src/backup/backup-target.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup-target.ts#L44)
 
 实体级存储约束指纹（CHECK / 条件唯一索引 / 区间排他），写进清单的 `constraintFingerprint`。
 
 ## Parameters
 
-| Parameter | Type                              | Description        |
-| --------- | --------------------------------- | ------------------ |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 已 `init()` 的实例 |
 
 ## Returns
 

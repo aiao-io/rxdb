@@ -1,6 +1,6 @@
 # RxDBGrantSnapshot
 
-Defined in: [rx/src/grants/grant-snapshot.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L112)
+Defined in: [rx/src/grants/grant-snapshot.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L112)
 
 授权快照：不可变的值
 
@@ -24,11 +24,11 @@ if (snapshot.has(`tenant:${item.tenantId}`, 'edit')) showEditButton();
 readonly grants: readonly RxDBGrant[];
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L128)
+Defined in: [rx/src/grants/grant-snapshot.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L128)
 
 规范化后的授权：按作用域排序，每个作用域的权限名排序去重；未取到时为空
 
----
+***
 
 ### source \{#source\}
 
@@ -36,11 +36,11 @@ Defined in: [rx/src/grants/grant-snapshot.ts:128](https://github.com/aiao-io/rx/
 readonly source: RxDBGrantSource | undefined;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:130](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L130)
+Defined in: [rx/src/grants/grant-snapshot.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L130)
 
 来源；未取到时为 `undefined`
 
----
+***
 
 ### status \{#status\}
 
@@ -48,11 +48,11 @@ Defined in: [rx/src/grants/grant-snapshot.ts:130](https://github.com/aiao-io/rx/
 readonly status: RxDBGrantStatus;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L126)
+Defined in: [rx/src/grants/grant-snapshot.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L126)
 
 快照状态
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -60,11 +60,11 @@ Defined in: [rx/src/grants/grant-snapshot.ts:126](https://github.com/aiao-io/rx/
 readonly updatedAt: Date | undefined;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L132)
+Defined in: [rx/src/grants/grant-snapshot.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L132)
 
 取得时间；未取到时为 `undefined`
 
----
+***
 
 ### UNKNOWN \{#unknown\}
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/grants/grant-snapshot.ts:132](https://github.com/aiao-io/rx/
 readonly static UNKNOWN: RxDBGrantSnapshot;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L117)
+Defined in: [rx/src/grants/grant-snapshot.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L117)
 
 还没取到：判定一律拒绝
 
@@ -84,21 +84,21 @@ Defined in: [rx/src/grants/grant-snapshot.ts:117](https://github.com/aiao-io/rx/
 equals(other): boolean;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L170)
+Defined in: [rx/src/grants/grant-snapshot.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L170)
 
 两份快照的内容是否相同：状态、来源与授权都相同（不比取得时间）
 
 #### Parameters
 
-| Parameter | Type                | Description |
-| --------- | ------------------- | ----------- |
-| `other`   | `RxDBGrantSnapshot` | 另一份快照  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `other` | `RxDBGrantSnapshot` | 另一份快照 |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### has() \{#has\}
 
@@ -106,16 +106,16 @@ Defined in: [rx/src/grants/grant-snapshot.ts:170](https://github.com/aiao-io/rx/
 has(scope, permission): boolean;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:161](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L161)
+Defined in: [rx/src/grants/grant-snapshot.ts:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L161)
 
 调用者在这个作用域上有没有这项权限
 
 #### Parameters
 
-| Parameter    | Type     | Description             |
-| ------------ | -------- | ----------------------- |
-| `scope`      | `string` | 作用域键，如 `tenant:a` |
-| `permission` | `string` | 权限名，如 `edit`       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `scope` | `string` | 作用域键，如 `tenant:a` |
+| `permission` | `string` | 权限名，如 `edit` |
 
 #### Returns
 
@@ -123,29 +123,29 @@ Defined in: [rx/src/grants/grant-snapshot.ts:161](https://github.com/aiao-io/rx/
 
 未取到时恒为 `false`
 
----
+***
 
 ### known() \{#known\}
 
 ```ts
 static known(
-   grants,
-   source,
+   grants, 
+   source, 
    updatedAt
 ): RxDBGrantSnapshot;
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L145)
+Defined in: [rx/src/grants/grant-snapshot.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grant-snapshot.ts#L145)
 
 已取到的快照
 
 #### Parameters
 
-| Parameter   | Type                                                         | Description              |
-| ----------- | ------------------------------------------------------------ | ------------------------ |
-| `grants`    | readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[]    | 调用者在各作用域上的权限 |
-| `source`    | [`RxDBGrantSource`](/api/rx/type-aliases/RxDBGrantSource.md) | 来源                     |
-| `updatedAt` | `Date`                                                       | 取得时间                 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `grants` | readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[] | 调用者在各作用域上的权限 |
+| `source` | [`RxDBGrantSource`](/api/rx/type-aliases/RxDBGrantSource.md) | 来源 |
+| `updatedAt` | `Date` | 取得时间 |
 
 #### Returns
 

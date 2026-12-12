@@ -1,7 +1,11 @@
 # moveListViewItem()
 
 ```ts
-function moveListViewItem<T>(items, index, direction): T[];
+function moveListViewItem<T>(
+   items, 
+   index, 
+   direction
+): T[];
 ```
 
 Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:39
@@ -10,17 +14,17 @@ Defined in: packages/rx-model/dist/entity-list/list-view.d.ts:39
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter   | Type           |
-| ----------- | -------------- |
-| `items`     | readonly `T`[] |
-| `index`     | `number`       |
-| `direction` | `-1` \| `1`    |
+| Parameter | Type |
+| ------ | ------ |
+| `items` | readonly `T`[] |
+| `index` | `number` |
+| `direction` | `-1` \| `1` |
 
 ## Returns
 

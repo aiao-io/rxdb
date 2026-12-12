@@ -1,6 +1,6 @@
 # HttpChangeFeedNotificationReport
 
-Defined in: [rx-adapter-http/src/http.interface.ts:404](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L404)
+Defined in: [rx-adapter-http/src/http.interface.ts:404](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L404)
 
 收到一条**读得懂**的变更通知时的事实（US-023 AC#24）。
 
@@ -21,11 +21,11 @@ Defined in: [rx-adapter-http/src/http.interface.ts:404](https://github.com/aiao-
 clientId?: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:412](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L412)
+Defined in: [rx-adapter-http/src/http.interface.ts:412](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L412)
 
 通知里的发起方 `clientId`；载荷没带时为 `undefined`
 
----
+***
 
 ### entity \{#entity\}
 
@@ -33,11 +33,11 @@ Defined in: [rx-adapter-http/src/http.interface.ts:412](https://github.com/aiao-
 entity: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:408](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L408)
+Defined in: [rx-adapter-http/src/http.interface.ts:408](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L408)
 
 通知里的实体名，原样透出（本客户端没注册的名字也会出现在这里，见 D9）
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -45,11 +45,11 @@ Defined in: [rx-adapter-http/src/http.interface.ts:408](https://github.com/aiao-
 namespace: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:410](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L410)
+Defined in: [rx-adapter-http/src/http.interface.ts:410](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L410)
 
 通知里的命名空间；载荷没带时为 `'public'`
 
----
+***
 
 ### suppressed \{#suppressed\}
 
@@ -57,7 +57,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:410](https://github.com/aiao-
 suppressed: boolean;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L420)
+Defined in: [rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L420)
 
 这条通知是否因为「发起方就是本机」而没有上报失效（D6）。
 
@@ -66,7 +66,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-
 `true` 时本包**没有**调用 `RxDB.invalidateRemoteEntity`——这不是错误，是本机刚写完、
 本地已是最新，再查一次远端纯属白跑。
 
----
+***
 
 ### url \{#url\}
 
@@ -74,6 +74,6 @@ Defined in: [rx-adapter-http/src/http.interface.ts:420](https://github.com/aiao-
 url: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:406](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L406)
+Defined in: [rx-adapter-http/src/http.interface.ts:406](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L406)
 
 通知端点的绝对 URL

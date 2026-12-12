@@ -1,6 +1,6 @@
 # WorktreeView
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L99)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L99)
 
 一个打开着的只读检出位。
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:99](https:/
 readonly id: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L101)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L101)
 
 检出位 id，即登记行的主键
 
----
+***
 
 ### owner \{#owner\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:101](https:
 readonly owner: WorktreeOwner;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L105)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L105)
 
 归属
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:105](https:
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L112)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L112)
 
 只读实例。
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:112](https:
 
 公开写入口抛 `RxDBReadOnlyError`。实体类是主实例的克隆：查询要用 [WorktreeView.entityOf](#entityof) 换过的类。
 
----
+***
 
 ### target \{#target\}
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:112](https:
 readonly target: WorktreeTarget;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L103)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L103)
 
 打开时给的 HEAD
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:103](https:
 close(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L128)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L128)
 
 关闭只读实例、删快照库与登记行；重复调用无副作用
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:128](https:
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### entityOf() \{#entityof\}
 
@@ -80,21 +80,21 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:128](https:
 entityOf<T>(EntityClass): T;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L120)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L120)
 
 主实例的实体类在只读实例上的对应类。
 
 #### Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 #### Parameters
 
-| Parameter     | Type | Description      |
-| ------------- | ---- | ---------------- |
-| `EntityClass` | `T`  | 主实例上的实体类 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityClass` | `T` | 主实例上的实体类 |
 
 #### Returns
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https:
 
 [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md) `incomplete_entities`：快照里没有这个实体
 
----
+***
 
 ### refresh() \{#refresh\}
 
@@ -114,7 +114,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:120](https:
 refresh(): Promise<WorktreeView>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L126)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L126)
 
 按主库现状重建，归属不变。
 
@@ -124,7 +124,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:126](https:
 
 新的视图；本视图随之关闭
 
----
+***
 
 ### release() \{#release\}
 
@@ -132,7 +132,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:126](https:
 release(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:135](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L135)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L135)
 
 只关本处的只读实例、还锁，快照库与登记行留着。
 

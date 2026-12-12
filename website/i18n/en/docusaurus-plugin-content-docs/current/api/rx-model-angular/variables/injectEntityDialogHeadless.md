@@ -1,11 +1,10 @@
 # injectEntityDialogHeadless
 
 ```ts
-const injectEntityDialogHeadless: <TResult, TData>(options) => InjectEntityDialogReturn<TResult, TData> =
-  injectEntityDialog;
+const injectEntityDialogHeadless: <TResult, TData>(options) => InjectEntityDialogReturn<TResult, TData> = injectEntityDialog;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L184)
+Defined in: [rx-model-angular/src/headless/bindings.ts:184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L184)
 
 injectEntityDialogHeadless 的等价命名别名。
 
@@ -13,15 +12,15 @@ injectEntityDialogHeadless 的等价命名别名。
 
 ## Type Parameters
 
-| Type Parameter                                      | Default type |
-| --------------------------------------------------- | ------------ |
-| <a id="type-parameter-__typetresult"></a> `TResult` | `unknown`    |
-| <a id="type-parameter-__typetdata"></a> `TData`     | `unknown`    |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-__typetresult"></a> `TResult` | `unknown` |
+| <a id="type-parameter-__typetdata"></a> `TData` | `unknown` |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`AngularHeadlessOptions`](/api/rx-model-angular/type-aliases/AngularHeadlessOptions.md)&lt;[`EntityDialogControllerOptions`](/api/rx-model-angular/interfaces/EntityDialogControllerOptions.md)&lt;`TData`&gt;&gt; |
 
 ## Returns

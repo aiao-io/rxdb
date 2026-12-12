@@ -1,7 +1,11 @@
 # formDataToEntityChanges()
 
 ```ts
-function formDataToEntityChanges(original, formData, fields): Record<string, unknown>;
+function formDataToEntityChanges(
+   original, 
+   formData, 
+   fields
+): Record<string, unknown>;
 ```
 
 Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:19
@@ -10,11 +14,11 @@ Defined in: packages/rx-model/dist/entity-form/form-data.d.ts:19
 
 ## Parameters
 
-| Parameter  | Type                                                                       | Description  |
-| ---------- | -------------------------------------------------------------------------- | ------------ |
-| `original` | `Record`&lt;`string`, `unknown`&gt;                                        | 原实体对象   |
-| `formData` | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md)     | 表单数据     |
-| `fields`   | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `original` | `Record`&lt;`string`, `unknown`&gt; | 原实体对象 |
+| `formData` | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) | 表单数据 |
+| `fields` | [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] | 表单字段配置 |
 
 ## Returns
 

@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'RxDBMutationsMap⟨T⟩'
+sidebar_label: "RxDBMutationsMap⟨T⟩"
 ---
 
 # RxDBMutationsMap`<T>`
 
-Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L150)
+Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L150)
 
 一次事务内要落库的全部变更，按「建 / 删 / 改」分好组
 
@@ -18,9 +18,9 @@ Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rx/blob/167a80
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                       |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -30,9 +30,9 @@ Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rx/blob/167a80
 create: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L151)
+Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L151)
 
----
+***
 
 ### remove \{#remove\}
 
@@ -40,9 +40,9 @@ Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rx/blob/167a80
 remove: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L152)
+Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L152)
 
----
+***
 
 ### update \{#update\}
 
@@ -50,4 +50,4 @@ Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rx/blob/167a80
 update: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L153)
+Defined in: [rx/src/rx-adapter.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L153)

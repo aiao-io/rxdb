@@ -14,7 +14,7 @@ params?: SQLiteCompatibleType[];
 
 Defined in: packages/rx-adapter-sqlite-core/dist/query/query\_sql.d.ts:20
 
----
+***
 
 ### sql \{#sql\}
 

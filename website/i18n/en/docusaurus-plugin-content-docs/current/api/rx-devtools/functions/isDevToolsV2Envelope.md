@@ -4,15 +4,15 @@
 function isDevToolsV2Envelope(value): value is DevToolsV2EnvelopeShape;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:379](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/wire.ts#L379)
+Defined in: [rx-devtools/src/v2/wire.ts:379](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L379)
 
 宽外层 guard：判断值是否为一条 v2 消息的外壳，**不校验 payload**。
 
 ## Parameters
 
-| Parameter | Type      | Description                                     |
-| --------- | --------- | ----------------------------------------------- |
-| `value`   | `unknown` | 待检查值，通常来自 `postMessage` / Port / IPC。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `unknown` | 待检查值，通常来自 `postMessage` / Port / IPC。 |
 
 ## Returns
 

@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'UseOptions⟨T⟩'
+sidebar_label: "UseOptions⟨T⟩"
 ---
 
 # UseOptions`<T>`
@@ -8,14 +8,14 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T) | Ref<T> | ComputedRef<T>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-vue/src/hooks.ts#L23)
+Defined in: [rx-vue/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L23)
 
 查询选项的入参形态：可以是常量、getter、`Ref` 或 `ComputedRef`。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Remarks

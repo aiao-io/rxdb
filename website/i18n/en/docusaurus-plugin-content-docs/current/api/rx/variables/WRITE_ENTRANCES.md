@@ -1,22 +1,10 @@
 # WRITE_ENTRANCES
 
 ```ts
-const WRITE_ENTRANCES: readonly [
-  'crud',
-  'domain_recompute',
-  'remote_entity_apply',
-  'cleanup_expired',
-  'projection_rewrite',
-  'metadata_only_prefetch',
-  'query_cache_maintenance',
-  'raw_write',
-  'bulk_write',
-  'notify_external_update',
-  'unknown'
-];
+const WRITE_ENTRANCES: readonly ["crud", "domain_recompute", "remote_entity_apply", "cleanup_expired", "projection_rewrite", "metadata_only_prefetch", "query_cache_maintenance", "raw_write", "bulk_write", "notify_external_update", "unknown"];
 ```
 
-Defined in: [rx/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/trusted-write/write-entrance.ts#L28)
+Defined in: [rx/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/write-entrance.ts#L28)
 
 已登记的写入口身份
 

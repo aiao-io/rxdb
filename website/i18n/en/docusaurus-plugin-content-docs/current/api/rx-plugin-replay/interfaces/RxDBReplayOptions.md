@@ -1,6 +1,6 @@
 # RxDBReplayOptions
 
-Defined in: [rx-plugin-replay/src/options.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L32)
+Defined in: [rx-plugin-replay/src/options.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L32)
 
 `rxdb.use(rxDBPluginReplay, options)` 的选项。
 
@@ -12,11 +12,11 @@ Defined in: [rx-plugin-replay/src/options.ts:32](https://github.com/aiao-io/rx/b
 readonly createRecordingDb: ReplayRecordingDbFactory;
 ```
 
-Defined in: [rx-plugin-replay/src/options.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L34)
+Defined in: [rx-plugin-replay/src/options.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L34)
 
 录制库工厂，必填。见 [ReplayRecordingDbFactory](/api/rx-plugin-replay/type-aliases/ReplayRecordingDbFactory.md)。
 
----
+***
 
 ### flush? \{#flush\}
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-replay/src/options.ts:34](https://github.com/aiao-io/rx/b
 readonly flush?: object;
 ```
 
-Defined in: [rx-plugin-replay/src/options.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L43)
+Defined in: [rx-plugin-replay/src/options.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L43)
 
 事件落库节奏：先到哪个条件就冲刷一次。
 
@@ -44,7 +44,7 @@ readonly maxEvents?: number;
 
 最多缓冲条数。@defaultValue 200
 
----
+***
 
 ### limits? \{#limits\}
 
@@ -52,7 +52,7 @@ readonly maxEvents?: number;
 readonly limits?: object;
 ```
 
-Defined in: [rx-plugin-replay/src/options.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L36)
+Defined in: [rx-plugin-replay/src/options.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L36)
 
 体积上限，按 `JSON.stringify` 后的 UTF-8 字节计。超限绝不自动删除旧数据。
 
@@ -72,7 +72,7 @@ readonly storeBytes?: number;
 
 录制库总量上限；达到后拒绝开始新会话。必须 ≥ `sessionBytes`。@defaultValue 128 MiB
 
----
+***
 
 ### record? \{#record\}
 
@@ -80,6 +80,6 @@ readonly storeBytes?: number;
 readonly record?: RxDBReplayRecordOptions;
 ```
 
-Defined in: [rx-plugin-replay/src/options.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L50)
+Defined in: [rx-plugin-replay/src/options.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L50)
 
 脱敏 / 屏蔽选项，`maskAllInputs` 默认 `true`。

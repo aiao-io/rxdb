@@ -17,8 +17,8 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 #### Parameters
 
-| Parameter  | Type                                                                                     | Description                  |
-| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`ValidationServiceOptions`](/api/rx-model-react/interfaces/ValidationServiceOptions.md) | 校验服务配置（自定义规则等） |
 
 #### Returns
@@ -41,7 +41,7 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 [`ValidationRule`](/api/rx-model-react/interfaces/ValidationRule.md)[]
 
----
+***
 
 ### registerRule() \{#registerrule\}
 
@@ -55,15 +55,15 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 #### Parameters
 
-| Parameter | Type                                                                 |
-| --------- | -------------------------------------------------------------------- |
-| `rule`    | [`ValidationRule`](/api/rx-model-react/interfaces/ValidationRule.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rule` | [`ValidationRule`](/api/rx-model-react/interfaces/ValidationRule.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### unregisterRule() \{#unregisterrule\}
 
@@ -77,15 +77,15 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### validateGroup() \{#validategroup\}
 
@@ -99,16 +99,16 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 #### Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `group`   | [`ValidationGroupInput`](/api/rx-model-react/type-aliases/ValidationGroupInput.md)        |
-| `fields`  | `Map`&lt;`string`, [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `group` | [`ValidationGroupInput`](/api/rx-model-react/type-aliases/ValidationGroupInput.md) |
+| `fields` | `Map`&lt;`string`, [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md)&gt; |
 
 #### Returns
 
 [`ValidationResult`](/api/rx-model-react/interfaces/ValidationResult.md)
 
----
+***
 
 ### validateRule() \{#validaterule\}
 
@@ -122,10 +122,10 @@ Defined in: packages/rx-model/dist/query-builder/services/validation.service.d.t
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
-| `rule`    | `ValidationRuleInput`                                              |
-| `field`   | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `rule` | `ValidationRuleInput` |
+| `field` | [`FieldMetadata`](/api/rx-model-react/interfaces/FieldMetadata.md) |
 
 #### Returns
 

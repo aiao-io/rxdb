@@ -4,14 +4,14 @@
 function resolveUiLocale(locale?): UiLocale;
 ```
 
-Defined in: [rx-i18n/src/locale.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/locale.ts#L23)
+Defined in: [rx-i18n/src/locale.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/locale.ts#L23)
 
 将宿主语言归一到当前 UI 支持的语言集合，未知值回退简体中文。
 
 ## Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `locale?` | `string` |
 
 ## Returns

@@ -4,7 +4,7 @@
 type EntityInstance = object;
 ```
 
-Defined in: [rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/types.ts#L12)
+Defined in: [rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/types.ts#L12)
 
 RxDB 实体实例（用于 CRUD 操作）。
 
@@ -19,8 +19,8 @@ RxDB 实体实例（用于 CRUD 操作）。
 
 ## Properties
 
-| Property                      | Modifier   | Type     | Defined in                                    |
-| ----------------------------- | ---------- | -------- | --------------------------------------------- |
+| Property | Modifier | Type | Defined in |
+| ------ | ------ | ------ | ------ |
 | <a id="property-id"></a> `id` | `readonly` | `string` | packages/rx-model/src/entity-list/types.ts:14 |
 
 ## Methods
@@ -31,13 +31,13 @@ RxDB 实体实例（用于 CRUD 操作）。
 remove(): Promise<void>;
 ```
 
-Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/types.ts#L16)
+Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/types.ts#L16)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### save() \{#save\}
 
@@ -45,7 +45,7 @@ Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx
 save(): Promise<void>;
 ```
 
-Defined in: [rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/types.ts#L15)
+Defined in: [rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/types.ts#L15)
 
 #### Returns
 

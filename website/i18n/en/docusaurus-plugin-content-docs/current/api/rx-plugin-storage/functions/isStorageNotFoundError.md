@@ -4,15 +4,15 @@
 function isStorageNotFoundError(error): boolean;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:181](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L181)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L181)
 
 判断错误是否表示「目标不存在」。
 
 ## Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `error`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `error` | `unknown` |
 
 ## Returns
 

@@ -4,15 +4,15 @@
 function exclusionRangeExpressionPG(range): string;
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:230](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L230)
+Defined in: [rx/src/entity/exclusion-constraint.ts:230](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L230)
 
 PG 侧一维区间的 `EXCLUDE` 元素表达式。
 
 ## Parameters
 
-| Parameter | Type                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| `range`   | [`CompiledExclusionRange`](/api/rx/interfaces/CompiledExclusionRange.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `range` | [`CompiledExclusionRange`](/api/rx/interfaces/CompiledExclusionRange.md) |
 
 ## Returns
 

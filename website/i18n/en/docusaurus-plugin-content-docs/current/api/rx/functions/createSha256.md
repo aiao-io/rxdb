@@ -4,7 +4,7 @@
 function createSha256(): Sha256Hasher;
 ```
 
-Defined in: [rx/src/system/sha256.ts:179](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/sha256.ts#L179)
+Defined in: [rx/src/system/sha256.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sha256.ts#L179)
 
 创建增量 SHA-256 摘要器。
 

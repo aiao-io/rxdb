@@ -1,6 +1,6 @@
 # EntityLocalNewEvent
 
-Defined in: [rx/src/rx-events.ts:331](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L331)
+Defined in: [rx/src/rx-events.ts:331](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L331)
 
 本地实体初始化事件
 
@@ -15,12 +15,12 @@ Defined in: [rx/src/rx-events.ts:331](https://github.com/aiao-io/rx/blob/167a80d
 new EntityLocalNewEvent(entities): EntityLocalNewEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L333)
+Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L333)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                           |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entities` | [`RxDBEntityLocalNewEventData`](/api/rx/interfaces/RxDBEntityLocalNewEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -35,14 +35,14 @@ Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rx/blob/167a80d
 readonly entities: RxDBEntityLocalNewEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L333)
+Defined in: [rx/src/rx-events.ts:333](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L333)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'ENTITY_LOCAL_NEW' = ENTITY_LOCAL_NEW_EVENT;
+type: "ENTITY_LOCAL_NEW" = ENTITY_LOCAL_NEW_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:332](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L332)
+Defined in: [rx/src/rx-events.ts:332](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L332)

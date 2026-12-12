@@ -4,15 +4,15 @@
 type RxDBChangeEntityMetadataResolver = (entity, namespace) => EntityMetadata | undefined;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L216)
+Defined in: [rx/src/system/change-codec.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/change-codec.ts#L216)
 
 反查**对端实体**元数据的回调。
 
 ## Parameters
 
-| Parameter   | Type     | Description          |
-| ----------- | -------- | -------------------- |
-| `entity`    | `string` | 对端实体名           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `string` | 对端实体名 |
 | `namespace` | `string` | 对端实体所在命名空间 |
 
 ## Returns

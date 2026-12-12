@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'QueryBuilderControllerOptions⟨T⟩'
+sidebar_label: "QueryBuilderControllerOptions⟨T⟩"
 ---
 
 # QueryBuilderControllerOptions`<T>`
@@ -14,8 +14,8 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:26
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Properties
@@ -34,7 +34,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`config`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#config)
 
----
+***
 
 ### fields? \{#fields\}
 
@@ -50,7 +50,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`fields`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#fields)
 
----
+***
 
 ### i18n? \{#i18n\}
 
@@ -66,7 +66,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`i18n`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#i18n)
 
----
+***
 
 ### initialQuery? \{#initialquery\}
 
@@ -82,7 +82,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`initialQuery`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#initialquery)
 
----
+***
 
 ### initialState? \{#initialstate\}
 
@@ -98,7 +98,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`initialState`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#initialstate)
 
----
+***
 
 ### operatorRegistry? \{#operatorregistry\}
 
@@ -114,7 +114,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`operatorRegistry`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#operatorregistry)
 
----
+***
 
 ### queryConverter? \{#queryconverter\}
 
@@ -130,7 +130,7 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 [`QueryBuilderServiceOptions`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md).[`queryConverter`](/api/rx-model-vue/interfaces/QueryBuilderServiceOptions.md#queryconverter)
 
----
+***
 
 ### readonly? \{#readonly\}
 
@@ -140,7 +140,7 @@ readonly readonly?: boolean;
 
 Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:27
 
----
+***
 
 ### validationService? \{#validationservice\}
 

@@ -1,6 +1,6 @@
 # EntitySyncResolver
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L30)
 
 实体生效同步配置的**唯一**解析入口。
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:30](https://github.com
 readonly databaseSync: SyncOptions | undefined;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L32)
 
 数据库级默认 `sync`（`rxdb.config.sync`）
 
@@ -33,15 +33,15 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:32](https://github.com
 resolve(target): SyncOptions | undefined;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L45)
 
 解析目标实体的生效同步配置。
 
 #### Parameters
 
-| Parameter | Type                                                           | Description        |
-| --------- | -------------------------------------------------------------- | ------------------ |
-| `target`  | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com
 继承数据库默认 `None + local + remote` 时这里的 `type` 仍是 `None`，而 `resolveType`
 判为 `full`。要判同步类型用 `resolveType`，别读这里的 `.type`。
 
----
+***
 
 ### resolveType() \{#resolvetype\}
 
@@ -63,15 +63,15 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:45](https://github.com
 resolveType(target): RepositorySyncType;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L57)
 
 解析目标实体的生效同步类型。
 
 #### Parameters
 
-| Parameter | Type                                                           | Description        |
-| --------- | -------------------------------------------------------------- | ------------------ |
-| `target`  | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`EntitySyncTarget`](/api/rx/type-aliases/EntitySyncTarget.md) | 实体类或实体元数据 |
 
 #### Returns
 

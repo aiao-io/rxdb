@@ -1,7 +1,12 @@
 # collectDeleteWrites()
 
 ```ts
-function collectDeleteWrites(table, columns, nonClearableFields, cellClearable?): object;
+function collectDeleteWrites(
+   table, 
+   columns, 
+   nonClearableFields, 
+   cellClearable?
+): object;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:70
@@ -12,12 +17,12 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts:70
 
 ## Parameters
 
-| Parameter            | Type                             | Description                                             |
-| -------------------- | -------------------------------- | ------------------------------------------------------- |
-| `table`              | `ListTableAll`                   | 目标表格实例                                            |
-| `columns`            | readonly `object`[]              | 列定义列表（读取字段名、单元格类型与列级只读标记）      |
-| `nonClearableFields` | `ReadonlySet`&lt;`string`&gt;    | 禁止清空的字段名集合                                    |
-| `cellClearable?`     | (`record`, `field`) => `boolean` | 业务层回调判断单元格是否可清空，返回 false 跳过该单元格 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
+| `columns` | readonly `object`[] | 列定义列表（读取字段名、单元格类型与列级只读标记） |
+| `nonClearableFields` | `ReadonlySet`&lt;`string`&gt; | 禁止清空的字段名集合 |
+| `cellClearable?` | (`record`, `field`) => `boolean` | 业务层回调判断单元格是否可清空，返回 false 跳过该单元格 |
 
 ## Returns
 

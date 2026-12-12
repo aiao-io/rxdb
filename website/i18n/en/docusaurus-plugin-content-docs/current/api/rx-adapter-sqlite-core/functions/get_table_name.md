@@ -4,16 +4,16 @@
 function get_table_name(name, namespace): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L40)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L40)
 
 拼主表集的物理名：`<命名空间>$<逻辑名>`。
 
 ## Parameters
 
-| Parameter   | Type     | Description |
-| ----------- | -------- | ----------- |
-| `name`      | `string` | 逻辑名      |
-| `namespace` | `string` | 命名空间    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 逻辑名 |
+| `namespace` | `string` | 命名空间 |
 
 ## Returns
 

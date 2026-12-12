@@ -1,6 +1,6 @@
 # UseEntityDetailResult
 
-Defined in: [rx-model-vue/src/headless.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L109)
+Defined in: [rx-model-vue/src/headless.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/headless.ts#L109)
 
 UseEntityDetailResult 的控制器与响应式快照。
 
@@ -12,9 +12,9 @@ UseEntityDetailResult 的控制器与响应式快照。
 readonly controller: EntityDetailController;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L110)
+Defined in: [rx-model-vue/src/headless.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/headless.ts#L110)
 
----
+***
 
 ### snapshot \{#snapshot\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-model-vue/src/headless.ts:110](https://github.com/aiao-io/rx/blo
 readonly snapshot: ShallowRef<EntityDetailSnapshot>;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L111)
+Defined in: [rx-model-vue/src/headless.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/headless.ts#L111)

@@ -1,6 +1,6 @@
 # WorkingTreeCaptureMountPoint
 
-Defined in: [rx/src/capture/capture-mount-points.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L58)
+Defined in: [rx/src/capture/capture-mount-points.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L58)
 
 一条必须挂载工作树捕获的写原语。
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:58](https://github.com/aiao-
 readonly host: string;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L39)
+Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L39)
 
 声明该方法的抽象基类名
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-
 
 [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md).[`host`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md#host)
 
----
+***
 
 ### method \{#method\}
 
@@ -37,7 +37,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-
 readonly method: keyof RawWritePrimitives;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L63)
+Defined in: [rx/src/capture/capture-mount-points.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L63)
 
 这一行挂的是哪个写原语
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:63](https://github.com/aiao-
 
 [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md).[`method`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md#method)
 
----
+***
 
 ### ordinal \{#ordinal\}
 
@@ -53,11 +53,11 @@ Defined in: [rx/src/capture/capture-mount-points.ts:63](https://github.com/aiao-
 readonly ordinal: WorkingTreeCaptureMountPointOrdinal;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L60)
+Defined in: [rx/src/capture/capture-mount-points.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L60)
 
 对应契约 §1 表格的第几行
 
----
+***
 
 ### parameters \{#parameters\}
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:60](https://github.com/aiao-
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L45)
+Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L45)
 
 形参名，按声明顺序；可选标记与类型不参与
 
@@ -73,7 +73,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-
 
 [`WorkingTreeWritePrimitiveSignature`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md).[`parameters`](/api/rx/interfaces/WorkingTreeWritePrimitiveSignature.md#parameters)
 
----
+***
 
 ### why \{#why\}
 
@@ -81,6 +81,6 @@ Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-
 readonly why: string;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L66)
+Defined in: [rx/src/capture/capture-mount-points.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L66)
 
 为什么必须挂——注册表本身要能当文档读

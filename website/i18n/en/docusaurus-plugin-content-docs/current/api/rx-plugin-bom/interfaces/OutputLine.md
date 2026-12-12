@@ -1,6 +1,6 @@
 # OutputLine
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:167](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L167)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L167)
 
 一条产出量（副产、废料与联产品均不进入投入需求行）。
 
@@ -9,12 +9,12 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:167](https://github.com/aia
 ### direction \{#direction\}
 
 ```ts
-direction: 'by_product' | 'scrap_out' | 'produce';
+direction: "by_product" | "scrap_out" | "produce";
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:170](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L170)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L170)
 
----
+***
 
 ### itemId \{#itemid\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:170](https://github.com/aia
 itemId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:169](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L169)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L169)
 
----
+***
 
 ### path \{#path\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:169](https://github.com/aia
 path: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:168](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L168)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L168)
 
----
+***
 
 ### qty \{#qty\}
 
@@ -42,11 +42,11 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:168](https://github.com/aia
 qty: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:172](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L172)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L172)
 
 产出量（规范十进制串，行 UoM）。
 
----
+***
 
 ### uom \{#uom\}
 
@@ -54,4 +54,4 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:172](https://github.com/aia
 uom: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:173](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/explosion.ts#L173)
+Defined in: [rx-plugin-bom/src/quantity/explosion.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L173)

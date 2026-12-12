@@ -4,14 +4,14 @@
 function sqliteLoad(options?): Promise<Oo1Static>;
 ```
 
-Defined in: [rx-adapter-sqlite/src/sqlite-official-load.utils.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite/src/sqlite-official-load.utils.ts#L43)
+Defined in: [rx-adapter-sqlite/src/sqlite-official-load.utils.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite/src/sqlite-official-load.utils.ts#L43)
 
 加载并缓存官方 sqlite-wasm 的 oo1 模块。
 
 ## Parameters
 
-| Parameter  | Type                                                                            | Description                            |
-| ---------- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`SqliteLoadOptions`](/api/rx-adapter-sqlite/type-aliases/SqliteLoadOptions.md) | WASM 资源、日志、OPFS 与客户端性能选项 |
 
 ## Returns

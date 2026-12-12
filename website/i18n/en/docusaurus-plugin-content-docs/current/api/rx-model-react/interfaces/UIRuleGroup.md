@@ -1,6 +1,6 @@
 # UIRuleGroup
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L18)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L18)
 
 UI 规则组（宽松类型）。
 
@@ -9,12 +9,12 @@ UI 规则组（宽松类型）。
 ### combinator \{#combinator\}
 
 ```ts
-combinator: 'and' | 'or';
+combinator: "and" | "or";
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L20)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L20)
 
----
+***
 
 ### id \{#id\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:20](ht
 id: string;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L19)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L19)
 
----
+***
 
 ### rules \{#rules\}
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:19](ht
 rules: (UIRule | UIRuleGroup)[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L21)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L21)

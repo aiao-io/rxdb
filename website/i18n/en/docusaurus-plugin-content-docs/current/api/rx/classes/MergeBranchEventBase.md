@@ -1,6 +1,6 @@
 # MergeBranchEventBase
 
-Defined in: [rx/src/rx-events.ts:451](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L451)
+Defined in: [rx/src/rx-events.ts:451](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L451)
 
 三个分支合并事件的共同载荷
 
@@ -23,13 +23,13 @@ Defined in: [rx/src/rx-events.ts:451](https://github.com/aiao-io/rx/blob/167a80d
 new MergeBranchEventBase(sourceBranch, targetBranch): MergeBranchEventBase;
 ```
 
-Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L452)
+Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L452)
 
 #### Parameters
 
-| Parameter      | Type     | Description  |
-| -------------- | -------- | ------------ |
-| `sourceBranch` | `string` | 源分支名称   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sourceBranch` | `string` | 源分支名称 |
 | `targetBranch` | `string` | 目标分支名称 |
 
 #### Returns
@@ -44,11 +44,11 @@ Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/167a80d
 readonly sourceBranch: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L454)
+Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L454)
 
 源分支名称
 
----
+***
 
 ### targetBranch \{#targetbranch\}
 
@@ -56,6 +56,6 @@ Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/167a80d
 readonly targetBranch: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L456)
+Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L456)
 
 目标分支名称

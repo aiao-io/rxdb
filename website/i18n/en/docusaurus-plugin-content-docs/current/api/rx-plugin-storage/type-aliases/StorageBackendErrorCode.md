@@ -1,18 +1,18 @@
 # StorageBackendErrorCode
 
 ```ts
-type StorageBackendErrorCode =
-  | 'backend_unavailable'
-  | 'invalid_physical_name'
-  | 'name_too_long'
-  | 'permission_denied'
-  | 'disk_full'
-  | 'write_aborted'
-  | 'adapter_mismatch'
-  | 'backend_internal_error';
+type StorageBackendErrorCode = 
+  | "backend_unavailable"
+  | "invalid_physical_name"
+  | "name_too_long"
+  | "permission_denied"
+  | "disk_full"
+  | "write_aborted"
+  | "adapter_mismatch"
+  | "backend_internal_error";
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/errors.ts#L170)
+Defined in: [rx-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L170)
 
 后端（含桌面 host）失败的稳定判别码。
 

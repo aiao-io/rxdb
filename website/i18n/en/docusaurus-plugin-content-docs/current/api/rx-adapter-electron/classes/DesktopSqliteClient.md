@@ -58,10 +58,10 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description    |
-| --------- | ---------------------------------------------------------------------------------- | -------------- |
-| `type`    | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 关心的变更类型 |
-| `handler` | (`event`) => `void`                                                                | 事件回调       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | [`SQLiteChangeType`](/api/rx-adapter-sqlite-core/enumerations/SQLiteChangeType.md) | 关心的变更类型 |
+| `handler` | (`event`) => `void` | 事件回调 |
 
 #### Returns
 
@@ -80,7 +80,7 @@ Promise，注册方一律 `await`，否则监听可能尚未生效就开始写�
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`addEventListener`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#addeventlistener)
 
----
+***
 
 ### beginSystemMigrationTransactionSql() \{#beginsystemmigrationtransactionsql\}
 
@@ -102,7 +102,7 @@ host 在 `open` 应答里给出的语句
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginSystemMigrationTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#beginsystemmigrationtransactionsql)
 
----
+***
 
 ### beginTransactionSql() \{#begintransactionsql\}
 
@@ -124,7 +124,7 @@ host 在 `open` 应答里给出的语句
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`beginTransactionSql`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#begintransactionsql)
 
----
+***
 
 ### describeBlankDatabase() \{#describeblankdatabase\}
 
@@ -152,7 +152,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`describeBlankDatabase`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#describeblankdatabase)
 
----
+***
 
 ### disconnect() \{#disconnect\}
 
@@ -190,7 +190,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`disconnect`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#disconnect)
 
----
+***
 
 ### execute() \{#execute\}
 
@@ -204,9 +204,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter   | Type                                                                                         | Description  |
-| ----------- | -------------------------------------------------------------------------------------------- | ------------ |
-| `sql`       | `string`                                                                                     | 待执行的 SQL |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `sql` | `string` | 待执行的 SQL |
 | `bindings?` | [`SQLiteCompatibleType`](/api/rx-adapter-sqlite-core/type-aliases/SQLiteCompatibleType.md)[] | 位置绑定参数 |
 
 #### Returns
@@ -223,7 +223,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`execute`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#execute)
 
----
+***
 
 ### setChangeEventsMuted() \{#setchangeeventsmuted\}
 
@@ -237,9 +237,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter | Type      | Description                         |
-| --------- | --------- | ----------------------------------- |
-| `muted`   | `boolean` | `true` 时 host 不再采集本会话的变更 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `muted` | `boolean` | `true` 时 host 不再采集本会话的变更 |
 
 #### Returns
 
@@ -258,7 +258,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`setChangeEventsMuted`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#setchangeeventsmuted)
 
----
+***
 
 ### version() \{#version\}
 
@@ -280,14 +280,14 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 [`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md).[`version`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md#version)
 
----
+***
 
 ### connect() \{#connect\}
 
 ```ts
 static connect(
-   transport,
-   storage,
+   transport, 
+   storage, 
    options?
 ): Promise<DesktopSqliteClient>;
 ```
@@ -298,11 +298,11 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter   | Type                                                                                              | Description                           |
-| ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `transport` | [`DesktopHostTransport`](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md)             | 由 preload 或 worker 桥接提供的传输层 |
-| `storage`   | [`DesktopSqliteFileStorage`](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md)     | 桌面存储配置                          |
-| `options?`  | [`DesktopSqliteClientOptions`](/api/rx-adapter-electron/interfaces/DesktopSqliteClientOptions.md) | 可选行为参数                          |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `transport` | [`DesktopHostTransport`](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md) | 由 preload 或 worker 桥接提供的传输层 |
+| `storage` | [`DesktopSqliteFileStorage`](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md) | 桌面存储配置 |
+| `options?` | [`DesktopSqliteClientOptions`](/api/rx-adapter-electron/interfaces/DesktopSqliteClientOptions.md) | 可选行为参数 |
 
 #### Returns
 
@@ -314,7 +314,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 [RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 未注入传输层、配置非法或 host 打开失败时
 
----
+***
 
 ### drop() \{#drop\}
 
@@ -328,10 +328,10 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Parameters
 
-| Parameter   | Type                                                                                          | Description                           |
-| ----------- | --------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `transport` | [`DesktopHostTransport`](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md)         | 由 preload 或 worker 桥接提供的传输层 |
-| `storage`   | [`DesktopSqliteFileStorage`](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md) | 要删的库                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `transport` | [`DesktopHostTransport`](/api/rx-adapter-electron/interfaces/DesktopHostTransport.md) | 由 preload 或 worker 桥接提供的传输层 |
+| `storage` | [`DesktopSqliteFileStorage`](/api/rx-adapter-electron/interfaces/DesktopSqliteFileStorage.md) | 要删的库 |
 
 #### Returns
 

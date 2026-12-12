@@ -4,14 +4,14 @@
 type TransactionFun = (executor) => Promise<unknown>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L163)
+Defined in: [rx/src/rx-adapter.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L163)
 
 事务回调函数。
 
 ## Parameters
 
-| Parameter  | Type                                                               |
-| ---------- | ------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md) |
 
 ## Returns

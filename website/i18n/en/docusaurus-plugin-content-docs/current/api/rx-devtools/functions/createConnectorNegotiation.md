@@ -4,15 +4,15 @@
 function createConnectorNegotiation(ports): DevToolsConnectorNegotiation;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:254](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/negotiation-connector.ts#L254)
+Defined in: [rx-devtools/src/v2/negotiation-connector.ts:254](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L254)
 
 创建 connector 侧协商机。
 
 ## Parameters
 
-| Parameter | Type                                                                                                    | Description                                        |
-| --------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `ports`   | [`DevToolsConnectorNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | 收发回调、时钟、本地可信配置与 eager legacy 握手。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ports` | [`DevToolsConnectorNegotiationPorts`](/api/rx-devtools/interfaces/DevToolsConnectorNegotiationPorts.md) | 收发回调、时钟、本地可信配置与 eager legacy 握手。 |
 
 ## Returns
 

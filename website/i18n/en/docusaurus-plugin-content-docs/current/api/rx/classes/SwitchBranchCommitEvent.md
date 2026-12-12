@@ -1,6 +1,6 @@
 # SwitchBranchCommitEvent
 
-Defined in: [rx/src/rx-events.ts:435](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L435)
+Defined in: [rx/src/rx-events.ts:435](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L435)
 
 分支切换提交事件
 
@@ -16,13 +16,13 @@ Defined in: [rx/src/rx-events.ts:435](https://github.com/aiao-io/rx/blob/167a80d
 new SwitchBranchCommitEvent(branchName): SwitchBranchCommitEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L423)
+Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
-| Parameter    | Type     | Description |
-| ------------ | -------- | ----------- |
-| `branchName` | `string` | 分支名称    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `branchName` | `string` | 分支名称 |
 
 #### Returns
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/167a80d
 readonly branchName: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L425)
+Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L425)
 
 分支名称
 
@@ -48,12 +48,12 @@ Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/167a80d
 
 [`SwitchBranchEventBase`](/api/rx/classes/SwitchBranchEventBase.md).[`branchName`](/api/rx/classes/SwitchBranchEventBase.md#branchname)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'SWITCH_BRANCH_COMMIT' = SWITCH_BRANCH_COMMIT;
+type: "SWITCH_BRANCH_COMMIT" = SWITCH_BRANCH_COMMIT;
 ```
 
-Defined in: [rx/src/rx-events.ts:436](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L436)
+Defined in: [rx/src/rx-events.ts:436](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L436)

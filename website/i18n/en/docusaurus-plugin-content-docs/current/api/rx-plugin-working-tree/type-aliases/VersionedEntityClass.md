@@ -1,10 +1,10 @@
 # VersionedEntityClass
 
 ```ts
-type VersionedEntityClass = 'tracked' | 'untracked';
+type VersionedEntityClass = "tracked" | "untracked";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L61)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L61)
 
 实体在版本化域中的归类
 

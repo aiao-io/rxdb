@@ -1,6 +1,6 @@
 # AsyncQueueExecutor
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L38)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L38)
 
 有并发上限的异步任务队列。
 
@@ -23,13 +23,13 @@ await executor.waitForAll();
 new AsyncQueueExecutor(maxConcurrent?): AsyncQueueExecutor;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L49)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L49)
 
 #### Parameters
 
-| Parameter        | Type     | Default value | Description      |
-| ---------------- | -------- | ------------- | ---------------- |
-| `maxConcurrent?` | `number` | `3`           | 并发上限，默认 3 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `maxConcurrent?` | `number` | `3` | 并发上限，默认 3 |
 
 #### Returns
 
@@ -47,7 +47,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:49](https://github.com/aiao-i
 addTask<T>(task, id?): Promise<T>;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L65)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L65)
 
 入队一个任务，返回其结果。
 
@@ -56,26 +56,26 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:65](https://github.com/aiao-i
 
 #### Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 #### Parameters
 
-| Parameter | Type                                          | Description                      |
-| --------- | --------------------------------------------- | -------------------------------- |
-| `task`    | () => `T` \| `Promise`&lt;`T`&gt;             | 任务函数，可返回同步值或 Promise |
-| `id?`     | [`TaskId`](/api/utils/type-aliases/TaskId.md) | 可选去重标识                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `task` | () => `T` \| `Promise`&lt;`T`&gt; | 任务函数，可返回同步值或 Promise |
+| `id?` | [`TaskId`](/api/utils/type-aliases/TaskId.md) | 可选去重标识 |
 
 #### Returns
 
 `Promise`&lt;`T`&gt;
 
 任务结果；任务抛错时以同一个异常 reject；
-排队期间被 [AsyncQueueExecutor.clearQueue](#clearqueue) 取消时以
-`Error('Task cancelled: queue cleared')` reject
+         排队期间被 [AsyncQueueExecutor.clearQueue](#clearqueue) 取消时以
+         `Error('Task cancelled: queue cleared')` reject
 
----
+***
 
 ### clearQueue() \{#clearqueue\}
 
@@ -83,7 +83,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:65](https://github.com/aiao-i
 clearQueue(): void;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L125)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L125)
 
 清空**尚未开始**的任务。
 
@@ -94,7 +94,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:125](https://github.com/aiao-
 
 `void`
 
----
+***
 
 ### getQueuedCount() \{#getqueuedcount\}
 
@@ -102,7 +102,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:125](https://github.com/aiao-
 getQueuedCount(): number;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L163)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L163)
 
 仍在排队的任务数。
 
@@ -112,7 +112,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:163](https://github.com/aiao-
 
 排队中的任务数，等价于 `getStatus().queued`
 
----
+***
 
 ### getRunningCount() \{#getrunningcount\}
 
@@ -120,7 +120,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:163](https://github.com/aiao-
 getRunningCount(): number;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:154](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L154)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L154)
 
 正在执行的任务数。
 
@@ -130,7 +130,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:154](https://github.com/aiao-
 
 执行中的任务数，等价于 `getStatus().running`
 
----
+***
 
 ### getStatus() \{#getstatus\}
 
@@ -138,7 +138,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:154](https://github.com/aiao-
 getStatus(): ExecutorStatus;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L98)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L98)
 
 读取当前队列状态的快照。
 
@@ -148,7 +148,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:98](https://github.com/aiao-i
 
 执行中 / 排队中数量与当前并发上限；返回的是普通对象，不随后续变化更新
 
----
+***
 
 ### setMaxConcurrent() \{#setmaxconcurrent\}
 
@@ -156,7 +156,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:98](https://github.com/aiao-i
 setMaxConcurrent(newMax): void;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L114)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L114)
 
 调整并发上限。
 
@@ -164,9 +164,9 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:114](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter | Type     | Description  |
-| --------- | -------- | ------------ |
-| `newMax`  | `number` | 新的并发上限 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `newMax` | `number` | 新的并发上限 |
 
 #### Returns
 
@@ -176,7 +176,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:114](https://github.com/aiao-
 
 `RangeError` `newMax` 不是正的安全整数
 
----
+***
 
 ### waitForAll() \{#waitforall\}
 
@@ -184,7 +184,7 @@ Defined in: [utils/src/async/AsyncQueueExecutor.ts:114](https://github.com/aiao-
 waitForAll(): Promise<void>;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L144)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/AsyncQueueExecutor.ts#L144)
 
 等待队列排空。
 

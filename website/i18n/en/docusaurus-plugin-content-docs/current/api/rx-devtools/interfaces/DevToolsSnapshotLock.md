@@ -1,6 +1,6 @@
 # DevToolsSnapshotLock
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L47)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L47)
 
 storage 全局独占锁。
 
@@ -12,22 +12,22 @@ storage 全局独占锁。
 run<TValue>(signal, task): Promise<DevToolsSnapshotLockResult<TValue>>;
 ```
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L60)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L60)
 
 取得独占锁并在锁内运行 `task`。
 
 #### Type Parameters
 
-| Type Parameter                              |
-| ------------------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-tvalue"></a> `TValue` |
 
 #### Parameters
 
-| Parameter | Type                            | Description      |
-| --------- | ------------------------------- | ---------------- |
-| `signal`  | `AbortSignal`                   | 中止信号。       |
-| `task`    | () => `Promise`&lt;`TValue`&gt; | 锁内执行的物化。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `signal` | `AbortSignal` | 中止信号。 |
+| `task` | () => `Promise`&lt;`TValue`&gt; | 锁内执行的物化。 |
 
 #### Returns
 

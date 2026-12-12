@@ -4,16 +4,16 @@
 function foldWorkingTreeEntry(existing, write): FoldOutcome;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L236)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L236)
 
 把一次捕获折进已有的工作树单元
 
 ## Parameters
 
-| Parameter  | Type                                                                                                     | Description                                  |
-| ---------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `existing` | \| [`WorkingTreeEntryRow`](/api/rx-plugin-working-tree/interfaces/WorkingTreeEntryRow.md) \| `undefined` | 该实体已有的未提交单元；没有则传 `undefined` |
-| `write`    | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)                               | 这一次被捕获的写                             |
+| `write` | [`CapturedWrite`](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md) | 这一次被捕获的写 |
 
 ## Returns
 

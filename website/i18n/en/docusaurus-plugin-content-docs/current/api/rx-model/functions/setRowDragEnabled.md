@@ -4,16 +4,16 @@
 function setRowDragEnabled(table, enabled): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L87)
+Defined in: [rx-model/src/entity-table/vtable/table-row-move.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-row-move.ts#L87)
 
 运行时开关表格的行拖动手柄
 
 ## Parameters
 
-| Parameter | Type           | Description                                              |
-| --------- | -------------- | -------------------------------------------------------- |
-| `table`   | `ListTableAll` | 目标表格实例（建表时需开启 `rowSeriesNumber.dragOrder`） |
-| `enabled` | `boolean`      | `false` 时所有行都不显示手柄                             |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例（建表时需开启 `rowSeriesNumber.dragOrder`） |
+| `enabled` | `boolean` | `false` 时所有行都不显示手柄 |
 
 ## Returns
 

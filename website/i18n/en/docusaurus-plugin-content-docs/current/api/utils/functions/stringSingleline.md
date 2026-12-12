@@ -4,16 +4,16 @@
 function stringSingleline(value): string;
 ```
 
-Defined in: [utils/src/string/stringSingleline.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/stringSingleline.ts#L17)
+Defined in: [utils/src/string/stringSingleline.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/stringSingleline.ts#L17)
 
 将多行文本转换为单行文本，移除多余的空白字符
 去除首尾空白，并将连续的空白字符替换为单个空格
 
 ## Parameters
 
-| Parameter | Type     | Description    |
-| --------- | -------- | -------------- |
-| `value`   | `string` | 要处理的字符串 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `value` | `string` | 要处理的字符串 |
 
 ## Returns
 

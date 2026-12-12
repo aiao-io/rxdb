@@ -4,15 +4,15 @@
 function computeThemeStyle(prefs): Record<string, string>;
 ```
 
-Defined in: [rx-admin/src/theme/style.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/style.ts#L40)
+Defined in: [rx-admin/src/theme/style.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/style.ts#L40)
 
 计算要写入根节点 `style` 的覆盖项（自定义属性或普通 CSS 属性名）。
 
 ## Parameters
 
-| Parameter | Type                                                               | Description |
-| --------- | ------------------------------------------------------------------ | ----------- |
-| `prefs`   | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `prefs` | [`AdminPreferences`](/api/rx-admin/interfaces/AdminPreferences.md) | 偏好。 |
 
 ## Returns
 

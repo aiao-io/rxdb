@@ -4,16 +4,16 @@
 function getDisplayNamePath(tree, value): string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/field-tree.ts:380](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L380)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:380](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/field-tree.ts#L380)
 
 获取完整的 displayName 路径
 
 ## Parameters
 
-| Parameter | Type                                                           | Description                       |
-| --------- | -------------------------------------------------------------- | --------------------------------- |
-| `tree`    | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | 字段树                            |
-| `value`   | `string`                                                       | 字段路径（如 `orders.createdAt`） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `tree` | [`FieldTreeNode`](/api/rx-model/interfaces/FieldTreeNode.md)[] | 字段树 |
+| `value` | `string` | 字段路径（如 `orders.createdAt`） |
 
 ## Returns
 

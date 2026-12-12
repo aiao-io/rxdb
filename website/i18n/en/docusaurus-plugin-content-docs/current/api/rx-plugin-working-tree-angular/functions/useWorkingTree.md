@@ -4,7 +4,7 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:180](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree-angular/src/use-working-tree.ts#L180)
+Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-working-tree.ts#L180)
 
 读写当前数据库的工作树。
 

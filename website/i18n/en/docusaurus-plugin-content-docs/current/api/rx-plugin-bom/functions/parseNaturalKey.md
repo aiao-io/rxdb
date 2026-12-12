@@ -4,16 +4,16 @@
 function parseNaturalKey(key): object;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L222)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L222)
 
 把自然键文本解析回层与标识列段（[naturalKeyFor](/api/rx-plugin-bom/functions/naturalKeyFor.md) 的逆操作；
 判环时从库内键集还原物料边用）。
 
 ## Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `key`     | `string` | 自然键文本  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | `string` | 自然键文本 |
 
 ## Returns
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:222](https://github.co
 ### kind
 
 ```ts
-kind:
+kind: 
   | "item"
   | "revision"
   | "header"

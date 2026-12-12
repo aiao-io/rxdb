@@ -1,23 +1,23 @@
 # EntityPropertyMetadata
 
 ```ts
-type EntityPropertyMetadata =
-  | SetRequired<UUIDProperty, 'columnName'>
-  | SetRequired<StringProperty, 'columnName'>
-  | SetRequired<EnumProperty, 'columnName'>
-  | SetRequired<NumberProperty, 'columnName'>
-  | SetRequired<IntegerProperty, 'columnName'>
-  | SetRequired<BigIntProperty, 'columnName'>
-  | SetRequired<BinaryProperty, 'columnName'>
-  | SetRequired<DateProperty, 'columnName'>
-  | SetRequired<BooleanProperty, 'columnName'>
-  | SetRequired<StringArrayProperty, 'columnName'>
-  | SetRequired<NumberArrayProperty, 'columnName'>
-  | SetRequired<JSONProperty, 'columnName'>
-  | SetRequired<KeyValueProperty, 'columnName'>;
+type EntityPropertyMetadata = 
+  | SetRequired<UUIDProperty, "columnName">
+  | SetRequired<StringProperty, "columnName">
+  | SetRequired<EnumProperty, "columnName">
+  | SetRequired<NumberProperty, "columnName">
+  | SetRequired<IntegerProperty, "columnName">
+  | SetRequired<BigIntProperty, "columnName">
+  | SetRequired<BinaryProperty, "columnName">
+  | SetRequired<DateProperty, "columnName">
+  | SetRequired<BooleanProperty, "columnName">
+  | SetRequired<StringArrayProperty, "columnName">
+  | SetRequired<NumberArrayProperty, "columnName">
+  | SetRequired<JSONProperty, "columnName">
+  | SetRequired<KeyValueProperty, "columnName">;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:496](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L496)
+Defined in: [rx/src/entity/property-types.interface.ts:496](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L496)
 
 归一化之后的字段元数据联合类型
 

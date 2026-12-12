@@ -1,6 +1,6 @@
 # RxDBReplayError
 
-Defined in: [rx-plugin-replay/src/errors.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-replay/src/errors.ts#L31)
+Defined in: [rx-plugin-replay/src/errors.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/errors.ts#L31)
 
 `@aiao/rx-plugin-replay` 抛出的全部业务错误。
 
@@ -18,21 +18,21 @@ Defined in: [rx-plugin-replay/src/errors.ts:31](https://github.com/aiao-io/rx/bl
 
 ```ts
 new RxDBReplayError(
-   code,
-   message,
+   code, 
+   message, 
    options?
 ): RxDBReplayError;
 ```
 
-Defined in: [rx-plugin-replay/src/errors.ts:39](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-replay/src/errors.ts#L39)
+Defined in: [rx-plugin-replay/src/errors.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/errors.ts#L39)
 
 #### Parameters
 
-| Parameter  | Type                                                                               | Description                                                    |
-| ---------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `code`     | [`RxDBReplayErrorCode`](/api/rx-plugin-replay/type-aliases/RxDBReplayErrorCode.md) | 可判别原因                                                     |
-| `message`  | `string`                                                                           | 给人看的说明                                                   |
-| `options?` | `ErrorOptions`                                                                     | 透传给 `Error`；`cause` 指向触发它的原错误（如录制库连接失败） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `code` | [`RxDBReplayErrorCode`](/api/rx-plugin-replay/type-aliases/RxDBReplayErrorCode.md) | 可判别原因 |
+| `message` | `string` | 给人看的说明 |
+| `options?` | `ErrorOptions` | 透传给 `Error`；`cause` 指向触发它的原错误（如录制库连接失败） |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### code \{#code\}
 
@@ -64,11 +64,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: RxDBReplayErrorCode;
 ```
 
-Defined in: [rx-plugin-replay/src/errors.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-replay/src/errors.ts#L40)
+Defined in: [rx-plugin-replay/src/errors.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/errors.ts#L40)
 
 可判别原因
 
----
+***
 
 ### message \{#message\}
 
@@ -82,7 +82,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -90,13 +90,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "RxDBReplayError" = 'RxDBReplayError';
 ```
 
-Defined in: [rx-plugin-replay/src/errors.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-replay/src/errors.ts#L32)
+Defined in: [rx-plugin-replay/src/errors.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/errors.ts#L32)
 
 #### Overrides
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -110,7 +110,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -151,7 +151,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -190,9 +190,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -203,7 +203,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -215,9 +215,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

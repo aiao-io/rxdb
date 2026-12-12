@@ -1,6 +1,6 @@
 # RxDBGrants
 
-Defined in: [rx/src/grants/grants.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L98)
+Defined in: [rx/src/grants/grants.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L98)
 
 本实例的授权快照：调用者在各作用域上有哪些成员权限
 
@@ -43,13 +43,13 @@ rxdb.grants.snapshot$.subscribe(snapshot => render(snapshot));
 new RxDBGrants(rxdb): RxDBGrants;
 ```
 
-Defined in: [rx/src/grants/grants.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L120)
+Defined in: [rx/src/grants/grants.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L120)
 
 #### Parameters
 
-| Parameter | Type                              | Description |
-| --------- | --------------------------------- | ----------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | 所属实例    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | 所属实例 |
 
 #### Returns
 
@@ -63,7 +63,7 @@ Defined in: [rx/src/grants/grants.ts:120](https://github.com/aiao-io/rx/blob/167
 readonly snapshot$: Observable<RxDBGrantSnapshot>;
 ```
 
-Defined in: [rx/src/grants/grants.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L108)
+Defined in: [rx/src/grants/grants.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L108)
 
 当前快照：订阅时先交出当前值，之后只在内容变化时发出
 
@@ -77,7 +77,7 @@ Defined in: [rx/src/grants/grants.ts:108](https://github.com/aiao-io/rx/blob/167
 get snapshot(): RxDBGrantSnapshot;
 ```
 
-Defined in: [rx/src/grants/grants.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L113)
+Defined in: [rx/src/grants/grants.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L113)
 
 当前快照，同步读取
 
@@ -93,7 +93,7 @@ Defined in: [rx/src/grants/grants.ts:113](https://github.com/aiao-io/rx/blob/167
 load(adapter): Promise<void>;
 ```
 
-Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L165)
+Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L165)
 
 **`Internal`**
 
@@ -101,8 +101,8 @@ Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/167
 
 #### Parameters
 
-| Parameter | Type                                                                                                      | Description          |
-| --------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `adapter` | `Pick`&lt;[`RxDBAdapterLocalBase`](/api/rx/classes/RxDBAdapterLocalBase.md), `"bootstrapTransaction"`&gt; | 正在引导的本地适配器 |
 
 #### Returns
@@ -113,7 +113,7 @@ Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/167
 
 走引导期事务：此刻还在 `connect()` 里，普通查询的就绪门等的正是这一次 `connect()`，排进去就是等自己。
 
----
+***
 
 ### refresh() \{#refresh\}
 
@@ -121,7 +121,7 @@ Defined in: [rx/src/grants/grants.ts:165](https://github.com/aiao-io/rx/blob/167
 refresh(): Promise<void>;
 ```
 
-Defined in: [rx/src/grants/grants.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L183)
+Defined in: [rx/src/grants/grants.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L183)
 
 从远端重读授权快照（来源 `'remote'`）：先核对调用者身份，再问远端，本地库已连上就写进去，然后发布
 
@@ -142,7 +142,7 @@ Defined in: [rx/src/grants/grants.ts:183](https://github.com/aiao-io/rx/blob/167
 没有实体声明作用域、或远端适配器不报告授权时什么都不做：快照由应用设入，这里没有可重读的来源。
 同步插件在每一轮进门时调它，应用在知道权限刚改过（如管理员调整了成员权限）时也可以调。
 
----
+***
 
 ### refreshOnConnect() \{#refreshonconnect\}
 
@@ -150,7 +150,7 @@ Defined in: [rx/src/grants/grants.ts:183](https://github.com/aiao-io/rx/blob/167
 refreshOnConnect(remote): Promise<void>;
 ```
 
-Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L199)
+Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L199)
 
 **`Internal`**
 
@@ -158,9 +158,9 @@ Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/167
 
 #### Parameters
 
-| Parameter | Type      | Description        |
-| --------- | --------- | ------------------ |
-| `remote`  | `unknown` | 刚连上的远端适配器 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `remote` | `unknown` | 刚连上的远端适配器 |
 
 #### Returns
 
@@ -174,7 +174,7 @@ Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/167
 
 连不上远端（离线）不算失败：沿用上次的快照，下一次刷新再问。
 
----
+***
 
 ### set() \{#set\}
 
@@ -182,15 +182,15 @@ Defined in: [rx/src/grants/grants.ts:199](https://github.com/aiao-io/rx/blob/167
 set(grants): Promise<void>;
 ```
 
-Defined in: [rx/src/grants/grants.ts:135](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grants.ts#L135)
+Defined in: [rx/src/grants/grants.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/grants/grants.ts#L135)
 
 由应用设入授权快照（来源 `'app'`）：先写进本地库，再发布
 
 #### Parameters
 
-| Parameter | Type                                                      | Description                                        |
-| --------- | --------------------------------------------------------- | -------------------------------------------------- |
-| `grants`  | readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[] | 调用者在各作用域上的权限；同一作用域出现多次时合并 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `grants` | readonly [`RxDBGrant`](/api/rx/interfaces/RxDBGrant.md)[] | 调用者在各作用域上的权限；同一作用域出现多次时合并 |
 
 #### Returns
 

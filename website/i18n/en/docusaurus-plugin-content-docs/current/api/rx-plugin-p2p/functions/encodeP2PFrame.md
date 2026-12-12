@@ -4,15 +4,15 @@
 function encodeP2PFrame(frame): Uint8Array;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L124)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/frame.ts#L124)
 
 编码一帧：4 字节无符号大端元数据长度 + JSON 元数据 + 负载；错误文本截断到协议上限。
 
 ## Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `frame`   | [`P2PFrame`](/api/rx-plugin-p2p/type-aliases/P2PFrame.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `frame` | [`P2PFrame`](/api/rx-plugin-p2p/type-aliases/P2PFrame.md) |
 
 ## Returns
 

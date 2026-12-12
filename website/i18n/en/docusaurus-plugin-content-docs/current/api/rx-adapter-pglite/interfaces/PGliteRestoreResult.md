@@ -1,6 +1,6 @@
 # PGliteRestoreResult
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L77)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L77)
 
 PGlite 恢复结果。
 
@@ -24,7 +24,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`bytes`](/api/rx/interfaces/RxDBRestoreResult.md#bytes)
 
----
+***
 
 ### database? \{#database\}
 
@@ -32,12 +32,12 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 readonly database?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L82)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L82)
 
 内存目标恢复出来的数据库，交给 [PGliteClientOptions.restoredDatabase](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md#restoreddatabase) 领取；
 IndexedDB 目标的数据已在存储里，此项为空。
 
----
+***
 
 ### entries \{#entries\}
 
@@ -53,7 +53,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:92
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`entries`](/api/rx/interfaces/RxDBRestoreResult.md#entries)
 
----
+***
 
 ### manifest \{#manifest\}
 
@@ -67,7 +67,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:113
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`manifest`](/api/rx/interfaces/RxDBRestoreResult.md#manifest)
 
----
+***
 
 ### scope \{#scope\}
 
@@ -81,7 +81,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:114
 
 [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`scope`](/api/rx/interfaces/RxDBRestoreResult.md#scope)
 
----
+***
 
 ### sha256 \{#sha256\}
 

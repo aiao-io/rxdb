@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'IRepository⟨T⟩'
+sidebar_label: "IRepository⟨T⟩"
 ---
 
 # IRepository`<T>`
 
-Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L16)
+Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L16)
 
 数据仓库管理接口
 
@@ -27,9 +27,9 @@ Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/ai
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Methods
 
@@ -39,14 +39,14 @@ Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/ai
 count(options): Promise<number>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L35)
+Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L35)
 
 查询实体数量
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                         |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -55,7 +55,7 @@ Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/ai
 
 满足条件的行数
 
----
+***
 
 ### create() \{#create\}
 
@@ -63,15 +63,15 @@ Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/ai
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L43)
+Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L43)
 
 创建实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                          |
-| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
@@ -79,7 +79,7 @@ Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/ai
 
 持久化完成后的实体；与入参**不是**同一引用（实现可换新实例）
 
----
+***
 
 ### find() \{#find\}
 
@@ -87,14 +87,14 @@ Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/ai
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L27)
+Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L27)
 
 查询多个实体
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                       |
-| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rx/interfaces/FindOptions.md)） |
 
 #### Returns
@@ -108,7 +108,7 @@ Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/ai
 返回的是实体实例（带状态机），不是裸数据 —— 调用方后续 `save()` / `remove()`
 等操作会沿用同一个状态对象，避免"查询回来就丢上下文"。
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -116,15 +116,15 @@ Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/ai
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:70](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L70)
+Defined in: [rx/src/repository/repository.interface.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L70)
 
 删除实体
 
 #### Parameters
 
-| Parameter | Type                      | Description                  |
-| --------- | ------------------------- | ---------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
@@ -132,7 +132,7 @@ Defined in: [rx/src/repository/repository.interface.ts:70](https://github.com/ai
 
 删除完成后的实体（字段清空、`local` 置为 `false`）
 
----
+***
 
 ### update() \{#update\}
 
@@ -140,16 +140,16 @@ Defined in: [rx/src/repository/repository.interface.ts:70](https://github.com/ai
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:62](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L62)
+Defined in: [rx/src/repository/repository.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L62)
 
 更新实体
 
 #### Parameters
 
-| Parameter | Type                                       | Description                          |
-| --------- | ------------------------------------------ | ------------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 待更新的实体（提供 `id` 与最新字段） |
+| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 

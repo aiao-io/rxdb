@@ -1,6 +1,6 @@
 # TaskDraftSnapshot
 
-Defined in: [rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L26)
+Defined in: [rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/detail-service.ts#L26)
 
 详情打开时的快照：保存时对照复核。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-board/src/detail-service.ts:26](https://github.com/aiao-i
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L30)
+Defined in: [rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/detail-service.ts#L30)
 
----
+***
 
 ### description \{#description\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-board/src/detail-service.ts:30](https://github.com/aiao-i
 readonly description: string | null;
 ```
 
-Defined in: [rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L28)
+Defined in: [rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/detail-service.ts#L28)
 
----
+***
 
 ### dueDate \{#duedate\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-board/src/detail-service.ts:28](https://github.com/aiao-i
 readonly dueDate: string | null;
 ```
 
-Defined in: [rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L29)
+Defined in: [rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/detail-service.ts#L29)
 
----
+***
 
 ### labelIds \{#labelids\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-board/src/detail-service.ts:29](https://github.com/aiao-i
 readonly labelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L31)
+Defined in: [rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/detail-service.ts#L31)
 
----
+***
 
 ### title \{#title\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-plugin-board/src/detail-service.ts:31](https://github.com/aiao-i
 readonly title: string;
 ```
 
-Defined in: [rx-plugin-board/src/detail-service.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/detail-service.ts#L27)
+Defined in: [rx-plugin-board/src/detail-service.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/detail-service.ts#L27)

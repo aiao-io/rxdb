@@ -4,7 +4,7 @@
 function injectAdminText(): (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/context.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-angular/src/context.ts#L73)
+Defined in: [rx-admin-angular/src/context.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/context.ts#L73)
 
 翻译函数。在模板、`computed` 或 `effect` 里调用时会建立对 `shell.text` 的信号依赖，
 因此语言或目录变化后，OnPush + zoneless 的组件也会重新渲染。须在注入上下文中调用。
@@ -21,10 +21,10 @@ Defined in: [rx-admin-angular/src/context.ts:73](https://github.com/aiao-io/rx/b
 
 ### Parameters
 
-| Parameter | Type                                | Description |
-| --------- | ----------------------------------- | ----------- |
-| `key`     | `string`                            | 文案键。    |
-| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | `string` | 文案键。 |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数。 |
 
 ### Returns
 

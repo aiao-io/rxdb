@@ -22,7 +22,7 @@ Defined in: packages/rx-plugin-board/dist/host-context.d.ts:12
 
 当前板 id；尚未选板（启动选择阶段）为 `null`。
 
----
+***
 
 ### restoring \{#restoring\}
 

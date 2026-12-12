@@ -1,6 +1,6 @@
 # ResolvedMessage
 
-Defined in: [rx-i18n/src/catalog.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L30)
+Defined in: [rx-i18n/src/catalog.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L30)
 
 查找结果；未命中时 value 为 undefined。
 
@@ -12,11 +12,11 @@ Defined in: [rx-i18n/src/catalog.ts:30](https://github.com/aiao-io/rx/blob/9d98c
 readonly locale?: string;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L34)
+Defined in: [rx-i18n/src/catalog.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L34)
 
 命中的语言。
 
----
+***
 
 ### source? \{#source\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-i18n/src/catalog.ts:34](https://github.com/aiao-io/rx/blob/9d98c
 readonly source?: MessageSource;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L36)
+Defined in: [rx-i18n/src/catalog.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L36)
 
 命中的来源。
 
----
+***
 
 ### value \{#value\}
 
@@ -36,6 +36,6 @@ Defined in: [rx-i18n/src/catalog.ts:36](https://github.com/aiao-io/rx/blob/9d98c
 readonly value: string | undefined;
 ```
 
-Defined in: [rx-i18n/src/catalog.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/catalog.ts#L32)
+Defined in: [rx-i18n/src/catalog.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/catalog.ts#L32)
 
 命中的源文案。

@@ -4,16 +4,16 @@
 function isSameResolvedLanguage(left, right): boolean;
 ```
 
-Defined in: [code-editor/src/language-resolution.ts:101](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/language-resolution.ts#L101)
+Defined in: [code-editor/src/language-resolution.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/language-resolution.ts#L101)
 
 判断两次解析结果是否等价 —— 等价即「无需重新加载或重配置语言」。
 
 ## Parameters
 
-| Parameter | Type                                                                                                          | Description                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `left`    | \| [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) \| `undefined` | 上一次已生效的解析结果；`undefined` 表示还没解析过 |
-| `right`   | [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md)                   | 本次的解析结果                                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `left` | \| [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) \| `undefined` | 上一次已生效的解析结果；`undefined` 表示还没解析过 |
+| `right` | [`ResolvedCodeEditorLanguage`](/api/code-editor/type-aliases/ResolvedCodeEditorLanguage.md) | 本次的解析结果 |
 
 ## Returns
 

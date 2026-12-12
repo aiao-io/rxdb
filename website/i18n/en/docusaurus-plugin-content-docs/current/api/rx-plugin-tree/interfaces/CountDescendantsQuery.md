@@ -1,19 +1,19 @@
 ---
-sidebar_label: 'CountDescendantsQuery⟨T⟩'
+sidebar_label: "CountDescendantsQuery⟨T⟩"
 ---
 
 # CountDescendantsQuery`<T>`
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:34](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L34)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L34)
 
 CountDescendants 查询任务
 统计指定实体的后代节点数量
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -23,14 +23,14 @@ CountDescendants 查询任务
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:36](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L36)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L36)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'countDescendants';
+type: "countDescendants";
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:35](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L35)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/query/tree-query.interface.ts#L35)

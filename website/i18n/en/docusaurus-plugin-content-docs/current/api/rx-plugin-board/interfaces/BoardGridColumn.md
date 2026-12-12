@@ -1,6 +1,6 @@
 # BoardGridColumn
 
-Defined in: [rx-plugin-board/src/keyboard.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L19)
+Defined in: [rx-plugin-board/src/keyboard.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L19)
 
 网格导航的列：可见卡片序列（筛选后的顺序）。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-board/src/keyboard.ts:19](https://github.com/aiao-io/rx/b
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/src/keyboard.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L20)
+Defined in: [rx-plugin-board/src/keyboard.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L20)
 
----
+***
 
 ### taskIds \{#taskids\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-board/src/keyboard.ts:20](https://github.com/aiao-io/rx/b
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/src/keyboard.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/keyboard.ts#L21)
+Defined in: [rx-plugin-board/src/keyboard.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L21)

@@ -4,22 +4,22 @@
 function activeGroupIds<T>(nodes, url): string[];
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:144](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/layout/menu.ts#L144)
+Defined in: [rx-admin/src/layout/menu.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L144)
 
 当前地址所在的分组 id，用于初始展开侧栏。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description |
-| --------- | ------------------------------------------------------------------------ | ----------- |
-| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
-| `url`     | `string`                                                                 | 当前地址。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `nodes` | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。 |
+| `url` | `string` | 当前地址。 |
 
 ## Returns
 

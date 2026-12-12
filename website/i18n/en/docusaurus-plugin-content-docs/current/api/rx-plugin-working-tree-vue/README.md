@@ -126,14 +126,14 @@ rx-plugin-working-tree-vue - Vue 集成层
 
 ## Interfaces
 
-| Interface                                                                                | Description                                                                                                                          |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [WorkingTreeResource](/api/rx-plugin-working-tree-vue/interfaces/WorkingTreeResource.md) | [useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) 的返回值。                                             |
-| [WorktreesResource](/api/rx-plugin-working-tree-vue/interfaces/WorktreesResource.md)     | [useWorktrees](/api/rx-plugin-working-tree-vue/functions/useWorktrees.md) 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。 |
+| Interface | Description |
+| ------ | ------ |
+| [WorkingTreeResource](/api/rx-plugin-working-tree-vue/interfaces/WorkingTreeResource.md) | [useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) 的返回值。 |
+| [WorktreesResource](/api/rx-plugin-working-tree-vue/interfaces/WorktreesResource.md) | [useWorktrees](/api/rx-plugin-working-tree-vue/functions/useWorktrees.md) 返回的检出位入口（只读检出位 US-313、可写检出位 US-314）。 |
 
 ## Functions
 
-| Function                                                                      | Description                                                                              |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) | 读写当前数据库的工作树。                                                                 |
-| [useWorktrees](/api/rx-plugin-working-tree-vue/functions/useWorktrees.md)     | 读写当前数据库的检出位（只读检出位与可写检出位）；在 `setup()` 或 `effectScope` 里调用。 |
+| Function | Description |
+| ------ | ------ |
+| [useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) | 读写当前数据库的工作树。 |
+| [useWorktrees](/api/rx-plugin-working-tree-vue/functions/useWorktrees.md) | 读写当前数据库的检出位（只读检出位与可写检出位）；在 `setup()` 或 `effectScope` 里调用。 |

@@ -1,6 +1,6 @@
 # FetchMetadataHandler
 
-Defined in: [rx-adapter-http/src/http.interface.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L104)
+Defined in: [rx-adapter-http/src/http.interface.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L104)
 
 `fetchMetadata` 的协议 mapping。
 
@@ -18,22 +18,22 @@ offset 形态依赖一条**服务端保证**：返回少于 `limit` 条即最后
 parse(body, ctx): FetchMetadataResult;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L120)
+Defined in: [rx-adapter-http/src/http.interface.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L120)
 
 解析已 JSON 解码的响应体。抛错 = 本次 `fetchMetadata` 失败，不吞不重试
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `body`    | `unknown`                                                                         |
-| `ctx`     | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `body` | `unknown` |
+| `ctx` | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
 
 #### Returns
 
 [`FetchMetadataResult`](/api/rx-adapter-http/type-aliases/FetchMetadataResult.md)
 
----
+***
 
 ### request() \{#request\}
 
@@ -41,15 +41,15 @@ Defined in: [rx-adapter-http/src/http.interface.ts:120](https://github.com/aiao-
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L118)
+Defined in: [rx-adapter-http/src/http.interface.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L118)
 
 产出本页请求描述。纯函数，不碰网络。
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| `ctx`     | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | [`FetchMetadataContext`](/api/rx-adapter-http/interfaces/FetchMetadataContext.md) |
 
 #### Returns
 

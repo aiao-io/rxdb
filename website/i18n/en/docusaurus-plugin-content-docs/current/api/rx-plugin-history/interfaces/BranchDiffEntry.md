@@ -1,6 +1,6 @@
 # BranchDiffEntry
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L47)
+Defined in: [rx-plugin-history/src/branch-compare.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L47)
 
 一个实体在两条分支之间的差异。
 
@@ -17,11 +17,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:47](https://github.com/aiao
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L52)
+Defined in: [rx-plugin-history/src/branch-compare.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L52)
 
 实体名
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -29,11 +29,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:52](https://github.com/aiao
 readonly entityId: RxDBEntityId;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L55)
+Defined in: [rx-plugin-history/src/branch-compare.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L55)
 
 实体主键
 
----
+***
 
 ### inversePatch \{#inversepatch\}
 
@@ -41,11 +41,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:55](https://github.com/aiao
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L64)
+Defined in: [rx-plugin-history/src/branch-compare.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L64)
 
 起点上的值：DELETE 为整行，UPDATE 为同一批字段，INSERT 为 `null`
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -53,11 +53,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:64](https://github.com/aiao
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L49)
+Defined in: [rx-plugin-history/src/branch-compare.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L49)
 
 实体命名空间
 
----
+***
 
 ### operation \{#operation\}
 
@@ -65,11 +65,11 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:49](https://github.com/aiao
 readonly operation: BranchDiffOperation;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L58)
+Defined in: [rx-plugin-history/src/branch-compare.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L58)
 
 从起点走到终点，这个实体的净操作
 
----
+***
 
 ### patch \{#patch\}
 
@@ -77,6 +77,6 @@ Defined in: [rx-plugin-history/src/branch-compare.ts:58](https://github.com/aiao
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L61)
+Defined in: [rx-plugin-history/src/branch-compare.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L61)
 
 终点上的值：INSERT 为整行，UPDATE 为有差异的业务字段，DELETE 为 `null`

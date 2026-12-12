@@ -4,15 +4,15 @@
 function toEntitySyncResolver(source): EntitySyncResolver;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L150)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L150)
 
 把历史签名里的 `databaseSync` 参数归一成解析器。
 
 ## Parameters
 
-| Parameter | Type                                                                                                                                       | Description                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| `source`  | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) \| `undefined` | 解析器，或旧调用点传入的数据库级 `sync` |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) \| `undefined` | 解析器，或旧调用点传入的数据库级 `sync` |
 
 ## Returns
 

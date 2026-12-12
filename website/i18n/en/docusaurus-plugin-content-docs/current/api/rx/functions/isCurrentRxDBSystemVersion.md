@@ -4,15 +4,15 @@
 function isCurrentRxDBSystemVersion(state): boolean;
 ```
 
-Defined in: [rx/src/system/migration.ts:336](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/migration.ts#L336)
+Defined in: [rx/src/system/migration.ts:336](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L336)
 
 判断库是否已经停在当前水位，两个号都相等才算。
 
 ## Parameters
 
-| Parameter | Type                                                                     | Description                                                                        |
-| --------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `state`   | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `state` | [`RxDBSystemVersionState`](/api/rx/interfaces/RxDBSystemVersionState.md) | [getRxDBSystemVersionState](/api/rx/functions/getRxDBSystemVersionState.md) 的结果 |
 
 ## Returns
 

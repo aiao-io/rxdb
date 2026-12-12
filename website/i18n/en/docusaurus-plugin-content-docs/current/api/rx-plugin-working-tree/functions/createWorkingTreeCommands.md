@@ -4,16 +4,16 @@
 function createWorkingTreeCommands(database, patch): WorkingTreeCommands;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
 
 把十四个命令接到状态格子上。
 
 ## Parameters
 
-| Parameter  | Type                                                                                         | Description                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `database` | [`RxDB`](/api/rx/classes/RxDB.md)                                                            | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口                                                   |
-| `patch`    | [`WorkingTreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) | 每一次相位变化的落点；见 [WorkingTreeStatePatch](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `database` | [`RxDB`](/api/rx/classes/RxDB.md) | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口 |
+| `patch` | [`WorkingTreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) | 每一次相位变化的落点；见 [WorkingTreeStatePatch](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) |
 
 ## Returns
 

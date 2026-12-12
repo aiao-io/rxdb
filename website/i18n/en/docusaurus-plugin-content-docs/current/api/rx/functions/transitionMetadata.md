@@ -4,12 +4,11 @@
 function transitionMetadata(metadataOptions, options?): EntityMetadata;
 ```
 
-Defined in: [rx/src/entity/metadata-transition.ts:140](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/metadata-transition.ts#L140)
+Defined in: [rx/src/entity/metadata-transition.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/metadata-transition.ts#L140)
 
 将元数据选项(metadataOptions)转换为实体元数据(metadata)
 
 该函数执行以下操作：
-
 1. 收集实体原型链上的所有元数据选项
 2. 创建属性映射、关系映射和索引映射
 3. 处理实体继承关系
@@ -18,10 +17,10 @@ Defined in: [rx/src/entity/metadata-transition.ts:140](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter         | Type                                                                                                                                                                                                                                                                              | Description                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `metadataOptions` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)                                                                                                                                                                                                            | 实体元数据选项，包含实体的基本配置     |
-| `options?`        | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) \| [`AbstractEntityType`](/api/rx/type-aliases/AbstractEntityType.md) \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | 可选的目标类，用于获取原型链上的元数据 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadataOptions` | [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) | 实体元数据选项，包含实体的基本配置 |
+| `options?` | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md) \| [`AbstractEntityType`](/api/rx/type-aliases/AbstractEntityType.md) \| [`EntityMetadataOptions`](/api/rx/interfaces/EntityMetadataOptions.md)[] | 可选的目标类，用于获取原型链上的元数据 |
 
 ## Returns
 

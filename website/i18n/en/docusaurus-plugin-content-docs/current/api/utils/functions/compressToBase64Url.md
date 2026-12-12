@@ -4,16 +4,16 @@
 function compressToBase64Url(value, format?): Promise<string>;
 ```
 
-Defined in: [utils/src/string/compressToBase64Url.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/compressToBase64Url.ts#L9)
+Defined in: [utils/src/string/compressToBase64Url.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/compressToBase64Url.ts#L9)
 
 压缩字符串到 URL 安全的 Base64
 
 ## Parameters
 
-| Parameter | Type                                       | Default value | Description  |
-| --------- | ------------------------------------------ | ------------- | ------------ |
-| `value`   | `string`                                   | `undefined`   | 待压缩字符串 |
-| `format?` | `"deflate"` \| `"deflate-raw"` \| `"gzip"` | `'deflate'`   | 压缩格式     |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `value` | `string` | `undefined` | 待压缩字符串 |
+| `format?` | `"deflate"` \| `"deflate-raw"` \| `"gzip"` | `'deflate'` | 压缩格式 |
 
 ## Returns
 

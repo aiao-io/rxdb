@@ -1,24 +1,24 @@
 # MergePreviewConflict
 
 ```ts
-type MergePreviewConflict =
+type MergePreviewConflict = 
   | {
-      fields: readonly string[];
-      kind: 'overwrite';
-    }
+  fields: readonly string[];
+  kind: "overwrite";
+}
   | {
-      fields: readonly string[];
-      kind: 'delete_edited';
-    }
+  fields: readonly string[];
+  kind: "delete_edited";
+}
   | {
-      kind: 'update_deleted';
-    }
+  kind: "update_deleted";
+}
   | {
-      kind: 'revive_deleted';
-    };
+  kind: "revive_deleted";
+};
 ```
 
-Defined in: [rx-plugin-history/src/branch-compare.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/branch-compare.ts#L93)
+Defined in: [rx-plugin-history/src/branch-compare.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/branch-compare.ts#L93)
 
 一次合并撞上目标分支分叉以来改动的四种情形。
 

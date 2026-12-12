@@ -1,6 +1,6 @@
 # EntityRemoteCreatedEvent
 
-Defined in: [rx/src/rx-events.ts:367](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L367)
+Defined in: [rx/src/rx-events.ts:367](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L367)
 
 远程实体创建事件
 
@@ -12,12 +12,12 @@ Defined in: [rx/src/rx-events.ts:367](https://github.com/aiao-io/rx/blob/167a80d
 new EntityRemoteCreatedEvent(entities): EntityRemoteCreatedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L369)
+Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L369)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `entities` | [`RxDBEntityRemoteCreatedEventData`](/api/rx/interfaces/RxDBEntityRemoteCreatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
@@ -32,14 +32,14 @@ Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/167a80d
 readonly entities: RxDBEntityRemoteCreatedEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L369)
+Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L369)
 
----
+***
 
 ### type \{#type\}
 
 ```ts
-type: 'ENTITY_REMOTE_CREATE' = ENTITY_REMOTE_CREATE_EVENT;
+type: "ENTITY_REMOTE_CREATE" = ENTITY_REMOTE_CREATE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:368](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L368)
+Defined in: [rx/src/rx-events.ts:368](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L368)

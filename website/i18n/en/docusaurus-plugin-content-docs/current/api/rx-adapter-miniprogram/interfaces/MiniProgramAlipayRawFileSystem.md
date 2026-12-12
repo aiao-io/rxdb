@@ -1,6 +1,6 @@
 # MiniProgramAlipayRawFileSystem
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L22)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L22)
 
 支付宝同步文件系统的原始形态：每个方法都返回结果对象，失败不抛。
 
@@ -14,19 +14,19 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:22](https://github.c
 accessSync(path): unknown;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L23)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L23)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 
 #### Returns
 
 `unknown`
 
----
+***
 
 ### mkdirSync() \{#mkdirsync\}
 
@@ -34,20 +34,20 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:23](https://github.c
 mkdirSync(path, recursive?): unknown;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L24)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L24)
 
 #### Parameters
 
-| Parameter    | Type      |
-| ------------ | --------- |
-| `path`       | `string`  |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 | `recursive?` | `boolean` |
 
 #### Returns
 
 `unknown`
 
----
+***
 
 ### readFileSync() \{#readfilesync\}
 
@@ -55,22 +55,22 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:24](https://github.c
 readFileSync(path, encoding?): unknown;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L26)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L26)
 
 不传 `encoding` 读二进制，成功时 `data` 是 `ArrayBuffer`（可能来自别的 realm）；`'utf8'` 时是字符串。
 
 #### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
-| `path`      | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 | `encoding?` | `string` |
 
 #### Returns
 
 `unknown`
 
----
+***
 
 ### unlinkSync() \{#unlinksync\}
 
@@ -78,40 +78,40 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:26](https://github.c
 unlinkSync(path): unknown;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L29)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L29)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `path`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
 
 #### Returns
 
 `unknown`
 
----
+***
 
 ### writeFileSync() \{#writefilesync\}
 
 ```ts
 writeFileSync(
-   path,
-   data,
+   path, 
+   data, 
    encoding
 ): unknown;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L28)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L28)
 
 只有「base64 串 + `'base64'`」两端字节一致；`ArrayBuffer` 模拟器存成 base64 文本，`Uint8Array` iOS 静默写 0 字节。
 
 #### Parameters
 
-| Parameter  | Type       |
-| ---------- | ---------- |
-| `path`     | `string`   |
-| `data`     | `string`   |
+| Parameter | Type |
+| ------ | ------ |
+| `path` | `string` |
+| `data` | `string` |
 | `encoding` | `"base64"` |
 
 #### Returns

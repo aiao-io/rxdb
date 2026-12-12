@@ -4,16 +4,16 @@
 function commitRowMove(move, hooks): Promise<boolean>;
 ```
 
-Defined in: [rx-model/src/entity-list/manual-order-list.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-list/manual-order-list.ts#L142)
+Defined in: [rx-model/src/entity-list/manual-order-list.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/manual-order-list.ts#L142)
 
 协调一次行拖放的落库
 
 ## Parameters
 
-| Parameter | Type                                                                   | Description        |
-| --------- | ---------------------------------------------------------------------- | ------------------ |
-| `move`    | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md)             | 表格读出的拖放结果 |
-| `hooks`   | [`RowMoveCommitHooks`](/api/rx-model/interfaces/RowMoveCommitHooks.md) | 界面钩子           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `move` | [`RowMoveEvent`](/api/rx-model/interfaces/RowMoveEvent.md) | 表格读出的拖放结果 |
+| `hooks` | [`RowMoveCommitHooks`](/api/rx-model/interfaces/RowMoveCommitHooks.md) | 界面钩子 |
 
 ## Returns
 

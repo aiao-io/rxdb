@@ -1,11 +1,10 @@
 # PostgreSQLDialect
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L56)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L56)
 
 PostgreSQL 方言实现
 
 关键差异：
-
 - 参数占位符：$1, $2, $3（而不是 SQLite 的 ?）
 - RETURNING 子句：支持返回插入/更新的行
 - 标识符转义：双引号
@@ -36,15 +35,15 @@ new PostgreSQLDialect(): PostgreSQLDialect;
 escapeIdentifier(identifier): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L65)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L65)
 
 转义标识符（表名、列名等）
 
 #### Parameters
 
-| Parameter    | Type     | Description |
-| ------------ | -------- | ----------- |
-| `identifier` | `string` | 标识符      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `identifier` | `string` | 标识符 |
 
 #### Returns
 
@@ -56,29 +55,29 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:65](https://github.com/aiao-i
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`escapeIdentifier`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#escapeidentifier)
 
----
+***
 
 ### generateBatchInsert() \{#generatebatchinsert\}
 
 ```ts
 generateBatchInsert(
-   tableName,
-   columns,
+   tableName, 
+   columns, 
    rowCount
 ): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L87)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L87)
 
 生成批量插入 SQL（带 RETURNING）
 
 #### Parameters
 
-| Parameter   | Type       | Description |
-| ----------- | ---------- | ----------- |
-| `tableName` | `string`   | 表名        |
-| `columns`   | `string`[] | 列名数组    |
-| `rowCount`  | `number`   | 行数        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `tableName` | `string` | 表名 |
+| `columns` | `string`[] | 列名数组 |
+| `rowCount` | `number` | 行数 |
 
 #### Returns
 
@@ -86,21 +85,21 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:87](https://github.com/aiao-i
 
 SQL 语句
 
----
+***
 
 ### generateBatchUpdate() \{#generatebatchupdate\}
 
 ```ts
 generateBatchUpdate(
-   tableName,
-   pkColumn,
-   updateColumns,
-   rowCount?,
+   tableName, 
+   pkColumn, 
+   updateColumns, 
+   rowCount?, 
    columnTypes?
 ): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L125)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L125)
 
 生成批量更新 SQL（使用 UPDATE ... FROM 模式）
 
@@ -118,13 +117,13 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:125](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter       | Type                                                 | Default value | Description                                                            |
-| --------------- | ---------------------------------------------------- | ------------- | ---------------------------------------------------------------------- |
-| `tableName`     | `string`                                             | `undefined`   | 表名                                                                   |
-| `pkColumn`      | `string`                                             | `undefined`   | 主键列名                                                               |
-| `updateColumns` | `string`[]                                           | `undefined`   | 更新列名数组                                                           |
-| `rowCount?`     | `number`                                             | `1`           | 批量行数，默认 1                                                       |
-| `columnTypes?`  | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | `{}`          | 列名 → PostgreSQL 类型，用于生成 `::type` 转换；未给出的列按 text 处理 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `tableName` | `string` | `undefined` | 表名 |
+| `pkColumn` | `string` | `undefined` | 主键列名 |
+| `updateColumns` | `string`[] | `undefined` | 更新列名数组 |
+| `rowCount?` | `number` | `1` | 批量行数，默认 1 |
+| `columnTypes?` | `Readonly`&lt;`Record`&lt;`string`, `string`&gt;&gt; | `{}` | 列名 → PostgreSQL 类型，用于生成 `::type` 转换；未给出的列按 text 处理 |
 
 #### Returns
 
@@ -136,7 +135,7 @@ SQL 模板
 
 `rowCount` 小于 1 或 `updateColumns` 为空
 
----
+***
 
 ### getConcatOperator() \{#getconcatoperator\}
 
@@ -144,7 +143,7 @@ SQL 模板
 getConcatOperator(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L76)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L76)
 
 获取字符串连接操作符
 
@@ -158,7 +157,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-i
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getConcatOperator`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getconcatoperator)
 
----
+***
 
 ### getJsonExtractOperator() \{#getjsonextractoperator\}
 
@@ -166,7 +165,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:76](https://github.com/aiao-i
 getJsonExtractOperator(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L71)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L71)
 
 获取 JSON 提取操作符
 
@@ -180,7 +179,7 @@ JSON 提取操作符
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getJsonExtractOperator`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getjsonextractoperator)
 
----
+***
 
 ### getParameterPlaceholder() \{#getparameterplaceholder\}
 
@@ -188,15 +187,15 @@ JSON 提取操作符
 getParameterPlaceholder(index): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L61)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L61)
 
 获取参数占位符
 
 #### Parameters
 
-| Parameter | Type     | Description           |
-| --------- | -------- | --------------------- |
-| `index`   | `number` | 参数索引（从 1 开始） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `index` | `number` | 参数索引（从 1 开始） |
 
 #### Returns
 
@@ -208,7 +207,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-i
 
 [`ISqlDialect`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md).[`getParameterPlaceholder`](/api/rx-adapter-pglite/interfaces/ISqlDialect.md#getparameterplaceholder)
 
----
+***
 
 ### getReturningClause() \{#getreturningclause\}
 
@@ -216,7 +215,7 @@ Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:61](https://github.com/aiao-i
 getReturningClause(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/sql_dialect.ts#L57)
+Defined in: [rx-adapter-pglite/src/sql\_dialect.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/sql_dialect.ts#L57)
 
 获取自增主键的 RETURNING 子句
 

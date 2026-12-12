@@ -4,16 +4,16 @@
 function closeTab(state, key): TabsResult;
 ```
 
-Defined in: [rx-admin/src/tabs/tabs-ops.ts:126](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/tabs/tabs-ops.ts#L126)
+Defined in: [rx-admin/src/tabs/tabs-ops.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/tabs/tabs-ops.ts#L126)
 
 关闭页签；固定页签不可关闭。关闭当前页签时挑选最近访问的页签作为下一个，没有历史则取右邻再取左邻。
 
 ## Parameters
 
-| Parameter | Type                                                 | Description |
-| --------- | ---------------------------------------------------- | ----------- |
-| `state`   | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。  |
-| `key`     | `string`                                             | 页签键。    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `state` | [`TabsState`](/api/rx-admin/interfaces/TabsState.md) | 当前状态。 |
+| `key` | `string` | 页签键。 |
 
 ## Returns
 

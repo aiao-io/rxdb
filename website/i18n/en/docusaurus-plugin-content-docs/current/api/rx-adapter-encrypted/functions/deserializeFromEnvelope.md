@@ -4,7 +4,7 @@
 function deserializeFromEnvelope(bytes, property): unknown;
 ```
 
-Defined in: [rx-adapter-encrypted/src/serialize.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/serialize.ts#L128)
+Defined in: [rx-adapter-encrypted/src/serialize.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/serialize.ts#L128)
 
 按持久化时的属性类型把已认证明文字节还原为业务值。
 
@@ -13,9 +13,9 @@ bigint 与 date 均严格校验，避免把损坏负载静默改写成合法业�
 
 ## Parameters
 
-| Parameter  | Type           |
-| ---------- | -------------- |
-| `bytes`    | `Uint8Array`   |
+| Parameter | Type |
+| ------ | ------ |
+| `bytes` | `Uint8Array` |
 | `property` | `PropertyLike` |
 
 ## Returns

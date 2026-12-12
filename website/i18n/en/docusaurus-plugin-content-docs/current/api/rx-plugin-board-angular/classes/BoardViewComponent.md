@@ -1,6 +1,6 @@
 # BoardViewComponent
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L196)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:196](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L196)
 
 看板视图组件（看板 v2，GitHub Projects 风格）：页头 + 筛选条 + 列 / 卡片 + 叠加详情侧栏 +
 根层菜单 / 选择器 + 模态对话框 + 带撤销的操作提示。
@@ -38,9 +38,9 @@ new BoardViewComponent(): BoardViewComponent;
 protected readonly activeSuggestion: WritableSignal<number>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:279](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L279)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:279](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L279)
 
----
+***
 
 ### activeSuggestionId \{#activesuggestionid\}
 
@@ -48,9 +48,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:279](https://github.com/a
 protected readonly activeSuggestionId: Signal<string | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:352](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L352)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:352](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L352)
 
----
+***
 
 ### addColumnTitle \{#addcolumntitle\}
 
@@ -58,9 +58,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:352](https://github.com/a
 protected readonly addColumnTitle: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:260](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L260)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L260)
 
----
+***
 
 ### addingColumn \{#addingcolumn\}
 
@@ -68,9 +68,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:260](https://github.com/a
 protected readonly addingColumn: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:259](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L259)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L259)
 
----
+***
 
 ### addTaskColumnId \{#addtaskcolumnid\}
 
@@ -78,9 +78,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:259](https://github.com/a
 protected readonly addTaskColumnId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:256](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L256)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L256)
 
----
+***
 
 ### addTaskTitle \{#addtasktitle\}
 
@@ -88,9 +88,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:256](https://github.com/a
 protected readonly addTaskTitle: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L257)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L257)
 
----
+***
 
 ### board \{#board\}
 
@@ -98,9 +98,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:257](https://github.com/a
 protected readonly board: WritableSignal<UseBoardReturn | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:220](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L220)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L220)
 
----
+***
 
 ### boardArea \{#boardarea\}
 
@@ -108,9 +108,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:220](https://github.com/a
 protected readonly boardArea: Signal<ElementRef<HTMLElement> | undefined>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L221)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L221)
 
----
+***
 
 ### boardComposerTitle \{#boardcomposertitle\}
 
@@ -118,9 +118,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:221](https://github.com/a
 protected readonly boardComposerTitle: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:261](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L261)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:261](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L261)
 
----
+***
 
 ### boardDescriptionDraft \{#boarddescriptiondraft\}
 
@@ -128,9 +128,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:261](https://github.com/a
 protected readonly boardDescriptionDraft: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:251](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L251)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:251](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L251)
 
----
+***
 
 ### boardTitleDraft \{#boardtitledraft\}
 
@@ -138,9 +138,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:251](https://github.com/a
 protected readonly boardTitleDraft: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:249](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L249)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L249)
 
----
+***
 
 ### canCreateLabelFromPicker \{#cancreatelabelfrompicker\}
 
@@ -148,9 +148,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:249](https://github.com/a
 protected readonly canCreateLabelFromPicker: Signal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:387](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L387)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:387](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L387)
 
----
+***
 
 ### columnTitleDraft \{#columntitledraft\}
 
@@ -158,9 +158,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:387](https://github.com/a
 protected readonly columnTitleDraft: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:253](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L253)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:253](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L253)
 
----
+***
 
 ### creatingTask \{#creatingtask\}
 
@@ -168,9 +168,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:253](https://github.com/a
 protected readonly creatingTask: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:258](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L258)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:258](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L258)
 
----
+***
 
 ### detailBase \{#detailbase\}
 
@@ -178,9 +178,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:258](https://github.com/a
 protected readonly detailBase: WritableSignal<TaskDraftSnapshot | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:267](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L267)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L267)
 
----
+***
 
 ### detailDescription \{#detaildescription\}
 
@@ -188,9 +188,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:267](https://github.com/a
 protected readonly detailDescription: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:269](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L269)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L269)
 
----
+***
 
 ### detailDescriptionId \{#detaildescriptionid\}
 
@@ -198,9 +198,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:269](https://github.com/a
 protected readonly detailDescriptionId: string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:230](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L230)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:230](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L230)
 
----
+***
 
 ### detailDueId \{#detaildueid\}
 
@@ -208,9 +208,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:230](https://github.com/a
 protected readonly detailDueId: string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:231](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L231)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:231](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L231)
 
----
+***
 
 ### detailLabels \{#detaillabels\}
 
@@ -218,9 +218,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:231](https://github.com/a
 protected readonly detailLabels: Signal<BoardLabel[]>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:365](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L365)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:365](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L365)
 
----
+***
 
 ### detailStatus \{#detailstatus\}
 
@@ -228,9 +228,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:365](https://github.com/a
 protected readonly detailStatus: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:270](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L270)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L270)
 
----
+***
 
 ### detailTaskId \{#detailtaskid\}
 
@@ -238,9 +238,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:270](https://github.com/a
 protected readonly detailTaskId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:266](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L266)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:266](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L266)
 
----
+***
 
 ### detailTitle \{#detailtitle\}
 
@@ -248,9 +248,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:266](https://github.com/a
 protected readonly detailTitle: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:268](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L268)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:268](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L268)
 
----
+***
 
 ### dialog \{#dialog\}
 
@@ -258,9 +258,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:268](https://github.com/a
 protected readonly dialog: WritableSignal<DialogState | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:226](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L226)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:226](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L226)
 
----
+***
 
 ### dialogTitleId \{#dialogtitleid\}
 
@@ -268,9 +268,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:226](https://github.com/a
 protected readonly dialogTitleId: string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:229](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L229)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L229)
 
----
+***
 
 ### dragging \{#dragging\}
 
@@ -283,9 +283,9 @@ protected readonly dragging: WritableSignal<
   | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:239](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L239)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L239)
 
----
+***
 
 ### dropTarget \{#droptarget\}
 
@@ -309,9 +309,9 @@ protected readonly dropTarget: WritableSignal<
   | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:240](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L240)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L240)
 
----
+***
 
 ### editingBoardDescription \{#editingboarddescription\}
 
@@ -319,9 +319,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:240](https://github.com/a
 protected readonly editingBoardDescription: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:250](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L250)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L250)
 
----
+***
 
 ### editingBoardTitle \{#editingboardtitle\}
 
@@ -329,9 +329,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:250](https://github.com/a
 protected readonly editingBoardTitle: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:248](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L248)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:248](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L248)
 
----
+***
 
 ### editingColumnId \{#editingcolumnid\}
 
@@ -339,9 +339,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:248](https://github.com/a
 protected readonly editingColumnId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:252](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L252)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:252](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L252)
 
----
+***
 
 ### editingTaskId \{#editingtaskid\}
 
@@ -349,9 +349,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:252](https://github.com/a
 protected readonly editingTaskId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:254](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L254)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:254](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L254)
 
----
+***
 
 ### exportBackup \{#exportbackup\}
 
@@ -359,12 +359,12 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:254](https://github.com/a
 readonly exportBackup: InputSignal<(() => void | Promise<void>) | undefined>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:406](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L406)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:406](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L406)
 
 备份导出回调（US-537 编排由宿主接线；缺省展示占位提示）。
 与 React / Vue 的 `onExportBackup` 是同一个回调：名字随各框架的属性绑定习惯（US-539 技术笔记允许的端差异）。
 
----
+***
 
 ### filter \{#filter\}
 
@@ -372,9 +372,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:406](https://github.com/a
 protected readonly filter: Signal<BoardFilter>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:306](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L306)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:306](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L306)
 
----
+***
 
 ### filterActive \{#filteractive\}
 
@@ -382,9 +382,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:306](https://github.com/a
 protected readonly filterActive: Signal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:307](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L307)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:307](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L307)
 
----
+***
 
 ### filterFocused \{#filterfocused\}
 
@@ -392,9 +392,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:307](https://github.com/a
 protected readonly filterFocused: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:278](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L278)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:278](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L278)
 
----
+***
 
 ### filterQuery \{#filterquery\}
 
@@ -402,9 +402,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:278](https://github.com/a
 protected readonly filterQuery: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:277](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L277)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:277](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L277)
 
----
+***
 
 ### focusedTaskId \{#focusedtaskid\}
 
@@ -412,9 +412,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:277](https://github.com/a
 protected readonly focusedTaskId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:282](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L282)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:282](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L282)
 
----
+***
 
 ### labelColors \{#labelcolors\}
 
@@ -422,9 +422,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:282](https://github.com/a
 protected readonly labelColors: readonly object[] = BOARD_LABEL_COLORS;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:232](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L232)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:232](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L232)
 
----
+***
 
 ### labelEditor \{#labeleditor\}
 
@@ -432,9 +432,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:232](https://github.com/a
 protected readonly labelEditor: WritableSignal<LabelEditorState | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:262](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L262)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L262)
 
----
+***
 
 ### notice \{#notice\}
 
@@ -442,9 +442,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:262](https://github.com/a
 protected readonly notice: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:223](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L223)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:223](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L223)
 
----
+***
 
 ### pickerActive \{#pickeractive\}
 
@@ -452,9 +452,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:223](https://github.com/a
 protected readonly pickerActive: WritableSignal<number>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:274](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L274)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L274)
 
----
+***
 
 ### pickerOptions \{#pickeroptions\}
 
@@ -462,9 +462,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:274](https://github.com/a
 protected readonly pickerOptions: Signal<readonly PickerOption[]>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:372](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L372)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:372](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L372)
 
----
+***
 
 ### pickerQuery \{#pickerquery\}
 
@@ -472,9 +472,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:372](https://github.com/a
 protected readonly pickerQuery: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:273](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L273)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:273](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L273)
 
----
+***
 
 ### popover \{#popover\}
 
@@ -482,9 +482,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:273](https://github.com/a
 protected readonly popover: WritableSignal<PopoverState | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:225](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L225)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:225](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L225)
 
----
+***
 
 ### rovingTaskId \{#rovingtaskid\}
 
@@ -492,11 +492,11 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:225](https://github.com/a
 protected readonly rovingTaskId: Signal<`${string}-${string}-${string}-${string}-${string}`>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:359](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L359)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:359](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L359)
 
 漫游 tabindex：上次聚焦的可见卡片，否则第一张可见卡片。
 
----
+***
 
 ### rxdb \{#rxdb\}
 
@@ -504,11 +504,11 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:359](https://github.com/a
 readonly rxdb: InputSignal<RxDB>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:401](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L401)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:401](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L401)
 
 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件）。
 
----
+***
 
 ### searchErrorText \{#searcherrortext\}
 
@@ -516,9 +516,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:401](https://github.com/a
 protected readonly searchErrorText: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:289](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L289)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L289)
 
----
+***
 
 ### searchHasMore \{#searchhasmore\}
 
@@ -526,9 +526,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:289](https://github.com/a
 protected readonly searchHasMore: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:288](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L288)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:288](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L288)
 
----
+***
 
 ### searchHighlightId \{#searchhighlightid\}
 
@@ -536,9 +536,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:288](https://github.com/a
 protected readonly searchHighlightId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:290](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L290)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:290](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L290)
 
----
+***
 
 ### searchQuery \{#searchquery\}
 
@@ -546,9 +546,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:290](https://github.com/a
 protected readonly searchQuery: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:285](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L285)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L285)
 
----
+***
 
 ### searchResults \{#searchresults\}
 
@@ -556,9 +556,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:285](https://github.com/a
 protected readonly searchResults: WritableSignal<readonly SearchResult[]>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L287)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L287)
 
----
+***
 
 ### searchState \{#searchstate\}
 
@@ -566,9 +566,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:287](https://github.com/a
 protected readonly searchState: WritableSignal<"error" | "loading" | "idle" | "success" | "empty">;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:286](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L286)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L286)
 
----
+***
 
 ### shortcutGroups \{#shortcutgroups\}
 
@@ -627,9 +627,9 @@ protected readonly shortcutGroups: readonly [{
 }] = SHORTCUT_GROUPS;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:233](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L233)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L233)
 
----
+***
 
 ### sortingColumnId \{#sortingcolumnid\}
 
@@ -637,9 +637,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:233](https://github.com/a
 protected readonly sortingColumnId: WritableSignal<`${string}-${string}-${string}-${string}-${string}` | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:263](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L263)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L263)
 
----
+***
 
 ### suggestionListId \{#suggestionlistid\}
 
@@ -647,9 +647,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:263](https://github.com/a
 protected readonly suggestionListId: string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:228](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L228)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L228)
 
----
+***
 
 ### suggestions \{#suggestions\}
 
@@ -657,9 +657,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:228](https://github.com/a
 protected readonly suggestions: Signal<BoardFilterSuggestion[]>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:339](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L339)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:339](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L339)
 
----
+***
 
 ### suggestionsOpen \{#suggestionsopen\}
 
@@ -667,9 +667,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:339](https://github.com/a
 protected readonly suggestionsOpen: Signal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:348](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L348)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:348](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L348)
 
----
+***
 
 ### t \{#t\}
 
@@ -677,7 +677,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:348](https://github.com/a
 protected readonly t: (key, params?) => string = boardT;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:236](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L236)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L236)
 
 看板文案翻译（board 命名空间；测试 vi.mock `./board-i18n.js` 注入固定语言运行时）。
 
@@ -685,10 +685,10 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:236](https://github.com/a
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Description                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `key`     | \| `"common.cancel"` \| `"common.save"` \| `"common.edit"` \| `"common.delete"` \| `"common.close"` \| `"common.newBoard"` \| `"common.keyboardShortcuts"` \| `"common.deleteTask"` \| `"common.confirmDelete"` \| `"shell.startup.ariaLabel"` \| `"shell.startup.eyebrow"` \| `"shell.startup.heading"` \| `"shell.startup.hint"` \| `"shell.startup.emptyTitle"` \| `"shell.startup.emptyDesc"` \| `"shell.startup.seedTitle"` \| `"shell.startup.seedDesc"` \| `"shell.startup.restoreTitle"` \| `"shell.startup.restoreDesc"` \| `"shell.startup.fileLabel"` \| `"shell.loading"` \| `"shell.restoring.status"` \| `"shell.restoring.switching"` \| `"shell.bar.brand"` \| `"shell.bar.resetDemo"` \| `"shell.bar.restore"` \| `"shell.bar.fileLabel"` \| `"shell.confirm.resetTitle"` \| `"shell.confirm.resetMessage"` \| `"shell.confirm.resetLabel"` \| `"shell.confirm.restoreTitle"` \| `"shell.confirm.restoreMessage"` \| `"shell.confirm.restoreLabel"` \| `"shell.error.busy"` \| `"shell.error.prefixed"` \| `"shell.error.readBackFailed"` \| `"shell.error.cleanupFailed"` \| `"shell.error.targetGone"` \| `"shell.error.newBoardCleanupFailed"` \| `"shell.error.adapterUnsupported"` \| `"shell.error.disconnectFailed"` \| `"shell.error.restoreDisconnectFailed"` \| `"shell.error.noOpenBoard"` \| `"shell.error.noSeed"` \| `"shell.error.seedOnlyNew"` \| `"view.header.selectBoard"` \| `"view.header.boardTitle"` \| `"view.header.renameBoard"` \| `"view.header.boardDescription"` \| `"view.header.editDescription"` \| `"view.header.addDescription"` \| `"view.header.restoring"` \| `"view.header.search"` \| `"view.header.searchTitle"` \| `"view.header.labels"` \| `"view.header.boardMenu"` \| `"view.boardMenu.exportBackup"` \| `"view.boardMenu.deleteBoard"` \| `"view.undo.label"` \| `"view.undo.title"` \| `"view.redo.label"` \| `"view.redo.title"` \| `"view.toolbar.filter"` \| `"view.toolbar.filterPlaceholder"` \| `"view.toolbar.suggestions"` \| `"view.toolbar.clearFilter"` \| `"view.toolbar.count"` \| `"view.banner.loading"` \| `"view.banner.readError"` \| `"view.banner.retry"` \| `"view.banner.restoring"` \| `"view.banner.closeNotice"` \| `"view.column.ariaLabel"` \| `"view.column.titleEditor"` \| `"view.column.overdue"` \| `"view.column.menu"` \| `"view.column.addTask"` \| `"view.column.empty.filtered"` \| `"view.column.empty.plain"` \| `"view.column.newTitle"` \| `"view.column.namePlaceholder"` \| `"view.column.add"` \| `"view.column.count"` \| `"view.column.countFiltered"` \| `"view.columnMenu.group"` \| `"view.columnMenu.rename"` \| `"view.columnMenu.delete"` \| `"view.columnMenu.sortGroup"` \| `"view.columnMenu.sortGroupLabel"` \| `"view.columnMenu.sortDue"` \| `"view.columnMenu.sortTitle"` \| `"view.columnMenu.position"` \| `"view.columnMenu.moveLeft"` \| `"view.columnMenu.leftmost"` \| `"view.columnMenu.moveRight"` \| `"view.columnMenu.rightmost"` \| `"view.task.ariaLabel"` \| `"view.task.titleEditor"` \| `"view.task.saveTitle"` \| `"view.task.menu"` \| `"view.task.filterByLabel"` \| `"view.task.newTitle"` \| `"view.task.createPlaceholder"` \| `"view.task.add"` \| `"view.task.addTask"` \| `"view.taskMenu.open"` \| `"view.taskMenu.editTitle"` \| `"view.taskMenu.moveToColumn"` \| `"view.taskMenu.moveUp"` \| `"view.taskMenu.moveDown"` \| `"view.detail.ariaLabel"` \| `"view.detail.statusSaved"` \| `"view.detail.statusSaving"` \| `"view.detail.close"` \| `"view.detail.title"` \| `"view.detail.description"` \| `"view.detail.descriptionPlaceholder"` \| `"view.detail.saveHint"` \| `"view.detail.fields"` \| `"view.detail.column"` \| `"view.detail.labels"` \| `"view.detail.noLabels"` \| `"view.detail.due"` \| `"view.detail.clearDue"` \| `"view.picker.chooseLabels"` \| `"view.picker.moveToColumn"` \| `"view.picker.filter"` \| `"view.picker.empty"` \| `"view.picker.createLabel"` \| `"view.dialog.confirmTaskDelete"` \| `"view.dialog.confirmTaskImpact"` \| `"view.dialog.confirmColumnDelete"` \| `"view.dialog.confirmColumnImpact1"` \| `"view.dialog.confirmColumnImpact2"` \| `"view.dialog.confirmBoardDelete"` \| `"view.dialog.confirmBoardImpact"` \| `"view.dialog.deleteUndoHint"` \| `"view.dialog.deleteLabelTitle"` \| `"view.dialog.confirmLabelDelete"` \| `"view.dialog.labelImpact"` \| `"view.dialog.boardName"` \| `"view.dialog.boardNamePlaceholder"` \| `"view.dialog.create"` \| `"view.dialog.labelsTitle"` \| `"view.dialog.newLabelTitle"` \| `"view.dialog.editLabelTitle"` \| `"view.dialog.labelPreview"` \| `"view.dialog.name"` \| `"view.dialog.color"` \| `"view.dialog.customColor"` \| `"view.dialog.customColorLabel"` \| `"view.dialog.noLabels"` \| `"view.dialog.editLabel"` \| `"view.dialog.deleteLabel"` \| `"view.label.color.gray"` \| `"view.label.color.blue"` \| `"view.label.color.green"` \| `"view.label.color.yellow"` \| `"view.label.color.orange"` \| `"view.label.color.red"` \| `"view.label.color.pink"` \| `"view.label.color.purple"` \| `"view.search.title"` \| `"view.search.placeholder"` \| `"view.search.unavailablePlugin"` \| `"view.search.unavailableAdapter"` \| `"view.search.queryFailed"` \| `"view.search.loading"` \| `"view.search.empty"` \| `"view.search.more"` \| `"view.shortcuts.group.navigation"` \| `"view.shortcuts.group.cards"` \| `"view.shortcuts.group.editing"` \| `"view.shortcuts.item.moveBetweenCards"` \| `"view.shortcuts.item.firstLastCard"` \| `"view.shortcuts.item.focusFilter"` \| `"view.shortcuts.item.searchTasks"` \| `"view.shortcuts.item.showShortcuts"` \| `"view.shortcuts.item.openDetail"` \| `"view.shortcuts.item.editTitle"` \| `"view.shortcuts.item.moveUpDown"` \| `"view.shortcuts.item.moveAdjacent"` \| `"view.shortcuts.item.delete"` \| `"view.shortcuts.item.moreActions"` \| `"view.shortcuts.item.undo"` \| `"view.shortcuts.item.redo"` \| `"view.shortcuts.item.closeEsc"` \| `"view.toast.backupGenerated"` \| `"view.toast.backupHosted"` \| `"view.toast.movedToColumn"` \| `"view.toast.deletedTask"` \| `"view.toast.deletedColumn"` \| `"view.toast.deletedBoard"` \| `"view.toast.deletedLabel"` \| `"view.toast.sortedBy"` \| `"view.toast.sortedNoChange"` \| `"view.due.overdue"` \| `"view.due.today"` \| `"view.empty.noBoards"` \| `"view.empty.selectBoard"` \| `"view.empty.description"` | 看板文案目录键（[BoardMessageKey](/api/rx-plugin-board/type-aliases/BoardMessageKey.md)）。 |
-| `params?` | `Record`&lt;`string`, `unknown`&gt;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | ICU 参数（如 `{ title }`、`{ count }`）。                                                   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | \| `"common.cancel"` \| `"common.save"` \| `"common.edit"` \| `"common.delete"` \| `"common.close"` \| `"common.newBoard"` \| `"common.keyboardShortcuts"` \| `"common.deleteTask"` \| `"common.confirmDelete"` \| `"shell.startup.ariaLabel"` \| `"shell.startup.eyebrow"` \| `"shell.startup.heading"` \| `"shell.startup.hint"` \| `"shell.startup.emptyTitle"` \| `"shell.startup.emptyDesc"` \| `"shell.startup.seedTitle"` \| `"shell.startup.seedDesc"` \| `"shell.startup.restoreTitle"` \| `"shell.startup.restoreDesc"` \| `"shell.startup.fileLabel"` \| `"shell.loading"` \| `"shell.restoring.status"` \| `"shell.restoring.switching"` \| `"shell.bar.brand"` \| `"shell.bar.resetDemo"` \| `"shell.bar.restore"` \| `"shell.bar.fileLabel"` \| `"shell.confirm.resetTitle"` \| `"shell.confirm.resetMessage"` \| `"shell.confirm.resetLabel"` \| `"shell.confirm.restoreTitle"` \| `"shell.confirm.restoreMessage"` \| `"shell.confirm.restoreLabel"` \| `"shell.error.busy"` \| `"shell.error.prefixed"` \| `"shell.error.readBackFailed"` \| `"shell.error.cleanupFailed"` \| `"shell.error.targetGone"` \| `"shell.error.newBoardCleanupFailed"` \| `"shell.error.adapterUnsupported"` \| `"shell.error.disconnectFailed"` \| `"shell.error.restoreDisconnectFailed"` \| `"shell.error.noOpenBoard"` \| `"shell.error.noSeed"` \| `"shell.error.seedOnlyNew"` \| `"view.header.selectBoard"` \| `"view.header.boardTitle"` \| `"view.header.renameBoard"` \| `"view.header.boardDescription"` \| `"view.header.editDescription"` \| `"view.header.addDescription"` \| `"view.header.restoring"` \| `"view.header.search"` \| `"view.header.searchTitle"` \| `"view.header.labels"` \| `"view.header.boardMenu"` \| `"view.boardMenu.exportBackup"` \| `"view.boardMenu.deleteBoard"` \| `"view.undo.label"` \| `"view.undo.title"` \| `"view.redo.label"` \| `"view.redo.title"` \| `"view.toolbar.filter"` \| `"view.toolbar.filterPlaceholder"` \| `"view.toolbar.suggestions"` \| `"view.toolbar.clearFilter"` \| `"view.toolbar.count"` \| `"view.banner.loading"` \| `"view.banner.readError"` \| `"view.banner.retry"` \| `"view.banner.restoring"` \| `"view.banner.closeNotice"` \| `"view.column.ariaLabel"` \| `"view.column.titleEditor"` \| `"view.column.overdue"` \| `"view.column.menu"` \| `"view.column.addTask"` \| `"view.column.empty.filtered"` \| `"view.column.empty.plain"` \| `"view.column.newTitle"` \| `"view.column.namePlaceholder"` \| `"view.column.add"` \| `"view.column.count"` \| `"view.column.countFiltered"` \| `"view.columnMenu.group"` \| `"view.columnMenu.rename"` \| `"view.columnMenu.delete"` \| `"view.columnMenu.sortGroup"` \| `"view.columnMenu.sortGroupLabel"` \| `"view.columnMenu.sortDue"` \| `"view.columnMenu.sortTitle"` \| `"view.columnMenu.position"` \| `"view.columnMenu.moveLeft"` \| `"view.columnMenu.leftmost"` \| `"view.columnMenu.moveRight"` \| `"view.columnMenu.rightmost"` \| `"view.task.ariaLabel"` \| `"view.task.titleEditor"` \| `"view.task.saveTitle"` \| `"view.task.menu"` \| `"view.task.filterByLabel"` \| `"view.task.newTitle"` \| `"view.task.createPlaceholder"` \| `"view.task.add"` \| `"view.task.addTask"` \| `"view.taskMenu.open"` \| `"view.taskMenu.editTitle"` \| `"view.taskMenu.moveToColumn"` \| `"view.taskMenu.moveUp"` \| `"view.taskMenu.moveDown"` \| `"view.detail.ariaLabel"` \| `"view.detail.statusSaved"` \| `"view.detail.statusSaving"` \| `"view.detail.close"` \| `"view.detail.title"` \| `"view.detail.description"` \| `"view.detail.descriptionPlaceholder"` \| `"view.detail.saveHint"` \| `"view.detail.fields"` \| `"view.detail.column"` \| `"view.detail.labels"` \| `"view.detail.noLabels"` \| `"view.detail.due"` \| `"view.detail.clearDue"` \| `"view.picker.chooseLabels"` \| `"view.picker.moveToColumn"` \| `"view.picker.filter"` \| `"view.picker.empty"` \| `"view.picker.createLabel"` \| `"view.dialog.confirmTaskDelete"` \| `"view.dialog.confirmTaskImpact"` \| `"view.dialog.confirmColumnDelete"` \| `"view.dialog.confirmColumnImpact1"` \| `"view.dialog.confirmColumnImpact2"` \| `"view.dialog.confirmBoardDelete"` \| `"view.dialog.confirmBoardImpact"` \| `"view.dialog.deleteUndoHint"` \| `"view.dialog.deleteLabelTitle"` \| `"view.dialog.confirmLabelDelete"` \| `"view.dialog.labelImpact"` \| `"view.dialog.boardName"` \| `"view.dialog.boardNamePlaceholder"` \| `"view.dialog.create"` \| `"view.dialog.labelsTitle"` \| `"view.dialog.newLabelTitle"` \| `"view.dialog.editLabelTitle"` \| `"view.dialog.labelPreview"` \| `"view.dialog.name"` \| `"view.dialog.color"` \| `"view.dialog.customColor"` \| `"view.dialog.customColorLabel"` \| `"view.dialog.noLabels"` \| `"view.dialog.editLabel"` \| `"view.dialog.deleteLabel"` \| `"view.label.color.gray"` \| `"view.label.color.blue"` \| `"view.label.color.green"` \| `"view.label.color.yellow"` \| `"view.label.color.orange"` \| `"view.label.color.red"` \| `"view.label.color.pink"` \| `"view.label.color.purple"` \| `"view.search.title"` \| `"view.search.placeholder"` \| `"view.search.unavailablePlugin"` \| `"view.search.unavailableAdapter"` \| `"view.search.queryFailed"` \| `"view.search.loading"` \| `"view.search.empty"` \| `"view.search.more"` \| `"view.shortcuts.group.navigation"` \| `"view.shortcuts.group.cards"` \| `"view.shortcuts.group.editing"` \| `"view.shortcuts.item.moveBetweenCards"` \| `"view.shortcuts.item.firstLastCard"` \| `"view.shortcuts.item.focusFilter"` \| `"view.shortcuts.item.searchTasks"` \| `"view.shortcuts.item.showShortcuts"` \| `"view.shortcuts.item.openDetail"` \| `"view.shortcuts.item.editTitle"` \| `"view.shortcuts.item.moveUpDown"` \| `"view.shortcuts.item.moveAdjacent"` \| `"view.shortcuts.item.delete"` \| `"view.shortcuts.item.moreActions"` \| `"view.shortcuts.item.undo"` \| `"view.shortcuts.item.redo"` \| `"view.shortcuts.item.closeEsc"` \| `"view.toast.backupGenerated"` \| `"view.toast.backupHosted"` \| `"view.toast.movedToColumn"` \| `"view.toast.deletedTask"` \| `"view.toast.deletedColumn"` \| `"view.toast.deletedBoard"` \| `"view.toast.deletedLabel"` \| `"view.toast.sortedBy"` \| `"view.toast.sortedNoChange"` \| `"view.due.overdue"` \| `"view.due.today"` \| `"view.empty.noBoards"` \| `"view.empty.selectBoard"` \| `"view.empty.description"` | 看板文案目录键（[BoardMessageKey](/api/rx-plugin-board/type-aliases/BoardMessageKey.md)）。 |
+| `params?` | `Record`&lt;`string`, `unknown`&gt; | ICU 参数（如 `{ title }`、`{ count }`）。 |
 
 #### Returns
 
@@ -701,7 +701,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:236](https://github.com/a
 `createBoardI18n` 建的运行时默认命名空间是 app，直接 `boardI18n.t('key')` 会渲染键本身；
 这里固定传 [BOARD\_I18N\_NAMESPACE](/api/rx-plugin-board/variables/BOARD_I18N_NAMESPACE.md)。
 
----
+***
 
 ### taskMap \{#taskmap\}
 
@@ -709,9 +709,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:236](https://github.com/a
 protected readonly taskMap: Signal<Map<`${string}-${string}-${string}-${string}-${string}`, Task[]>>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:297](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L297)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:297](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L297)
 
----
+***
 
 ### taskTitleDraft \{#tasktitledraft\}
 
@@ -719,9 +719,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:297](https://github.com/a
 protected readonly taskTitleDraft: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:255](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L255)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:255](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L255)
 
----
+***
 
 ### toast \{#toast\}
 
@@ -734,9 +734,9 @@ protected readonly toast: WritableSignal<
   | null>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L224)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L224)
 
----
+***
 
 ### today \{#today\}
 
@@ -744,9 +744,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:224](https://github.com/a
 protected readonly today: WritableSignal<string>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:222](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L222)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L222)
 
----
+***
 
 ### visibleCount \{#visiblecount\}
 
@@ -754,9 +754,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:222](https://github.com/a
 protected readonly visibleCount: Signal<number>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:335](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L335)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:335](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L335)
 
----
+***
 
 ### visibleTaskMap \{#visibletaskmap\}
 
@@ -764,9 +764,9 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:335](https://github.com/a
 protected readonly visibleTaskMap: Signal<Map<`${string}-${string}-${string}-${string}-${string}`, readonly Task[]>>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:309](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L309)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:309](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L309)
 
----
+***
 
 ### writeLocked \{#writelocked\}
 
@@ -774,7 +774,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:309](https://github.com/a
 protected readonly writeLocked: Signal<boolean>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:292](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L292)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:292](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L292)
 
 ## Accessors
 
@@ -786,7 +786,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:292](https://github.com/a
 get protected boardRef(): UseBoardReturn;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:394](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L394)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:394](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L394)
 
 ##### Returns
 
@@ -800,19 +800,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:394](https://github.com/a
 protected applySuggestion(query): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:698](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L698)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:698](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L698)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `query`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### cancelAddColumn() \{#canceladdcolumn\}
 
@@ -820,19 +820,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:698](https://github.com/a
 protected cancelAddColumn(event?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:796](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L796)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:796](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L796)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event?`  | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event?` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### cancelAddTask() \{#canceladdtask\}
 
@@ -840,19 +840,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:796](https://github.com/a
 protected cancelAddTask(event?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:808](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L808)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:808](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L808)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event?`  | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event?` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### cancelBoardTitle() \{#cancelboardtitle\}
 
@@ -860,19 +860,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:808](https://github.com/a
 protected cancelBoardTitle(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:592](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L592)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:592](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L592)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### cancelColumnTitle() \{#cancelcolumntitle\}
 
@@ -880,19 +880,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:592](https://github.com/a
 protected cancelColumnTitle(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:736](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L736)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:736](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L736)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### cancelLabelEditor() \{#cancellabeleditor\}
 
@@ -900,13 +900,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:736](https://github.com/a
 protected cancelLabelEditor(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1088](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1088)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1088](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1088)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### cancelTaskTitle() \{#canceltasktitle\}
 
@@ -914,19 +914,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1088](https://github.com/
 protected cancelTaskTitle(event?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:851](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L851)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:851](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L851)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event?`  | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event?` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### canMoveTask() \{#canmovetask\}
 
@@ -934,20 +934,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:851](https://github.com/a
 protected canMoveTask(task, direction): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:548](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L548)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:548](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L548)
 
 #### Parameters
 
-| Parameter   | Type                                                                            |
-| ----------- | ------------------------------------------------------------------------------- |
-| `task`      | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md)                       |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 | `direction` | [`BoardMoveDirection`](/api/rx-plugin-board/type-aliases/BoardMoveDirection.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### choosePickerOption() \{#choosepickeroption\}
 
@@ -955,19 +955,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:548](https://github.com/a
 protected choosePickerOption(optionId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:982](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L982)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:982](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L982)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `optionId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### clearDragFeedback() \{#cleardragfeedback\}
 
@@ -975,13 +975,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:982](https://github.com/a
 protected clearDragFeedback(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1174)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1174)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### clearFilter() \{#clearfilter\}
 
@@ -989,13 +989,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1174](https://github.com/
 protected clearFilter(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:703](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L703)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:703](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L703)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### closeDetail() \{#closedetail\}
 
@@ -1003,13 +1003,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:703](https://github.com/a
 protected closeDetail(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:900](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L900)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:900](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L900)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### closeDialog() \{#closedialog\}
 
@@ -1017,19 +1017,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:900](https://github.com/a
 protected closeDialog(restoreFocus?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1023](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1023)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1023](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1023)
 
 #### Parameters
 
-| Parameter       | Type      | Default value |
-| --------------- | --------- | ------------- |
-| `restoreFocus?` | `boolean` | `true`        |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `restoreFocus?` | `boolean` | `true` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### closePopover() \{#closepopover\}
 
@@ -1037,19 +1037,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1023](https://github.com/
 protected closePopover(restoreFocus?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1283](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1283)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1283](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1283)
 
 #### Parameters
 
-| Parameter       | Type      | Default value |
-| --------------- | --------- | ------------- |
-| `restoreFocus?` | `boolean` | `true`        |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `restoreFocus?` | `boolean` | `true` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### columnById() \{#columnbyid\}
 
@@ -1057,19 +1057,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1283](https://github.com/
 protected columnById(columnId): Column | undefined;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:495](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L495)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:495](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L495)
 
 #### Parameters
 
-| Parameter  | Type                                                                |
-| ---------- | ------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` |
 
 #### Returns
 
 [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) \| `undefined`
 
----
+***
 
 ### columnTitleOf() \{#columntitleof\}
 
@@ -1077,19 +1077,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:495](https://github.com/a
 protected columnTitleOf(columnId): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:507](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L507)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:507](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L507)
 
 #### Parameters
 
-| Parameter  | Type                                                                |
-| ---------- | ------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### commitAddColumn() \{#commitaddcolumn\}
 
@@ -1097,13 +1097,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:507](https://github.com/a
 protected commitAddColumn(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:787](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L787)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:787](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L787)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitAddTask() \{#commitaddtask\}
 
@@ -1111,7 +1111,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:787](https://github.com/a
 protected commitAddTask(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:816](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L816)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:816](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L816)
 
 列底建任务（GitHub 同款）：回车即建，输入框保持打开以便连续录入。
 
@@ -1119,7 +1119,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:816](https://github.com/a
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitBoardDescription() \{#commitboarddescription\}
 
@@ -1127,13 +1127,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:816](https://github.com/a
 protected commitBoardDescription(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:603](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L603)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:603](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L603)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitBoardTitle() \{#commitboardtitle\}
 
@@ -1141,13 +1141,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:603](https://github.com/a
 protected commitBoardTitle(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:582](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L582)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:582](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L582)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitColumnTitle() \{#commitcolumntitle\}
 
@@ -1155,13 +1155,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:582](https://github.com/a
 protected commitColumnTitle(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:726](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L726)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:726](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L726)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitDetailDescription() \{#commitdetaildescription\}
 
@@ -1169,13 +1169,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:726](https://github.com/a
 protected commitDetailDescription(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:919](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L919)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:919](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L919)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitDetailDue() \{#commitdetaildue\}
 
@@ -1183,19 +1183,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:919](https://github.com/a
 protected commitDetailDue(value): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:933](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L933)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:933](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L933)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitDetailTitle() \{#commitdetailtitle\}
 
@@ -1203,13 +1203,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:933](https://github.com/a
 protected commitDetailTitle(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:909](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L909)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:909](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L909)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### commitTaskTitle() \{#committasktitle\}
 
@@ -1217,19 +1217,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:909](https://github.com/a
 protected commitTaskTitle(task): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:843](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L843)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:843](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L843)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### confirmBoardDelete() \{#confirmboarddelete\}
 
@@ -1237,13 +1237,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:843](https://github.com/a
 protected confirmBoardDelete(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:642](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L642)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:642](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L642)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### confirmColumnDelete() \{#confirmcolumndelete\}
 
@@ -1251,19 +1251,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:642](https://github.com/a
 protected confirmColumnDelete(column): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:775](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L775)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:775](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L775)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### confirmTaskDelete() \{#confirmtaskdelete\}
 
@@ -1271,19 +1271,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:775](https://github.com/a
 protected confirmTaskDelete(task): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:871](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L871)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:871](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L871)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### countLabel() \{#countlabel\}
 
@@ -1291,19 +1291,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:871](https://github.com/a
 protected countLabel(column): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:473](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L473)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:473](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L473)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### createLabelFromPicker() \{#createlabelfrompicker\}
 
@@ -1311,13 +1311,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:473](https://github.com/a
 protected createLabelFromPicker(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:997](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L997)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:997](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L997)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### deleteDetailTask() \{#deletedetailtask\}
 
@@ -1325,19 +1325,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:997](https://github.com/a
 protected deleteDetailTask(event): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:954](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L954)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:954](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L954)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### deleteLabel() \{#deletelabel\}
 
@@ -1345,19 +1345,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:954](https://github.com/a
 protected deleteLabel(label): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1099](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1099)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1099](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1099)
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
-| `label`   | [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `label` | [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### dueStatusOf() \{#duestatusof\}
 
@@ -1365,19 +1365,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1099](https://github.com/
 protected dueStatusOf(dueDate): DueStatus | null;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:484](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L484)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:484](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L484)
 
 #### Parameters
 
-| Parameter | Type               |
-| --------- | ------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `dueDate` | `string` \| `null` |
 
 #### Returns
 
 [`DueStatus`](/api/rx-plugin-board/type-aliases/DueStatus.md) \| `null`
 
----
+***
 
 ### dueText() \{#duetext\}
 
@@ -1385,19 +1385,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:484](https://github.com/a
 protected dueText(dueDate): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:488](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L488)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:488](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L488)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `dueDate` | `string` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### executeConfirmedDelete() \{#executeconfirmeddelete\}
 
@@ -1405,13 +1405,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:488](https://github.com/a
 protected executeConfirmedDelete(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1038](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1038)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1038](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1038)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### inputValue() \{#inputvalue\}
 
@@ -1419,19 +1419,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1038](https://github.com/
 protected inputValue(event): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L452)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:452](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L452)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### isColumnDropAfter() \{#iscolumndropafter\}
 
@@ -1439,19 +1439,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:452](https://github.com/a
 protected isColumnDropAfter(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1204](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1204)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1204](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1204)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isColumnDropBefore() \{#iscolumndropbefore\}
 
@@ -1459,19 +1459,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1204](https://github.com/
 protected isColumnDropBefore(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1199)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1199)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isDraggingColumn() \{#isdraggingcolumn\}
 
@@ -1479,19 +1479,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1199](https://github.com/
 protected isDraggingColumn(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1213](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1213)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1213)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isDraggingTask() \{#isdraggingtask\}
 
@@ -1499,19 +1499,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1213](https://github.com/
 protected isDraggingTask(task): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1209](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1209)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1209](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1209)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isDropAfter() \{#isdropafter\}
 
@@ -1519,19 +1519,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1209](https://github.com/
 protected isDropAfter(task): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1184)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1184)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isDropBefore() \{#isdropbefore\}
 
@@ -1539,19 +1539,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1184](https://github.com/
 protected isDropBefore(task): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1179](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1179)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1179)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isDropColumn() \{#isdropcolumn\}
 
@@ -1559,19 +1559,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1179](https://github.com/
 protected isDropColumn(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1194](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1194)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1194](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1194)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isDropEnd() \{#isdropend\}
 
@@ -1579,19 +1579,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1194](https://github.com/
 protected isDropEnd(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1189](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1189)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1189](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1189)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isFirstColumn() \{#isfirstcolumn\}
 
@@ -1599,19 +1599,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1189](https://github.com/
 protected isFirstColumn(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:511](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L511)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:511](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L511)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isLabelFiltered() \{#islabelfiltered\}
 
@@ -1619,19 +1619,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:511](https://github.com/a
 protected isLabelFiltered(name): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:524](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L524)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:524](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L524)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isLastColumn() \{#islastcolumn\}
 
@@ -1639,19 +1639,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:524](https://github.com/a
 protected isLastColumn(column): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:515](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L515)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:515](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L515)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isPopoverFor() \{#ispopoverfor\}
 
@@ -1659,20 +1659,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:515](https://github.com/a
 protected isPopoverFor(kind, targetId): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:519](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L519)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:519](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L519)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
-| `kind`     | `BoardPopoverKind`                                        |
+| Parameter | Type |
+| ------ | ------ |
+| `kind` | `BoardPopoverKind` |
 | `targetId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### isValidColor() \{#isvalidcolor\}
 
@@ -1680,19 +1680,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:519](https://github.com/a
 protected isValidColor(color): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:539](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L539)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:539](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L539)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `color`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `color` | `string` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### labelsOf() \{#labelsof\}
 
@@ -1700,19 +1700,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:539](https://github.com/a
 protected labelsOf(taskId): readonly BoardLabel[];
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:461](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L461)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:461](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L461)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter | Type |
+| ------ | ------ |
+| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 readonly [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md)[]
 
----
+***
 
 ### labelTextColor() \{#labeltextcolor\}
 
@@ -1720,21 +1720,21 @@ readonly [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md)[]
 protected labelTextColor(color): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:457](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L457)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:457](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L457)
 
 标签文字色（对比度，US-539 AC#6）。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `color`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `color` | `string` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### moveColumnBy() \{#movecolumnby\}
 
@@ -1742,20 +1742,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:457](https://github.com/a
 protected moveColumnBy(columnId, direction): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:761](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L761)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:761](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L761)
 
 #### Parameters
 
-| Parameter   | Type                                                      |
-| ----------- | --------------------------------------------------------- |
-| `columnId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `direction` | `-1` \| `1`                                               |
+| Parameter | Type |
+| ------ | ------ |
+| `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `direction` | `-1` \| `1` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### moveTaskBy() \{#movetaskby\}
 
@@ -1763,20 +1763,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:761](https://github.com/a
 protected moveTaskBy(task, direction): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:864](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L864)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:864](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L864)
 
 #### Parameters
 
-| Parameter   | Type                                                                            |
-| ----------- | ------------------------------------------------------------------------------- |
-| `task`      | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md)                       |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 | `direction` | [`BoardMoveDirection`](/api/rx-plugin-board/type-aliases/BoardMoveDirection.md) |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### ngOnDestroy() \{#ngondestroy\}
 
@@ -1784,7 +1784,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:864](https://github.com/a
 ngOnDestroy(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:436](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L436)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:436](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L436)
 
 A callback method that performs custom clean-up, invoked immediately
 before a directive, pipe, or service instance is destroyed.
@@ -1797,7 +1797,7 @@ before a directive, pipe, or service instance is destroyed.
 
 `OnDestroy.ngOnDestroy`
 
----
+***
 
 ### ngOnInit() \{#ngoninit\}
 
@@ -1805,7 +1805,7 @@ before a directive, pipe, or service instance is destroyed.
 ngOnInit(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:408](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L408)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:408](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L408)
 
 A callback method that is invoked immediately after the
 default change detector has checked the directive's
@@ -1821,7 +1821,7 @@ It is invoked only once when the directive is instantiated.
 
 `OnInit.ngOnInit`
 
----
+***
 
 ### onBackdropMousedown() \{#onbackdropmousedown\}
 
@@ -1829,19 +1829,19 @@ It is invoked only once when the directive is instantiated.
 protected onBackdropMousedown(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1034](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1034)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1034](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1034)
 
 #### Parameters
 
-| Parameter | Type         |
-| --------- | ------------ |
-| `event`   | `MouseEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `MouseEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onBoardDescriptionKeydown() \{#onboarddescriptionkeydown\}
 
@@ -1849,19 +1849,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1034](https://github.com/
 protected onBoardDescriptionKeydown(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:612](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L612)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:612](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L612)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onBoardSelectionChange() \{#onboardselectionchange\}
 
@@ -1869,19 +1869,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:612](https://github.com/a
 protected onBoardSelectionChange(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:554](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L554)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:554](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L554)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onCardKeydown() \{#oncardkeydown\}
 
@@ -1889,20 +1889,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:554](https://github.com/a
 protected onCardKeydown(event, task): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:877](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L877)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:877](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L877)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `event`   | `KeyboardEvent`                                           |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onColumnDragOver() \{#oncolumndragover\}
 
@@ -1910,19 +1910,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:877](https://github.com/a
 protected onColumnDragOver(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1139)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1139)
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `event`   | `DragEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `DragEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onColumnDragStart() \{#oncolumndragstart\}
 
@@ -1930,20 +1930,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1139](https://github.com/
 protected onColumnDragStart(event, column): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1133)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1133)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `event`   | `DragEvent`                                                   |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `DragEvent` |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onColumnDrop() \{#oncolumndrop\}
 
@@ -1951,19 +1951,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1133](https://github.com/
 protected onColumnDrop(event): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1164)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1164)
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `event`   | `DragEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `DragEvent` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### onDetailDescriptionKeydown() \{#ondetaildescriptionkeydown\}
 
@@ -1971,19 +1971,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1164](https://github.com/
 protected onDetailDescriptionKeydown(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:926](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L926)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:926](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L926)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onExportBackup() \{#onexportbackup\}
 
@@ -1991,13 +1991,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:926](https://github.com/a
 protected onExportBackup(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:629](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L629)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:629](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L629)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### onFilterInput() \{#onfilterinput\}
 
@@ -2005,21 +2005,21 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:629](https://github.com/a
 protected onFilterInput(value): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:666](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L666)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:666](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L666)
 
 输入即筛；补全默认高亮第一项，回车直接采纳（GitHub 筛选条同款）。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onFilterKeydown() \{#onfilterkeydown\}
 
@@ -2027,19 +2027,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:666](https://github.com/a
 protected onFilterKeydown(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:672](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L672)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:672](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L672)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onPickerInput() \{#onpickerinput\}
 
@@ -2047,19 +2047,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:672](https://github.com/a
 protected onPickerInput(value): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:962](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L962)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:962](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L962)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onPickerKeydown() \{#onpickerkeydown\}
 
@@ -2067,19 +2067,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:962](https://github.com/a
 protected onPickerKeydown(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:967](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L967)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:967](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L967)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onPopoverKeydown() \{#onpopoverkeydown\}
 
@@ -2087,19 +2087,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:967](https://github.com/a
 protected onPopoverKeydown(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1006](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1006)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1006](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1006)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `KeyboardEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onSearchInput() \{#onsearchinput\}
 
@@ -2107,21 +2107,21 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1006](https://github.com/
 protected onSearchInput(value): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1220](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1220)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1220)
 
 输入变化：空查询销毁句柄退出搜索态；否则复用同一句柄。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onSearchMore() \{#onsearchmore\}
 
@@ -2129,13 +2129,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1220](https://github.com/
 protected onSearchMore(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1244](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1244)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1244)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onSearchResultClick() \{#onsearchresultclick\}
 
@@ -2143,21 +2143,21 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1244](https://github.com/
 protected onSearchResultClick(result): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1250](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1250)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1250)
 
 点结果：关闭对话框、滚动到目标卡片、聚焦并短暂高亮（更新中不可点）。
 
 #### Parameters
 
-| Parameter | Type                                                              |
-| --------- | ----------------------------------------------------------------- |
-| `result`  | [`SearchResult`](/api/rx-plugin-board/interfaces/SearchResult.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `result` | [`SearchResult`](/api/rx-plugin-board/interfaces/SearchResult.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onTaskDragOver() \{#ontaskdragover\}
 
@@ -2165,19 +2165,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1250](https://github.com/
 protected onTaskDragOver(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1112)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1112)
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `event`   | `DragEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `DragEvent` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onTaskDragStart() \{#ontaskdragstart\}
 
@@ -2185,20 +2185,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1112](https://github.com/
 protected onTaskDragStart(event, task): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1106)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1106)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `event`   | `DragEvent`                                               |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `DragEvent` |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onTaskDrop() \{#ontaskdrop\}
 
@@ -2206,19 +2206,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1106](https://github.com/
 protected onTaskDrop(event): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1151)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1151)
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `event`   | `DragEvent` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `DragEvent` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### openAddColumn() \{#openaddcolumn\}
 
@@ -2226,13 +2226,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1151](https://github.com/
 protected openAddColumn(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:781](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L781)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:781](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L781)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openAddTask() \{#openaddtask\}
 
@@ -2240,19 +2240,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:781](https://github.com/a
 protected openAddTask(columnId): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:801](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L801)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:801](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L801)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openBoardComposer() \{#openboardcomposer\}
 
@@ -2260,19 +2260,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:801](https://github.com/a
 protected openBoardComposer(event?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:560](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L560)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:560](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L560)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event?`  | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event?` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openBoardMenu() \{#openboardmenu\}
 
@@ -2280,19 +2280,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:560](https://github.com/a
 protected openBoardMenu(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:620](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L620)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:620](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L620)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openColumnMenu() \{#opencolumnmenu\}
 
@@ -2300,20 +2300,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:620](https://github.com/a
 protected openColumnMenu(event, column): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:715](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L715)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:715](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L715)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `event`   | `Event`                                                       |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openDetail() \{#opendetail\}
 
@@ -2321,19 +2321,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:715](https://github.com/a
 protected openDetail(taskId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:885](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L885)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:885](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L885)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| Parameter | Type |
+| ------ | ------ |
+| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### openDetailColumnPicker() \{#opendetailcolumnpicker\}
 
@@ -2341,19 +2341,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:885](https://github.com/a
 protected openDetailColumnPicker(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:940](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L940)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:940](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L940)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openDetailLabelPicker() \{#opendetaillabelpicker\}
 
@@ -2361,19 +2361,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:940](https://github.com/a
 protected openDetailLabelPicker(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:946](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L946)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:946](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L946)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openLabels() \{#openlabels\}
 
@@ -2381,19 +2381,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:946](https://github.com/a
 protected openLabels(event?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1014](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1014)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1014](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1014)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event?`  | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event?` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openMovePicker() \{#openmovepicker\}
 
@@ -2401,19 +2401,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1014](https://github.com/
 protected openMovePicker(task): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:858](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L858)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:858](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L858)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openSearch() \{#opensearch\}
 
@@ -2421,19 +2421,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:858](https://github.com/a
 protected openSearch(event?): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1019](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1019)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1019](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1019)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event?`  | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event?` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openShortcuts() \{#openshortcuts\}
 
@@ -2441,13 +2441,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1019](https://github.com/
 protected openShortcuts(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:624](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L624)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:624](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L624)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### openTaskMenu() \{#opentaskmenu\}
 
@@ -2455,20 +2455,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:624](https://github.com/a
 protected openTaskMenu(event, task): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:832](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L832)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:832](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L832)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `event`   | `Event`                                                   |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### overdueCount() \{#overduecount\}
 
@@ -2476,19 +2476,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:832](https://github.com/a
 protected overdueCount(column): number;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:480](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L480)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:480](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L480)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 `number`
 
----
+***
 
 ### popoverLabel() \{#popoverlabel\}
 
@@ -2496,19 +2496,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:480](https://github.com/a
 protected popoverLabel(pop): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:528](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L528)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:528](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L528)
 
 #### Parameters
 
-| Parameter | Type           |
-| --------- | -------------- |
-| `pop`     | `PopoverState` |
+| Parameter | Type |
+| ------ | ------ |
+| `pop` | `PopoverState` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### previewColor() \{#previewcolor\}
 
@@ -2516,21 +2516,21 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:528](https://github.com/a
 protected previewColor(color): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:544](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L544)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:544](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L544)
 
 预览色：输入未完成时沿用灰色，不把非法色交给对比度计算。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `color`   | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `color` | `string` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### redo() \{#redo\}
 
@@ -2538,13 +2538,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:544](https://github.com/a
 protected redo(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:654](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L654)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:654](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L654)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### revertDetailTitle() \{#revertdetailtitle\}
 
@@ -2552,19 +2552,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:654](https://github.com/a
 protected revertDetailTitle(event): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:915](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L915)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:915](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L915)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type |
+| ------ | ------ |
+| `event` | `Event` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### sameColor() \{#samecolor\}
 
@@ -2572,20 +2572,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:915](https://github.com/a
 protected sameColor(a, b): boolean;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:535](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L535)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:535](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L535)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `a`       | `string` |
-| `b`       | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `a` | `string` |
+| `b` | `string` |
 
 #### Returns
 
 `boolean`
 
----
+***
 
 ### saveLabelEditor() \{#savelabeleditor\}
 
@@ -2593,13 +2593,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:535](https://github.com/a
 protected saveLabelEditor(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1092](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1092)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1092](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1092)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### searchColumnTitle() \{#searchcolumntitle\}
 
@@ -2607,19 +2607,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1092](https://github.com/
 protected searchColumnTitle(result): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1264](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1264)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1264)
 
 #### Parameters
 
-| Parameter | Type                                                              |
-| --------- | ----------------------------------------------------------------- |
-| `result`  | [`SearchResult`](/api/rx-plugin-board/interfaces/SearchResult.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `result` | [`SearchResult`](/api/rx-plugin-board/interfaces/SearchResult.md) |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### searchResultTitle() \{#searchresulttitle\}
 
@@ -2627,19 +2627,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1264](https://github.com/
 protected searchResultTitle(result): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1268](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1268)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1268](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1268)
 
 #### Parameters
 
-| Parameter | Type                                                              |
-| --------- | ----------------------------------------------------------------- |
-| `result`  | [`SearchResult`](/api/rx-plugin-board/interfaces/SearchResult.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `result` | [`SearchResult`](/api/rx-plugin-board/interfaces/SearchResult.md) |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### searchUnavailableText() \{#searchunavailabletext\}
 
@@ -2647,19 +2647,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1268](https://github.com/
 protected searchUnavailableText(reason): string;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1272](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1272)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1272)
 
 #### Parameters
 
-| Parameter | Type                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `reason`  | \| [`BoardSearchUnavailableReason`](/api/rx-plugin-board-angular/type-aliases/BoardSearchUnavailableReason.md) \| `null` |
+| Parameter | Type |
+| ------ | ------ |
+| `reason` | \| [`BoardSearchUnavailableReason`](/api/rx-plugin-board-angular/type-aliases/BoardSearchUnavailableReason.md) \| `null` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### sortColumnBy() \{#sortcolumnby\}
 
@@ -2667,20 +2667,20 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1272](https://github.com/
 protected sortColumnBy(columnId, mode): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:741](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L741)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:741](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L741)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
-| `mode`     | `"dueDate"` \| `"title"`                                  |
+| `mode` | `"dueDate"` \| `"title"` |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### startBoardDescription() \{#startboarddescription\}
 
@@ -2688,13 +2688,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:741](https://github.com/a
 protected startBoardDescription(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:597](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L597)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:597](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L597)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### startBoardTitle() \{#startboardtitle\}
 
@@ -2702,13 +2702,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:597](https://github.com/a
 protected startBoardTitle(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:576](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L576)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:576](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L576)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### startColumnTitle() \{#startcolumntitle\}
 
@@ -2716,19 +2716,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:576](https://github.com/a
 protected startColumnTitle(columnId): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:719](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L719)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:719](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L719)
 
 #### Parameters
 
-| Parameter  | Type                                                      |
-| ---------- | --------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `columnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### startCreateLabel() \{#startcreatelabel\}
 
@@ -2736,13 +2736,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:719](https://github.com/a
 protected startCreateLabel(): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1073](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1073)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1073](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1073)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### startEditLabel() \{#starteditlabel\}
 
@@ -2750,19 +2750,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1073](https://github.com/
 protected startEditLabel(label): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1078](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1078)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1078](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1078)
 
 #### Parameters
 
-| Parameter | Type                                                                  |
-| --------- | --------------------------------------------------------------------- |
-| `label`   | [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `label` | [`BoardLabel`](/api/rx-plugin-board-angular/interfaces/BoardLabel.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### startTaskTitle() \{#starttasktitle\}
 
@@ -2770,19 +2770,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1078](https://github.com/
 protected startTaskTitle(task): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:836](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L836)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:836](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L836)
 
 #### Parameters
 
-| Parameter | Type                                                      |
-| --------- | --------------------------------------------------------- |
-| `task`    | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `task` | [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### submitBoardComposer() \{#submitboardcomposer\}
 
@@ -2790,7 +2790,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:836](https://github.com/a
 protected submitBoardComposer(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:566](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L566)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:566](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L566)
 
 建板后切到新板；建板落库期间用户已自己切过板则尊重用户的选择。
 
@@ -2798,7 +2798,7 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:566](https://github.com/a
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### taskById() \{#taskbyid\}
 
@@ -2806,19 +2806,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:566](https://github.com/a
 protected taskById(taskId): Task | undefined;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:501](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L501)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:501](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L501)
 
 #### Parameters
 
-| Parameter | Type                                                                |
-| --------- | ------------------------------------------------------------------- |
-| `taskId`  | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` |
+| Parameter | Type |
+| ------ | ------ |
+| `taskId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` |
 
 #### Returns
 
 [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md) \| `undefined`
 
----
+***
 
 ### tasksOf() \{#tasksof\}
 
@@ -2826,19 +2826,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:501](https://github.com/a
 protected tasksOf(column): readonly Task[];
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:465](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L465)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:465](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L465)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 
 readonly [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md)[]
 
----
+***
 
 ### toggleLabelFilter() \{#togglelabelfilter\}
 
@@ -2846,21 +2846,21 @@ readonly [`Task`](/api/rx-plugin-board-angular/interfaces/Task.md)[]
 protected toggleLabelFilter(name): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:708](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L708)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:708](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L708)
 
 点击卡片上的标签即筛选（再次点击取消）。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `name`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `name` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### undo() \{#undo\}
 
@@ -2868,13 +2868,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:708](https://github.com/a
 protected undo(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:650](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L650)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:650](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L650)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### undoFromToast() \{#undofromtoast\}
 
@@ -2882,13 +2882,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:650](https://github.com/a
 protected undoFromToast(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:658](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L658)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:658](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L658)
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### updateLabelEditor() \{#updatelabeleditor\}
 
@@ -2896,19 +2896,19 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:658](https://github.com/a
 protected updateLabelEditor(patch): void;
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:1083](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L1083)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:1083](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L1083)
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `patch`   | `Partial`&lt;`LabelEditorState`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `patch` | `Partial`&lt;`LabelEditorState`&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### visibleTasksOf() \{#visibletasksof\}
 
@@ -2916,13 +2916,13 @@ Defined in: [rx-plugin-board-angular/src/board-view.ts:1083](https://github.com/
 protected visibleTasksOf(column): readonly Task[];
 ```
 
-Defined in: [rx-plugin-board-angular/src/board-view.ts:469](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-angular/src/board-view.ts#L469)
+Defined in: [rx-plugin-board-angular/src/board-view.ts:469](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-angular/src/board-view.ts#L469)
 
 #### Parameters
 
-| Parameter | Type                                                          |
-| --------- | ------------------------------------------------------------- |
-| `column`  | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `column` | [`Column`](/api/rx-plugin-board-angular/interfaces/Column.md) |
 
 #### Returns
 

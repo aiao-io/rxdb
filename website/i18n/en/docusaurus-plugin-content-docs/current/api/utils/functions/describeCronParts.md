@@ -4,7 +4,7 @@
 function describeCronParts(expression): CronPartsDescription;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:356](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/cron/describeCron.ts#L356)
+Defined in: [utils/src/cron/describeCron.ts:356](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L356)
 
 将 cron 表达式中各字段翻译为中文标签
 
@@ -12,8 +12,8 @@ Defined in: [utils/src/cron/describeCron.ts:356](https://github.com/aiao-io/rx/b
 
 ## Parameters
 
-| Parameter    | Type     | Description       |
-| ------------ | -------- | ----------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `expression` | `string` | cron 表达式字符串 |
 
 ## Returns

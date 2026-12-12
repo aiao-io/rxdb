@@ -4,14 +4,14 @@
 function toPGliteEngineInfo(version): PGliteEngineInfo;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L59)
+Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L59)
 
 由 `SHOW server_version` 的原文算出引擎信息。
 
 ## Parameters
 
-| Parameter | Type     | Description                               |
-| --------- | -------- | ----------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `version` | `string` | `SHOW server_version` 的原文，例如 `17.5` |
 
 ## Returns

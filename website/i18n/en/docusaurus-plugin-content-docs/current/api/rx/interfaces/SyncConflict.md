@@ -1,6 +1,6 @@
 # SyncConflict
 
-Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L35)
+Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L35)
 
 带发生时刻的冲突记录
 
@@ -16,11 +16,11 @@ Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rx/blob/167a80d
 at: Date;
 ```
 
-Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L37)
+Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L37)
 
 判定时刻
 
----
+***
 
 ### entity \{#entity\}
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rx/blob/167a80d
 entity: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L25)
+Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L25)
 
 实体名
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/167a80d
 
 [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`entity`](/api/rx/interfaces/SyncConflictReport.md#entity)
 
----
+***
 
 ### entityId \{#entityid\}
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/167a80d
 entityId: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L27)
+Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L27)
 
 判定涉及的实体主键
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/167a80d
 
 [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`entityId`](/api/rx/interfaces/SyncConflictReport.md#entityid)
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -60,7 +60,7 @@ Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/167a80d
 namespace: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L23)
+Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L23)
 
 实体命名空间
 
@@ -68,15 +68,15 @@ Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/167a80d
 
 [`SyncConflictReport`](/api/rx/interfaces/SyncConflictReport.md).[`namespace`](/api/rx/interfaces/SyncConflictReport.md#namespace)
 
----
+***
 
 ### winner \{#winner\}
 
 ```ts
-winner: 'local' | 'remote';
+winner: "local" | "remote";
 ```
 
-Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L29)
+Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L29)
 
 谁赢了：`remote` 意味着离线期间的本地改动被丢弃
 

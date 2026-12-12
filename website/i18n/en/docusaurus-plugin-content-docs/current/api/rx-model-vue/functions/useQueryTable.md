@@ -4,20 +4,20 @@
 function useQueryTable<T>(options?): UseQueryTableResult<T>;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:185](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L185)
+Defined in: [rx-model-vue/src/headless.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/headless.ts#L185)
 
 Vue 查询表格状态绑定；输入同步规则与 `useEntityList` 相同。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                   | Default type                                                         |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`QueryTableControllerOptions`](/api/rx-model-vue/interfaces/QueryTableControllerOptions.md)&lt;`T`&gt; |
 
 ## Returns

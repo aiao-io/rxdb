@@ -20,8 +20,8 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:89
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`EntityFormControllerOptions`](/api/rx-model-angular/interfaces/EntityFormControllerOptions.md) |
 
 #### Returns
@@ -62,7 +62,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:131
 
 [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md)
 
----
+***
 
 ### discardInput() \{#discardinput\}
 
@@ -76,8 +76,8 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:127
 
 #### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `fieldName` | `string` |
 
 #### Returns
@@ -89,7 +89,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:127
 控件在解析失败后回显最近合法值时调用（如受控输入绑定 `snapshot.data`）；
 保留原始输入的控件不要调用，解析错误会一直阻止提交，直到输入被修正。
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -105,12 +105,12 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:133
 
 `void`
 
----
+***
 
 ### getFieldState() \{#getfieldstate\}
 
 ```ts
-getFieldState(fieldName):
+getFieldState(fieldName): 
   | EntityFormFieldSnapshot
   | undefined;
 ```
@@ -121,16 +121,16 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:91
 
 #### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `fieldName` | `string` |
 
 #### Returns
 
-\| [`EntityFormFieldSnapshot`](/api/rx-model-angular/interfaces/EntityFormFieldSnapshot.md)
-\| `undefined`
+  \| [`EntityFormFieldSnapshot`](/api/rx-model-angular/interfaces/EntityFormFieldSnapshot.md)
+  \| `undefined`
 
----
+***
 
 ### setData() \{#setdata\}
 
@@ -144,15 +144,15 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:95
 
 #### Parameters
 
-| Parameter | Type                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| `data`    | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `data` | [`EntityFormData`](/api/rx-model-angular/interfaces/EntityFormData.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setEntity() \{#setentity\}
 
@@ -166,20 +166,20 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:97
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `entity`  | `Record`&lt;`string`, `unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `entity` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setField() \{#setfield\}
 
 ```ts
-setField(fieldName, rawValue):
+setField(fieldName, rawValue): 
   | {
   event: FormFieldChangeEvent;
   ok: true;
@@ -196,26 +196,26 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:109
 
 #### Parameters
 
-| Parameter   | Type      |
-| ----------- | --------- |
-| `fieldName` | `string`  |
-| `rawValue`  | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `fieldName` | `string` |
+| `rawValue` | `unknown` |
 
 #### Returns
 
-\| \{
-`event`: [`FormFieldChangeEvent`](/api/rx-model-angular/interfaces/FormFieldChangeEvent.md);
-`ok`: `true`;
+  \| \{
+  `event`: [`FormFieldChangeEvent`](/api/rx-model-angular/interfaces/FormFieldChangeEvent.md);
+  `ok`: `true`;
 \}
-\| \{
-`ok`: `false`;
-`result`: [`FormValidationResult`](/api/rx-model-angular/interfaces/FormValidationResult.md);
+  \| \{
+  `ok`: `false`;
+  `result`: [`FormValidationResult`](/api/rx-model-angular/interfaces/FormValidationResult.md);
 \}
 
 成功时返回规范化值，失败时保留最近一次合法值；失败的 `result` 与随之发布的 `validationErrors` 一样只含本次输入的解析错误，
 全量错误读 `snapshot.errors`。
 
----
+***
 
 ### setFields() \{#setfields\}
 
@@ -229,15 +229,15 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:99
 
 #### Parameters
 
-| Parameter | Type                                                                                |
-| --------- | ----------------------------------------------------------------------------------- |
-| `fields`  | readonly [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `fields` | readonly [`FormFieldConfig`](/api/rx-model-angular/interfaces/FormFieldConfig.md)[] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setMode() \{#setmode\}
 
@@ -251,15 +251,15 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:103
 
 #### Parameters
 
-| Parameter | Type                                                         |
-| --------- | ------------------------------------------------------------ |
-| `mode`    | [`FormMode`](/api/rx-model-angular/type-aliases/FormMode.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `mode` | [`FormMode`](/api/rx-model-angular/type-aliases/FormMode.md) |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setRelatedEntityProvider() \{#setrelatedentityprovider\}
 
@@ -273,15 +273,15 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:101
 
 #### Parameters
 
-| Parameter  | Type                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------ |
+| Parameter | Type |
+| ------ | ------ |
 | `provider` | \| [`RelatedEntityProvider`](/api/rx-model-angular/interfaces/RelatedEntityProvider.md) \| `undefined` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### submit() \{#submit\}
 
@@ -297,7 +297,7 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:129
 
 [`EntityFormSubmitResult`](/api/rx-model-angular/type-aliases/EntityFormSubmitResult.md)
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -311,15 +311,15 @@ Defined in: packages/rx-model/dist/entity-form/headless.d.ts:93
 
 #### Parameters
 
-| Parameter  | Type       |
-| ---------- | ---------- |
+| Parameter | Type |
+| ------ | ------ |
 | `listener` | `Listener` |
 
 #### Returns
 
 () => `void`
 
----
+***
 
 ### validate() \{#validate\}
 

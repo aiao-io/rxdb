@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'EdgeFilterOptionsWithProperties⟨EdgeProperties⟩'
+sidebar_label: "EdgeFilterOptionsWithProperties⟨EdgeProperties⟩"
 ---
 
 # EdgeFilterOptionsWithProperties`<EdgeProperties>`
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:52](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L52)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L52)
 
 边过滤条件（带属性）
 
@@ -18,8 +18,8 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:52](https://githu
 
 ## Type Parameters
 
-| Type Parameter                                              | Default type                                                                                  |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-edgeproperties"></a> `EdgeProperties` | [`GraphEdgePropertiesRecord`](/api/rx-plugin-graph/type-aliases/GraphEdgePropertiesRecord.md) |
 
 ## Properties
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:52](https://githu
 properties?: EdgeProperties;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-graph/src/graph-repository.interface.ts#L60)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/graph-repository.interface.ts#L60)
 
 边属性过滤（简单键值匹配）
 

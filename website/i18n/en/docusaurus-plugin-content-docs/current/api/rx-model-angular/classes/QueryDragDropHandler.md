@@ -1,6 +1,6 @@
 # QueryDragDropHandler
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L26)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L26)
 
 ## Constructors
 
@@ -10,12 +10,12 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 new QueryDragDropHandler(moveItemFn): QueryDragDropHandler;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L34)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L34)
 
 #### Parameters
 
-| Parameter    | Type                                                 |
-| ------------ | ---------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `moveItemFn` | (`itemId`, `targetGroupId`, `targetIndex`) => `void` |
 
 #### Returns
@@ -30,7 +30,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly state: WritableSignal<QueryDragDropState>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L27)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L27)
 
 ## Methods
 
@@ -38,27 +38,27 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 
 ```ts
 drop(
-   itemId,
-   targetGroupId,
+   itemId, 
+   targetGroupId, 
    targetIndex
 ): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L51)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L51)
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
-| `itemId`        | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex`   | `number` |
+| `targetIndex` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### end() \{#end\}
 
@@ -66,13 +66,13 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 end(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L60)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L60)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### leave() \{#leave\}
 
@@ -80,41 +80,41 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 leave(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L47)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L47)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### over() \{#over\}
 
 ```ts
 over(
-   targetItemId,
-   dropMode,
-   isValid,
+   targetItemId, 
+   dropMode, 
+   isValid, 
    depth
 ): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L40)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L40)
 
 #### Parameters
 
-| Parameter      | Type                                                                   |
-| -------------- | ---------------------------------------------------------------------- |
-| `targetItemId` | `string`                                                               |
-| `dropMode`     | [`QueryDropMode`](/api/rx-model-angular/type-aliases/QueryDropMode.md) |
-| `isValid`      | `boolean`                                                              |
-| `depth`        | `number`                                                               |
+| Parameter | Type |
+| ------ | ------ |
+| `targetItemId` | `string` |
+| `dropMode` | [`QueryDropMode`](/api/rx-model-angular/type-aliases/QueryDropMode.md) |
+| `isValid` | `boolean` |
+| `depth` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### start() \{#start\}
 
@@ -122,13 +122,13 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 start(itemId): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L36)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L36)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `itemId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 
 #### Returns
 

@@ -1,6 +1,6 @@
 # SqliteCoreKeyringStorage
 
-Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L43)
+Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L43)
 
 把密钥环单例行持久化到适配器自带的 SQLite 数据库。
 wa-sqlite 与 sqliteai 两个继承类都会用到。
@@ -17,12 +17,12 @@ wa-sqlite 与 sqliteai 两个继承类都会用到。
 new SqliteCoreKeyringStorage(adapter): SqliteCoreKeyringStorage;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L46)
+Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L46)
 
 #### Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
 
 #### Returns
@@ -39,21 +39,21 @@ readSingleton(): Promise<
   | null>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L48)
+Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L48)
 
 返回单例行；keyring 表为空时返回 `null`。
 
 #### Returns
 
 `Promise`&lt;
-\| [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)
-\| `null`&gt;
+  \| [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md)
+  \| `null`&gt;
 
 #### Implementation of
 
 [`KeyringStorageBinding`](/api/rx-adapter-encrypted/interfaces/KeyringStorageBinding.md).[`readSingleton`](/api/rx-adapter-encrypted/interfaces/KeyringStorageBinding.md#readsingleton)
 
----
+***
 
 ### writeSingleton() \{#writesingleton\}
 
@@ -61,7 +61,7 @@ Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:4
 writeSingleton(row): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L65)
+Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts#L65)
 
 插入单例行。如果行已存在，实现必须抛
 `EncryptedConfigurationError(code: 'keyring_singleton_conflict')`
@@ -69,9 +69,9 @@ Defined in: [rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts:6
 
 #### Parameters
 
-| Parameter | Type                                                               |
-| --------- | ------------------------------------------------------------------ |
-| `row`     | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `row` | [`KeyringRow`](/api/rx-adapter-encrypted/interfaces/KeyringRow.md) |
 
 #### Returns
 

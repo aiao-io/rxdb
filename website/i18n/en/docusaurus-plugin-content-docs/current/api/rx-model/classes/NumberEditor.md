@@ -1,6 +1,6 @@
 # NumberEditor
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L31)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L31)
 
 数字输入编辑器
 
@@ -20,16 +20,16 @@ Enter / Tab 提交；Escape 恢复原值；点击外部提交，提交失败时�
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L55)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L55)
 
 创建数字编辑器
 
 #### Parameters
 
-| Parameter    | Type                                                                     | Default value | Description                              |
-| ------------ | ------------------------------------------------------------------------ | ------------- | ---------------------------------------- |
-| `isInteger?` | `boolean`                                                                | `false`       | true 为整数模式，false（默认）为小数模式 |
-| `options?`   | [`NumberEditorOptions`](/api/rx-model/interfaces/NumberEditorOptions.md) | `{}`          | 可选行为配置（bigint 模式与值域约束）    |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `isInteger?` | `boolean` | `false` | true 为整数模式，false（默认）为小数模式 |
+| `options?` | [`NumberEditorOptions`](/api/rx-model/interfaces/NumberEditorOptions.md) | `{}` | 可选行为配置（bigint 模式与值域约束） |
 
 #### Returns
 
@@ -43,7 +43,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:55](https://gith
 readonly editorType: string;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L47)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L47)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -55,15 +55,15 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 adjustPosition(rect): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L218)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L218)
 
 按新的单元格矩形重新定位输入框与错误提示浮层
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `rect`    | `RectProps` |
+| Parameter | Type |
+| ------ | ------ |
+| `rect` | `RectProps` |
 
 #### Returns
 
@@ -73,7 +73,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://git
 
 `IEditor.adjustPosition`
 
----
+***
 
 ### getValue() \{#getvalue\}
 
@@ -81,7 +81,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:218](https://git
 getValue(): number | bigint | null;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L201)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L201)
 
 返回当前数值（bigint 模式下为 bigint），空值为 null
 
@@ -93,7 +93,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:201](https://git
 
 `IEditor.getValue`
 
----
+***
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -101,15 +101,15 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:201](https://git
 isEditorElement(el): boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L212)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L212)
 
 判断目标元素是否属于本编辑器（输入框或错误提示浮层）
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `el`      | `HTMLElement` \| `EventTarget` |
+| Parameter | Type |
+| ------ | ------ |
+| `el` | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -119,7 +119,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://git
 
 `IEditor.isEditorElement`
 
----
+***
 
 ### onEnd() \{#onend\}
 
@@ -127,7 +127,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:212](https://git
 onEnd(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:206](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L206)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L206)
 
 移除输入框与提示浮层，解绑全局点击事件
 
@@ -139,7 +139,7 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:206](https://git
 
 `IEditor.onEnd`
 
----
+***
 
 ### onStart() \{#onstart\}
 
@@ -147,15 +147,15 @@ Defined in: [rx-model/src/entity-table/editors/number-editor.ts:206](https://git
 onStart(ctx): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/number-editor.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/number-editor.ts#L68)
+Defined in: [rx-model/src/entity-table/editors/number-editor.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/number-editor.ts#L68)
 
 创建并显示输入框与错误提示浮层，绑定输入校验与提交逻辑
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `ctx`     | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

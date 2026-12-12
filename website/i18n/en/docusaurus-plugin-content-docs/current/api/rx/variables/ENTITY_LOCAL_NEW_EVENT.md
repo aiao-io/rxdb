@@ -1,10 +1,10 @@
 # ENTITY_LOCAL_NEW_EVENT
 
 ```ts
-const ENTITY_LOCAL_NEW_EVENT: 'ENTITY_LOCAL_NEW';
+const ENTITY_LOCAL_NEW_EVENT: "ENTITY_LOCAL_NEW";
 ```
 
-Defined in: [rx/src/rx-events.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L13)
+Defined in: [rx/src/rx-events.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L13)
 
 实体刚被 `new` 出来，**尚未落库**（`type: 'NEW'`）
 

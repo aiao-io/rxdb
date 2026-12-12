@@ -10,8 +10,8 @@ Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.
 
 ## Parameters
 
-| Parameter  | Type                                                                           | Description    |
-| ---------- | ------------------------------------------------------------------------------ | -------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`SchemaParserOptions`](/api/rx-model-react/interfaces/SchemaParserOptions.md) | 解析器配置选项 |
 
 ## Returns

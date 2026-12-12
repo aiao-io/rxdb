@@ -1,6 +1,6 @@
 # CostRollupOptions
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:85](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L85)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L85)
 
 成本卷算选项。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:85](https://github.com/aiao-io/r
 budgets?: CostRollupBudgets;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:86](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L86)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L86)
 
----
+***
 
 ### signal? \{#signal\}
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:86](https://github.com/aiao-io/r
 signal?: AbortSignal;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:87](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/quantity/cost.ts#L87)
+Defined in: [rx-plugin-bom/src/quantity/cost.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L87)

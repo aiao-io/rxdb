@@ -4,22 +4,22 @@
 type WorktreeStatePatch = <K>(key, state) => void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L71)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L71)
 
 往某一格状态里写一个新相位。
 
 ## Type Parameters
 
-| Type Parameter                                                                                                                                 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-__typek"></a> `K` _extends_ keyof [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-__typek"></a> `K` *extends* keyof [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                          | Description |
-| --------- | --------------------------------------------------------------------------------------------- | ----------- |
-| `key`     | `K`                                                                                           | 哪一格      |
-| `state`   | [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md)\[`K`\] | 新相位      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `key` | `K` | 哪一格 |
+| `state` | [`WorktreeAsyncStates`](/api/rx-plugin-working-tree/interfaces/WorktreeAsyncStates.md)\[`K`\] | 新相位 |
 
 ## Returns
 

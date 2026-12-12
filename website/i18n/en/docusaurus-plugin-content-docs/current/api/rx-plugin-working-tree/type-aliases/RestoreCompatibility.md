@@ -1,18 +1,18 @@
 # RestoreCompatibility
 
 ```ts
-type RestoreCompatibility =
+type RestoreCompatibility = 
   | {
-      ok: true;
-      path: readonly string[];
-    }
+  ok: true;
+  path: readonly string[];
+}
   | {
-      incompatible: RestoreIncompatibility;
-      ok: false;
-    };
+  incompatible: RestoreIncompatibility;
+  ok: false;
+};
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L142)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L142)
 
 预检结论。
 
@@ -43,7 +43,7 @@ readonly path: readonly string[];
 
 选定的重放路径，按重放顺序（HEAD 在前），**不含**目标节点自身
 
----
+***
 
 ### Type Literal
 

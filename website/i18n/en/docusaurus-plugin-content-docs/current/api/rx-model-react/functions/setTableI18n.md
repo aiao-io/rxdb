@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/i18n.d.ts:23
 
 ## Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `table`   | `object`                                                   |
+| Parameter | Type |
+| ------ | ------ |
+| `table` | `object` |
 | `runtime` | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md) |
 
 ## Returns

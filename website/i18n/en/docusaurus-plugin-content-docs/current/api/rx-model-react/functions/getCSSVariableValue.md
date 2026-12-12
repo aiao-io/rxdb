@@ -1,7 +1,11 @@
 # getCSSVariableValue()
 
 ```ts
-function getCSSVariableValue(name, fallback, style?): string;
+function getCSSVariableValue(
+   name, 
+   fallback, 
+   style?
+): string;
 ```
 
 Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:41
@@ -10,11 +14,11 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-theme.d.ts:41
 
 ## Parameters
 
-| Parameter  | Type                                                      | Description                        |
-| ---------- | --------------------------------------------------------- | ---------------------------------- |
-| `name`     | `string`                                                  | CSS 变量名                         |
-| `fallback` | `string`                                                  | 变量缺失或为空时的回退值           |
-| `style?`   | `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; | 样式来源，默认取文档根元素计算样式 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | CSS 变量名 |
+| `fallback` | `string` | 变量缺失或为空时的回退值 |
+| `style?` | `Pick`&lt;`CSSStyleDeclaration`, `"getPropertyValue"`&gt; | 样式来源，默认取文档根元素计算样式 |
 
 ## Returns
 

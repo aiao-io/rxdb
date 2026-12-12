@@ -1,10 +1,10 @@
 # CodeEditorLanguageErrorKind
 
 ```ts
-type CodeEditorLanguageErrorKind = 'not-found' | 'load-failed';
+type CodeEditorLanguageErrorKind = "not-found" | "load-failed";
 ```
 
-Defined in: [code-editor/src/language-error.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/code-editor/src/language-error.ts#L28)
+Defined in: [code-editor/src/language-error.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/language-error.ts#L28)
 
 语言失败的类别。
 

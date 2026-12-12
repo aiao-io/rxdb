@@ -1,11 +1,10 @@
 # JsonEditor
 
-Defined in: [rx-model/src/entity-table/editors/json-editor.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L15)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/json-editor.ts#L15)
 
 JSON / KeyValue 编辑器
 
 浮层显示带语法提示的 textarea，适合编辑 json 和 keyValue 类型。
-
 - Ctrl+Enter：验证并提交
 - Escape：取消（恢复原始值）
 - 点击外部：best-effort 提交（JSON 合法则提交，否则保持原始值）
@@ -35,7 +34,7 @@ new JsonEditor(): JsonEditor;
 readonly editorType: "json-editor" = 'json-editor';
 ```
 
-Defined in: [rx-model/src/entity-table/editors/json-editor.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L26)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/json-editor.ts#L26)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -47,7 +46,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 getValue(): unknown;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/json-editor.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L160)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/json-editor.ts#L160)
 
 返回当前编辑值
 
@@ -59,7 +58,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:160](https://githu
 
 `IEditor.getValue`
 
----
+***
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -67,15 +66,15 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:160](https://githu
 isEditorElement(el): boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L171)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/json-editor.ts#L171)
 
 判断目标元素是否属于编辑器浮层
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `el`      | `HTMLElement` \| `EventTarget` |
+| Parameter | Type |
+| ------ | ------ |
+| `el` | `HTMLElement` \| `EventTarget` |
 
 #### Returns
 
@@ -85,7 +84,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://githu
 
 `IEditor.isEditorElement`
 
----
+***
 
 ### onEnd() \{#onend\}
 
@@ -93,7 +92,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:171](https://githu
 onEnd(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/json-editor.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L165)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/json-editor.ts#L165)
 
 结束编辑：清理浮层面板与事件监听
 
@@ -105,7 +104,7 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:165](https://githu
 
 `IEditor.onEnd`
 
----
+***
 
 ### onStart() \{#onstart\}
 
@@ -113,15 +112,15 @@ Defined in: [rx-model/src/entity-table/editors/json-editor.ts:165](https://githu
 onStart(ctx): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/json-editor.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/editors/json-editor.ts#L29)
+Defined in: [rx-model/src/entity-table/editors/json-editor.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/json-editor.ts#L29)
 
 打开编辑器：构建浮层 textarea 面板并初始化原始值
 
 #### Parameters
 
-| Parameter | Type                           |
-| --------- | ------------------------------ |
-| `ctx`     | `EditContext`&lt;`unknown`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`unknown`&gt; |
 
 #### Returns
 

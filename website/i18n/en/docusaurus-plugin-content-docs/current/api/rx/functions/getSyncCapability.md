@@ -4,15 +4,15 @@
 function getSyncCapability(syncType): RepositorySyncCapability;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L190)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L190)
 
 读取某个同步类型的能力
 
 ## Parameters
 
-| Parameter  | Type                                                               | Description |
-| ---------- | ------------------------------------------------------------------ | ----------- |
-| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `syncType` | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 同步类型 |
 
 ## Returns
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:190](https://github.com/aia
 ## Example
 
 ```ts
-getSyncCapability('remote'); // `{ pull: true,  push: false, offlineWrite: false }`
+getSyncCapability('remote');     // `{ pull: true,  push: false, offlineWrite: false }`
 getSyncCapability('querycache'); // `{ pull: true,  push: false, offlineWrite: true }`
-getSyncCapability('local'); // `{ pull: false, push: false, offlineWrite: false }`
+getSyncCapability('local');      // `{ pull: false, push: false, offlineWrite: false }`
 ```

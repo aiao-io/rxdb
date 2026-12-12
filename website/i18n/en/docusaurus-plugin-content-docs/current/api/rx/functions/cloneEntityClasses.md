@@ -4,15 +4,15 @@
 function cloneEntityClasses(entities, options?): EntityType[];
 ```
 
-Defined in: [rx/src/entity/clone-entity-classes.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/clone-entity-classes.ts#L147)
+Defined in: [rx/src/entity/clone-entity-classes.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/clone-entity-classes.ts#L147)
 
 克隆一组实体类，隔离跨实例 / 跨套件的注册副作用
 
 ## Parameters
 
-| Parameter  | Type                                                                           | Description                                                                     |
-| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `entities` | [`EntityType`](/api/rx/type-aliases/EntityType.md)[]                           | 待克隆的实体类，顺序保留                                                        |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entities` | [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 待克隆的实体类，顺序保留 |
 | `options?` | [`CloneEntityClassesOptions`](/api/rx/interfaces/CloneEntityClassesOptions.md) | 见 [CloneEntityClassesOptions](/api/rx/interfaces/CloneEntityClassesOptions.md) |
 
 ## Returns

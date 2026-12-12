@@ -4,7 +4,7 @@
 function handle_rxdb_change<T>(adapter, event): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/handle\_rx\_change.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/handle_rx_change.ts#L257)
+Defined in: [rx-adapter-sqlite-core/src/handle\_rx\_change.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/handle_rx_change.ts#L257)
 
 处理 SQLite 变更事件，将 update_hook 触发的行变更转换为 RxDB 实体事件。
 
@@ -15,16 +15,16 @@ Defined in: [rx-adapter-sqlite-core/src/handle\_rx\_change.ts:257](https://githu
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter | Type                                                                                    |
-| --------- | --------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `adapter` | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `event`   | [`SqliteChangeEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeEvent.md)      |
+| `event` | [`SqliteChangeEvent`](/api/rx-adapter-sqlite-core/interfaces/SqliteChangeEvent.md) |
 
 ## Returns
 

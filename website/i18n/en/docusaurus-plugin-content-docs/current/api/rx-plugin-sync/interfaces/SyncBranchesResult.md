@@ -1,6 +1,6 @@
 # SyncBranchesResult
 
-Defined in: [rx-plugin-sync/src/sync-branches.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L19)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/sync-branches.ts#L19)
 
 [SyncManager.syncBranches](/api/rx-plugin-sync/interfaces/SyncManager.md#syncbranches) 一轮的结果。
 
@@ -17,11 +17,11 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:19](https://github.com/aiao-io/
 created: number;
 ```
 
-Defined in: [rx-plugin-sync/src/sync-branches.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L21)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/sync-branches.ts#L21)
 
 本轮在本地新建的远端分支数。
 
----
+***
 
 ### skipped \{#skipped\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:21](https://github.com/aiao-io/
 skipped: string[];
 ```
 
-Defined in: [rx-plugin-sync/src/sync-branches.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L43)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/sync-branches.ts#L43)
 
 本轮**未创建**的远端分支 id —— 具体原因见同一个 id 在 [skipReasons](#skipreasons) 里的条目。
 
@@ -46,7 +46,7 @@ id），也可能单纯因为它的父本轮被跳过——后一种情形下这
 一直占位——调用方要区分这两类，看 [skipReasons](#skipreasons)。要不要记一个持久的「已知坏行」
 标记，登记在 `requirements/roadmap.md`「epic-006 评审顺延的架构项」。
 
----
+***
 
 ### skipReasons \{#skipreasons\}
 
@@ -54,7 +54,7 @@ id），也可能单纯因为它的父本轮被跳过——后一种情形下这
 skipReasons: Record<string, SyncBranchSkipReason>;
 ```
 
-Defined in: [rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L52)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/sync-branches.ts#L52)
 
 `skipped` 里每一个 id 对应的具体跳过原因；key 覆盖 `skipped` 的每一项，一一对应。
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/
 外部当「id 列表」消费，改成对象数组是破坏性变更；`Record<id, reason>` 是纯增量，
 只读 `skipped` 的既有调用方不受影响。
 
----
+***
 
 ### total \{#total\}
 
@@ -70,11 +70,11 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:52](https://github.com/aiao-io/
 total: number;
 ```
 
-Defined in: [rx-plugin-sync/src/sync-branches.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L25)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/sync-branches.ts#L25)
 
 远端本轮交回的分支总数，含被跳过的。
 
----
+***
 
 ### updated \{#updated\}
 
@@ -82,6 +82,6 @@ Defined in: [rx-plugin-sync/src/sync-branches.ts:25](https://github.com/aiao-io/
 updated: number;
 ```
 
-Defined in: [rx-plugin-sync/src/sync-branches.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/sync-branches.ts#L23)
+Defined in: [rx-plugin-sync/src/sync-branches.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/sync-branches.ts#L23)
 
 本地已有、本轮补上 `remote: true` 标记的分支数。

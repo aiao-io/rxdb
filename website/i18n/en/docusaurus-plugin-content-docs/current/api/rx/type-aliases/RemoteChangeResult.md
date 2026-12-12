@@ -1,20 +1,20 @@
 # RemoteChangeResult
 
 ```ts
-type RemoteChangeResult =
+type RemoteChangeResult = 
   | {
-      localId: number;
-      remoteId: number;
-      status: 'applied';
-    }
+  localId: number;
+  remoteId: number;
+  status: "applied";
+}
   | {
-      localId: number;
-      rejection: RemoteChangeRejection;
-      status: 'rejected';
-    };
+  localId: number;
+  rejection: RemoteChangeRejection;
+  status: "rejected";
+};
 ```
 
-Defined in: [rx/src/rx-adapter.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L68)
+Defined in: [rx/src/rx-adapter.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L68)
 
 单条源变更的远端处理结果
 

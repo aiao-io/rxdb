@@ -24,7 +24,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:31
 
 应用作用域内的逻辑 data directory 名。
 
----
+***
 
 ### engine \{#engine\}
 

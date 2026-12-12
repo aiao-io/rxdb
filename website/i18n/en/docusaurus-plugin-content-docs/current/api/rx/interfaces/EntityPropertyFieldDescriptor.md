@@ -1,6 +1,6 @@
 # EntityPropertyFieldDescriptor
 
-Defined in: [rx/src/entity/entity-field.utils.ts:238](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L238)
+Defined in: [rx/src/entity/entity-field.utils.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L238)
 
 普通属性与系统字段的描述。
 
@@ -16,13 +16,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:238](https://github.com/aiao-io
 cardinality: FieldCardinality;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:221](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L221)
+Defined in: [rx/src/entity/entity-field.utils.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L221)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.cardinality`
 
----
+***
 
 ### displayName \{#displayname\}
 
@@ -30,13 +30,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:221](https://github.com/aiao-io
 displayName: string;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:220](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L220)
+Defined in: [rx/src/entity/entity-field.utils.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L220)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.displayName`
 
----
+***
 
 ### encrypted \{#encrypted\}
 
@@ -44,13 +44,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:220](https://github.com/aiao-io
 encrypted: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:228](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L228)
+Defined in: [rx/src/entity/entity-field.utils.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L228)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.encrypted`
 
----
+***
 
 ### enum? \{#enum\}
 
@@ -58,13 +58,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:228](https://github.com/aiao-io
 enum?: readonly string[];
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:232](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L232)
+Defined in: [rx/src/entity/entity-field.utils.ts:232](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L232)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.enum`
 
----
+***
 
 ### field \{#field\}
 
@@ -72,13 +72,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:232](https://github.com/aiao-io
 field: string;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:219](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L219)
+Defined in: [rx/src/entity/entity-field.utils.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L219)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.field`
 
----
+***
 
 ### format? \{#format\}
 
@@ -86,13 +86,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:219](https://github.com/aiao-io
 format?: FieldFormat;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:223](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L223)
+Defined in: [rx/src/entity/entity-field.utils.ts:223](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L223)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.format`
 
----
+***
 
 ### keyValueSchema? \{#keyvalueschema\}
 
@@ -100,13 +100,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:223](https://github.com/aiao-io
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:234](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L234)
+Defined in: [rx/src/entity/entity-field.utils.ts:234](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L234)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.keyValueSchema`
 
----
+***
 
 ### nullable \{#nullable\}
 
@@ -114,13 +114,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:234](https://github.com/aiao-io
 nullable: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:225](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L225)
+Defined in: [rx/src/entity/entity-field.utils.ts:225](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L225)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.nullable`
 
----
+***
 
 ### options? \{#options\}
 
@@ -128,13 +128,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:225](https://github.com/aiao-io
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:233](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L233)
+Defined in: [rx/src/entity/entity-field.utils.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L233)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.options`
 
----
+***
 
 ### primary? \{#primary\}
 
@@ -142,13 +142,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:233](https://github.com/aiao-io
 primary?: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:231](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L231)
+Defined in: [rx/src/entity/entity-field.utils.ts:231](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L231)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.primary`
 
----
+***
 
 ### readonly \{#readonly\}
 
@@ -156,13 +156,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:231](https://github.com/aiao-io
 readonly: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:224](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L224)
+Defined in: [rx/src/entity/entity-field.utils.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L224)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.readonly`
 
----
+***
 
 ### relation? \{#relation\}
 
@@ -170,9 +170,9 @@ Defined in: [rx/src/entity/entity-field.utils.ts:224](https://github.com/aiao-io
 relation?: undefined;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:240](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L240)
+Defined in: [rx/src/entity/entity-field.utils.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L240)
 
----
+***
 
 ### required \{#required\}
 
@@ -180,13 +180,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:240](https://github.com/aiao-io
 required: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:226](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L226)
+Defined in: [rx/src/entity/entity-field.utils.ts:226](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L226)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.required`
 
----
+***
 
 ### searchable? \{#searchable\}
 
@@ -194,13 +194,13 @@ Defined in: [rx/src/entity/entity-field.utils.ts:226](https://github.com/aiao-io
 searchable?: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:230](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L230)
+Defined in: [rx/src/entity/entity-field.utils.ts:230](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L230)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.searchable`
 
----
+***
 
 ### sortable? \{#sortable\}
 
@@ -208,23 +208,23 @@ Defined in: [rx/src/entity/entity-field.utils.ts:230](https://github.com/aiao-io
 sortable?: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:229](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L229)
+Defined in: [rx/src/entity/entity-field.utils.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L229)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.sortable`
 
----
+***
 
 ### source \{#source\}
 
 ```ts
-source: 'property' | 'system';
+source: "property" | "system";
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:239](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L239)
+Defined in: [rx/src/entity/entity-field.utils.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L239)
 
----
+***
 
 ### unique \{#unique\}
 
@@ -232,18 +232,18 @@ Defined in: [rx/src/entity/entity-field.utils.ts:239](https://github.com/aiao-io
 unique: boolean;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:227](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L227)
+Defined in: [rx/src/entity/entity-field.utils.ts:227](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L227)
 
 #### Inherited from
 
 `EntityFieldDescriptorBase.unique`
 
----
+***
 
 ### valueType \{#valuetype\}
 
 ```ts
-valueType:
+valueType: 
   | "string"
   | "number"
   | "bigint"
@@ -259,7 +259,7 @@ valueType:
   | "keyValue";
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:222](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-field.utils.ts#L222)
+Defined in: [rx/src/entity/entity-field.utils.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L222)
 
 #### Inherited from
 

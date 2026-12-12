@@ -1,18 +1,18 @@
 # P2PSessionCloseCode
 
 ```ts
-type P2PSessionCloseCode =
-  | 'closed'
-  | 'peer_closed'
-  | 'peer_lost'
-  | 'unauthorized'
-  | 'incompatible'
-  | 'protocol_violation'
-  | 'duplicate'
-  | 'transport_failed';
+type P2PSessionCloseCode = 
+  | "closed"
+  | "peer_closed"
+  | "peer_lost"
+  | "unauthorized"
+  | "incompatible"
+  | "protocol_violation"
+  | "duplicate"
+  | "transport_failed";
 ```
 
-Defined in: [rx-plugin-p2p/src/session/errors.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/errors.ts#L18)
+Defined in: [rx-plugin-p2p/src/session/errors.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/errors.ts#L18)
 
 会话结束的原因。
 

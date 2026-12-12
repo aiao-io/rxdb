@@ -1,10 +1,10 @@
 # DevToolsConnectorNegotiationState
 
 ```ts
-type DevToolsConnectorNegotiationState = 'idle' | 'announced' | 'offered' | 'v2';
+type DevToolsConnectorNegotiationState = "idle" | "announced" | "offered" | "v2";
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/negotiation-connector.ts#L42)
+Defined in: [rx-devtools/src/v2/negotiation-connector.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L42)
 
 connector 协商机的状态。
 

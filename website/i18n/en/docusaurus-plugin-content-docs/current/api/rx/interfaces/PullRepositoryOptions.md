@@ -1,6 +1,6 @@
 # PullRepositoryOptions
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L401)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L401)
 
 拉取仓库选项
 
@@ -12,14 +12,14 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://githu
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:455](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L455)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:455](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L455)
 
 Repository 级 pull 过程中使用的冲突解决器。
 
 当前运行时仅支持自动的 KEEP_LOCAL 和 KEEP_REMOTE 解决策略。
 MERGE 和 DEFER 作为待办项暂未实现。
 
----
+***
 
 ### fetchAll? \{#fetchall\}
 
@@ -27,7 +27,7 @@ MERGE 和 DEFER 作为待办项暂未实现。
 fetchAll?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L415)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L415)
 
 是否多次请求拉取所有变更
 
@@ -38,10 +38,10 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://githu
 #### Default
 
 ```ts
-false;
+false
 ```
 
----
+***
 
 ### filter? \{#filter\}
 
@@ -49,7 +49,7 @@ false;
 filter?: RuleGroup;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:447](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L447)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:447](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L447)
 
 行级过滤条件（用于 SyncType.Filter）
 
@@ -65,7 +65,7 @@ filter: {
 }
 ```
 
----
+***
 
 ### includeRelated? \{#includerelated\}
 
@@ -73,28 +73,26 @@ filter: {
 includeRelated?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L431)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:431](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L431)
 
 是否包含关联实体（级联同步）
 
 为 true 时：
-
 - 自动拉取所有父实体（外键引用）
 - 按拓扑顺序：父 -\> 子
 - 示例：拉取 Post 时会自动拉取 User
 
 为 false 时：
-
 - 仅同步指定的仓库
 - 如果父实体未同步，可能导致外键约束错误
 
 #### Default
 
 ```ts
-true;
+true
 ```
 
----
+***
 
 ### limit? \{#limit\}
 
@@ -102,12 +100,12 @@ true;
 limit?: number;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:406](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L406)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:406](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L406)
 
 单次请求拉取的最大变更数；必须是正整数，否则 `pullRepository` 直接抛 `RxDBError`，一个请求都不发
 
 #### Default
 
 ```ts
-1000;
+1000
 ```

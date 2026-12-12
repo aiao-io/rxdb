@@ -1,6 +1,6 @@
 # ModelEditorI18n
 
-Defined in: [rx-model/src/i18n.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L39)
+Defined in: [rx-model/src/i18n.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L39)
 
 管理已打开 DOM 编辑器的翻译与订阅。
 
@@ -22,57 +22,57 @@ new ModelEditorI18n(): ModelEditorI18n;
 
 ```ts
 bind(
-   element,
-   property,
+   element, 
+   property, 
    render
 ): void;
 ```
 
-Defined in: [rx-model/src/i18n.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L65)
+Defined in: [rx-model/src/i18n.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L65)
 
 绑定需要随语言立即更新的 DOM 属性。
 
 #### Parameters
 
-| Parameter  | Type           |
-| ---------- | -------------- |
-| `element`  | `HTMLElement`  |
-| `property` | `string`       |
-| `render`   | () => `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `element` | `HTMLElement` |
+| `property` | `string` |
+| `render` | () => `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### bindValue() \{#bindvalue\}
 
 ```ts
 bindValue(
-   element,
-   property,
+   element, 
+   property, 
    value
 ): void;
 ```
 
-Defined in: [rx-model/src/i18n.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L73)
+Defined in: [rx-model/src/i18n.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L73)
 
 将已格式化的文案绑定回消息键，保留当前错误的语义。
 
 #### Parameters
 
-| Parameter  | Type          |
-| ---------- | ------------- |
-| `element`  | `HTMLElement` |
-| `property` | `string`      |
-| `value`    | `string`      |
+| Parameter | Type |
+| ------ | ------ |
+| `element` | `HTMLElement` |
+| `property` | `string` |
+| `value` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### clear() \{#clear\}
 
@@ -80,7 +80,7 @@ Defined in: [rx-model/src/i18n.ts:73](https://github.com/aiao-io/rx/blob/167a80d
 clear(): void;
 ```
 
-Defined in: [rx-model/src/i18n.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L79)
+Defined in: [rx-model/src/i18n.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L79)
 
 关闭编辑器时解除订阅与 DOM 引用。
 
@@ -88,7 +88,7 @@ Defined in: [rx-model/src/i18n.ts:79](https://github.com/aiao-io/rx/blob/167a80d
 
 `void`
 
----
+***
 
 ### start() \{#start\}
 
@@ -96,21 +96,21 @@ Defined in: [rx-model/src/i18n.ts:79](https://github.com/aiao-io/rx/blob/167a80d
 start(table): void;
 ```
 
-Defined in: [rx-model/src/i18n.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L46)
+Defined in: [rx-model/src/i18n.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L46)
 
 打开编辑器时订阅所属表格运行时。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `table`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `table` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### t() \{#t\}
 
@@ -118,15 +118,15 @@ Defined in: [rx-model/src/i18n.ts:46](https://github.com/aiao-io/rx/blob/167a80d
 t(key, params?): string;
 ```
 
-Defined in: [rx-model/src/i18n.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/i18n.ts#L58)
+Defined in: [rx-model/src/i18n.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L58)
 
 读取当前编辑器语言的文案。
 
 #### Parameters
 
-| Parameter | Type                                |
-| --------- | ----------------------------------- |
-| `key`     | `string`                            |
+| Parameter | Type |
+| ------ | ------ |
+| `key` | `string` |
 | `params?` | `Record`&lt;`string`, `unknown`&gt; |
 
 #### Returns

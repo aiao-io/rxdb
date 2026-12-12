@@ -4,16 +4,16 @@
 function useBomView(db, input): BomViewBinding;
 ```
 
-Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:51](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-vue/src/use-bom-view.ts#L51)
+Defined in: [rx-plugin-bom-vue/src/use-bom-view.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-vue/src/use-bom-view.ts#L51)
 
 将显式数据库上的共享 BOM 控制器绑定到当前 Vue scope。
 
 ## Parameters
 
-| Parameter | Type                                                                                          | Description                                                                                  |
-| --------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `db`      | `MaybeRefOrGetter`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;                                   | 已连接并安装 BOM 插件的数据库；普通值（只读一次）、ref 或 getter                             |
-| `input`   | `MaybeRefOrGetter`&lt;[`BomViewInput`](/api/rx-plugin-bom-vue/interfaces/BomViewInput.md)&gt; | 完整的解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）、ref、getter 或响应式对象 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `db` | `MaybeRefOrGetter`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt; | 已连接并安装 BOM 插件的数据库；普通值（只读一次）、ref 或 getter |
+| `input` | `MaybeRefOrGetter`&lt;[`BomViewInput`](/api/rx-plugin-bom-vue/interfaces/BomViewInput.md)&gt; | 完整的解析上下文、目标、计划量、预算与公式参数；普通值（只读一次）、ref、getter 或响应式对象 |
 
 ## Returns
 
@@ -33,8 +33,5 @@ getter 或响应式对象：内容变化（含原地修改）时自动 `setInput
 
 ```ts
 const props = defineProps<{ db: RxDB; input: BomViewInput }>();
-const { state, commands } = useBomView(
-  () => props.db,
-  () => props.input
-);
+const { state, commands } = useBomView(() => props.db, () => props.input);
 ```

@@ -10,15 +10,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-converter.servic
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description |
-| ---------- | -------------------------------------------------------------------------------- | ----------- |
-| `options?` | [`QueryConverterOptions`](/api/rx-model-vue/interfaces/QueryConverterOptions.md) | 转换选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options?` | [`QueryConverterOptions`](/api/rx-model-vue/interfaces/QueryConverterOptions.md) | 转换选项 |
 
 ## Returns
 

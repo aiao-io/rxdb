@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'UseOptions⟨T⟩'
+sidebar_label: "UseOptions⟨T⟩"
 ---
 
 # UseOptions`<T>`
@@ -8,14 +8,14 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T);
 ```
 
-Defined in: [rx-angular/src/hooks.ts:19](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/hooks.ts#L19)
+Defined in: [rx-angular/src/hooks.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L19)
 
 查询选项：可以是静态值，也可以是每次求值时调用的工厂函数。
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Remarks

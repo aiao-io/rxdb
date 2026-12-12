@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'GraphPath⟨T⟩'
+sidebar_label: "GraphPath⟨T⟩"
 ---
 
 # GraphPath`<T>`
@@ -10,9 +10,9 @@ Defined in: packages/rx-plugin-graph/dist/graph-repository.interface.d.ts:255
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Properties
 
@@ -29,7 +29,7 @@ Defined in: packages/rx-plugin-graph/dist/graph-repository.interface.d.ts:264
 #### properties?
 
 ```ts
-properties?:
+properties?: 
   | GraphEdgePropertiesRecord
   | null;
 ```
@@ -52,7 +52,7 @@ targetId: string;
 weight?: number | null;
 ```
 
----
+***
 
 ### length \{#length\}
 
@@ -64,12 +64,12 @@ Defined in: packages/rx-plugin-graph/dist/graph-repository.interface.d.ts:273
 
 路径长度（跳数）
 
----
+***
 
 ### nodes \{#nodes\}
 
 ```ts
-nodes: (InstanceType < T) > [];
+nodes: InstanceType<T>[];
 ```
 
 Defined in: packages/rx-plugin-graph/dist/graph-repository.interface.d.ts:260
@@ -77,7 +77,7 @@ Defined in: packages/rx-plugin-graph/dist/graph-repository.interface.d.ts:260
 路径上的节点数组（按顺序）
 包括源节点和目标节点
 
----
+***
 
 ### totalWeight? \{#totalweight\}
 

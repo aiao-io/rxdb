@@ -1,6 +1,6 @@
 # QueryCacheOutboxResult
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L97)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L97)
 
 一轮出站重放的结果，[flushQueryCacheOutbox](/api/rx-plugin-sync/functions/flushQueryCacheOutbox.md) 的返回值。
 
@@ -17,11 +17,11 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:97](https://github.com/aia
 compacted: number;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L103)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L103)
 
 被本地压缩抵消掉的原始变更行数
 
----
+***
 
 ### conflicts \{#conflicts\}
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:103](https://github.com/ai
 conflicts: string[];
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L119)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L119)
 
 冲突判定中远端胜出的实体 id —— 也就是离线期间的本地改动被丢掉的那批。
 
@@ -38,7 +38,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/ai
 只收解决器明确判 `KEEP_REMOTE` 的。「远端这行已经不在了」不算冲突：那种情况没有
 竞争写可比，本地意图是被收敛掉而不是被判负（见 `MISSING_REMOTE`）。
 
----
+***
 
 ### discarded \{#discarded\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:119](https://github.com/ai
 discarded: number;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L107)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L107)
 
 LWW 判负、本地改动被丢弃的净操作数
 
----
+***
 
 ### failures \{#failures\}
 
@@ -58,11 +58,11 @@ LWW 判负、本地改动被丢弃的净操作数
 failures: QueryCacheOutboxFailure[];
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L121)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L121)
 
 本轮的失败；非空即意味着水位线没有推进
 
----
+***
 
 ### noop \{#noop\}
 
@@ -70,11 +70,11 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:121](https://github.com/ai
 noop: number;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L109)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L109)
 
 远端状态已经满足意图、一个请求都没发的净操作数
 
----
+***
 
 ### originalCount \{#originalcount\}
 
@@ -82,11 +82,11 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:109](https://github.com/ai
 originalCount: number;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L101)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L101)
 
 读到的原始变更行数
 
----
+***
 
 ### replayed \{#replayed\}
 
@@ -94,11 +94,11 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:101](https://github.com/ai
 replayed: number;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L105)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L105)
 
 真的发出去并成功的净操作数
 
----
+***
 
 ### repository \{#repository\}
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:105](https://github.com/ai
 repository: object;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L99)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L99)
 
 本轮处理的仓库
 
@@ -122,7 +122,7 @@ entity: string;
 namespace: string;
 ```
 
----
+***
 
 ### skipped? \{#skipped\}
 
@@ -130,11 +130,11 @@ namespace: string;
 skipped?: string;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L123)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L123)
 
 整轮被跳过时的原因（例如同步开关被关掉）
 
----
+***
 
 ### watermark \{#watermark\}
 
@@ -142,6 +142,6 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:123](https://github.com/ai
 watermark: number | null;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L111)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L111)
 
 水位线推进到的 change id；本轮没有推进时为 `null`

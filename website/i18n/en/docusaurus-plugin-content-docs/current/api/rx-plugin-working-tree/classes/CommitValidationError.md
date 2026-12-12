@@ -1,6 +1,6 @@
 # CommitValidationError
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L80)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L80)
 
 入参没过校验；**在任何读写之前**抛出。
 
@@ -23,16 +23,16 @@ Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://githu
 new CommitValidationError(reason, kind): CommitValidationError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:89](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L89)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L89)
 
 只由本文件的 `assertValidCommitInput` 构造，且**早于**任何读写。
 
 #### Parameters
 
-| Parameter | Type                                                                                           | Description                        |
-| --------- | ---------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `reason`  | [`CommitValidationReason`](/api/rx-plugin-working-tree/type-aliases/CommitValidationReason.md) | 可判别的拒绝原因                   |
-| `kind`    | [`CommitKind`](/api/rx-plugin-working-tree/type-aliases/CommitKind.md)                         | 出问题的提交类型；不含任何用户内容 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `reason` | [`CommitValidationReason`](/api/rx-plugin-working-tree/type-aliases/CommitValidationReason.md) | 可判别的拒绝原因 |
+| `kind` | [`CommitKind`](/api/rx-plugin-working-tree/type-aliases/CommitKind.md) | 出问题的提交类型；不含任何用户内容 |
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
 
----
+***
 
 ### kind \{#kind\}
 
@@ -70,11 +70,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly kind: CommitKind;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:93](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L93)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L93)
 
 出问题的提交类型；不含任何用户内容
 
----
+***
 
 ### message \{#message\}
 
@@ -88,7 +88,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -102,7 +102,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
 
----
+***
 
 ### reason \{#reason\}
 
@@ -110,11 +110,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: CommitValidationReason;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:91](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L91)
+Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L91)
 
 可判别的拒绝原因
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -128,7 +128,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -169,7 +169,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -208,9 +208,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -221,7 +221,7 @@ a();
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -233,9 +233,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

@@ -1,6 +1,6 @@
 # WorkingTreePatchCodecContext
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L61)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L61)
 
 编解码所需的两个元数据解析器。
 
@@ -26,32 +26,32 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts
 readonly resolveEntityMetadata?: RxDBChangeEntityMetadataResolver;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L65)
 
 外键列反查对端实体元数据；缺省时外键列按本实体已声明的类型处理
 
----
+***
 
 ### resolveTargetMetadata \{#resolvetargetmetadata\}
 
 ```ts
-readonly resolveTargetMetadata: (entity, namespace) =>
+readonly resolveTargetMetadata: (entity, namespace) => 
   | Readonly<EntityMetadataType>
   | undefined;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L63)
 
 按 `(entity, namespace)` 解析 patch 所属实体的元数据
 
 #### Parameters
 
-| Parameter   | Type     |
-| ----------- | -------- |
-| `entity`    | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `entity` | `string` |
 | `namespace` | `string` |
 
 #### Returns
 
-\| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
-\| `undefined`
+  \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;
+  \| `undefined`

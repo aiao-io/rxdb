@@ -1,6 +1,6 @@
 # RxDBSystemContribution
 
-Defined in: [rx/src/rx-plugin-system.ts:238](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L238)
+Defined in: [rx/src/rx-plugin-system.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L238)
 
 插件对系统层的贡献
 
@@ -47,7 +47,7 @@ Defined in: [rx/src/rx-plugin-system.ts:238](https://github.com/aiao-io/rx/blob/
 readonly capability: Uncapitalize<string>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:245](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L245)
+Defined in: [rx/src/rx-plugin-system.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L245)
 
 能力名，与 [IRxDBPlugin.name](/api/rx/interfaces/IRxDBPlugin.md#name) 同值
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/rx-plugin-system.ts:245](https://github.com/aiao-io/rx/blob/
 
 水位行按它归因，因此**不得含 `:`**——行名是 `:` 分隔的，含冒号的能力名会让守卫把它切碎。
 
----
+***
 
 ### entities \{#entities\}
 
@@ -63,11 +63,11 @@ Defined in: [rx/src/rx-plugin-system.ts:245](https://github.com/aiao-io/rx/blob/
 readonly entities: readonly EntityType[];
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:260](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L260)
+Defined in: [rx/src/rx-plugin-system.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L260)
 
 贡献的系统实体，顺序即建表顺序
 
----
+***
 
 ### packageSpecifier \{#packagespecifier\}
 
@@ -75,11 +75,11 @@ Defined in: [rx/src/rx-plugin-system.ts:260](https://github.com/aiao-io/rx/blob/
 readonly packageSpecifier: string;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L257)
+Defined in: [rx/src/rx-plugin-system.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L257)
 
 包说明符，如 `@aiao/rx-plugin-working-tree`；未认领时原样报给用户
 
----
+***
 
 ### version \{#version\}
 
@@ -87,7 +87,7 @@ Defined in: [rx/src/rx-plugin-system.ts:257](https://github.com/aiao-io/rx/blob/
 readonly version: number;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:254](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L254)
+Defined in: [rx/src/rx-plugin-system.ts:254](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L254)
 
 能力版本，正整数
 
@@ -104,14 +104,14 @@ Defined in: [rx/src/rx-plugin-system.ts:254](https://github.com/aiao-io/rx/blob/
 bootstrapExisting(context): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:301](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L301)
+Defined in: [rx/src/rx-plugin-system.ts:301](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L301)
 
 既有库引导末尾，把本能力接到这条连接上
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description                                           |
-| --------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`RxDBSystemActivationContext`](/api/rx/interfaces/RxDBSystemActivationContext.md) | 已建表、已迁移、已 `completeBootstrap()` 的本地适配器 |
 
 #### Returns
@@ -134,7 +134,7 @@ Defined in: [rx/src/rx-plugin-system.ts:301](https://github.com/aiao-io/rx/blob/
 就绪置位同时是 `adapter:local` 的判据，声明了该依赖的插件在它之后才会被安装——把本钩子
 挪到那之后，就会出现一个「别的插件已经在写、本能力还没接通」的窗口，而那批写入不留痕迹。
 
----
+***
 
 ### createInitialRows() \{#createinitialrows\}
 
@@ -142,16 +142,16 @@ Defined in: [rx/src/rx-plugin-system.ts:301](https://github.com/aiao-io/rx/blob/
 createInitialRows(entityManager, context): readonly any[];
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:269](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L269)
+Defined in: [rx/src/rx-plugin-system.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L269)
 
 新库建表时随表一次写入的初始行
 
 #### Parameters
 
-| Parameter       | Type                                                                             | Description                 |
-| --------------- | -------------------------------------------------------------------------------- | --------------------------- |
-| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md)                           | 用来 `instantiate()` 行对象 |
-| `context`       | [`RxDBSystemBootstrapContext`](/api/rx/interfaces/RxDBSystemBootstrapContext.md) | 建表时点已经存在的事实      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 用来 `instantiate()` 行对象 |
+| `context` | [`RxDBSystemBootstrapContext`](/api/rx/interfaces/RxDBSystemBootstrapContext.md) | 建表时点已经存在的事实 |
 
 #### Returns
 
@@ -159,7 +159,7 @@ readonly `any`[]
 
 与 [RxDBSystemContribution.entities](#entities) 同批写入的行；没有初始行时返回空数组
 
----
+***
 
 ### createMigrations() \{#createmigrations\}
 
@@ -167,14 +167,14 @@ readonly `any`[]
 createMigrations(entityManager): MigrationType[];
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:280](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L280)
+Defined in: [rx/src/rx-plugin-system.ts:280](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L280)
 
 既有库要跑的迁移
 
 #### Parameters
 
-| Parameter       | Type                                                   | Description                     |
-| --------------- | ------------------------------------------------------ | ------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 迁移用来 `instantiate()` 行对象 |
 
 #### Returns
@@ -183,7 +183,7 @@ Defined in: [rx/src/rx-plugin-system.ts:280](https://github.com/aiao-io/rx/blob/
 
 迁移列表；新库由 `createMigrationWatermarks()` 直接写成已执行水位，不执行 `up()`
 
----
+***
 
 ### prepareBranchSwitch() \{#preparebranchswitch\}
 
@@ -191,14 +191,14 @@ Defined in: [rx/src/rx-plugin-system.ts:280](https://github.com/aiao-io/rx/blob/
 prepareBranchSwitch(context): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L369)
+Defined in: [rx/src/rx-plugin-system.ts:369](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L369)
 
 在**切换事务内部**校验本能力的前置条件，并落下本能力在一次切换中该落的行
 
 #### Parameters
 
-| Parameter | Type                                                                       | Description                                                  |
-| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`RxDBBranchSwitchContext`](/api/rx/interfaces/RxDBBranchSwitchContext.md) | 切换事务的执行器、当前/目标分支 id，以及调用方提出的前置条件 |
 
 #### Returns
@@ -233,7 +233,7 @@ Defined in: [rx/src/rx-plugin-system.ts:369](https://github.com/aiao-io/rx/blob/
 也不叫 `canSwitchBranch`：`can*` 读起来像返回 `boolean`，而「不能切」的原因
 必须能带着分支 id、条目数、expected/actual revision 一起报给用户——那只有异常带得动。
 
----
+***
 
 ### removeBranchRows() \{#removebranchrows\}
 
@@ -241,14 +241,14 @@ Defined in: [rx/src/rx-plugin-system.ts:369](https://github.com/aiao-io/rx/blob/
 removeBranchRows(context): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:339](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L339)
+Defined in: [rx/src/rx-plugin-system.ts:339](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L339)
 
 每移除一条分支时，在**调用方的事务里**清掉本能力挂在它名下的那几行
 
 #### Parameters
 
-| Parameter | Type                                                                         | Description                           |
-| --------- | ---------------------------------------------------------------------------- | ------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`RxDBBranchRemovalContext`](/api/rx/interfaces/RxDBBranchRemovalContext.md) | 调用方的事务执行器与即将被删的分支 id |
 
 #### Returns
@@ -271,7 +271,7 @@ Defined in: [rx/src/rx-plugin-system.ts:339](https://github.com/aiao-io/rx/blob/
 **不碰 `rxdb_branch` 那一行**，那是调用方最后自己删的。也不碰任何全库单例行：那些行不属于
 任何分支，跟着分支一起删掉之后，整个库会在下一次读它们时永久失败。
 
----
+***
 
 ### settleBranchSwitchFailure() \{#settlebranchswitchfailure\}
 
@@ -279,14 +279,14 @@ Defined in: [rx/src/rx-plugin-system.ts:339](https://github.com/aiao-io/rx/blob/
 settleBranchSwitchFailure(context): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:424](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L424)
+Defined in: [rx/src/rx-plugin-system.ts:424](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L424)
 
 切换事务**回滚之后**，落下本次失败的持久诊断
 
 #### Parameters
 
-| Parameter | Type                                                                                     | Description                 |
-| --------- | ---------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`RxDBBranchSwitchFailureContext`](/api/rx/interfaces/RxDBBranchSwitchFailureContext.md) | 当前/目标分支 id 与那个错误 |
 
 #### Returns
@@ -313,7 +313,7 @@ Defined in: [rx/src/rx-plugin-system.ts:424](https://github.com/aiao-io/rx/blob/
 只在**回滚**路径上调。切换已经提交之后再失败（记账那几步）不调：那时 active 已经切过去了，
 这不是一次「没切成」。
 
----
+***
 
 ### takeOverBranchSwitch() \{#takeoverbranchswitch\}
 
@@ -321,14 +321,14 @@ Defined in: [rx/src/rx-plugin-system.ts:424](https://github.com/aiao-io/rx/blob/
 takeOverBranchSwitch(context): Promise<RxDBBranchSwitchTakeover>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:399](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L399)
+Defined in: [rx/src/rx-plugin-system.ts:399](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L399)
 
 在普通切换开始**之前**，问一句本次切换要不要由本能力整个接管
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `context` | [`RxDBBranchSwitchTakeoverContext`](/api/rx/interfaces/RxDBBranchSwitchTakeoverContext.md) | 当前/目标分支 id 与调用方提出的前置条件；**没有执行器**，见 [RxDBBranchSwitchTakeoverContext](/api/rx/interfaces/RxDBBranchSwitchTakeoverContext.md) |
 
 #### Returns
@@ -363,7 +363,7 @@ Defined in: [rx/src/rx-plugin-system.ts:399](https://github.com/aiao-io/rx/blob/
 名字里是 `takeOver` 而不是 `beforeSwitch`：`before*` 读起来像一个不改变主流程的前置钩子，
 而这个钩子的返回值**决定主流程还跑不跑**。
 
----
+***
 
 ### writeBranchRows() \{#writebranchrows\}
 
@@ -371,16 +371,16 @@ Defined in: [rx/src/rx-plugin-system.ts:399](https://github.com/aiao-io/rx/blob/
 writeBranchRows(entityManager, context): Promise<void>;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:318](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L318)
+Defined in: [rx/src/rx-plugin-system.ts:318](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L318)
 
 每新建一条分支时，在**调用方的事务里**写下本能力的那几行
 
 #### Parameters
 
-| Parameter       | Type                                                                           | Description                         |
-| --------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
-| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md)                         | 用来 `instantiate()` 行对象         |
-| `context`       | [`RxDBBranchCreationContext`](/api/rx/interfaces/RxDBBranchCreationContext.md) | 调用方的事务执行器与刚写下的分支 id |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityManager` | [`EntityManager`](/api/rx/interfaces/EntityManager.md) | 用来 `instantiate()` 行对象 |
+| `context` | [`RxDBBranchCreationContext`](/api/rx/interfaces/RxDBBranchCreationContext.md) | 调用方的事务执行器与刚写下的分支 id |
 
 #### Returns
 

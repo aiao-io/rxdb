@@ -1,6 +1,6 @@
 # RepositoryGeneratorSymbols
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L67)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L67)
 
 生成器自报的产物符号
 
@@ -20,12 +20,12 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 readonly entityInterfaces?: readonly string[];
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L76)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L76)
 
 实体类要 `implements` 的接口名，从 [IRepositoryGenerator.entityBaseModuleSpecifier](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
 引入；非空时取代默认的 `IEntity`。
 
----
+***
 
 ### instanceMembers? \{#instancemembers\}
 
@@ -33,11 +33,11 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 readonly instanceMembers?: readonly string[];
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L71)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L71)
 
 写入实体类的实例成员名。
 
----
+***
 
 ### types? \{#types\}
 
@@ -45,6 +45,6 @@ Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts
 readonly types?: readonly RepositoryGeneratorTypeSymbol[];
 ```
 
-Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L69)
+Defined in: [rx-client-generator/src/generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/generators/RepositoryGenerator.interface.ts#L69)
 
 写入实体声明文件的顶层类型。

@@ -1,6 +1,6 @@
 # DevToolsI18nSnapshot
 
-Defined in: [rx-devtools/src/i18n-port.ts:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/i18n-port.ts#L38)
+Defined in: [rx-devtools/src/i18n-port.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L38)
 
 database.inspect 的可选国际化快照。
 
@@ -12,11 +12,11 @@ database.inspect 的可选国际化快照。
 readonly availableLocales: readonly string[];
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:42](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/i18n-port.ts#L42)
+Defined in: [rx-devtools/src/i18n-port.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L42)
 
 可用目录语言。
 
----
+***
 
 ### canClearMissing \{#canclearmissing\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-devtools/src/i18n-port.ts:42](https://github.com/aiao-io/rx/blob
 readonly canClearMissing: boolean;
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:48](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/i18n-port.ts#L48)
+Defined in: [rx-devtools/src/i18n-port.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L48)
 
 当前 session 同时满足能力档、写策略、provider 与清空端口。
 
----
+***
 
 ### locale \{#locale\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-devtools/src/i18n-port.ts:48](https://github.com/aiao-io/rx/blob
 readonly locale: string;
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/i18n-port.ts#L40)
+Defined in: [rx-devtools/src/i18n-port.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L40)
 
 当前生效语言。
 
----
+***
 
 ### messages \{#messages\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-devtools/src/i18n-port.ts:40](https://github.com/aiao-io/rx/blob
 readonly messages: readonly DevToolsI18nMessage[];
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:44](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/i18n-port.ts#L44)
+Defined in: [rx-devtools/src/i18n-port.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L44)
 
 含被覆盖版本的目录行。
 
----
+***
 
 ### missingMessages \{#missingmessages\}
 
@@ -60,6 +60,6 @@ Defined in: [rx-devtools/src/i18n-port.ts:44](https://github.com/aiao-io/rx/blob
 readonly missingMessages: readonly DevToolsI18nMissingMessage[];
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/i18n-port.ts#L46)
+Defined in: [rx-devtools/src/i18n-port.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L46)
 
 缺失文案诊断。

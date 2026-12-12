@@ -11,10 +11,10 @@ Defined in: packages/rx-model/dist/entity-table/vtable/table-keyboard.d.ts:36
 
 ## Parameters
 
-| Parameter | Type                                                                               | Description    |
-| --------- | ---------------------------------------------------------------------------------- | -------------- |
-| `ctx`     | [`KeyboardHandlerContext`](/api/rx-model-vue/interfaces/KeyboardHandlerContext.md) | 键盘处理上下文 |
-| `e`       | `KeyboardEvent`                                                                    | 键盘事件       |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ctx` | [`KeyboardHandlerContext`](/api/rx-model-vue/interfaces/KeyboardHandlerContext.md) | 键盘处理上下文 |
+| `e` | `KeyboardEvent` | 键盘事件 |
 
 ## Returns
 

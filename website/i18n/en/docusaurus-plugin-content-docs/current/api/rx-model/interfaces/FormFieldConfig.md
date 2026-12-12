@@ -1,6 +1,6 @@
 # FormFieldConfig
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L16)
+Defined in: [rx-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L16)
 
 表单字段配置
 
@@ -12,11 +12,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:16](https://github.com/aiao-
 displayName: string;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L20)
+Defined in: [rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L20)
 
 显示名称
 
----
+***
 
 ### encrypted? \{#encrypted\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:20](https://github.com/aiao-
 encrypted?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L44)
+Defined in: [rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L44)
 
 是否为加密列
 
----
+***
 
 ### enumValues? \{#enumvalues\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:44](https://github.com/aiao-
 enumValues?: readonly string[];
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L32)
+Defined in: [rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L32)
 
 枚举类型的可选值
 
----
+***
 
 ### field \{#field\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:32](https://github.com/aiao-
 field: string;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L18)
+Defined in: [rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L18)
 
 字段名
 
----
+***
 
 ### format? \{#format\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:18](https://github.com/aiao-
 format?: FieldFormat;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L40)
+Defined in: [rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L40)
 
 字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 
----
+***
 
 ### helpText? \{#helptext\}
 
@@ -72,11 +72,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:40](https://github.com/aiao-
 helpText?: string;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L52)
+Defined in: [rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L52)
 
 帮助文本
 
----
+***
 
 ### hidden? \{#hidden\}
 
@@ -84,11 +84,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:52](https://github.com/aiao-
 hidden?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L46)
+Defined in: [rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L46)
 
 是否隐藏
 
----
+***
 
 ### keyValueSchema? \{#keyvalueschema\}
 
@@ -96,11 +96,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:46](https://github.com/aiao-
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L34)
+Defined in: [rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L34)
 
 键值类型字段的 Schema
 
----
+***
 
 ### nullable? \{#nullable\}
 
@@ -108,11 +108,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:34](https://github.com/aiao-
 nullable?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L26)
+Defined in: [rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L26)
 
 是否可为空
 
----
+***
 
 ### options? \{#options\}
 
@@ -120,11 +120,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:26](https://github.com/aiao-
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L42)
+Defined in: [rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L42)
 
 枚举/多选值的展示元数据（label / color / disabled）
 
----
+***
 
 ### order? \{#order\}
 
@@ -132,11 +132,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:42](https://github.com/aiao-
 order?: number;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L48)
+Defined in: [rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L48)
 
 排序权重
 
----
+***
 
 ### placeholder? \{#placeholder\}
 
@@ -144,11 +144,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:48](https://github.com/aiao-
 placeholder?: string;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L50)
+Defined in: [rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L50)
 
 占位提示
 
----
+***
 
 ### readonly? \{#readonly\}
 
@@ -156,11 +156,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:50](https://github.com/aiao-
 readonly?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L24)
+Defined in: [rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L24)
 
 是否只读
 
----
+***
 
 ### relatedEntityName? \{#relatedentityname\}
 
@@ -168,11 +168,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:24](https://github.com/aiao-
 relatedEntityName?: string;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L36)
+Defined in: [rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L36)
 
 关系字段关联的实体名
 
----
+***
 
 ### relatedNamespace? \{#relatednamespace\}
 
@@ -180,11 +180,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:36](https://github.com/aiao-
 relatedNamespace?: string;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L38)
+Defined in: [rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L38)
 
 关系字段关联实体的命名空间
 
----
+***
 
 ### required? \{#required\}
 
@@ -192,11 +192,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:38](https://github.com/aiao-
 required?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L28)
+Defined in: [rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L28)
 
 是否必填
 
----
+***
 
 ### span? \{#span\}
 
@@ -204,11 +204,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:28](https://github.com/aiao-
 span?: 1 | 2;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L54)
+Defined in: [rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L54)
 
 占据的栅格列数（1 或 2）
 
----
+***
 
 ### type \{#type\}
 
@@ -216,11 +216,11 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:54](https://github.com/aiao-
 type: EntityFieldType;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L22)
+Defined in: [rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L22)
 
 字段类型
 
----
+***
 
 ### unique? \{#unique\}
 
@@ -228,6 +228,6 @@ Defined in: [rx-model/src/entity-form/interfaces.ts:22](https://github.com/aiao-
 unique?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-form/interfaces.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/interfaces.ts#L30)
+Defined in: [rx-model/src/entity-form/interfaces.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-form/interfaces.ts#L30)
 
 是否唯一

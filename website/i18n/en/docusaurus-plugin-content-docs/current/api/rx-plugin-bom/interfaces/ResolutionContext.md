@@ -1,6 +1,6 @@
 # ResolutionContext
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:21](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L21)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L21)
 
 解析上下文：类型、组织、评估日与备选选择。
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:21](https://github.com/aiao
 alternativeNo?: number;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:42](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L42)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L42)
 
 根修订的备选方案选择（US-508 AC#3/#11），四个引擎同一口径：
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:42](https://github.com/aiao
 - 子装配修订有多个已发布备选头 → 展开对该子节点标 `unresolved`、不下钻，数量与成本拒绝
   （本字段不裁决子头，须先消除子装配的歧义）。where-used 反查不受本字段约束（列出全部备选中的使用）。
 
----
+***
 
 ### asOfDate \{#asofdate\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:42](https://github.com/aiao
 asOfDate: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:24](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L24)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L24)
 
----
+***
 
 ### bomType \{#bomtype\}
 
@@ -52,9 +52,9 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:24](https://github.com/aiao
 bomType: BomType;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:22](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L22)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L22)
 
----
+***
 
 ### configSelection? \{#configselection\}
 
@@ -62,11 +62,11 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:22](https://github.com/aiao
 configSelection?: Record<string, string[]>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:26](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L26)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L26)
 
 配置选择（US-517）：特征 code → 选中值集合；未给的特征按「未选择」求值。
 
----
+***
 
 ### lot? \{#lot\}
 
@@ -74,11 +74,11 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:26](https://github.com/aiao
 lot?: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:30](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L30)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L30)
 
 批次（US-518）：精确匹配；未给 = 全部批次。
 
----
+***
 
 ### orgId \{#orgid\}
 
@@ -86,9 +86,9 @@ Defined in: [rx-plugin-bom/src/resolve/resolution.ts:30](https://github.com/aiao
 orgId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:23](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L23)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L23)
 
----
+***
 
 ### substituteAvailabilities? \{#substituteavailabilities\}
 
@@ -99,12 +99,12 @@ substituteAvailabilities?: Record<string, {
 }>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:53](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L53)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L53)
 
 priority 组的成员可用量上限（US-512 AC#4）：只在 priority 且最高者不足时起作用；
 值 + 单位按十进制值合同承载，键 = 成员物料 id。
 
----
+***
 
 ### substituteSelections? \{#substituteselections\}
 
@@ -115,13 +115,13 @@ substituteSelections?: Record<string, {
 }>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:48](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L48)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L48)
 
 替代组的手动选择 / 分配（US-512，键 = 组 ID；兼容按组 code 选择，ID 优先）：
 `memberKey` = 唯一选择（manual × allow_mix=false）；`allocation` = 按成员物料 id 的
 primary 需求分配（manual × allow_mix=true）。未给且组 strategy=manual → unresolved。
 
----
+***
 
 ### unit? \{#unit\}
 
@@ -129,6 +129,6 @@ primary 需求分配（manual × allow_mix=true）。未给且组 strategy=manua
 unit?: number;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolution.ts:28](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/resolution.ts#L28)
+Defined in: [rx-plugin-bom/src/resolve/resolution.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolution.ts#L28)
 
 序列号（US-518）：整数；未给且行有按序列区分的多候选时标 `unresolved`。

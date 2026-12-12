@@ -4,7 +4,7 @@
 function assertLoadOptionsTransferable(loadOptions, options): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L97)
+Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L97)
 
 断言即将跨 worker 传递的 load options 可被结构化克隆。
 
@@ -17,10 +17,10 @@ Comlink 用 `postMessage` 传参，函数不在结构化克隆算法的支持范
 
 ## Parameters
 
-| Parameter     | Type                                                                                               | Description                               |
-| ------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `loadOptions` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt;                                              | 将被传给 `client.init` 的运行期选项       |
-| `options`     | [`CreateSqliteClientOptions`](/api/rx-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 配置，用于判断是否真的跨 worker |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `loadOptions` | `Readonly`&lt;`Record`&lt;`string`, `unknown`&gt;&gt; | 将被传给 `client.init` 的运行期选项 |
+| `options` | [`CreateSqliteClientOptions`](/api/rx-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | transport 配置，用于判断是否真的跨 worker |
 
 ## Returns
 

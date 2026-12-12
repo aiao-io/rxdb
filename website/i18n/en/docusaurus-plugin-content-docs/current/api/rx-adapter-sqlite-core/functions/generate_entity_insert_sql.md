@@ -1,26 +1,31 @@
 # generate_entity_insert_sql()
 
 ```ts
-function generate_entity_insert_sql<T>(metadata, tableSet, entity, context?): Promise<GenerateSqlResult>;
+function generate_entity_insert_sql<T>(
+   metadata, 
+   tableSet, 
+   entity, 
+   context?
+): Promise<GenerateSqlResult>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L59)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L59)
 
 生成创建实体的 sql 语句
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Parameters
 
-| Parameter  | Type                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                       |
-| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                        |
-| `entity`   | `InstanceType`&lt;`T`&gt;                                                        |
+| Parameter | Type |
+| ------ | ------ |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) |
+| `tableSet` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) |
+| `entity` | `InstanceType`&lt;`T`&gt; |
 | `context?` | [`InsertSqlOptions`](/api/rx-adapter-sqlite-core/interfaces/InsertSqlOptions.md) |
 
 ## Returns

@@ -4,7 +4,7 @@
 function generateNotifyTriggerSQL(tableName): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L73)
+Defined in: [rx-adapter-pglite/src/table/notify\_function\_sql.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/notify_function_sql.ts#L73)
 
 为指定表创建 NOTIFY 触发器
 
@@ -13,8 +13,8 @@ AFTER 触发器确保变更已提交
 
 ## Parameters
 
-| Parameter   | Type     | Description                      |
-| ----------- | -------- | -------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `tableName` | `string` | 表名（例如 "public$RxDBChange"） |
 
 ## Returns

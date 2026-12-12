@@ -4,7 +4,7 @@
 function get_init_sql(cacheSize, useOpfs): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L145)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-client.utils.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-client.utils.ts#L145)
 
 生成数据库连接初始化 PRAGMA SQL。
 
@@ -13,10 +13,10 @@ OPFS 持久化场景启用 WAL + NORMAL synchronous（兼顾耐久性与性能�
 
 ## Parameters
 
-| Parameter   | Type      | Description                  |
-| ----------- | --------- | ---------------------------- |
-| `cacheSize` | `number`  | SQLite page cache 大小（KB） |
-| `useOpfs`   | `boolean` | 是否使用 OPFS 后端           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `cacheSize` | `number` | SQLite page cache 大小（KB） |
+| `useOpfs` | `boolean` | 是否使用 OPFS 后端 |
 
 ## Returns
 

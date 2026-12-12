@@ -4,7 +4,7 @@
 function createSqliteClient(dbName, options): Promise<SqliteClientLike>;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/create\_sqlite\_client.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/create_sqlite_client.ts#L26)
+Defined in: [rx-adapter-sqliteai/src/create\_sqlite\_client.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqliteai/src/create_sqlite_client.ts#L26)
 
 创建 SqliteAI 客户端实例并完成初始化。
 
@@ -18,9 +18,9 @@ Comlink 远端代理，它把每个方法都 Promise 化，断言成实现类会
 
 ## Parameters
 
-| Parameter | Type                                                                        | Description                                          |
-| --------- | --------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `dbName`  | `string`                                                                    | 数据库名（用于持久化文件名归一化）                   |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `dbName` | `string` | 数据库名（用于持久化文件名归一化） |
 | `options` | [`SqliteaiOptions`](/api/rx-adapter-sqliteai/interfaces/SqliteaiOptions.md) | SqliteAI 适配器选项（含 OPFS / worker / 缓存大小等） |
 
 ## Returns

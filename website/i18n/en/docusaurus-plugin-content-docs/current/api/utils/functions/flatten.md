@@ -4,22 +4,22 @@
 function flatten<T>(array): T[];
 ```
 
-Defined in: [utils/src/array/flatten.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/flatten.ts#L24)
+Defined in: [utils/src/array/flatten.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/array/flatten.ts#L24)
 
 将嵌套一层的数组扁平化为一维数组
 仅处理数组中的直接嵌套数组元素，不进行深度扁平化
 
 ## Type Parameters
 
-| Type Parameter                    | Description        |
-| --------------------------------- | ------------------ |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | 数组元素的基础类型 |
 
 ## Parameters
 
-| Parameter | Type             | Description                                   |
-| --------- | ---------------- | --------------------------------------------- |
-| `array`   | (`T` \| `T`[])[] | 输入数组，包含基础类型元素和/或嵌套一层的数组 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `array` | (`T` \| `T`[])[] | 输入数组，包含基础类型元素和/或嵌套一层的数组 |
 
 ## Returns
 

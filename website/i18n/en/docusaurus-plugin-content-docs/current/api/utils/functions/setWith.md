@@ -1,26 +1,31 @@
 # setWith()
 
 ```ts
-function setWith<T>(object, path, value, customFun): T;
+function setWith<T>(
+   object, 
+   path, 
+   value, 
+   customFun
+): T;
 ```
 
-Defined in: [utils/src/object/setWith.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/setWith.ts#L14)
+Defined in: [utils/src/object/setWith.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/setWith.ts#L14)
 
 使用自定义容器工厂设置嵌套路径。
 
 ## Type Parameters
 
-| Type Parameter                                       |
-| ---------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ `object` |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* `object` |
 
 ## Parameters
 
-| Parameter   | Type                                           | Description                    |
-| ----------- | ---------------------------------------------- | ------------------------------ |
-| `object`    | `T`                                            | 要修改的对象                   |
-| `path`      | `string`                                       | 点号或方括号路径               |
-| `value`     | `unknown`                                      | 要设置的值                     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `object` | `T` | 要修改的对象 |
+| `path` | `string` | 点号或方括号路径 |
+| `value` | `unknown` | 要设置的值 |
 | `customFun` | (`currentValue`, `key`, `object`) => `unknown` | 中间路径不存在或不是容器时调用 |
 
 ## Returns

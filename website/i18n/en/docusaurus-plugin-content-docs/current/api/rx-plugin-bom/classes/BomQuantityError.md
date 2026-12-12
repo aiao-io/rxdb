@@ -1,6 +1,6 @@
 # BomQuantityError
 
-Defined in: [rx-plugin-bom/src/types.ts:149](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L149)
+Defined in: [rx-plugin-bom/src/types.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L149)
 
 数量语义违约（US-511）：缺换算率 / 量纲不兼容、阶梯越界、公式错误、除零、负结果等，
 一律整次拒绝，不跳过该行、不部分产出。
@@ -17,14 +17,14 @@ Defined in: [rx-plugin-bom/src/types.ts:149](https://github.com/aiao-io/rx/blob/
 new BomQuantityError(detail, path?): BomQuantityError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:150](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L150)
+Defined in: [rx-plugin-bom/src/types.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L150)
 
 #### Parameters
 
-| Parameter | Type       | Default value | Description                                           |
-| --------- | ---------- | ------------- | ----------------------------------------------------- |
-| `detail`  | `string`   | `undefined`   | 违约点描述（含公式 / 参数名 / 缺失换算率等）。        |
-| `path?`   | `string`[] | `[]`          | 违约所在路径（物料 id 序列；公式 / 换算错误点名用）。 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `detail` | `string` | `undefined` | 违约点描述（含公式 / 参数名 / 缺失换算率等）。 |
+| `path?` | `string`[] | `[]` | 违约所在路径（物料 id 序列；公式 / 换算错误点名用）。 |
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`cause`](/api/rx-plugin-bom/classes/BomError.md#cause)
 
----
+***
 
 ### detail \{#detail\}
 
@@ -56,11 +56,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:152](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L152)
+Defined in: [rx-plugin-bom/src/types.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L152)
 
 违约点描述（含公式 / 参数名 / 缺失换算率等）。
 
----
+***
 
 ### message \{#message\}
 
@@ -74,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`message`](/api/rx-plugin-bom/classes/BomError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -88,7 +88,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`name`](/api/rx-plugin-bom/classes/BomError.md#name)
 
----
+***
 
 ### path \{#path\}
 
@@ -96,11 +96,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly path: string[] = [];
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:154](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/types.ts#L154)
+Defined in: [rx-plugin-bom/src/types.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L154)
 
 违约所在路径（物料 id 序列；公式 / 换算错误点名用）。
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -114,7 +114,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`stack`](/api/rx-plugin-bom/classes/BomError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -155,7 +155,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -194,9 +194,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -207,7 +207,7 @@ a();
 
 [`BomError`](/api/rx-plugin-bom/classes/BomError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -219,9 +219,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

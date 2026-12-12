@@ -4,15 +4,15 @@
 function encodeCanonicalBase64(bytes): string;
 ```
 
-Defined in: [rx-devtools/src/v2/base64.ts:62](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/base64.ts#L62)
+Defined in: [rx-devtools/src/v2/base64.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/base64.ts#L62)
 
 把字节序列编码为 RFC 4648 标准 base64（带规范 padding）。
 
 ## Parameters
 
-| Parameter | Type         | Description  |
-| --------- | ------------ | ------------ |
-| `bytes`   | `Uint8Array` | 待编码字节。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `bytes` | `Uint8Array` | 待编码字节。 |
 
 ## Returns
 

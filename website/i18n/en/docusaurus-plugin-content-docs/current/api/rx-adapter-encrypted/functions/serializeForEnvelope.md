@@ -4,7 +4,7 @@
 function serializeForEnvelope(value, property): Uint8Array;
 ```
 
-Defined in: [rx-adapter-encrypted/src/serialize.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/serialize.ts#L69)
+Defined in: [rx-adapter-encrypted/src/serialize.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/serialize.ts#L69)
 
 按属性类型把单个非空业务值编码为信封明文字节。
 
@@ -18,9 +18,9 @@ bigint 限定为有符号 64 位。文本类型照原样编码，`Uint8Array` �
 
 ## Parameters
 
-| Parameter  | Type           |
-| ---------- | -------------- |
-| `value`    | `unknown`      |
+| Parameter | Type |
+| ------ | ------ |
+| `value` | `unknown` |
 | `property` | `PropertyLike` |
 
 ## Returns

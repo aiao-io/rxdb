@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 枚举值
 
----
+***
 
 ### fieldType \{#fieldtype\}
 
@@ -28,7 +28,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 字段类型
 
----
+***
 
 ### operator \{#operator\}
 
@@ -40,7 +40,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 操作符
 
----
+***
 
 ### pattern? \{#pattern\}
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 正则验证
 
----
+***
 
 ### required? \{#required\}
 
@@ -64,7 +64,7 @@ Defined in: packages/rx-model/dist/query-builder/models/validation.interface.d.t
 
 是否必填
 
----
+***
 
 ### value \{#value\}
 

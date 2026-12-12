@@ -1,6 +1,6 @@
 # RxDBRestoreResult
 
-Defined in: [rx/src/backup/backup.interface.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L121)
+Defined in: [rx/src/backup/backup.interface.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L121)
 
 恢复成功的结果。
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/backup/backup.interface.ts:121](https://github.com/aiao-io/r
 readonly bytes: number;
 ```
 
-Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L101)
+Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L101)
 
 文件数据总字节数。
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/r
 
 [`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`bytes`](/api/rx/interfaces/RxDBBackupTrailer.md#bytes)
 
----
+***
 
 ### entries \{#entries\}
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/backup/backup.interface.ts:101](https://github.com/aiao-io/r
 readonly entries: number;
 ```
 
-Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L99)
+Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L99)
 
 条目数（文件 + 目录）。
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx
 
 [`RxDBBackupTrailer`](/api/rx/interfaces/RxDBBackupTrailer.md).[`entries`](/api/rx/interfaces/RxDBBackupTrailer.md#entries)
 
----
+***
 
 ### manifest \{#manifest\}
 
@@ -52,9 +52,9 @@ Defined in: [rx/src/backup/backup.interface.ts:99](https://github.com/aiao-io/rx
 readonly manifest: RxDBBackupManifest;
 ```
 
-Defined in: [rx/src/backup/backup.interface.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L122)
+Defined in: [rx/src/backup/backup.interface.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L122)
 
----
+***
 
 ### scope \{#scope\}
 
@@ -62,9 +62,9 @@ Defined in: [rx/src/backup/backup.interface.ts:122](https://github.com/aiao-io/r
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [rx/src/backup/backup.interface.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L123)
+Defined in: [rx/src/backup/backup.interface.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L123)
 
----
+***
 
 ### sha256 \{#sha256\}
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/backup/backup.interface.ts:123](https://github.com/aiao-io/r
 readonly sha256: string;
 ```
 
-Defined in: [rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L103)
+Defined in: [rx/src/backup/backup.interface.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/backup/backup.interface.ts#L103)
 
 结束标记之前全部归档字节的 SHA-256。
 

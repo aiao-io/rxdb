@@ -1,10 +1,10 @@
 # RX_SYSTEM_SCHEMA_WATERMARK
 
 ```ts
-const RX_SYSTEM_SCHEMA_WATERMARK: '__rxdb_system_schema__:9';
+const RX_SYSTEM_SCHEMA_WATERMARK: "__rxdb_system_schema__:9";
 ```
 
-Defined in: [rx/src/system/migration.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L97)
+Defined in: [rx/src/system/migration.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L97)
 
 当前系统表结构水位行的完整名字，适配器 `migrateSystemSchema()` 补记时写入这一条
 

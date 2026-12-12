@@ -46,7 +46,8 @@ export function SessionPlayer({ replay, sessionId }: { readonly replay: ReplayMa
       <button onClick={() => replayer.current?.pause()} type="button">
         暂停
       </button>
-      <p>{time} ms</p>`{hint && <p role="alert">{hint}</p>}`
+      <p>{time} ms</p>
+      `{hint && <p role="alert">{hint}</p>}`
     </section>
   );
 }
@@ -83,20 +84,20 @@ rx-plugin-replay-react - React 会话回放组件
 
 ## Interfaces
 
-| Interface                                                                                          | Description                                                                                                                                                      |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [ReplayerCommitRestoreEvent](/api/rx-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                     |
-| [ReplayerProps](/api/rx-plugin-replay-react/interfaces/ReplayerProps.md)                           | [Replayer](/api/rx-plugin-replay-react/variables/Replayer.md) 的 props：输入与 `mountReplayer` 同名，两个回调对应核心视图的 `onTimeChange` / `onCommitRestore`。 |
+| Interface | Description |
+| ------ | ------ |
+| [ReplayerCommitRestoreEvent](/api/rx-plugin-replay-react/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。 |
+| [ReplayerProps](/api/rx-plugin-replay-react/interfaces/ReplayerProps.md) | [Replayer](/api/rx-plugin-replay-react/variables/Replayer.md) 的 props：输入与 `mountReplayer` 同名，两个回调对应核心视图的 `onTimeChange` / `onCommitRestore`。 |
 
 ## Type Aliases
 
-| Type Alias                                                             | Description                                                                |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Type Alias | Description |
+| ------ | ------ |
 | [ReplayerRef](/api/rx-plugin-replay-react/type-aliases/ReplayerRef.md) | 经 `ref` 拿到的命令句柄；加载完成前调用是空操作（`seek` 会记下目标时刻）。 |
 
 ## Variables
 
-| Variable                                                                        | Description                                                                                                              |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [Replayer](/api/rx-plugin-replay-react/variables/Replayer.md)                   | 会话回放组件：在一个 `div` 里挂核心的 `mountReplayer`，输入变化走 `update()`，卸载时 `destroy()`。                       |
+| Variable | Description |
+| ------ | ------ |
+| [Replayer](/api/rx-plugin-replay-react/variables/Replayer.md) | 会话回放组件：在一个 `div` 里挂核心的 `mountReplayer`，输入变化走 `update()`，卸载时 `destroy()`。 |
 | [replayRestoreHint](/api/rx-plugin-replay-react/variables/replayRestoreHint.md) | `restoreToCommit()` 被拒时给用户看的一句英文提示（`git show 2e820521:specs/005-us-909-session-replay/research.md` D8）。 |

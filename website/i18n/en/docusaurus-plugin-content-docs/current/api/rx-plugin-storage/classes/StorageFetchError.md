@@ -1,6 +1,6 @@
 # StorageFetchError
 
-Defined in: [rx-plugin-storage/src/errors.ts:37](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L37)
+Defined in: [rx-plugin-storage/src/errors.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L37)
 
 远程请求成功送达但返回非 2xx 时抛出。
 
@@ -17,24 +17,24 @@ Defined in: [rx-plugin-storage/src/errors.ts:37](https://github.com/aiao-io/rx/b
 
 ```ts
 new StorageFetchError(
-   opfsPath,
-   url,
-   status,
+   opfsPath, 
+   url, 
+   status, 
    message?
 ): StorageFetchError;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:46](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L46)
+Defined in: [rx-plugin-storage/src/errors.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L46)
 
 创建包含目标路径、URL 和 HTTP 状态码的请求错误。
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `opfsPath` | `string` |
-| `url`      | `string` |
-| `status`   | `number` |
+| `url` | `string` |
+| `status` | `number` |
 | `message?` | `string` |
 
 #### Returns
@@ -59,7 +59,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -73,7 +73,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -87,7 +87,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.name`
 
----
+***
 
 ### opfsPath \{#opfspath\}
 
@@ -95,11 +95,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly opfsPath: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:39](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L39)
+Defined in: [rx-plugin-storage/src/errors.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L39)
 
 OPFS 内目标缓存路径（已规范化）。
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -113,7 +113,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### status \{#status\}
 
@@ -121,11 +121,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly status: number;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L43)
+Defined in: [rx-plugin-storage/src/errors.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L43)
 
 服务端返回的 HTTP 状态码。
 
----
+***
 
 ### url \{#url\}
 
@@ -133,11 +133,11 @@ Defined in: [rx-plugin-storage/src/errors.ts:43](https://github.com/aiao-io/rx/b
 readonly url: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:41](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-storage/src/errors.ts#L41)
+Defined in: [rx-plugin-storage/src/errors.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L41)
 
 触发本次错误的远程 URL。
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -178,7 +178,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -217,9 +217,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -230,7 +230,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -242,9 +242,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

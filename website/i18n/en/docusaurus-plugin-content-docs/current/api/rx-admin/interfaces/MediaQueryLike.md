@@ -1,6 +1,6 @@
 # MediaQueryLike
 
-Defined in: [rx-admin/src/media.ts:4](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/media.ts#L4)
+Defined in: [rx-admin/src/media.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/media.ts#L4)
 
 `MediaQueryList` 的最小契约。
 
@@ -12,7 +12,7 @@ Defined in: [rx-admin/src/media.ts:4](https://github.com/aiao-io/rx/blob/9d98c94
 readonly matches: boolean;
 ```
 
-Defined in: [rx-admin/src/media.ts:6](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/media.ts#L6)
+Defined in: [rx-admin/src/media.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/media.ts#L6)
 
 当前是否匹配。
 
@@ -24,22 +24,22 @@ Defined in: [rx-admin/src/media.ts:6](https://github.com/aiao-io/rx/blob/9d98c94
 addEventListener(type, listener): void;
 ```
 
-Defined in: [rx-admin/src/media.ts:8](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/media.ts#L8)
+Defined in: [rx-admin/src/media.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/media.ts#L8)
 
 监听匹配状态变化。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
-| `type`     | `"change"`          |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `"change"` |
 | `listener` | (`event`) => `void` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### removeEventListener() \{#removeeventlistener\}
 
@@ -47,15 +47,15 @@ Defined in: [rx-admin/src/media.ts:8](https://github.com/aiao-io/rx/blob/9d98c94
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [rx-admin/src/media.ts:10](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/media.ts#L10)
+Defined in: [rx-admin/src/media.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/media.ts#L10)
 
 移除监听。
 
 #### Parameters
 
-| Parameter  | Type                |
-| ---------- | ------------------- |
-| `type`     | `"change"`          |
+| Parameter | Type |
+| ------ | ------ |
+| `type` | `"change"` |
 | `listener` | (`event`) => `void` |
 
 #### Returns

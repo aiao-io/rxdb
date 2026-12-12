@@ -5,7 +5,6 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 全局浮层列表编辑器抽象基类
 
 提供通用基础设施，子类只需关注内容渲染与选择逻辑：
-
 - `document.body` 固定浮层 + 智能上下翻转定位
 - 点击外部关闭、Escape 关闭
 - 键盘导航（↑ ↓ Enter）
@@ -13,7 +12,6 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 - `refocusTable` 焦点还原
 
 ### 子类实现要求
-
 1. 声明 `readonly editorType: string`
 2. 实现 `buildRows(panel)` — 将行渲染到面板，行必须设置 `data-idx`
 3. 实现 `get itemCount()` — 总行数
@@ -57,7 +55,7 @@ protected container: HTMLElement | null;
 
 Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67
 
----
+***
 
 ### editCol \{#editcol\}
 
@@ -67,7 +65,7 @@ protected editCol: number;
 
 Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71
 
----
+***
 
 ### editorType \{#editortype\}
 
@@ -79,7 +77,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名，子类赋值）
 
----
+***
 
 ### editRow \{#editrow\}
 
@@ -89,7 +87,7 @@ protected editRow: number;
 
 Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72
 
----
+***
 
 ### messages \{#messages\}
 
@@ -99,12 +97,12 @@ protected readonly messages: ModelEditorI18n;
 
 Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66
 
----
+***
 
 ### table \{#table\}
 
 ```ts
-protected table:
+protected table: 
   | {
   getCellOriginValue(col, row): unknown;
 }
@@ -129,7 +127,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `number`
 
----
+***
 
 ### initialFocusIndex \{#initialfocusindex\}
 
@@ -145,7 +143,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `number`
 
----
+***
 
 ### itemCount \{#itemcount\}
 
@@ -175,9 +173,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type        |
-| --------- | ----------- |
-| `rect`    | `RectProps` |
+| Parameter | Type |
+| ------ | ------ |
+| `rect` | `RectProps` |
 
 #### Returns
 
@@ -187,7 +185,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `IEditor.adjustPosition`
 
----
+***
 
 ### buildRows() \{#buildrows\}
 
@@ -199,15 +197,15 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type             |
-| --------- | ---------------- |
-| `panel`   | `HTMLDivElement` |
+| Parameter | Type |
+| ------ | ------ |
+| `panel` | `HTMLDivElement` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### close() \{#close\}
 
@@ -221,7 +219,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `void`
 
----
+***
 
 ### getValue() \{#getvalue\}
 
@@ -241,7 +239,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `IEditor.getValue`
 
----
+***
 
 ### isEditorElement() \{#iseditorelement\}
 
@@ -255,9 +253,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type          |
-| --------- | ------------- |
-| `target`  | `HTMLElement` |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | `HTMLElement` |
 
 #### Returns
 
@@ -267,7 +265,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `IEditor.isEditorElement`
 
----
+***
 
 ### onDeleteKey() \{#ondeletekey\}
 
@@ -281,7 +279,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `void`
 
----
+***
 
 ### onEnd() \{#onend\}
 
@@ -301,7 +299,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `IEditor.onEnd`
 
----
+***
 
 ### onFocusChange() \{#onfocuschange\}
 
@@ -313,16 +311,16 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
-| `prev`    | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
+| `prev` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onRowClick() \{#onrowclick\}
 
@@ -334,15 +332,15 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### onStart() \{#onstart\}
 
@@ -356,9 +354,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type                          |
-| --------- | ----------------------------- |
-| `ctx`     | `EditContext`&lt;`string`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `EditContext`&lt;`string`&gt; |
 
 #### Returns
 
@@ -368,7 +366,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `IEditor.onStart`
 
----
+***
 
 ### refocusTable() \{#refocustable\}
 
@@ -382,7 +380,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 `void`
 
----
+***
 
 ### rowAt() \{#rowat\}
 
@@ -394,15 +392,15 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
 
 #### Returns
 
 `HTMLElement` \| `null`
 
----
+***
 
 ### setFocused() \{#setfocused\}
 
@@ -414,9 +412,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `idx`     | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `idx` | `number` |
 
 #### Returns
 

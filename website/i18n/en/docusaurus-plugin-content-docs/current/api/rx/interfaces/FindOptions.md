@@ -1,20 +1,20 @@
 ---
-sidebar_label: 'FindOptions⟨T, U, W⟩'
+sidebar_label: "FindOptions⟨T, U, W⟩"
 ---
 
 # FindOptions`<T, U, W>`
 
-Defined in: [rx/src/repository/query-options.interface.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L47)
+Defined in: [rx/src/repository/query-options.interface.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L47)
 
 Find 查询选项
 
 ## Type Parameters
 
-| Type Parameter                                                                                 | Default type                                                                      |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                |
-| <a id="type-parameter-u"></a> `U`                                                              | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
-| <a id="type-parameter-w"></a> `W` _extends_ `string`                                           | `string`                                                                          |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) | [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| <a id="type-parameter-u"></a> `U` | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)&lt;`InstanceType`&lt;`T`&gt;&gt; |
+| <a id="type-parameter-w"></a> `W` *extends* `string` | `string` |
 
 ## Properties
 
@@ -24,12 +24,12 @@ Find 查询选项
 groupBy?: string[];
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L58)
+Defined in: [rx/src/repository/query-options.interface.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L58)
 
 分组字段列表（对应 SQL GROUP BY）
 数组元素为列名字符串，由适配器负责标识符转义
 
----
+***
 
 ### limit? \{#limit\}
 
@@ -37,17 +37,17 @@ Defined in: [rx/src/repository/query-options.interface.ts:58](https://github.com
 limit?: number;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L69)
+Defined in: [rx/src/repository/query-options.interface.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L69)
 
 获取数据量
 
 #### Default
 
 ```ts
-100;
+100
 ```
 
----
+***
 
 ### localCacheFirst? \{#localcachefirst\}
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:69](https://github.com
 localCacheFirst?: boolean;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L85)
+Defined in: [rx/src/repository/query-options.interface.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L85)
 
 本地缓存优先（stale-while-revalidate）
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:85](https://github.com
 优先级：**调用 &gt; 配置（`sync.local.localCacheFirst`）&gt; `false`**。
 该值参与查询任务的缓存键，同一 `where` 的两种模式互不复用。
 
----
+***
 
 ### offlineFallback? \{#offlinefallback\}
 
@@ -73,7 +73,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:85](https://github.com
 offlineFallback?: boolean;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L97)
+Defined in: [rx/src/repository/query-options.interface.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L97)
 
 离线降级
 
@@ -85,7 +85,7 @@ Defined in: [rx/src/repository/query-options.interface.ts:97](https://github.com
 [NetworkOfflineError](/api/rx/classes/NetworkOfflineError.md)，而不是静默返回空集。
 该值参与查询任务的缓存键，同一 `where` 的两种模式互不复用。
 
----
+***
 
 ### offset? \{#offset\}
 
@@ -93,17 +93,17 @@ Defined in: [rx/src/repository/query-options.interface.ts:97](https://github.com
 offset?: number;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L75)
+Defined in: [rx/src/repository/query-options.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L75)
 
 分页偏离量
 
 #### Default
 
 ```ts
-0;
+0
 ```
 
----
+***
 
 ### onSyncStats? \{#onsyncstats\}
 
@@ -111,15 +111,15 @@ Defined in: [rx/src/repository/query-options.interface.ts:75](https://github.com
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L110)
+Defined in: [rx/src/repository/query-options.interface.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L110)
 
 QueryCache 增量同步完成后的统计回调
 
 #### Parameters
 
-| Parameter | Type                                           |
-| --------- | ---------------------------------------------- |
-| `stats`   | [`SyncStats`](/api/rx/interfaces/SyncStats.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `stats` | [`SyncStats`](/api/rx/interfaces/SyncStats.md) |
 
 #### Returns
 
@@ -134,7 +134,7 @@ QueryCache 增量同步完成后的统计回调
 函数没有可靠的值身份，因此**不进**查询任务的缓存键：同一 `where` 的并发查询
 会复用同一个任务，此时只有先到的那次调用的回调会被触发。
 
----
+***
 
 ### orderBy? \{#orderby\}
 
@@ -142,9 +142,9 @@ QueryCache 增量同步完成后的统计回调
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L53)
+Defined in: [rx/src/repository/query-options.interface.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L53)
 
----
+***
 
 ### projection? \{#projection\}
 
@@ -152,12 +152,12 @@ Defined in: [rx/src/repository/query-options.interface.ts:53](https://github.com
 projection?: string[];
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L63)
+Defined in: [rx/src/repository/query-options.interface.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L63)
 
 投影字段列表（对应 SQL 列选择）
 指定需要返回的列名，缺省返回所有列（SELECT *）
 
----
+***
 
 ### where \{#where\}
 
@@ -165,4 +165,4 @@ Defined in: [rx/src/repository/query-options.interface.ts:63](https://github.com
 where: U;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L52)
+Defined in: [rx/src/repository/query-options.interface.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-options.interface.ts#L52)

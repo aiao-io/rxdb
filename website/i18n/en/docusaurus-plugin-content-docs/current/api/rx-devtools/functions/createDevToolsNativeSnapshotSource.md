@@ -4,15 +4,15 @@
 function createDevToolsNativeSnapshotSource(ports): DevToolsSnapshotSource;
 ```
 
-Defined in: [rx-devtools/src/native/native-snapshot-source.ts:117](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L117)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-snapshot-source.ts#L117)
 
 建一个原生宿主的快照物化来源。
 
 ## Parameters
 
-| Parameter | Type                                                                                        | Description                |
-| --------- | ------------------------------------------------------------------------------------------- | -------------------------- |
-| `ports`   | [`DevToolsNativeSnapshotPorts`](/api/rx-devtools/interfaces/DevToolsNativeSnapshotPorts.md) | 独占锁、epoch 与两侧读取。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ports` | [`DevToolsNativeSnapshotPorts`](/api/rx-devtools/interfaces/DevToolsNativeSnapshotPorts.md) | 独占锁、epoch 与两侧读取。 |
 
 ## Returns
 

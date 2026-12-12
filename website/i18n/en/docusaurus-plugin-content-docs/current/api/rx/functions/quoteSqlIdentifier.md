@@ -4,14 +4,14 @@
 function quoteSqlIdentifier(identifier): string;
 ```
 
-Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L43)
+Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sql-literal.ts#L43)
 
 把标识符（表名、列名）包成双引号形式。
 
 ## Parameters
 
-| Parameter    | Type     | Description                                                 |
-| ------------ | -------- | ----------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `identifier` | `string` | 标识符原文，通常取自实体元数据的 `tableName` / `columnName` |
 
 ## Returns

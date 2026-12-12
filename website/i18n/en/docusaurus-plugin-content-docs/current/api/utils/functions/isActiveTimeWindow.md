@@ -4,15 +4,15 @@
 function isActiveTimeWindow(duration): boolean;
 ```
 
-Defined in: [utils/src/async/withTimeWindows.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/withTimeWindows.ts#L16)
+Defined in: [utils/src/async/withTimeWindows.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/withTimeWindows.ts#L16)
 
 时间窗是否需要真正挂入管道。
 
 ## Parameters
 
-| Parameter  | Type     | Description |
-| ---------- | -------- | ----------- |
-| `duration` | `number` | 窗口毫秒数  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `duration` | `number` | 窗口毫秒数 |
 
 ## Returns
 

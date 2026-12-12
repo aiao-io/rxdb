@@ -1,6 +1,6 @@
 # CellTooltipManager
 
-Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L30)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L30)
 
 单元格错误 tooltip 生命周期管理
 
@@ -24,7 +24,7 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L65)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L65)
 
 销毁时清理定时器
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://githu
 
 `void`
 
----
+***
 
 ### hide() \{#hide\}
 
@@ -40,49 +40,49 @@ Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:65](https://githu
 hide(setTooltip): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L55)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L55)
 
 隐藏 tooltip
 
 #### Parameters
 
-| Parameter    | Type              |
-| ------------ | ----------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `setTooltip` | (`tip`) => `void` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### showError() \{#showerror\}
 
 ```ts
 showError(
-   table,
-   col,
-   row,
-   content,
-   setTooltip,
+   table, 
+   col, 
+   row, 
+   content, 
+   setTooltip, 
    delay?
 ): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L35)
+Defined in: [rx-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-tooltip.ts#L35)
 
 延迟显示错误 tooltip
 
 #### Parameters
 
-| Parameter    | Type              | Default value           |
-| ------------ | ----------------- | ----------------------- |
-| `table`      | `ListTableAll`    | `undefined`             |
-| `col`        | `number`          | `undefined`             |
-| `row`        | `number`          | `undefined`             |
-| `content`    | `string`          | `undefined`             |
-| `setTooltip` | (`tip`) => `void` | `undefined`             |
-| `delay?`     | `number`          | `DEFAULT_TOOLTIP_DELAY` |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | `undefined` |
+| `col` | `number` | `undefined` |
+| `row` | `number` | `undefined` |
+| `content` | `string` | `undefined` |
+| `setTooltip` | (`tip`) => `void` | `undefined` |
+| `delay?` | `number` | `DEFAULT_TOOLTIP_DELAY` |
 
 #### Returns
 

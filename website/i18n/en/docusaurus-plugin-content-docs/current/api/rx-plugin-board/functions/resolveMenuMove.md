@@ -1,21 +1,26 @@
 # resolveMenuMove()
 
 ```ts
-function resolveMenuMove(columns, movedId, targetColumnId, position): CardDropTarget | null;
+function resolveMenuMove(
+   columns, 
+   movedId, 
+   targetColumnId, 
+   position
+): CardDropTarget | null;
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L151)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L151)
 
 菜单式移动目标（US-539 AC#6 键盘等价路径）：目标列内插入下标 → between 目标。
 
 ## Parameters
 
-| Parameter        | Type                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `columns`        | readonly [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md)[] |
-| `movedId`        | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
-| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` ``                                |
-| `position`       | `number`                                                                                 |
+| Parameter | Type |
+| ------ | ------ |
+| `columns` | readonly [`MenuMoveColumnView`](/api/rx-plugin-board/interfaces/MenuMoveColumnView.md)[] |
+| `movedId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `targetColumnId` | `` `${string}-${string}-${string}-${string}-${string}` `` |
+| `position` | `number` |
 
 ## Returns
 

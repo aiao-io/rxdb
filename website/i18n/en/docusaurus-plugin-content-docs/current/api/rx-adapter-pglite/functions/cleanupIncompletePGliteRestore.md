@@ -4,15 +4,15 @@
 function cleanupIncompletePGliteRestore(target): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:451](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L451)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:451](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L451)
 
 清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
 ## Parameters
 
-| Parameter | Type                                                                              | Description            |
-| --------- | --------------------------------------------------------------------------------- | ---------------------- |
-| `target`  | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 恢复时使用的同一个目标 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `target` | [`PGliteRestoreTarget`](/api/rx-adapter-pglite/interfaces/PGliteRestoreTarget.md) | 恢复时使用的同一个目标 |
 
 ## Returns
 

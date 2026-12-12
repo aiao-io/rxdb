@@ -1,18 +1,18 @@
 ---
-sidebar_label: 'QueryBuilderService⟨T⟩'
+sidebar_label: "QueryBuilderService⟨T⟩"
 ---
 
 # QueryBuilderService`<T>`
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L101)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L101)
 
 QueryBuilder 核心服务
 基于 RxJS 的响应式状态管理
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Constructors
@@ -23,12 +23,12 @@ QueryBuilder 核心服务
 new QueryBuilderService<T>(options?): QueryBuilderService<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L136)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L136)
 
 #### Parameters
 
-| Parameter  | Type                                                                                              | Description                                          |
-| ---------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options?` | [`QueryBuilderServiceOptions`](/api/rx-model/interfaces/QueryBuilderServiceOptions.md)&lt;`T`&gt; | 查询构建器配置（schema / initialQuery / 嵌套上限等） |
 
 #### Returns
@@ -43,11 +43,11 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:136](h
 readonly query$: Observable<RuleGroup<T>>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L133)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L133)
 
 RxDB Query 格式的 Observable
 
----
+***
 
 ### rootGroup$ \{#rootgroup\}
 
@@ -55,11 +55,11 @@ RxDB Query 格式的 Observable
 readonly rootGroup$: Observable<QueryBuilderRuleGroup<T>>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L123)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L123)
 
 根规则组的 Observable
 
----
+***
 
 ### state$ \{#state\}
 
@@ -67,11 +67,11 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:123](h
 readonly state$: Observable<QueryBuilderState<T>>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L118)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L118)
 
 状态变更的 Observable 流
 
----
+***
 
 ### validation$ \{#validation\}
 
@@ -79,7 +79,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:118](h
 readonly validation$: Observable<ValidationResult>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L128)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L128)
 
 校验结果的 Observable（规则或字段元数据变化都会重算，结论不变时不重复发射）
 
@@ -91,22 +91,22 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:128](h
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:269](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L269)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L269)
 
 添加规则组
 
 #### Parameters
 
-| Parameter        | Type               | Default value        |
-| ---------------- | ------------------ | -------------------- |
-| `parentGroupId?` | `string` \| `null` | `null`               |
-| `combinator?`    | `"and"` \| `"or"`  | `DEFAULT_COMBINATOR` |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `parentGroupId?` | `string` \| `null` | `null` |
+| `combinator?` | `"and"` \| `"or"` | `DEFAULT_COMBINATOR` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### addRule() \{#addrule\}
 
@@ -114,22 +114,22 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:269](h
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:245](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L245)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L245)
 
 添加规则
 
 #### Parameters
 
-| Parameter        | Type                                                                                  | Default value |
-| ---------------- | ------------------------------------------------------------------------------------- | ------------- |
-| `parentGroupId?` | `string` \| `null`                                                                    | `null`        |
-| `rule?`          | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model/interfaces/UIRule.md), `"id"`&gt;&gt; | `undefined`   |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `parentGroupId?` | `string` \| `null` | `null` |
+| `rule?` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model/interfaces/UIRule.md), `"id"`&gt;&gt; | `undefined` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### clear() \{#clear\}
 
@@ -137,7 +137,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:245](h
 clear(): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:374](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L374)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:374](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L374)
 
 清空所有规则
 
@@ -145,7 +145,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:374](h
 
 `void`
 
----
+***
 
 ### destroy() \{#destroy\}
 
@@ -153,7 +153,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:374](h
 destroy(): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:381](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L381)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:381](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L381)
 
 销毁服务
 
@@ -161,7 +161,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:381](h
 
 `void`
 
----
+***
 
 ### fromRxDBQuery() \{#fromrxdbquery\}
 
@@ -169,7 +169,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:381](h
 fromRxDBQuery(query): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:401](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L401)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:401](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L401)
 
 从 RxDB Query 加载
 
@@ -178,15 +178,15 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:401](h
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`   | \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; \| [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### getConfig() \{#getconfig\}
 
@@ -194,7 +194,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:401](h
 getConfig(): QueryBuilderConfig<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:200](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L200)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L200)
 
 获取当前配置
 
@@ -202,7 +202,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:200](h
 
 [`QueryBuilderConfig`](/api/rx-model/interfaces/QueryBuilderConfig.md)&lt;`T`&gt;
 
----
+***
 
 ### getFields() \{#getfields\}
 
@@ -210,7 +210,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:200](h
 getFields(): FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L221)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L221)
 
 获取字段列表
 
@@ -218,7 +218,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:221](h
 
 [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[]
 
----
+***
 
 ### getMaxNestingLevel() \{#getmaxnestinglevel\}
 
@@ -226,7 +226,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:221](h
 getMaxNestingLevel(): number;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:207](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L207)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:207](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L207)
 
 获取最大嵌套层级
 
@@ -234,7 +234,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:207](h
 
 `number`
 
----
+***
 
 ### getOperatorRegistry() \{#getoperatorregistry\}
 
@@ -242,7 +242,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:207](h
 getOperatorRegistry(): OperatorRegistry;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:236](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L236)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:236](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L236)
 
 获取操作符注册表
 
@@ -250,7 +250,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:236](h
 
 [`OperatorRegistry`](/api/rx-model/classes/OperatorRegistry.md)
 
----
+***
 
 ### getState() \{#getstate\}
 
@@ -258,7 +258,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:236](h
 getState(): QueryBuilderState<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:193](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L193)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L193)
 
 获取当前状态快照
 
@@ -266,7 +266,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:193](h
 
 [`QueryBuilderState`](/api/rx-model/interfaces/QueryBuilderState.md)&lt;`T`&gt;
 
----
+***
 
 ### isValid() \{#isvalid\}
 
@@ -274,7 +274,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:193](h
 isValid(): boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:421](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L421)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:421](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L421)
 
 检查当前状态是否有效
 
@@ -282,35 +282,35 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:421](h
 
 `boolean`
 
----
+***
 
 ### moveItem() \{#moveitem\}
 
 ```ts
 moveItem(
-   itemId,
-   targetGroupId,
+   itemId, 
+   targetGroupId, 
    targetIndex
 ): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:334](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L334)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:334](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L334)
 
 移动规则或组到目标分组的指定位置
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
-| `itemId`        | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex`   | `number` |
+| `targetIndex` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -318,21 +318,21 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:334](h
 remove(itemId): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:319](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L319)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:319](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L319)
 
 删除规则或组
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `itemId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setFields() \{#setfields\}
 
@@ -340,22 +340,22 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:319](h
 setFields(fields): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:229](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L229)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L229)
 
 设置字段列表（空列表同样生效：已有规则引用的字段随即按「不存在」校验）。
 已订阅的 validation$ 立即按新字段重算；查询本身不变，rootGroup$ / query$ 不发射。
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
-| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setMaxNestingLevel() \{#setmaxnestinglevel\}
 
@@ -363,21 +363,21 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:229](h
 setMaxNestingLevel(level): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:214](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L214)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L214)
 
 动态更新最大嵌套层级
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `level`   | `number` |
+| Parameter | Type |
+| ------ | ------ |
+| `level` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### toRxDBQuery() \{#torxdbquery\}
 
@@ -385,7 +385,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:214](h
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:391](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L391)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:391](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L391)
 
 获取 RxDB Query 格式
 
@@ -393,7 +393,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:391](h
 
 [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
----
+***
 
 ### updateGroupCombinator() \{#updategroupcombinator\}
 
@@ -401,22 +401,22 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:391](h
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:310](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L310)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:310](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L310)
 
 更新组的组合器
 
 #### Parameters
 
-| Parameter    | Type              |
-| ------------ | ----------------- |
-| `groupId`    | `string`          |
+| Parameter | Type |
+| ------ | ------ |
+| `groupId` | `string` |
 | `combinator` | `"and"` \| `"or"` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### updateRule() \{#updaterule\}
 
@@ -424,22 +424,22 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:310](h
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:297](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L297)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:297](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L297)
 
 更新规则
 
 #### Parameters
 
-| Parameter | Type                                                                                  |
-| --------- | ------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                              |
+| Parameter | Type |
+| ------ | ------ |
+| `ruleId` | `string` |
 | `updates` | `Partial`&lt;`Omit`&lt;[`UIRule`](/api/rx-model/interfaces/UIRule.md), `"id"`&gt;&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### validate() \{#validate\}
 
@@ -447,7 +447,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:297](h
 validate(): ValidationResult;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:411](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/query-builder.service.ts#L411)
+Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:411](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L411)
 
 执行校验并返回结果
 

@@ -1,7 +1,11 @@
 # formatEntityFieldValue()
 
 ```ts
-function formatEntityFieldValue(type, value, format?): string;
+function formatEntityFieldValue(
+   type, 
+   value, 
+   format?
+): string;
 ```
 
 Defined in: packages/rx-model/dist/entity-value.utils.d.ts:40
@@ -10,10 +14,10 @@ Defined in: packages/rx-model/dist/entity-value.utils.d.ts:40
 
 ## Parameters
 
-| Parameter | Type                                                 | Description          |
-| --------- | ---------------------------------------------------- | -------------------- |
-| `type`    | `string`                                             | 字段类型             |
-| `value`   | `unknown`                                            | 字段值               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `type` | `string` | 字段类型 |
+| `value` | `unknown` | 字段值 |
 | `format?` | [`FieldFormat`](/api/rx/type-aliases/FieldFormat.md) | 字段语义标注（可选） |
 
 ## Returns

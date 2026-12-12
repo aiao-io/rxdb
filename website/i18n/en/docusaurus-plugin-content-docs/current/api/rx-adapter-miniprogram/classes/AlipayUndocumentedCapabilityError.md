@@ -1,6 +1,6 @@
 # AlipayUndocumentedCapabilityError
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L31)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L31)
 
 连接时发现支付宝宿主依赖的某项无文档能力不可用。
 
@@ -14,21 +14,21 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:31](https://g
 
 ```ts
 new AlipayUndocumentedCapabilityError(
-   capability,
-   detail,
+   capability, 
+   detail, 
    cause?
 ): AlipayUndocumentedCapabilityError;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:39](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L39)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L39)
 
 #### Parameters
 
-| Parameter    | Type                                                                                                                | Description                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `capability` | \| `"logic-layer-webassembly"` \| `"logic-layer-bigint"` \| `"worker-crypto-random"` \| `"object-prototype-global"` | 缺失的能力，即矩阵 YAML `undocumented` 里的 id |
-| `detail`     | `string`                                                                                                            | 实际观察到的情况                               |
-| `cause?`     | `unknown`                                                                                                           | 底层异常                                       |
+| `detail` | `string` | 实际观察到的情况 |
+| `cause?` | `unknown` | 底层异常 |
 
 #### Returns
 
@@ -43,18 +43,18 @@ Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:39](https://g
 ### capability \{#capability\}
 
 ```ts
-readonly capability:
+readonly capability: 
   | "logic-layer-webassembly"
   | "logic-layer-bigint"
   | "worker-crypto-random"
   | "object-prototype-global";
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L40)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L40)
 
 缺失的能力，即矩阵 YAML `undocumented` 里的 id
 
----
+***
 
 ### cause? \{#cause\}
 
@@ -68,7 +68,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.cause`
 
----
+***
 
 ### message \{#message\}
 
@@ -82,7 +82,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.message`
 
----
+***
 
 ### name \{#name\}
 
@@ -90,13 +90,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly name: "AlipayUndocumentedCapabilityError" = 'AlipayUndocumentedCapabilityError';
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:32](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L32)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-capability.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/hosts/alipay-capability.ts#L32)
 
 #### Overrides
 
 `Error.name`
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -110,7 +110,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 `Error.stack`
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -151,7 +151,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -190,9 +190,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -203,7 +203,7 @@ a();
 
 `Error.captureStackTrace`
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -215,9 +215,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

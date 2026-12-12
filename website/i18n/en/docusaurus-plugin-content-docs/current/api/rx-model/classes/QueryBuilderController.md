@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'QueryBuilderController⟨T⟩'
+sidebar_label: "QueryBuilderController⟨T⟩"
 ---
 
 # QueryBuilderController`<T>`
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L45)
+Defined in: [rx-model/src/query-builder/services/headless.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L45)
 
 对现有 QueryBuilderService 的无 UI 外观包装。
 
@@ -14,8 +14,8 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:45](https://github.
 
 ## Type Parameters
 
-| Type Parameter                    | Default type                        |
-| --------------------------------- | ----------------------------------- |
+| Type Parameter | Default type |
+| ------ | ------ |
 | <a id="type-parameter-t"></a> `T` | `Record`&lt;`string`, `unknown`&gt; |
 
 ## Constructors
@@ -26,12 +26,12 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:45](https://github.
 new QueryBuilderController<T>(options?): QueryBuilderController<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L58)
+Defined in: [rx-model/src/query-builder/services/headless.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L58)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`QueryBuilderControllerOptions`](/api/rx-model/interfaces/QueryBuilderControllerOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -48,7 +48,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:58](https://github.
 get snapshot(): QueryBuilderSnapshot<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L54)
+Defined in: [rx-model/src/query-builder/services/headless.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L54)
 
 读取与内部状态隔离的查询快照。
 
@@ -64,22 +64,22 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:54](https://github.
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L106)
+Defined in: [rx-model/src/query-builder/services/headless.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L106)
 
 新增 AND 或 OR 规则组，沿用现有嵌套限制。
 
 #### Parameters
 
-| Parameter        | Type               | Default value |
-| ---------------- | ------------------ | ------------- |
-| `parentGroupId?` | `string` \| `null` | `undefined`   |
-| `combinator?`    | `"and"` \| `"or"`  | `'and'`       |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `parentGroupId?` | `string` \| `null` | `undefined` |
+| `combinator?` | `"and"` \| `"or"` | `'and'` |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### addRule() \{#addrule\}
 
@@ -87,22 +87,22 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:106](https://github
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L100)
+Defined in: [rx-model/src/query-builder/services/headless.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L100)
 
 在目标组中新增规则，返回规则 ID。
 
 #### Parameters
 
-| Parameter        | Type                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `parentGroupId?` | `string` \| `null`                                                                                                     |
-| `rule?`          | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `parentGroupId?` | `string` \| `null` |
+| `rule?` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
 
 `string`
 
----
+***
 
 ### clear() \{#clear\}
 
@@ -110,7 +110,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:100](https://github
 clear(): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L134)
+Defined in: [rx-model/src/query-builder/services/headless.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L134)
 
 清空规则并建立新的空根组。
 
@@ -118,7 +118,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:134](https://github
 
 `void`
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -126,7 +126,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:134](https://github
 dispose(): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L153)
+Defined in: [rx-model/src/query-builder/services/headless.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L153)
 
 解除查询服务订阅并销毁内部服务。
 
@@ -134,7 +134,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:153](https://github
 
 `void`
 
----
+***
 
 ### fromRxDBQuery() \{#fromrxdbquery\}
 
@@ -142,49 +142,49 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:153](https://github
 fromRxDBQuery(query): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L139)
+Defined in: [rx-model/src/query-builder/services/headless.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L139)
 
 载入 RxDB 查询并由现有转换器分配规则 ID。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`   | \| [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
+| Parameter | Type |
+| ------ | ------ |
+| `query` | \| [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; \| [`QueryBuilderRuleGroup`](/api/rx-model/interfaces/QueryBuilderRuleGroup.md)&lt;`T`&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### moveItem() \{#moveitem\}
 
 ```ts
 moveItem(
-   itemId,
-   targetGroupId,
+   itemId, 
+   targetGroupId, 
    targetIndex
 ): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L129)
+Defined in: [rx-model/src/query-builder/services/headless.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L129)
 
 将规则或分组移动到目标组的指定位置。
 
 #### Parameters
 
-| Parameter       | Type     |
-| --------------- | -------- |
-| `itemId`        | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 | `targetGroupId` | `string` |
-| `targetIndex`   | `number` |
+| `targetIndex` | `number` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -192,21 +192,21 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:129](https://github
 remove(itemId): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L124)
+Defined in: [rx-model/src/query-builder/services/headless.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L124)
 
 删除规则或非根规则组。
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `itemId`  | `string` |
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### setFields() \{#setfields\}
 
@@ -214,21 +214,21 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:124](https://github
 setFields(fields): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L91)
+Defined in: [rx-model/src/query-builder/services/headless.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L91)
 
 替换字段元数据并重新校验现有规则。
 
 #### Parameters
 
-| Parameter | Type                                                           |
-| --------- | -------------------------------------------------------------- |
-| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] |
+| Parameter | Type |
+| ------ | ------ |
+| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -236,21 +236,21 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:91](https://github.
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L84)
+Defined in: [rx-model/src/query-builder/services/headless.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L84)
 
 订阅查询状态事件，返回取消订阅函数。
 
 #### Parameters
 
-| Parameter  | Type                       |
-| ---------- | -------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `listener` | `QueryListener`&lt;`T`&gt; |
 
 #### Returns
 
 () => `void`
 
----
+***
 
 ### toRxDBQuery() \{#torxdbquery\}
 
@@ -258,7 +258,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:84](https://github.
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L144)
+Defined in: [rx-model/src/query-builder/services/headless.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L144)
 
 将当前状态转换为 RxDB 查询并返回隔离副本。
 
@@ -266,7 +266,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:144](https://github
 
 [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
----
+***
 
 ### updateGroupCombinator() \{#updategroupcombinator\}
 
@@ -274,22 +274,22 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:144](https://github
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L118)
+Defined in: [rx-model/src/query-builder/services/headless.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L118)
 
 更新规则组的 AND 或 OR 组合方式。
 
 #### Parameters
 
-| Parameter    | Type              |
-| ------------ | ----------------- |
-| `groupId`    | `string`          |
+| Parameter | Type |
+| ------ | ------ |
+| `groupId` | `string` |
 | `combinator` | `"and"` \| `"or"` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### updateRule() \{#updaterule\}
 
@@ -297,22 +297,22 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:118](https://github
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L112)
+Defined in: [rx-model/src/query-builder/services/headless.ts:112](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L112)
 
 修改指定规则的字段、操作符或值。
 
 #### Parameters
 
-| Parameter | Type                                                                                                                   |
-| --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `ruleId`  | `string`                                                                                                               |
+| Parameter | Type |
+| ------ | ------ |
+| `ruleId` | `string` |
 | `updates` | `Partial`&lt;`Omit`&lt;[`QueryBuilderRule`](/api/rx-model/type-aliases/QueryBuilderRule.md)&lt;`T`&gt;, `"id"`&gt;&gt; |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### validate() \{#validate\}
 
@@ -320,7 +320,7 @@ Defined in: [rx-model/src/query-builder/services/headless.ts:112](https://github
 validate(): ValidationResult;
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/headless.ts#L148)
+Defined in: [rx-model/src/query-builder/services/headless.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L148)
 
 校验当前规则树并返回字段定位错误。
 

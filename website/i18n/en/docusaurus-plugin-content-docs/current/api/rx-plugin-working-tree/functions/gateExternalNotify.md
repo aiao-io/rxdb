@@ -4,22 +4,22 @@
 function gateExternalNotify<TResult>(request, notify): TResult;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L70)
+Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/external-notify-gate.ts#L70)
 
 判定一次外部更新通知，放行时才执行通知体
 
 ## Type Parameters
 
-| Type Parameter                                | Description                                  |
-| --------------------------------------------- | -------------------------------------------- |
+| Type Parameter | Description |
+| ------ | ------ |
 | <a id="type-parameter-tresult"></a> `TResult` | 通知体的返回类型；门禁原样透传，不做任何包装 |
 
 ## Parameters
 
-| Parameter | Type                                                                                               | Description            |
-| --------- | -------------------------------------------------------------------------------------------------- | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `request` | [`ExternalNotifyGateRequest`](/api/rx-plugin-working-tree/interfaces/ExternalNotifyGateRequest.md) | 实体名、目标类与能力位 |
-| `notify`  | () => `TResult`                                                                                    | **还没被调用的**通知体 |
+| `notify` | () => `TResult` | **还没被调用的**通知体 |
 
 ## Returns
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/external-notify-gate.ts:70]
 ## Throws
 
 [WorkingTreeWriteRejectedError](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md) 目标是版本化业务实体且已启用提交能力时抛出；
-此时 `notify` 一次都不会被调用
+  此时 `notify` 一次都不会被调用
 
 ## Remarks
 

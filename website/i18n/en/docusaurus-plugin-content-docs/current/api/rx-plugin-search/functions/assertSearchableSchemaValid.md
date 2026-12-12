@@ -4,7 +4,7 @@
 function assertSearchableSchemaValid(metadatas): void;
 ```
 
-Defined in: [rx-plugin-search/src/core/schema-validator.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L79)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/schema-validator.ts#L79)
 
 汇总式校验：遇到任何非法字段即抛错，否则静默通过。
 
@@ -12,8 +12,8 @@ Defined in: [rx-plugin-search/src/core/schema-validator.ts:79](https://github.co
 
 ## Parameters
 
-| Parameter   | Type                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `metadatas` | readonly `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;[] |
 
 ## Returns

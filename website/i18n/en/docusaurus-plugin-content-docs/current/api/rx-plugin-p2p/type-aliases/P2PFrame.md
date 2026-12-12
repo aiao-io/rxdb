@@ -1,51 +1,51 @@
 # P2PFrame
 
 ```ts
-type P2PFrame =
+type P2PFrame = 
   | {
-      credential: string;
-      instanceId: string;
-      kind: 'hello';
-      protocols: Readonly<Record<string, number>>;
-      session: number;
-    }
+  credential: string;
+  instanceId: string;
+  kind: "hello";
+  protocols: Readonly<Record<string, number>>;
+  session: number;
+}
   | {
-      id: number;
-      kind: 'request';
-      method: string;
-      params: P2PJsonValue;
-      payload: Uint8Array;
-      protocol: string;
-    }
+  id: number;
+  kind: "request";
+  method: string;
+  params: P2PJsonValue;
+  payload: Uint8Array;
+  protocol: string;
+}
   | {
-      id: number;
-      kind: 'response';
-      payload: Uint8Array;
-      result: P2PJsonValue;
-    }
+  id: number;
+  kind: "response";
+  payload: Uint8Array;
+  result: P2PJsonValue;
+}
   | {
-      code: string;
-      id: number;
-      kind: 'error';
-      message: string;
-    }
+  code: string;
+  id: number;
+  kind: "error";
+  message: string;
+}
   | {
-      id: number;
-      kind: 'cancel';
-    }
+  id: number;
+  kind: "cancel";
+}
   | {
-      kind: 'ping';
-    }
+  kind: "ping";
+}
   | {
-      kind: 'pong';
-    }
+  kind: "pong";
+}
   | {
-      kind: 'bye';
-      reason: string;
-    };
+  kind: "bye";
+  reason: string;
+};
 ```
 
-Defined in: [rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/session/frame.ts#L27)
+Defined in: [rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/frame.ts#L27)
 
 会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/r
 {
   credential: string;
   instanceId: string;
-  kind: 'hello';
+  kind: "hello";
   protocols: Readonly<Record<string, number>>;
   session: number;
 }
@@ -103,14 +103,14 @@ readonly session: number;
 
 会话协议版本。
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
   id: number;
-  kind: 'request';
+  kind: "request";
   method: string;
   params: P2PJsonValue;
   payload: Uint8Array;
@@ -166,14 +166,14 @@ readonly protocol: string;
 
 协议名。
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
   id: number;
-  kind: 'response';
+  kind: "response";
   payload: Uint8Array;
   result: P2PJsonValue;
 }
@@ -211,7 +211,7 @@ readonly result: P2PJsonValue;
 
 JSON 结果。
 
----
+***
 
 ### Type Literal
 
@@ -219,7 +219,7 @@ JSON 结果。
 {
   code: string;
   id: number;
-  kind: 'error';
+  kind: "error";
   message: string;
 }
 ```
@@ -256,14 +256,14 @@ readonly message: string;
 
 可诊断的错误文本（编码时截断到协议上限）。
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
   id: number;
-  kind: 'cancel';
+  kind: "cancel";
 }
 ```
 
@@ -283,13 +283,13 @@ readonly kind: "cancel";
 
 请求方放弃一次请求。
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
-  kind: 'ping';
+  kind: "ping";
 }
 ```
 
@@ -301,13 +301,13 @@ readonly kind: "ping";
 
 心跳。
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
-  kind: 'pong';
+  kind: "pong";
 }
 ```
 
@@ -319,13 +319,13 @@ readonly kind: "pong";
 
 心跳回应。
 
----
+***
 
 ### Type Literal
 
 ```ts
 {
-  kind: 'bye';
+  kind: "bye";
   reason: string;
 }
 ```

@@ -14,9 +14,9 @@ TODO(vtable-upstream): 跟踪 VTable 上游 API，一旦提供 per-row dragOrder
 
 ## Parameters
 
-| Parameter | Type           | Description  |
-| --------- | -------------- | ------------ |
-| `table`   | `ListTableAll` | 目标表格实例 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `table` | `ListTableAll` | 目标表格实例 |
 
 ## Returns
 

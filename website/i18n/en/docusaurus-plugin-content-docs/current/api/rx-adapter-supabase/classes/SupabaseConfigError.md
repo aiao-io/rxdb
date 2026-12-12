@@ -1,6 +1,6 @@
 # SupabaseConfigError
 
-Defined in: [rx-adapter-supabase/src/errors.ts:23](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L23)
+Defined in: [rx-adapter-supabase/src/errors.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L23)
 
 配置错误
 
@@ -20,12 +20,12 @@ Defined in: [rx-adapter-supabase/src/errors.ts:23](https://github.com/aiao-io/rx
 new SupabaseConfigError(message): SupabaseConfigError;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L24)
+Defined in: [rx-adapter-supabase/src/errors.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L24)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `message` | `string` |
 
 #### Returns
@@ -50,7 +50,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`cause`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#cause)
 
----
+***
 
 ### code? \{#code\}
 
@@ -58,13 +58,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-adapter-supabase/src/errors.ts#L13)
+Defined in: [rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L13)
 
 #### Inherited from
 
 [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`code`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#code)
 
----
+***
 
 ### message \{#message\}
 
@@ -78,7 +78,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`message`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -92,7 +92,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`name`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#name)
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`stack`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#stack)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -147,7 +147,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -186,9 +186,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -199,7 +199,7 @@ a();
 
 [`SupabaseSyncError`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md).[`captureStackTrace`](/api/rx-adapter-supabase/classes/SupabaseSyncError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -211,9 +211,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

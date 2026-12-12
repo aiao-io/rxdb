@@ -1,20 +1,24 @@
 # resolve_current_branch()
 
 ```ts
-function resolve_current_branch(branchRepository, rxdb, tableSet?): Promise<RxDBBranch>;
+function resolve_current_branch(
+   branchRepository, 
+   rxdb, 
+   tableSet?
+): Promise<RxDBBranch>;
 ```
 
-Defined in: [rx/src/system/system-repositories.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-repositories.ts#L48)
+Defined in: [rx/src/system/system-repositories.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system-repositories.ts#L48)
 
 解析「当前分支」：本实例挂的那套表持有的分支；主表集没有激活分支时激活 `main`，`main` 也不存在则建一个。
 
 ## Parameters
 
-| Parameter          | Type                                                                           | Default value           | Description                                                                        |
-| ------------------ | ------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------- |
-| `branchRepository` | [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md) | `undefined`             | 分支仓库                                                                           |
-| `rxdb`             | [`RxDB`](/api/rx/classes/RxDB.md)                                              | `undefined`             | RxDB 实例，只用于 `worktreeTableSet` 与 `entityManager.instantiate`                |
-| `tableSet?`        | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                      | `rxdb.worktreeTableSet` | 读哪一套表持有的分支，缺省是本实例挂的那套；只在主表集的实体（QueryCache）传主表集 |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `branchRepository` | [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md) | `undefined` | 分支仓库 |
+| `rxdb` | [`RxDB`](/api/rx/classes/RxDB.md) | `undefined` | RxDB 实例，只用于 `worktreeTableSet` 与 `entityManager.instantiate` |
+| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md) | `rxdb.worktreeTableSet` | 读哪一套表持有的分支，缺省是本实例挂的那套；只在主表集的实体（QueryCache）传主表集 |
 
 ## Returns
 

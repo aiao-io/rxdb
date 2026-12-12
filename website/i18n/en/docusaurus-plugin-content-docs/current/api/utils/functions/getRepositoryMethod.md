@@ -1,30 +1,32 @@
 # getRepositoryMethod()
 
 ```ts
-function getRepositoryMethod<TResult>(EntityType, methodName): QueryMethod<TResult> | undefined;
+function getRepositoryMethod<TResult>(EntityType, methodName): 
+  | QueryMethod<TResult>
+  | undefined;
 ```
 
-Defined in: [utils/src/types/repository-query.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/repository-query.ts#L44)
+Defined in: [utils/src/types/repository-query.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/repository-query.ts#L44)
 
 从 EntityType 中安全地获取查询方法
 
 ## Type Parameters
 
-| Type Parameter                                |
-| --------------------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-tresult"></a> `TResult` |
 
 ## Parameters
 
-| Parameter    | Type      | Description                                |
-| ------------ | --------- | ------------------------------------------ |
-| `EntityType` | `unknown` | 实体类型构造函数                           |
-| `methodName` | `string`  | 方法名称（如 'find', 'findOne', 'get' 等） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `EntityType` | `unknown` | 实体类型构造函数 |
+| `methodName` | `string` | 方法名称（如 'find', 'findOne', 'get' 等） |
 
 ## Returns
 
-\| [`QueryMethod`](/api/utils/interfaces/QueryMethod.md)&lt;`TResult`&gt;
-\| `undefined`
+  \| [`QueryMethod`](/api/utils/interfaces/QueryMethod.md)&lt;`TResult`&gt;
+  \| `undefined`
 
 查询方法或 undefined（如果方法不存在）
 

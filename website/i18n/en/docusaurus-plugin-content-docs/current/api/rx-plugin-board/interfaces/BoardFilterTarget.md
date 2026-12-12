@@ -1,6 +1,6 @@
 # BoardFilterTarget
 
-Defined in: [rx-plugin-board/src/filter/board-filter.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L44)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L44)
 
 被筛选的任务视图（三端从板 / 列 / 标签数据组装）。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:44](https://github.com/a
 readonly columnTitle: string;
 ```
 
-Defined in: [rx-plugin-board/src/filter/board-filter.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L48)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L48)
 
----
+***
 
 ### description \{#description\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:48](https://github.com/a
 readonly description: string | null;
 ```
 
-Defined in: [rx-plugin-board/src/filter/board-filter.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L46)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L46)
 
----
+***
 
 ### dueDate \{#duedate\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:46](https://github.com/a
 readonly dueDate: string | null;
 ```
 
-Defined in: [rx-plugin-board/src/filter/board-filter.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L47)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L47)
 
----
+***
 
 ### labelNames \{#labelnames\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:47](https://github.com/a
 readonly labelNames: readonly string[];
 ```
 
-Defined in: [rx-plugin-board/src/filter/board-filter.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L49)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L49)
 
----
+***
 
 ### title \{#title\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-plugin-board/src/filter/board-filter.ts:49](https://github.com/a
 readonly title: string;
 ```
 
-Defined in: [rx-plugin-board/src/filter/board-filter.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/filter/board-filter.ts#L45)
+Defined in: [rx-plugin-board/src/filter/board-filter.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/filter/board-filter.ts#L45)

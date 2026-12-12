@@ -4,14 +4,14 @@
 function assertSystemEntityPermissions(systemEntities): void;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L286)
+Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L286)
 
 断言每张系统表三个写操作都声明为 `'system'`
 
 ## Parameters
 
-| Parameter        | Type                                                          | Description                               |
-| ---------------- | ------------------------------------------------------------- | ----------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `systemEntities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 本实例的系统表清单（核心五张 + 插件贡献） |
 
 ## Returns

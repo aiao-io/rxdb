@@ -1,6 +1,6 @@
 # PaletteController
 
-Defined in: [rx-admin/src/palette/controller.ts:131](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L131)
+Defined in: [rx-admin/src/palette/controller.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L131)
 
 命令面板控制器：多来源聚合、同步模糊过滤、异步源防抖与迟到结果保护、最近使用。
 
@@ -20,14 +20,14 @@ Defined in: [rx-admin/src/palette/controller.ts:131](https://github.com/aiao-io/
 new PaletteController(options): PaletteController;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:159](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L159)
+Defined in: [rx-admin/src/palette/controller.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L159)
 
 创建控制器。
 
 #### Parameters
 
-| Parameter | Type                                                                               | Description        |
-| --------- | ---------------------------------------------------------------------------------- | ------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`PaletteControllerOptions`](/api/rx-admin/interfaces/PaletteControllerOptions.md) | 偏好、存储与防抖。 |
 
 #### Returns
@@ -44,7 +44,7 @@ Defined in: [rx-admin/src/palette/controller.ts:159](https://github.com/aiao-io/
 get changes$(): Observable<PaletteState>;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:151](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L151)
+Defined in: [rx-admin/src/palette/controller.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L151)
 
 回放当前状态并推送后续变更。
 
@@ -58,7 +58,7 @@ Defined in: [rx-admin/src/palette/controller.ts:151](https://github.com/aiao-io/
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`changes$`](/api/rx-admin/interfaces/ReadableStore.md#changes)
 
----
+***
 
 ### value \{#value\}
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin/src/palette/controller.ts:151](https://github.com/aiao-io/
 get value(): PaletteState;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:146](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L146)
+Defined in: [rx-admin/src/palette/controller.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L146)
 
 当前状态的快照。
 
@@ -90,7 +90,7 @@ Defined in: [rx-admin/src/palette/controller.ts:146](https://github.com/aiao-io/
 close(): void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:203](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L203)
+Defined in: [rx-admin/src/palette/controller.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L203)
 
 关闭面板并取消进行中的搜索。
 
@@ -98,7 +98,7 @@ Defined in: [rx-admin/src/palette/controller.ts:203](https://github.com/aiao-io/
 
 `void`
 
----
+***
 
 ### hover() \{#hover\}
 
@@ -106,21 +106,21 @@ Defined in: [rx-admin/src/palette/controller.ts:203](https://github.com/aiao-io/
 hover(index): void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:239](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L239)
+Defined in: [rx-admin/src/palette/controller.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L239)
 
 直接指定选中项（鼠标悬停）。
 
 #### Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `index`   | `number` | 下标。      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `index` | `number` | 下标。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### moveSelection() \{#moveselection\}
 
@@ -128,21 +128,21 @@ Defined in: [rx-admin/src/palette/controller.ts:239](https://github.com/aiao-io/
 moveSelection(delta): void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:229](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L229)
+Defined in: [rx-admin/src/palette/controller.ts:229](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L229)
 
 移动选中项，首尾循环。
 
 #### Parameters
 
-| Parameter | Type     | Description       |
-| --------- | -------- | ----------------- |
-| `delta`   | `number` | 位移，通常是 ±1。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `delta` | `number` | 位移，通常是 ±1。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### open() \{#open\}
 
@@ -150,7 +150,7 @@ Defined in: [rx-admin/src/palette/controller.ts:229](https://github.com/aiao-io/
 open(): void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:197](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L197)
+Defined in: [rx-admin/src/palette/controller.ts:197](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L197)
 
 打开面板并清空查询。
 
@@ -158,7 +158,7 @@ Defined in: [rx-admin/src/palette/controller.ts:197](https://github.com/aiao-io/
 
 `void`
 
----
+***
 
 ### registerSource() \{#registersource\}
 
@@ -166,20 +166,20 @@ Defined in: [rx-admin/src/palette/controller.ts:197](https://github.com/aiao-io/
 registerSource(source): () => void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:179](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L179)
+Defined in: [rx-admin/src/palette/controller.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L179)
 
 注册结果来源。
 
 #### Parameters
 
-| Parameter | Type                                                         | Description |
-| --------- | ------------------------------------------------------------ | ----------- |
-| `source`  | [`PaletteSource`](/api/rx-admin/interfaces/PaletteSource.md) | 来源。      |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `source` | [`PaletteSource`](/api/rx-admin/interfaces/PaletteSource.md) | 来源。 |
 
 #### Returns
 
 注销函数：中止该来源进行中的搜索并移除它的结果与失败提示；
-同一标识已换成别的来源后再调用，或重复调用，都不做任何事。
+  同一标识已换成别的来源后再调用，或重复调用，都不做任何事。
 
 () => `void`
 
@@ -187,7 +187,7 @@ Defined in: [rx-admin/src/palette/controller.ts:179](https://github.com/aiao-io/
 
 标识重复，或既不是同步源也不是异步源时抛错。
 
----
+***
 
 ### select() \{#select\}
 
@@ -195,21 +195,21 @@ Defined in: [rx-admin/src/palette/controller.ts:179](https://github.com/aiao-io/
 select(index?): Promise<void>;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:247](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L247)
+Defined in: [rx-admin/src/palette/controller.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L247)
 
 执行选中项：先关闭面板再执行，使焦点能回到触发处。
 
 #### Parameters
 
-| Parameter | Type     | Description                      |
-| --------- | -------- | -------------------------------- |
-| `index?`  | `number` | 要执行的下标，缺省为当前选中项。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `index?` | `number` | 要执行的下标，缺省为当前选中项。 |
 
 #### Returns
 
 `Promise`&lt;`void`&gt;
 
----
+***
 
 ### setQuery() \{#setquery\}
 
@@ -217,21 +217,21 @@ Defined in: [rx-admin/src/palette/controller.ts:247](https://github.com/aiao-io/
 setQuery(query): void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:218](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L218)
+Defined in: [rx-admin/src/palette/controller.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L218)
 
 更新查询：同步源立即过滤，异步源防抖后搜索。
 
 #### Parameters
 
-| Parameter | Type     | Description |
-| --------- | -------- | ----------- |
-| `query`   | `string` | 查询文本。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `query` | `string` | 查询文本。 |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### subscribe() \{#subscribe\}
 
@@ -239,15 +239,15 @@ Defined in: [rx-admin/src/palette/controller.ts:218](https://github.com/aiao-io/
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:168](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L168)
+Defined in: [rx-admin/src/palette/controller.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L168)
 
 订阅后续变更。
 
 #### Parameters
 
-| Parameter  | Type                | Description |
-| ---------- | ------------------- | ----------- |
-| `listener` | (`value`) => `void` | 变更回调。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `listener` | (`value`) => `void` | 变更回调。 |
 
 #### Returns
 
@@ -259,7 +259,7 @@ Defined in: [rx-admin/src/palette/controller.ts:168](https://github.com/aiao-io/
 
 [`ReadableStore`](/api/rx-admin/interfaces/ReadableStore.md).[`subscribe`](/api/rx-admin/interfaces/ReadableStore.md#subscribe)
 
----
+***
 
 ### toggle() \{#toggle\}
 
@@ -267,7 +267,7 @@ Defined in: [rx-admin/src/palette/controller.ts:168](https://github.com/aiao-io/
 toggle(): void;
 ```
 
-Defined in: [rx-admin/src/palette/controller.ts:209](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/palette/controller.ts#L209)
+Defined in: [rx-admin/src/palette/controller.ts:209](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/controller.ts#L209)
 
 切换面板。
 

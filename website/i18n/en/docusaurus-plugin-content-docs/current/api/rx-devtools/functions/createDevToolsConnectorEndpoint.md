@@ -4,15 +4,15 @@
 function createDevToolsConnectorEndpoint(ports): DevToolsConnectorEndpoint;
 ```
 
-Defined in: [rx-devtools/src/v2/endpoint.ts:840](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L840)
+Defined in: [rx-devtools/src/v2/endpoint.ts:840](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/endpoint.ts#L840)
 
 创建 connector 侧 v2 端点。
 
 ## Parameters
 
-| Parameter | Type                                                                                              | Description                                |
-| --------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `ports`   | [`DevToolsConnectorEndpointPorts`](/api/rx-devtools/interfaces/DevToolsConnectorEndpointPorts.md) | 收发、时钟、本地授权配置与 provider 接缝。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ports` | [`DevToolsConnectorEndpointPorts`](/api/rx-devtools/interfaces/DevToolsConnectorEndpointPorts.md) | 收发、时钟、本地授权配置与 provider 接缝。 |
 
 ## Returns
 

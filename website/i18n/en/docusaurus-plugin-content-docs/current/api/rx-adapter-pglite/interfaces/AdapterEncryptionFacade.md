@@ -1,6 +1,6 @@
 # AdapterEncryptionFacade
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:158](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L158)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L158)
 
 暴露在 `adapter.encryption` 上的开发者门面，内部转发给 `Keyring`。
 如果数据库中没有实体声明加密列，所有方法都会抛
@@ -14,9 +14,9 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:158](https://github.com/
 readonly isLocked: boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:161](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L161)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L161)
 
----
+***
 
 ### lockChange$ \{#lockchange\}
 
@@ -24,7 +24,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:161](https://github.com/
 readonly lockChange$: Observable<boolean>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:162](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L162)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L162)
 
 ## Methods
 
@@ -34,13 +34,13 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:162](https://github.com/
 lock(): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:160](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L160)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L160)
 
 #### Returns
 
 `void`
 
----
+***
 
 ### unlock() \{#unlock\}
 
@@ -48,13 +48,13 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:160](https://github.com/
 unlock(opts): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:159](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L159)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L159)
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `opts`    | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
+| Parameter | Type |
+| ------ | ------ |
+| `opts` | [`UnlockOptions`](/api/rx-adapter-encrypted/type-aliases/UnlockOptions.md) |
 
 #### Returns
 

@@ -1,6 +1,6 @@
 # ExistsScope
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L76)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L76)
 
 一层 EXISTS 子查询分到的别名
 
@@ -21,7 +21,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:76](https://gi
 readonly alias: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
 
 本层主表别名
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://gi
 
 [`RuleScope`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md).[`alias`](/api/rx-adapter-sqlite-core/interfaces/RuleScope.md#alias)
 
----
+***
 
 ### junctionAlias \{#junctionalias\}
 
@@ -37,11 +37,11 @@ Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://gi
 readonly junctionAlias: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L80)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L80)
 
 MANY_TO_MANY 中间表的别名
 
----
+***
 
 ### outerAlias \{#outeralias\}
 
@@ -49,11 +49,11 @@ MANY_TO_MANY 中间表的别名
 readonly outerAlias: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L78)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L78)
 
 外层实体（关联条件里「当前实体」那一侧）的别名
 
----
+***
 
 ### reservedAliases \{#reservedaliases\}
 
@@ -61,7 +61,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:78](https://gi
 readonly reservedAliases: readonly string[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
 
 本层及外层各级已占用的别名：子查询新分的别名与子查询里的 JOIN 规划都要避开
 

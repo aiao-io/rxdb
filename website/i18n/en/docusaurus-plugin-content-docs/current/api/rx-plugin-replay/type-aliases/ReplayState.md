@@ -1,27 +1,27 @@
 # ReplayState
 
 ```ts
-type ReplayState =
+type ReplayState = 
   | {
-      kind: 'idle';
-    }
+  kind: "idle";
+}
   | {
-      kind: 'recording';
-      sessionId: string;
-    }
+  kind: "recording";
+  sessionId: string;
+}
   | {
-      code: ReplayTruncatedCode;
-      kind: 'truncated';
-      sessionId: string;
-    }
+  code: ReplayTruncatedCode;
+  kind: "truncated";
+  sessionId: string;
+}
   | {
-      error: Error;
-      kind: 'error';
-      sessionId: string | null;
-    };
+  error: Error;
+  kind: "error";
+  sessionId: string | null;
+};
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L35)
+Defined in: [rx-plugin-replay/src/types.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L35)
 
 `rxdb.replay.state$` 的值。
 

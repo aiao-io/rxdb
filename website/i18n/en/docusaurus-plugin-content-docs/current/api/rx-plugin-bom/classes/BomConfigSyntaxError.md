@@ -1,6 +1,6 @@
 # BomConfigSyntaxError
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:40](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/config-condition.ts#L40)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L40)
 
 选择条件语法错误（US-517 AC#5）：不合最小语法，点名行 / 列与原因。
 
@@ -18,21 +18,21 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:40](https://github.co
 
 ```ts
 new BomConfigSyntaxError(
-   expression,
-   offset,
+   expression, 
+   offset, 
    detail
 ): BomConfigSyntaxError;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:41](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/config-condition.ts#L41)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L41)
 
 #### Parameters
 
-| Parameter    | Type     | Description                              |
-| ------------ | -------- | ---------------------------------------- |
-| `expression` | `string` | 出错的表达式原文。                       |
-| `offset`     | `number` | 出错位置（字符偏移，按 UTF-16 码元计）。 |
-| `detail`     | `string` | 语法错误说明。                           |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `expression` | `string` | 出错的表达式原文。 |
+| `offset` | `number` | 出错位置（字符偏移，按 UTF-16 码元计）。 |
+| `detail` | `string` | 语法错误说明。 |
 
 #### Returns
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`cause`](/api/rx-plugin-bom/classes/BomConfigError.md#cause)
 
----
+***
 
 ### detail \{#detail\}
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/config-condition.ts#L47)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L47)
 
 语法错误说明。
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:47](https://github.co
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`detail`](/api/rx-plugin-bom/classes/BomConfigError.md#detail)
 
----
+***
 
 ### expression \{#expression\}
 
@@ -80,11 +80,11 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:47](https://github.co
 readonly expression: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:43](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/config-condition.ts#L43)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L43)
 
 出错的表达式原文。
 
----
+***
 
 ### message \{#message\}
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`message`](/api/rx-plugin-bom/classes/BomConfigError.md#message)
 
----
+***
 
 ### name \{#name\}
 
@@ -112,7 +112,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`name`](/api/rx-plugin-bom/classes/BomConfigError.md#name)
 
----
+***
 
 ### offset \{#offset\}
 
@@ -120,11 +120,11 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly offset: number;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/config-condition.ts#L45)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L45)
 
 出错位置（字符偏移，按 UTF-16 码元计）。
 
----
+***
 
 ### stack? \{#stack\}
 
@@ -138,7 +138,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`stack`](/api/rx-plugin-bom/classes/BomConfigError.md#stack)
 
----
+***
 
 ### subject \{#subject\}
 
@@ -146,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/resolve/config-condition.ts#L26)
+Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L26)
 
 违约点（如「条件 颜色=红」）。
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.co
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`subject`](/api/rx-plugin-bom/classes/BomConfigError.md#subject)
 
----
+***
 
 ### stackTraceLimit \{#stacktracelimit\}
 
@@ -195,7 +195,7 @@ a string representing the location in the code at which
 ```js
 const myObject = {};
 Error.captureStackTrace(myObject);
-myObject.stack; // Similar to `new Error().stack`
+myObject.stack;  // Similar to `new Error().stack`
 ```
 
 The first line of the trace will be prefixed with
@@ -234,9 +234,9 @@ a();
 
 #### Parameters
 
-| Parameter         | Type       |
-| ----------------- | ---------- |
-| `targetObject`    | `object`   |
+| Parameter | Type |
+| ------ | ------ |
+| `targetObject` | `object` |
 | `constructorOpt?` | `Function` |
 
 #### Returns
@@ -247,7 +247,7 @@ a();
 
 [`BomConfigError`](/api/rx-plugin-bom/classes/BomConfigError.md).[`captureStackTrace`](/api/rx-plugin-bom/classes/BomConfigError.md#capturestacktrace)
 
----
+***
 
 ### prepareStackTrace() \{#preparestacktrace\}
 
@@ -259,9 +259,9 @@ Defined in: node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/gl
 
 #### Parameters
 
-| Parameter     | Type         |
-| ------------- | ------------ |
-| `err`         | `Error`      |
+| Parameter | Type |
+| ------ | ------ |
+| `err` | `Error` |
 | `stackTraces` | `CallSite`[] |
 
 #### Returns

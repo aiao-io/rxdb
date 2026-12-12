@@ -10,8 +10,8 @@ Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:72
 
 ## Parameters
 
-| Parameter   | Type                                                                                                                 | Description        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `signature` | [`WorkingTreeWritePrimitiveSignature`](/api/rx-plugin-working-tree/interfaces/WorkingTreeWritePrimitiveSignature.md) | 待判定的写原语签名 |
 
 ## Returns

@@ -1,6 +1,6 @@
 # ITreeEntity
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:8](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L8)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L8)
 
 实体基础接口
 定义所有实体共有的基本属性，为了能更好地与远程数据同步
@@ -30,7 +30,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:112
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`createdAt`](/api/rx/interfaces/IEntity.md#createdat)
 
----
+***
 
 ### createdBy? \{#createdby\}
 
@@ -46,7 +46,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:120
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`createdBy`](/api/rx/interfaces/IEntity.md#createdby)
 
----
+***
 
 ### hasChildren? \{#haschildren\}
 
@@ -54,12 +54,12 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:120
 hasChildren?: boolean | null;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:19](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L19)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L19)
 
 是否有子节点。由 `TreeAdjacencyListEntityBase` 的计算属性自动填充，应用层只读。
 未启用 `features.tree.hasChildren` 的实体此字段为 `null`。
 
----
+***
 
 ### id \{#id\}
 
@@ -75,7 +75,7 @@ id
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`id`](/api/rx/interfaces/IEntity.md#id)
 
----
+***
 
 ### parentId? \{#parentid\}
 
@@ -83,13 +83,13 @@ id
 parentId?: RxDBEntityId | null;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L14)
+Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L14)
 
 父节点主键。与 [IEntity.id](#id) 同属 [RxDBEntityId](/api/rx/type-aliases/RxDBEntityId.md) 域 ——
 一棵树的 `parentId` 指向的正是另一个节点的 `id`，两者必须允许同样的类型
 （`string | number | bigint`），否则数值主键的树在类型层根本无法表达。
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -105,7 +105,7 @@ Defined in: packages/rx/dist/entity/entity.interface.d.ts:116
 
 [`IEntity`](/api/rx/interfaces/IEntity.md).[`updatedAt`](/api/rx/interfaces/IEntity.md#updatedat)
 
----
+***
 
 ### updatedBy? \{#updatedby\}
 

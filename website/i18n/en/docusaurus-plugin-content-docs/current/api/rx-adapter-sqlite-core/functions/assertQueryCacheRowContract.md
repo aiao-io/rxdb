@@ -1,20 +1,24 @@
 # assertQueryCacheRowContract()
 
 ```ts
-function assertQueryCacheRowContract(entityName, rows, metadata): void;
+function assertQueryCacheRowContract(
+   entityName, 
+   rows, 
+   metadata
+): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L266)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L266)
 
 落地前校验远端行的列集，不合契约就 fail-fast。
 
 ## Parameters
 
-| Parameter    | Type                                                                                                 | Description                                                                 |
-| ------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `entityName` | `string`                                                                                             | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息                         |
-| `rows`       | readonly `object`[]                                                                                  | 待落地的远端行                                                              |
-| `metadata`   | \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` | 实体元数据；查不到时跳过前两条判据（本地表的非空列集无从算起），第 3 条照旧 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityName` | `string` | `QueryCacheEngine` 传入的逻辑实体名，原样进错误消息 |
+| `rows` | readonly `object`[] | 待落地的远端行 |
+| `metadata` | \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; \| `undefined` | 实体元数据；查不到时跳过前两条判据（本地表的非空列集无从算起），第 3 条照旧 |
 
 ## Returns
 

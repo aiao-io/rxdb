@@ -1,6 +1,6 @@
 # SupabaseRlsCheckTable
 
-Defined in: [rx-adapter-supabase/src/supabase.interface.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L8)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/supabase.interface.ts#L8)
 
 ## Properties
 
@@ -10,11 +10,11 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:8](https://github.com
 schema?: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/supabase.interface.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L10)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/supabase.interface.ts#L10)
 
 目标 schema，默认 public
 
----
+***
 
 ### table \{#table\}
 
@@ -22,6 +22,6 @@ Defined in: [rx-adapter-supabase/src/supabase.interface.ts:10](https://github.co
 table: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/supabase.interface.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/supabase.interface.ts#L13)
+Defined in: [rx-adapter-supabase/src/supabase.interface.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/supabase.interface.ts#L13)
 
 目标表名

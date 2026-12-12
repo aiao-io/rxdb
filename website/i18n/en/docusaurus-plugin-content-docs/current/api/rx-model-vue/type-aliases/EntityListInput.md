@@ -1,14 +1,11 @@
 ---
-sidebar_label: 'EntityListInput⟨T⟩'
+sidebar_label: "EntityListInput⟨T⟩"
 ---
 
 # EntityListInput`<T>`
 
 ```ts
-type EntityListInput<T> = Pick<
-  EntityListControllerOptions<T>,
-  'query' | 'sorts' | 'page' | 'pageSize' | 'records' | 'capabilities'
->;
+type EntityListInput<T> = Pick<EntityListControllerOptions<T>, "query" | "sorts" | "page" | "pageSize" | "records" | "capabilities">;
 ```
 
 Defined in: packages/rx-model/dist/entity-list/headless.d.ts:79
@@ -17,6 +14,6 @@ Defined in: packages/rx-model/dist/entity-list/headless.d.ts:79
 
 ## Type Parameters
 
-| Type Parameter                                                                                                   | Default type                                                         |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) | [`EntityInstance`](/api/rx-model-vue/type-aliases/EntityInstance.md) |

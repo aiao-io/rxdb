@@ -1,6 +1,6 @@
 # SourceFile
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:251](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L251)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:251](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L251)
 
 生成器使用的轻量源文件接口。
 
@@ -16,19 +16,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:251](https://githu
 addClass(structure): ClassDeclaration;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:252](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L252)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:252](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L252)
 
 #### Parameters
 
-| Parameter   | Type                        |
-| ----------- | --------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `ClassDeclarationStructure` |
 
 #### Returns
 
 `ClassDeclaration`
 
----
+***
 
 ### addEnum() \{#addenum\}
 
@@ -36,19 +36,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:252](https://githu
 addEnum(structure): EnumDeclarationStructure;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:256](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L256)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L256)
 
 #### Parameters
 
-| Parameter   | Type                       |
-| ----------- | -------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `EnumDeclarationStructure` |
 
 #### Returns
 
 `EnumDeclarationStructure`
 
----
+***
 
 ### addExportDeclaration() \{#addexportdeclaration\}
 
@@ -56,19 +56,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:256](https://githu
 addExportDeclaration(structure): void;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:258](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L258)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:258](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L258)
 
 #### Parameters
 
-| Parameter   | Type                         |
-| ----------- | ---------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `ExportDeclarationStructure` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### addImportDeclaration() \{#addimportdeclaration\}
 
@@ -76,19 +76,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:258](https://githu
 addImportDeclaration(structure): void;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:257](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L257)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:257](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L257)
 
 #### Parameters
 
-| Parameter   | Type                         |
-| ----------- | ---------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `ImportDeclarationStructure` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### addInterface() \{#addinterface\}
 
@@ -96,19 +96,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:257](https://githu
 addInterface(structure): AddedInterface;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:253](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L253)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:253](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L253)
 
 #### Parameters
 
-| Parameter   | Type                            |
-| ----------- | ------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `InterfaceDeclarationStructure` |
 
 #### Returns
 
 `AddedInterface`
 
----
+***
 
 ### addModule() \{#addmodule\}
 
@@ -116,19 +116,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:253](https://githu
 addModule(structure): AddedModule;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:254](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L254)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:254](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L254)
 
 #### Parameters
 
-| Parameter   | Type                         |
-| ----------- | ---------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `ModuleDeclarationStructure` |
 
 #### Returns
 
 `AddedModule`
 
----
+***
 
 ### addTypeAlias() \{#addtypealias\}
 
@@ -136,19 +136,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:254](https://githu
 addTypeAlias(structure): TypeAliasDeclarationStructure;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:255](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L255)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:255](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L255)
 
 #### Parameters
 
-| Parameter   | Type                            |
-| ----------- | ------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `TypeAliasDeclarationStructure` |
 
 #### Returns
 
 `TypeAliasDeclarationStructure`
 
----
+***
 
 ### addVariableStatement() \{#addvariablestatement\}
 
@@ -156,19 +156,19 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:255](https://githu
 addVariableStatement(structure): void;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:259](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L259)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L259)
 
 #### Parameters
 
-| Parameter   | Type                         |
-| ----------- | ---------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `structure` | `VariableStatementStructure` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### getClasses() \{#getclasses\}
 
@@ -176,13 +176,13 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:259](https://githu
 getClasses(): ClassDeclaration[];
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:260](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L260)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L260)
 
 #### Returns
 
 `ClassDeclaration`[]
 
----
+***
 
 ### getFilePath() \{#getfilepath\}
 
@@ -190,13 +190,13 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:260](https://githu
 getFilePath(): string;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:261](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L261)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:261](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L261)
 
 #### Returns
 
 `string`
 
----
+***
 
 ### getText() \{#gettext\}
 
@@ -204,13 +204,13 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:261](https://githu
 getText(): string;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:262](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L262)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L262)
 
 #### Returns
 
 `string`
 
----
+***
 
 ### save() \{#save\}
 
@@ -218,7 +218,7 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:262](https://githu
 save(): Promise<void>;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:268](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L268)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:268](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L268)
 
 异步兼容入口。
 
@@ -230,7 +230,7 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:268](https://githu
 
 始终抛出；内存生成器不提供文件系统写入
 
----
+***
 
 ### saveSync() \{#savesync\}
 
@@ -238,7 +238,7 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:268](https://githu
 saveSync(): void;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:273](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L273)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:273](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L273)
 
 同步兼容入口。
 
@@ -250,7 +250,7 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:273](https://githu
 
 始终抛出；内存生成器不提供文件系统写入
 
----
+***
 
 ### setContent() \{#setcontent\}
 
@@ -258,12 +258,12 @@ Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:273](https://githu
 setContent(content): void;
 ```
 
-Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:263](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-client-generator/src/core/ts-morph-browser.ts#L263)
+Defined in: [rx-client-generator/src/core/ts-morph-browser.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/ts-morph-browser.ts#L263)
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `content` | `string` |
 
 #### Returns

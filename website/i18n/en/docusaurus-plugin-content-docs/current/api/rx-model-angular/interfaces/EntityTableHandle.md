@@ -28,8 +28,8 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:78
 
 ```ts
 changeCellValue(
-   col,
-   row,
+   col, 
+   row, 
    value
 ): void;
 ```
@@ -40,17 +40,17 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:80
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `col`     | `number`  |
-| `row`     | `number`  |
-| `value`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `col` | `number` |
+| `row` | `number` |
+| `value` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### redrawTheme() \{#redrawtheme\}
 
@@ -66,7 +66,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:82
 
 `void`
 
----
+***
 
 ### restoreRecords() \{#restorerecords\}
 

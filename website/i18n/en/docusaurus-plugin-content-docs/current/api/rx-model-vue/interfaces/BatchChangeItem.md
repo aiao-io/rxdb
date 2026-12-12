@@ -16,7 +16,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:38
 
 字段名到新值的映射
 
----
+***
 
 ### recordId \{#recordid\}
 

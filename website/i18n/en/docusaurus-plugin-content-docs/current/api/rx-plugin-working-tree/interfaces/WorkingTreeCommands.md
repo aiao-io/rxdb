@@ -1,6 +1,6 @@
 # WorkingTreeCommands
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L77)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L77)
 
 三端入口对外暴露的十四个命令；签名与 [WorkingTreeManager](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md)
 （以及 `switchBranch` 那一个 [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md)）上的同名方法一致。
@@ -20,21 +20,21 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:77
 readonly checkBranchFromCommit: (commitId) => Promise<WorkingTreeBranchFromCommitCheck>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L106)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L106)
 
 判一个可达提交能不能拿来建分支；三种被拒成因走返回值，不是异常
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeBranchFromCommitCheck`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeBranchFromCommitCheck.md)&gt;
 
----
+***
 
 ### commit \{#commit\}
 
@@ -42,22 +42,22 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 readonly commit: (message, options) => Promise<CommitResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L93)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L93)
 
 提交工作树里的全部未提交单元；**没有「空成功」**，零变更时原样抛 `empty_commit`
 
 #### Parameters
 
-| Parameter | Type                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `message` | `string`                                                                   |
+| Parameter | Type |
+| ------ | ------ |
+| `message` | `string` |
 | `options` | [`CommitOptions`](/api/rx-plugin-working-tree/interfaces/CommitOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitResult`](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)&gt;
 
----
+***
 
 ### commitChanges \{#commitchanges\}
 
@@ -65,21 +65,21 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:93
 readonly commitChanges: (commitId) => Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L91)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L91)
 
 一个 commit 的全部变更单元；基线节点的零单元是 `empty` 相位
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `commitId` | `string` |
 
 #### Returns
 
 `Promise`&lt;[`CommitChangeSetPage`](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)&gt;
 
----
+***
 
 ### createBranchFromCommit \{#createbranchfromcommit\}
 
@@ -87,14 +87,14 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:91
 readonly createBranchFromCommit: (branchId, commitId) => Promise<WorkingTreeCreateBranchFromCommitResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L108)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L108)
 
 从一个可达提交建分支，不切换；三种被拒成因走返回值，不是异常
 
 #### Parameters
 
-| Parameter  | Type     |
-| ---------- | -------- |
+| Parameter | Type |
+| ------ | ------ |
 | `branchId` | `string` |
 | `commitId` | `string` |
 
@@ -102,7 +102,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 
 `Promise`&lt;[`WorkingTreeCreateBranchFromCommitResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeCreateBranchFromCommitResult.md)&gt;
 
----
+***
 
 ### diff \{#diff\}
 
@@ -110,21 +110,21 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 readonly diff: (options?) => Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L87)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L87)
 
 当前分支相对 HEAD 的未提交改动；零条目是 `empty` 相位
 
 #### Parameters
 
-| Parameter  | Type                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`WorkingTreeDiffOptions`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiff`](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)&gt;
 
----
+***
 
 ### discard \{#discard\}
 
@@ -132,21 +132,21 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:87
 readonly discard: (options) => Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L95)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L95)
 
 把工作树整体退回 HEAD；`discardedCount: 0` 是 no-op，不是 empty
 
 #### Parameters
 
-| Parameter | Type                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeDiscardResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeDiscardResult.md)&gt;
 
----
+***
 
 ### enable \{#enable\}
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:95
 readonly enable: () => Promise<CommitCapabilityInfo>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L81)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L81)
 
 启用提交能力；成功后顺带重读一次 status
 
@@ -162,7 +162,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:81
 
 `Promise`&lt;[`CommitCapabilityInfo`](/api/rx-plugin-working-tree/interfaces/CommitCapabilityInfo.md)&gt;
 
----
+***
 
 ### enableIfEmpty \{#enableifempty\}
 
@@ -170,7 +170,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:81
 readonly enableIfEmpty: () => Promise<WorkingTreeEnableIfEmptyResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L83)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L83)
 
 库为空时自动启用、有内容时跳过；三种结局后都顺带重读一次 status
 
@@ -178,7 +178,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:83
 
 `Promise`&lt;[`WorkingTreeEnableIfEmptyResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeEnableIfEmptyResult.md)&gt;
 
----
+***
 
 ### isEnabled \{#isenabled\}
 
@@ -186,7 +186,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:83
 readonly isEnabled: () => Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L79)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L79)
 
 这个库启没启用提交能力；`boolean` 没有空形态，因此走命令状态
 
@@ -194,7 +194,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:79
 
 `Promise`&lt;`boolean`&gt;
 
----
+***
 
 ### listCommits \{#listcommits\}
 
@@ -202,21 +202,21 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:79
 readonly listCommits: (options?) => Promise<CommitLogPage>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L89)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L89)
 
 当前分支的可达提交历史；空历史是 `empty` 相位
 
 #### Parameters
 
-| Parameter  | Type                                                                             |
-| ---------- | -------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options?` | [`CommitLogOptions`](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md) |
 
 #### Returns
 
 `Promise`&lt;[`CommitLogPage`](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)&gt;
 
----
+***
 
 ### restore \{#restore\}
 
@@ -224,22 +224,22 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:89
 readonly restore: (target, options) => Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L97)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L97)
 
 把一个可达历史 commit 的内容写回工作树；四个被拒成因走返回值，不是异常
 
 #### Parameters
 
-| Parameter | Type                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| `target`  | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
-| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)     |
+| Parameter | Type |
+| ------ | ------ |
+| `target` | [`WorkingTreeRestoreTarget`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md) |
+| `options` | [`WorkingTreeCredentials`](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md) |
 
 #### Returns
 
 `Promise`&lt;[`WorkingTreeRestoreResult`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)&gt;
 
----
+***
 
 ### restoreSession \{#restoresession\}
 
@@ -249,17 +249,17 @@ readonly restoreSession: () => Promise<
   | null>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L102)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L102)
 
 当前分支那个未结束的恢复会话；没有就是 `null`，落在 `empty` 相位
 
 #### Returns
 
 `Promise`&lt;
-\| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
-\| `null`&gt;
+  \| [`WorkingTreeRestoreSessionInfo`](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)
+  \| `null`&gt;
 
----
+***
 
 ### status \{#status\}
 
@@ -267,7 +267,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:10
 readonly status: () => Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L85)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L85)
 
 当前分支的工作树摘要；干净工作树是 `empty` 相位
 
@@ -275,7 +275,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:85
 
 `Promise`&lt;[`WorkingTreeStatus`](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)&gt;
 
----
+***
 
 ### switchBranch \{#switchbranch\}
 
@@ -283,15 +283,15 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:85
 readonly switchBranch: (branchId, options?) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L104)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L104)
 
 切到另一条分支；成功后顺带重读一次 status。被 `requireClean` 拒掉时**抛** `WorkingTreeDirtyError`
 
 #### Parameters
 
-| Parameter  | Type                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `branchId` | `string`                                                                                 |
+| Parameter | Type |
+| ------ | ------ |
+| `branchId` | `string` |
 | `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) |
 
 #### Returns

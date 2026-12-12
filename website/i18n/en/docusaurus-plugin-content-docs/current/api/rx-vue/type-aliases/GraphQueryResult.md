@@ -1,5 +1,5 @@
 ---
-sidebar_label: 'GraphQueryResult⟨T⟩'
+sidebar_label: "GraphQueryResult⟨T⟩"
 ---
 
 # GraphQueryResult`<T>`
@@ -14,8 +14,8 @@ Defined in: packages/rx-plugin-graph/dist/graph-repository.interface.d.ts:118
 
 ## Type Parameters
 
-| Type Parameter                    |
-| --------------------------------- |
+| Type Parameter |
+| ------ |
 | <a id="type-parameter-t"></a> `T` |
 
 ## Type Declaration

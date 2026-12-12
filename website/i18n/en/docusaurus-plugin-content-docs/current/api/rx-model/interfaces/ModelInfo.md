@@ -1,6 +1,6 @@
 # ModelInfo
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L8)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L8)
 
 模型信息接口
 
@@ -12,11 +12,11 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:8](htt
 displayName: string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L12)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L12)
 
 实体显示名称
 
----
+***
 
 ### entityClass \{#entityclass\}
 
@@ -24,21 +24,21 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:12](ht
 entityClass: new (...args) => unknown;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L15)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L15)
 
 实体类构造函数
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
+| Parameter | Type |
+| ------ | ------ |
 | ...`args` | `never`[] |
 
 #### Returns
 
 `unknown`
 
----
+***
 
 ### metadata \{#metadata\}
 
@@ -46,11 +46,11 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:15](ht
 metadata: EntityMetadata;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L17)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L17)
 
 RxDB 实体元数据
 
----
+***
 
 ### name \{#name\}
 
@@ -58,6 +58,6 @@ RxDB 实体元数据
 name: string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L10)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L10)
 
 实体名称

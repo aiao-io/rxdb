@@ -1,7 +1,7 @@
 # ManualOrderListMetadata
 
 ```ts
-type ManualOrderListMetadata = Pick<EntityMetadata, 'manualOrder' | 'propertyMap'>;
+type ManualOrderListMetadata = Pick<EntityMetadata, "manualOrder" | "propertyMap">;
 ```
 
 Defined in: packages/rx-model/dist/entity-list/manual-order-list.d.ts:4

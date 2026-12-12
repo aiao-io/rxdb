@@ -32,7 +32,7 @@ Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:18
 
 声明该方法的抽象基类名
 
----
+***
 
 ### method \{#method\}
 
@@ -44,7 +44,7 @@ Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:20
 
 方法名
 
----
+***
 
 ### parameters \{#parameters\}
 

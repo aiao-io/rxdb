@@ -1,6 +1,6 @@
 # ReplaySessionExport
 
-Defined in: [rx-plugin-replay/src/types.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L65)
+Defined in: [rx-plugin-replay/src/types.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L65)
 
 `exportSession()` 的结果：会话概要 + 按 `seq` 排好的全部事件。
 
@@ -12,9 +12,9 @@ Defined in: [rx-plugin-replay/src/types.ts:65](https://github.com/aiao-io/rx/blo
 readonly events: readonly eventWithTime[];
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L69)
+Defined in: [rx-plugin-replay/src/types.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L69)
 
----
+***
 
 ### format \{#format\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-plugin-replay/src/types.ts:69](https://github.com/aiao-io/rx/blo
 readonly format: "aiao-rx-replay-session";
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L66)
+Defined in: [rx-plugin-replay/src/types.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L66)
 
----
+***
 
 ### session \{#session\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-plugin-replay/src/types.ts:66](https://github.com/aiao-io/rx/blo
 readonly session: ReplaySessionInfo;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L68)
+Defined in: [rx-plugin-replay/src/types.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L68)
 
----
+***
 
 ### version \{#version\}
 
@@ -42,4 +42,4 @@ Defined in: [rx-plugin-replay/src/types.ts:68](https://github.com/aiao-io/rx/blo
 readonly version: 1;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L67)
+Defined in: [rx-plugin-replay/src/types.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L67)

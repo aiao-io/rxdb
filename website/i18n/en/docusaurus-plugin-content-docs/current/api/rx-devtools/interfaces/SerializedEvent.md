@@ -1,6 +1,6 @@
 # SerializedEvent
 
-Defined in: [rx-devtools/src/types.ts:127](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L127)
+Defined in: [rx-devtools/src/types.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L127)
 
 序列化后的 RxDB 事件。
 
@@ -12,9 +12,9 @@ Defined in: [rx-devtools/src/types.ts:127](https://github.com/aiao-io/rx/blob/9d
 data: Record<string, unknown>;
 ```
 
-Defined in: [rx-devtools/src/types.ts:132](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L132)
+Defined in: [rx-devtools/src/types.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L132)
 
----
+***
 
 ### eventType \{#eventtype\}
 
@@ -22,9 +22,9 @@ Defined in: [rx-devtools/src/types.ts:132](https://github.com/aiao-io/rx/blob/9d
 eventType: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:129](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L129)
+Defined in: [rx-devtools/src/types.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L129)
 
----
+***
 
 ### id \{#id\}
 
@@ -32,9 +32,9 @@ Defined in: [rx-devtools/src/types.ts:129](https://github.com/aiao-io/rx/blob/9d
 id: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:128](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L128)
+Defined in: [rx-devtools/src/types.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L128)
 
----
+***
 
 ### sequence \{#sequence\}
 
@@ -42,9 +42,9 @@ Defined in: [rx-devtools/src/types.ts:128](https://github.com/aiao-io/rx/blob/9d
 sequence: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:131](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L131)
+Defined in: [rx-devtools/src/types.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L131)
 
----
+***
 
 ### timestamp \{#timestamp\}
 
@@ -52,4 +52,4 @@ Defined in: [rx-devtools/src/types.ts:131](https://github.com/aiao-io/rx/blob/9d
 timestamp: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:130](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L130)
+Defined in: [rx-devtools/src/types.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L130)

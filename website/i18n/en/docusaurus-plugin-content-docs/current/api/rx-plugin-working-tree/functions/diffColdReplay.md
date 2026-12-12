@@ -4,16 +4,16 @@
 function diffColdReplay(replayed, actual): readonly ColdReplayMismatch[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:303](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L303)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:303](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L303)
 
 比对重放结果与业务表实际内容
 
 ## Parameters
 
-| Parameter  | Type                                                                                   | Description                                                                            |
-| ---------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `replayed` | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | [replayWorkingTree](/api/rx-plugin-working-tree/functions/replayWorkingTree.md) 的结果 |
-| `actual`   | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | 业务表里读出来的实际内容                                                               |
+| `actual` | [`ColdReplaySnapshot`](/api/rx-plugin-working-tree/type-aliases/ColdReplaySnapshot.md) | 业务表里读出来的实际内容 |
 
 ## Returns
 

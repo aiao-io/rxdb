@@ -4,15 +4,15 @@
 function formatDateToYmd(date): string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/date.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/date.ts#L7)
+Defined in: [rx-model/src/query-builder/utils/date.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/date.ts#L7)
 
 将日期格式化为 YYYY-MM-DD 字符串。
 
 ## Parameters
 
-| Parameter | Type                                        | Description                                     |
-| --------- | ------------------------------------------- | ----------------------------------------------- |
-| `date`    | `string` \| `Date` \| `null` \| `undefined` | 要格式化的日期（Date 对象或可解析的日期字符串） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `date` | `string` \| `Date` \| `null` \| `undefined` | 要格式化的日期（Date 对象或可解析的日期字符串） |
 
 ## Returns
 

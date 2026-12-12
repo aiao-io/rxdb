@@ -4,16 +4,16 @@
 function saveFileThroughPage(file, name): Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/connector-providers.ts:76](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-providers.ts#L76)
+Defined in: [rx-devtools/src/connector-providers.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-providers.ts#L76)
 
 用页面自己的下载路径保存一个文件。
 
 ## Parameters
 
-| Parameter | Type     | Description    |
-| --------- | -------- | -------------- |
-| `file`    | `File`   | 要保存的文件。 |
-| `name`    | `string` | 建议的文件名。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `file` | `File` | 要保存的文件。 |
+| `name` | `string` | 建议的文件名。 |
 
 ## Returns
 

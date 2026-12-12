@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'QueryCacheEngine⟨T⟩'
+sidebar_label: "QueryCacheEngine⟨T⟩"
 ---
 
 # QueryCacheEngine`<T>`
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:156](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L156)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L156)
 
 **`Experimental`**
 
@@ -31,14 +31,14 @@ const product = await firstValueFrom(repo.findById('product-123'));
 同步时删除（US-020 AC#11）。删除范围严格限定在该投影内 —— 不匹配 `where` 的本地行
 不在本次问题域里，不能因为「远端没提」就被清掉。
 
-直接 `new` 本类不在 1.0 兼容承诺内；稳定面是 `SyncType.QueryCache` 经
+ 直接 `new` 本类不在 1.0 兼容承诺内；稳定面是 `SyncType.QueryCache` 经
 Repository 的间接路径。层级口径见 `requirements/versioning-policy.md`「实验性层级」。
 
 ## Type Parameters
 
-| Type Parameter                                                                                         | Default type                                               | Description |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- | ----------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) | [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) | 实体类型    |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) | [`EntityBaseType`](/api/rx/type-aliases/EntityBaseType.md) | 实体类型 |
 
 ## Constructors
 
@@ -46,27 +46,27 @@ Repository 的间接路径。层级口径见 `requirements/versioning-policy.md`
 
 ```ts
 new QueryCacheEngine<T>(
-   entityName,
-   remoteAdapter,
-   localAdapter,
-   localReader,
+   entityName, 
+   remoteAdapter, 
+   localAdapter, 
+   localReader, 
    pendingWriteIds
 ): QueryCacheEngine<T>;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L214)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L214)
 
 **`Experimental`**
 
 #### Parameters
 
-| Parameter         | Type                                                                                                    | Description                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `entityName`      | `string`                                                                                                | 实体名                                                        |
-| `remoteAdapter`   | [`QueryCacheRemoteAdapter`](/api/rx/interfaces/QueryCacheRemoteAdapter.md)                              | 远端适配器                                                    |
-| `localAdapter`    | [`QueryCacheLocalAdapter`](/api/rx/interfaces/QueryCacheLocalAdapter.md)                                | 本地适配器，负责写侧（upsert / delete）与单实体元数据         |
-| `localReader`     | [`QueryCacheLocalReader`](/api/rx/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | 本地行读取出口，通常是该实体的本地 `IRepository`（US-020 D8） |
-| `pendingWriteIds` | [`QueryCachePendingWriteIds`](/api/rx/type-aliases/QueryCachePendingWriteIds.md)                        | 出站队列此刻占着哪些 id；每轮同步在写之前问一次               |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entityName` | `string` | 实体名 |
+| `remoteAdapter` | [`QueryCacheRemoteAdapter`](/api/rx/interfaces/QueryCacheRemoteAdapter.md) | 远端适配器 |
+| `localAdapter` | [`QueryCacheLocalAdapter`](/api/rx/interfaces/QueryCacheLocalAdapter.md) | 本地适配器，负责写侧（upsert / delete）与单实体元数据 |
+| `localReader` | [`QueryCacheLocalReader`](/api/rx/interfaces/QueryCacheLocalReader.md)&lt;`InstanceType`&lt;`T`&gt;&gt; | 本地行读取出口，通常是该实体的本地 `IRepository`（US-020 D8） |
+| `pendingWriteIds` | [`QueryCachePendingWriteIds`](/api/rx/type-aliases/QueryCachePendingWriteIds.md) | 出站队列此刻占着哪些 id；每轮同步在写之前问一次 |
 
 #### Returns
 
@@ -80,7 +80,7 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:214](https://github.co
 readonly entityName: string;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:205](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L205)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L205)
 
 **`Experimental`**
 
@@ -94,14 +94,13 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:205](https://github.co
 create(data): Observable<InstanceType<T>>;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:414](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L414)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:414](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L414)
 
 **`Experimental`**
 
 创建实体
 
 执行远程优先写入策略：
-
 1. 写入远程数据库
 2. 远程成功后，将返回数据缓存到本地
 3. 返回服务器生成的完整实体（可能包含服务器生成的 id/updatedAt）
@@ -110,9 +109,9 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:414](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                       | Description      |
-| --------- | ------------------------------------------ | ---------------- |
-| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 要创建的实体数据 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `data` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 要创建的实体数据 |
 
 #### Returns
 
@@ -127,10 +126,11 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:414](https://github.co
 #### Example
 
 ```typescript
-repo.create({ name: 'New Product', price: 99 }).subscribe();
+repo.create({ name: 'New Product', price: 99 })
+  .subscribe();
 ```
 
----
+***
 
 ### delete() \{#delete\}
 
@@ -138,14 +138,13 @@ repo.create({ name: 'New Product', price: 99 }).subscribe();
 delete(ids): Observable<void>;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:482](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L482)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:482](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L482)
 
 **`Experimental`**
 
 删除实体
 
 执行远程优先写入策略：
-
 1. 从远程数据库删除
 2. 远程成功后，从本地缓存删除
 
@@ -153,9 +152,9 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:482](https://github.co
 
 #### Parameters
 
-| Parameter | Type                   | Description                |
-| --------- | ---------------------- | -------------------------- |
-| `ids`     | `string` \| `string`[] | 要删除的实体 ID 或 ID 数组 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ids` | `string` \| `string`[] | 要删除的实体 ID 或 ID 数组 |
 
 #### Returns
 
@@ -174,7 +173,7 @@ repo.delete('product-123').subscribe();
 repo.delete(['p1', 'p2', 'p3']).subscribe();
 ```
 
----
+***
 
 ### find() \{#find\}
 
@@ -182,14 +181,13 @@ repo.delete(['p1', 'p2', 'p3']).subscribe();
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:256](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L256)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L256)
 
 **`Experimental`**
 
 查询实体列表
 
 执行 QueryCache 同步流程：
-
 1. fetchMetadata → 获取远程元数据
 2. getMetadataByIds → 获取本地元数据
 3. diffMetadata → 对比得出需要拉取的 ID
@@ -198,16 +196,15 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:256](https://github.co
 6. 返回合并结果
 
 当 `localCacheFirst: true` 时 (SWR 模式)：
-
 1. 立即返回本地缓存（如果有）
 2. 后台执行上述同步流程
 3. 如果数据有变化，发射更新后的结果
 
 #### Parameters
 
-| Parameter | Type                                                                              | Description |
-| --------- | --------------------------------------------------------------------------------- | ----------- |
-| `options` | [`QueryCacheFindOptions`](/api/rx/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | 查询选项    |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `options` | [`QueryCacheFindOptions`](/api/rx/interfaces/QueryCacheFindOptions.md)&lt;`T`&gt; | 查询选项 |
 
 #### Returns
 
@@ -229,7 +226,7 @@ repo.find({ where: { ... }, localCacheFirst: true })
   });
 ```
 
----
+***
 
 ### findById() \{#findbyid\}
 
@@ -237,7 +234,7 @@ repo.find({ where: { ... }, localCacheFirst: true })
 findById(id): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L352)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L352)
 
 **`Experimental`**
 
@@ -245,9 +242,9 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                                                                  | Description |
-| --------- | ------------------------------------------------------------------------------------- | ----------- |
-| `id`      | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID     |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt; | 实体 ID |
 
 #### Returns
 
@@ -258,10 +255,11 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:352](https://github.co
 #### Example
 
 ```typescript
-repo.findById('product-123').subscribe();
+repo.findById('product-123')
+  .subscribe();
 ```
 
----
+***
 
 ### invalidateInflight() \{#invalidateinflight\}
 
@@ -269,7 +267,7 @@ repo.findById('product-123').subscribe();
 invalidateInflight(): void;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:334](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L334)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:334](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L334)
 
 **`Experimental`**
 
@@ -295,7 +293,7 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:334](https://github.co
 在飞查询问到的就是写后的状态」而跳过了本地写，复验推翻了这项时序假设 ——
 在飞的 `findByIds` 可能在写之前就已经发出，响应交付却晚于写确认，装的是旧快照。
 
----
+***
 
 ### supersedeInflightWrites() \{#supersedeinflightwrites\}
 
@@ -303,7 +301,7 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:334](https://github.co
 supersedeInflightWrites(ids): void;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L509)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L509)
 
 **`Experimental`**
 
@@ -311,9 +309,9 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.co
 
 #### Parameters
 
-| Parameter | Type                | Description         |
-| --------- | ------------------- | ------------------- |
-| `ids`     | readonly `string`[] | 本地刚写过的实体 ID |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `ids` | readonly `string`[] | 本地刚写过的实体 ID |
 
 #### Returns
 
@@ -327,7 +325,7 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.co
 
 生产路径上由 QueryCache 主仓储在每次离线写之前调用；直接使用本类、自行落本地写的调用方同样要调。
 
----
+***
 
 ### update() \{#update\}
 
@@ -335,14 +333,13 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:509](https://github.co
 update(id, data): Observable<InstanceType<T>>;
 ```
 
-Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:450](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L450)
+Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:450](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-querycache/src/QueryCacheEngine.ts#L450)
 
 **`Experimental`**
 
 更新实体
 
 执行远程优先写入策略：
-
 1. 更新远程数据库
 2. 远程成功后，将返回数据缓存到本地（使用服务器返回的最新 updatedAt）
 3. 返回更新后的完整实体
@@ -351,10 +348,10 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:450](https://github.co
 
 #### Parameters
 
-| Parameter | Type                                       | Description  |
-| --------- | ------------------------------------------ | ------------ |
-| `id`      | `string`                                   | 实体 ID      |
-| `data`    | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 要更新的字段 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | 实体 ID |
+| `data` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 要更新的字段 |
 
 #### Returns
 
@@ -369,5 +366,6 @@ Defined in: [rx-plugin-querycache/src/QueryCacheEngine.ts:450](https://github.co
 #### Example
 
 ```typescript
-repo.update('product-123', { price: 199 }).subscribe();
+repo.update('product-123', { price: 199 })
+  .subscribe();
 ```

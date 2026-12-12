@@ -1,6 +1,6 @@
 # LeaderElection
 
-Defined in: [utils/src/@browser/leader-election.ts:41](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/leader-election.ts#L41)
+Defined in: [utils/src/@browser/leader-election.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/leader-election.ts#L41)
 
 基于 Web Locks API 的 Leader Election 实现（带 BroadcastChannel 降级）
 用于在多个浏览器 tab/window 之间选举唯一的 leader
@@ -40,13 +40,13 @@ leader.dispose();
 new LeaderElection(name): LeaderElection;
 ```
 
-Defined in: [utils/src/@browser/leader-election.ts:68](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/leader-election.ts#L68)
+Defined in: [utils/src/@browser/leader-election.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/leader-election.ts#L68)
 
 #### Parameters
 
-| Parameter | Type     | Description                                  |
-| --------- | -------- | -------------------------------------------- |
-| `name`    | `string` | 锁名称，相同名称的实例竞争同一个 leader 位置 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `name` | `string` | 锁名称，相同名称的实例竞争同一个 leader 位置 |
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [utils/src/@browser/leader-election.ts:68](https://github.com/aiao-i
 get isLeader(): boolean;
 ```
 
-Defined in: [utils/src/@browser/leader-election.ts:61](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/leader-election.ts#L61)
+Defined in: [utils/src/@browser/leader-election.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/leader-election.ts#L61)
 
 当前是否为 leader
 
@@ -78,7 +78,7 @@ Defined in: [utils/src/@browser/leader-election.ts:61](https://github.com/aiao-i
 dispose(): void;
 ```
 
-Defined in: [utils/src/@browser/leader-election.ts:100](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/leader-election.ts#L100)
+Defined in: [utils/src/@browser/leader-election.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/leader-election.ts#L100)
 
 释放 leader 身份并清理资源
 
@@ -86,7 +86,7 @@ Defined in: [utils/src/@browser/leader-election.ts:100](https://github.com/aiao-
 
 `void`
 
----
+***
 
 ### elect() \{#elect\}
 
@@ -94,14 +94,14 @@ Defined in: [utils/src/@browser/leader-election.ts:100](https://github.com/aiao-
 elect(callback): () => boolean;
 ```
 
-Defined in: [utils/src/@browser/leader-election.ts:81](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/utils/src/%40browser/leader-election.ts#L81)
+Defined in: [utils/src/@browser/leader-election.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/leader-election.ts#L81)
 
 参与 leader 选举
 
 #### Parameters
 
-| Parameter  | Type                   | Description                       |
-| ---------- | ---------------------- | --------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `callback` | (`isLeader`) => `void` | 成为 leader 时回调，参数为 `true` |
 
 #### Returns

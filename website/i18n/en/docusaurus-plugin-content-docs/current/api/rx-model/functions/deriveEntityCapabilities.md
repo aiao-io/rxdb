@@ -4,15 +4,15 @@
 function deriveEntityCapabilities(metadata, context?): EntityCapabilities;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L139)
+Defined in: [rx-model/src/entity-capabilities.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L139)
 
 由实体元数据派生界面能力
 
 ## Parameters
 
-| Parameter  | Type                                                                             | Description                                                                                     |
-| ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `metadata` | `Declared`                                                                       | 实体元数据（只读其中的 `permissions` 与 `access`）                                              |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `metadata` | `Declared` | 实体元数据（只读其中的 `permissions` 与 `access`） |
 | `context?` | [`EntityCapabilityContext`](/api/rx-model/interfaces/EntityCapabilityContext.md) | 实例侧上下文，见 [EntityCapabilityContext](/api/rx-model/interfaces/EntityCapabilityContext.md) |
 
 ## Returns

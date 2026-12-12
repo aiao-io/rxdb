@@ -4,7 +4,7 @@
 const useRxDBOptional: UseRxDBOptional<RxDB> = defaultProvider.useRxDBOptional;
 ```
 
-Defined in: [rx-react/src/rx-react.tsx:384](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-react/src/rx-react.tsx#L384)
+Defined in: [rx-react/src/rx-react.tsx:384](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/rx-react.tsx#L384)
 
 读取显式传入的 RxDB，或最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)，取不到时返回 `undefined`。
 

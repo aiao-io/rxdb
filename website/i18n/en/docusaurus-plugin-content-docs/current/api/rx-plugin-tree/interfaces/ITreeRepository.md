@@ -1,10 +1,10 @@
 ---
-sidebar_label: 'ITreeRepository⟨T⟩'
+sidebar_label: "ITreeRepository⟨T⟩"
 ---
 
 # ITreeRepository`<T>`
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L47)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L47)
 
 树结构仓库接口
 
@@ -14,9 +14,9 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:47](http
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Methods
 
@@ -32,8 +32,8 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:33
 
 #### Parameters
 
-| Parameter | Type                                                                                        | Description                                                         |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"countOptions"`&gt; | 查询选项（详见 [CountOptions](/api/rx/interfaces/CountOptions.md)） |
 
 #### Returns
@@ -46,7 +46,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:33
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`count`](/api/rx/interfaces/IRepository.md#count)
 
----
+***
 
 ### countAncestors() \{#countancestors\}
 
@@ -54,14 +54,14 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:33
 countAncestors(options): Promise<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L82)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L82)
 
 查询祖先节点数量
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -73,7 +73,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](http
 - 指定 entityId 时：**不包含当前节点**，只统计祖先数量
 - 不指定 entityId 时：根节点的数量
 
----
+***
 
 ### countDescendants() \{#countdescendants\}
 
@@ -81,14 +81,14 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](http
 countDescendants(options): Promise<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:64](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L64)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L64)
 
 查询子孙实体数量
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:64](http
 - 指定 entityId 时：**不包含当前节点**，只统计后代数量
 - 不指定 entityId 时：统计所有根节点及其后代的总数
 
----
+***
 
 ### create() \{#create\}
 
@@ -114,9 +114,9 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:40
 
 #### Parameters
 
-| Parameter | Type                      | Description                                                                                          |
-| --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 实体实例（通常由 [EntityManager.instantiate](/api/rx/interfaces/EntityManager.md#instantiate) 创建） |
 
 #### Returns
 
@@ -128,7 +128,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:40
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`create`](/api/rx/interfaces/IRepository.md#create)
 
----
+***
 
 ### find() \{#find\}
 
@@ -142,8 +142,8 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:26
 
 #### Parameters
 
-| Parameter | Type                                                                                       | Description                                                       |
-| --------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `options` | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"findOptions"`&gt; | 查询选项（详见 [FindOptions](/api/rx/interfaces/FindOptions.md)） |
 
 #### Returns
@@ -161,7 +161,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:26
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`find`](/api/rx/interfaces/IRepository.md#find)
 
----
+***
 
 ### findAncestors() \{#findancestors\}
 
@@ -169,14 +169,14 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:26
 findAncestors(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L73)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L73)
 
 查询祖先节点
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -188,7 +188,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](http
 - 指定 entityId 时：包含当前节点 + 祖先节点
 - 不指定 entityId 时：所有根节点（起点是全部根，根往上没有祖先）
 
----
+***
 
 ### findDescendants() \{#finddescendants\}
 
@@ -196,14 +196,14 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](http
 findDescendants(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:55](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L55)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L55)
 
 查询子孙实体
 
 #### Parameters
 
-| Parameter | Type                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
+| Parameter | Type |
+| ------ | ------ |
 | `options` | [`FindTreeOptions`](/api/rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
@@ -215,7 +215,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:55](http
 - 指定 entityId 时：包含当前节点 + 子孙节点
 - 不指定 entityId 时：返回所有根节点及其子孙
 
----
+***
 
 ### remove() \{#remove\}
 
@@ -229,9 +229,9 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:65
 
 #### Parameters
 
-| Parameter | Type                      | Description                  |
-| --------- | ------------------------- | ---------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 待删除的实体（按 `id` 定位） |
 
 #### Returns
 
@@ -243,7 +243,7 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:65
 
 [`IRepository`](/api/rx/interfaces/IRepository.md).[`remove`](/api/rx/interfaces/IRepository.md#remove)
 
----
+***
 
 ### update() \{#update\}
 
@@ -257,10 +257,10 @@ Defined in: packages/rx/dist/repository/repository.interface.d.ts:58
 
 #### Parameters
 
-| Parameter | Type                                       | Description                          |
-| --------- | ------------------------------------------ | ------------------------------------ |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | 待更新的实体（提供 `id` 与最新字段） |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `entity` | `InstanceType`&lt;`T`&gt; | 待更新的实体（提供 `id` 与最新字段） |
+| `patch` | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 字段级 patch；未列出的字段不会被改动 |
 
 #### Returns
 

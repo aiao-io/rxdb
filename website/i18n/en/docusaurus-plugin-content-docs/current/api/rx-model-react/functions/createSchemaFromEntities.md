@@ -10,10 +10,10 @@ Defined in: packages/rx-model/dist/query-builder/utils/schema-factory.d.ts:59
 
 ## Parameters
 
-| Parameter     | Type                                                                                                      | Description            |
-| ------------- | --------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadataMap` | `Map`&lt;`string`, `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt;&gt; | 实体名称到元数据的映射 |
-| `options?`    | [`SchemaParserOptions`](/api/rx-model-react/interfaces/SchemaParserOptions.md)                            | 解析器选项             |
+| `options?` | [`SchemaParserOptions`](/api/rx-model-react/interfaces/SchemaParserOptions.md) | 解析器选项 |
 
 ## Returns
 

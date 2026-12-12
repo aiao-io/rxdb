@@ -4,15 +4,15 @@
 function organizeFields(fields): FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L446)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L446)
 
 对字段进行分组和排序
 
 ## Parameters
 
-| Parameter | Type                                                           | Description    |
-| --------- | -------------------------------------------------------------- | -------------- |
-| `fields`  | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `fields` | [`FieldMetadata`](/api/rx-model/interfaces/FieldMetadata.md)[] | 字段元数据列表 |
 
 ## Returns
 
@@ -23,7 +23,6 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:446](h
 ## Remarks
 
 排序规则：
-
 1. 按层级深度排序（字段名中 '.' 的数量）
 2. 同一层级按字段名字母顺序排序
 

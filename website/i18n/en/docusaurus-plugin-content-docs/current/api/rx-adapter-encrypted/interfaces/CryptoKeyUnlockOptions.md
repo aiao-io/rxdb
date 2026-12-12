@@ -1,6 +1,6 @@
 # CryptoKeyUnlockOptions
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L70)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L70)
 
 通过具备 encrypt/decrypt usage 的 AES-GCM-256 `CryptoKey` 解锁。
 
@@ -16,13 +16,13 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:70](https://github.com/aiao-io/
 idleTimeoutMs?: number;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L60)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L60)
 
 #### Inherited from
 
 `UnlockLifecycleOptions.idleTimeoutMs`
 
----
+***
 
 ### key \{#key\}
 
@@ -30,9 +30,9 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/
 key: CryptoKey;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L71)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L71)
 
----
+***
 
 ### legacyEnvelopePolicy? \{#legacyenvelopepolicy\}
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-encrypted/src/keyring.ts:71](https://github.com/aiao-io/
 legacyEnvelopePolicy?: LegacyEnvelopePolicy;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring.ts#L61)
+Defined in: [rx-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/keyring.ts#L61)
 
 #### Inherited from
 

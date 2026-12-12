@@ -4,16 +4,16 @@
 function localizeEntityMetadata(metadata, i18n?): EntityMetadata;
 ```
 
-Defined in: [rx-model/src/localized-metadata.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/localized-metadata.ts#L29)
+Defined in: [rx-model/src/localized-metadata.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/localized-metadata.ts#L29)
 
 克隆显示元数据并解析实体、属性与关系文案，原实体声明及存储合同保持不变。
 
 ## Parameters
 
-| Parameter  | Type                                                       | Description              |
-| ---------- | ---------------------------------------------------------- | ------------------------ |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | 数据库声明的实体元数据。 |
-| `i18n?`    | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md)       | 可检视目录的组件运行时。 |
+| `i18n?` | [`ModelI18n`](/api/rx-model/interfaces/ModelI18n.md) | 可检视目录的组件运行时。 |
 
 ## Returns
 

@@ -4,22 +4,22 @@
 function createP2PFileManifest(options): Promise<P2PFileManifest>;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L131)
+Defined in: [rx-plugin-p2p/src/chunking.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/chunking.ts#L131)
 
 从可随机读取的字节源构建不可变清单。
 
 ## Parameters
 
-| Parameter            | Type                                                                                                                                                                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `options`            | \{ `chunkSize?`: `number`; `fileName`: `string`; `holderId?`: `string`; `readChunk`: (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;; `size`: `number`; `sourceUrl?`: `string`; `updatedAt?`: `number`; \} |
-| `options.chunkSize?` | `number`                                                                                                                                                                                                                                |
-| `options.fileName`   | `string`                                                                                                                                                                                                                                |
-| `options.holderId?`  | `string`                                                                                                                                                                                                                                |
-| `options.readChunk`  | (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                                                                                                                                                            |
-| `options.size`       | `number`                                                                                                                                                                                                                                |
-| `options.sourceUrl?` | `string`                                                                                                                                                                                                                                |
-| `options.updatedAt?` | `number`                                                                                                                                                                                                                                |
+| Parameter | Type |
+| ------ | ------ |
+| `options` | \{ `chunkSize?`: `number`; `fileName`: `string`; `holderId?`: `string`; `readChunk`: (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;; `size`: `number`; `sourceUrl?`: `string`; `updatedAt?`: `number`; \} |
+| `options.chunkSize?` | `number` |
+| `options.fileName` | `string` |
+| `options.holderId?` | `string` |
+| `options.readChunk` | (`offset`, `size`) => `Promise`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt; |
+| `options.size` | `number` |
+| `options.sourceUrl?` | `string` |
+| `options.updatedAt?` | `number` |
 
 ## Returns
 

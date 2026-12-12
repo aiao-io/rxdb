@@ -1,6 +1,6 @@
 # DevToolsPanelEndpoint
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:154](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L154)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L154)
 
 panel 数据面客户端。
 
@@ -12,11 +12,11 @@ panel 数据面客户端。
 readonly capability: DevToolsCapability | null;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:164](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L164)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L164)
 
 connector 声明的档位；未协商成功时为 `null`。
 
----
+***
 
 ### descriptors \{#descriptors\}
 
@@ -24,11 +24,11 @@ connector 声明的档位；未协商成功时为 `null`。
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:166](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L166)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L166)
 
 connector 声明的 provider descriptor；未协商成功时为空。
 
----
+***
 
 ### downgraded \{#downgraded\}
 
@@ -36,11 +36,11 @@ connector 声明的 provider descriptor；未协商成功时为空。
 readonly downgraded: boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:162](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L162)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L162)
 
 已进入 v1 facade 却发现对端会说 v2——提示用户重连以升级。
 
----
+***
 
 ### inflightRequests \{#inflightrequests\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:162](https://github.com/aiao-i
 readonly inflightRequests: number;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:168](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L168)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L168)
 
 在途请求数。
 
----
+***
 
 ### inflightTransfers \{#inflighttransfers\}
 
@@ -60,11 +60,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:168](https://github.com/aiao-i
 readonly inflightTransfers: number;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:170](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L170)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L170)
 
 在途上传数。
 
----
+***
 
 ### rejectedFrames \{#rejectedframes\}
 
@@ -72,11 +72,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:170](https://github.com/aiao-i
 readonly rejectedFrames: number;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:174](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L174)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L174)
 
 被拒帧数（含协商机拒掉的）；「拒绝」是可数的，「沉默」不是。
 
----
+***
 
 ### rejection \{#rejection\}
 
@@ -84,11 +84,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:174](https://github.com/aiao-i
 readonly rejection: DevToolsErrorPayload | null;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:172](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L172)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L172)
 
 对端在协商期回报的错误。
 
----
+***
 
 ### sessionId \{#sessionid\}
 
@@ -96,11 +96,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:172](https://github.com/aiao-i
 readonly sessionId: string | null;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:158](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L158)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L158)
 
 当前 session；未协商或已断开时为 `null`。
 
----
+***
 
 ### sessionOpen \{#sessionopen\}
 
@@ -108,11 +108,11 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:158](https://github.com/aiao-i
 readonly sessionOpen: boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:160](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L160)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L160)
 
 session 是否仍然开着。
 
----
+***
 
 ### state \{#state\}
 
@@ -120,7 +120,7 @@ session 是否仍然开着。
 readonly state: DevToolsPanelNegotiationState;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:156](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L156)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L156)
 
 协商状态。
 
@@ -132,7 +132,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:156](https://github.com/aiao-i
 clearEventBuffer(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:210](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L210)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:210](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L210)
 
 请求 connector 清空本 session 的事件缓冲。
 
@@ -140,7 +140,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:210](https://github.com/aiao-i
 
 `void`
 
----
+***
 
 ### disconnect() \{#disconnect\}
 
@@ -148,7 +148,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:210](https://github.com/aiao-i
 disconnect(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:214](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L214)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L214)
 
 主动断开：发 `DISCONNECT` 并就地结算所有在途工作。
 
@@ -156,7 +156,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:214](https://github.com/aiao-i
 
 `void`
 
----
+***
 
 ### dispose() \{#dispose\}
 
@@ -164,7 +164,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:214](https://github.com/aiao-i
 dispose(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:216](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L216)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L216)
 
 停止收发并结算所有在途工作。
 
@@ -172,7 +172,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:216](https://github.com/aiao-i
 
 `void`
 
----
+***
 
 ### download() \{#download\}
 
@@ -180,14 +180,14 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:216](https://github.com/aiao-i
 download(request): Promise<DevToolsPanelDownloadResult>;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:201](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L201)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L201)
 
 驱动一次 `files.download`。
 
 #### Parameters
 
-| Parameter | Type                                                                                          | Description                 |
-| --------- | --------------------------------------------------------------------------------------------- | --------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `request` | [`DevToolsPanelDownloadRequest`](/api/rx-devtools/interfaces/DevToolsPanelDownloadRequest.md) | params 构造器与字节下沉口。 |
 
 #### Returns
@@ -196,7 +196,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:201](https://github.com/aiao-i
 
 永不 reject 的结果；三个分支的语义见 [DevToolsPanelDownloadResult](/api/rx-devtools/type-aliases/DevToolsPanelDownloadResult.md)。
 
----
+***
 
 ### onEvent() \{#onevent\}
 
@@ -204,15 +204,15 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:201](https://github.com/aiao-i
 onEvent(listener): () => void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:208](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L208)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:208](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L208)
 
 订阅 connector 推来的事件。
 
 #### Parameters
 
-| Parameter  | Type                | Description |
-| ---------- | ------------------- | ----------- |
-| `listener` | (`event`) => `void` | 事件回调。  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `listener` | (`event`) => `void` | 事件回调。 |
 
 #### Returns
 
@@ -220,7 +220,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:208](https://github.com/aiao-i
 
 () => `void`
 
----
+***
 
 ### ping() \{#ping\}
 
@@ -228,7 +228,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:208](https://github.com/aiao-i
 ping(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:212](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L212)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L212)
 
 发送 `PING`。
 
@@ -236,7 +236,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:212](https://github.com/aiao-i
 
 `void`
 
----
+***
 
 ### receive() \{#receive\}
 
@@ -244,43 +244,43 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:212](https://github.com/aiao-i
 receive(frame): void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:178](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L178)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L178)
 
 处理一帧入站消息。
 
 #### Parameters
 
-| Parameter | Type      |
-| --------- | --------- |
-| `frame`   | `unknown` |
+| Parameter | Type |
+| ------ | ------ |
+| `frame` | `unknown` |
 
 #### Returns
 
 `void`
 
----
+***
 
 ### request() \{#request\}
 
 ```ts
 request(
-   domain,
-   operation,
+   domain, 
+   operation, 
    params
 ): Promise<DevToolsPanelRequestResult>;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:187](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L187)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L187)
 
 发起一次 provider 调用。
 
 #### Parameters
 
-| Parameter   | Type                                      | Description                      |
-| ----------- | ----------------------------------------- | -------------------------------- |
-| `domain`    | `"database"` \| `"files"` \| `"settings"` | provider 领域。                  |
-| `operation` | `string`                                  | 领域内的操作名。                 |
-| `params`    | `unknown`                                 | 操作参数，按 provider 契约构造。 |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `domain` | `"database"` \| `"files"` \| `"settings"` | provider 领域。 |
+| `operation` | `string` | 领域内的操作名。 |
+| `params` | `unknown` | 操作参数，按 provider 契约构造。 |
 
 #### Returns
 
@@ -288,7 +288,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:187](https://github.com/aiao-i
 
 永不 reject 的结果。
 
----
+***
 
 ### start() \{#start\}
 
@@ -296,7 +296,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:187](https://github.com/aiao-i
 start(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:176](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L176)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L176)
 
 发出首个 `PROTOCOL_HELLO`。
 
@@ -304,7 +304,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:176](https://github.com/aiao-i
 
 `void`
 
----
+***
 
 ### upload() \{#upload\}
 
@@ -312,14 +312,14 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:176](https://github.com/aiao-i
 upload(request): Promise<DevToolsPanelUploadResult>;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:194](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/panel-endpoint.ts#L194)
+Defined in: [rx-devtools/src/v2/panel-endpoint.ts:194](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L194)
 
 驱动一次 `files.upload`。
 
 #### Parameters
 
-| Parameter | Type                                                                                      | Description               |
-| --------- | ----------------------------------------------------------------------------------------- | ------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `request` | [`DevToolsPanelUploadRequest`](/api/rx-devtools/interfaces/DevToolsPanelUploadRequest.md) | params 构造器与字节来源。 |
 
 #### Returns

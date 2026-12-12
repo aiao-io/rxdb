@@ -4,7 +4,7 @@
 function validateImportRecords(records, existing): ImportValidationResult;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:506](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/resolve/import-contract.ts#L506)
+Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:506](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L506)
 
 校验一批导入记录（重复 / 依赖缺失 / 环三类预检），返回**全部**失败行的诊断。
 
@@ -21,10 +21,10 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:506](https://github.co
 
 ## Parameters
 
-| Parameter  | Type                                                                        | Description                                                                                       |
-| ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `records`  | [`ImportRecord`](/api/rx-plugin-bom/interfaces/ImportRecord.md)[]           | 已解析的导入记录（[parseImportPayload](/api/rx-plugin-bom/functions/parseImportPayload.md) 产出） |
-| `existing` | [`ExistingBomKeySets`](/api/rx-plugin-bom/interfaces/ExistingBomKeySets.md) | 库内已有自然键集                                                                                  |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `records` | [`ImportRecord`](/api/rx-plugin-bom/interfaces/ImportRecord.md)[] | 已解析的导入记录（[parseImportPayload](/api/rx-plugin-bom/functions/parseImportPayload.md) 产出） |
+| `existing` | [`ExistingBomKeySets`](/api/rx-plugin-bom/interfaces/ExistingBomKeySets.md) | 库内已有自然键集 |
 
 ## Returns
 

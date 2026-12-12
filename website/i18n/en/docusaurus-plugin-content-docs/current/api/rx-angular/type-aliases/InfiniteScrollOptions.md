@@ -1,23 +1,24 @@
 ---
-sidebar_label: 'InfiniteScrollOptions⟨T⟩'
+sidebar_label: "InfiniteScrollOptions⟨T⟩"
 ---
 
 # InfiniteScrollOptions`<T>`
 
 ```ts
-type InfiniteScrollOptions<T> =
-  EntityStaticType<T, 'findByCursorOptions'> | (() => EntityStaticType<T, 'findByCursorOptions'>);
+type InfiniteScrollOptions<T> = 
+  | EntityStaticType<T, "findByCursorOptions">
+  | (() => EntityStaticType<T, "findByCursorOptions">);
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:79](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/InfiniteScrollingList.ts#L79)
+Defined in: [rx-angular/src/InfiniteScrollingList.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L79)
 
 Angular 无限滚动查询选项或响应式选项读取器。
 
 ## Type Parameters
 
-| Type Parameter                                                                                 |
-| ---------------------------------------------------------------------------------------------- |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](/api/rx/type-aliases/EntityType.md) |
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` *extends* [`EntityType`](/api/rx/type-aliases/EntityType.md) |
 
 ## Remarks
 

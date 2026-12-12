@@ -1,6 +1,6 @@
 # I18nInspectedMissingMessage
 
-Defined in: [rx-i18n/src/inspection.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/inspection.ts#L20)
+Defined in: [rx-i18n/src/inspection.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L20)
 
 一条缺失文案诊断。
 
@@ -12,11 +12,11 @@ Defined in: [rx-i18n/src/inspection.ts:20](https://github.com/aiao-io/rx/blob/9d
 readonly id: string;
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:22](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/inspection.ts#L22)
+Defined in: [rx-i18n/src/inspection.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L22)
 
 诊断行身份。
 
----
+***
 
 ### key \{#key\}
 
@@ -24,11 +24,11 @@ Defined in: [rx-i18n/src/inspection.ts:22](https://github.com/aiao-io/rx/blob/9d
 readonly key: string;
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:28](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/inspection.ts#L28)
+Defined in: [rx-i18n/src/inspection.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L28)
 
 缺失 key。
 
----
+***
 
 ### locale \{#locale\}
 
@@ -36,11 +36,11 @@ Defined in: [rx-i18n/src/inspection.ts:28](https://github.com/aiao-io/rx/blob/9d
 readonly locale: string;
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/inspection.ts#L24)
+Defined in: [rx-i18n/src/inspection.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L24)
 
 缺失时的当前语言。
 
----
+***
 
 ### namespace \{#namespace\}
 
@@ -48,11 +48,11 @@ Defined in: [rx-i18n/src/inspection.ts:24](https://github.com/aiao-io/rx/blob/9d
 readonly namespace: string;
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/inspection.ts#L26)
+Defined in: [rx-i18n/src/inspection.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L26)
 
 目录命名空间。
 
----
+***
 
 ### updatedAt \{#updatedat\}
 
@@ -60,6 +60,6 @@ Defined in: [rx-i18n/src/inspection.ts:26](https://github.com/aiao-io/rx/blob/9d
 readonly updatedAt: string;
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:30](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-i18n/src/inspection.ts#L30)
+Defined in: [rx-i18n/src/inspection.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L30)
 
 首次观察的 ISO 时间。

@@ -4,14 +4,14 @@
 function getRxDBSystemVersionState(migrationNames): RxDBSystemVersionState;
 ```
 
-Defined in: [rx/src/system/migration.ts:285](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/migration.ts#L285)
+Defined in: [rx/src/system/migration.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L285)
 
 从迁移名集合里解出两个版本号。
 
 ## Parameters
 
-| Parameter        | Type                       | Description                                 |
-| ---------------- | -------------------------- | ------------------------------------------- |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
 | `migrationNames` | `Iterable`&lt;`string`&gt; | `rxdb_migration` 全表的 `name` 列，顺序无关 |
 
 ## Returns
