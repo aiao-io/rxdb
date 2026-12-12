@@ -2,6 +2,7 @@
 
 ### ⚠️ Breaking Changes
 
+- **包改名:** `0.0.29` 将 `@aiao/rxdb` 与对应的 `@aiao/rxdb-*` 发布包迁到 `@aiao/rx` 前缀。按[包改名迁移指南](https://rx.aiao.io/docs/migration/package-rename)更新依赖、导入与子路径。连接同一数据库的客户端需一并升级到支持系统 schema 9 的版本。
 - **rx:** `EntityOperationPermission` 从 `'both' | 'system'` 扩成 `'both' | 'system' | EntityOperationRule`（规则形式 `{ requires }`，US-029），`getEntityPermission()` 的返回值随之变宽；对它做穷举 `switch` 的代码要补规则形式的分支，只比较 `=== 'both'` / `=== 'system'` 的不受影响。`MetadataValidationRule` 多了 `'invalidAccess'`。没声明 `access` 与规则的实体行为不变。
 - **rx-test:** 共享夹具 `CatalogItem` 声明了按租户的成员写权限（`access: { scope: { property: 'tenantId', prefix: 'tenant:' } }`，增删改都要 `edit`，与 `catalog-demo.sql` 的写策略同口径，US-234 阶段 B）：公开写入口没有授权快照时一律拒绝，同步配置是 remote-only 或 `SyncType.QueryCache` 时 `RxDB.init()` 报错。用它的代码连上报告授权的远端（Supabase 读 `rxdb_caller_grants()`），或在没有远端时先 `rxdb.grants.set()`；只经适配器按名字读日志、不写本机的，不必注册它。
 - **rx-adapter-supabase:** RLS 自检不再一律放行视图：普通视图以属主权限执行，有它 SELECT 权的人都能绕过底层表的 RLS，现在与未开 RLS 的表一样告警（`failureMode: 'throw'` 时连接失败），只放行 `security_invoker` 视图。`rxdb_check_rls` 多报一个 `securityInvoker`；没升级参考 SQL 的服务端不报这个字段，映射到视图的实体一律被报出，先执行新版 `docker/sql/04-rx-utils-functions.sql` 与生产权限脚本（04 会把 `rxdb_caller_grants` / `rxdb_caller_can_edit` 恢复成平台默认，覆盖要在权限脚本之前重新加载），再升级客户端。普通视图改成 `WITH (security_invoker = true)` 重建。→ [Supabase 适配器的 RLS 自检](https://rxdb.aiao.io/docs/adapters/supabase#rls-自检)
