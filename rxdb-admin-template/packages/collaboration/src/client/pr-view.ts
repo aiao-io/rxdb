@@ -3344,9 +3344,10 @@ export class PullRequestView {
       document.getElementById(`thread-${threadId}`)?.scrollIntoView?.({ block: 'center' });
     });
   }
-  /** 发表之后把焦点还给整条变更请求的评论框（接着写，与 GitHub 一致）。 */
+  /** 发表后回到评论框接着写；等待重绘期间用户已移走焦点时不抢回。 */
   private refocusCommentForm(): void {
     globalThis.requestAnimationFrame?.(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
       document.querySelector<HTMLTextAreaElement>('[data-testid="pr-comment-form"] textarea')?.focus({
         preventScroll: true
       });

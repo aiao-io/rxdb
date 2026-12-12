@@ -2527,6 +2527,23 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(value.run).toHaveBeenCalledWith(expect.objectContaining({ type: 'thread', prId: 'pr', body: '整条意见' }));
   });
 
+  it.each([false, true])('发表后下一帧只在焦点空闲时回到评论框（已移到批准按钮：%s）', async moved => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    const root = value.draw();
+    const body = testid(root, 'pr-comment-form')!.querySelector<HTMLTextAreaElement>('textarea')!;
+    const approve = testid<HTMLButtonElement>(root, 'pr-approve')!;
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+    body.value = '整条意见';
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+    testid(root, 'pr-comment')!.click();
+    await flush();
+    if (moved) approve.focus();
+    for (const frame of frames) frame(0);
+    expect(document.activeElement).toBe(moved ? approve : body);
+  });
+
   it('不能标为必须处理的成员（没有审核权）发表评论：命令里的 required 是 false、不是缺着（服务端按结构拒绝缺字段）', async () => {
     const value = setup({ candidate: true, permissions: ['read', 'edit', 'comment'], author: 'u2', tab: 'files' });
     value.loadAll();
