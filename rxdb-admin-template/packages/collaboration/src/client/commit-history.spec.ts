@@ -84,6 +84,42 @@ describe('按分支与头提交缓存的提交历史', () => {
     expect(history.peek(shared, 'm1')).toBeUndefined();
     expect(fetch).toHaveBeenCalledTimes(3);
   });
+  it('load：等第一页读完再交回，命中直接交回、不再读；与同时的 peek 共用同一次读取；头为 null 是空列表（用户动作要用历史里的数据时用）', async () => {
+    const { history, fetch, loaded } = setup();
+    expect(await history.load(shared, null)).toEqual({ commits: [], hasEarlier: false });
+    expect(fetch).not.toHaveBeenCalled();
+    const reply = Promise.withResolvers<CommitPage>();
+    fetch.mockReturnValueOnce(reply.promise);
+    expect(history.peek(shared, 'm3')).toBeUndefined();
+    const waiting = history.load(shared, 'm3');
+    reply.resolve(page(['m3', 'm2'], 'm2'));
+    expect(await waiting).toEqual({ commits: page(['m3', 'm2'], 'm2').commits, hasEarlier: true });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(loaded).toHaveBeenCalledTimes(1);
+    expect(ids(await history.load(shared, 'm3'))).toEqual(['m3', 'm2']);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it('load：第一页读取失败时交回 undefined、报告一次，不重试；retry 之后可以再读', async () => {
+    const { history, fetch, failed } = setup();
+    fetch.mockRejectedValueOnce(new Error('断网'));
+    expect(await history.load(shared, 'm1')).toBeUndefined();
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect(await history.load(shared, 'm1')).toBeUndefined();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    history.retry();
+    fetch.mockResolvedValueOnce(page(['m1'], null));
+    expect(ids(await history.load(shared, 'm1'))).toEqual(['m1']);
+  });
+  it('load：读取期间被重置，这一页作废、交回 undefined', async () => {
+    const { history, fetch, loaded } = setup();
+    const late = Promise.withResolvers<CommitPage>();
+    fetch.mockReturnValueOnce(late.promise);
+    const waiting = history.load(shared, 'm1');
+    history.reset();
+    late.resolve(page(['m1'], null));
+    expect(await waiting).toBeUndefined();
+    expect(loaded).not.toHaveBeenCalled();
+  });
   it('「加载更早」用最后一页的 nextBefore 接着读并接在后面，读完通知重绘', async () => {
     const { history, fetch, loaded } = setup();
     fetch.mockResolvedValueOnce(page(['m5', 'm4'], 'm4')).mockResolvedValueOnce(page(['m3', 'm2'], 'm2'));

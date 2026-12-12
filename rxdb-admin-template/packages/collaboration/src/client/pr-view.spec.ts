@@ -2509,6 +2509,39 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     expect(value.run).toHaveBeenCalledWith(expect.objectContaining({ type: 'thread', prId: 'pr', body: '整条意见' }));
   });
 
+  it('不能标为必须处理的成员（没有审核权）发表评论：命令里的 required 是 false、不是缺着（服务端按结构拒绝缺字段）', async () => {
+    const value = setup({ candidate: true, permissions: ['read', 'edit', 'comment'], author: 'u2', tab: 'files' });
+    value.loadAll();
+    // 改动行上的评论框：「必须处理」没有挂进页面，控件从没接入文档，ui-sdk 的 checked 读不到
+    let root = value.draw();
+    testid(root, 'change-comment')!.click();
+    await flush();
+    root = value.draw();
+    const composer = testid(root, 'change-composer')!;
+    expect(testid(composer, 'pr-comment-required')).toBeNull();
+    const rowBody = composer.querySelector<HTMLTextAreaElement>('textarea')!;
+    rowBody.value = '编辑者对这处的意见';
+    rowBody.dispatchEvent(new Event('input', { bubbles: true }));
+    testid(composer, 'pr-comment')!.click();
+    await flush();
+    expect(value.run).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: 'thread', body: '编辑者对这处的意见', required: false })
+    );
+    // 整条变更请求的评论框同理
+    value.view.tab = 'conversation';
+    root = value.draw();
+    const form = testid(root, 'pr-comment-form')!;
+    expect(testid(form, 'pr-comment-required')).toBeNull();
+    const body = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    body.value = '编辑者对整条的意见';
+    body.dispatchEvent(new Event('input', { bubbles: true }));
+    testid(form, 'pr-comment')!.click();
+    await flush();
+    expect(value.run).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: 'thread', recordId: null, body: '编辑者对整条的意见', required: false })
+    );
+  });
+
   it('改动行上的评论发送成功后收起，重新打开时输入是空的', async () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2', tab: 'files' });
     value.loadAll();

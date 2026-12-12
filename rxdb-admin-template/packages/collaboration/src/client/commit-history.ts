@@ -64,6 +64,20 @@ export class CommitHistory {
   }
 
   /**
+   * {@link CommitHistory.peek} 的可等待版本，用户动作要用历史里的数据时用：命中立即交回；未命中等第一页读完（与同时的 `peek` 共用同一次读取）再交回。
+   * 读取失败（记下失败、之后不再自动重试）、期间被重置或分支已换到别的头时交回 undefined。
+   */
+  async load(branch: HistoryBranch, head: string | null): Promise<HistoryView | undefined> {
+    const view = this.peek(branch, head);
+    if (view !== undefined) return view;
+    const slot = `${branchKey(branch)}@${head}`;
+    await this.pending.get(slot);
+    // 读完之后只看缓存：失败、被重置或头已换走时这一键没有页，不再另起一次读取
+    const entry = this.entries.get(slot);
+    return entry && { commits: entry.commits, hasEarlier: entry.nextBefore !== null };
+  }
+
+  /**
    * 读取分支在 `head` 下的下一页并接在已加载的提交后面。还没读到第一页、没有更早的提交、
    * 或读取期间头已换键（旧头的页被丢弃）或被重置时，这一页没有可接续的位置，什么也不做。
    */

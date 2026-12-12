@@ -2414,6 +2414,19 @@ describe('commit history pages', () => {
     await controller.loadEarlierCommits({ prId: 'pr' });
     expect(request).toHaveBeenCalledTimes(2);
   });
+  it('loadCommitHistory waits for the first page of the shared history and serves it, a hit comes back at once, and no summary yet is undefined', async () => {
+    const { controller } = await setup();
+    publish(controller, summary => {
+      summary.head = 'm2';
+    });
+    await controller.refresh();
+    const request = vi.spyOn(controller.reader, 'history').mockResolvedValueOnce(page(['m2', 'm1'], null));
+    const loaded = await controller.loadCommitHistory(shared);
+    expect(loaded).toEqual({ commits: page(['m2', 'm1'], null).commits, hasEarlier: false });
+    expect(await controller.loadCommitHistory(shared)).toEqual(controller.commitHistory(shared));
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(await controller.loadCommitHistory({ prId: 'no-such-pr' })).toBeUndefined();
+  });
   it('reports a failed history read once, does not retry by itself and tries again after a refresh', async () => {
     const { controller } = await setup();
     publish(controller, summary => {

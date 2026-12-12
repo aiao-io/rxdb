@@ -2438,6 +2438,17 @@ export class CollaborationController extends EventTarget {
     return head === undefined ? undefined : this.history.peek(branch, head);
   }
   /**
+   * {@link CollaborationController.commitHistory} 的可等待版本：用户动作要用历史里的数据时用（恢复确认框要数「这个版本之后」有几个版本，历史页签
+   * 不列已拉取的版本、没有页面替它先把主干历史读好）。命中立即交回；未命中等第一页读完。还没有摘要、PR 不在摘要里、读取失败或被重置时为 undefined。
+   *
+   * @param branch - 分支
+   * @returns 已加载的提交（从新到旧）与是否还有更早的
+   */
+  async loadCommitHistory(branch: HistoryBranch): Promise<HistoryView | undefined> {
+    const head = this.historyHead(branch);
+    return head === undefined ? undefined : this.history.load(branch, head);
+  }
+  /**
    * 历史行的两项（ADMIN-US-258）：每个版本改了几条记录、来自哪条分支（合并预览 → 变更请求 → 分支）。同步读取，没读过的在后台按一批读，读完
    * 触发 `change`；离线时只交回已读到的。
    *

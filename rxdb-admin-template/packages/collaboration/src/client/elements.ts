@@ -364,6 +364,19 @@ export function checkControl(checked: boolean, kind: 'checkbox' | 'switch' = 'ch
   return control;
 }
 
+/**
+ * 复选框或开关此刻是否勾选。ui-sdk 的 `checked` 要等元素接入文档、被绑定之后才读得到：控件没有挂进页面时（例如「必须处理」只对有审核权的成员
+ * 显示，其余成员的评论框里它从没接入文档）读到 `undefined`，随命令序列化时字段整个缺着，服务端按结构拒绝（409「请求字段不合法」）。
+ * 没有绑定的控件不可能被点选过，状态就是创建时给的初始状态（`default-checked`）。
+ *
+ * @param control - 复选框或开关（{@link checkControl}、{@link checkbox} 的 `control`）
+ * @returns 是否勾选
+ */
+export function isChecked(control: CheckControl): boolean {
+  const live: boolean | undefined = control.checked;
+  return live ?? control.hasAttribute('default-checked');
+}
+
 /** 复选框（`toggle` 为 true 时是开关样式），标签文字包在 label 里，点标签也会切换。 */
 export function checkbox(label: string, checked = false, toggle = false) {
   const wrapper = element('label', '', 'flex cursor-pointer items-center gap-2 text-sm');

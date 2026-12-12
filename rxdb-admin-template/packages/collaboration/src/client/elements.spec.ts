@@ -7,6 +7,7 @@ import {
   closeModals,
   element,
   input,
+  isChecked,
   modal,
   modalActions,
   select,
@@ -216,6 +217,20 @@ describe('单独的复选框与开关', () => {
     expect(toggle.className).toContain('h-5 w-9');
     await vi.waitFor(() => expect([box, toggle, small].every(control => control.hasAttribute('role'))).toBe(true));
     expect([box.checked, toggle.checked, small.checked]).toEqual([true, false, false]);
+  });
+
+  it('isChecked：没有接入文档的控件读不到 checked（undefined），状态就是初始状态；接入后读实时的勾选', async () => {
+    // 「必须处理」这类只对部分成员显示的控件从没挂进页面：命令里的布尔字段不能缺着
+    const hidden = checkControl(false);
+    const preset = checkControl(true, 'switch');
+    expect([hidden, preset].map(control => control.checked)).toEqual([undefined, undefined]);
+    expect([hidden, preset].map(isChecked)).toEqual([false, true]);
+    const live = checkControl(false);
+    document.body.append(live);
+    await vi.waitFor(() => expect(live.checked).toBe(false));
+    expect(isChecked(live)).toBe(false);
+    live.checked = true;
+    expect(isChecked(live)).toBe(true);
   });
 });
 

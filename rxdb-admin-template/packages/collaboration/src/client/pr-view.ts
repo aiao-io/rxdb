@@ -70,6 +70,7 @@ import {
   element,
   emptyState,
   input,
+  isChecked,
   loading,
   section,
   select,
@@ -3123,7 +3124,7 @@ export class PullRequestView {
               recordId,
               field,
               body: body.control.value,
-              required: required.control.checked,
+              required: isChecked(required.control),
               mentions: mention.chosen()
             });
             clearComposer(body.control, mention.boxes);
@@ -3320,7 +3321,7 @@ export class PullRequestView {
             recordId: null,
             field: null,
             body: body.control.value,
-            required: required.control.checked,
+            required: isChecked(required.control),
             mentions: mention.chosen()
           });
           clearComposer(body.control, mention.boxes);

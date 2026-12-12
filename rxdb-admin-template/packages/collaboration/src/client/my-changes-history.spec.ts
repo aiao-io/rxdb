@@ -116,6 +116,12 @@ interface Options {
   permissions?: string[];
   selected?: string | null;
   incoming?: IncomingVersions | null;
+  /** 主干历史还没读过：同步读 `commitHistory` 得到 undefined，等 `loadCommitHistory` 读完才有（历史页签不列已拉取的版本，没有页面替确认框先读） */
+  coldHistory?: boolean;
+  /** 主干历史的第一页只有 v3、v2，更早的 v1 经 `loadEarlierCommits` 接上 */
+  firstPageOnly?: boolean;
+  /** 主干历史读不到（离线或读取失败） */
+  unreadableHistory?: boolean;
 }
 
 /** 一页历史页签：主干三个版本 v3（云端头）、v2（本机主干头）、v1；分支 x 两个版本 x2、x1，起点是 v1。 */
@@ -134,6 +140,10 @@ function setup(options: Options = {}) {
     shared: { commits: ['v3', 'v2', 'v1'].map(id => summary(contents[id])), hasEarlier: false },
     'task:x': { commits: ['x2', 'x1'].map(id => summary(contents[id])), hasEarlier: false }
   };
+  if (options.firstPageOnly)
+    histories['shared'] = { commits: ['v3', 'v2'].map(id => summary(contents[id])), hasEarlier: true };
+  /** 主干历史读过没有：`coldHistory` 时从没读过，经 `loadCommitHistory` 才有 */
+  let warm = !options.coldHistory;
   const local = { head: 'v2' as string | null, online: true, failure: undefined as unknown };
   const branch = options.branch;
   const source = {
@@ -161,7 +171,14 @@ function setup(options: Options = {}) {
       return local.online;
     },
     commitHistory: (position: { branch: 'shared' } | { taskId: string }) =>
-      histories['taskId' in position ? `task:${position.taskId}` : 'shared'],
+      'taskId' in position ? histories[`task:${position.taskId}`]
+      : warm ? histories['shared']
+      : undefined,
+    loadCommitHistory: vi.fn(async (position: { branch: 'shared' } | { taskId: string }) => {
+      if (options.unreadableHistory) return undefined;
+      warm = true;
+      return histories['taskId' in position ? `task:${position.taskId}` : 'shared'];
+    }),
     versionFacts: (commits: CommitSummary[]) =>
       new Map(commits.map(item => [item.id, { records: 1, origin: { branch: '调价', taskId: 'x', title: '调价' } }])),
     localMainHead: () => local.head,
@@ -172,6 +189,8 @@ function setup(options: Options = {}) {
       spaceFeatureState(key, { status: 'known', permissions: options.permissions ?? ['read', 'edit'] }),
     loadEarlierCommits: vi.fn(async (position: unknown) => {
       calls.push(`earlier:${JSON.stringify(position)}`);
+      if (options.firstPageOnly)
+        histories['shared'] = { commits: ['v3', 'v2', 'v1'].map(id => summary(contents[id])), hasEarlier: false };
     }),
     changeRequestOf: vi.fn(async (candidateId: string) => {
       calls.push(`trace:${candidateId}`);
@@ -600,11 +619,45 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     expect(document.querySelector('[data-testid="history-restore-confirm"]')).toBeNull();
     expect(value.calls).toEqual([]);
     value.q('history-restore')!.click();
+    await flush();
     dialog = document.querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!;
     value.q('history-restore-accept', dialog)!.click();
     await flush();
     expect(value.calls).toEqual(['restore:v1:合并：标题 v1:2']);
     expect(value.failures).toEqual([]);
+  });
+
+  it('确认框数「这个版本之后」的版本：主干历史还没读过（历史页签不列已拉取的版本、没有页面先读）时先读到这个版本再开框，不是写 0', async () => {
+    const value = setup({ selected: 'v1', coldHistory: true });
+    value.draw();
+    expect(value.source.commitHistory({ branch: 'shared' })).toBeUndefined();
+    value.q('history-restore')!.click();
+    await flush();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!;
+    expect(value.source.loadCommitHistory).toHaveBeenCalledWith({ branch: 'shared' });
+    expect(value.q('history-restore-undo', dialog)?.textContent).toBe('会撤销这个版本之后 1 个版本带来的改动');
+    expect(value.q('history-restore-behind', dialog)?.textContent).toContain('此设备的主干落后云端 1 个版本');
+  });
+
+  it('确认框数「这个版本之后」的版本：第一页里没有这个版本时接着读更早的，读到它为止', async () => {
+    const value = setup({ selected: 'v1', coldHistory: true, firstPageOnly: true });
+    value.draw();
+    value.q('history-restore')!.click();
+    await flush();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!;
+    expect(value.calls).toEqual(['earlier:{"branch":"shared"}']);
+    expect(value.q('history-restore-undo', dialog)?.textContent).toBe('会撤销这个版本之后 1 个版本带来的改动');
+  });
+
+  it('主干历史读不到（离线或读取失败）：确认框照开，数不出的「撤销之后几个版本」不写，不写成 0', async () => {
+    const value = setup({ selected: 'v1', coldHistory: true, unreadableHistory: true });
+    value.draw();
+    value.q('history-restore')!.click();
+    await flush();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!;
+    expect(value.q('history-restore-name', dialog)).toBeDefined();
+    expect(value.q('history-restore-undo', dialog)).toBeUndefined();
+    expect(value.q('history-restore-keep', dialog)).toBeDefined();
   });
 
   it('恢复被拒时把原因交给统一的报错路径', async () => {
@@ -615,6 +668,7 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     );
     value.draw();
     value.q('history-restore')!.click();
+    await flush();
     document.querySelector<HTMLElement>('[data-testid="history-restore-accept"]')!.click();
     await flush();
     expect(value.failures).toHaveLength(1);

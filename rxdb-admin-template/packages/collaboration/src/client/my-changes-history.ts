@@ -14,6 +14,7 @@
  */
 import type { CommitContent, CommitSummary } from '../model.js';
 import { commitChangesRecords, type BranchCommitChanges, type BranchRecordDetail } from './branch-changes.js';
+import type { HistoryView } from './commit-history.js';
 import type { CollaborationController } from './controller.js';
 import {
   alert,
@@ -55,6 +56,8 @@ export type MyChangesHistorySource = Pick<
   | 'user'
   | 'online'
   | 'commitHistory'
+  | 'loadCommitHistory'
+  | 'loadEarlierCommits'
   | 'versionFacts'
   | 'localMainHead'
   | 'commitContent'
@@ -688,7 +691,7 @@ function restoreGate(tab: HistoryTab, entry: Entry) {
 /** 恢复入口（`history-restore`）：可以恢复时打开确认框；尚未拉取时另给拉取入口。 */
 function restoreEntry(tab: HistoryTab, entry: Entry): HTMLElement[] {
   const gate = restoreGate(tab, entry);
-  const parts = gated('恢复到此版本', () => confirmRestore(tab, entry), gate, {
+  const parts = gated('恢复到此版本', () => tab.perform(() => confirmRestore(tab, entry)), gate, {
     icon: 'undo-2',
     size: 'xs',
     testid: 'history-restore'
@@ -785,17 +788,41 @@ function pulledFrom(source: MyChangesHistorySource, commits: readonly CommitSumm
 }
 
 /**
+ * 主干历史读到这个版本为止（恢复确认框要数它之后有几个版本）：第一页里没有它就接着读更早的，读到它或读完为止。历史页签不列已拉取的版本
+ * （2026-12-11），没有页面替确认框先把主干历史读好，所以在这里等读完，不能同步看一眼——没读过时那一眼是 undefined，数出来是 0。
+ *
+ * @param source - 历史页签用到的控制器成员
+ * @param id - 要恢复的版本
+ * @returns 已读到的主干历史；读不到（离线、读取失败）时为 undefined
+ */
+async function sharedHistoryThrough(source: MyChangesHistorySource, id: string): Promise<HistoryView | undefined> {
+  const shared = { branch: 'shared' } as const;
+  let view = await source.loadCommitHistory(shared);
+  let size = view?.commits.length ?? 0;
+  while (view?.hasEarlier && !view.commits.some(commit => commit.id === id)) {
+    await source.loadEarlierCommits(shared);
+    view = source.commitHistory(shared);
+    const next = view?.commits.length ?? 0;
+    // 这一页被丢弃了（读取期间头变了、被重置）：再读也读不到，按已读到的数
+    if (next <= size) break;
+    size = next;
+  }
+  return view;
+}
+
+/**
  * 恢复的确认框（`history-restore-confirm`，ADMIN-US-258 AC#4）：写明会新建一条分支（名称是「恢复到」加这个版本的说明）、会撤销这个版本之后几个
  * 已拉取的版本带来的改动、不改动主干与当前分支、不会自动推送；此设备的主干落后云端时另写落后的版本数并给出先拉取的入口（仍可继续，恢复以此设备
- * 的主干为准）。取消零变化；被未保存的输入拦下时焦点回到那张表单。
+ * 的主干为准）。取消零变化；被未保存的输入拦下时焦点回到那张表单。打开之前先读主干历史（{@link sharedHistoryThrough}）；读不到时数不出
+ * 「撤销之后几个版本」，那一句不写。
  */
-function confirmRestore(tab: HistoryTab, entry: Entry): void {
+async function confirmRestore(tab: HistoryTab, entry: Entry): Promise<void> {
   const { source, perform } = tab;
-  const shared = source.commitHistory({ branch: 'shared' });
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const shared = await sharedHistoryThrough(source, entry.id);
   const commits = shared?.commits ?? [];
   const firstPulled = pulledFrom(source, commits, shared?.hasEarlier ?? false);
   const index = commits.findIndex(commit => commit.id === entry.id);
-  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const { dialog, box, close } = modal('恢复到此版本', { icon: 'undo-2' });
   dialog.dataset['testid'] = 'history-restore-confirm';
   const facts = element('ul', '', 'list-disc space-y-1 pl-5 text-sm');
@@ -808,10 +835,11 @@ function confirmRestore(tab: HistoryTab, entry: Entry): void {
     tx('会新建一条分支「{v0}」，数据恢复成这个版本时的样子', { v0: tx('恢复到 {v0}', { v0: entry.label.text }) }),
     'history-restore-name'
   );
-  line(
-    tx('会撤销这个版本之后 {v0} 个版本带来的改动', { v0: Math.max(index - firstPulled, 0) }),
-    'history-restore-undo'
-  );
+  if (index >= 0)
+    line(
+      tx('会撤销这个版本之后 {v0} 个版本带来的改动', { v0: Math.max(index - firstPulled, 0) }),
+      'history-restore-undo'
+    );
   line(tx('不改动主干与当前分支，历史一行不少'), 'history-restore-keep');
   line(tx('不会自动推送：恢复出的修改推送并合并后才进入主干'), 'history-restore-push');
   box.append(facts);
