@@ -23,11 +23,12 @@ import {
   mainRecords,
   mergeToMain,
   openBranchMenu,
-  openVersion,
+  openVersionByAddress,
   openView,
   pushBranch,
   recordValue,
   rowOf,
+  state,
   syncGroup,
   t
 } from '../support/index.js';
@@ -106,8 +107,10 @@ async function filterNameContains(page: Page, text: string) {
 /**
  * 管理员（持有合并权）在无需审核的工作台里建好分属三个实体的记录并一键合并进主干（ADMIN-US-262 步骤四）：
  * 分类「乙分类」「甲分类」、资产「甲资产」（分类甲分类）、项目「甲项目」。之后进入工作台的账号首次载入就带着它们。
+ *
+ * @returns 合并之后的主干头（这批记录进主干的那个版本）
  */
-async function seedMain(browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
+async function seedMain(browser: Browser, baseURL: string | undefined, fixture: RoleFixture): Promise<string> {
   const adminSide = await accountContext(browser, baseURL, fixture.accounts.admin);
   const admin = adminSide.page;
   await enterWorkbench(admin);
@@ -118,7 +121,9 @@ async function seedMain(browser: Browser, baseURL: string | undefined, fixture: 
   await createRecord(admin, '项目', { 项目名: '甲项目' });
   await pushBranch(admin);
   await mergeToMain(admin);
+  const head = (await state(admin, fixture, fixture.workbench)).head;
   await adminSide.context.close();
+  return head;
 }
 
 /** 以查看方式打开「甲分类」的详情：没有保存入口，字段只读，直接关闭。 */
@@ -641,7 +646,7 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
-    await seedMain(browser, baseURL, fixture);
+    const earliest = await seedMain(browser, baseURL, fixture);
     // 第二个主干版本：恢复到第一个版本才会有可恢复的差异
     const adminSide = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.admin));
     await enterWorkbench(adminSide.page);
@@ -663,12 +668,9 @@ test(
 
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
-    // 历史恢复的说明：从最早的主干版本恢复，实体页上方给出这一句
+    // 历史恢复的说明：从最早的主干版本恢复，实体页上方给出这一句（这台设备首次进入时已拉到它，历史页签不列已拉取的版本：经地址按标识打开）
     await openView(page, '历史');
-    const first = await openVersion(
-      page,
-      (await page.getByTestId('history-row').last().getAttribute('data-version-id'))!
-    );
+    const first = await openVersionByAddress(page, earliest);
     await first.getByTestId('history-restore').click();
     await page.getByTestId('history-restore-confirm').getByTestId('history-restore-accept').click();
     await openView(page, '分支');

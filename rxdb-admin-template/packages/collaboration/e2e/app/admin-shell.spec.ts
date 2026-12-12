@@ -365,13 +365,14 @@ test.describe('后台外壳：偏好抽屉', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(drawer).toBeVisible();
     await drawer.getByTestId('pref-tab-general').click();
-    await expect(drawer.getByTestId('pref-app.timezone')).toHaveValue('');
+    // 非法时区被丢弃，下拉停在「跟随浏览器」（ui-sdk 下拉的触发按钮写着选中项的文字，不是原生输入框，没有 value）
+    await expect(drawer.getByTestId('pref-app.timezone')).toHaveText(/跟随浏览器|Follow browser/);
     await expectStoredPreferences(page, { theme: { name: 'dark' } });
     await page.reload();
     await expect(page.getByTestId('admin-shell')).toBeVisible();
     const reopened = await openPreferences(page);
     await reopened.getByTestId('pref-tab-general').click();
-    await expect(reopened.getByTestId('pref-app.timezone')).toHaveValue('');
+    await expect(reopened.getByTestId('pref-app.timezone')).toHaveText(/跟随浏览器|Follow browser/);
   });
 
   test('拓展：搜索每页条数即时生效、按应用前缀持久化，刷新保留且可恢复默认', async ({ page, workbench }) => {
@@ -503,7 +504,10 @@ test.describe('后台外壳：持久化与首屏', () => {
     await expect(root).toHaveCSS('font-size', '18px');
     await drawer.getByTestId('pref-theme.radius-0.5').click();
     await expect.poll(() => style('--radius-box')).toBe('0.5rem');
-    await drawer.getByTestId('pref-color-input').fill('#ff0000');
+    // 取色器的输入框（ui-sdk）按回车才提交，同字号输入框
+    const color = drawer.getByTestId('pref-color-input');
+    await color.fill('#ff0000');
+    await color.press('Enter');
     await expect.poll(() => style('--color-primary')).toBe('#ff0000');
     await drawer.getByTestId('pref-app.colorGrayMode').check();
     await expect(root).toHaveAttribute('data-color-mode', 'gray');

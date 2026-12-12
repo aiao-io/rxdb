@@ -24,14 +24,13 @@ import {
   expectMergedArchived,
   expectUnpushed,
   freshOtp,
-  historyRow,
   insertCategory,
   legacyShaped,
   login,
   mainRecords,
   mergeToMain,
   openPr,
-  openVersion,
+  openVersionByAddress,
   openView,
   prShown,
   pullBranch,
@@ -204,14 +203,13 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
   // 内容就是合并预览的结果：三个版本带来的分类都在主干上
   const main = await mainRecords(yi, fixture, space);
   for (const name of names) expect(main).toContain(name);
-  // 历史：这一版本写「合并：调价」，人物只标合并人乙，没有服务端的英文前缀
+  // 历史：这一版本写「合并：调价」，人物只标合并人乙，没有服务端的英文前缀（合并人的本机已落地到这次合并，不在待拉取里：经地址按标识打开）
   await openView(yi, '历史');
-  const item = historyRow(yi, after.head);
-  await expect(item).toContainText('合并：调价', { timeout: 20_000 });
-  await expect(item).toContainText(`合并人：${merger.email}`);
-  await expect(item).not.toContainText('Merge');
+  const detail = await openVersionByAddress(yi, after.head);
+  await expect(detail).toContainText('合并：调价', { timeout: 20_000 });
+  await expect(detail).toContainText(`合并人：${merger.email}`);
+  await expect(detail).not.toContainText('Merge');
   // 追溯：从主干版本打开对应的变更请求，落在版本页签（D-33），列出分支上的 3 个版本与作者甲
-  const detail = await openVersion(yi, after.head);
   await detail.getByRole('button', { name: '查看变更请求', exact: true }).click();
   await expect(yi).toHaveURL(new RegExp(`/pull/${pr.id}\\?tab=commits$`));
   await expect(yi.getByTestId('pr-detail')).toHaveAttribute('data-tab', 'commits');
@@ -461,8 +459,6 @@ test(
   }
 );
 
-/** 「我的修改」页历史页签里某个版本的那一行。 */
-const versionRow = historyRow;
 /** 一条分类的单元：新增带名称与说明，修改带前后值。 */
 const categoryUnit = (
   id: string,
@@ -634,25 +630,21 @@ test(
     const side = admin2.page;
     await enterWorkbench(side);
     await expectList(side, '资产分类', 'name', ['旧合并的分类', '新合并的分类']);
-    // 历史：两个版本都写「合并：〈标题〉」与合并人，旧版本的来源分支也追溯得到
+    // 历史：两个版本都写「合并：〈标题〉」与合并人，旧版本的来源分支也追溯得到（这台设备首次进入时已拉到两个版本，不在待拉取里：经地址按标识打开）
     await openView(side, '历史');
     for (const [id, title] of [
       [legacy, '旧合并'],
       [squash, '新合并']
     ] as const) {
-      const entry = versionRow(side, id);
-      await expect(entry).toBeVisible({ timeout: 20_000 });
-      await expect(entry).toHaveAttribute('data-kind', 'merge');
-      await expect(entry).toHaveAttribute('data-pulled', 'true');
-      await expect(entry).toContainText(t('合并：{v0}', { v0: title }));
-      await expect(entry).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: admin.email }));
-      const detail = await openVersion(side, id);
+      const detail = await openVersionByAddress(side, id);
+      await expect(detail).toContainText(t('合并：{v0}', { v0: title }), { timeout: 20_000 });
+      await expect(detail).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: admin.email }));
       await expect(detail.getByTestId('history-origin')).toHaveText(t('来自分支「{v0}」', { v0: title }), {
         timeout: 20_000
       });
     }
     // 从旧版本恢复：新分支上的数据就是旧版本那一刻的样子（只有旧合并带来的分类）
-    const restoreEntry = (await openVersion(side, legacy)).getByTestId('history-restore');
+    const restoreEntry = (await openVersionByAddress(side, legacy)).getByTestId('history-restore');
     await expect(restoreEntry).not.toHaveAttribute('aria-disabled', 'true');
     await restoreEntry.click();
     await side.getByTestId('history-restore-accept').click();

@@ -190,26 +190,28 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
     reviewPage.getByTestId('pr-discussions').locator('[id^="thread-"]').filter({ hasText: '请核对整单采购' })
   ).toBeInViewport();
   const adminText = reviewPage.getByText('请核对整单采购', { exact: true });
-  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'required');
+  // ui-sdk 下拉：触发按钮是 combobox；展开过之后弹层（`ui-select-content`）也以同一个标签命名，`getByLabel` 会同时命中两个
+  const discussionFilter = reviewPage.getByRole('combobox', { name: '讨论筛选', exact: true });
+  await chooseItem(discussionFilter, 'required');
   await expect(adminText).toBeVisible();
   for (const filter of ['open', 'current']) {
-    await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), filter);
+    await chooseItem(discussionFilter, filter);
     await expect(adminText).toBeVisible();
   }
-  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'mine');
+  await chooseItem(discussionFilter, 'mine');
   await expect(adminText).toHaveCount(0);
-  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'all');
+  await chooseItem(discussionFilter, 'all');
   await fillSettled(reviewPage.getByLabel('回复', { exact: true }), '已核对采购范围');
   await reviewPage.getByRole('button', { name: '发送回复', exact: true }).click();
   await expect(
     reviewPage.locator(`[data-author-id="${fixture.reviewer.id}"]`).filter({ hasText: '已核对采购范围' })
   ).toContainText(fixture.reviewer.email);
-  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'mine');
+  await chooseItem(discussionFilter, 'mine');
   await reviewPage.getByRole('button', { name: '标记已解决', exact: true }).click();
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
-  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'open');
+  await chooseItem(discussionFilter, 'open');
   await expect(adminText).toHaveCount(0);
-  await chooseItem(reviewPage.getByLabel('讨论筛选', { exact: true }), 'current');
+  await chooseItem(discussionFilter, 'current');
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();

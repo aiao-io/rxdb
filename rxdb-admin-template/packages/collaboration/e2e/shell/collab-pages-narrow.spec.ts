@@ -1,11 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
 import {
+  accountContext,
   bilingual,
+  checkUpdates,
   createRecord,
   createTask,
   enterWorkbench,
+  insertCategory,
   login,
+  mergedElsewhere,
   openView,
   pushBranch,
   showMainMenu,
@@ -35,7 +39,7 @@ async function openBranches(page: Page) {
 test(
   '窄屏（AC#8）：视口宽 390 与 760 像素时「我的修改」只有一栏、点一行进入详情并可返回列表，分支页每行退成卡片、列标题不显示，审计的类别切换可横向滚动；三页都没有横向滚动',
   bilingual,
-  async ({ page }) => {
+  async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
     await page.setViewportSize(wide);
     await login(page, fixture.accounts.editor);
@@ -44,6 +48,11 @@ test(
     await createRecord(page, '资产分类', { 分类名: '甲' });
     await pushBranch(page, '第一版');
     await createRecord(page, '资产分类', { 分类名: '乙' });
+    // 历史页签只列待拉取的版本（2026-12-11）：另一账号向主干合并 1 个版本、这边检查更新，列表里才有一行可点
+    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+    await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, '待拉的版本', insertCategory('待拉的分类'));
+    await merger.context.close();
+    await checkUpdates(page);
 
     for (const width of [390, 760]) {
       // 「我的修改」：宽屏是两栏；收窄后只有列表一栏，点一行换成详情、详情上有返回列表
@@ -63,9 +72,9 @@ test(
       await expect.poll(() => noPageScroll(page), `「我的修改」在 ${width} 像素下横向滚动`).toBe(true);
       await mine.getByTestId('my-changes-back').click();
       await expect(mine.getByTestId('my-changes-sidebar')).toBeVisible();
-      // 历史页签同样一栏：版本列表，点一行进入版本详情
+      // 历史页签同样一栏：待拉取的版本列表，点一行进入版本详情
       await mine.locator('[data-testid="my-changes-tab"][data-tab="history"]').click();
-      const version = mine.getByTestId('history-row').first();
+      const version = mine.getByTestId('my-changes-incoming-row').first();
       await expect(version).toBeVisible({ timeout: 20_000 });
       await expect(mine.getByTestId('history-detail')).toHaveCount(0);
       await version.click();

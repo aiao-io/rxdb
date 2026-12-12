@@ -16,11 +16,11 @@ import {
   expectForbidden,
   expectMergedArchived,
   expectUnpushed,
-  historyRow,
   insertCategory,
   login,
   mergedElsewhere,
   openBranch,
+  openVersionByAddress,
   openView,
   parsed,
   prShown,
@@ -243,9 +243,9 @@ test(
         policy: { version: before.policy.version }
       }
     });
-    // 历史：这一版本写「合并：调价」与合并人
+    // 历史：这一版本写「合并：调价」与合并人（本机已落地到这次合并，不在待拉取里：经地址按标识打开它）
     await openView(page, '历史');
-    const summary = historyRow(page, after.head);
+    const summary = await openVersionByAddress(page, after.head);
     await expect(summary).toContainText(t('合并：{v0}', { v0: '调价' }), { timeout: 20_000 });
     await expect(summary).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: merger.email }));
     // 变更请求列表的「已关闭」里多出这一条已合并的（D-33：列表缺省只列打开的）

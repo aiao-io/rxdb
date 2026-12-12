@@ -20,6 +20,7 @@ import {
   mergeToMain,
   openPr,
   openPushBox,
+  openVersionByAddress,
   openView,
   pushBranch,
   pushDialog,
@@ -202,14 +203,11 @@ test(
     await pushBranch(page);
     await mergeToMain(page);
     await audit(page, [branch, record]);
-    // 历史页签：主干上的那个版本写「合并：〈原标题〉」与合并人，标题不经翻译
+    // 历史页签：主干上的那个版本写「合并：〈原标题〉」与合并人，标题不经翻译（本机已落地到这次合并，不在待拉取里：经地址按标识打开）
     await openView(page, '历史');
-    const merged = page
-      .getByTestId('history-page')
-      .locator('[data-testid="history-row"], [data-testid="my-changes-incoming-row"]')
-      .filter({ hasText: t('合并：{v0}', { v0: branch }) });
-    await expect(merged.first()).toBeVisible({ timeout: 20_000 });
-    await expect(merged.first()).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: fixture.accounts.admin.email }));
+    const merged = await openVersionByAddress(page, (await state(page, fixture, fixture.workbench)).head);
+    await expect(merged).toContainText(t('合并：{v0}', { v0: branch }), { timeout: 20_000 });
+    await expect(merged).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: fixture.accounts.admin.email }));
     await audit(page, [branch, record]);
     expect(await mainRecords(page, fixture, fixture.workbench)).toContain(record);
   }

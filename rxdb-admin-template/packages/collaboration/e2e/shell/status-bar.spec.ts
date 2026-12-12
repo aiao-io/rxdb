@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { roleFixture } from '../fixtures.js';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
   bilingual,
@@ -12,7 +12,6 @@ import {
   mergedElsewhere,
   preferencesKey,
   presetPreferences,
-  pullBranch,
   switchByKeyboard,
   t,
   tPattern,
@@ -111,9 +110,13 @@ const footerPreferences = {
 /**
  * 编辑者进入工作台、新建分支并保存一条记录，等分支芯片与状态标识出现在状态栏里。
  * 夹具不要主干保护：用例要绕过界面一键合并一批版本（`mergedElsewhere`），需要审核的主干会拒绝（409「主干保护需要审核，请先送审」）。
+ *
+ * @param before - 编辑者登录之前先做的事（拿到夹具）：往主干造数据要赶在这里——编辑者的分支建在那之后，搜索的范围（当前分支在此设备上的数据）
+ * 才含这些记录；分支建好以后主干再前进，分支落后，拉取只前进本机主干，分支上看不到
  */
-async function editorInWorkbench(page: Page) {
+async function editorInWorkbench(page: Page, before?: (fixture: RoleFixture) => Promise<void>) {
   const fixture = await roleFixture(page.request, 0, 'none');
+  await before?.(fixture);
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   await createTask(page, '状态栏');
@@ -128,19 +131,20 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    const fixture = await editorInWorkbench(page);
-    // 概览只剩分支状态撑不高：在主干上造一批含「状态栏」的分类并拉下来，搜索页的结果撑开内容区（条数够撑出滚动即可，多了拖慢用例）
-    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
-    for (let index = 1; index <= 10; index++)
-      await mergedElsewhere(
-        merger.page,
-        fixture,
-        fixture.accounts.merger.id,
-        `状态栏 ${index}`,
-        insertCategory(`状态栏的分类 ${index}`)
-      );
-    await merger.context.close();
-    await pullBranch(page);
+    // 概览只剩分支状态撑不高：先在主干上造一批含「状态栏」的分类（编辑者进入时拉下来、分支建在它们之上），搜索页的结果撑开内容区
+    // （条数够撑出滚动即可，多了拖慢用例）
+    await editorInWorkbench(page, async fixture => {
+      const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+      for (let index = 1; index <= 10; index++)
+        await mergedElsewhere(
+          merger.page,
+          fixture,
+          fixture.accounts.merger.id,
+          `状态栏 ${index}`,
+          insertCategory(`状态栏的分类 ${index}`)
+        );
+      await merger.context.close();
+    });
     await expect(page.getByRole('region', { name: statusBarName() })).toBeVisible();
     await expect(page.getByRole('banner').getByTestId('branch-chip')).toHaveCount(0);
     await expect(page.getByRole('banner').getByTestId('sync-status')).toHaveCount(0);
