@@ -83,6 +83,31 @@ describe('SqliteClient 生命周期守卫', () => {
     expect(second.close).toHaveBeenCalledOnce();
   });
 
+  it('断开 OPFS 连接后关闭临时文件句柄，再让其他连接清理目录', async () => {
+    const { close, sqlite } = createSqliteHarness();
+    const temp = { close: vi.fn() };
+    const journal = { close: vi.fn() };
+    const releaser = vi.fn();
+    mocks.sqliteLoad.mockResolvedValueOnce({
+      pointer: 23,
+      sqlite,
+      vfs: {
+        close: vi.fn(),
+        persistentFiles: new Map([['/db.sqlite-journal', { accessHandle: journal }]]),
+        unboundAccessHandles: new Set([temp]),
+        releaser
+      }
+    });
+    const client = new SqliteClient();
+    await client.init('db', { vfs: 'opfs' });
+    await client.disconnect();
+
+    expect(close).toHaveBeenCalledBefore(journal.close);
+    expect(journal.close).toHaveBeenCalledBefore(releaser);
+    expect(temp.close).toHaveBeenCalledBefore(releaser);
+    expect(releaser).toHaveBeenCalledOnce();
+  });
+
   it('重复 disconnect 只关闭一次连接', async () => {
     const harness = createSqliteHarness();
     mocks.sqliteLoad.mockResolvedValueOnce({ pointer: 21, sqlite: harness.sqlite, vfs: harness.vfs });

@@ -15,6 +15,7 @@ import {
   indexTextForFts,
   MAX_BATCH_WAIT_MS,
   releaseComlinkProxy,
+  releaseOpfsCoopSyncHandles,
   RxDBAdapterSqliteError,
   SQLiteChangeType,
   validateSqliteNumericOption,
@@ -48,10 +49,9 @@ interface SqliteConnection {
   readonly sqlite: SQLiteAPI;
   readonly db: number;
   /**
-   * 打开它的 VFS。关库之后还要关它：IndexedDB 系 VFS 的连接只在这里关，留着的话之后的
-   * `deleteDatabase` 会一直卡在 `blocked`（只读检出位回收快照库，US-313）
+   * 在 SQLite 连接关闭后释放 VFS。IndexedDB 在此关闭连接，OPFS 在此交还同步访问句柄与临时目录的锁。
    */
-  readonly vfs: { close(): void | Promise<void> };
+  readonly closeVfs: () => void | Promise<void>;
 }
 
 /** 持有者带键登记的监听；三类变更的事件数据同形 */
@@ -139,11 +139,7 @@ const assertSameIdentity = async (current: ClientIdentity, requested: ClientIden
  *
  * @throws 只有一步失败时原样抛出；两步都失败时抛 `AggregateError`（先库后 VFS）
  */
-const closeConnection = async (
-  sqlite: SQLiteAPI,
-  db: number,
-  vfs: { close(): void | Promise<void> }
-): Promise<void> => {
+const closeConnection = async (sqlite: SQLiteAPI, db: number, closeVfs: () => void | Promise<void>): Promise<void> => {
   const errors: unknown[] = [];
   try {
     await sqlite.close(db);
@@ -151,7 +147,7 @@ const closeConnection = async (
     errors.push(error);
   }
   try {
-    await vfs.close();
+    await closeVfs();
   } catch (error) {
     errors.push(error);
   }
@@ -407,7 +403,7 @@ export class SqliteClient extends EventDispatcher<SqliteClientEvents> {
         connection.sqlite.update_hook(connection.db, () => undefined);
         this.#clear_batch_timers();
         this.#flush_pending_events();
-        await closeConnection(connection.sqlite, connection.db, connection.vfs);
+        await closeConnection(connection.sqlite, connection.db, connection.closeVfs);
       }
       this.#is_init = false;
     } catch (error) {
@@ -426,6 +422,7 @@ export class SqliteClient extends EventDispatcher<SqliteClientEvents> {
   async #init_sqlite(dbName: string, options: LoadModuleOptions, cacheSize: number): Promise<void> {
     const core = await sqliteLoad(dbName, options);
     const { sqlite, pointer: db, vfs } = core;
+    const closeVfs = options.vfs === 'opfs' ? () => releaseOpfsCoopSyncHandles(vfs) : () => vfs.close();
 
     try {
       this.#register_custom_functions(sqlite, db);
@@ -448,10 +445,10 @@ export class SqliteClient extends EventDispatcher<SqliteClientEvents> {
         this.#schedule_batch_send();
       });
 
-      this.#connection = { sqlite, db, vfs };
+      this.#connection = { sqlite, db, closeVfs };
     } catch (initializationError) {
       try {
-        await closeConnection(sqlite, db, vfs);
+        await closeConnection(sqlite, db, closeVfs);
       } catch (cleanupError) {
         throw new AggregateError(
           [initializationError, cleanupError],
