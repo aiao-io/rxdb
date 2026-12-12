@@ -1390,7 +1390,7 @@ jobs:
         with:
           use_oidc: true
           token: ${{ secrets.CODECOV_TOKEN }}
-          slug: aiao-io/rx
+          slug: ${{ github.repository }}
           codecov_yml_path: .github/codecov.yml
 
       - name: Upload test results to Codecov
@@ -1399,7 +1399,7 @@ jobs:
         with:
           use_oidc: true
           token: ${{ secrets.CODECOV_TOKEN }}
-          slug: aiao-io/rx
+          slug: ${{ github.repository }}
           codecov_yml_path: .github/codecov.yml
           report_type: test_results
 
@@ -1409,7 +1409,7 @@ jobs:
         with:
           use_oidc: true
           token: ${{ secrets.CODECOV_TOKEN }}
-          slug: aiao-io/rx
+          slug: ${{ github.repository }}
           codecov_yml_path: .github/codecov.yml
           run_command: send-notifications
           fail_ci_if_error: true

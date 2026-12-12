@@ -2,6 +2,7 @@ node_modules/
 dist/
 build/
 coverage/
+graphify-out/
 # coverage-acceptance 的 blob 中转目录现已改由 runner 建在 os.tmpdir() 下（SQLC-039），
 # 正常情况不会再出现在包内。这条规则留作兜底：runner 开跑前与 finally 都会整个 rmSync，
 # 一旦哪个配置退回包内路径又被跟踪，跑一次门禁就会把它标成已删除。
