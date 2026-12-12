@@ -45,7 +45,7 @@
 | 运行时 | 浏览器 (OPFS/IDB) + Node 26+ + Electron + Tauri               |
 
 > [!NOTE]
-> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxdb.aiao.io/docs/migration/)。当前交付状态 [100/160 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
+> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxdb.aiao.io/docs/migration/)。当前交付状态 [100/165 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
 
 支持与反馈：可复现的 bug 请提交 [Bug Issue](https://github.com/aiao-io/rxdb/issues/new?template=bug_report.yml)，功能建议提交 [Feature Issue](https://github.com/aiao-io/rxdb/issues/new?template=feature_request.yml)，使用问题请提交 [Question Issue](https://github.com/aiao-io/rxdb/issues/new?template=question.yml)。
 
@@ -146,7 +146,7 @@ await new Todo({ title: '读完 README' }).save();
 ## 架构一览
 
 ```text
-rxdb/
+aiao/
 ├── apps/             # 三框架演示、后台模板、看板、P2P、桌面与小程序应用及 E2E
 ├── packages/         # 核心引擎、适配器、框架绑定、UI 与插件公共包
 ├── modules/          # 内部共享模块、领域示例与跨框架 E2E 契约

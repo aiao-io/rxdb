@@ -397,8 +397,13 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
 
     // 改名改色：引用卡片同步
     await page.getByTestId('label-row').filter({ hasText: '核心' }).getByTestId('label-edit').click();
-    await page.getByTestId('label-name-input').fill('Core');
-    await page.getByTestId('label-color-input').fill('#0969da');
+    const labelName = page.getByTestId('label-name-input');
+    const labelColor = page.getByTestId('label-color-input');
+    await expect(labelName).toBeFocused();
+    await labelName.fill('Core');
+    await labelColor.fill('#0969da');
+    await expect(labelName).toHaveValue('Core');
+    await expect(labelColor).toHaveValue('#0969da');
     await page.getByTestId('label-editor-save').click();
     // 保存是异步双事务（改名 + 改色）：编辑器只在两个写入都落库后才退出，列表随之回来——
     // 先等标签列表出现改名后的行（改名已落库并回流），再关对话框、断言卡片，
@@ -453,6 +458,8 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
   });
 
   test('AC#11：每次改动一个事务——逐次撤销 / 重做；新编辑清空 redo；重开后不可撤销', async ({ boardPage: page }) => {
+    // 固定本地当天 2026-10-19：截止日派生状态（今天到期 / 已逾期前缀）不干扰撤销栈的日期断言（AC#12 同款做法）
+    await page.clock.install({ time: new Date(2026, 9, 19, 10, 0, 0) });
     await startWithSeed(page);
     // 种子的写入也异步进撤销栈：先 reload 清空会话历史
     await page.reload();

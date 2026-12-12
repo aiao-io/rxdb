@@ -14,6 +14,7 @@ Aiao Media 的 Web、Tauri、Cloudflare 后端与管理页面、免费/收费生
 
 - [Admin 应用模板孵化](../apps/rxdb-admin-template-react/requirements/README.md)（`ADMIN-US-*`）：在当前仓库推进应用配置与业务扩展，公共后台框架能力继续由 epic-010 管理。
 - [模型设计器持久建模智能体](../aiao-model-design/requirements/README.md)（`MODEL-US-*`）：建模 AI 改为运行在自建 Trigger.dev 上的持久智能体，版本控制等底层能力继续由平台故事管理。
+- [Aiao Desktop](../aiao-desktop/requirements/README.md)（`ADESK-US-*`）：Angular 实现的 macOS 风格浏览器桌面，产品根目录下由 web 与 e2e 两个 Nx 应用组成。
 
 ## 术语
 
@@ -129,6 +130,7 @@ Epic：
 - [epic-012 P2P 会话与局域网协作](epics/epic-012-p2p-lan-collaboration.md)
 - [epic-015 按身份授权的同步与本机数据隔离](epics/epic-015-identity-scoped-sync.md)
 - [epic-016 本机修改工作台：推送、拉取、撤销与历史的统一交互](epics/epic-016-local-change-workbench.md)
+- [epic-018 服务端公共包（open-core 上游）](epics/epic-018-server-public-packages.md)
 
 视图：
 

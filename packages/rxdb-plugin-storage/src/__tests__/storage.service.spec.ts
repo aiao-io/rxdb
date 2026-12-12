@@ -25,6 +25,24 @@ import {
 } from './fixtures/memory-storage.js';
 import { isTemporaryStorageName } from './storage-backend-parity.suite.js';
 
+/** 记录后端收到的调用路径；用来观察服务层做了几次快照。 */
+const recordingFilesystem = (record: { reads: string[]; writes: string[] }): StorageFilesystemFactory => {
+  return (rootDir, context) => {
+    const inner = createOpfsStorageFilesystem(rootDir, context);
+    const openRead = inner.openRead.bind(inner);
+    const openWrite = inner.openWrite.bind(inner);
+    vi.spyOn(inner, 'openRead').mockImplementation(path => {
+      record.reads.push(path);
+      return openRead(path);
+    });
+    vi.spyOn(inner, 'openWrite').mockImplementation(path => {
+      record.writes.push(path);
+      return openWrite(path);
+    });
+    return inner;
+  };
+};
+
 describe('RxdbFileStorage', () => {
   let rootHandle: MemoryDirectoryHandle;
 
@@ -126,6 +144,25 @@ describe('RxdbFileStorage', () => {
     preview.dispose();
 
     expect(revokeImpl).toHaveBeenCalledWith('blob:preview');
+  });
+
+  it('首次上传只探测一次，覆写时也只保留一份可回滚快照', async () => {
+    const record = { reads: [] as string[], writes: [] as string[] };
+    const { service, repository } = createService({ filesystem: recordingFilesystem(record) });
+    const file = new File(['initial'], 'doc.txt', { type: 'text/plain' });
+    const meta = await service.upload(file);
+    const initialReads = [...record.reads];
+    record.reads.length = 0;
+    record.writes.length = 0;
+    vi.spyOn(repository, 'update').mockRejectedValueOnce(new Error('元数据不可写'));
+
+    await expect(service.upload(new File(['changed'], file.name), { overwrite: true })).rejects.toThrow('元数据不可写');
+
+    expect(initialReads).toEqual([file.name]);
+    expect(record.reads.filter(path => path === file.name)).toEqual([file.name]);
+    expect(record.writes.filter(isTemporaryStorageName)).toHaveLength(1);
+    expect(await (await service.read(meta.id)).text()).toBe('initial');
+    expectNoTemporaryEntries();
   });
 
   it('should throw on upload conflict without overwrite', async () => {
@@ -1868,24 +1905,6 @@ describe('storage path helpers', () => {
   });
 
   describe('回滚快照与临时命名', () => {
-    /** 记录后端收到的调用路径；用来观察服务层做了几次快照。 */
-    const recordingFilesystem = (record: { reads: string[]; writes: string[] }): StorageFilesystemFactory => {
-      return (rootDir, context) => {
-        const inner = createOpfsStorageFilesystem(rootDir, context);
-        const openRead = inner.openRead.bind(inner);
-        const openWrite = inner.openWrite.bind(inner);
-        vi.spyOn(inner, 'openRead').mockImplementation(path => {
-          record.reads.push(path);
-          return openRead(path);
-        });
-        vi.spyOn(inner, 'openWrite').mockImplementation(path => {
-          record.writes.push(path);
-          return openWrite(path);
-        });
-        return inner;
-      };
-    };
-
     it('copyDirectory 对每个目标只取一次回滚快照', async () => {
       // 每次快照都要把已有内容整份转存到临时文件；取两次等于把同一份数据抄两遍，
       // 在桌面后端上还是两轮跨进程往返。

@@ -64,7 +64,7 @@ Related projects include [Jazz](https://jazz.tools/), [LiveStore](https://github
 | Hosts            | Browser, Node.js 26+, Electron, and Tauri                                         |
 
 > [!NOTE]
-> The API is still evolving. Pin versions before production use and follow the [migration guide](https://rxdb.aiao.io/en/docs/migration/). The status overview tracks progress ([100/160 delivered](requirements/status-overview.md)).
+> The API is still evolving. Pin versions before production use and follow the [migration guide](https://rxdb.aiao.io/en/docs/migration/). The status overview tracks progress ([100/165 delivered](requirements/status-overview.md)).
 
 Support and feedback are welcome. Use the [bug report](https://github.com/aiao-io/rxdb/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rxdb/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rxdb/issues/new?template=question.yml).
 
@@ -168,6 +168,10 @@ The project is working toward a stable 1.0 release. Current work focuses on publ
 - [Compatibility matrix](https://rxdb.aiao.io/en/docs/compatibility)
 - [English support plan](requirements/english-support-plan.md)
 
+## Applications
+
+[Aiao Media](aiao-media/apps/web/README.md) is a local-first image creation app incubated in this repository, with product requirements, deployment and browser validation. Run it with `pnpm nx run aiao-media:serve`.
+
 ## Contributing
 
 Pull requests are welcome. Please read the [contribution guide](CONTRIBUTING.md) before changing code. Chinese readers can use the [简体中文贡献指南](CONTRIBUTING.zh-CN.md).
@@ -182,7 +186,3 @@ Pull requests are welcome. Please read the [contribution guide](CONTRIBUTING.md)
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
-
-## Applications
-
-[Aiao Media](aiao-media/apps/web/README.md) is a local-first image creation app incubated in this repository, with product requirements, deployment and browser validation. Run it with `pnpm nx run aiao-media:serve`.

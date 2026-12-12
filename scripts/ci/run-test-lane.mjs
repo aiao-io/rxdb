@@ -19,6 +19,7 @@ export function planTestCommands(graph, { projects, target, coverage, shard }) {
     group.projects.push(project);
     groups.set(key, group);
   }
+  const shardArgs = shard ? [`--shard=${shard}`] : [];
   return [...groups.values()].map(group => [
     'exec',
     'nx',
@@ -30,7 +31,7 @@ export function planTestCommands(graph, { projects, target, coverage, shard }) {
     '--output-style=stream',
     '--parallel=1',
     ...group.flags,
-    ...(shard ? [`--shard=${shard}`] : [])
+    ...shardArgs
   ]);
 }
 
