@@ -122,7 +122,12 @@ checkout 必须取 tag。`bridgeTagSupportsProtocol` 只检查必要文件存在
 | 旧 bundle 策略实际执行，minimumVersion≥0.0.28、enforced=true       | ⬜ 待 owner 定案及验证                                                |
 | 从 schema 7 的真实旧库升级到 9，失败恢复及旧客户端拒绝符合契约     | ⬜ 待实际迁移发布验收                                                 |
 
-证据应记录实际 tag、提交、命令与结果；不能复用 v0.0.26 的历史正例替代本次验收。
+2026-12-12 本地预演使用 npm 的 `@aiao/rxdb`、`@aiao/rxdb-adapter-pglite` 和 `@aiao/rxdb-plugin-history` 的 `0.0.28` 产物创建 PGlite 磁盘库，
+用 `rx-version` 的 `72731310a` 构建产物重开。升级前水位为 `__rxdb_system_schema__:7`，升级后为 `__rxdb_system_schema__:9`。
+旧数据可读，新记录可写并在重开后保留。`0.0.28` 重开升级库时抛出 `UnsupportedRxDBSystemVersionError`，报告 `stored=9, supported=7`。
+正式发布时复验 tag 对应产物和故障恢复。
+
+证据应记录实际 tag、提交、命令与结果。
 
 ### 线 A 执行记录（v0.0.26）
 
