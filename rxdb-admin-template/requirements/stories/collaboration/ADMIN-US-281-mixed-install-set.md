@@ -77,7 +77,7 @@ capabilities: [rxdb:US-033, rxdb:US-225, rxdb:US-234]
 
 ## 技术笔记
 
-- 原型见[实施计划的附录](../../plans/mixed-write-tasks.md#附录sql-原型) A 段。分区函数必须用 plpgsql 并让访客先返回：授权函数不给访客执行权，写成 SQL 函数时访客调用分区函数直接得到 401，公开商品页随之读不出任何东西（验证记录里两种写法都试过）。
+- 原型见[实施计划的附录](../../plans/mixed-write-tasks.md#附录sql-原型) A 段。分区函数必须用 plpgsql 并让访客先返回：授权函数不给访客执行权，写成 SQL 函数时访客调用分区函数直接得到 401，用户端随之读不出任何东西（验证记录里两种写法都试过）。
 - 两个覆盖都写在产品迁移里：每次发布，流水线第 1 步都经 [`applyMigrations()`](../../../packages/collaboration/src/server/migrate.ts) 全量重跑迁移，平台脚本重跑之后靠它恢复。迁移是部署期的一次性命令（[`bootstrap.ts`](../../../packages/collaboration/src/server/bootstrap.ts) 的 `--migrate`），命令入口自己不迁移；本地开发的准备脚本与全栈用例的测试服务（[`browser-server.mjs`](../../../packages/collaboration/scripts/browser-server.mjs)）在起栈时同样全量重跑。授权函数的覆盖已经在 [ADMIN-US-224 的迁移](../../../supabase/migrations/202611290001_rxdb_caller_grants.sql)里，不改名：库里只有 Admin 一个部署方。
 - 平台的整套初始化脚本（`docker/init-db.sh`）会装测试夹具与两个 demo 的 SQL，不能用在 Admin 的库上。安装步骤由产品脚本按清单执行；全栈用例的 [`e2e-own-stack.sh`](../../../packages/collaboration/scripts/e2e-own-stack.sh) 现在不装任何平台 SQL，跑完核对的是「只有授权函数」，两处都要改。
 - 集成用例也在清单之内。协作包服务端 11 个、客户端 2 个集成用例文件，加上契约栈夹具与两个基准脚本，各自在临时库上装完 Realtime 就直接调用 `applyMigrations()`（例如 [`submit.integration.spec.ts`](../../../packages/collaboration/src/server/submit.integration.spec.ts)）。282 与 284 的迁移会调用平台的登记函数，临时库不先装平台 SQL，这些用例在迁移这一步就失败。安装收进一个共用的夹具，AC#13 把关。

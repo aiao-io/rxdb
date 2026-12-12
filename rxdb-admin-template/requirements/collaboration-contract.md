@@ -657,7 +657,7 @@ C07～C10 的各小节首行另写「归属」，逐项写明哪一部分随哪�
 
 ### C14：写入模式、直写实体与公开投影
 
-归属：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)（2026-12-11），故事归 [ADMIN-EPIC-011](epics/ADMIN-EPIC-011.md) 与 [ADMIN-EPIC-004](epics/ADMIN-EPIC-004.md)。投影只读随 [279](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)；读策略同口径随 [280](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)；安装集与分区随 [281](stories/collaboration/ADMIN-US-281-mixed-install-set.md)；商品与公开投影随 [282](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)；用户端应用与公开商品随 [283](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)；订单直写随 [284](stories/collaboration/ADMIN-US-284-direct-write-orders.md)；用户端的登录与购物车随 [285](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)；下单与我的订单随 [286](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)。本节与 C01～C13 及其修订冲突时以本节为准，被取代的条文在对应故事交付时从原处删改；对应故事交付之前，已交付行为以原文为准。直写入口的用词、订单按记录生效、商品撤下之后保留的痕迹、用户端的应用名与各项上限等几处按推荐写成，登记在[实施计划](plans/mixed-write-tasks.md#按推荐写成待确认)，确认或改判之后同步本节与故事的 AC。
+归属：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)（2026-12-11），故事归 [ADMIN-EPIC-011](epics/ADMIN-EPIC-011.md) 与 [ADMIN-EPIC-004](epics/ADMIN-EPIC-004.md)。投影只读随 [279](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)；读策略同口径随 [280](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)；安装集与分区随 [281](stories/collaboration/ADMIN-US-281-mixed-install-set.md)；商品与公开投影随 [282](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)；用户端应用与公开商品随 [283](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)；订单直写随 [284](stories/collaboration/ADMIN-US-284-direct-write-orders.md)；用户端的登录与购物车随 [285](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)；下单与我的订单随 [286](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)；管理端的订单管理随 [287](stories/collaboration/ADMIN-US-287-admin-order-management.md)。本节与 C01～C13 及其修订冲突时以本节为准，被取代的条文在对应故事交付时从原处删改；对应故事交付之前，已交付行为以原文为准。直写入口的用词、订单按记录生效、商品撤下之后保留的痕迹、用户端的应用名与各项上限等几处按推荐写成，登记在[实施计划](plans/mixed-write-tasks.md#按推荐写成待确认)，确认或改判之后同步本节与故事的 AC。
 
 #### C14 取代的条文
 
@@ -703,7 +703,10 @@ C07～C10 的各小节首行另写「归属」，逐项写明哪一部分随哪�
 - 一条订单修改有三个状态：未保存输入、修改（未推送，只在此设备）、已生效（云端已接受）。推送之后另有两种结果：被拒（服务端按记录拒绝并给出原因，本机这条记录回到云端的状态，不再自动重推）与结果待确认（请求已发出、响应没有回来，再次推送不会重复生效）。被服务端接受即对有查看权的成员生效，没有审核中这一步。入口文案必须与工作台的推送区分，并在入口旁写明直接生效、不经变更请求。
 - 推送按记录生效，不按订单：一张订单的订单头与各条订单项可以一部分被接受、一部分被拒。订单页按订单汇总已生效、被拒（附原因）与结果待确认，不把未推送条数归零当作整张订单生效；被拒的修改可以核对，之后可以重新编辑。整单原子生效不在首版。
 - 并发修改：同一个字段后推送的值生效，不同字段各自保留，不提示冲突。
-- 用户在用户端下的订单由下单命令写入，带来源与下单人，成员在订单页按 read 读、按 edit 处理。订单有四种状态：待处理、已确认、已完成、已取消。用户订单不能删除，明细与金额不可改，状态只能从待处理到已确认、从已确认到已完成，待处理与已确认可以取消；违反时按记录被拒。成员自己建的订单不受这些约束（286）。
+- 用户在用户端下的订单由下单命令写入，带来源与下单人，成员在订单页按 read 读、按 edit 处理。订单有四种状态：待处理、已确认、已完成、已取消。用户订单不能删除，明细与金额不可改，状态只能从待处理到已确认、从已确认到已完成，待处理与已确认可以取消；违反时按记录被拒。成员自己建的订单不受这些约束（286、287）。
+- 订单与分支无关。订单不进工作台副本，不属于任何分支与版本。成员在主干或任何工作分支上打开订单页，看到与能处理的是同一批订单；切换、新建、更新分支，恢复到历史版本，主干前进，都不改变订单页的内容、未推送的订单修改与它的计数。订单表单里的未保存输入照 C07，切换分支之前被拦下（284、287）。
+- 订单不跟随商品。用户端只认主干上公开的商品，订单明细是下单时的品名与单价。商品之后在主干或任何分支上改名、改价、撤下、删除，已有的订单不变；订单页不按当前分支读商品（286、287）。
+- 订单页是订单管理：列出成员建的与用户下的订单，可按状态与来源筛选，写明待处理的用户订单有几张；成员按 edit 确认、完成、取消并写处理备注。这些都是直写，显式推送之后对其他成员生效，用户订单的处理结果另回到下单的用户那里。新订单靠待拉取提示与拉取，不自动落地（287）。
 - 订单页自己显示未推送条数与待拉取数，不计入顶栏的 ↑N、↓N，也不出现在「我的修改」页；退出确认与「此设备上的数据」把未推送的订单修改与直写库列进去（清单以 234 为准）。
 - 降权但仍有查看权：写入口与推送不刷新即停用并写明原因，尚未发出的订单修改保留；已经发出而被服务端拒绝的修改按被拒处理。失去查看权或主动退出：直写库与工作台副本一起锁定，不展示、不能导出、可以移除（C08）。
 
