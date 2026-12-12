@@ -1,13 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod files;
-use aiao_rxdb_tauri::commands::DesktopHost;
+use aiao_rx_tauri::commands::DesktopHost;
 use tauri::Manager;
 
 fn main() {
     tauri::Builder::default()
         .manage(files::Saves::default())
         .invoke_handler(tauri::generate_handler![
-            aiao_rxdb_tauri::commands::rxdb_desktop_request,
+            aiao_rx_tauri::commands::rxdb_desktop_request,
             files::media_schema,
             files::media_profile,
             files::media_open_payment,

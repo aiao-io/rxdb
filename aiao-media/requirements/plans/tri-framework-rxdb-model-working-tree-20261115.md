@@ -10,7 +10,7 @@
 
 | 公共能力              | Angular                    | React             | Vue               | 结论                                |
 | --------------------- | -------------------------- | ----------------- | ----------------- | ----------------------------------- |
-| `cn`                  | ✅                         | ✅                | ✅                | 三端从 `@aiao/rx-model` 透传      |
+| `cn`                  | ✅                         | ✅                | ✅                | 三端从 `@aiao/rx-model` 透传        |
 | Headless bindings     | ✅                         | ✅                | ✅                | 三端均提供模型控制器绑定            |
 | Entity Detail         | ✅ `EntityDetailComponent` | ✅ `EntityDetail` | ✅ `EntityDetail` | 框架组件命名按平台约定变化          |
 | Entity Dialog         | ✅                         | ✅                | ✅                | 三端均导出                          |

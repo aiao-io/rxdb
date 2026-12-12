@@ -7,16 +7,16 @@
 
 ## 评审结论
 
-| 编号 | 方案                                 | 可行性                       | 评审结论                                                                                                                                                      |
-| ---- | ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | 用户认证直接走 Supabase Auth         | ✅ 可行                      | Web 已经这样做；Admin 应统一使用 Supabase Auth，不再把密码交给 Cloudflare Worker。                                                                            |
-| 2    | 图片直接存 Supabase Storage          | ✅ 已落地                    | 保留当前私有 bucket、RLS、TUS 续传、摘要校验和生命周期协议，不再增加图片代理。                                                                                |
-| 3    | 登录注册直接走 Supabase              | ✅ 可行                      | Web/Admin 共用 Auth 会话；生产环境补齐 SMTP、邮箱确认、找回密码和注册限制。                                                                                   |
-| 4    | 后台直接调用 Supabase                | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                            |
-| 5    | 队列使用 Supabase PGMQ               | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。                   |
+| 编号 | 方案                                 | 可行性                       | 评审结论                                                                                                                                                  |
+| ---- | ------------------------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | 用户认证直接走 Supabase Auth         | ✅ 可行                      | Web 已经这样做；Admin 应统一使用 Supabase Auth，不再把密码交给 Cloudflare Worker。                                                                        |
+| 2    | 图片直接存 Supabase Storage          | ✅ 已落地                    | 保留当前私有 bucket、RLS、TUS 续传、摘要校验和生命周期协议，不再增加图片代理。                                                                            |
+| 3    | 登录注册直接走 Supabase              | ✅ 可行                      | Web/Admin 共用 Auth 会话；生产环境补齐 SMTP、邮箱确认、找回密码和注册限制。                                                                               |
+| 4    | 后台直接调用 Supabase                | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                        |
+| 5    | 队列使用 Supabase PGMQ               | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。               |
 | 6    | 后台服务也使用 RxDB 同步             | ✅ 可行，建议采用            | 后台 Node 服务运行本地 RxDB，通过 `@aiao/rx-adapter-supabase` 和 `@aiao/rx-plugin-sync` 与 Supabase 双向同步；同步身份使用普通 JWT，不使用 service role。 |
-| 7.1  | 使用 `rxdb-model` 做后台显示和编辑   | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rxdb-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                      |
-| 7.2  | 使用 RxDB 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。                   |
+| 7.1  | 使用 `rxdb-model` 做后台显示和编辑   | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rxdb-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                  |
+| 7.2  | 使用 RxDB 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。               |
 
 最终建议是：**Supabase 负责 Auth、业务数据、RLS、Storage、普通 RPC 和未来的 PGMQ；RxDB 负责前端与后台的本地数据模型、离线读写、同步、分支和提交；Edge Function 只承载 Auth Admin、封禁用户以及所有 service role/secret 操作；Cloudflare/Node 只保留长任务、provider secret 和任务消费者边界。**
 
