@@ -8,19 +8,18 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   75 |
+| ✅ Done        |   76 |
 | 🚧 In Progress |    0 |
-| 👀 In Review   |    2 |
+| 👀 In Review   |    1 |
 | 📝 Backlog     |    6 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   88 |
 
 ## 进行中（0 条）
 
-## 待评审（2 条）
+## 待评审（1 条）
 
 - [ADMIN-US-278 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk](stories/collaboration/ADMIN-US-278-collaboration-controls-ui-sdk.md)（✅ 7 / ⚠️ 1 / ⬜ 0）：还差完整栈上协作 e2e 与 axe 的复跑（AC#8）
-- [ADMIN-US-279 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)（✅ 4 / ⚠️ 2 / ⬜ 0）：还差 React 全栈协作链路的回归（AC#4）与干净栈上的迁移核对和新的结构基线（AC#5）
 
 ## 按 Epic 索引
 
@@ -63,7 +62,7 @@
 - ✅ [ADMIN-US-217 协作服务生产部署与运维闭环](stories/collaboration/ADMIN-US-217-production-deployment-operations.md)
 - ✅ [ADMIN-US-221 团队任务草稿落在 RxDB 工作树](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)
 - ⬜ [ADMIN-US-270 托管 Supabase 上线复验](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)（价值待证，决定上云时解锁）
-- 👀 [ADMIN-US-279 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)
+- ✅ [ADMIN-US-279 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)
 - ⬜ [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)
 
 ### ADMIN-EPIC-005 Supabase 接入标准化

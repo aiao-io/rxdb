@@ -8,7 +8,7 @@
 
 - **上云**：产品尚未部署到托管 Supabase。真正部署时按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载（价值待证，决定上云时解锁），不重开已交付的故事。
 - **协作服务端迁到平台**：仅经 PR 的可复用能力在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前不迁移；协作包随下面这批故事演进（D-14 修订 D-11 第 3 条）。
-- **混合写入与访客读取**：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 立项的 6 条故事里 ADMIN-US-279 已实现、待评审，其余 5 条在 Backlog，顺序见[混合写入与访客读取](#混合写入与访客读取)。
+- **混合写入与访客读取**：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 立项的 6 条故事里 ADMIN-US-279 已交付，其余 5 条在 Backlog，顺序见[混合写入与访客读取](#混合写入与访客读取)。
 
 ## 收口计划
 
@@ -199,7 +199,7 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 
 ## 混合写入与访客读取
 
-方向见 [D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，规则见[共享契约](collaboration-contract.md#c14写入模式直写实体与公开投影) C14，设计、顺序与按推荐写成待确认的几项见[实施计划](plans/mixed-write-tasks.md)，立项之前的设计验证见[验证记录](plans/mixed-write-verification.md)。ADMIN-US-279 已实现、待评审，其余五条在 Backlog，没有开工；直写与公开投影交付之前，产品仍是全部数据只走提交交换、全站先登录，上一节「不改用日志同步与直写」对仅经 PR 的实体继续成立。
+方向见 [D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，规则见[共享契约](collaboration-contract.md#c14写入模式直写实体与公开投影) C14，设计、顺序与按推荐写成待确认的几项见[实施计划](plans/mixed-write-tasks.md)，立项之前的设计验证见[验证记录](plans/mixed-write-verification.md)。ADMIN-US-279 已交付，其余五条在 Backlog，没有开工；直写与公开投影交付之前，产品仍是全部数据只走提交交换、全站先登录，上一节「不改用日志同步与直写」对仅经 PR 的实体继续成立。
 
 两条安全收口归 [ADMIN-EPIC-004](epics/ADMIN-EPIC-004.md)，不等其余故事：
 

@@ -23,7 +23,7 @@ owner: jimmy
 - [x] 命令入口可只部署为 Supabase Edge Function（[ADMIN-US-220](../stories/collaboration/ADMIN-US-220-supabase-only-deployment.md)）。
 - [x] 迁移、发布、真实邮箱证据、部署后协作验收与长期运行护栏（[ADMIN-US-217](../stories/collaboration/ADMIN-US-217-production-deployment-operations.md)）。
 - [x] 团队任务草稿落在平台 working-tree，编辑复用模型驱动界面（[ADMIN-US-221](../stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)）。
-- [ ] `public` 里的 `admin_*` 只读投影在结构上拒绝写入，不取决于表权限（[ADMIN-US-279](../stories/collaboration/ADMIN-US-279-read-only-projection-views.md)，[D-36](../decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 第 7 项）。
+- [x] `public` 里的 `admin_*` 只读投影在结构上拒绝写入，不取决于表权限（[ADMIN-US-279](../stories/collaboration/ADMIN-US-279-read-only-projection-views.md)，[D-36](../decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 第 7 项）。
 - [ ] 读策略与授权函数同口径：授权函数不认的成员经只读投影也读不到（[ADMIN-US-280](../stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)）。
 - [ ] 上线到托管 Supabase 时，按部署手册把只能在托管环境验证的事项逐项复验（[ADMIN-US-270](../stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)，价值待证，决定上云时解锁）。
 

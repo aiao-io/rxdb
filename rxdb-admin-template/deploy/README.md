@@ -306,7 +306,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，评估 Realtime「只允许私有频道」。
 2. 把本手册的 8 步接进真实的发布流水线（CI 里执行同样的 Nx 命令，静态托管用预览部署 + promote 实现第 6～8 步），发布记录写到 CI 的制品或发布系统里。
-3. 在干净的 staging 项目上按发布顺序执行两次产品迁移并比对结构导出。按迁移文件及其 SHA-256 核对所用基线。`c2f99c8c4` 上的 CI 预演已验证 27 个迁移。[产品结构快照](evidence/local-preview-2026-12-07/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-07/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/47773404302)
+3. 在干净的 staging 项目上按发布顺序执行两次产品迁移并比对结构导出。按迁移文件及其 SHA-256 核对所用基线。`6d0adf143` 上的 CI 预演已验证 30 个迁移（含 ADMIN-US-279 的拒写触发器）。[产品结构快照](evidence/local-preview-2026-12-12/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-12/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/48925096433)
 
    将 `ADMIN_OWNER_DATABASE_URL` 和 `pg_dump` 的连接参数都指向该 staging 项目。使用结构快照头部所列版本的 `pg_dump`，从仓库根执行下列比对。输出字段 `secondMatchesFirst` 和 `firstMatchesBaseline` 分别对应二次迁移与仓库基线的结构一致性。
 
@@ -321,7 +321,7 @@ pnpm nx run rxdb-admin-template:migration-check
        > "$admin_migration_exports/$admin_migration_round/realtime.sql" || exit 1
    done
    pnpm nx run rxdb-admin-template:migration-schema-check -- \
-     rxdb-admin-template/deploy/evidence/local-preview-2026-12-07 \
+     rxdb-admin-template/deploy/evidence/local-preview-2026-12-12 \
      "$admin_migration_exports/first" "$admin_migration_exports/second"
    ```
 

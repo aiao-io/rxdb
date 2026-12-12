@@ -69,9 +69,11 @@ ADMIN-US-264 的最终回归通过 3,015 项协作单测、15 项 PostgreSQL 集
 
 提交 `1c8a72f3d` 再次通过发布预演。迁移报告的 9 项检查全通过，CI 制品中的产品结构 SQL 与仓库基线逐字节一致，27 个迁移的文件名、顺序和 SHA-256 也一致。部署方可用 `migration-schema-check` 核对托管 staging 的两次结构导出。[CI 制品记录](https://github.com/aiao-io/rxdb/actions/runs/47780057158) · [基线与比对命令](../deploy/README.md#10-上线前在真实环境要做的事)
 
+2026-12-12，提交 `6d0adf143` 在 CI 的全新环境再次通过发布验收（迁移核对、发布与失败注入、密钥检查、OTP、RLS、保留期、监控、回滚与规模九步全过）。迁移核对的 10 项检查全通过，新增的 `readOnlyGuardOnEveryProjection` 核对 15 个 `admin_*` 投影各有一个生效的拒写触发器（ADMIN-US-279）。基线换成这次的产品结构，30 个迁移的文件名、顺序与 SHA-256 与仓库一致。[CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/48925096433) · [结构基线](../deploy/evidence/local-preview-2026-12-12/ac1-product-schema.sql)
+
 ## 尚未证明
 
-- 混合写入与访客读取（[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，ADMIN-US-279～284）：ADMIN-US-279 已实现、待评审，AC#1～AC#3 与 AC#6 有故事层证据（一次性栈上经 PostgREST 的真实账号用例与数据库层集成用例），AC#4 的 React 全栈回归与 AC#5 的干净栈迁移核对和结构基线待补，见故事；其余五条未开工，没有任何故事层的验收证据。[混合写入设计验证记录](plans/mixed-write-verification.md)是立项之前在一次性栈上对设计疑点的验证，证据层是服务端引擎、PostgREST 与客户端协议，没有三端界面，不作为这些故事的验收。
+- 混合写入与访客读取（[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，ADMIN-US-280～284）：五条故事都未开工，没有任何故事层的验收证据（同批立项的 ADMIN-US-279 已交付，证据见故事）。[混合写入设计验证记录](plans/mixed-write-verification.md)是立项之前在一次性栈上对设计疑点的验证，证据层是服务端引擎、PostgREST 与客户端协议，没有三端界面，不作为这些故事的验收。
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。
 - 托管 Supabase 上的生产 SMTP 投递、发件域名、监控告警与备份 PITR：按 D-12 不是已交付故事的关闭条件，由 ADMIN-US-270 承载；本地自托管 Supabase 预演栈已验证真实 Auth 会话、邮件投递、RLS、双设备协作、PostgreSQL 原子合并、发布与回滚。
 
