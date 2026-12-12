@@ -10,6 +10,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "dependsOn": ["aiao-vscode:build"],
+      "inputs": ["default", "^production"],
       "options": {
         "command": "pnpm exec playwright test -c apps/aiao-vscode-e2e/workbench.config.ts",
         "cwd": "."

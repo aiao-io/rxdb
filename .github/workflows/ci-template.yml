@@ -96,6 +96,15 @@ jobs:
   # setup：affected 计算的**唯一**入口 + 最便宜的两个 fail-fast 门禁。
   # 下游 job 一律拿显式项目名跑 `run-many`，不再各自算一遍 affected ——
   # 既省掉 N 次 project graph 构建，也保证所有 job 看到的是同一个比较区间。
+  #
+  # affected 是**任务级**的（nx.json 不设 `affected.legacy`，Nx 24 默认）：
+  # `nx show projects --affected --withTarget=<t>` 只列出「<t> 任务的输入被本次 diff 触达」的项目，
+  # 判定用的就是任务 hash 的同一份输入计划（inputs / ^production / 依赖产物 / lockfile 按包细分）。
+  # 实测只改 packages/rxdb 的一个 spec：build 89→0、test 93→1、e2e 15→0、lint 113→1
+  # （typecheck 仍有 90：TS project references 让下游 typecheck 读上游的产物，Nx 按产物传递选中）。
+  # README 属于 production，改它仍会经 ^production 触达全部下游，这一点与 legacy 相同。
+  # 代价是 inputs 写窄了会漏测 —— 这与「写窄了会命中陈旧缓存」是同一个 bug，修 inputs，别回退 legacy。
+  # 排查某个任务为什么（没）被选中：`pnpm nx show projects --affected -t <target> --explain`。
   # ---------------------------------------------------------------------------
   setup:
     name: setup
@@ -103,6 +112,9 @@ jobs:
     timeout-minutes: 15
     outputs:
       check_projects: ${{ steps.plan.outputs.check_projects }}
+      lint_projects: ${{ steps.plan.outputs.lint_projects }}
+      typecheck_projects: ${{ steps.plan.outputs.typecheck_projects }}
+      spec_typecheck_projects: ${{ steps.plan.outputs.spec_typecheck_projects }}
       build_projects: ${{ steps.plan.outputs.build_projects }}
       test_projects: ${{ steps.plan.outputs.test_projects }}
       test_browser_projects: ${{ steps.plan.outputs.test_browser_projects }}
@@ -120,6 +132,7 @@ jobs:
       has_admin_e2e_shards: ${{ steps.plan.outputs.has_admin_e2e_shards }}
       has_rust: ${{ steps.plan.outputs.has_rust }}
       has_extras: ${{ steps.plan.outputs.has_extras }}
+      has_api_docs: ${{ steps.plan.outputs.has_api_docs }}
       code_changed: ${{ steps.plan.outputs.code_changed }}
       need_benchmark: ${{ steps.plan.outputs.need_benchmark }}
       desktop_chain_changed: ${{ steps.plan.outputs.desktop_chain_changed }}
@@ -361,10 +374,15 @@ jobs:
             LAZY_BACKEND_JSON='[]'
           fi
 
-          # lint / typecheck / spec-typecheck 合成一个 job 跑，项目集取并集
-          # （三者的 target 归属并不总是重合）。
+          # lint / typecheck / spec-typecheck 合成一个 job 跑，但三个 target **各跑各的项目集**：
+          # 任务级 affected 下三者的集合差得很远：只改 packages/rxdb 的一个 spec，lint 只有 rxdb 1 个，
+          # typecheck 却经 project references 传到 90 个、spec-typecheck 2 个。拿并集一把 run-many
+          # 会把 89 个没被触达的 lint 白跑一遍。并集只留给 has_checks 和 main 上的缓存预热。
           CHECK=$(jq -r -n --argjson a "$LINT_JSON" --argjson b "$TYPECHECK_JSON" --argjson c "$SPEC_TYPECHECK_JSON" \
             '($a + $b + $c) | unique | join(",")')
+          LINT=$(jq -r 'sort | join(",")' <<<"$LINT_JSON")
+          TYPECHECK=$(jq -r 'sort | join(",")' <<<"$TYPECHECK_JSON")
+          SPEC_TYPECHECK=$(jq -r 'sort | join(",")' <<<"$SPEC_TYPECHECK_JSON")
           BUILD=$(jq -r 'sort | join(",")' <<<"$BUILD_JSON")
           TEST=$(jq -r 'sort | join(",")' <<<"$TEST_JSON")
           TEST_BROWSER=$(jq -r 'sort | join(",")' <<<"$TEST_BROWSER_JSON")
@@ -408,13 +426,20 @@ jobs:
           TEST_MATRIX=$(node scripts/ci/plan-test-lanes.mjs --projects="$TEST" --memory-projects="$MEMORY")
           ACCEPTANCE_MATRIX=$(jq -c '{project: sort}' <<<"$ACCEPTANCE_JSON")
 
-          # PR 且改动落在 packages/ 或 benchmarks/ 时才跑基准门禁。
+          # PR 且基准门禁的三个任务被本次 diff 触达时才跑（约 23 分钟、占一个并发位）。
           # 在这里判定而不是在 benchmark job 里判定：不需要时整个 job 直接 skip，
           # 省一次 pnpm install，也不占免费额度里的并发位。
+          #
+          # 判据交给 Nx 的任务级 affected，不再是「diff 落在 packages/ 或 benchmarks/」：
+          # 旧路径过滤让任何一个包的任何改动都付一轮基准（只改 spec、或改 benchmarks 根本不依赖的
+          # rxdb-angular 也算），却漏掉 benchmarks 依赖的 modules/orbit。三个任务的 inputs 是
+          # default + ^production（benchmarks/project.json），只有 benchmarks 自身或其依赖树里的
+          # production 文件变了才会选中：实测 rxdb 的 spec / rxdb-angular 源码 → 不跑，
+          # rxdb 源码 / modules/orbit 源码 → 跑。
           NEED_BENCHMARK=false
-          if [ "${{ inputs.is_pr }}" = "true" ] && \
-             [ -n "$(git diff --name-only "origin/$BASE_REF...HEAD" -- 'packages/' 'benchmarks/')" ]; then
-            NEED_BENCHMARK=true
+          if [ "${{ inputs.is_pr }}" = "true" ]; then
+            BENCH_JSON=$(projects_json search-ci,bench-working-tree-ci,bench-sortable-batch)
+            NEED_BENCHMARK=$(jq -r 'length > 0' <<<"$BENCH_JSON")
           fi
 
           # 供 gate 做 affected 模式的兜底断言：改了产品代码却一个测试都没跑，
@@ -430,6 +455,9 @@ jobs:
 
           {
             echo "check_projects=$CHECK"
+            echo "lint_projects=$LINT"
+            echo "typecheck_projects=$TYPECHECK"
+            echo "spec_typecheck_projects=$SPEC_TYPECHECK"
             echo "build_projects=$BUILD"
             echo "test_projects=$TEST"
             echo "test_browser_projects=$TEST_BROWSER"
@@ -447,6 +475,7 @@ jobs:
             echo "has_admin_e2e_shards=$(jq -r 'any(.include[]; .playwrightProject != null)' <<<"$E2E_MATRIX")"
             echo "has_rust=$(nonempty "$RUST")"
             echo "has_extras=$(nonempty "$EXTRAS")"
+            echo "has_api_docs=$(jq -r 'length > 0' <<<"$API_DOCS_JSON")"
             echo "code_changed=$CODE_CHANGED"
             echo "need_benchmark=$NEED_BENCHMARK"
             echo "desktop_chain_changed=$DESKTOP_CHANGED"
@@ -461,7 +490,9 @@ jobs:
             echo
             echo "| job | num | projects |"
             echo "| --- | --- | --- |"
-            echo "| lint + typecheck | $(jq -r 'length' <<<"$LINT_JSON") | \`$CHECK\` |"
+            echo "| lint | $(jq -r 'length' <<<"$LINT_JSON") | \`$LINT\` |"
+            echo "| typecheck | $(jq -r 'length' <<<"$TYPECHECK_JSON") | \`$TYPECHECK\` |"
+            echo "| spec-typecheck | $(jq -r 'length' <<<"$SPEC_TYPECHECK_JSON") | \`$SPEC_TYPECHECK\` |"
             echo "| build | $(jq -r 'length' <<<"$BUILD_JSON") | \`$BUILD\` |"
             echo "| test | $(jq -r 'length' <<<"$TEST_JSON") | \`$TEST\` |"
             echo "| test-browser | $(jq -r 'length' <<<"$TEST_BROWSER_JSON") | \`$TEST_BROWSER\` |"
@@ -471,6 +502,8 @@ jobs:
             echo "| extras | $(jq -r 'length' <<<"$EXTRAS_JSON") | \`$EXTRAS\` |"
             echo
             echo "desktop_chain_changed: \`$DESKTOP_CHANGED\`（false 时 e2e (electron) / rust / audit-lazy-backend 不参与过滤）"
+            echo
+            echo "need_benchmark: \`$NEED_BENCHMARK\`"
 
             # job 名里只有 label（`test (rxdb-adapter-pglite +8)`），lane 序号只在
             # artifact 名里（`coverage-lane-t1`）。这张表是两者唯一的映射，
@@ -521,17 +554,31 @@ jobs:
         run: pnpm test-scripts
 
       # 不加 --nxBail：一次跑完能看到全部 lint/typecheck 错误，
-      # 而不是修一个再发现下一个。
+      # 而不是修一个再发现下一个。三个 target 分开跑也一样：前一个红了照跑后一个，最后统一退出码。
       #
       # spec-typecheck 挂在这里而不是单开 job：它就是 typecheck，只是换了个
       # tsconfig（dev-rxdb-angular 的 tsconfig.spec.json）。此前它不在任何
       # CI 命令的 target 列表里 —— 测试代码的类型错误一路无人拦截。
-      # run-many 对没有该 target 的项目是静默跳过，不需要单独筛项目集。
+      #
+      # 每个 target 只跑 setup 为它算出的项目集（任务级 affected，见 setup 的注释）。
+      # 空集直接跳过：`run-many -p ""` 会退化成全部项目。
       - name: Lint and typecheck
         if: needs.setup.outputs.has_checks == 'true'
         env:
-          PROJECTS: ${{ needs.setup.outputs.check_projects }}
-        run: pnpm exec nx run-many -t lint typecheck spec-typecheck -p "$PROJECTS" --output-style=stream --parallel=4
+          LINT_PROJECTS: ${{ needs.setup.outputs.lint_projects }}
+          TYPECHECK_PROJECTS: ${{ needs.setup.outputs.typecheck_projects }}
+          SPEC_TYPECHECK_PROJECTS: ${{ needs.setup.outputs.spec_typecheck_projects }}
+        run: |
+          set -uo pipefail
+          status=0
+          check() {
+            [ -n "$2" ] || return 0
+            pnpm exec nx run-many -t "$1" -p "$2" --output-style=stream --parallel=4 || status=1
+          }
+          check lint "$LINT_PROJECTS"
+          check typecheck "$TYPECHECK_PROJECTS"
+          check spec-typecheck "$SPEC_TYPECHECK_PROJECTS"
+          exit "$status"
 
   # ---------------------------------------------------------------------------
   # build 是唯一回写 Nx actions cache 的 job：多个 job 用同一个 key 写入只有第一个生效，
@@ -1219,9 +1266,12 @@ jobs:
       # 26 个 entryPoint —— 这个构建集只能从 typedoc.config.cjs 自己推，
       # 将来加 entryPoint 才会自动跟上，不用记得来改这里。
       #
-      # 这一步**无条件全量**，不跟 affected 走：只改了 3 个包时 TypeDoc 依然要读全部 26 个。
+      # api-docs 被选中时这一步**全量**，不跟 affected 收窄：只改了 3 个包时 TypeDoc 依然要读全部 26 个。
       # 这也正是它不能并进受 affected 收窄的 build job 的原因。
+      # api-docs 没被选中时整步跳过（约 2 分钟）：extras 里其余目标要么不读构建产物（check-doc-code
+      # 只核对包名与语法），要么自带 `dependsOn: build`，Nx 会按需建它们自己的那棵子树。
       - name: Build packages for TypeDoc
+        if: needs.setup.outputs.has_api_docs == 'true'
         run: |
           TYPEDOC_PKGS=$(node -p "require('./website/typedoc.config.cjs').entryPoints.map(p => p.replace('../packages/', '')).join(',')")
           echo "typedoc packages: $TYPEDOC_PKGS"
