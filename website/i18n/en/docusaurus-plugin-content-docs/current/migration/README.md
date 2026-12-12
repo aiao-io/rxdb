@@ -18,6 +18,7 @@ The summaries below are in English. The linked migration procedures are in Chine
 
 | Change                           | Action                                                                                                                                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package names                    | Upgrade `@aiao/rxdb` dependencies to `@aiao/rx`. [Package rename](/migration/package-rename.md)                                                                                                            |
 | Desktop storage                  | Replace `@aiao/rxdb-adapter-desktop` with the Electron or Tauri package for the host. [Desktop split](/migration/desktop-split.md)                                                                         |
 | Working tree and commit history  | Register `@aiao/rx-plugin-working-tree` before connecting. [Working tree split](/migration/working-tree-split.md)                                                                                          |
 | Tree entities and queries        | Import `TreeRepository` from `@aiao/rx-plugin-tree` and the bindings from the matching framework package. [Tree split](/migration/tree-split.md)                                                           |

@@ -5,13 +5,13 @@
 ## 现在的处境（一屏）
 
 - 发布由 owner 手工执行，发布时间由 owner 决定；没有自动发布 workflow。
-- 已发布基线为 `v0.0.28`（`23d8a098`），系统 schema 为 **7**；当前源码 schema 为 **8**，codec 均为 **1**。
-- 下一次发布必须是 **schema 7→8 的迁移发布**，桥接锚点为 `v0.0.28`。版本号与旧 bundle 隔离策略在发布前定案。
+- 已发布基线为 `v0.0.28`（`23d8a098`），系统 schema 为 **7**；当前源码 schema 为 **9**，codec 均为 **1**。
+- 下一次发布必须是 **schema 7→9 的迁移发布**，桥接锚点为 `v0.0.28`。`@aiao/rx@0.0.29` 为改名首发，旧 bundle 隔离策略在发布前定案。
 - `migration-release.json` 保留已发布 `0.0.28` 的原始声明（`normal`、升级位 false）；产物的 3→7 升级已在 CHANGELOG 追认。历史清单不追改为下一次发布。
 - 当前清单检查通过只说明历史声明可读取，不说明下一次迁移发布已就绪。开发、测试、合入不受发布时点阻塞。
 - 发布前必须跑绿 `pnpm run release:preflight`；该入口会禁用 Nx 构建缓存重建全部发布包，并把全包校验结果绑定到待发布提交和产物，当前已接入两个手工入口，待受控 registry 验收。
 
-基线可用 `git show v0.0.28:packages/rx/src/system/migration.ts`、当前 `RX_SYSTEM_SCHEMA_VERSION` 与 `RX_CHANGE_CODEC_VERSION` 复核；版本产物清单以对应 tag 与 registry 为准。
+基线可用 `git show v0.0.28:packages/rxdb/src/system/migration.ts`、当前 `RX_SYSTEM_SCHEMA_VERSION` 与 `RX_CHANGE_CODEC_VERSION` 复核；版本产物清单以对应 tag 与 registry 为准。
 
 ## 开项：版本漂移
 
@@ -36,7 +36,7 @@
 ### ③ 已知影响：系统 schema 号抬升之后，旧客户端打不开升级过的库
 
 `assertSupportedRxDBSystemVersions()` 在 `stored > supported` 时抛 `UnsupportedRxDBSystemVersionError`，早于迁移执行。
-下一次说明明确写 **7→8**：新客户端可以升级旧库，旧客户端不能重新打开已升到 8 的库，用户须升级客户端。
+下一次说明明确写 **7→9**：新客户端可以升级旧库，旧客户端不能重新打开已升到 9 的库，用户须升级客户端。
 迁移说明还要覆盖 table-set 参数等公开 API 变化，清单以 `requirements/api-baseline/` 对 `v0.0.28` 的差异为准。
 
 ### ④ BOM 四包的发布范围
@@ -48,13 +48,13 @@
 在同一 PR 中统一评审验证，发布仍以最终 main 与待发布提交为准。
 BOM 本机性能门禁见 [benchmarks/README](../benchmarks/README.md#bom-基准手动门禁)，不冒充共享 CI 已执行的性能证据。
 
-## 下一次发布：迁移发布（schema 7→8）
+## 下一次发布：迁移发布（schema 7→9）
 
 | 字段                                          | 要求                                                                                                  |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `release.kind`                                | `migration`                                                                                           |
-| `release.version`                             | 与包版本、`v<version>` tag 一致；先 dry-run 并核对 registry，再由 owner 确定最终版本                  |
-| `release.systemSchemaUpgrade`                 | `true`（7→8）                                                                                         |
+| `release.version`                             | `0.0.29`，与新包版本和 `v0.0.29` tag 一致。先 dry-run 并核对 registry                                 |
+| `release.systemSchemaUpgrade`                 | `true`（7→9）                                                                                         |
 | `release.changeCodecUpgrade`                  | `false`（codec 仍为 1）                                                                               |
 | `bridge.tag` / `bridge.version`               | `v0.0.28` / `0.0.28`，tag 存在且为待发布提交的祖先                                                    |
 | `oldBundlePolicy.strategy`                    | `force-update` / `cache-invalidation` / `server-version` / `database-namespace` 四选一，待 owner 定案 |
@@ -89,7 +89,7 @@ CHANGELOG 从 `v0.0.28` 起量。自动生成结果须人工复核：规范提�
 
 ## 执行顺序
 
-1. owner 确定版本号、旧 bundle 策略与最低版本，确认隔离措施实际可用。
+1. owner 核对 `0.0.29` 的发布版本与库存，确定旧 bundle 策略与最低版本并验证隔离措施。
 2. 更新包版本、`RX_VERSION`、lockfile、迁移清单和 CHANGELOG；重新生成包组合知识并提交最终待发布内容。
 3. 在最终待发布提交上跑绿 `pnpm test-all`，完成受支持入口的消费者检查。之后源码、清单或产物变化都使旧证据失效，需要相应复验。
 4. 对最终待发布提交运行下方门禁。核对 tag、包版本、系统常量、发布清单和 tarball 的一致性，确认工作区干净。

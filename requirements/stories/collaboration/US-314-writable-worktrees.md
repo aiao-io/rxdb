@@ -93,7 +93,7 @@ INVEST 检查清单:
 ### 当前存储与分支合同
 
 - 系统 schema 8；已发布基线为 schema 7，下一次发布必须完成 7 → 8 的真实迁移门禁，见
-  [release-plan](../../release-plan.md#下一次发布迁移发布schema-78)。故事代码交付不代替发布验收。
+  [release-plan](../../release-plan.md#下一次发布迁移发布schema-79)。故事代码交付不代替发布验收。
 - 库内影子表是选定方案，分库方案的否决理由见 [存储方案](US-314-storage-options.md)。主表集保留旧物理名；
   SQLite 影子表加表集后缀，PGlite 使用影子 schema。物理名只从适配器表名解析器产生，系统表、QueryCache 和无日志实体共享。
 - `WorktreeTableSet.heldBranchWhere` 决定实例当前分支。`RxDBBranch.activeKey` 区分主检出位哨兵和可写检出位持有键；

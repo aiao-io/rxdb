@@ -1,35 +1,21 @@
-# @aiao/rxdb-* → @aiao/rx-* 包改名迁移
+# @aiao/rxdb → @aiao/rx 包改名迁移
 
-1.0 发布起，`@aiao` 作用域下所有 `rxdb` 前缀的包统一改名为 `rx` 前缀：
+改名首发为 `0.0.29`。升级时把 `@aiao/rxdb` 及下表列出的依赖改成新包名。
 
-| 旧包名                                              | 新包名                                            |
-| --------------------------------------------------- | ------------------------------------------------- |
-| `@aiao/rxdb`                                        | `@aiao/rx`                                        |
-| `@aiao/rxdb-angular` / `-react` / `-vue`            | `@aiao/rx-angular` / `-react` / `-vue`            |
-| `@aiao/rxdb-adapter-*`                              | `@aiao/rx-adapter-*`                              |
-| `@aiao/rxdb-plugin-*`                               | `@aiao/rx-plugin-*`                               |
-| `@aiao/rxdb-model` / `-angular` / `-react` / `-vue` | `@aiao/rx-model` / `-angular` / `-react` / `-vue` |
-| `@aiao/rxdb-admin` / `-angular` / `-react` / `-vue` | `@aiao/rx-admin` / `-angular` / `-react` / `-vue` |
-| `@aiao/rxdb-client-generator`                       | `@aiao/rx-client-generator`                       |
-| `@aiao/rxdb-test`                                   | `@aiao/rx-test`                                   |
+| 旧包名                                                           | 新包名                                                         |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- |
+| `@aiao/rxdb`                                                     | `@aiao/rx`                                                     |
+| `@aiao/rxdb-{angular,react,vue}`                                 | `@aiao/rx-{angular,react,vue}`                                 |
+| `@aiao/rxdb-adapter-*`                                           | `@aiao/rx-adapter-*`                                           |
+| `@aiao/rxdb-plugin-*`                                            | `@aiao/rx-plugin-*`                                            |
+| `@aiao/rxdb-{model,admin,i18n}` 及其 `-angular/-react/-vue` 绑定 | `@aiao/rx-{model,admin,i18n}` 及其 `-angular/-react/-vue` 绑定 |
+| `@aiao/rxdb-{client-generator,devtools,taro,test}`               | `@aiao/rx-{client-generator,devtools,taro,test}`               |
 
-旧包名不再发布新版本；`rxdb-devtools-panel`、`rxdb-devtools-extension`、`rxdb-admin-template-*` 保持原名。
-
-## 哪些不变
-
-- **公开 API 名**：`RxDB`、`RxDBBranch`、`rxDBPluginSync` 等类、函数与类型名不变，只改 `import` 的包路径。
-- **持久化格式**：数据库文件名、系统表（`rxdb_change`、`rxdb_migration` 等）、Web Lock 名（`rxdb-sqlite-storage:<key>`）、临时文件后缀（`.rxdb-tmp`）、桌面数据目录（`rxdb-data/`、`rxdb-files/`）都不变，升级包名不会丢失数据。
-- **运行时键**：`rxdb.config.*` 配置键、`rxdb:US-*` 能力编号、`rxdb_demo-*` 应用 ID 等保持不变。
+Admin 模板 `@aiao/rxdb-admin-template-*`、`rxdb-devtools-extension` 和内部模块 `@modules/rxdb-devtools-panel` 沿用各自的包名。`@aiao/rxdb-adapter-desktop` 用户按[桌面适配器拆分](/migration/desktop-split.md)选择 Electron 或 Tauri 包。
 
 ## 迁移步骤
 
-1. 把 `package.json` 里的依赖从旧包名改成新包名（对照上表）。
-2. 把源码里 `from '@aiao/rxdb...'` 的 import 改成 `'@aiao/rx...'`。一次性替换可用：
-
-   ```bash
-   grep -rl "@aiao/rxdb" src | xargs sed -i '' 's/@aiao\/rxdb/@aiao\/rx/g'
-   ```
-
-   注意保留 `@aiao/rxdb-devtools-panel`、`@aiao/rxdb-devtools-extension` 与 `@aiao/rxdb-admin-template-*`（这三个包未改名）。
-
-3. 重新安装依赖并跑一次类型检查；API 名未变，业务代码无需其他改动。
+1. 按表更新 `package.json`。改名的包使用同一发布批次的版本。
+2. 更新源码的 `import`、配置中的包路径和包的子路径引用。继续用 `RxDB`、`RxDBBranch`、`rxDBPluginSync` 等公开标识符。
+3. 重新安装依赖，运行类型检查和测试。数据库路径、系统表 `rxdb_change`、`rxdb_migration` 和配置键 `rxdb.config.*` 沿用原值。
+4. 升级前备份数据库并更新所有共享同一数据库的客户端。这次发布把系统 schema 从 7 升到 9，旧客户端无法打开升级后的数据库。
