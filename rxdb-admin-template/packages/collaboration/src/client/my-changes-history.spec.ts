@@ -664,9 +664,7 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     expect(document.activeElement).toBe(value.q('history-restore'));
     value.q('history-restore')!.click();
     await flush();
-    document
-      .querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!
-      .dispatchEvent(new Event('cancel'));
+    document.querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!.dispatchEvent(new Event('cancel'));
     expect(document.activeElement).toBe(value.q('history-restore'));
   });
 
