@@ -1336,7 +1336,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     node.dataset['action'] = pull ? 'pull' : 'push';
     node.setAttribute(
       'aria-label',
-      syncActionName({ action: pull ? 'pull' : 'push', pushable: state.pushable, pullable: state.pullable })
+      syncActionName(
+        { action: pull ? 'pull' : 'push', pushable: state.pushable, pullable: state.pullable },
+        node.textContent ?? ''
+      )
     );
     // 推送按钮上不写还有几项修改（2026-12-11 用户拍板：条数看页签、顶栏与侧栏上的徽标）；拉取按钮上写要拉取几个版本
     if (pull && state.pullable) node.append(countBadge('↓', state.pullable, 'my-changes-pullable-count'));

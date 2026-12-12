@@ -737,7 +737,7 @@ test('详情里的记录显示名是链接：新增与修改的那两行各点�
   await createRecord(page, '资产分类', { 分类名: '新类别' });
   await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公设备'] });
   for (const [operation, name] of [
-    ['insert', '新分类'],
+    ['insert', '新类别'],
     ['update', '办公设备']
   ] as const) {
     await openMyChanges(page);

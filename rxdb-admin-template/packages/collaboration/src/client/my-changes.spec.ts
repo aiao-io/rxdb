@@ -622,6 +622,10 @@ describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）
     set({ pullable: 0, round: 1 });
     expect(q('my-changes-action')?.dataset['action']).toBe('push');
     expect(q('my-changes-action')?.textContent).toBe('推送到 调整报价');
+    // 读屏名称以看得见的文字开头（WCAG 2.5.3 标签在名称里，axe 的 label-content-name-mismatch），后面仍带着两个数
+    expect(q('my-changes-action')?.getAttribute('aria-label')).toBe(
+      '推送到 调整报价：待推送 2 条记录，待拉取 0 个版本'
+    );
     expect(q('my-changes-pullable-count')).toBeNull();
     expect(q('my-changes-pushable-count')).toBeNull();
   });

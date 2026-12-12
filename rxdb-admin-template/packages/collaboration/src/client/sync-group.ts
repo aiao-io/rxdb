@@ -78,17 +78,22 @@ export function syncActionReason(
 }
 
 /**
- * 同步按钮的可访问名称：动作名加带单位的待推送与待拉取（紧凑形态下只剩图标与徽标，靠它读出）。
+ * 同步按钮的可访问名称：按钮上看得见的文字（默认是动作名）加带单位的待推送与待拉取（紧凑形态下只剩图标与徽标，靠它读出）。
+ * 名称以看得见的文字开头，语音控制按看到的字就能点到（WCAG 2.5.3）。
  *
  * @param state - 内核快照
+ * @param face - 按钮上看得见的文字（已翻译），例如推送框的「推送到 〈分支〉」；不给时是动作名
  * @returns 已翻译的名称
  */
-export function syncActionName(state: Pick<SyncWorkbenchState, 'action' | 'pushable' | 'pullable'>): string {
+export function syncActionName(
+  state: Pick<SyncWorkbenchState, 'action' | 'pushable' | 'pullable'>,
+  face = tx(actionFaces[state.action].label)
+): string {
   const counts =
     state.pullable === null ?
       tx('待推送 {v0} 条记录，待拉取尚未检查', { v0: state.pushable })
     : tx('待推送 {v0} 条记录，待拉取 {v1} 个版本', { v0: state.pushable, v1: state.pullable });
-  return tx('{v0}：{v1}', { v0: tx(actionFaces[state.action].label), v1: counts });
+  return tx('{v0}：{v1}', { v0: face, v1: counts });
 }
 
 /** 同步失败或拉取带来新版本时显示结果。 */
