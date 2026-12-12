@@ -1,15 +1,17 @@
 # RxDBConstraintDriftError
 
-Defined in: [rx/src/RxDBError.ts:448](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L448)
+Defined in: [rx/src/RxDBError.ts:460](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L460)
 
 已有表上的存储约束与实体元数据声明不一致（US-030，`init()` 时抛出）。
 
 ## Remarks
 
 漂移检查是只读比对：元数据确定性生成的约束名集合与数据库目录里实际的同类对象集合，
-缺失与多余分别列出。比对纳入三类：`ck_` CHECK、`uq_` 条件唯一索引、`ex_` 区间排他
-（PG 是 `EXCLUDE` 约束，SQLite 是它的 `_i` / `_u` 两个触发器）。不自动补建——补建由用户写进
-`migrations`，它恰好排在漂移检查之前执行；用户迁移补上后再 `init()` 即通过（AC#10）。
+缺失与多余分别列出。比对纳入：`ck_` CHECK、`uq_` 条件唯一索引、`ex_` 区间排他
+（PG 是 `EXCLUDE` 约束，SQLite 是它的 `_i` / `_u` 两个触发器）、`gc_` 生成列与 `sx_` 高级索引。
+不自动补建——补建由用户写进 `migrations`，它恰好排在漂移检查之前执行；用户迁移补上后再
+`init()` 即通过（AC#10）。这些前缀是托管对象的保留命名空间：库里未声明的同前缀对象（包括
+用户自建的存量列 / 索引）一律算多余，消息会点名前缀并给出改名、删除或补声明的处理方式。
 
 外键约束、`idx_` 普通索引、系统 CRUD 触发器与 FTS 触发器都不在比对范围（AC#16）。
 
@@ -41,11 +43,12 @@ new RxDBConstraintDriftError(
    tableName,
    missing,
    extra,
-   tableMissing?
+   tableMissing?,
+   changed?
 ): RxDBConstraintDriftError;
 ```
 
-Defined in: [rx/src/RxDBError.ts:451](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L451)
+Defined in: [rx/src/RxDBError.ts:463](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L463)
 
 #### Parameters
 
@@ -56,6 +59,7 @@ Defined in: [rx/src/RxDBError.ts:451](https://github.com/aiao-io/rx/blob/167a80d
 | `missing`       | readonly `string`[] | `undefined`   | 元数据声明了、库里没有的约束名                               |
 | `extra`         | readonly `string`[] | `undefined`   | 库里存在、元数据没声明的约束名                               |
 | `tableMissing?` | `boolean`           | `false`       | 表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名 |
+| `changed?`      | readonly `string`[] | `[]`          | 名称相同但实际列、表达式、方法或生成模式不符的存储对象       |
 
 #### Returns
 
@@ -73,11 +77,23 @@ Defined in: [rx/src/RxDBError.ts:451](https://github.com/aiao-io/rx/blob/167a80d
 cause?: unknown;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
 [`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+
+---
+
+### changed \{#changed\}
+
+```ts
+readonly changed: readonly string[] = [];
+```
+
+Defined in: [rx/src/RxDBError.ts:475](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L475)
+
+名称相同但实际列、表达式、方法或生成模式不符的存储对象
 
 ---
 
@@ -87,7 +103,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly code: "RX_CONSTRAINT_DRIFT";
 ```
 
-Defined in: [rx/src/RxDBError.ts:449](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L449)
+Defined in: [rx/src/RxDBError.ts:461](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L461)
 
 ---
 
@@ -97,7 +113,7 @@ Defined in: [rx/src/RxDBError.ts:449](https://github.com/aiao-io/rx/blob/167a80d
 readonly entity: string;
 ```
 
-Defined in: [rx/src/RxDBError.ts:453](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L453)
+Defined in: [rx/src/RxDBError.ts:465](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L465)
 
 发生漂移的实体名（元数据里的 `name`）
 
@@ -109,7 +125,7 @@ Defined in: [rx/src/RxDBError.ts:453](https://github.com/aiao-io/rx/blob/167a80d
 readonly extra: readonly string[];
 ```
 
-Defined in: [rx/src/RxDBError.ts:459](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L459)
+Defined in: [rx/src/RxDBError.ts:471](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L471)
 
 库里存在、元数据没声明的约束名
 
@@ -121,7 +137,7 @@ Defined in: [rx/src/RxDBError.ts:459](https://github.com/aiao-io/rx/blob/167a80d
 message: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -135,7 +151,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly missing: readonly string[];
 ```
 
-Defined in: [rx/src/RxDBError.ts:457](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L457)
+Defined in: [rx/src/RxDBError.ts:469](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L469)
 
 元数据声明了、库里没有的约束名
 
@@ -147,7 +163,7 @@ Defined in: [rx/src/RxDBError.ts:457](https://github.com/aiao-io/rx/blob/167a80d
 name: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -161,7 +177,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 stack?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -175,7 +191,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly tableMissing: boolean = false;
 ```
 
-Defined in: [rx/src/RxDBError.ts:461](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L461)
+Defined in: [rx/src/RxDBError.ts:473](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L473)
 
 表本身在目录里不存在（缺表），与「有表但约束不一致」分开点名
 
@@ -187,7 +203,7 @@ Defined in: [rx/src/RxDBError.ts:461](https://github.com/aiao-io/rx/blob/167a80d
 readonly tableName: string;
 ```
 
-Defined in: [rx/src/RxDBError.ts:455](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDBError.ts#L455)
+Defined in: [rx/src/RxDBError.ts:467](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/RxDBError.ts#L467)
 
 发生漂移的表名（元数据里的 `tableName`）
 
@@ -199,7 +215,7 @@ Defined in: [rx/src/RxDBError.ts:455](https://github.com/aiao-io/rx/blob/167a80d
 static stackTraceLimit: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -223,7 +239,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -292,7 +308,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

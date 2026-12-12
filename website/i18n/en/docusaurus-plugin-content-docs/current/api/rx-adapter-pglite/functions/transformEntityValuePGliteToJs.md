@@ -4,7 +4,7 @@
 function transformEntityValuePGliteToJs(metadata, entity): Record<string, unknown>;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:825](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L825)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:853](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L853)
 
 将实体对象中的所有值从 PGlite 格式转换为 JS 类型
 主要用于 RxDBChange 表的 patch/inversePatch 字段

@@ -4,7 +4,7 @@
 function sqliteLoad(dbName, options): Promise<SQLiteDBCore>;
 ```
 
-Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:208](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L208)
+Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:134](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L134)
 
 加载并初始化 @subframe7536/sqlite-wasm
 
@@ -24,4 +24,4 @@ Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:208](https://github
 ## Remarks
 
 `opfs` 打开失败为 `SQLITE_CANTOPEN` 时退避重试：整页刷新时上一个页面可能还占着库文件的同步访问句柄
-（见 [openOpfsWithRetry](/api/rx-adapter-sqlite-core/functions/openOpfsWithRetry.md)）。每次重试都新建 VFS 与连接，失败那次的句柄先交出去；配置类错误在打开之前就抛出，不重试。
+（见 `openOpfsWithRetry`）。每次重试都新建 VFS 与连接，失败那次的句柄先交出去；配置类错误在打开之前就抛出，不重试。

@@ -4,7 +4,7 @@
 function get_sql_value(value): string | number | bigint | boolean | number[] | Date | Uint8Array<ArrayBufferLike>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:565](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L565)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:567](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L567)
 
 获取 SQL 值表示
 

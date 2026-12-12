@@ -1,6 +1,6 @@
 # EntityManager
 
-Defined in: [rx/src/entity/entity-manager.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L89)
+Defined in: [rx/src/entity/entity-manager.ts:90](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L90)
 
 实体管理器
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/entity/entity-manager.ts:89](https://github.com/aiao-io/rx/b
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L126)
+Defined in: [rx/src/entity/entity-manager.ts:127](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L127)
 
 RxDB实例，提供数据库访问和事件分发
 
@@ -35,7 +35,7 @@ RxDB实例，提供数据库访问和事件分发
 addEntityCache<T>(entity): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:389](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L389)
+Defined in: [rx/src/entity/entity-manager.ts:390](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L390)
 
 添加实体到缓存
 将实体实例添加到对应类型的缓存映射中
@@ -71,7 +71,7 @@ Defined in: [rx/src/entity/entity-manager.ts:389](https://github.com/aiao-io/rx/
 cleanAllCache(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:263](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L263)
+Defined in: [rx/src/entity/entity-manager.ts:264](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L264)
 
 清理所有缓存
 
@@ -92,7 +92,7 @@ Defined in: [rx/src/entity/entity-manager.ts:263](https://github.com/aiao-io/rx/
 create<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:592](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L592)
+Defined in: [rx/src/entity/entity-manager.ts:594](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L594)
 
 创建实体
 在数据库中创建新实体，并分发相关事件
@@ -131,7 +131,7 @@ createEntityRef<T>(
 ): EntityInstanceType<T>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:326](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L326)
+Defined in: [rx/src/entity/entity-manager.ts:327](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L327)
 
 创建实体引用
 根据提供的数据创建或获取实体实例，并设置其状态
@@ -165,7 +165,7 @@ Defined in: [rx/src/entity/entity-manager.ts:326](https://github.com/aiao-io/rx/
 destroy(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:290](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L290)
+Defined in: [rx/src/entity/entity-manager.ts:291](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L291)
 
 销毁管理器并解除实体类绑定
 
@@ -192,7 +192,7 @@ getEntityRef<T>(EntityType, id):
   | undefined;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:356](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L356)
+Defined in: [rx/src/entity/entity-manager.ts:357](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L357)
 
 获取实体引用
 从缓存中获取指定ID的实体实例
@@ -225,7 +225,7 @@ Defined in: [rx/src/entity/entity-manager.ts:356](https://github.com/aiao-io/rx/
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:695](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L695)
+Defined in: [rx/src/entity/entity-manager.ts:697](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L697)
 
 获取实体仓库
 获取指定实体类型的仓库实例
@@ -257,7 +257,7 @@ Defined in: [rx/src/entity/entity-manager.ts:695](https://github.com/aiao-io/rx/
 hasEntityRef<T>(EntityType, id): boolean;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:372](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L372)
+Defined in: [rx/src/entity/entity-manager.ts:373](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L373)
 
 检查实体是否在缓存中
 判断指定ID的实体是否已在缓存中初始化
@@ -289,7 +289,7 @@ Defined in: [rx/src/entity/entity-manager.ts:372](https://github.com/aiao-io/rx/
 init(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:130](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L130)
+Defined in: [rx/src/entity/entity-manager.ts:131](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L131)
 
 #### Returns
 
@@ -303,7 +303,7 @@ Defined in: [rx/src/entity/entity-manager.ts:130](https://github.com/aiao-io/rx/
 instantiate<T>(EntityType, initData?): InstanceType<T>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:308](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L308)
+Defined in: [rx/src/entity/entity-manager.ts:309](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L309)
 
 在当前数据库上下文中构造实体。
 多个数据库共用一个 Entity class 时，直接 `new Entity()` 无法判断目标数据库，
@@ -334,7 +334,7 @@ Defined in: [rx/src/entity/entity-manager.ts:308](https://github.com/aiao-io/rx/
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:511](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L511)
+Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L512)
 
 批量修改实体（创建/更新/删除）
 
@@ -383,7 +383,7 @@ notifyExternalUpdate<T>(
 ): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:658](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L658)
+Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L660)
 
 通知外部更新
 当通过 rawQuery 等方式绕过 ORM 直接修改数据库后，
@@ -448,7 +448,7 @@ Defined in: [rx/src/entity/entity-manager.ts:658](https://github.com/aiao-io/rx/
 reindexEntityCache<T>(entity, previousId): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:411](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L411)
+Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L412)
 
 主键写入后重建身份缓存索引
 
@@ -489,7 +489,7 @@ Defined in: [rx/src/entity/entity-manager.ts:411](https://github.com/aiao-io/rx/
 remove<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:554](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L554)
+Defined in: [rx/src/entity/entity-manager.ts:556](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L556)
 
 删除实体
 从数据库中删除实体，并分发相关事件
@@ -524,7 +524,7 @@ Defined in: [rx/src/entity/entity-manager.ts:554](https://github.com/aiao-io/rx/
 removeEntityCache<T>(entity): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:426](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L426)
+Defined in: [rx/src/entity/entity-manager.ts:427](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L427)
 
 从缓存中删除实体
 将实体实例从缓存映射中移除
@@ -553,7 +553,7 @@ Defined in: [rx/src/entity/entity-manager.ts:426](https://github.com/aiao-io/rx/
 removeMany<T>(entities): Promise<any[]>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:494](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L494)
+Defined in: [rx/src/entity/entity-manager.ts:495](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L495)
 
 批量删除
 
@@ -581,7 +581,7 @@ Defined in: [rx/src/entity/entity-manager.ts:494](https://github.com/aiao-io/rx/
 reset<T>(data): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:576](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L576)
+Defined in: [rx/src/entity/entity-manager.ts:578](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L578)
 
 重置实体
 
@@ -617,7 +617,7 @@ Defined in: [rx/src/entity/entity-manager.ts:576](https://github.com/aiao-io/rx/
 resetForWorktreeTableSet(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:248](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L248)
+Defined in: [rx/src/entity/entity-manager.ts:249](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L249)
 
 本实例换挂表集之后（US-314 B1.4）：清掉实体身份缓存，让全部活查询重跑；仓储与订阅原样保留。
 
@@ -639,7 +639,7 @@ Defined in: [rx/src/entity/entity-manager.ts:248](https://github.com/aiao-io/rx/
 save<T>(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:439](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L439)
+Defined in: [rx/src/entity/entity-manager.ts:440](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L440)
 
 保存实体
 根据实体状态决定是创建新实体还是更新现有实体
@@ -671,7 +671,7 @@ Defined in: [rx/src/entity/entity-manager.ts:439](https://github.com/aiao-io/rx/
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:474](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L474)
+Defined in: [rx/src/entity/entity-manager.ts:475](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L475)
 
 批量保存
 
@@ -699,7 +699,7 @@ Defined in: [rx/src/entity/entity-manager.ts:474](https://github.com/aiao-io/rx/
 update<T>(data): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:613](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-manager.ts#L613)
+Defined in: [rx/src/entity/entity-manager.ts:615](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/entity-manager.ts#L615)
 
 更新实体
 在数据库中更新实体，只更新已修改的属性，并分发相关事件

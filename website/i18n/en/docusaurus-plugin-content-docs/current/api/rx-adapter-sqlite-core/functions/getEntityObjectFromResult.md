@@ -4,7 +4,7 @@
 function getEntityObjectFromResult<T>(metadata, columns, rows, opts?): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:644](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L644)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:660](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L660)
 
 从查询结果行创建实体对象
 

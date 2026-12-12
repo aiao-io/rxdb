@@ -66,7 +66,7 @@ const row = await worktrees.add('feature');
 await worktrees.mount(row.id);
 ```
 
-打开只读检出位得到的视图放进 `shallowRef`（RxDB 实例的私有字段过不了深层响应式代理），再在子组件里把 `view.rxdb`
+打开只读检出位得到的视图放进 `shallowRef`（AiaoRX 实例的私有字段过不了深层响应式代理），再在子组件里把 `view.rxdb`
 交给 `provideRxDB()`，里面的查询 composable 与 rx-model 的实体列表照用：
 
 ```ts

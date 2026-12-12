@@ -4,7 +4,7 @@
 function cleanupIncompleteSqliteRestore(input): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:781](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L781)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:792](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L792)
 
 清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 

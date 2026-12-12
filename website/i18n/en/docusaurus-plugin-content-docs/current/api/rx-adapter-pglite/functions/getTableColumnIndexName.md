@@ -4,7 +4,7 @@
 function getTableColumnIndexName(metadata, property): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:297](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L297)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:310](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L310)
 
 获取表列索引名称
 

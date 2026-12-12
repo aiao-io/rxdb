@@ -1,6 +1,6 @@
 # WorktreeTableSetSeed
 
-Defined in: [rx/src/system/worktree-table-set.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L26)
+Defined in: [rx/src/system/worktree-table-set.ts:27](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/worktree-table-set.ts#L27)
 
 建一套可写检出位的表时铺进去的数据（US-314 B1.5），见适配器的 `createWorktreeTableSet`。
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:26](https://github.com/aiao-io/
 readonly actions: SwitchVersionActions;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L35)
+Defined in: [rx/src/system/worktree-table-set.ts:36](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/worktree-table-set.ts#L36)
 
 主检出位所在分支走到持有分支的增量。
 
@@ -32,6 +32,6 @@ Defined in: [rx/src/system/worktree-table-set.ts:35](https://github.com/aiao-io/
 readonly branchId: string;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/worktree-table-set.ts#L28)
+Defined in: [rx/src/system/worktree-table-set.ts:29](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/worktree-table-set.ts#L29)
 
 持有分支：此后这套表上的写记在它名下

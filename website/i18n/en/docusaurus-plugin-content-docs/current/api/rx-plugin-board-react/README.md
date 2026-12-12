@@ -1,6 +1,6 @@
 # React 看板
 
-`BoardView` 消费已连接的看板 RxDB 实例。应用入口同时加载发布包的样式：
+`BoardView` 消费已连接的看板 AiaoRX 实例。应用入口同时加载发布包的样式：
 
 ```ts
 import { BoardView } from '@aiao/rx-plugin-board-react';

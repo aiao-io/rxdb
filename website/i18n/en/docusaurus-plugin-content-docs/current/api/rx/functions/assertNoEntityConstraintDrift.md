@@ -4,7 +4,7 @@
 function assertNoEntityConstraintDrift(report): void;
 ```
 
-Defined in: [rx/src/system/constraint-drift.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L97)
+Defined in: [rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/constraint-drift.ts#L106)
 
 断言一张实体表没有约束漂移。
 

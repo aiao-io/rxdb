@@ -12,6 +12,8 @@
 - 复核时 npm `@aiao/rxdb` 的 `latest` 为 `0.0.28`，`@aiao/rx` 的 `latest` 端点返回 404。GitHub 的仓库仍为 `aiao-io/rxdb`。`rx.aiao.io` 和 `rxdb.aiao.io` 都返回 200，旧域名的 301 仍待验收。
 - `packages/` 的 69 份包清单里已无 `@aiao/rxdb` 前缀。BOM 打包报告按改名后的产物重生成，五个入口均通过体积预算。仍使用旧名的 Admin 模板和 DevTools 静态资源属于 §2 的应用豁免。
 - 本机通过 49 条迁移发布门禁测试、680 条脚本测试和 43 条 Tauri DevTools 原生冒烟。API 面与包组合审计通过。与 `origin/main` 对照的 11 组三框架、33 份公开 API 基线在常量名归一后相同。
+- `website:build` 生成了中英文迁移页。英文 API 快照更新 228 页、新增 292 个文件，含 BOM 四包。`rx-plugin-bom:test` 单独复跑通过 1565 条。第一次 `pnpm test-all` 报出 React 旧选择器并在 BOM 浏览器任务卡住，修正后两项分别复验通过。全量门禁仍需完成。
+- Graphify 已重建本地代码图 `graphify-out/graph.json`，含 141,825 个节点和 294,065 条边。本次生成未做社区聚类。
 - 发布按 [发布计划](release-plan.md) 执行。旧 bundle 隔离策略由 owner 确定并实际落地后，再随发版提交填写迁移声明，校验产物并发布 `0.0.29`。随后验收新包、打标签并废弃对应的旧包。
 
 ## 1. 实测结论（第 0 步已完成）
@@ -188,7 +190,7 @@ apps/（nx 项目名与目录）：
 - [ ] `@aiao/rx` 全系发布成功；`@aiao/rxdb` 全系 deprecated 且提示指向新名；打了 v 标签
 - [ ] 文档站 rx.aiao.io 可访问，旧域名 301
 - [ ] 下游产品（desktop / model-design 等）升级后 e2e 通过
-- [ ] graphify 知识图谱已重建
+- [x] Graphify 本地代码图已重建。
 
 ## 8. 盘点审计修正（2026-12-04，7 区并行 + 逐条裁定）
 

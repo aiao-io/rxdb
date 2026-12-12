@@ -1,6 +1,6 @@
 # RxDBOptions
 
-Defined in: [rx/src/rx.interface.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L84)
+Defined in: [rx/src/rx.interface.ts:85](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L85)
 
 RxDB 顶层配置
 
@@ -16,7 +16,7 @@ RxDB 顶层配置
 context?: RxDBContext;
 ```
 
-Defined in: [rx/src/rx.interface.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L188)
+Defined in: [rx/src/rx.interface.ts:192](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L192)
 
 环境上下文
 
@@ -31,7 +31,7 @@ Defined in: [rx/src/rx.interface.ts:188](https://github.com/aiao-io/rx/blob/167a
 dbName: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L92)
+Defined in: [rx/src/rx.interface.ts:93](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L93)
 
 数据库名称
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/rx.interface.ts:92](https://github.com/aiao-io/rx/blob/167a8
 entities: EntityType[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L101)
+Defined in: [rx/src/rx.interface.ts:102](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L102)
 
 所有实体
 
@@ -58,13 +58,25 @@ Defined in: [rx/src/rx.interface.ts:101](https://github.com/aiao-io/rx/blob/167a
 
 ---
 
+### entityStorage? \{#entitystorage\}
+
+```ts
+entityStorage?: readonly EntityStorageOverride[];
+```
+
+Defined in: [rx/src/rx.interface.ts:164](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L164)
+
+本实例的只读生成列与非唯一加速索引；构造时校验快照，不改实体类元数据。
+
+---
+
 ### identity? \{#identity\}
 
 ```ts
 identity?: RxDBIdentity;
 ```
 
-Defined in: [rx/src/rx.interface.ts:180](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L180)
+Defined in: [rx/src/rx.interface.ts:184](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L184)
 
 本地库所属的身份（US-035）
 
@@ -92,7 +104,7 @@ Defined in: [rx/src/rx.interface.ts:180](https://github.com/aiao-io/rx/blob/167a
 migrations?: MigrationType[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:135](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L135)
+Defined in: [rx/src/rx.interface.ts:136](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L136)
 
 升级脚本
 
@@ -107,7 +119,7 @@ Defined in: [rx/src/rx.interface.ts:135](https://github.com/aiao-io/rx/blob/167a
 multiInstance?: boolean;
 ```
 
-Defined in: [rx/src/rx.interface.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L110)
+Defined in: [rx/src/rx.interface.ts:111](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L111)
 
 是否启用多个 JavaScript realm 之间的数据库事件协调。
 
@@ -124,7 +136,7 @@ Defined in: [rx/src/rx.interface.ts:110](https://github.com/aiao-io/rx/blob/167a
 readOnly?: boolean;
 ```
 
-Defined in: [rx/src/rx.interface.ts:127](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L127)
+Defined in: [rx/src/rx.interface.ts:128](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L128)
 
 只读实例
 
@@ -149,7 +161,7 @@ Defined in: [rx/src/rx.interface.ts:127](https://github.com/aiao-io/rx/blob/167a
 sync: SyncOptions;
 ```
 
-Defined in: [rx/src/rx.interface.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L142)
+Defined in: [rx/src/rx.interface.ts:143](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L143)
 
 默认的同步配置
 
@@ -163,7 +175,7 @@ Defined in: [rx/src/rx.interface.ts:142](https://github.com/aiao-io/rx/blob/167a
 syncOverrides?: readonly EntitySyncOverride[];
 ```
 
-Defined in: [rx/src/rx.interface.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L160)
+Defined in: [rx/src/rx.interface.ts:161](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/rx.interface.ts#L161)
 
 本实例对指定实体的同步配置覆盖
 

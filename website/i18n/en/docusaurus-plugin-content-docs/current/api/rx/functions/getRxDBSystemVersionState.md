@@ -4,7 +4,7 @@
 function getRxDBSystemVersionState(migrationNames): RxDBSystemVersionState;
 ```
 
-Defined in: [rx/src/system/migration.ts:283](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L283)
+Defined in: [rx/src/system/migration.ts:285](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/system/migration.ts#L285)
 
 从迁移名集合里解出两个版本号。
 

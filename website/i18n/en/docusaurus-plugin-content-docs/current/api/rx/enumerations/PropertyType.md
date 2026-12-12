@@ -1,6 +1,6 @@
 # PropertyType
 
-Defined in: [rx/src/entity/property-types.interface.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L114)
+Defined in: [rx/src/entity/property-types.interface.ts:116](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L116)
 
 实体属性类型枚举
 定义实体属性支持的数据类型
@@ -13,7 +13,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:114](https://github.com/a
 bigint: 'bigint';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L147)
+Defined in: [rx/src/entity/property-types.interface.ts:149](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L149)
 
 有符号 64 位整数
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:147](https://github.com/a
 binary: 'binary';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L165)
+Defined in: [rx/src/entity/property-types.interface.ts:167](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L167)
 
 字节序列（`Uint8Array`）
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:165](https://github.com/a
 boolean: 'boolean';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L152)
+Defined in: [rx/src/entity/property-types.interface.ts:154](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L154)
 
 布尔值
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:152](https://github.com/a
 date: 'date';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L157)
+Defined in: [rx/src/entity/property-types.interface.ts:159](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L159)
 
 日期时间
 
@@ -69,7 +69,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:157](https://github.com/a
 enum: "enum";
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L129)
+Defined in: [rx/src/entity/property-types.interface.ts:131](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L131)
 
 枚举
 
@@ -81,7 +81,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:129](https://github.com/a
 integer: 'integer';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L139)
+Defined in: [rx/src/entity/property-types.interface.ts:141](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L141)
 
 整数
 
@@ -93,7 +93,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:139](https://github.com/a
 json: 'json';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:187](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L187)
+Defined in: [rx/src/entity/property-types.interface.ts:189](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L189)
 
 JSON 对象
 
@@ -105,7 +105,7 @@ JSON 对象
 keyValue: 'keyValue';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:182](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L182)
+Defined in: [rx/src/entity/property-types.interface.ts:184](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L184)
 
 键值对对象
 
@@ -117,7 +117,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:182](https://github.com/a
 number: 'number';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L134)
+Defined in: [rx/src/entity/property-types.interface.ts:136](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L136)
 
 数字
 
@@ -129,7 +129,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:134](https://github.com/a
 numberArray: 'numberArray';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L176)
+Defined in: [rx/src/entity/property-types.interface.ts:178](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L178)
 
 数字数组
 
@@ -141,7 +141,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:176](https://github.com/a
 string: 'string';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L124)
+Defined in: [rx/src/entity/property-types.interface.ts:126](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L126)
 
 字符串
 
@@ -153,7 +153,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:124](https://github.com/a
 stringArray: 'stringArray';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L171)
+Defined in: [rx/src/entity/property-types.interface.ts:173](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L173)
 
 字符串数组
 
@@ -165,6 +165,6 @@ Defined in: [rx/src/entity/property-types.interface.ts:171](https://github.com/a
 uuid: 'uuid';
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L119)
+Defined in: [rx/src/entity/property-types.interface.ts:121](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L121)
 
 uuid

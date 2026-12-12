@@ -4,7 +4,7 @@
 function getMonotonicUpdatedAt<T>(entity, preferred?): Date;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L64)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:77](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/pglite.utils.ts#L77)
 
 保证 updatedAt 单调递增：
 同一毫秒内多次 update 时递增 1ms，避免同步端按 updatedAt 比较失效。

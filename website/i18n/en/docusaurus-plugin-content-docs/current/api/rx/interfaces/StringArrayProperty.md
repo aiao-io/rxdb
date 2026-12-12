@@ -1,6 +1,6 @@
 # StringArrayProperty
 
-Defined in: [rx/src/entity/property-types.interface.ts:387](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L387)
+Defined in: [rx/src/entity/property-types.interface.ts:389](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L389)
 
 字符串组
 
@@ -17,7 +17,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:387](https://github.com/a
 check?: PropertyCheckRule;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L95)
+Defined in: [rx/src/entity/property-types.interface.ts:97](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L97)
 
 属性级 CHECK 约束（语法糖）：一条省略 `field` 的 [PropertyCheckRule](/api/rx/type-aliases/PropertyCheckRule.md)，
 编译成以属性名为 `name` 的实体级 CHECK，与实体级 `checks` 同按 `name` 参与继承覆盖。
@@ -40,7 +40,7 @@ properties: [{ name: 'qty', type: PropertyType.integer, check: { operator: '>', 
 columnName?: string;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L37)
+Defined in: [rx/src/entity/property-types.interface.ts:39](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L39)
 
 数据库中的列名称
 没有填写就是 name 一样
@@ -57,7 +57,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:37](https://github.com/ai
 default?: string[] | (() => string[]);
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:389](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L389)
+Defined in: [rx/src/entity/property-types.interface.ts:391](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L391)
 
 ---
 
@@ -67,7 +67,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:389](https://github.com/a
 displayName?: string;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L43)
+Defined in: [rx/src/entity/property-types.interface.ts:45](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L45)
 
 显示名称
 
@@ -89,7 +89,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:43](https://github.com/ai
 encrypted?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L84)
+Defined in: [rx/src/entity/property-types.interface.ts:86](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L86)
 
 是否为加密列（透明字段级加密）
 
@@ -115,7 +115,7 @@ false;
 enum?: readonly string[];
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:399](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L399)
+Defined in: [rx/src/entity/property-types.interface.ts:401](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L401)
 
 字符串组的可选值集合。声明 `multiSelect` 或 `options` 时必填
 
@@ -127,7 +127,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:399](https://github.com/a
 format?: MultiSelectFormat;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:404](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L404)
+Defined in: [rx/src/entity/property-types.interface.ts:406](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L406)
 
 字段语义标注。字符串组只能声明多选
 
@@ -145,7 +145,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:404](https://github.com/a
 name: Uncapitalize<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L31)
+Defined in: [rx/src/entity/property-types.interface.ts:33](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L33)
 
 名字
 非大写开头的英文单词，只能包含英文单词和下划线
@@ -162,7 +162,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:31](https://github.com/ai
 nullable?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L64)
+Defined in: [rx/src/entity/property-types.interface.ts:66](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L66)
 
 是否可以为 NULL
 
@@ -184,7 +184,7 @@ false;
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:408](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L408)
+Defined in: [rx/src/entity/property-types.interface.ts:410](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L410)
 
 枚举值的展示元数据，键必须是 `enum` 的子集
 
@@ -196,7 +196,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:408](https://github.com/a
 readonly?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L58)
+Defined in: [rx/src/entity/property-types.interface.ts:60](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L60)
 
 是否为只读
 如果为 true 那么这个数据只有创建的时候写一次，在更新数据时，这个列的值不会被更新
@@ -220,7 +220,7 @@ false;
 required?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L73)
+Defined in: [rx/src/entity/property-types.interface.ts:75](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L75)
 
 是否为必填
 用于前端验证
@@ -245,7 +245,7 @@ false;
 searchable?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:395](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L395)
+Defined in: [rx/src/entity/property-types.interface.ts:397](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L397)
 
 是否纳入全局搜索（数组元素按 `\n` join 后索引）
 
@@ -267,7 +267,7 @@ false;
 sortable?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L107)
+Defined in: [rx/src/entity/property-types.interface.ts:109](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L109)
 
 是否可排序
 
@@ -287,11 +287,11 @@ false;
 
 ```ts
 type:
-  | "stringArray"
-  | stringArray;
+  | stringArray
+  | "stringArray";
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:388](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L388)
+Defined in: [rx/src/entity/property-types.interface.ts:390](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L390)
 
 ---
 
@@ -301,7 +301,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:388](https://github.com/a
 unique?: boolean;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L50)
+Defined in: [rx/src/entity/property-types.interface.ts:52](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/entity/property-types.interface.ts#L52)
 
 是否唯一
 如果为 true 那么这个数据得值不允许重复

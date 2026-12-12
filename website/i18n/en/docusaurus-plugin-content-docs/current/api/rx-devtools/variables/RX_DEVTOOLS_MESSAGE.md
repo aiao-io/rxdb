@@ -4,6 +4,6 @@
 const RX_DEVTOOLS_MESSAGE: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L10)
+Defined in: [types.ts:10](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/types.ts#L10)
 
-RxDB DevTools 消息来源标识符。
+AiaoRX DevTools 消息来源标识符。

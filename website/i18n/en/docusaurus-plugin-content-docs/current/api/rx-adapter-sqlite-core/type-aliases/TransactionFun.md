@@ -4,7 +4,7 @@
 type TransactionFun = (executor) => Promise<unknown>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:400](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts#L400)
+Defined in: [rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts:401](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts#L401)
 
 事务回调。
 

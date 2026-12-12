@@ -1,6 +1,6 @@
 # rx-adapter-miniprogram
 
-实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，
+实验性的微信 / 抖音 / 支付宝小程序单连接 AiaoRX adapter。它复用 `rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，
 用平台的 WASM 入口（`WXWebAssembly` / `TTWebAssembly` / 支付宝逻辑层的 `WebAssembly`）加载同步版 wa-sqlite，并把数据库文件写入平台用户目录
 （`wx.env.USER_DATA_PATH` / `tt.getEnvInfoSync().common.USER_DATA_PATH` / `my.env.USER_DATA_PATH`）。
 
@@ -64,7 +64,7 @@ async function createDatabase() {
 }
 ```
 
-必须先等待 `/runtime` 的 `prepareMiniProgramRuntime(wx)`，再加载任何 RxDB、adapter 主入口或
+必须先等待 `/runtime` 的 `prepareMiniProgramRuntime(wx)`，再加载任何 AiaoRX、adapter 主入口或
 wa-sqlite glue。它会通过 `wx.getRandomValues` 预取同步安全随机池，并补齐 `structuredClone`、
 `TextEncoder`、`TextDecoder` 和 `performance.now`。
 缺少可信随机源、随机池耗尽或微信调用失败时会立即报错，不会降级为非加密随机数。
@@ -119,7 +119,7 @@ async function createDatabase() {
 - 随机源走 `tt.getRandomValues`，单次上限同样是 1 MiB，基础库按 2.87.0 起算（该版起文档才写明参数约束）。
 
 `runtimeGlobal` 只管得到 adapter。打进同一份产物的其他代码照样读自由的 `globalThis`：sqlite-core 依赖的 comlink
-在模块顶层执行 `'FinalizationRegistry' in globalThis`，所在 chunk 一加载就抛 TypeError；RxDB 核心的选主与
+在模块顶层执行 `'FinalizationRegistry' in globalThis`，所在 chunk 一加载就抛 TypeError；AiaoRX 核心的选主与
 `BroadcastChannel` 也读它。所以整份产物要在构建期把 `globalThis` 改指入口取到的真实全局对象，做到这一步后 adapter
 读到的 `globalThis` 就是它，不必再传 `runtimeGlobal`。Taro（Vite）项目装 [`@aiao/rx-taro`](/api/rx-taro/README.md)，
 它在抖音构建里做这一步（入口登记真实全局对象到 `rxdb-realm.js`，其余 chunk 从那里取）；其他打包器照它的做法实现。
@@ -154,7 +154,7 @@ iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要�
 跑不起来的 core-js。文本副本是给开发者工具模拟器的：它把代码包文件当 UTF-8 文本读，二进制被改写；wasm 运行时
 按锁定版本的指纹先读 `.wasm`、对不上再读副本，都对不上就抛错。
 
-模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 RxDB 栈（`@aiao/rx`、adapter 主入口、rxjs）
+模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 AiaoRX 栈（`@aiao/rx`、adapter 主入口、rxjs）
 必须留在动态 `import()` 的 chunk 里，在引导之后才求值：es2018 产物里模块顶层的 `BigInt("…")` 一求值就抛错。
 打包器按引用数把它们拆进页面静态 `require` 的公共 chunk 时就会出这个问题，Taro 的 `manualChunks` 正是如此；
 Taro 示例用 [`config/lazy-chunk-vite-plugin.ts`](../_media/lazy-chunk-vite-plugin.ts)（demo 自带，不随包发布）把只经动态 `import()` 可达的模块并进单独的懒加载 chunk。
@@ -221,7 +221,7 @@ wasm 加载对应 `loadWaSqliteMiniProgramModule(options, host)`（`host` 必传
 | 字段              | 缺省                  | 用途                                                                                                                                                                                                                                                                                |
 | ----------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `runtimeGlobal`   | 环境里的 `globalThis` | 运行时补丁写入、能力预检读取的真实全局对象。环境的 `globalThis` 不可用（如被页面包装函数遮蔽成 `undefined`）时由调用方在非严格代码里取到后注入。不是当前 realm 的全局对象时直接报「请经 host.runtimeGlobal 注入」，不回退、不猜；解析逻辑见 `resolveMiniProgramRuntimeGlobal(host)` |
-| `fileLayout`      | `{ kind: 'single' }`  | `chunked` 把逻辑文件 `P` 存成 `P.0`、`P.1`… 定长块，落盘只重写脏块；每个库另占 2×`chunkBytes` 的回滚余量（`<库>.rx-reserve`），撞配额时让出给回滚，`MiniProgramFileVFS.reserveHeld` 报告当前是否占着。两种布局互不兼容，声明 `chunked` 而目录里已有单文件库时直接拒绝，不迁移       |
+| `fileLayout`      | `{ kind: 'single' }`  | `chunked` 把逻辑文件 `P` 存成 `P.0`、`P.1`… 定长块，落盘只重写脏块；每个库另占 2×`chunkBytes` 的回滚余量（`<库>.rxdb-reserve`），撞配额时让出给回滚，`MiniProgramFileVFS.reserveHeld` 报告当前是否占着。两种布局互不兼容，声明 `chunked` 而目录里已有单文件库时直接拒绝，不迁移     |
 | `defaultWasmPath` | `DEFAULT_WASM_PATH`   | 未传 `wasmPath` 时加载的代码包内路径。相对路径按当前页面目录解析的平台要声明以 `/` 开头的代码包根路径                                                                                                                                                                               |
 | `prepareRuntime`  | 不调用                | `prepareMiniProgramHostRuntime` 在平台断言与解析真实全局对象之后、装 polyfill 之前调用，给平台补缺的全局或检测依赖的能力；reject 时引导失败、不申请随机数                                                                                                                           |
 
@@ -250,7 +250,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 这两处分支在显式传 `locateFile` + `instantiateWasm` 时永远走不到，所以宿主构建把 glue 里的
 `import.meta.url` 替换成空串即可。Taro（Vite）项目在 `config/index.ts` 的 `plugins` 里加一行
 [`'@aiao/rx-taro'`](/api/rx-taro/README.md)（微信、抖音），这一步、wasm 发进代码包、抖音的真实全局对象绑定，以及把 Taro 写死的 `es6` 构建目标抬到 es2020
-（Taro 4.3 模板带的 vite 4 在 es6 下改写不了 RxDB 的 BigInt 字面量）都由它完成；
+（Taro 4.3 模板带的 vite 4 在 es6 下改写不了 AiaoRX 的 BigInt 字面量）都由它完成；
 其他 vite 项目用 `@aiao/rx-taro/vite` 的 `miniProgramVitePlugins()` 自行组装。
 
 本包自身的构建把 `@subframe7536/sqlite-wasm` 保持在 external，不打进 `dist`——同理，

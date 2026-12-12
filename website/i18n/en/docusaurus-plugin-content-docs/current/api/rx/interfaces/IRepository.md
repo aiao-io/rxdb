@@ -4,7 +4,7 @@ sidebar_label: 'IRepository⟨T⟩'
 
 # IRepository`<T>`
 
-Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L16)
+Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L16)
 
 数据仓库管理接口
 
@@ -39,7 +39,7 @@ Defined in: [rx/src/repository/repository.interface.ts:16](https://github.com/ai
 count(options): Promise<number>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L35)
+Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L35)
 
 查询实体数量
 
@@ -63,7 +63,7 @@ Defined in: [rx/src/repository/repository.interface.ts:35](https://github.com/ai
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L43)
+Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L43)
 
 创建实体
 
@@ -87,7 +87,7 @@ Defined in: [rx/src/repository/repository.interface.ts:43](https://github.com/ai
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L27)
+Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L27)
 
 查询多个实体
 
@@ -116,7 +116,7 @@ Defined in: [rx/src/repository/repository.interface.ts:27](https://github.com/ai
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L60)
+Defined in: [rx/src/repository/repository.interface.ts:70](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L70)
 
 删除实体
 
@@ -140,7 +140,7 @@ Defined in: [rx/src/repository/repository.interface.ts:60](https://github.com/ai
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/repository.interface.ts#L52)
+Defined in: [rx/src/repository/repository.interface.ts:62](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/src/repository/repository.interface.ts#L62)
 
 更新实体
 
@@ -156,3 +156,14 @@ Defined in: [rx/src/repository/repository.interface.ts:52](https://github.com/ai
 `Promise`&lt;`InstanceType`&lt;`T`&gt;&gt;
 
 持久化完成后的实体
+
+#### Remarks
+
+**同一轮更新沿仓储链必须传同一个 `patch` 引用**：门面、验证层与本地适配器各自拿它调
+`EntityStatus.prepareUpdate`，按引用共享编辑起点。中间层克隆或重建 `patch`，写入期间的编辑
+（含改回原值）在回填时就失去保护。
+
+回填语义随实现而异：本地 SQL 仓储（sqlite-core / PGlite）经 `prepareUpdate().apply` 把 UPDATE 的
+回填行合回**入参实体**并返回它，基线前移、已保存字段的差异收敛。远端主端不走这条（既有行为）：
+Supabase 返回新建实例，入参实体的基线不前移、`patch` 不清空；QueryCache 主端远端写成功时只把返回
+字段赋回入参实体，基线靠本地落地回刷推进，不经 `apply` 的写入期编辑保护（离线降级转给本地 SQL 仓储）。

@@ -13,7 +13,7 @@
 | [rx](/api/rx/README.md)                                                         | TypeScript local-first data layer with reactive queries and SQLite adapters.                                                 |
 | [rx-adapter-electron](/api/rx-adapter-electron/README.md)                       | Desktop host adapter for local SQLite files in Electron and Tauri applications.                                              |
 | [rx-adapter-encrypted](/api/rx-adapter-encrypted/README.md)                     | Transparent AES-GCM field encryption wrapper for Aiao database adapters.                                                     |
-| [rx-adapter-http](/api/rx-adapter-http/README.md)                               | HTTP remote adapter for RxDB QueryCache: JSON RuleGroup over your own REST API.                                              |
+| [rx-adapter-http](/api/rx-adapter-http/README.md)                               | HTTP remote adapter for AiaoRX QueryCache: JSON RuleGroup over your own REST API.                                            |
 | [rx-adapter-miniprogram](/api/rx-adapter-miniprogram/README.md)                 | Experimental WeChat, Douyin and Alipay Mini Program adapter for local SQLite storage.                                        |
 | [rx-adapter-pglite](/api/rx-adapter-pglite/README.md)                           | PGlite adapter for running PostgreSQL locally in the browser.                                                                |
 | [rx-adapter-sqlite](/api/rx-adapter-sqlite/README.md)                           | Official SQLite WASM adapter for AiaoRX.                                                                                     |
@@ -42,6 +42,10 @@
 | [rx-plugin-board-angular](/api/rx-plugin-board-angular/README.md)               | Angular bindings for the AiaoRX board plugin.                                                                                |
 | [rx-plugin-board-react](/api/rx-plugin-board-react/README.md)                   | React bindings for the AiaoRX board plugin.                                                                                  |
 | [rx-plugin-board-vue](/api/rx-plugin-board-vue/README.md)                       | Vue bindings for the AiaoRX board plugin.                                                                                    |
+| [rx-plugin-bom](/api/rx-plugin-bom/README.md)                                   | BOM (bill of materials) domain entities, write-protocol triggers and decimal quantity contract for Aiao RxDB.                |
+| [rx-plugin-bom-angular](/api/rx-plugin-bom-angular/README.md)                   | Angular bindings and components for the Aiao RxDB BOM plugin.                                                                |
+| [rx-plugin-bom-react](/api/rx-plugin-bom-react/README.md)                       | React bindings and components for the Aiao RxDB BOM plugin.                                                                  |
+| [rx-plugin-bom-vue](/api/rx-plugin-bom-vue/README.md)                           | Vue bindings and components for the Aiao RxDB BOM plugin.                                                                    |
 | [rx-plugin-graph](/api/rx-plugin-graph/README.md)                               | Graph entities and traversal queries for AiaoRX.                                                                             |
 | [rx-plugin-history](/api/rx-plugin-history/README.md)                           | History, undo/redo and branch management for AiaoRX.                                                                         |
 | [rx-plugin-p2p](/api/rx-plugin-p2p/README.md)                                   | LAN peer-to-peer sessions and large file sharing for AiaoRX.                                                                 |
@@ -60,7 +64,7 @@
 | [rx-plugin-tree-angular](/api/rx-plugin-tree-angular/README.md)                 | Angular bindings for the AiaoRX tree plugin.                                                                                 |
 | [rx-plugin-tree-react](/api/rx-plugin-tree-react/README.md)                     | React bindings for the AiaoRX tree plugin.                                                                                   |
 | [rx-plugin-tree-vue](/api/rx-plugin-tree-vue/README.md)                         | Vue bindings for the AiaoRX tree plugin.                                                                                     |
-| [rx-plugin-working-tree](/api/rx-plugin-working-tree/README.md)                 | Local working tree and commit history for RxDB: capture uncommitted edits, review diffs, and commit them onto a branch.      |
+| [rx-plugin-working-tree](/api/rx-plugin-working-tree/README.md)                 | Local working tree and commit history for AiaoRX: capture uncommitted edits, review diffs, and commit them onto a branch.    |
 | [rx-plugin-working-tree-angular](/api/rx-plugin-working-tree-angular/README.md) | Angular bindings for the AiaoRX working tree and commit history plugin.                                                      |
 | [rx-plugin-working-tree-react](/api/rx-plugin-working-tree-react/README.md)     | React bindings for the AiaoRX working tree and commit history plugin.                                                        |
 | [rx-plugin-working-tree-vue](/api/rx-plugin-working-tree-vue/README.md)         | Vue bindings for the AiaoRX working tree and commit history plugin.                                                          |

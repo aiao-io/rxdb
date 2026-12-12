@@ -4,7 +4,7 @@
 type PGliteRestoreStage = 'marker-written' | 'files-written' | 'verified' | 'persisted';
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L62)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:63](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L63)
 
 恢复进行到的阶段，按顺序各触发一次。
 

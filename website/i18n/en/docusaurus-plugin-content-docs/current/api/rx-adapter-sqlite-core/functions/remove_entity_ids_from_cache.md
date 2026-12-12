@@ -4,7 +4,7 @@
 function remove_entity_ids_from_cache<T>(adapter, EntityType, ids): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L188)
+Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:191](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L191)
 
 从缓存中移除已删除实体（按 id），并将其状态标记为 removed
 
