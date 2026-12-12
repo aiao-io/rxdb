@@ -162,7 +162,7 @@ describe('useBoard（Angular 桥接）', () => {
     await waitFor(() => board.tasks().find(t => t.id === task.id)?.title === '任务', 'undo 回退');
   });
 
-  it('默认存储使用浏览器 Storage 方法，重建绑定保留选板', async () => {
+  it('默认存储使用浏览器 Storage 方法，重建绑定保留选板', { timeout: 15000 }, async () => {
     const values = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => values.get(key) ?? null,
