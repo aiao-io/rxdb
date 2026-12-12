@@ -634,11 +634,13 @@ test(
 
 /** 断言 `note` 整个排在列表画布的上方（说明在实体页里列表之上的位置，三端相同）。 */
 async function expectAboveList(page: Page, note: Locator) {
-  const noteBox = await note.boundingBox();
-  const listBox = await editor(page).locator('canvas').first().boundingBox();
-  expect(noteBox).not.toBeNull();
-  expect(listBox).not.toBeNull();
-  expect(noteBox!.y + noteBox!.height).toBeLessThanOrEqual(listBox!.y);
+  const canvas = editor(page).locator('canvas').first();
+  await expect(async () => {
+    const [noteBox, listBox] = await Promise.all([note.boundingBox(), canvas.boundingBox()]);
+    expect(noteBox).not.toBeNull();
+    expect(listBox).not.toBeNull();
+    expect(noteBox!.y + noteBox!.height).toBeLessThanOrEqual(listBox!.y);
+  }).toPass({ timeout: 5000 });
 }
 
 test(

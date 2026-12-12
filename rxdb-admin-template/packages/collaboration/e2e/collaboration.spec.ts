@@ -8,6 +8,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { diffRecords } from '../src/changes.js';
+import { testPointsKey } from '../src/client/test-points.js';
 import type { Records } from '../src/model.js';
 import { fixtures } from './fixtures.js';
 import {
@@ -1176,6 +1177,10 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   baseURL
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
+  // 只验证断线与重连触发的补齐，避免周期核对在断线期间先读到新评论。
+  await page.addInitScript(key => {
+    Reflect.set(globalThis, key, { 'workspace-revision-poll-ms': 600_000 });
+  }, testPointsKey);
   // 经 Playwright 转发 Realtime 的 WebSocket：断开时关掉现有连接，恢复之前的重连一律立刻关闭
   let blocked = false;
   const sockets: WebSocketRoute[] = [];
