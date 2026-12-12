@@ -6,6 +6,7 @@ import {
   RxDBBranch,
   RxDBIdentityMismatchError,
   SyncType,
+  type RxDBGrant,
   type RxDBIdentity
 } from '@aiao/rxdb';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
@@ -563,6 +564,46 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(database.permits('edit')).toBe(false);
     expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['missing-permission']);
     expect(grants.requests).toEqual(['rpc:rxdb_caller_grants', 'rpc:rxdb_caller_grants']);
+  });
+  it('成员通知与主动检查交错：上一轮读到的管理权不能盖过下一轮的合并权', async () => {
+    const database = await open();
+    opened.push(database);
+    const remote = await firstValueFrom(database.rxdb.remoteAdapter$);
+    const previous = Promise.withResolvers<readonly RxDBGrant[]>();
+    const latest = Promise.withResolvers<readonly RxDBGrant[]>();
+    const read = vi
+      .spyOn(remote, 'callerGrants')
+      .mockReturnValueOnce(previous.promise)
+      .mockReturnValueOnce(latest.promise);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const notification = database.refreshGrants();
+      const check = database.refreshGrants();
+      await vi.waitFor(() => expect(read).toHaveBeenCalled());
+      vi.setSystemTime(Date.now() + 1000);
+      previous.resolve([{ scope: teamAccessScope(scope), permissions: ['read', 'manage'] }]);
+      await notification;
+      latest.resolve([{ scope: teamAccessScope(scope), permissions: ['read', 'merge'] }]);
+      await check;
+      expect(read).toHaveBeenCalledTimes(2);
+      expect(database.permits('manage')).toBe(false);
+      expect(database.permits('merge')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('前一次授权刷新报错时把错误交给调用方，后续检查仍读取最新权限', async () => {
+    const grants = grantsSession(scope);
+    const database = await open(undefined, scope, grants);
+    opened.push(database);
+    const failure = new Error('授权读取出错');
+    vi.spyOn(database.rxdb.grants, 'refresh').mockRejectedValueOnce(failure);
+    grants.set(['read']);
+    const notification = database.refreshGrants();
+    const check = database.refreshGrants();
+    await expect(notification).rejects.toBe(failure);
+    await check;
+    expect(database.permits('edit')).toBe(false);
   });
   it('身份刚在线确认、网络随即断开：打开照常完成，刷新也不报错，都沿用库里的快照', async () => {
     const grants = grantsSession(scope);

@@ -632,6 +632,20 @@ function rxdbTeamDatabase(
 ): TeamDatabase {
   const accessScope = teamAccessScope(scope);
   let connected = remoteConnected;
+  // 成员通知和主动检查可能交错。上一轮落库后再发起下一次读取，避免旧权限的写入时间晚于新权限的取得时间。
+  let pendingGrants = Promise.resolve();
+  const refresh = async () => {
+    if (!session.online) return;
+    if (!connected) {
+      connected = await connectGrants(rxdb);
+      return;
+    }
+    try {
+      await rxdb.grants.refresh();
+    } catch (error) {
+      if (!isNetworkError(error)) throw error;
+    }
+  };
   return {
     scope,
     rxdb,
@@ -694,19 +708,9 @@ function rxdbTeamDatabase(
     },
     permits: permission => rxdb.grants.snapshot.has(accessScope, permission),
     grantsStatus: () => rxdb.grants.snapshot.status,
-    async refreshGrants() {
-      if (!session.online) return;
-      if (!connected) {
-        // 连接时读一次快照，连不上或这次答不上来就沿用库里的（平台 US-029），下一次刷新再连
-        connected = await connectGrants(rxdb);
-        return;
-      }
-      try {
-        await rxdb.grants.refresh();
-      } catch (error) {
-        // 连不上授权来源：沿用上次的快照，与连接时离线同一个口径；下一次刷新再问
-        if (!isNetworkError(error)) throw error;
-      }
+    refreshGrants() {
+      pendingGrants = pendingGrants.then(refresh, refresh);
+      return pendingGrants;
     },
     close: () => rxdb.destroy()
   };
