@@ -8,7 +8,10 @@ function fileRow(page: Page, name: string): Locator {
 }
 
 async function uploadTextFile(page: Page, name: string, content: string): Promise<void> {
-  await page.getByTestId('opfs-file-input').setInputFiles({
+  const chooserPending = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: '上传文件', exact: true }).click();
+  const chooser = await chooserPending;
+  await chooser.setFiles({
     name,
     mimeType: 'text/plain',
     buffer: Buffer.from(content)

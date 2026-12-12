@@ -198,3 +198,5 @@ type:e2e
 具体产品的应用需求应位于对应产品根目录的 `requirements/`，由产品自己的需求前缀管理。
 
 [RxDB Admin Template](../rxdb-admin-template/README.md) 是多应用产品的落地示例：三端共用 `ADMIN-*` 需求和产品根门禁，应用测试依赖同一产品任务，并对需求副本和 affected 范围进行校验。需求统一验收记录见 [产品迁移验证](../rxdb-admin-template/requirements/plans/product-requirements-verification.md)。
+
+当前 Aiao Media 的应用需求位于 [`aiao-media/requirements/`](../aiao-media/requirements/)，是本办法的一个应用级实践示例；它的业务状态和验收仍由 `MEDIA-US-*` story 管理。

@@ -275,8 +275,10 @@ test.describe('Entity Model Cross-Framework Parity', () => {
     const rule = page.locator('.rxdb-query-rule').first();
     await rule.locator('button[data-rxdb-query-picker]').first().click();
     await page.locator('[role="treeitem"][data-rxdb-field="title"]').click();
-    await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+    const operator = rule.locator('button[data-rxdb-query-picker]').nth(1);
+    await operator.click();
     await page.locator('[role="option"][data-rxdb-option="contains"]').click();
+    await expect(operator).toHaveText('包含');
     await rule.locator('input[placeholder="输入值"]').fill(FILTER_VALUE);
     const filter = await readFilterRaw(page);
 
