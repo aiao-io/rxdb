@@ -11,9 +11,9 @@
 | ✅ Done        |   76 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    1 |
-| 📝 Backlog     |    6 |
+| 📝 Backlog     |    8 |
 | 🚫 Blocked     |    5 |
-| **合计**       |   88 |
+| **合计**       |   90 |
 
 ## 进行中（0 条）
 
@@ -141,5 +141,7 @@
 
 - ⬜ [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)
 - ⬜ [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)
-- ⬜ [ADMIN-US-283 公开商品页：不登录就能看主干上的公开商品](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)
+- ⬜ [ADMIN-US-283 用户端应用：一个 Angular 页面，不登录就能看公开商品，内容自动更新](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)
 - ⬜ [ADMIN-US-284 订单直写：订单与订单项不经变更请求，推送即对成员生效](stories/collaboration/ADMIN-US-284-direct-write-orders.md)
+- ⬜ [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)
+- ⬜ [ADMIN-US-286 用户端下单与我的订单：结算是在线命令，订单进工作台由成员处理，结果自动回到用户端](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)

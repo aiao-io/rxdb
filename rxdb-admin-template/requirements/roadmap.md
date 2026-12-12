@@ -8,7 +8,7 @@
 
 - **上云**：产品尚未部署到托管 Supabase。真正部署时按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载（价值待证，决定上云时解锁），不重开已交付的故事。
 - **协作服务端迁到平台**：仅经 PR 的可复用能力在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前不迁移；协作包随下面这批故事演进（D-14 修订 D-11 第 3 条）。
-- **混合写入与访客读取**：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 立项的 6 条故事里 ADMIN-US-279 已交付，其余 5 条在 Backlog，顺序见[混合写入与访客读取](#混合写入与访客读取)。
+- **混合写入与访客读取**：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 立项的 8 条故事里 ADMIN-US-279 已交付，其余 7 条在 Backlog（其中用户端的 3 条来自 D-36 在 2026-12-12 的修订），顺序见[混合写入与访客读取](#混合写入与访客读取)。
 
 ## 收口计划
 
@@ -199,21 +199,23 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 
 ## 混合写入与访客读取
 
-方向见 [D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，规则见[共享契约](collaboration-contract.md#c14写入模式直写实体与公开投影) C14，设计、顺序与按推荐写成待确认的几项见[实施计划](plans/mixed-write-tasks.md)，立项之前的设计验证见[验证记录](plans/mixed-write-verification.md)。ADMIN-US-279 已交付，其余五条在 Backlog，没有开工；直写与公开投影交付之前，产品仍是全部数据只走提交交换、全站先登录，上一节「不改用日志同步与直写」对仅经 PR 的实体继续成立。
+方向见 [D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，规则见[共享契约](collaboration-contract.md#c14写入模式直写实体与公开投影) C14，设计、顺序与按推荐写成待确认的几项见[实施计划](plans/mixed-write-tasks.md)，立项之前的设计验证见[验证记录](plans/mixed-write-verification.md)。ADMIN-US-279 已交付，其余七条在 Backlog，没有开工；直写与公开投影交付之前，产品仍是全部数据只走提交交换、全站先登录，上一节「不改用日志同步与直写」对仅经 PR 的实体继续成立。
 
 两条安全收口归 [ADMIN-EPIC-004](epics/ADMIN-EPIC-004.md)，不等其余故事：
 
 1. [ADMIN-US-279](stories/collaboration/ADMIN-US-279-read-only-projection-views.md) 只读投影结构上只读：现在只装产品迁移的部署就有这个口子，最先做；它也是 ADMIN-US-281 的前置。
 2. [ADMIN-US-280](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md) 读策略与授权函数同口径：与其余故事没有依赖，单独排期。
 
-其余四条归 [ADMIN-EPIC-011](epics/ADMIN-EPIC-011.md)，按依赖顺序：
+其余六条归 [ADMIN-EPIC-011](epics/ADMIN-EPIC-011.md)，按依赖顺序：
 
 1. [ADMIN-US-281](stories/collaboration/ADMIN-US-281-mixed-install-set.md) 安装集加入平台的日志同步 SQL、分区函数与安装集核对，前置 279。
 2. [ADMIN-US-282](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md) 商品仅经变更请求进主干，公开商品随合并发布到公开投影，前置 281。
-3. [ADMIN-US-283](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md) 登录门之外的公开商品页，前置 282。
+3. [ADMIN-US-283](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md) 用户端应用：独立的 Angular 应用、一个页面，访客看公开商品，内容自动更新，前置 282。
 4. [ADMIN-US-284](stories/collaboration/ADMIN-US-284-direct-write-orders.md) 订单与订单项直写，前置 281，可以与 282、283 并行。
+5. [ADMIN-US-285](stories/collaboration/ADMIN-US-285-storefront-login-cart.md) 用户端的登录与购物车：购物车直写在用户的个人分区，跨设备自动同步，前置 283。
+6. [ADMIN-US-286](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md) 用户在线下单、成员在订单页处理、结果回到用户端，带管理端三端各配用户端的全流程串联用例，前置 285 与 284。
 
-ADMIN-US-281、282、284 以独立安全评审通过为交付前提。根 epic-015 与 epic-017 的措辞修订随 D-36 起草，产品负责人与平台负责人签字后生效。
+用户端只做 Angular 一端，管理端三端仍然全站先登录。ADMIN-US-281、282、284、285、286 以独立安全评审通过为交付前提。根 epic-015 与 epic-017 的措辞修订随 D-36 起草，产品负责人与平台负责人签字后生效。
 
 ## 模板扩展（已交付）
 
