@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocalMediaStore, LocalPreferenceChange } from './browser-media';
 import { ImageTransferError, RemovedImageError } from './image-transfer-error';
-import { LocalImageSourceError, LocalMediaError } from './local-media-error';
 import { ImageUploadQueue } from './image-upload-queue';
+import { LocalImageSourceError, LocalMediaError } from './local-media-error';
 
 const first = '10000000-0000-4000-8000-000000000001';
 const second = '10000000-0000-4000-8000-000000000002';

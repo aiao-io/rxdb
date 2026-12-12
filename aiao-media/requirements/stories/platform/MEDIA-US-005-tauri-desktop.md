@@ -59,7 +59,6 @@ tags: [product-completion]
 
 2026-11-14 后续实机选入 Web 实际导出的 ZIP 时复现同步确认框缺失，已将全部确认动作统一为平台异步接口，原生端使用关联主窗口的系统 OK/Cancel 对话框。重打包后实际取消保持工作区、确认后导入独立工作区、切回旧库再切回导入库、退出重开均通过。桌面保存回读 PNG 为 179 字节，SHA-256 与 Web 归档原图一致；两边工作区未合并。AC3/4 已通过，详见[原生确认与备份互通](../../plans/requirements-completion-20261114.md#原生确认与-web-备份互通)。
 
-
 ## 2026-12-06 本地安装与重装
 
 在已有开发工具的 Apple Silicon Mac 上运行 `pnpm nx run aiao-media-desktop:desktop-local-install-test`。当前源码使用新应用标识和 ad-hoc 签名打包，首次启动创建工作区指针并打开两份原生 SQLite。只移除安装副本，再安装、启动，工作区指针及两份数据库文件名相同。验收包限制网络连接，使用独立数据目录。

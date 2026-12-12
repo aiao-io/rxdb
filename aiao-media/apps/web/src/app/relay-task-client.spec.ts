@@ -105,7 +105,10 @@ describe('平台任务接单与确认', () => {
   ] as const)('单张 %s 只使用平台参数', async (ratio, size) => {
     const t = rig({ ratio });
     t.run.dispatch!.size = size;
-    t.run.dispatch!.aspectRatio = ratio === 'landscape' ? '3:2' : ratio === 'portrait' ? '2:3' : '1:1';
+    t.run.dispatch!.aspectRatio =
+      ratio === 'landscape' ? '3:2'
+      : ratio === 'portrait' ? '2:3'
+      : '1:1';
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 402 }));
     await expect(runRelayTask(t.run)).rejects.toMatchObject({ rejected: true });
     expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({

@@ -106,13 +106,10 @@ const pressTabAndWaitForFocusToMove = async (page: Page, step: number): Promise<
   await expect
     .poll(
       () =>
-        page.evaluate(
-          token => {
-            const active = document.activeElement;
-            return !(active instanceof Element && active.getAttribute('data-walk-anchor') === token);
-          },
-          anchor
-        ),
+        page.evaluate(token => {
+          const active = document.activeElement;
+          return !(active instanceof Element && active.getAttribute('data-walk-anchor') === token);
+        }, anchor),
       { timeout: 5000, message: `第 ${step + 1} 次 Tab 后焦点没有移动` }
     )
     .toBe(true);

@@ -30,7 +30,10 @@ test('正式多模态验收按 TTS、ASR、音乐、视频顺序执行', () => {
 
 test('单独验收 TTS 时只计划一次配音，非法能力不能退回全量验收', () => {
   const settings = liveSettings({ ...config, AIAO_MEDIA_ACCEPTANCE_OPERATION: 'tts' });
-  assert.deepEqual(acceptancePlan(settings.operation).map(item => item.id), ['tts']);
+  assert.deepEqual(
+    acceptancePlan(settings.operation).map(item => item.id),
+    ['tts']
+  );
   assert.throws(() => acceptancePlan('unknown'), /INVALID_ACCEPTANCE_OPERATION/);
   assert.throws(() => acceptancePlan(''), /INVALID_ACCEPTANCE_OPERATION/);
 });

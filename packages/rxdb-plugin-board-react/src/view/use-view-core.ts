@@ -63,7 +63,12 @@ const focusTaskLater = (area: () => HTMLElement | null, taskId: UUID, attempts: 
  * 逐帧重试至多 30 帧。与 focusTaskLater 一致：焦点已移到与本次打开无关的控件（如编辑器刚开就点
  * 色块输入）就立即停止，不把用户键入抢回旧目标（`starter` 是发起时持有焦点的元素，通常为触发按钮）。
  */
-const focusLater = (area: () => HTMLElement | null, selector: string, attempts: number, starter: Element | null = document.activeElement): void => {
+const focusLater = (
+  area: () => HTMLElement | null,
+  selector: string,
+  attempts: number,
+  starter: Element | null = document.activeElement
+): void => {
   const target = area()?.querySelector<HTMLElement>(selector);
   const active = document.activeElement;
   if (active !== null && active !== document.body && active !== target && active !== starter) return;

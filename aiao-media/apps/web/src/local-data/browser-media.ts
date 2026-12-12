@@ -78,8 +78,8 @@ import {
   projectCollection,
   type LocalCollection
 } from './local-collections';
-import { localRepository } from './local-repository';
 import { LocalImageSourceError, LocalMediaError } from './local-media-error';
+import { localRepository } from './local-repository';
 import { connectMediaDevTools } from './media-devtools';
 import {
   MediaResultError,
@@ -565,7 +565,8 @@ async function validateImage(blob: Blob, limit = limitBytes): Promise<ImageMetad
 const validateReferenceImage = (blob: Blob) => validateImage(blob, 8 * 1024 * 1024);
 const imageNames = (jobId: string) => [`${jobId}.png`, `${jobId}.jpg`];
 function imageName(jobId: string, mimeType: string): string {
-  if (!uuid.test(jobId) || !isImageMimeType(mimeType)) throw new LocalImageSourceError('corrupt', '本地图片身份或格式无效。');
+  if (!uuid.test(jobId) || !isImageMimeType(mimeType))
+    throw new LocalImageSourceError('corrupt', '本地图片身份或格式无效。');
   return `${jobId}.${imageExtension(mimeType)}`;
 }
 

@@ -1973,15 +1973,15 @@
             [attr.autocomplete]="authMode() === 'sign-up' ? 'new-password' : 'current-password'"
             [minlength]="authMode() === 'sign-up' ? 6 : 1"
             [ngModel]="authPassword()"
-            (ngModelChange)="authPassword.set($event)"
             [type]="authPasswordVisible() ? 'text' : 'password'"
+            (ngModelChange)="authPassword.set($event)"
             name="authPassword"
             required
           />
           <button
-            type="button"
             [attr.aria-label]="authPasswordVisible() ? '隐藏密码' : '显示密码'"
             (click)="authPasswordVisible.set(!authPasswordVisible())"
+            type="button"
           >
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />

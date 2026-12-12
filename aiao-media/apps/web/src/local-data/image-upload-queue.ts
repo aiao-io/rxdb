@@ -317,7 +317,8 @@ export class ImageUploadQueue {
     try {
       const info = await this.store.imageInfo(entry.sourceId);
       this.signal.throwIfAborted();
-      if (info.sha256 !== entry.sha256 || info.bytes !== entry.bytes) throw new LocalImageSourceError('corrupt', '源原图已变化。');
+      if (info.sha256 !== entry.sha256 || info.bytes !== entry.bytes)
+        throw new LocalImageSourceError('corrupt', '源原图已变化。');
       const receipt = await upload(entry.sourceId, { sha256: entry.sha256, bytes: entry.bytes }, bytes => {
         if (!accepting || this.signal.aborted) return;
         if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > entry.bytes) throw new Error('上传分片进度无效。');
@@ -339,8 +340,7 @@ export class ImageUploadQueue {
   private failure(entry: QueueEntry, error: unknown): QueueEntry {
     if (error instanceof ImageTransferError && [401, 403, 413, 507].includes(error.status))
       return { ...entry, status: 'paused', error: '授权或容量受限，队列已暂停，请处理后明确重试。' };
-    if (error instanceof LocalImageSourceError)
-      return { ...entry, status: 'failed', error: sourceError };
+    if (error instanceof LocalImageSourceError) return { ...entry, status: 'failed', error: sourceError };
     if (error instanceof RemovedImageError) return { ...entry, status: 'failed', error: remoteRemovalError };
     const transient =
       error instanceof TypeError ||

@@ -914,9 +914,14 @@ test('平台目录支持单侧保存、保留私密配置、清空与幂等重�
     const owner = await seedAdmin(db);
     await actAs(db, owner.userId);
     const write = async (revision, requestId, models, capabilities) =>
-      (await db.query('SELECT public.media_admin_platform_configuration_self_write($1,$2,$3,$4) AS receipt', [
-        revision, requestId, models, capabilities
-      ])).rows[0].receipt;
+      (
+        await db.query('SELECT public.media_admin_platform_configuration_self_write($1,$2,$3,$4) AS receipt', [
+          revision,
+          requestId,
+          models,
+          capabilities
+        ])
+      ).rows[0].receipt;
     const model = '[{"id":"image","apiKey":"test-image-secret"}]';
     const voice = '[{"modelId":"voice","apiKey":"test-voice-secret"}]';
     await write(0, crypto.randomUUID(), model, null);
@@ -931,7 +936,11 @@ test('平台目录支持单侧保存、保留私密配置、清空与幂等重�
     const stored = () => db.query('SELECT models, capabilities FROM public.media_platform_configuration');
     assert.deepEqual((await stored()).rows, [{ models: JSON.parse(model), capabilities: JSON.parse(voice) }]);
     await actAs(db, owner.userId);
-    assert.deepEqual(await write(2, crypto.randomUUID(), '[]', null), { revision: 3, modelCount: 0, capabilityCount: 1 });
+    assert.deepEqual(await write(2, crypto.randomUUID(), '[]', null), {
+      revision: 3,
+      modelCount: 0,
+      capabilityCount: 1
+    });
     await db.exec('RESET ROLE');
     assert.deepEqual((await stored()).rows, [{ models: [], capabilities: JSON.parse(voice) }]);
   } finally {
