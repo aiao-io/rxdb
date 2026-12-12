@@ -9,7 +9,8 @@
  *    上的策略），另查目录得到 RLS 开关、策略、授权、publication 成员与专用角色属性；
  * 4. 写入一份数据（初始化一个工作区，与流水线第 4 步相同），记下产品各表的行数与内容摘要；
  * 5. 第二次迁移；导出结构 B 与数据摘要；
- * 6. 断言：两次导出逐字节相同、目录查询结果相同、数据摘要相同；产品表全部开着 RLS，产品表都不在 publication 里（失效通知走 Broadcast）。
+ * 6. 断言：两次导出逐字节相同、目录查询结果相同、数据摘要相同；产品表全部开着 RLS，产品表都不在 publication 里（失效通知走 Broadcast）；
+ *    `public` 里每个 `admin_*` 视图恰好有一个生效的拒写触发器（ADMIN-US-279），否则列出视图名。
  * 结果写到 `.state/acceptance/migration-check-<时刻>/`（两份导出、产品导出与 summary.json），不含任何密钥。
  */
 import { createHash } from 'node:crypto';
@@ -46,6 +47,12 @@ const catalogQueries = {
   publication: `SELECT pubname, schemaname, tablename FROM pg_publication_tables WHERE pubname = 'supabase_realtime' ORDER BY 2, 3`,
   role: `SELECT rolname, rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls FROM pg_roles
     WHERE rolname = 'admin_collaboration'`,
+  triggers: `SELECT c.relname, t.tgname, t.tgtype, t.tgenabled, t.tgfoid::regprocedure::text AS function
+    FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+    WHERE c.relnamespace = 'public'::regnamespace AND NOT t.tgisinternal
+      AND (c.relname LIKE 'admin\\_%' OR c.relname = 'shared_records') ORDER BY 1, 2`,
+  /** 没有恰好一个生效的拒写触发器的 admin_* 视图（ADMIN-US-279，迁移 202612120279 的核对函数）：返回空才算通过。 */
+  unguardedProjections: `SELECT name FROM admin_private.unguarded_projections() AS name`,
   functions: `SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid) AS args, p.prosecdef, md5(pg_get_functiondef(p.oid)) AS definition,
       coalesce(array_to_string(p.proacl, ','), '') AS acl
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -164,6 +171,8 @@ async function main() {
       rlsOnEveryProductTable: productTables.every(relation => relation.rls),
       noProductTableInRealtimePublication: published.length === 0,
       realtimeMessagePolicies: firstCatalog.policies.filter(row => row.schemaname === 'realtime').length === 2,
+      readOnlyGuardOnEveryProjection:
+        firstCatalog.unguardedProjections.length === 0 && secondCatalog.unguardedProjections.length === 0,
       serviceRoleIsRestricted:
         firstCatalog.role.length === 1 &&
         !firstCatalog.role[0].rolsuper &&
@@ -187,6 +196,10 @@ async function main() {
         grants: firstCatalog.grants.length,
         columnGrants: firstCatalog.columnGrants.length,
         functions: firstCatalog.functions.length,
+        triggers: firstCatalog.triggers.length,
+        unguardedProjections: [
+          ...new Set([...firstCatalog.unguardedProjections, ...secondCatalog.unguardedProjections].map(row => row.name))
+        ],
         publication: firstCatalog.publication.map(row => `${row.schemaname}.${row.tablename}`),
         role: firstCatalog.role[0]
       },
@@ -197,6 +210,11 @@ async function main() {
     await writeFile(path.join(directory, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
     await writeFile(path.join(directory, 'catalog.json'), `${JSON.stringify(firstCatalog, null, 2)}\n`);
     for (const [name, passed] of Object.entries(checks)) console.info(`${passed ? '✅' : '❌'} ${name}`);
+    if (summary.catalog.unguardedProjections.length)
+      console.error(
+        `没有恰好一个拒写触发器的 admin_* 视图：${summary.catalog.unguardedProjections.join('、')}。` +
+          "在新建或先删后建它的迁移末尾补 SELECT admin_private.guard_projection('public.<视图>')"
+      );
     console.info(
       `结果：${path.relative(process.cwd(), directory)}（整库导出 sha256 ${summary.dumps.full.sha256.slice(0, 12)}）`
     );

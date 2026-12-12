@@ -261,6 +261,15 @@
       "dataImpact": "不改数据：只重建一条行级策略；存量的订阅与标记通知已读行仍在热表里，只是登录成员直接读不到",
       "rollback": "通常不回滚。必须撤销时：DROP POLICY admin_audit_read ON public.admin_audit，再 CREATE POLICY admin_audit_read ON public.admin_audit FOR SELECT TO authenticated USING (admin_private.can_read(team_id, app_id))；撤销后登录成员直接读热表又读得到那些存量行，下一次部署的迁移会重建为这里的写法",
       "forwardFix": "策略先删后建，修正后重跑迁移即可；可见动作要变时与 202612060259 里投影 admin_audit_events、读取函数 admin_audit_page() 排除的动作清单一起改"
+    },
+    {
+      "name": "202612120279_read_only_projections.sql",
+      "summary": "只读投影结构上只读（ADMIN-US-279）：拒写触发器函数 admin_private.reject_projection_write()（权限错误 42501，原因写明投影只读）、辅助函数 admin_private.guard_projection(regclass) 与核对函数 admin_private.unguarded_projections()（列出没有恰好一个生效拒写触发器的视图，迁移核对读它），给 public 里每个 admin_* 视图挂上 INSTEAD OF INSERT OR UPDATE OR DELETE 的行级触发器 reject_write；误授权之后登录账号与访客也改不了成员、邀请、审核与通知。之后新建 admin_* 视图的迁移要在同一个迁移里调用 guard_projection()，迁移核对把关",
+      "reversible": true,
+      "previousRelease": "兼容：上一版前端只经投影读、经命令入口写，从不写投影；服务端以专用角色直接写 admin_private 的表，不经投影",
+      "dataImpact": "不改数据：只新建三个函数并在视图上挂触发器",
+      "rollback": "通常不回滚：撤销之后投影的写入又只靠表权限挡住。必须撤销时，对每个 public.admin_* 视图执行 DROP TRIGGER IF EXISTS reject_write ON public.<视图>，再 DROP FUNCTION IF EXISTS admin_private.unguarded_projections()、DROP FUNCTION IF EXISTS admin_private.guard_projection(regclass) 与 DROP FUNCTION IF EXISTS admin_private.reject_projection_write()；下一次部署的迁移会再挂上",
+      "forwardFix": "函数与触发器都是 CREATE OR REPLACE，修正后重跑迁移即可；某个视图漏了触发器（迁移核对 readOnlyGuardOnEveryProjection 失败并给出视图名）时，在新建或先删后建它的迁移末尾补 SELECT admin_private.guard_projection('public.<视图>')"
     }
   ]
 }

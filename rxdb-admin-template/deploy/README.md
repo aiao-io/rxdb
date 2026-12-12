@@ -133,20 +133,21 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 
 完整内容（含 SQL）在 [`migrations.json`](migrations.json)，新增迁移必须在那里登记，`deploy-test` 核对每个迁移文件都有完整的说明：
 
-| 迁移                              | 能否回滚       | 对数据的影响                                                                                                       | 前向修复                                                    |
-| --------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `202611160001_collaboration`      | 否             | 首版结构，删除即丢失全部协作数据                                                                                   | 新的幂等迁移                                                |
-| `202611170001_commit_store`       | 否             | 版本历史与主干记录在这些表里                                                                                       | 新迁移（版本表 `commits` 此后由 202611180002 改成交换格式） |
-| `202611170002_workspace_tables`   | 否             | 拆出的表承载全部协作状态                                                                                           | 新迁移                                                      |
-| `202611170003_schema_manifests`   | 否             | 键索引可重建；清单只追加                                                                                           | 部署时 `schema-register` 登记更高版本（同时重建键索引）     |
-| `202611170004_supabase_native`    | 可以           | 投影与函数不存数据；回滚会让当前前端的读取失败                                                                     | `CREATE OR REPLACE` 后重跑                                  |
-| `202611180001_service_role`       | 可以           | 不存数据；收回授权会让命令入口全部失败                                                                             | 补 `GRANT` 的新迁移；口令泄露时第 2 步换口令并更新函数密钥  |
-| `202611180002_exchange_commits`   | 否             | 在旧结构上执行会清空协作数据；新结构上重跑不改数据                                                                 | 新迁移；部署前确认目标库已是新结构，否则先备份              |
-| `202611180003_audit_archive`      | 可以           | 只新增对象；撤销前先把归档按原 seq 移回热表，否则丢失已归档的审计（投影与分页函数自 202612060259 起归那里）        | 调整归档策略；函数有误时 `CREATE OR REPLACE`                |
-| `202611290001_rxdb_caller_grants` | 可以           | 不存数据；删除后工作台库连接报配置错误、工作台的分支打不开                                                         | `CREATE OR REPLACE` 后重跑                                  |
-| `202612040253_branch_overview`    | 可以           | 只新增分支页的概览读取函数，不改数据                                                                               | `CREATE OR REPLACE` 后重跑                                  |
-| `202612050253_branch_states`      | 可以（通常不） | 新增分支状态表并回填；函数回到上一版后旧引擎不读状态表，已归档、已删除的分支重新接受上传、送审与重开               | 幂等重跑；投影只追加列                                      |
-| `202612060259_audit_log`          | 否（正文清除） | 存量评论类审计的正文一次删去、不能恢复；审计筛选索引、投影与分页函数排除存量的订阅与已读，分页函数换成带筛选的签名 | `CREATE OR REPLACE` 后重跑；改参数表先删旧签名              |
+| 迁移                                 | 能否回滚       | 对数据的影响                                                                                                       | 前向修复                                                        |
+| ------------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `202611160001_collaboration`         | 否             | 首版结构，删除即丢失全部协作数据                                                                                   | 新的幂等迁移                                                    |
+| `202611170001_commit_store`          | 否             | 版本历史与主干记录在这些表里                                                                                       | 新迁移（版本表 `commits` 此后由 202611180002 改成交换格式）     |
+| `202611170002_workspace_tables`      | 否             | 拆出的表承载全部协作状态                                                                                           | 新迁移                                                          |
+| `202611170003_schema_manifests`      | 否             | 键索引可重建；清单只追加                                                                                           | 部署时 `schema-register` 登记更高版本（同时重建键索引）         |
+| `202611170004_supabase_native`       | 可以           | 投影与函数不存数据；回滚会让当前前端的读取失败                                                                     | `CREATE OR REPLACE` 后重跑                                      |
+| `202611180001_service_role`          | 可以           | 不存数据；收回授权会让命令入口全部失败                                                                             | 补 `GRANT` 的新迁移；口令泄露时第 2 步换口令并更新函数密钥      |
+| `202611180002_exchange_commits`      | 否             | 在旧结构上执行会清空协作数据；新结构上重跑不改数据                                                                 | 新迁移；部署前确认目标库已是新结构，否则先备份                  |
+| `202611180003_audit_archive`         | 可以           | 只新增对象；撤销前先把归档按原 seq 移回热表，否则丢失已归档的审计（投影与分页函数自 202612060259 起归那里）        | 调整归档策略；函数有误时 `CREATE OR REPLACE`                    |
+| `202611290001_rxdb_caller_grants`    | 可以           | 不存数据；删除后工作台库连接报配置错误、工作台的分支打不开                                                         | `CREATE OR REPLACE` 后重跑                                      |
+| `202612040253_branch_overview`       | 可以           | 只新增分支页的概览读取函数，不改数据                                                                               | `CREATE OR REPLACE` 后重跑                                      |
+| `202612050253_branch_states`         | 可以（通常不） | 新增分支状态表并回填；函数回到上一版后旧引擎不读状态表，已归档、已删除的分支重新接受上传、送审与重开               | 幂等重跑；投影只追加列                                          |
+| `202612060259_audit_log`             | 否（正文清除） | 存量评论类审计的正文一次删去、不能恢复；审计筛选索引、投影与分页函数排除存量的订阅与已读，分页函数换成带筛选的签名 | `CREATE OR REPLACE` 后重跑；改参数表先删旧签名                  |
+| `202612120279_read_only_projections` | 可以（通常不） | 不改数据；撤销之后投影的写入又只靠表权限挡住                                                                       | `CREATE OR REPLACE` 后重跑；漏挂的视图补调 `guard_projection()` |
 
 ## 5. 迁移
 
@@ -159,7 +160,7 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 - 环境变量：`ADMIN_OWNER_DATABASE_URL`、`ADMIN_SCHEMA_FILE`、`ADMIN_TEAM_ID`、`ADMIN_APP_ID`、`ADMIN_RELEASE_ID`。
 - 回滚：数据模式只追加，登记之后不回退编号；回滚应用版本时旧版本应用看到工作台编号比内置的高，按「应用有更新、刷新页面后可用」只读（ADMIN-US-246 AC#6、AC#7），由部署方发布兼容新编号的版本恢复写入。
 
-迁移按文件名顺序执行，每个文件自带事务且幂等。`pnpm nx run rxdb-admin-template:migration-check`（AC#1）在**干净的**栈上连续执行两次：第一次之后导出整库结构（`pg_dump --schema-only`，含 RLS 策略、授权、函数与 Realtime publication；去掉 Realtime 按天自建的消息分区），写入一份数据，第二次之后再导出，断言第二次不报错、两次导出逐字节相同、目录查询（RLS 开关、策略、表与列授权、函数、publication 成员、专用角色属性）相同、数据摘要不变；另核对产品表全部开着 RLS、都不在 `supabase_realtime` publication 里（失效通知走 Broadcast）、`realtime.messages` 上恰好两条频道策略。干净栈的做法：
+迁移按文件名顺序执行，每个文件自带事务且幂等。`pnpm nx run rxdb-admin-template:migration-check`（AC#1）在**干净的**栈上连续执行两次：第一次之后导出整库结构（`pg_dump --schema-only`，含 RLS 策略、授权、函数与 Realtime publication；去掉 Realtime 按天自建的消息分区），写入一份数据，第二次之后再导出，断言第二次不报错、两次导出逐字节相同、目录查询（RLS 开关、策略、表与列授权、函数、publication 成员、专用角色属性）相同、数据摘要不变；另核对产品表全部开着 RLS、都不在 `supabase_realtime` publication 里（失效通知走 Broadcast）、`realtime.messages` 上恰好两条频道策略、`public` 里每个 `admin_*` 视图恰好有一个生效的拒写触发器（`readOnlyGuardOnEveryProjection`，失败时列出视图名，见下文「只读投影与误授权」）。干净栈的做法：
 
 ```bash
 pnpm nx run rxdb-admin-template:local-down -- --volumes
@@ -168,6 +169,15 @@ pnpm nx run rxdb-admin-template:migration-check
 ```
 
 结果目录里的 `product-schema.sql` 只含产品对象（`public`、`admin_private` 与 `realtime.messages` 上的策略），可以拿真实项目的同一份导出与它比对，发现结构漂移。
+
+### 只读投影与误授权（ADMIN-US-279）
+
+浏览器读协作数据经 `public` 里的 `admin_*` 只读投影。投影以属主身份读 `admin_private` 的表，大半按 PostgreSQL 的规则本可以直接更新；迁移 `202612120279_read_only_projections.sql` 给每个投影挂上拒写触发器 `reject_write`（`INSTEAD OF INSERT OR UPDATE OR DELETE`，按行），插入、更新、删除一律以权限错误拒绝：SQLSTATE `42501`，消息 `admin projections are read-only`，经 PostgREST 是 403（访客 401）。所以**投影只读不依赖表权限**：即使有人对 `public` 整库授权，登录账号与访客也改不了成员、邀请、审核与通知。五张产品表（`shared_records`、`admin_shared`、`admin_changes`、`admin_audit`、`admin_workspace_versions`）不是视图，由行级安全守住：只有读策略，插入被拒，更新与删除命中 0 行。引擎以专用角色直接写私有表，不经投影，不受影响。
+
+- **误授权的来源**：平台的系统表脚本 `docker/sql/01-rxdb-system-tables.sql` 末尾对 `public` 里已有的表与视图整库 `GRANT ALL`。空库上它先于产品迁移执行，没有影响；**不要对已有的 Admin 库执行它**。排障时的手工 `GRANT` 同理。
+- **误授权之后的恢复办法**：重跑产品迁移（`pnpm nx run admin-collaboration:migrate`，迁移所有者连接，即发布流水线第 1 步）。各迁移对投影与产品表的 `REVOKE` 把放开的表权限收回；拒写触发器期间一直在，收回之前也写不进去。这只管产品自己的对象：平台的系统表脚本同时关掉平台日志表、分支表与远端身份表的行级安全，拒写触发器管不到它们；库上装了平台的日志同步 SQL 时（ADMIN-US-281），要先重跑平台的生产权限脚本，顺序与数据比对见 ADMIN-US-281 AC#6。
+- **新增投影**：新建或先删后建一个 `admin_*` 视图的迁移，要在同一个迁移末尾调用 `SELECT admin_private.guard_projection('public.<视图>')`。`CREATE OR REPLACE VIEW` 不丢触发器；先删后建会丢。迁移核对读 `admin_private.unguarded_projections()`，有漏挂的视图就失败并列出视图名。
+- **演练**：`pnpm nx run rxdb-admin-template:projection-write-drill` 在本地预演栈上先执行迁移，邀请一个只读成员并以真实会话接受，再模拟误授权（只发上面那几条 `GRANT`，不执行平台脚本本身），经网关的 PostgREST 以只读成员与访客对每个投影与五张产品表各发插入、更新、删除，断言全部被拒或命中 0 行、只读成员改不了自己与管理员的成员行、授权函数仍只给 read、`admin_private` 与产品表的内容摘要不变；最后不论成败都重跑迁移，核对 `anon`、`authenticated` 对投影与产品表已没有写权限。结果写到 `.state/acceptance/projection-write-<时刻>.json`。数据库层的同一套矩阵在协作包的 `read-only-projections.integration.spec.ts`。
 
 ### 工作台的配额与份额（ADMIN-US-248）
 
