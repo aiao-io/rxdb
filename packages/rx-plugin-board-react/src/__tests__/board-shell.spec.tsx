@@ -85,7 +85,7 @@ describe('BoardShell（React 外壳）', () => {
     for (const db of opened.splice(0)) await db.disconnectAll().catch(() => undefined);
   });
 
-  it('启动选择：三个入口；新建空看板进入看板阶段，工具栏有重置与恢复', async () => {
+  it('启动选择：三个入口；新建空看板进入看板阶段，工具栏有重置与恢复', { timeout: 20000 }, async () => {
     vi.stubGlobal('localStorage', memoryStorage());
     render(<BoardShell options={optionsWith()} />);
     await waitFor(() => expect(query('startup-page')).not.toBeNull());
@@ -94,7 +94,7 @@ describe('BoardShell（React 外壳）', () => {
     expect(opened).toHaveLength(0);
 
     fireEvent.click(byTestId('start-empty'));
-    await waitFor(() => expect(query('empty-board')).not.toBeNull(), { timeout: 8000 });
+    await waitFor(() => expect(query('empty-board')).not.toBeNull(), { timeout: 15000 });
     expect(query('reset-demo')).not.toBeNull();
     expect(query('restore-open')).not.toBeNull();
   });

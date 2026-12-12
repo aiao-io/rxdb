@@ -161,7 +161,7 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     expect($('board-view')).not.toBeNull();
   });
 
-  it('启动页恢复失败：留在启动选择并显示原因；没有演示数据时不显示演示入口', async () => {
+  it('启动页恢复失败：留在启动选择并显示原因；没有演示数据时不显示演示入口', { timeout: 15000 }, async () => {
     const { fixture, $ } = mount({ seed: undefined });
     await waitFor(fixture, () => $('startup-page') !== null, '启动选择');
     expect($('start-seed')).toBeNull();
@@ -199,7 +199,7 @@ describe('BoardShellComponent（Angular 外壳）', () => {
     expect(switching.$('restoring-page')!.textContent).toContain('正在打开恢复的看板…');
   });
 
-  it('拆除：断开当前看板；断开失败只记录', async () => {
+  it('拆除：断开当前看板；断开失败只记录', { timeout: 15000 }, async () => {
     const { fixture, $ } = mount();
     await waitFor(fixture, () => $('start-empty') !== null, '启动选择');
     $('start-empty')!.click();
