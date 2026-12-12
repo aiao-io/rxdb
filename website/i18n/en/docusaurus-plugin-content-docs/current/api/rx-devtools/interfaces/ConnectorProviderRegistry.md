@@ -1,6 +1,6 @@
 # ConnectorProviderRegistry
 
-Defined in: [connector-providers.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L157)
+Defined in: [rx-devtools/src/connector-providers.ts:157](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-providers.ts#L157)
 
 页内装配出来的 registry。
 
@@ -21,7 +21,7 @@ Defined in: [connector-providers.ts:157](https://github.com/aiao-io/rx/blob/167a
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L61)
+Defined in: [rx-devtools/src/v2/endpoint.ts:61](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L61)
 
 本 session 存在的 provider 声明；顺序即 wire 上的顺序。
 
@@ -37,7 +37,7 @@ Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca19
 createChunkSink(name): DevToolsChunkSink;
 ```
 
-Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L71)
+Defined in: [rx-devtools/src/v2/endpoint.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L71)
 
 为一次传输开一个分块落盘接收器；只有合法 COMPLETE 会 commit。
 
@@ -63,7 +63,7 @@ Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca19
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L87)
+Defined in: [rx-devtools/src/v2/endpoint.ts:87](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L87)
 
 为一次已成功的 `files.download` 开一个字节来源。
 
@@ -101,7 +101,7 @@ Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca19
 dispose(): void;
 ```
 
-Defined in: [connector-providers.ts:159](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L159)
+Defined in: [rx-devtools/src/connector-providers.ts:159](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/connector-providers.ts#L159)
 
 回收本次装配持有的全部订阅；幂等。
 
@@ -117,7 +117,7 @@ Defined in: [connector-providers.ts:159](https://github.com/aiao-io/rx/blob/167a
 provider(domain): DevToolsProvider;
 ```
 
-Defined in: [v2/endpoint.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L69)
+Defined in: [rx-devtools/src/v2/endpoint.ts:69](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/endpoint.ts#L69)
 
 取某个领域的 provider。
 

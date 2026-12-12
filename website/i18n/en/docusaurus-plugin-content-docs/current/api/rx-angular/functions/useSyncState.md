@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rx-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-sync-state.ts#L71)
+Defined in: [rx-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-angular/src/use-sync-state.ts#L71)
 
 读取当前数据库的同步状态。
 

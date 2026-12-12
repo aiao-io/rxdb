@@ -4,7 +4,7 @@
 function BomLineEditor(props): ReactElement;
 ```
 
-Defined in: [rx-plugin-bom-react/src/bom-line-editor.tsx:24](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom-react/src/bom-line-editor.tsx#L24)
+Defined in: [rx-plugin-bom-react/src/bom-line-editor.tsx:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-react/src/bom-line-editor.tsx#L24)
 
 编辑共享状态中当前发生项的已交付字段，保存沿用领域仓储（对齐 Angular `ao-bom-line-editor`、Vue `BomLineEditor`）。
 

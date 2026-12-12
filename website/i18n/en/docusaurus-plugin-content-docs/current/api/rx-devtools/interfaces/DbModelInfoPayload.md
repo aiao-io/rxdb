@@ -1,6 +1,6 @@
 # DbModelInfoPayload
 
-Defined in: [types.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L287)
+Defined in: [rx-devtools/src/types.ts:287](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L287)
 
 数据库模型信息响应载荷。
 
@@ -12,4 +12,4 @@ Defined in: [types.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca1984200
 entities: DbModelInfoEntity[];
 ```
 
-Defined in: [types.ts:288](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L288)
+Defined in: [rx-devtools/src/types.ts:288](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/types.ts#L288)

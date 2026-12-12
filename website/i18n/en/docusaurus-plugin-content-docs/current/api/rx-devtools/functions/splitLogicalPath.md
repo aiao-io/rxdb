@@ -9,7 +9,7 @@ function splitLogicalPath(path):
   | undefined;
 ```
 
-Defined in: [provider/logical-path.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L72)
+Defined in: [rx-devtools/src/provider/logical-path.ts:72](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/logical-path.ts#L72)
 
 把路径拆成「父目录段 + 末段」。
 

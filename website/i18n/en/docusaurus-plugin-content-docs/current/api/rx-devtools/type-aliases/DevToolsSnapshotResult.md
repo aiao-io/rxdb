@@ -15,7 +15,7 @@ type DevToolsSnapshotResult =
     };
 ```
 
-Defined in: [provider/snapshot.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/snapshot.ts#L74)
+Defined in: [rx-devtools/src/provider/snapshot.ts:74](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/snapshot.ts#L74)
 
 一次快照请求的结果。
 

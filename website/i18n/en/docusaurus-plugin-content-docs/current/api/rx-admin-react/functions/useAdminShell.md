@@ -4,7 +4,7 @@
 function useAdminShell(): AdminShell<ReactNode>;
 ```
 
-Defined in: [context.tsx:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L38)
+Defined in: [rx-admin-react/src/context.tsx:38](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin-react/src/context.tsx#L38)
 
 读取最近的外壳。
 

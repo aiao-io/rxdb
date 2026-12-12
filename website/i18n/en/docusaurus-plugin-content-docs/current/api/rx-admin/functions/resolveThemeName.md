@@ -4,7 +4,7 @@
 function resolveThemeName(name, systemDark, themes): string;
 ```
 
-Defined in: [theme/themes.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L83)
+Defined in: [rx-admin/src/theme/themes.ts:83](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/theme/themes.ts#L83)
 
 把主题偏好解析成具体主题名。
 

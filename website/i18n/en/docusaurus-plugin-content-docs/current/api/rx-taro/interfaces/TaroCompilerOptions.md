@@ -1,6 +1,6 @@
 # TaroCompilerOptions
 
-Defined in: [index.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L21)
+Defined in: [rx-taro/src/index.ts:21](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L21)
 
 **`Experimental`**
 
@@ -22,7 +22,7 @@ Taro 的编译器配置（对象写法）。
 readonly type: string;
 ```
 
-Defined in: [index.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L24)
+Defined in: [rx-taro/src/index.ts:24](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L24)
 
 **`Experimental`**
 
@@ -36,7 +36,7 @@ Defined in: [index.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca19842001
 readonly vitePlugins?: readonly unknown[];
 ```
 
-Defined in: [index.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L26)
+Defined in: [rx-taro/src/index.ts:26](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L26)
 
 **`Experimental`**
 

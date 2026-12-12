@@ -4,7 +4,7 @@
 function createSessionId(): string;
 ```
 
-Defined in: [v2/ids.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/ids.ts#L35)
+Defined in: [rx-devtools/src/v2/ids.ts:35](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/v2/ids.ts#L35)
 
 生成 canonical UUID v4 作为 `sessionId`。
 

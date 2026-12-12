@@ -4,7 +4,7 @@
 function useBomView(db, input): BomViewBinding;
 ```
 
-Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom-react/src/use-bom-view.ts#L31)
+Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom-react/src/use-bom-view.ts#L31)
 
 订阅显式数据库下的 BOM 视图，返回 React 快照与共享命令。
 

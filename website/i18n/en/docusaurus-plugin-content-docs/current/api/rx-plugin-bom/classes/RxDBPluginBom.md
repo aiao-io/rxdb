@@ -1,6 +1,6 @@
 # RxDBPluginBom
 
-Defined in: [rx-plugin-bom/src/plugin.ts:205](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L205)
+Defined in: [rx-plugin-bom/src/plugin.ts:205](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L205)
 
 BOM 插件门面，提供领域查询并安装存储层约束。
 
@@ -20,7 +20,7 @@ BOM 插件门面，提供领域查询并安装存储层约束。
 new RxDBPluginBom(rxdb): RxDBPluginBom;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L212)
+Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L212)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:212](https://github.com/aiao-io/rx/blob
 readonly inject: readonly ["adapter:local"];
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:207](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L207)
+Defined in: [rx-plugin-bom/src/plugin.ts:207](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L207)
 
 声明本插件需要哪些依赖就绪之后才能安装。
 
@@ -90,7 +90,7 @@ async install(scope: LifecycleScope) {
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L206)
+Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L206)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -115,7 +115,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:206](https://github.com/aiao-io/rx/blob
 name: Uncapitalize<string> = 'bom';
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L208)
+Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L208)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -131,7 +131,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:208](https://github.com/aiao-io/rx/blob
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx/dist/rx-plugin.d.ts#L183)
+Defined in: packages/rx/dist/rx-plugin.d.ts:183
 
 #### Inherited from
 
@@ -145,7 +145,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/80fa
 readonly system: RxDBSystemContribution;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:210](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L210)
+Defined in: [rx-plugin-bom/src/plugin.ts:210](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L210)
 
 内部可达性实体的建表与升级贡献。
 
@@ -161,7 +161,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:210](https://github.com/aiao-io/rx/blob
 cycleConstraintDdlForRemotePg(): string;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L277)
+Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L277)
 
 远端PostgreSQL的写入期环约束DDL，部署由调用方负责。
 
@@ -177,7 +177,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:277](https://github.com/aiao-io/rx/blob
 ecnDiff(ecnId): Promise<EcnDiffResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:332](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L332)
+Defined in: [rx-plugin-bom/src/plugin.ts:332](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L332)
 
 ECN 差异（US-515 AC#2）：生效前后两个评估日对涉及的头各解析一次，按逻辑行对齐
 对比——新增 / 删除（截止）/ 改量 / 改版（换子件）四类。
@@ -200,7 +200,7 @@ ECN 差异（US-515 AC#2）：生效前后两个评估日对涉及的头各解�
 ecnImpact(ecnId): Promise<EcnImpactResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:324](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L324)
+Defined in: [rx-plugin-bom/src/plugin.ts:324](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L324)
 
 ECN 影响面（US-515 AC#1）：成员发生项的头物料按 ECN 生效日 where-used 走到顶，
 返回被改物料、顶层整机与命中路径。
@@ -227,7 +227,7 @@ expandBom(
 ): Promise<ExpansionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L284)
+Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L284)
 
 多级展开（下钻，US-510 阶段 A）：返回各级子件、层级与路径，预算触顶带 `truncated`。
 
@@ -251,7 +251,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:284](https://github.com/aiao-io/rx/blob
 expandInstance(rootId, options?): Promise<BomInstanceTreeResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:227](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L227)
+Defined in: [rx-plugin-bom/src/plugin.ts:227](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L227)
 
 按实际安装事实展开实例；省略时点时返回全部安装历史。
 
@@ -278,7 +278,7 @@ explodeBom(
 ): Promise<ExplosionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:299](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L299)
+Defined in: [rx-plugin-bom/src/plugin.ts:299](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L299)
 
 七步数量展开（US-511 阶段 A/B1/C）：虚拟件穿透、损耗与换算后的需求行，
 预算触顶带 `truncated`；数量语义违约整次拒绝。
@@ -307,7 +307,7 @@ exportBom(
 ): Promise<BomExportPayload>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L251)
+Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L251)
 
 在一致快照中导出完整结构、数量与主数据（US-521）。
 
@@ -331,7 +331,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:251](https://github.com/aiao-io/rx/blob
 filterByAttr(appliesTo, filters): Promise<Record<string, unknown>[]>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L261)
+Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L261)
 
 按属性声明的类型过滤扩展值；缺字段与 null 使用一致语义（US-519）。
 
@@ -354,7 +354,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:261](https://github.com/aiao-io/rx/blob
 importBomDraft(payload): Promise<BomImportResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L256)
+Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L256)
 
 整批原子导入草稿，逐行返回诊断；发布由调用方显式执行（US-521）。
 
@@ -376,7 +376,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:256](https://github.com/aiao-io/rx/blob
 install(scope): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L336)
+Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L336)
 
 安装插件。
 
@@ -409,7 +409,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:336](https://github.com/aiao-io/rx/blob
 loadHistory(batch): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L246)
+Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L246)
 
 历史装载：一次事务写入已发布修订 / 头 / 行（US-508 AC#13/#14/#18）。
 
@@ -431,7 +431,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:246](https://github.com/aiao-io/rx/blob
 resolve(context, target): Promise<ResolutionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:222](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L222)
+Defined in: [rx-plugin-bom/src/plugin.ts:222](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L222)
 
 按显式解析上下文解析出唯一一份有效行集（US-508）。
 
@@ -458,7 +458,7 @@ rollupCost(
 ): Promise<CostRollupResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L307)
+Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L307)
 
 成本卷算（US-514）：拓扑逆序单遍，材料 + 加工 + 制费 − 副产抵减，逐层明细可展开；
 缺成本/缺费率/币种不符/环/unresolved 即拒绝，不以 0 兜底。
@@ -488,7 +488,7 @@ Defined in: [rx-plugin-bom/src/plugin.ts:307](https://github.com/aiao-io/rx/blob
 watchView(input): Observable<BomViewSnapshot>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L270)
+Defined in: [rx-plugin-bom/src/plugin.ts:270](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L270)
 
 订阅显式输入的结构、数量与显示信息，随真实实体事件更新。
 
@@ -516,7 +516,7 @@ whereUsed(
 ): Promise<ExpansionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:291](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L291)
+Defined in: [rx-plugin-bom/src/plugin.ts:291](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L291)
 
 where-used 反查（US-510 阶段 A）：返回使用给定子件的父件与路径，预算触顶带 `truncated`。
 
@@ -540,7 +540,7 @@ where-used 反查（US-510 阶段 A）：返回使用给定子件的父件与路
 whereUsedInstance(target, options?): Promise<BomInstanceTraceResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/plugin.ts:234](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/packages/rx-plugin-bom/src/plugin.ts#L234)
+Defined in: [rx-plugin-bom/src/plugin.ts:234](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-bom/src/plugin.ts#L234)
 
 按实际序列号、批次或修订反查命中记录及其整机路径。
 

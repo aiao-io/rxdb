@@ -4,7 +4,7 @@
 function useCountAncestors<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [use-tree.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-tree.ts#L77)
+Defined in: [rx-plugin-tree-vue/src/use-tree.ts:77](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-plugin-tree-vue/src/use-tree.ts#L77)
 
 统计树形结构下的祖先实体数
 

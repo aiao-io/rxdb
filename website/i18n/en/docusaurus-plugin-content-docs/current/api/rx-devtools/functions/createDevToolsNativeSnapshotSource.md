@@ -4,7 +4,7 @@
 function createDevToolsNativeSnapshotSource(ports): DevToolsSnapshotSource;
 ```
 
-Defined in: [native/native-snapshot-source.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L117)
+Defined in: [rx-devtools/src/native/native-snapshot-source.ts:117](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/native/native-snapshot-source.ts#L117)
 
 建一个原生宿主的快照物化来源。
 

@@ -4,7 +4,7 @@
 function moveVisibleWidget(widget, from, to): WidgetKey[];
 ```
 
-Defined in: [widgets/widget-order.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/widget-order.ts#L20)
+Defined in: [rx-admin/src/widgets/widget-order.ts:20](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/widgets/widget-order.ts#L20)
 
 在可见部件列表内重排：只移动可见项，隐藏项相对顺序不变并保持在尾部。
 

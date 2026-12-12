@@ -1,6 +1,6 @@
 # TaroPluginContext
 
-Defined in: [index.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L45)
+Defined in: [rx-taro/src/index.ts:45](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L45)
 
 **`Experimental`**
 
@@ -14,7 +14,7 @@ Defined in: [index.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca19842001
 readonly paths: object;
 ```
 
-Defined in: [index.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L47)
+Defined in: [rx-taro/src/index.ts:47](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L47)
 
 **`Experimental`**
 
@@ -34,7 +34,7 @@ readonly appPath: string;
 modifyRunnerOpts(hook): void;
 ```
 
-Defined in: [index.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L49)
+Defined in: [rx-taro/src/index.ts:49](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-taro/src/index.ts#L49)
 
 **`Experimental`**
 

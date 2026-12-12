@@ -1,6 +1,6 @@
 # DetailFormTab
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L20)
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:20
 
 表单标签配置（展示实体的基本信息表单）
 
@@ -16,7 +16,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:20](https://github.com/
 key: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L11)
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:11
 
 标签唯一标识
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/
 label: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L13)
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:13
 
 标签显示名称
 
@@ -48,7 +48,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/
 type: 'form';
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L22)
+Defined in: packages/rx-model/dist/entity-detail/interfaces.d.ts:22
 
 标签类型：表单
 

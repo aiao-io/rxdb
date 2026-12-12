@@ -1,6 +1,6 @@
 # BomViewCommands
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:77](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L77)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:77
 
 三框架绑定原样透传的共享命令。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:77](https://github.com/aiao-io/r
 calculate(): Promise<ExplosionResult>;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:92](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L92)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:92
 
 重读当前完整输入；数量错误、未裁决候选、截断或读取期间输入被替换时明确拒绝。
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:92](https://github.com/aiao-io/r
 loadOccurrence(id): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:88](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L88)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:88
 
 独立读取草稿或 ECN 新发生项的编辑数据；有保存未落定时等它结束再读，后发加载覆盖先发加载。
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:88](https://github.com/aiao-io/r
 refresh(): void;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:84](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L84)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:84
 
 显式重读当前输入：源正常时共享任务只重读一次，源失败后重订阅以重试。
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:84](https://github.com/aiao-io/r
 saveOccurrence(patch): Promise<void>;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:90](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L90)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:90
 
 保存当前发生项；已发布既有行拒绝，draft ECN新行的日期仍由ECN派生，失败保留领域错误。
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:90](https://github.com/aiao-io/r
 setInput(input): void;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:82](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L82)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:82
 
 替换完整查询输入，迟到结果不得覆盖新输入。换目标时展开状态回到默认（只展开根）、编辑器回到初态，
 在途加载与保存的结果不再回填（保存照常落库）；同一目标只改参数时两者保留。
@@ -111,7 +111,7 @@ Defined in: [rx-plugin-bom/dist/view-types.d.ts:82](https://github.com/aiao-io/r
 toggle(path): void;
 ```
 
-Defined in: [rx-plugin-bom/dist/view-types.d.ts:86](https://github.com/aiao-io/rx/blob/80fa56e0528bf07c8cb16d8a879bd29b475415f8/rx-plugin-bom/dist/view-types.d.ts#L86)
+Defined in: packages/rx-plugin-bom/dist/view-types.d.ts:86
 
 只切换给定发生项路径的展开状态。
 

@@ -1,6 +1,6 @@
 # Task
 
-Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L11)
+Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:11
 
 `Task` —— 看板任务：以 `columnId` 为分组字段的排序域（列内手动排序）。
 
@@ -27,7 +27,7 @@ Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:11](https://github.c
 columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L12)
+Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:12
 
 ---
 
@@ -37,7 +37,7 @@ Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:12](https://github.c
 readonly createdAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L36)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:36
 
 创建时间
 实体创建时自动设置为当前时间
@@ -54,7 +54,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx/b
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L46)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 
 创建者ID
 记录创建此实体的用户ID
@@ -71,7 +71,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx/b
 description: string | null;
 ```
 
-Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L14)
+Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:14
 
 ---
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:14](https://github.c
 dueDate: string | null;
 ```
 
-Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L15)
+Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:15
 
 ---
 
@@ -91,7 +91,7 @@ Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:15](https://github.c
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L31)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -108,7 +108,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx/b
 remove: () => Promise<Task>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L97)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:97
 
 删除
 
@@ -128,7 +128,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx/b
 reset: () => void;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L101)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 
 重置数据
 
@@ -148,7 +148,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rx/
 save: () => Promise<Task>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L110)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 保存实体。
 
@@ -174,7 +174,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rx/
 sortOrder: string;
 ```
 
-Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L16)
+Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:16
 
 排序键，非空
 
@@ -190,7 +190,7 @@ Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:16](https://github.c
 title: string;
 ```
 
-Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/entities/task.entity.d.ts#L13)
+Defined in: packages/rx-plugin-board/dist/entities/task.entity.d.ts:13
 
 ---
 
@@ -200,7 +200,7 @@ Defined in: [rx-plugin-board/dist/entities/task.entity.d.ts:13](https://github.c
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L41)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:41
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -217,7 +217,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx/b
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/entity/entity-base.d.ts#L51)
+Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 
 更新者ID
 记录最后更新此实体的用户ID

@@ -4,7 +4,7 @@
 type DevToolsSnapshotSide = 'meta' | 'file';
 ```
 
-Defined in: [provider/types.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L31)
+Defined in: [rx-devtools/src/provider/types.ts:31](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-devtools/src/provider/types.ts#L31)
 
 一条快照记录来自元数据还是文件本体。
 

@@ -4,7 +4,7 @@
 function diffPreferences(current, base): DeepPartial<AdminPreferences> | null;
 ```
 
-Defined in: [preferences/merge.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/merge.ts#L75)
+Defined in: [rx-admin/src/preferences/merge.ts:75](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/preferences/merge.ts#L75)
 
 计算相对基线的结构化差异。
 

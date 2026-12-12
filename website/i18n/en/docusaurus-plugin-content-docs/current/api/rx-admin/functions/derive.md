@@ -4,7 +4,7 @@
 function derive<S, R>(sources, project): ReadableStore<R>;
 ```
 
-Defined in: [store.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L92)
+Defined in: [rx-admin/src/store.ts:92](https://github.com/aiao-io/rx/blob/9d98c945a60cab04c5f04732ff4c6190622cb0ee/packages/rx-admin/src/store.ts#L92)
 
 由多个存储派生只读存储。
 
