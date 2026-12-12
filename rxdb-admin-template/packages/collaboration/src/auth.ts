@@ -106,16 +106,12 @@ export {
   type SpaceGrants
 } from './space-features.js';
 
-/** 判断回跳地址是否还在本站用的假想源：按浏览器同一套 URL 规则解析后，源不变才算本站路径。 */
-const sameSite = 'https://same-site.invalid';
-
 /**
  * 登录之后回到哪里：只接受本站的绝对路径（以 `/` 开头），其余一律回首页，防止 `redirect` 参数被用来跳到别的站点。
- * 按浏览器的 URL 规则解析后再判断：协议相对地址（`//`）、反斜杠变体（`/\`），以及解析时会删掉的制表符与换行拼出来的
- * 协议相对地址（`/<Tab>/evil`）都会离开本站。
+ * 浏览器解析时会删掉制表符和换行，首个斜杠后跳过这些字符再判断是否为 `//` 或 `/\`。
  * @param value 登录页地址里的 `redirect` 参数。
  */
 export function redirectTarget(value: string | null | undefined): string {
-  if (!value?.startsWith('/') || !URL.canParse(value, sameSite)) return '/';
-  return new URL(value, sameSite).origin === sameSite ? value : '/';
+  if (!value?.startsWith('/') || /^\/[\t\n\r]*[/\\]/.test(value)) return '/';
+  return value;
 }

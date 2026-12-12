@@ -5,7 +5,7 @@ import { collaborationEnglish } from '../messages.js';
 import { CollaborationError, permissions, type Member, type Permission, type WorkspaceSummary } from '../model.js';
 import { canGrant, roleIds, rolePresets } from '../roles.js';
 import type { CollaborationController } from './controller.js';
-import { Perform, SelectControl, type ModalDialog } from './elements.js';
+import type { CheckControl, ModalDialog, Perform, SelectControl } from './elements.js';
 import { membersView } from './members-view.js';
 import { useTranslation } from './translate.js';
 import { disposeUiSdkDom, installUiSdkDom, selectOptions, setSelectValue } from './ui-sdk-dom.testing.js';

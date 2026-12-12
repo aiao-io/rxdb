@@ -909,7 +909,7 @@ describe('照 GitHub Desktop 的一页（2026-12-08）', () => {
     expect(page.all('history-row')).toHaveLength(0);
     expect(page.all('my-changes-history-group')).toHaveLength(0);
     window.history.replaceState(null, '', '/my-changes/history?version=m2');
-    window.dispatchEvent(new window.PopStateEvent('popstate') as unknown as Event);
+    window.dispatchEvent(new window.PopStateEvent('popstate'));
     await vi.waitFor(() => expect(page.q('history-detail')?.dataset['versionId']).toBe('m2'));
   });
 
@@ -1123,9 +1123,9 @@ describe('虚拟滚动与分批载入（AC#7）', () => {
     Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 1001 * 32 });
     scroller.getBoundingClientRect = () => ({ top: 0 }) as DOMRect;
     const original = window.HTMLElement.prototype.getBoundingClientRect;
-    window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    window.HTMLElement.prototype.getBoundingClientRect = function () {
       return this.dataset['testid'] === 'my-changes-list' ?
-          ({ top: -scroller.scrollTop } as DOMRect)
+          new window.DOMRect(0, -scroller.scrollTop)
         : original.call(this);
     };
     return {
@@ -1545,7 +1545,7 @@ describe('修改清单：树形与列表、隐藏相同项（2026-12-10）', () 
     expect(empty.q('my-changes-hide-same')).toBeNull();
     expect(empty.q('my-changes-view-mode')).toBeNull();
     document.body.replaceChildren();
-    const embedded = setup({ embedded: { done: vi.fn() } });
+    const embedded = setup({ embedded: { submit: vi.fn() } });
     await embedded.settle();
     expect(embedded.q('my-changes-view-mode')).not.toBeNull();
     expect(embedded.q('my-changes-detail')?.contains(embedded.q('my-changes-hide-same'))).toBe(true);
@@ -2015,7 +2015,7 @@ describe('挂在推送弹窗里（embedded，顶栏的「推送」，ADMIN-US-22
     expect(controller.openTask).not.toHaveBeenCalled();
     expect(window.sessionStorage.getItem(key)).toBe('task-9');
     expect(q('my-changes')?.dataset['tab']).toBe('changes');
-    window.dispatchEvent(new window.PopStateEvent('popstate') as unknown as Event);
+    window.dispatchEvent(new window.PopStateEvent('popstate'));
     expect(q('my-changes')?.dataset['tab']).toBe('changes');
     expect(controller.history).not.toHaveBeenCalled();
   });

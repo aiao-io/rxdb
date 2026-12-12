@@ -2048,7 +2048,8 @@ describe('批准由服务端归入阶段：没有阶段选择、在等前置阶�
 describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单、离线、改动上评论与多名提及（ADMIN-US-263 步骤三）', () => {
   const reviewer: Permission[] = ['read', 'comment', 'review'];
   const merger: Permission[] = ['read', 'edit', 'comment', 'review', 'merge'];
-  const testid = (root: Element, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  const testid = <T extends HTMLElement = HTMLElement>(root: Element, id: string) =>
+    root.querySelector<T>(`[data-testid="${id}"]`);
   const all = (root: Element, id: string) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
   /** 团队页的成员列表（有效成员）。 */
   const members = (value: ReturnType<typeof setup>) =>
@@ -2452,7 +2453,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
   });
 
   it('回复发送成功后清空回复框与提及勾选（草稿随清空保存，重绘后仍是空的）', async () => {
-    const host = window.document.body;
+    const host = document.body;
     host.replaceChildren();
     const drafts = new FormDrafts(host);
     host.addEventListener('input', drafts.remember);
@@ -2498,12 +2499,12 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     const root = value.draw();
     const form = testid(root, 'pr-comment-form')!;
     const body = form.querySelector<HTMLTextAreaElement>('textarea')!;
-    const submit = testid(form, 'pr-comment')!;
+    const submit = testid<HTMLButtonElement>(form, 'pr-comment')!;
     expect(submit.disabled).toBe(true);
     body.value = '整条意见';
     body.dispatchEvent(new Event('input', { bubbles: true }));
     expect(submit.disabled).toBe(false);
-    const keydown = new window.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true });
+    const keydown = new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true });
     body.dispatchEvent(keydown);
     await flush();
     expect(value.run).toHaveBeenCalledWith(expect.objectContaining({ type: 'thread', prId: 'pr', body: '整条意见' }));
@@ -2577,7 +2578,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();
     const root = value.draw();
-    const headerLink = testid(root, 'pr-state-line')!.querySelector('a[href="/branches"]');
+    const headerLink = testid(root, 'pr-state-line')!.querySelector<HTMLAnchorElement>('a[href="/branches"]');
     expect(headerLink).not.toBeNull();
     headerLink!.click();
     expect(value.navigate).toHaveBeenCalledWith('/branches');
@@ -2673,7 +2674,7 @@ describe('详情页（D-33 起照 GitHub 分三个页签）、合并条件清单
     // 评论框离线停用是 aria-disabled（保留、停用、读出原因），不是原生 disabled：空评论框的发表按钮
     // 仍可点击，点击不发命令、焦点移到离线说明（原生 disabled 会吞掉点击，读屏与键盘都到不了说明）。
     // 点击处理器在执行期间会短暂自旋置 disabled，故在点击之前查属性；焦点要挂在文档上才生效
-    expect(testid(root, 'pr-comment')!.disabled).toBe(false);
+    expect(testid<HTMLButtonElement>(root, 'pr-comment')!.disabled).toBe(false);
     document.body.replaceChildren(root);
     for (const id of gated) {
       for (const node of all(root, id)) node.click();

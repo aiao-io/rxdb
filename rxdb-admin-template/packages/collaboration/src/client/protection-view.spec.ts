@@ -119,7 +119,7 @@ function toggle(control: CheckControl, checked: boolean) {
   control.dispatchEvent(new Event('change'));
 }
 const reviewer = (card: HTMLElement, id: string) =>
-  card.querySelector<HTMLInputElement>(`[data-testid="stage-reviewer"][data-member-id="${id}"]`)!;
+  card.querySelector<CheckControl>(`[data-testid="stage-reviewer"][data-member-id="${id}"]`)!;
 const dialog = () => document.querySelector<ModalDialog>('[data-testid="settings-confirm"]');
 const effects = () =>
   Object.fromEntries(

@@ -23,7 +23,7 @@ const mount = (): void => {
       },
       // 整页载入目标地址：页面按新账号的身份重新启动，打开它自己的本机库（ADMIN-US-222）；邀请片段（`#join=…`）在登录页自己的地址片段里，
       // 接回目标地址，回到落地卡片（ADMIN-US-245）
-      signedIn: () => window.location.replace(returnTo(target, window.location.hash)),
+      signedIn: () => window.location.replace(window.location.origin + returnTo(target, window.location.hash)),
       invited: carriesInvitation(window.location.href),
       brand: () => workbenchShell.i18n.t('app.brandTitle')
     });

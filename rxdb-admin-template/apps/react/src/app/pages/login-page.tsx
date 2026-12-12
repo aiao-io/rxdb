@@ -21,7 +21,7 @@ export default function LoginPage() {
         const sub = workbenchShell.i18n.changes$.subscribe(listener);
         return () => sub.unsubscribe();
       },
-      signedIn: () => window.location.replace(returnTo(target, window.location.hash)),
+      signedIn: () => window.location.replace(window.location.origin + returnTo(target, window.location.hash)),
       invited: carriesInvitation(window.location.href),
       brand: () => workbenchShell.i18n.t('app.brandTitle')
     });

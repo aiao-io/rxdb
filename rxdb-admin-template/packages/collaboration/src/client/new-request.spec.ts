@@ -39,7 +39,7 @@ describe('一条分支的「新建变更请求」（D-33，与主动作同一张
       draftId: null,
       blocked: null
     });
-    expect(newRequestOf(task(), facts({ protection: 'stages' }))?.mode).toBe('submit');
+    expect(newRequestOf(task(), facts({ protection: 'staged' }))?.mode).toBe('submit');
   });
 
   it('上一条已撤回或已关闭：照样可以新建；升级前未送审的那一条：原地送审它', () => {

@@ -177,7 +177,7 @@ it('CLI 要求提供三端输入，参数错误时不回显输入', () => {
 it('CLI 在公开配置命中时返回失败状态且不输出正文', async t => {
   const { targets } = await fixture(t);
   const payload = JSON.stringify({ ...config, supabaseKey: secret });
-  const stub = `data:text/javascript,${encodeURIComponent(`globalThis.fetch = async () => Response.json(${payload})`)}`;
+  const stub = 'data:text/javascript,globalThis.fetch = async () => new Response(process.env.TEST_PUBLIC_CONFIG)';
   const script = fileURLToPath(new URL('./hosted-secrets-check.mjs', import.meta.url));
   const args = names.flatMap(name => [
     `--${name}-artifact`,
@@ -185,7 +185,10 @@ it('CLI 在公开配置命中时返回失败状态且不输出正文', async t =
     `--${name}-origin`,
     targets[name].origin
   ]);
-  const result = spawnSync(process.execPath, ['--import', stub, script, ...args], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, ['--import', stub, script, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, TEST_PUBLIC_CONFIG: payload }
+  });
   assert.equal(result.status, 1);
   const report = JSON.parse(result.stdout);
   assert.equal(report.frontends.react.configIssue, 'supabaseKey');

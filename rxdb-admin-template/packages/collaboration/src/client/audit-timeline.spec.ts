@@ -168,14 +168,14 @@ describe('按筛选条件的审计时间线（ADMIN-US-259）', () => {
   });
   it('筛选条件的键：动作与操作者都参与，不带筛选的是另一条时间线', () => {
     const keys = [
-      auditFeedKey({ actions: null, actorId: null }),
-      auditFeedKey({ actions: ['invite', 'member'], actorId: null }),
-      auditFeedKey({ actions: ['invite', 'member'], actorId: 'u-yi' }),
-      auditFeedKey({ actions: null, actorId: 'u-yi' }),
-      auditFeedKey({ actions: ['task'], actorId: 'u-yi' })
+      auditFeedKey({ actions: null, actorId: null, prId: null }),
+      auditFeedKey({ actions: ['invite', 'member'], actorId: null, prId: null }),
+      auditFeedKey({ actions: ['invite', 'member'], actorId: 'u-yi', prId: null }),
+      auditFeedKey({ actions: null, actorId: 'u-yi', prId: null }),
+      auditFeedKey({ actions: ['task'], actorId: 'u-yi', prId: null })
     ];
     expect(new Set(keys).size).toBe(keys.length);
-    expect(auditFeedKey({ actions: ['invite', 'member'], actorId: 'u-yi' })).toBe(keys[2]);
+    expect(auditFeedKey({ actions: ['invite', 'member'], actorId: 'u-yi', prId: null })).toBe(keys[2]);
     expect(auditFeedFilterOf(keys[2])).toEqual({ actions: ['invite', 'member'], actorId: 'u-yi', prId: null });
     expect(auditFeedFilterOf(keys[0])).toEqual({ actions: null, actorId: null, prId: null });
   });
@@ -191,8 +191,8 @@ describe('按筛选条件的审计时间线（ADMIN-US-259）', () => {
     expect(auditFeedFilterOf(keys[0])).toEqual({ actions: null, actorId: null, prId: null });
   });
   it('一次读取：每页取缺省的 50 条，只带给出的筛选项，读更早一页时带上游标', () => {
-    expect(auditQueryOf({ actions: null, actorId: null })).toEqual({ limit: 50 });
-    expect(auditQueryOf({ actions: ['task'], actorId: 'u-yi' }, 'e3')).toEqual({
+    expect(auditQueryOf({ actions: null, actorId: null, prId: null })).toEqual({ limit: 50 });
+    expect(auditQueryOf({ actions: ['task'], actorId: 'u-yi', prId: null }, 'e3')).toEqual({
       limit: 50,
       actions: ['task'],
       actorId: 'u-yi',

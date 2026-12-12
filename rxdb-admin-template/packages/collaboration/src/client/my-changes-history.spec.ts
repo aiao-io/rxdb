@@ -525,7 +525,7 @@ describe('版本详情', () => {
     expect(located.row('v1')?.dataset['located']).toBe('true');
     expect(scrolled).toHaveBeenCalledOnce();
     // 点别的行只是选中，不是地址指向的版本：标记留在原来那一行
-    located.tab().select('v2');
+    located.tab().select('v2', true);
     expect(located.row('v2')?.dataset['selected']).toBe('true');
     expect(located.row('v2')?.dataset['located']).toBeUndefined();
     expect(located.row('v1')?.dataset['located']).toBe('true');
@@ -666,7 +666,7 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     await flush();
     document
       .querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!
-      .dispatchEvent(new window.Event('cancel'));
+      .dispatchEvent(new Event('cancel'));
     expect(document.activeElement).toBe(value.q('history-restore'));
   });
 

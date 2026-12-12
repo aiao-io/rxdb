@@ -192,8 +192,7 @@ describe('QueryBuilder（真实组件）', () => {
       .find(button => button.text().includes('+ 条件'))!
       .element.click();
     await nextTick();
-    const rules = dom.element.querySelectorAll<HTMLElement>('.rxdb-query-rule');
-    const newest = rules[rules.length - 1];
+    const newest = dom.findAll('.rxdb-query-rule').at(-1)!.element;
     await vi.waitFor(() => {
       expect(document.activeElement).toBe(newest.querySelector('[data-rxdb-query-picker]'));
     });

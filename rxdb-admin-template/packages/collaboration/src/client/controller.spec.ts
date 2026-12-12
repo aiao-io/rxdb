@@ -2111,8 +2111,8 @@ describe('审计时间线按筛选条件（ADMIN-US-259）', () => {
     nextBefore: from > 0 ? `e${from}` : null
   });
   const ids = (events: readonly Audit[] | undefined) => events?.map(item => item.id);
-  const branches = { actions: ['task', 'upload'], actorId: null };
-  const everything = { actions: null, actorId: null };
+  const branches = { actions: ['task', 'upload'], actorId: null, prId: null };
+  const everything = { actions: null, actorId: null, prId: null };
   it('第一次读才读第一页（带上筛选条件），游标读更早的一页；是否还有更早的看游标，记下读到的时刻', async () => {
     const { controller } = await setup();
     const request = vi.spyOn(controller.reader, 'audit').mockResolvedValue(page(3, 6));
@@ -2134,7 +2134,7 @@ describe('审计时间线按筛选条件（ADMIN-US-259）', () => {
     expect(controller.auditFeed(branches)?.hasEarlier).toBe(false);
     // 按操作者筛选：只带操作者
     request.mockResolvedValue({ events: [event(9)], nextBefore: null });
-    controller.auditFeed({ actions: null, actorId: 'alice' });
+    controller.auditFeed({ ...everything, actorId: 'alice' });
     expect(request).toHaveBeenLastCalledWith(controller.workspace, { limit: 50, actorId: 'alice' });
   });
   it('修订号变化后只重读正在看的那组筛选条件的第一页，按事件标识并入、不重复；别的筛选条件留着上次的，回到它时才重读', async () => {
