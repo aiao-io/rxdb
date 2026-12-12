@@ -137,6 +137,14 @@ function pick(frames: readonly RecordedFrame[], type: string, lanes: readonly Re
 }
 
 test.describe('真实四段中继', () => {
+  test('发布版扩展连接后可以打开懒加载的 Database 页', async ({ context, extensionId, serviceWorker }) => {
+    const fixture = await openFixture(context, serviceWorker, '?capabilities=readonly');
+    const panel = await handshakeThroughRelay(context, extensionId, fixture);
+    await expect.poll(() => fixture.page.evaluate(() => window.__fixture?.connected)).toBe(true);
+    await panel.getByRole('tab', { name: 'Database' }).click();
+    await expect(panel.getByText(/^(Entities|实体)$/)).toBeVisible();
+  });
+
   test('AC#36 两端都支持 v2 时只建立一个 v2 session，background 不代 ACK', async ({
     context,
     extensionId,
