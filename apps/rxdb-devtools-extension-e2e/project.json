@@ -8,7 +8,7 @@
   "targets": {
     "prepare": {
       "executor": "nx:run-commands",
-      "dependsOn": ["rxdb-devtools-extension:build", "rxdb-devtools:build"],
+      "dependsOn": ["rxdb-devtools-extension:build", "rx-devtools:build"],
       "outputs": ["{workspaceRoot}/dist/apps/rxdb-devtools-extension-e2e"],
       "options": {
         "command": "node apps/rxdb-devtools-extension-e2e/tools/prepare.mjs"
