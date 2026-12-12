@@ -345,12 +345,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     controller.trackPresence(prId, recordId);
   };
   prs.viewingChanged = reportViewing;
-  /** 回到工作区并清掉 PR 的选中状态。 */
-  const leavePr = () => {
-    prs.selected = null;
-    prs.selectedRecord = null;
-    view = 'workspace';
-  };
   /** 通知要定位的讨论线程属于哪个 PR：离开这个 PR 的讨论就不再定位。 */
   let focusPr: string | null = null;
   /** 刚定位过的讨论（{@link keepLandedThread}）；用户动手或离开这条变更请求之后为 null。 */
@@ -361,7 +355,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let accepting = false;
   /** 加入成功之后（命令已生效、控制器已进入工作台）：回到工作区，去掉地址里的邀请片段，提示并导航。 */
   const afterJoin = () => {
-    leavePr();
     leaveInvitationInAddress();
     controller.notify('邀请已接受', 'success');
     options.route.navigate('/');

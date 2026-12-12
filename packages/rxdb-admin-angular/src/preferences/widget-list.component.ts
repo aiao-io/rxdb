@@ -93,7 +93,8 @@ export class AdminWidgetListComponent {
     const index = keys.indexOf(key);
     if (inHidden) this.#reorderHidden(index, index + delta);
     else this.#reorderVisible(index, index + delta);
-    requestAnimationFrame(() => document.getElementById(`prefs-widget-${key}`)?.focus());
+    const rowId = (event.currentTarget as HTMLElement).id;
+    requestAnimationFrame(() => document.getElementById(rowId)?.focus());
   }
 
   /**

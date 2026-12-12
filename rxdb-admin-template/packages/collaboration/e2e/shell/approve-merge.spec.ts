@@ -625,6 +625,7 @@ test('排除名单的第四类与管理员作者（ADMIN-US-263 AC#7）：在甲
   const authorSide = await accountContext(browser, baseURL, editor);
   const reviewerSide = await accountContext(browser, baseURL, reviewer);
   const adminSide = await accountContext(browser, baseURL, admin);
+  await Promise.all([authorSide, reviewerSide, adminSide].map(side => enterWorkbench(side.page)));
   const actors = {
     editor: { page: authorSide.page, id: editor.id },
     merger: { page, id: merger.id },

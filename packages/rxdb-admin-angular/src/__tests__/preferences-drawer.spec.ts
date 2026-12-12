@@ -393,6 +393,7 @@ describe('PreferencesDrawer', () => {
       expect(widgetKeys()[0]).toBe('search');
       await fire.keyDown(screen.getByTestId('pref-widget-search'), { key: 'ArrowDown' });
       expect(shell.preferences.value.widget.order.slice(0, 2)).toEqual(['language', 'search']);
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('pref-widget-search')));
       await fire.keyDown(screen.getByTestId('pref-widget-search'), { key: 'ArrowUp' });
       expect(shell.preferences.value.widget.order[0]).toBe('search');
     });

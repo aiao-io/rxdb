@@ -1069,6 +1069,21 @@ describe('邀请的落地卡片', () => {
     await vi.waitFor(() => expect(shown(host)).toBe(false));
   });
 
+  it('从概览接受邀请：路由还未完成导航时，重绘不会再把首页改成实体页', async () => {
+    const { controller, host, route } = setup(outsider, '/dashboard');
+    await settle();
+    h.openInvitation!(link);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+    route.navigate.mockImplementation(() => undefined);
+    controller.acceptInvitation.mockImplementationOnce(async () => {
+      controller.workspaces = [teamB];
+      await controller.selectWorkspace(teamB);
+    });
+    action(host, 'invite-join').click();
+    await vi.waitFor(() => expect(route.navigate).toHaveBeenCalledWith('/'));
+    expect(route.navigate.mock.calls).toEqual([['/']]);
+  });
+
   it('拒绝：命令带令牌与幂等键，卡片显示已拒绝，仍停在「还不是成员」页，不选工作台', async () => {
     const { controller, host } = setup(outsider);
     await settle();

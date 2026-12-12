@@ -197,7 +197,7 @@ test.describe('Entity Model Pages', () => {
       await target.dispatchEvent('dragover', { dataTransfer: transfer, clientY: targetBox.y + targetBox.height - 2 });
       const placeholder = target.locator('[data-rxdb-drop-placeholder="after"]');
       await expect(placeholder).toBeVisible();
-      expect((await placeholder.boundingBox())?.height).toBe(sourceBox.height);
+      await expect.poll(async () => (await placeholder.boundingBox())?.height).toBe(sourceBox.height);
       await placeholder.dispatchEvent('dragover', { dataTransfer: transfer });
       await expect(placeholder).toBeVisible();
       await placeholder.dispatchEvent('drop', { dataTransfer: transfer });
