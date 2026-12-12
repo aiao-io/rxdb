@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-279
 title: 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据
-status: Backlog
+status: In Review
 priority: High
 epic: ADMIN-EPIC-004
 created: 2026-12-11
@@ -47,16 +47,22 @@ capabilities: []
 
 | #   | 前置条件                                                                                                                     | 操作                                                                                                                           | 预期结果                                                                                                      | 状态 |
 | --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 库上装了全部产品迁移；工作台有管理员与只读成员；随后对 `public` 的全部表与视图向访客角色与登录角色执行整库授权（模拟误操作） | 只读成员以有效会话经 REST 把自己的成员行改成六项权限，再把管理员的权限改成只读                                                 | 两次请求都被拒（权限错误，原因写明投影只读）；两人的成员行与审计都不变；只读成员调用授权函数得到的仍只有 read | ⬜   |
-| 2   | 同 AC#1 的前置                                                                                                               | 以只读成员与访客的身份，对每一个 `admin_*` 视图各发一次插入、更新、删除，目标都是存在的行                                      | 全部被拒；`admin_private` 各表的行数与内容摘要前后相同                                                        | ⬜   |
-| 3   | 同 AC#1 的前置                                                                                                               | 以只读成员与访客的身份，对 `public` 里的五张产品表各发一次插入、更新、删除                                                     | 插入被行级安全拒绝，更新与删除命中 0 行；各表内容不变                                                         | ⬜   |
-| 4   | 加固已装，没有误授权                                                                                                         | 运行协作包的服务端集成用例与三端全栈用例里既有的协作链路（建工作台、邀请与加入、推送、送审、批准、合并、经投影读取、实时通知） | 结果与加固前一致：引擎以专用角色写私有表不受影响，成员经投影读取不受影响                                      | ⬜   |
-| 5   | 干净的库                                                                                                                     | 连续执行两次产品迁移，再运行迁移核对                                                                                           | 第二次不报错、不产生结构变化；`public` 里每个 `admin_*` 视图恰好有一个拒写触发器，结构基线里看得到            | ⬜   |
-| 6   | 夹具：一个新增 `admin_*` 视图的迁移，没有挂拒写触发器                                                                        | 运行迁移核对                                                                                                                   | 失败并指出是哪个视图；补上之后通过                                                                            | ⬜   |
+| 1   | 库上装了全部产品迁移；工作台有管理员与只读成员；随后对 `public` 的全部表与视图向访客角色与登录角色执行整库授权（模拟误操作） | 只读成员以有效会话经 REST 把自己的成员行改成六项权限，再把管理员的权限改成只读                                                 | 两次请求都被拒（权限错误，原因写明投影只读）；两人的成员行与审计都不变；只读成员调用授权函数得到的仍只有 read | ✅   |
+| 2   | 同 AC#1 的前置                                                                                                               | 以只读成员与访客的身份，对每一个 `admin_*` 视图各发一次插入、更新、删除，目标都是存在的行                                      | 全部被拒；`admin_private` 各表的行数与内容摘要前后相同                                                        | ✅   |
+| 3   | 同 AC#1 的前置                                                                                                               | 以只读成员与访客的身份，对 `public` 里的五张产品表各发一次插入、更新、删除                                                     | 插入被行级安全拒绝，更新与删除命中 0 行；各表内容不变                                                         | ✅   |
+| 4   | 加固已装，没有误授权                                                                                                         | 运行协作包的服务端集成用例与三端全栈用例里既有的协作链路（建工作台、邀请与加入、推送、送审、批准、合并、经投影读取、实时通知） | 结果与加固前一致：引擎以专用角色写私有表不受影响，成员经投影读取不受影响                                      | ⚠️   |
+| 5   | 干净的库                                                                                                                     | 连续执行两次产品迁移，再运行迁移核对                                                                                           | 第二次不报错、不产生结构变化；`public` 里每个 `admin_*` 视图恰好有一个拒写触发器，结构基线里看得到            | ⚠️   |
+| 6   | 夹具：一个新增 `admin_*` 视图的迁移，没有挂拒写触发器                                                                        | 运行迁移核对                                                                                                                   | 失败并指出是哪个视图；补上之后通过                                                                            | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未开始。交付时按 AC 编号补测试文件与复验命令。AC#1～AC#3 要在带 PostgREST 的一次性栈上以真实账号验证，AC#4 用既有用例，AC#5、AC#6 落在迁移核对。
+验收证据：
+
+- 实现：迁移 [`202612120279_read_only_projections.sql`](../../../supabase/migrations/202612120279_read_only_projections.sql)（拒写触发器函数 `admin_private.reject_projection_write()`、辅助函数 `admin_private.guard_projection(regclass)`、核对函数 `admin_private.unguarded_projections()`），登记进 [`deploy/migrations.json`](../../../deploy/migrations.json)；迁移核对 [`migration-check.mjs`](../../../deploy/scripts/migration-check.mjs) 加 `readOnlyGuardOnEveryProjection`；部署手册[「只读投影与误授权」](../../../deploy/README.md#只读投影与误授权admin-us-279)。
+- AC#1～AC#3（带 PostgREST 的一次性栈、真实账号）：[`e2e/projection-guard.spec.ts`](../../../packages/collaboration/e2e/projection-guard.spec.ts)，入口 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:guard`（`scripts/e2e-own-stack.sh` 新起只装产品迁移的栈，跑完 `down -v`）。角色夹具的管理员与只读成员以 GoTrue 签发的会话经网关的 PostgREST 写；整库 `GRANT ALL` 之后，只读成员给自己提权与把管理员降成只读都是 403 / 42501「admin projections are read-only」，成员行与成员类审计不变，`rxdb_caller_grants()` 仍只给 read；每个 `admin_*` 视图的插入一律被拒，只读成员看得到行的视图更新与删除也被拒，看不到行的（含访客）要么 0 行、要么在求读取条件时就被拒（访客没有 `can_read()` 的执行权，401）；五张产品表插入被行级安全拒绝、更新与删除 0 行；`admin_private` 全部表与五张产品表的内容摘要前后相同；最后重跑全部产品迁移，`anon`、`authenticated` 对投影与产品表不再有写权限（技术笔记里「重跑产品迁移会收回」的推断由此实测成立）。2026-12-12 本机一次性栈 1 passed。数据库层的同一套矩阵在 [`read-only-projections.integration.spec.ts`](../../../packages/collaboration/src/server/read-only-projections.integration.spec.ts)，加固之前（只有 REVOKE）先跑成红：误授权之后只读成员经 `admin_members` 给自己提权成功。
+- AC#4：协作包服务端集成用例 `pnpm nx run admin-collaboration:test-integration` 15 个文件 196 条全过（含既有的投影读取矩阵 `read-projections.integration.spec.ts` 与引擎链路）；新用例在加固之后的库上走完建工作台、邀请与加入、上传、送审、审核、讨论、合并，成员经投影读取照常。三端全栈用例按 D-30 只在 React 上验收：**待补**协作链路的 React 运行结果。
+- AC#5：数据库层由集成用例覆盖（重跑迁移前后投影上的触发器与三个函数的定义、授权逐项相同；每个 `admin_*` 视图恰好一个 `reject_write`，四张同前缀的表与 `shared_records` 没有；`unguarded_projections()` 为空）。**待补**干净栈上的 `migration-check` 与新的结构基线：本机的预演栈属于另一个检出，交给 CI 工作流 Admin deploy acceptance 的全新环境。
+- AC#6：集成用例「names the view a migration added without the reject-write trigger」：夹具按旧写法新建 `admin_fixture_unguarded`（只 REVOKE、不挂触发器），迁移核对读的 `unguarded_projections()` 点名它；同名但只拦插入的触发器同样不算；调用 `guard_projection()` 补上之后为空。`guard_projection()` 拒绝给不是 `public.admin_*` 视图的对象挂（42809）。
 
 ## 技术笔记
 
