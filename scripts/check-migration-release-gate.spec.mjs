@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 import {
@@ -57,7 +60,7 @@ const RELEASE_CONSTANTS = { systemSchemaVersion: 4, changeCodecVersion: 2 };
 // migration 分支默认放行全部 git 钩子，单独的用例再逐个置为 false / 改成不一致的常量。
 const passingHooks = {
   bridgeTagExists: () => true,
-  bridgeTagIsAncestor: () => true,
+  bridgeTagIsInHistory: () => true,
   bridgeTagSupportsProtocol: () => true,
   bridgeTagVersionConstants: () => BRIDGE_CONSTANTS,
   releaseVersionConstants: RELEASE_CONSTANTS
@@ -179,16 +182,75 @@ test('release.version 已有 tag 时不比对上一个发布', () => {
 });
 
 // 同名 tag 打在别的线上（误推、旧分支）时，不能拿它证明这一版已经发布过。
-test('release.version 的 tag 不是 HEAD 祖先时不算已发布', () => {
+test('release.version 的 tag 树不在 HEAD 历史中时不算已发布', () => {
   const errors = validateManifest(normalManifest(), {
     ...candidateHooks,
     releaseTagExists: () => true,
-    releaseTagIsAncestor: () => false
+    releaseTagIsInHistory: () => false
   });
 
   assert.deepEqual(errors, [
-    'release tag v0.0.25 exists but is not an ancestor of HEAD, so it cannot mark 0.0.25 as already published'
+    'release tag v0.0.25 has no matching tree in HEAD history, so it cannot mark 0.0.25 as already published'
   ]);
+});
+
+test('历史重写后用完整发布树确认同名 tag 和上一个发布', async t => {
+  const cwd = await realpath(await mkdtemp(join(tmpdir(), 'migration-release-history-')));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const script = join(cwd, 'scripts', 'check-migration-release-gate.mjs');
+  const manifestPath = join(cwd, 'migration-release.json');
+  const packagePath = join(cwd, 'packages', 'rxdb', 'package.json');
+  await mkdir(dirname(script), { recursive: true });
+  await mkdir(dirname(join(cwd, SYSTEM_SCHEMA_VERSION_SOURCE)), { recursive: true });
+  await copyFile(new URL('./check-migration-release-gate.mjs', import.meta.url), script);
+  await writeFile(packagePath, JSON.stringify({ version: '0.0.28' }));
+  await writeFile(join(cwd, SYSTEM_SCHEMA_VERSION_SOURCE), 'export const RXDB_SYSTEM_SCHEMA_VERSION = 7;\n');
+  await writeFile(join(cwd, CHANGE_CODEC_VERSION_SOURCE), 'export const RXDB_CHANGE_CODEC_VERSION = 1;\n');
+
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
+      cwd,
+      encoding: 'utf8'
+    }).trim();
+  git('init', '--quiet');
+  git('add', 'packages');
+  const releaseTree = git('write-tree');
+  const originalRelease = git('commit-tree', releaseTree, '-m', '原发布提交');
+  git('tag', 'v0.0.28', originalRelease);
+  const rewrittenRelease = git('commit-tree', releaseTree, '-m', '重写后的发布提交');
+  await writeFile(join(cwd, 'snapshot.txt'), '后续提交的改动\n');
+  git('add', 'snapshot.txt');
+  const laterTree = git('write-tree');
+  const rewrittenHead = git('commit-tree', laterTree, '-p', rewrittenRelease, '-m', '重写历史中的后续提交');
+  git('update-ref', 'HEAD', rewrittenHead);
+
+  const check = async version => {
+    const manifest = normalManifest();
+    manifest.release.version = version;
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    await writeFile(packagePath, JSON.stringify({ version }));
+    return spawnSync(process.execPath, [script, '--check', manifestPath], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, GITHUB_REF_TYPE: 'branch' }
+    });
+  };
+
+  const published = await check('0.0.28');
+  assert.equal(published.status, 0, published.stderr);
+  const nextRelease = await check('0.0.29');
+  assert.equal(nextRelease.status, 0, nextRelease.stderr);
+
+  await writeFile(join(cwd, SYSTEM_SCHEMA_VERSION_SOURCE), 'export const RXDB_SYSTEM_SCHEMA_VERSION = 8;\n');
+  const invalidUpgrade = await check('0.0.29');
+  assert.equal(invalidUpgrade.status, 1);
+  assert.match(invalidUpgrade.stderr, /changes system schema version since previous release v0\.0\.28 \(7 -> 8\)/);
+
+  const unrelatedHead = git('commit-tree', laterTree, '-m', '没有发布快照的无关历史');
+  git('update-ref', 'HEAD', unrelatedHead);
+  const unrelated = await check('0.0.28');
+  assert.equal(unrelated.status, 1);
+  assert.match(unrelated.stderr, /release tag v0\.0\.28 has no matching tree in HEAD history/);
 });
 
 test('migration 候选发布不走上一个发布的相等比对', () => {
@@ -414,7 +476,7 @@ test('候选发布提交上读不出版本常量即失败', () => {
 test('bridge.tag 必须存在、是祖先提交且包含系统迁移面', () => {
   const cases = [
     ['bridgeTagExists', 'bridge.tag v0.0.26 does not exist in the repository'],
-    ['bridgeTagIsAncestor', 'bridge.tag v0.0.26 is not an ancestor of the release commit'],
+    ['bridgeTagIsInHistory', 'bridge.tag v0.0.26 has no matching tree in release history'],
     ['bridgeTagSupportsProtocol', 'bridge.tag v0.0.26 does not contain the system migration surface']
   ];
 

@@ -41,9 +41,9 @@ const FRAMEWORK = 'angular';
  *
  * contracts/benchmark-report.md §5：首次可见状态耗时**不进** benchmark JSON 的
  * `measurements`（浏览器 OPFS / IDB 不承诺相同绝对数字，混进去会让门禁按一个
- * 没人承诺过的数字判定），但三端 E2E **必须记录**它 —— 单独归档到这里。
+ * 没人承诺过的数字判定），但三端 E2E **必须记录**它。每轮写入 dist，不覆盖历史归档。
  */
-const REPORTS_DIR = join(workspaceRoot, 'benchmarks', 'reports');
+const REPORTS_DIR = join(workspaceRoot, 'dist', 'benchmarks', 'reports');
 
 const PANEL = '[data-testid="working-tree-page"]';
 
@@ -455,8 +455,6 @@ test.describe('Working Tree Page A11y', () => {
     await writeFile(
       join(REPORTS_DIR, `working-tree-ui-first-visible-${FRAMEWORK}.json`),
       `${JSON.stringify(
-        // 键按字母序写：仓库的 prettier 用 `prettier-plugin-sort-json` 把 JSON 排成字母序，写入序与它不同的话，
-        // 每跑一次 e2e，提交进仓库的这份归档就过不了 `nx format:check`
         {
           // 空库在应用启动时已被自动启用，第一个可见状态因此通常是 `success` / `empty`；
           // 一并记下来，免得后来人把这个数字读成「读一次 status 要多久」。
