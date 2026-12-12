@@ -327,7 +327,7 @@ export async function uploadLocked(
   }
 
   try {
-    await writeBlobToPath(host, opfsPath, file);
+    await writeBlobWithoutRollback(host, opfsPath, file);
   } catch (error) {
     return throwAfterRollback(error, () => restoreFileState(host, opfsPath, previousFile));
   }
