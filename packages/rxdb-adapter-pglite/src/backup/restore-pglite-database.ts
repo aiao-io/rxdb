@@ -3,6 +3,7 @@ import {
   assertRxDBBackupCompatible,
   assertRxDBRestoreIdentity,
   classifyBackupIoError,
+  getEntityStorageMetadata,
   hasRxDBBackupWebLocks,
   isRxDBBackupError,
   RxDBBackupArchiveReader,
@@ -236,7 +237,9 @@ const restoreToMemory = async (
     ...resolvePGliteInitOptions(
       dbName,
       target.options,
-      pgliteServerExtensionRequirementsOf(target.rxdb.config.entities)
+      pgliteServerExtensionRequirementsOf(target.rxdb.config.entities, entity =>
+        getEntityStorageMetadata(target.rxdb, entity)
+      )
     ),
     dataDir: undefined,
     fs: new RestoreMemoryFs(feed)
@@ -291,7 +294,9 @@ const writeIdbTarget = async (
     ...resolvePGliteInitOptions(
       target.rxdb.config.dbName,
       target.options,
-      pgliteServerExtensionRequirementsOf(target.rxdb.config.entities)
+      pgliteServerExtensionRequirementsOf(target.rxdb.config.entities, entity =>
+        getEntityStorageMetadata(target.rxdb, entity)
+      )
     ),
     dataDir: undefined,
     fs

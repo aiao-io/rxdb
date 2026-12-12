@@ -45,7 +45,7 @@
 | 运行时 | 浏览器 (OPFS/IDB) + Node 26+ + Electron + Tauri               |
 
 > [!NOTE]
-> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxdb.aiao.io/docs/migration/)。当前交付状态 [131/201 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
+> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxdb.aiao.io/docs/migration/)。当前交付状态 [150/201 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
 
 支持与反馈：可复现的 bug 请提交 [Bug Issue](https://github.com/aiao-io/rxdb/issues/new?template=bug_report.yml)，功能建议提交 [Feature Issue](https://github.com/aiao-io/rxdb/issues/new?template=feature_request.yml)，使用问题请提交 [Question Issue](https://github.com/aiao-io/rxdb/issues/new?template=question.yml)。
 
@@ -136,7 +136,7 @@ await new Todo({ title: '读完 README' }).save();
 - [框架集成](https://rxdb.aiao.io/docs/frameworks/)
 - [实体模型 UI](website/docs/entity-model/README.md)与[Headless 实体能力](website/docs/entity-model/headless.md)
 - [后台外壳](website/docs/admin-shell/README.md)与[客户端国际化](website/docs/i18n/README.md)
-- [任务看板](website/docs/plugins/rxdb-plugin-board/README.md)与[P2P 会话及文件共享](website/docs/plugins/rxdb-plugin-p2p/README.md)
+- [任务看板](website/docs/plugins/rxdb-plugin-board/README.md)、[P2P 会话及文件共享](website/docs/plugins/rxdb-plugin-p2p/README.md)与 [BOM 工作台](apps/aiao-bom/README.md)
 - [数据库适配器](https://rxdb.aiao.io/docs/adapters/)
 - [code-editor](https://rxdb.aiao.io/docs/code-editor/)
 - [迁移指南](https://rxdb.aiao.io/docs/migration/)

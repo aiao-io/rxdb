@@ -320,6 +320,27 @@
     },
     {
       "path": "./aiao-desktop/apps/gateway"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom-angular"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom-react"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom-vue"
+    },
+    {
+      "path": "./apps/aiao-bom-e2e"
+    },
+    {
+      "path": "./apps/aiao-bom"
+    },
+    {
+      "path": "./modules/bom-workspace"
     }
   ]
 }
