@@ -256,9 +256,15 @@ test(
     await expectUnpushed(page, 1);
     await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     await expect(syncAction(page)).not.toHaveAccessibleDescription(/确认结果|confirm the result/i);
+    // 送审其实已被服务端接受，主动作是查看变更请求、不停用：它只在分支菜单里，「我的修改」页底不挂（2026-12-10 起，同本用例结尾）
+    await branchChip(page).click();
+    const pending = page.getByTestId('branch-main-action');
+    await expect(pending).toHaveAttribute('data-action', 'view-change-request');
+    await expect(pending).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(pending).not.toHaveAttribute('data-disabled-reason', /.+/);
+    await page.keyboard.press('Escape');
     await openView(page, '我的修改');
-    await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(mainAction(page)).not.toHaveAttribute('data-disabled-reason', /.+/);
+    await expect(mainAction(page)).toHaveCount(0);
     // 点推送：发出之前先核对那次送审——服务端已接受，按成功处理，条目消失；这次推送照常完成
     await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
     await expect(uncertain).toHaveCount(0);
