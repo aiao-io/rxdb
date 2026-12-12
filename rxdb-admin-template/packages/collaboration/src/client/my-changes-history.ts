@@ -818,8 +818,9 @@ async function sharedHistoryThrough(source: MyChangesHistorySource, id: string):
  */
 async function confirmRestore(tab: HistoryTab, entry: Entry): Promise<void> {
   const { source, perform } = tab;
-  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const shared = await sharedHistoryThrough(source, entry.id);
+  // 读主干历史期间页面按 perform 重画过，打开确认框的入口已是新节点：取消之后按焦点键找回它，不能记着点击时的那个旧节点
+  const returnFocus = () => tab.focus('history-restore');
   const commits = shared?.commits ?? [];
   const firstPulled = pulledFrom(source, commits, shared?.hasEarlier ?? false);
   const index = commits.findIndex(commit => commit.id === entry.id);
@@ -865,7 +866,7 @@ async function confirmRestore(tab: HistoryTab, entry: Entry): Promise<void> {
     '取消',
     () => {
       close();
-      opener?.focus();
+      returnFocus();
     },
     false,
     { testid: 'history-restore-cancel' }
@@ -880,7 +881,7 @@ async function confirmRestore(tab: HistoryTab, entry: Entry): Promise<void> {
     { tone: 'primary', icon: 'undo-2', testid: 'history-restore-accept' }
   );
   box.append(modalActions(cancel, accept));
-  dialog.addEventListener('cancel', () => opener?.focus());
+  dialog.addEventListener('cancel', returnFocus);
   dialog.showModal();
 }
 

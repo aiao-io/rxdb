@@ -649,6 +649,27 @@ describe('恢复（ADMIN-US-258 AC#4～AC#6）', () => {
     expect(value.q('history-restore-undo', dialog)?.textContent).toBe('会撤销这个版本之后 1 个版本带来的改动');
   });
 
+  it('取消确认框（按钮或 Esc）后焦点回到「恢复到此版本」入口：读主干历史期间页面按 perform 重画过，入口已是新节点，按焦点键找回', async () => {
+    const value = setup({ selected: 'v1', coldHistory: true });
+    value.draw();
+    value.q('history-restore')!.focus();
+    value.q('history-restore')!.click();
+    await flush();
+    const stale = value.q('history-restore')!;
+    value.draw();
+    expect(stale.isConnected).toBe(false);
+    const dialog = document.querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!;
+    value.q('history-restore-cancel', dialog)!.click();
+    await flush();
+    expect(document.activeElement).toBe(value.q('history-restore'));
+    value.q('history-restore')!.click();
+    await flush();
+    document
+      .querySelector<HTMLElement>('[data-testid="history-restore-confirm"]')!
+      .dispatchEvent(new window.Event('cancel'));
+    expect(document.activeElement).toBe(value.q('history-restore'));
+  });
+
   it('主干历史读不到（离线或读取失败）：确认框照开，数不出的「撤销之后几个版本」不写，不写成 0', async () => {
     const value = setup({ selected: 'v1', coldHistory: true, unreadableHistory: true });
     value.draw();
