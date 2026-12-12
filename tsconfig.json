@@ -310,6 +310,12 @@
       "path": "./apps/rxdb-admin-template-vue-e2e"
     },
     {
+      "path": "./aiao-model-design/apps/agent"
+    },
+    {
+      "path": "./aiao-model-design/apps/api"
+    },
+    {
       "path": "./aiao-model-design/apps/web"
     },
     {
@@ -322,10 +328,19 @@
       "path": "./aiao-media/packages/api-contracts"
     },
     {
+      "path": "./aiao-media/apps/admin"
+    },
+    {
       "path": "./aiao-media/apps/api"
     },
     {
       "path": "./aiao-media/apps/desktop"
+    },
+    {
+      "path": "./aiao-media/apps/web"
+    },
+    {
+      "path": "./aiao-media/apps/web-e2e"
     },
     {
       "path": "./apps/aiao-vscode"
@@ -344,6 +359,27 @@
     },
     {
       "path": "./aiao-desktop/apps/gateway"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom-angular"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom-react"
+    },
+    {
+      "path": "./packages/rxdb-plugin-bom-vue"
+    },
+    {
+      "path": "./apps/aiao-bom-e2e"
+    },
+    {
+      "path": "./apps/aiao-bom"
+    },
+    {
+      "path": "./modules/bom-workspace"
     }
   ]
 }

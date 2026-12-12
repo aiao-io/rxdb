@@ -2,7 +2,6 @@
   "compilerOptions": {
     "emitDeclarationOnly": false,
     "outDir": "../../dist/out-tsc/rxdb-angular/spec",
-    "emitDeclarationOnly": false,
     "types": ["vitest/globals"],
     "rootDir": "."
   },
