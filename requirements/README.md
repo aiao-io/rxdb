@@ -130,6 +130,7 @@ Epic：
 - [epic-012 P2P 会话与局域网协作](epics/epic-012-p2p-lan-collaboration.md)
 - [epic-015 按身份授权的同步与本机数据隔离](epics/epic-015-identity-scoped-sync.md)
 - [epic-016 本机修改工作台：推送、拉取、撤销与历史的统一交互](epics/epic-016-local-change-workbench.md)
+- [epic-018 服务端公共包（open-core 上游）](epics/epic-018-server-public-packages.md)
 
 视图：
 
