@@ -8,7 +8,7 @@ function tabs() {
   const hub = new MemoryChannelHub();
   const a = new SpaceLock('space-db', 'tab-a', locks, hub.open());
   const b = new SpaceLock('space-db', 'tab-b', locks, hub.open());
-  return { locks, a, b };
+  return { locks, hub, a, b };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -246,6 +246,32 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     // end 同样最多等 300 毫秒的回执
     await vi.advanceTimersByTimeAsync(300);
     await done;
+  });
+
+  it('两个标签页排队进入：第三页的两次跟随都读到放锁时的最终位置，不误判为发起页崩溃', async () => {
+    const { locks, hub, a, b } = tabs();
+    const follower = new SpaceLock('space-db', 'tab-c', locks, hub.open());
+    const turns: ReturnType<SpaceLock['waitTurn']>[] = [];
+    follower.subscribe(message => {
+      if (message.type === 'begin') turns.push(follower.waitTurn());
+    });
+    const hold = Promise.withResolvers<void>();
+    const held = locks.request(lockName('space-db'), { mode: 'exclusive' }, () => hold.promise);
+    const first = a.queued(
+      'enter',
+      async () => undefined,
+      async () => 'branch-1'
+    );
+    const second = b.queued(
+      'enter',
+      async () => undefined,
+      async () => 'branch-2'
+    );
+    hold.resolve();
+    await Promise.all([held, first, second]);
+    const position = { branchId: 'branch-2', advanced: true };
+    await expect(Promise.all(turns)).resolves.toEqual([position, position]);
+    await expect(follower.waitTurn()).resolves.toBeUndefined();
   });
 
   it('独占段的 end 带上发起页结束时的位置，等跟随方回执再放锁：跟随方拿到锁时取到它；没收到 end 时为 undefined', async () => {

@@ -95,6 +95,8 @@ export class SpaceLock {
   #remote: SpaceOperation | 'push' | null = null;
   /** 最近一次收到的独占段 `end` 带来的位置与撤销边界；跟随方拿到锁后取走。没收到（发起页被关掉或崩溃）时为 undefined。 */
   #turn: SpaceTurn | undefined;
+  /** 连续排队的独占段可能都先于本页拿到锁；同一轮跟随共享最终位置，不能互相取走回执。 */
+  #waitingTurn: Promise<SpaceTurn | undefined> | undefined;
   /** 通道已关（换空间、退出）：之后不再发消息，进行中的推送或独占段照常走完并放锁。 */
   #closed = false;
   readonly #onMessage: (event: { data: SpaceMessage }) => void;
@@ -198,11 +200,17 @@ export class SpaceLock {
    * @returns 发起页结束时所在的平台分支与撤销边界推进了没有；没收到 `end`（发起页被关掉或崩溃）时为 undefined，调用方自己读位置、按推进了
    * 处理
    */
-  async waitTurn(): Promise<SpaceTurn | undefined> {
-    await this.locks.request(lockName(this.name), { mode: 'shared' }, () => undefined);
-    const turn = this.#turn;
-    this.#turn = undefined;
-    return turn;
+  waitTurn(): Promise<SpaceTurn | undefined> {
+    this.#waitingTurn ??= this.locks
+      .request(lockName(this.name), { mode: 'shared' }, () => {
+        const turn = this.#turn;
+        this.#turn = undefined;
+        return turn;
+      })
+      .finally(() => {
+        this.#waitingTurn = undefined;
+      });
+    return this.#waitingTurn;
   }
 
   /**
