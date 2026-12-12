@@ -45,6 +45,7 @@
     "search-ci": {
       "executor": "nx:run-commands",
       "dependsOn": ["^build"],
+      "inputs": ["default", "^production"],
       "options": {
         "cwd": "benchmarks",
         "command": "node scripts/search-ci.mjs"
@@ -77,6 +78,7 @@
     "bench-working-tree-ci": {
       "executor": "nx:run-commands",
       "dependsOn": ["typecheck", "^build"],
+      "inputs": ["default", "^production"],
       "options": {
         "cwd": "benchmarks",
         "command": "node --experimental-strip-types node/working-tree/working-tree-ci.ts"
@@ -93,6 +95,7 @@
     "bench-sortable-batch": {
       "executor": "nx:run-commands",
       "dependsOn": ["typecheck", "^build"],
+      "inputs": ["default", "^production"],
       "options": {
         "cwd": "benchmarks",
         "command": "node --experimental-strip-types node/sortable-batch-append.bench.ts"
