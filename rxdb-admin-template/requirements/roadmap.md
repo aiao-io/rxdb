@@ -139,7 +139,7 @@ ADMIN-US-247 以 ADMIN-US-226 的 V8 通过为开工前提，不通过时改 Blo
 
 - [ADMIN-US-246](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) 实体接入工作台：声明、启动期校验与数据模式升级
 - [ADMIN-US-247](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) 工作台的搜索、概览与命令面板
-- [ADMIN-US-278](stories/collaboration/ADMIN-US-278-collaboration-controls-ui-sdk.md) 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk（完整栈 e2e 与 axe 复跑后关闭）
+- [ADMIN-US-278](stories/collaboration/ADMIN-US-278-collaboration-controls-ui-sdk.md) 协作界面的下拉、输入框、复选框与开关、模态对话框换成 ui-sdk
 
 ### 阶段 8：本机工作台库下线
 
