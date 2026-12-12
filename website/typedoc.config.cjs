@@ -92,7 +92,8 @@ module.exports = {
   // 注意：不要在此覆盖 tsconfig —— 让每个包使用自身作用域内的 tsconfig.json，
   // 否则会退回到未限定范围的根 tsconfig，把 benchmarks/dist 等压缩产物拉进程序导致崩溃。
   packageOptions: {
-    entryPoints: ['src/index.ts']
+    entryPoints: ['src/index.ts'],
+    displayBasePath: require('node:path').resolve(__dirname, '..')
   },
 
   // ============================================
