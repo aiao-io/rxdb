@@ -77,8 +77,9 @@ const stackGateway = `rxdb-supabase-kong-${stackId}`;
 const mode = process.env['ADMIN_E2E_COMMANDS'] ?? 'node';
 if (mode !== 'node' && mode !== 'edge') throw new Error(`ADMIN_E2E_COMMANDS must be node or edge, got ${mode}`);
 /**
- * 本机端口：三端产物、夹具、命令入口、验证页与用户端依次占用起始端口之后的七个（默认 8306～8312）。另起一组端口
- * （`ADMIN_E2E_PORT_BASE`，与 `playwright.config.ts` 同一个变量）可以与另一次运行并行，各连自己的一次性栈。
+ * 本机端口：三端产物、夹具、命令入口、验证页、用户端与同源部署（管理端在站点根、用户端在 `/shop/`）依次占用起始端口之后的八个
+ * （默认 8306～8313）。另起一组端口（`ADMIN_E2E_PORT_BASE`，与 `playwright.config.ts` 同一个变量）可以与另一次运行并行，
+ * 各连自己的一次性栈。
  */
 const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
 if (!Number.isInteger(portBase)) throw new Error('ADMIN_E2E_PORT_BASE must be an integer port');
@@ -89,7 +90,8 @@ const ports = {
   fixtures: portBase + 3,
   commands: portBase + 4,
   validation: portBase + 5,
-  storefront: portBase + 6
+  storefront: portBase + 6,
+  sameOrigin: portBase + 7
 };
 /**
  * 三端托管的产物，三端都用用例构建（`rxdb-admin-template-{react,angular,vue}:build-e2e`）：多一份由用例按需打开的夹具（登记进工作台的
@@ -106,9 +108,26 @@ const frontendDirectories = {
  * 与三端一样把 `/collaboration-api` 转发到命令入口（用户端只读公开配置）。
  */
 const storefrontDirectory = path.join(root, 'dist/apps/rxdb-admin-template-storefront-e2e/browser');
+/**
+ * 同源部署（ADMIN-US-283 AC#10、AC#13，ADMIN-US-285 AC#12）：一个端口在站点根托管管理端（Angular 的用例构建），在 `/shop/` 托管按
+ * `--base-href /shop/` 构建的用户端（`rxdb-admin-template-storefront:build-e2e-shop`），`/collaboration-api` 照常转发到命令入口。
+ * 两边共用一个源：本机存储、IndexedDB、Cache Storage 与 Service Worker 的注册都在这个源下，只按路径分开（deploy/README.md 的子路径部署）。
+ */
+const sameOrigin = {
+  admin: frontendDirectories.angular,
+  shop: path.join(root, 'dist/apps/rxdb-admin-template-storefront-e2e-shop/browser'),
+  prefix: '/shop'
+};
 /** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开验证页端口托管测试专用页（`dist/validation-page`），不进三端产物。 */
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
-const origins = [ports.react, ports.angular, ports.vue, ports.storefront, ...(validation ? [ports.validation] : [])]
+const origins = [
+  ports.react,
+  ports.angular,
+  ports.vue,
+  ports.storefront,
+  ports.sameOrigin,
+  ...(validation ? [ports.validation] : [])
+]
   .map(port => `http://127.0.0.1:${port}`)
   .join(',');
 // 产品的数据模式清单：每个测试工作区初始化时登记为第一个数据模式版本，与正式初始化相同
@@ -296,6 +315,9 @@ try {
   const storefrontServer = createServer((request, response) => void serve(request, response, storefrontDirectory));
   servers.push(storefrontServer);
   await listen(storefrontServer, ports.storefront);
+  const sameOriginServer = createServer((request, response) => void serveSameOrigin(request, response));
+  servers.push(sameOriginServer);
+  await listen(sameOriginServer, ports.sameOrigin);
   if (validation) {
     const directory = path.join(root, 'rxdb-admin-template/packages/collaboration/dist/validation-page');
     const server = createServer((request, response) => void serve(request, response, directory));
@@ -356,11 +378,39 @@ function storefrontFixtures(pool) {
            FROM public.storefront_my_orders WHERE "userId" = $1 ORDER BY "placedAt", id`,
           [userId]
         )
-      ).rows
+      ).rows,
+    // 用户端自己注册的账号（ADMIN-US-285 AC#1）：这个邮箱在认证服务里有没有账号；没有时为 null
+    account: async email =>
+      (await pool.query('SELECT id::text AS id FROM auth.users WHERE lower(email) = lower($1)', [email])).rows[0] ??
+      null
   };
 }
 function listen(server, port) {
   return new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
+}
+/**
+ * 同源部署的端口：`/shop` 跳到 `/shop/`（用户端外壳的 scope 以 `/` 结尾），`/shop/…` 去掉前缀之后按用户端产物的根解析（只有静态文件，
+ * 用户端读公开配置用的是站点根的 `/collaboration-api`），其余地址（含 `/collaboration-api`）交给管理端。
+ * @param {import('node:http').IncomingMessage} request
+ * @param {import('node:http').ServerResponse} response
+ */
+async function serveSameOrigin(request, response) {
+  const { pathname } = new URL(request.url, 'http://localhost');
+  if (pathname === sameOrigin.prefix) {
+    response.writeHead(308, { location: `${sameOrigin.prefix}/` }).end();
+    return;
+  }
+  if (!pathname.startsWith(`${sameOrigin.prefix}/`)) {
+    await serve(request, response, sameOrigin.admin);
+    return;
+  }
+  const rest = request.url.slice(sameOrigin.prefix.length);
+  if (rest.startsWith('/collaboration-api')) {
+    response.writeHead(404).end();
+    return;
+  }
+  // 子路径下不转发：serve() 只读到地址（静态文件那一支）
+  await serve({ url: rest }, response, sameOrigin.shop);
 }
 async function serve(request, response, directory) {
   try {

@@ -29,7 +29,7 @@ const guard = process.env['ADMIN_E2E_GUARD'] === '1';
 const storefrontOnly = /storefront\/.*\.spec\.ts$/;
 
 /**
- * 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口、验证页与用户端依次占用之后的七个，
+ * 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口、验证页、用户端与同源部署依次占用之后的八个，
  * 见 `browser-server.mjs`。
  */
 const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
@@ -38,6 +38,10 @@ const local = (offset: number) => `http://127.0.0.1:${portBase + offset}`;
 function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
   if (!deployed) {
     process.env['ADMIN_E2E_FIXTURES'] = local(3);
+    // 用户端与管理端在同一个浏览器里的用例（e2e/storefront/two-apps.spec.ts）：跨源时管理端取 Angular 的端口、用户端取用户端的端口，
+    // 同源时两边都在同源部署的端口上（管理端在站点根、用户端在 /shop/）
+    process.env['ADMIN_E2E_ADMIN_ORIGIN'] = local(1);
+    process.env['ADMIN_E2E_SAME_ORIGIN'] = local(7);
     return {
       webServer: {
         command: 'node scripts/browser-server.mjs',
