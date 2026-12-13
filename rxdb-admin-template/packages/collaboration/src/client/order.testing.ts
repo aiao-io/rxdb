@@ -3,7 +3,7 @@
  * （{@link FakeOrderServer}）。只给单测用。
  */
 import {
-  orderTransitionTarget,
+  transitionTarget,
   type NewOrderOperation,
   type OrderCommand,
   type OrderItemInput,
@@ -22,7 +22,7 @@ import type { OrderStatus } from './order-entities.js';
 /** 订单的四种状态（迁移里订单表的 CHECK）。 */
 const orderStatuses: readonly OrderStatus[] = ['pending', 'confirmed', 'completed', 'cancelled'];
 
-/** 用户订单的状态动作被拒时的说明（同迁移）。 */
+/** 状态动作被拒时的说明（同迁移）。 */
 const stateMessages: Readonly<Record<OrderTransition, string>> = {
   confirm: '只有待处理的订单能确认',
   complete: '只有已确认的订单能完成',
@@ -175,7 +175,7 @@ export class FakeOrderServer {
     return { key, status: 'applied', revision: 1 };
   }
 
-  /** 改单（到这里的都是成员建的订单）：同迁移，只接受订单号、金额与状态，状态不受状态机约束、四种中的任何一种都行。 */
+  /** 改单（到这里的都是成员建的订单，修订号已核对）：同迁移，只接受订单号、金额与状态，状态不受状态机约束、四种中的任何一种都行。 */
   #update(order: ServerOrder, command: OrderCommand, key: string): OrderReceipt {
     const fields = (command['order'] ?? {}) as { number?: string; amount?: number; status?: unknown };
     if (Object.keys(fields).some(field => !['number', 'amount', 'status'].includes(field)))
@@ -209,10 +209,10 @@ export class FakeOrderServer {
     return { key, status: 'applied', revision: updated.revision };
   }
 
-  /** 状态动作与处理备注：同迁移，用户订单按状态机裁决，成员建的订单从任何状态都到目标状态。 */
+  /** 状态动作与处理备注：同迁移，不看修订号，两种来源都按状态机裁决。 */
   #transition(order: ServerOrder, command: OrderCommand, key: string): OrderReceipt {
     const type = command['type'] as OrderTransition;
-    const next = orderTransitionTarget(order, type);
+    const next = transitionTarget(order.status, type);
     if (!next) return { key, status: 'rejected', reason: 'state', message: stateMessages[type] };
     const note = 'note' in command ? String(command['note']).trim() || null : order.note;
     const updated = { ...order, status: next, note, revision: order.revision + 1, updatedBy: this.caller };

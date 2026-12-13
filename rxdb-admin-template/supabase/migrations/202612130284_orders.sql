@@ -12,8 +12,9 @@
 -- - 回执：生效与按规则被拒（云端已不存在、已被他人修改、不合规则）都以回执返回并记下（同一个幂等键重发得到同一份回执）；没有编辑权、
 --   发起人不是调用者以权限错误报出，不记回执。
 -- 订单管理（ADMIN-US-287）同在本迁移里：状态（待处理、已确认、已完成、已取消）与处理备注、来源（成员建的、用户下的）与下单人。
--- 用户下的订单（来源 customer）状态按状态机裁决，明细与金额不可改，只有已取消的才能删除且要 manage；成员建的订单不受这些约束：
--- 确认、完成、取消从任何状态直接到目标状态，处理备注任何状态都能写，改单还能把状态改成四种中的任何一种。成员的命令不接受来源与下单人。
+-- 确认、完成、取消与处理备注对两种来源都按状态机裁决：它们不带修订号，状态机是它们唯一的并发裁决（两人同时处理时后到的被拒，
+-- 不静默覆盖）。用户下的订单（来源 customer）明细与金额不可改，只有已取消的才能删除且要 manage；成员建的订单不受这些约束，
+-- 改单（带修订号，旧的被拒）还能把状态改成四种中的任何一种。成员的命令不接受来源与下单人。
 -- 命令函数只有这一处定义：全量重跑到任何一个文件，都不会出现「成员能改用户订单」的旧版本。用户订单的副本（ADMIN-US-286）经
 -- admin_private.order_changed() 跟着变：这里只在它还不存在时（首次安装）给出空的版本，由 ADMIN-US-286 的迁移覆盖；重跑不会把
 -- 空版本换回去，部署停在两个文件之间时副本照常维护。
@@ -349,19 +350,13 @@ BEGIN
     PERFORM admin_private.order_reject('not_found', '云端已不存在这张订单');
   END IF;
 
-  -- 状态与处理备注（ADMIN-US-287），不看修订号：用户下的订单按状态机裁决，两人同时处理时先到的生效，后到的按状态规则被拒；
-  -- 成员建的订单不受状态机约束，从任何状态都到动作的目标状态，处理备注不改状态
+  -- 状态与处理备注（ADMIN-US-287）：不带修订号，两种来源都按状态机裁决，这是它们唯一的并发裁决；两人同时处理时先到的生效，
+  -- 后到的按状态规则被拒（契约 C14）。成员建的订单要不按状态机改状态，只经带修订号的改单（见下）
   IF v_type IN ('confirm', 'complete', 'cancel', 'note') THEN
-    v_next := CASE
-      WHEN v_order.source = 'member' THEN CASE v_type
-        WHEN 'confirm' THEN 'confirmed'
-        WHEN 'complete' THEN 'completed'
-        WHEN 'cancel' THEN 'cancelled'
-        ELSE v_order.status
-      END
-      WHEN v_type = 'confirm' THEN CASE WHEN v_order.status = 'pending' THEN 'confirmed' END
-      WHEN v_type = 'complete' THEN CASE WHEN v_order.status = 'confirmed' THEN 'completed' END
-      WHEN v_type = 'cancel' THEN CASE WHEN v_order.status IN ('pending', 'confirmed') THEN 'cancelled' END
+    v_next := CASE v_type
+      WHEN 'confirm' THEN CASE WHEN v_order.status = 'pending' THEN 'confirmed' END
+      WHEN 'complete' THEN CASE WHEN v_order.status = 'confirmed' THEN 'completed' END
+      WHEN 'cancel' THEN CASE WHEN v_order.status IN ('pending', 'confirmed') THEN 'cancelled' END
       ELSE CASE WHEN v_order.status IN ('pending', 'confirmed') THEN v_order.status END
     END;
     IF v_next IS NULL THEN
@@ -404,7 +399,7 @@ BEGIN
     PERFORM admin_private.order_reject('invalid', '用户下的订单明细与金额不可改');
   END IF;
 
-  -- 改单（到这里的都是成员建的订单）：订单的字段与订单项（新增或修改、删除）；状态不受状态机约束，四种中的任何一种都行
+  -- 改单（到这里的都是成员建的订单，修订号已核对）：订单的字段与订单项（新增或修改、删除）；状态不受状态机约束，四种中的任何一种都行
   v_fields := COALESCE(p_command -> 'order', '{}'::jsonb);
   IF EXISTS (SELECT 1 FROM pg_catalog.jsonb_object_keys(v_fields) AS k WHERE k NOT IN ('number', 'amount', 'status')) THEN
     PERFORM admin_private.order_reject('invalid', '改单只能改订单号、金额与状态；工作台归属不能修改');

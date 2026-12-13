@@ -300,7 +300,7 @@
     },
     {
       "name": "202612130284_orders.sql",
-      "summary": "订单服务端优先与订单管理（ADMIN-US-284、ADMIN-US-287）：订单与订单项 public.admin_orders / admin_order_items（按工作台分区，登记日志，对登录角色只读；订单项以同工作台的复合外键指向订单并级联删除，工作台归属不能修改）；状态、处理备注、来源与下单人；订单命令 public.admin_order_command(jsonb)（定义者权限，只授给登录角色：发起人就是调用者、按幂等键去重返回原回执、按 edit 裁决，改单与删除带修订号，用户订单的状态按状态机裁决、明细与金额不可改、只有已取消的能删且要 manage，成员建的订单不受这些约束（改单也能改状态），按规则拒绝以回执返回）；回执与上限表；订单变化的钩子 admin_private.order_changed()",
+      "summary": "订单服务端优先与订单管理（ADMIN-US-284、ADMIN-US-287）：订单与订单项 public.admin_orders / admin_order_items（按工作台分区，登记日志，对登录角色只读；订单项以同工作台的复合外键指向订单并级联删除，工作台归属不能修改）；状态、处理备注、来源与下单人；订单命令 public.admin_order_command(jsonb)（定义者权限，只授给登录角色：发起人就是调用者、按幂等键去重返回原回执、按 edit 裁决，改单与删除带修订号，确认、完成、取消与处理备注对两种来源都按状态机裁决，用户订单明细与金额不可改、只有已取消的能删且要 manage，成员建的订单不受这些约束（带修订号的改单也能改状态），按规则拒绝以回执返回）；回执与上限表；订单变化的钩子 admin_private.order_changed()",
       "reversible": true,
       "previousRelease": "兼容：上一版没有订单",
       "dataImpact": "新建订单、订单项、回执与上限表；撤销即丢失全部订单",
