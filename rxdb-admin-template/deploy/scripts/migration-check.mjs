@@ -220,6 +220,8 @@ async function main() {
     const directory = path.join(stateRoot, 'acceptance', `migration-check-${stamp}`);
     await mkdir(directory, { recursive: true });
 
+    // 演练要直接调用安装清单与安装集核对：先构建协作包的服务端产物（干净的环境里还没有 dist）
+    await nx(['run', 'admin-collaboration:build-server']);
     const installer = await server();
     const platformDirectory = await installer.platformSqlDirectory();
     const injectionLeaks = await injectedFailures(owner, ownerEnv, installer.platformScripts.first);
