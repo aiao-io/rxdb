@@ -2492,6 +2492,9 @@ export const collaborationEnglish: Record<string, string> = {
   '订单库一起移除：将永久丢失 {v0} 个未推送的订单操作':
     'The order database is removed too: {v0} unpushed order operations will be lost for good',
   '订单库：将永久丢失 {v0} 个未推送的订单操作': 'Order database: {v0} unpushed order operations will be lost for good',
+  // 退出工作台的确认框里的订单操作（ADMIN-US-284 AC#11、契约 C14）
+  '此设备有 {v0} 个未推送的订单操作：退出后订单库与工作台副本一起锁定、保留在此设备，不会推送；重新加入并联网验证之后才能继续推送':
+    'This device has {v0} unpushed order operations: after you leave, the order database is locked together with the workbench copy and stays on this device without being pushed. You can push them again after you rejoin and are verified online',
   '订单：{v0} 个未推送的订单操作': 'Orders: {v0} unpushed order operations'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
