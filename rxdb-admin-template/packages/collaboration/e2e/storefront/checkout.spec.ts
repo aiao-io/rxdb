@@ -104,31 +104,30 @@ test(
   }
 );
 
-test('第二台设备开着用户端：第一台结算，第二台不做任何操作，片刻之后购物车清掉、「我的订单」出现这张订单（AC#4）', async ({
-  page,
-  request,
-  browser,
-  baseURL
-}) => {
-  const shop = await openShop(request, 1);
-  const [shopper] = shop.shoppers;
-  const first = await putProduct(request, shop, '甲', 10);
-  await signedIn(page, shop, shopper);
-  await cartWith(page, shop, shopper, [first]);
-  const context = await browser.newContext({ baseURL });
-  try {
-    const other = await context.newPage();
-    await signedIn(other, shop, shopper);
-    await expect(cartLine(other, first)).toBeVisible(period);
-    await checkout(page);
-    await expect.poll(async () => (await serverOrders(request, shopper)).length, period).toBe(1);
-    const [placed] = await serverOrders(request, shopper);
-    await expect(order(other, placed.number)).toBeVisible(period);
-    await expect(cartLine(other, first)).toHaveCount(0, period);
-  } finally {
-    await context.close();
+test(
+  '第二台设备开着用户端：第一台结算，第二台不做任何操作，片刻之后购物车清掉、「我的订单」出现这张订单（AC#4）',
+  bilingual,
+  async ({ page, request, browser, baseURL }) => {
+    const shop = await openShop(request, 1);
+    const [shopper] = shop.shoppers;
+    const first = await putProduct(request, shop, '甲', 10);
+    await signedIn(page, shop, shopper);
+    await cartWith(page, shop, shopper, [first]);
+    const context = await browser.newContext({ baseURL });
+    try {
+      const other = await context.newPage();
+      await signedIn(other, shop, shopper);
+      await expect(cartLine(other, first)).toBeVisible(period);
+      await checkout(page);
+      await expect.poll(async () => (await serverOrders(request, shopper)).length, period).toBe(1);
+      const [placed] = await serverOrders(request, shopper);
+      await expect(order(other, placed.number)).toBeVisible(period);
+      await expect(cartLine(other, first)).toHaveCount(0, period);
+    } finally {
+      await context.close();
+    }
   }
-});
+);
 
 test(
   '自动同步暂停时甲被改价：按页面上的旧价结算整张不生成、指出甲的价格已变、购物车不变；恢复之后显示新价，再结算按新价生成（AC#5）',
