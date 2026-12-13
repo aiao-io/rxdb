@@ -107,8 +107,8 @@ test(
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
     await expectSidebarKeys(page, menuKeys);
-    // 实体组就是注册清单（ADMIN-US-246）：资产三个与 planning 两个
-    await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(5);
+    // 实体组就是注册清单（ADMIN-US-246）：资产三个、planning 两个与商品一个（ADMIN-US-282）
+    await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(6);
     await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
     // 只读成员：没有成员页的菜单项
     const viewerContext = await browser.newContext();
