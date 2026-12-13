@@ -53,9 +53,26 @@ export const workspaceTables = [
  *   把一个压缩合并版本改写成升级前的双父合并版本（ADMIN-US-275 AC#6，只有本机隔离栈提供；已部署目标不提供，路由返回 404）
  * @param {(workspace: { teamId: string, appId: string }, orders: object[]) => Promise<void>} [options.customerOrders]
  *   以服务端身份写入用户下的订单（ADMIN-US-287 的夹具：来源是用户、带下单人与脱敏邮箱，只有本机隔离栈提供；用户端的下单命令归 ADMIN-US-286）
+ * @param {StorefrontStack} [options.storefront] 用户端用例（ADMIN-US-283、285、286）以迁移所有者身份准备与核对的数据（只有本机隔离栈提供）
  * @param {(workspace: { teamId: string, appId: string }, events: object[]) => Promise<void>} [options.legacyAudit]
  *   以服务端身份向热表写入升级前形状的审计行并执行迁移的存量清除（ADMIN-US-259 AC#1、AC#4、AC#9 的旧行，同样只有本机隔离栈提供）
  */
+/**
+ * 用户端用例的数据夹具（本机隔离栈以迁移所有者连接实现，见 `browser-server.mjs`）：
+ * - `product`：在一个工作台的主干上写入或删除一条商品，等同于一次合并的结果（发布触发器随之更新公开投影）；用户端的用例不经管理端的界面上架，
+ *   管理端的合并与发布在 ADMIN-US-282 的用例里验；
+ * - `limits`：调整购物车与下单的上限（整个栈共用一份，用例结束时恢复默认）；
+ * - `cart` / `orders`：读某个账号在服务端的购物车行与订单副本，核对「片刻之后服务端与页面一致」。
+ * @typedef {object} StorefrontStack
+ * @property {(workspace: { teamId: string, appId: string }, id: string, fields: Record<string, unknown> | null) => Promise<void>} product
+ * @property {(limits: { cartRows: number, cartQuantity: number, cartRate: number, pending: number, daily: number }) => Promise<void>} limits
+ * @property {(userId: string) => Promise<object[]>} cart
+ * @property {(userId: string) => Promise<object[]>} orders
+ */
+
+/** 购物车与下单的默认上限（迁移 202612130285、202612130286 的默认值）。 */
+export const storefrontDefaultLimits = { cartRows: 50, cartQuantity: 999, cartRate: 60, pending: 5, daily: 20 };
+
 export function fixtureService(options) {
   const users = [];
   const teams = [];
@@ -343,8 +360,62 @@ export function fixtureService(options) {
     await options.emailConfirmed(userId, params.get('confirmed') === '1');
     return { userId, confirmed: params.get('confirmed') === '1' };
   }
+  /** 用户端夹具：只给本机隔离栈；只动本轮建的工作台与账号。 */
+  function storefrontStack() {
+    if (!options.storefront) throw new Error('Storefront fixtures are not available on this stack');
+    return options.storefront;
+  }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__email-confirmed?…`、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`（只有提供改写的目标），
+   * 主干上的一条商品（`/__storefront-product?teamId=…&appId=…&id=…&name=…&category=…&price=…&visibility=public|internal`，
+   * `&remove=1` 删除）：等同于一次合并把它写进主干，公开的随之发布到公开投影。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function storefrontProduct(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const [teamId, appId, id] = ['teamId', 'appId', 'id'].map(name => params.get(name));
+    if (!teamId || !appId || !id) throw new Error('Storefront product needs teamId, appId and id');
+    if (!teams.includes(teamId)) throw new Error('Storefront product only writes to teams this fixture created');
+    const fields =
+      params.get('remove') === '1' ?
+        null
+      : {
+          name: params.get('name'),
+          category: params.get('category') ?? '',
+          price: Number(params.get('price')),
+          cost: Number(params.get('cost') ?? '1'),
+          visibility: params.get('visibility') ?? 'public'
+        };
+    await storefrontStack().product({ teamId, appId }, id, fields);
+    return { id, fields };
+  }
+  /**
+   * 购物车与下单的上限（`/__storefront-limits?cartRows=…&cartQuantity=…&cartRate=…&pending=…&daily=…`）：没给的一项取默认值，
+   * 不带参数即恢复默认。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function storefrontLimits(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const limits = Object.fromEntries(
+      Object.entries(storefrontDefaultLimits).map(([name, value]) => [name, Number(params.get(name) ?? value)])
+    );
+    if (Object.values(limits).some(value => !Number.isInteger(value) || value < 1))
+      throw new Error('Storefront limits must be positive integers');
+    await storefrontStack().limits(/** @type {typeof storefrontDefaultLimits} */ (limits));
+    return limits;
+  }
+  /**
+   * 某个账号在服务端的购物车行或订单副本（`/__storefront-cart?userId=…`、`/__storefront-orders?userId=…`）：只读本轮建的账号。
+   * @param {string} url 请求路径（带查询串）
+   * @param {'cart' | 'orders'} kind 读哪一样
+   */
+  async function storefrontRows(url, kind) {
+    const userId = new URL(url, 'http://localhost').searchParams.get('userId');
+    if (!userId || !users.includes(userId)) throw new Error('Storefront rows only read accounts this fixture created');
+    return storefrontStack()[kind](userId);
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__email-confirmed?…`、
+   * 用户端的 `/__storefront-product?…`、`/__storefront-limits?…`、`/__storefront-cart?…`、`/__storefront-orders?…`（只有本机隔离栈提供）、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -361,6 +432,11 @@ export function fixtureService(options) {
       : request.url?.startsWith('/__schema-register?') ? registerSchema(request.url)
       : request.url?.startsWith('/__set-quota?') ? setQuota(request.url)
       : request.url?.startsWith('/__email-confirmed?') ? emailConfirmed(request.url)
+      : request.url?.startsWith('/__storefront-product?') ? storefrontProduct(request.url)
+      : request.url === '/__storefront-limits' || request.url?.startsWith('/__storefront-limits?') ?
+        storefrontLimits(request.url)
+      : request.url?.startsWith('/__storefront-cart?') ? storefrontRows(request.url, 'cart')
+      : request.url?.startsWith('/__storefront-orders?') ? storefrontRows(request.url, 'orders')
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : options.customerOrders && request.url?.startsWith('/__customer-orders?') ? customerOrders(request.url)

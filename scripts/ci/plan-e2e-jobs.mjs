@@ -61,21 +61,34 @@ export const E2E_GROUPS = [
 const ADMIN_FULLSTACK_PROJECT = 'rxdb-admin-template-fullstack-e2e';
 const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
 
-const adminFullstackJobs = () =>
-  ADMIN_FULLSTACK_FRAMEWORKS.flatMap(framework =>
-    [framework, `${framework}-en`].flatMap((playwrightProject, language) => {
-      const total = language === 0 ? 4 : 2;
-      return Array.from({ length: total }, (_, offset) => ({
-        key: `admin-fullstack-${playwrightProject}-${offset + 1}`,
-        label: `admin ${playwrightProject} ${offset + 1}/${total}`,
-        projects: ADMIN_FULLSTACK_PROJECT,
-        target: 'e2e',
-        supabase: false,
-        playwrightProject,
-        shard: `${offset + 1}/${total}`
-      }));
-    })
-  );
+/**
+ * 管理台全栈之外的用户端（ADMIN-US-283、285、286）：Angular 一端，同一个全栈入口里的 Playwright 项目 `storefront` / `storefront-en`，
+ * 不参与三端比对（framework-parity.mjs 只认三端项目）。
+ */
+const ADMIN_STOREFRONT_SHARDS = { storefront: 2, 'storefront-en': 1 };
+
+/** 一个 Playwright 项目按 `total` 片排成的分片 job。 */
+const adminShards = (playwrightProject, total) =>
+  Array.from({ length: total }, (_, offset) => ({
+    key: `admin-fullstack-${playwrightProject}-${offset + 1}`,
+    label: `admin ${playwrightProject} ${offset + 1}/${total}`,
+    projects: ADMIN_FULLSTACK_PROJECT,
+    target: 'e2e',
+    supabase: false,
+    playwrightProject,
+    shard: `${offset + 1}/${total}`
+  }));
+
+const adminFullstackJobs = () => [
+  ...ADMIN_FULLSTACK_FRAMEWORKS.flatMap(framework =>
+    [framework, `${framework}-en`].flatMap((playwrightProject, language) =>
+      adminShards(playwrightProject, language === 0 ? 4 : 2)
+    )
+  ),
+  ...Object.entries(ADMIN_STOREFRONT_SHARDS).flatMap(([playwrightProject, total]) =>
+    adminShards(playwrightProject, total)
+  )
+];
 
 const TARGETS = ['e2e', 'e2e-remote'];
 

@@ -4,6 +4,7 @@
     "rxdb-admin-template-react",
     "rxdb-admin-template-angular",
     "rxdb-admin-template-vue",
+    "rxdb-admin-template-storefront",
     "admin-collaboration"
   ],
   "name": "rxdb-admin-template-fullstack-e2e",
@@ -29,7 +30,7 @@
         },
         {
           "target": "build-e2e",
-          "projects": ["rxdb-admin-template-angular", "rxdb-admin-template-vue"]
+          "projects": ["rxdb-admin-template-angular", "rxdb-admin-template-vue", "rxdb-admin-template-storefront"]
         }
       ],
       "options": {
@@ -37,7 +38,7 @@
         "command": "bash scripts/e2e-own-stack.sh"
       },
       "metadata": {
-        "description": "Three-framework full-stack E2E entry (ADMIN-US-225): shell and collaboration specs in rxdb-admin-template/packages/collaboration/e2e run against React, Angular and Vue on a throwaway Supabase stack that has only the product migrations (never the shared per-checkout stack: its platform demo overrides rxdb_caller_grants()); the three framework results must match (framework-parity.mjs)"
+        "description": "Three-framework full-stack E2E entry (ADMIN-US-225): shell and collaboration specs in rxdb-admin-template/packages/collaboration/e2e run against React, Angular and Vue (storefront specs in e2e/storefront run against the storefront app as the storefront / storefront-en projects, ADMIN-US-283/285/286) on a throwaway Supabase stack that has only the product migrations (never the shared per-checkout stack: its platform demo overrides rxdb_caller_grants()); the three framework results must match (framework-parity.mjs)"
       },
       "configurations": {
         "edge": {

@@ -77,7 +77,7 @@ const stackGateway = `rxdb-supabase-kong-${stackId}`;
 const mode = process.env['ADMIN_E2E_COMMANDS'] ?? 'node';
 if (mode !== 'node' && mode !== 'edge') throw new Error(`ADMIN_E2E_COMMANDS must be node or edge, got ${mode}`);
 /**
- * 本机端口：三端产物、夹具、命令入口与验证页依次占用起始端口之后的六个（默认 8306～8311）。另起一组端口
+ * 本机端口：三端产物、夹具、命令入口、验证页与用户端依次占用起始端口之后的七个（默认 8306～8312）。另起一组端口
  * （`ADMIN_E2E_PORT_BASE`，与 `playwright.config.ts` 同一个变量）可以与另一次运行并行，各连自己的一次性栈。
  */
 const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
@@ -88,7 +88,8 @@ const ports = {
   vue: portBase + 2,
   fixtures: portBase + 3,
   commands: portBase + 4,
-  validation: portBase + 5
+  validation: portBase + 5,
+  storefront: portBase + 6
 };
 /**
  * 三端托管的产物，三端都用用例构建（`rxdb-admin-template-{react,angular,vue}:build-e2e`）：多一份由用例按需打开的夹具（登记进工作台的
@@ -100,9 +101,14 @@ const frontendDirectories = {
   angular: path.join(root, 'dist/apps/rxdb-admin-template-angular-e2e/browser'),
   vue: path.join(root, 'dist/apps/rxdb-admin-template-vue-e2e')
 };
+/**
+ * 用户端（ADMIN-US-283）的用例构建（`rxdb-admin-template-storefront:build-e2e`，自动同步的定时周期缩到 5 秒）：单独一个端口，
+ * 与三端一样把 `/collaboration-api` 转发到命令入口（用户端只读公开配置）。
+ */
+const storefrontDirectory = path.join(root, 'dist/apps/rxdb-admin-template-storefront-e2e/browser');
 /** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开验证页端口托管测试专用页（`dist/validation-page`），不进三端产物。 */
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
-const origins = [ports.react, ports.angular, ports.vue, ...(validation ? [ports.validation] : [])]
+const origins = [ports.react, ports.angular, ports.vue, ports.storefront, ...(validation ? [ports.validation] : [])]
   .map(port => `http://127.0.0.1:${port}`)
   .join(',');
 // 产品的数据模式清单：每个测试工作区初始化时登记为第一个数据模式版本，与正式初始化相同
@@ -262,6 +268,7 @@ try {
         userId,
         confirmed
       ])),
+    storefront: storefrontFixtures(owner),
     legacyMerge: (workspace, commitId, source) => rewriteAsLegacyMerge(owner, workspace, commitId, source),
     customerOrders: (workspace, orders) => insertCustomerOrders(owner, workspace, orders),
     legacyAudit: async (workspace, events) => {
@@ -286,6 +293,9 @@ try {
     servers.push(server);
     await listen(server, port);
   }
+  const storefrontServer = createServer((request, response) => void serve(request, response, storefrontDirectory));
+  servers.push(storefrontServer);
+  await listen(storefrontServer, ports.storefront);
   if (validation) {
     const directory = path.join(root, 'rxdb-admin-template/packages/collaboration/dist/validation-page');
     const server = createServer((request, response) => void serve(request, response, directory));
@@ -297,6 +307,57 @@ try {
   console.error(error.message);
   await stop();
   process.exitCode = 1;
+}
+/**
+ * 用户端用例的数据夹具（迁移所有者连接）：主干上的商品（等同于一次合并的结果，发布触发器随之更新公开投影）、购物车与下单的上限、
+ * 某个账号在服务端的购物车行与订单副本。调用方（`e2e-fixtures.mjs`）只让它动本轮建的工作台与账号。
+ * @param {pg.Pool} pool 迁移所有者的连接池
+ */
+function storefrontFixtures(pool) {
+  return {
+    product: async (workspace, id, fields) => {
+      if (fields === null) {
+        await pool.query(
+          "DELETE FROM public.shared_records WHERE team_id = $1 AND app_id = $2 AND record_id = $3 AND entity = 'CatalogItem'",
+          [workspace.teamId, workspace.appId, id]
+        );
+        return;
+      }
+      await pool.query(
+        `INSERT INTO public.shared_records (team_id, app_id, record_id, entity, fields) VALUES ($1, $2, $3, 'CatalogItem', $4)
+         ON CONFLICT (team_id, app_id, record_id) DO UPDATE SET fields = EXCLUDED.fields`,
+        [workspace.teamId, workspace.appId, id, JSON.stringify(fields)]
+      );
+    },
+    limits: async limits => {
+      await pool.query(
+        'UPDATE admin_private.cart_limits SET max_rows = $1, max_quantity = $2, max_writes_per_minute = $3',
+        [limits.cartRows, limits.cartQuantity, limits.cartRate]
+      );
+      await pool.query('UPDATE admin_private.checkout_limits SET max_pending = $1, max_daily = $2', [
+        limits.pending,
+        limits.daily
+      ]);
+      // 写入频率按分钟计数：调整上限时清掉计数，后面的用例从零开始
+      await pool.query('DELETE FROM admin_private.cart_writes');
+    },
+    cart: async userId =>
+      (
+        await pool.query(
+          `SELECT id::text AS id, "productId"::text AS "productId", quantity, "updatedBy", rxdb_bucket AS bucket
+           FROM public.storefront_cart_items WHERE "userId" = $1 ORDER BY "productId"`,
+          [userId]
+        )
+      ).rows,
+    orders: async userId =>
+      (
+        await pool.query(
+          `SELECT id::text AS id, number, amount::text AS amount, status, note, items, rxdb_bucket AS bucket
+           FROM public.storefront_my_orders WHERE "userId" = $1 ORDER BY "placedAt", id`,
+          [userId]
+        )
+      ).rows
+  };
 }
 function listen(server, port) {
   return new Promise(resolve => server.listen(port, '127.0.0.1', resolve));

@@ -41,6 +41,11 @@ export const webBuilds = {
   angular: path.join(workspaceRoot, 'dist', 'apps', 'rxdb-admin-template-angular', 'browser'),
   vue: path.join(productRoot, 'apps', 'vue', 'dist')
 };
+/**
+ * 用户端（ADMIN-US-283）的构建产物目录：Angular 一个页面，随发布目录发布到 `web/storefront/`。它不是管理端的第四个实现，
+ * 不在 {@link frameworks} 里（三端的预览、健康检查与切换核对只管管理端）。
+ */
+export const storefrontBuild = path.join(workspaceRoot, 'dist', 'apps', 'rxdb-admin-template-storefront', 'browser');
 /** 三端顺序：React、Angular、Vue（端口依次递增）。 */
 export const frameworks = /** @type {const} */ (['react', 'angular', 'vue']);
 
