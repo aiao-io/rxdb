@@ -1,4 +1,4 @@
-import { junctionEntityId } from '@aiao/rxdb';
+import { compactChanges, junctionEntityId, parseRxDBChangeKey } from '@aiao/rxdb';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
@@ -103,11 +103,17 @@ interface Batch {
   inserts?: { id: string; productId: string; quantity: number }[];
   updates?: { id: string; quantity: number }[];
   deletes?: string[];
+  /**
+   * 推送的是哪一台设备、改动是什么时候在本机做的：日志的 `clientId` 与编辑时刻（`createdAt`，平台的推送原样保留本机变更的编辑时刻，
+   * 推送时刻另记在 `updatedAt`），也是新增行的创建与修改时间。不给时是这个账号的一台固定设备、此刻编辑。
+   */
+  device?: { clientId: string; editedAt: Date };
 }
 let localId = 0;
 /** 经平台的推送入口推一批购物车改动：业务写与日志一一配对，`p_skip_sync = true`、`p_receipts = true`，与用户端相同。 */
 async function push(who: Identity, batch: Batch, pool = db.pool) {
-  const clientId = `cart-spec-${who.id.slice(0, 8)}`;
+  const clientId = batch.device?.clientId ?? `cart-spec-${who.id.slice(0, 8)}`;
+  const editedAt = (batch.device?.editedAt ?? new Date()).toISOString();
   const change = (entityId: string, type: string, extra: Record<string, unknown>) => ({
     namespace: 'public',
     entity: 'CartItem',
@@ -118,11 +124,11 @@ async function push(who: Identity, batch: Batch, pool = db.pool) {
     branchId: 'main',
     clientId,
     localId: ++localId,
-    createdAt: new Date().toISOString(),
+    createdAt: editedAt,
     updatedAt: new Date().toISOString(),
     ...extra
   });
-  const at = new Date().toISOString();
+  const at = editedAt;
   const inserts = (batch.inserts ?? []).map(item => ({
     ...item,
     userId: who.id,
@@ -367,6 +373,109 @@ describe('经平台的推送入口写购物车：上限按记录拒绝（AC#7、
     } finally {
       await setLimits(defaultLimits);
     }
+  });
+});
+
+/**
+ * AC#4 的两台设备怎样收敛：用户端每一轮先推送购物车、再拉取个人分区（`apps/storefront/src/app/storefront.ts` 的 `#userRound`）。
+ * - 推送时本机还没拉过对方的改动，两台推上来的都是同一个行标识的新增；推送入口按行标识插入或覆盖（`rxdb_batch_upsert`），不比编辑
+ *   时刻，行上留下的是后推上来的那一次。平台在拉取时按编辑时刻取舍「本机待推变更对远端变更」（`LWWConflictResolver`），推送在先，
+ *   那一步碰不到这两处改动。
+ * - 分区日志不存改动的内容：拉取（`rxdb_pull_bucket_changes`）对每条日志给的都是这一行在服务端的当前内容，所以两台设备拉完都与
+ *   服务端相同。
+ */
+describe('同一个账号的两台设备离线各自改同一行，先后联网（AC#4）', () => {
+  /**
+   * 两台设备离线之前都同步到了甲 ×1。先改的一台加入丙、改成 4，另把甲改成 2；半分钟之后，后改的一台加入丙、改成 7。两台按 `order`
+   * 先后联网推送。
+   *
+   * @returns 服务端的购物车；丙的日志（按日志的先后：哪一台、编辑时刻）；本人从头拉取个人分区、按平台的规则压实之后每一行的数量
+   */
+  async function twoDevices(order: 'earlier-first' | 'later-first') {
+    const shopper = person(`cart-two-devices-${order}`);
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    const [first, third] = [cartRowId(key, products.lamp), cartRowId(key, products.fan)];
+    await push(shopper, { inserts: [{ id: first, productId: products.lamp, quantity: 1 }] });
+    const now = Date.now();
+    const earlier = { clientId: `device-earlier-${randomUUID()}`, editedAt: new Date(now - 60_000) };
+    const later = { clientId: `device-later-${randomUUID()}`, editedAt: new Date(now - 30_000) };
+    const batches: Record<'earlier' | 'later', Batch> = {
+      earlier: {
+        device: earlier,
+        inserts: [{ id: third, productId: products.fan, quantity: 4 }],
+        updates: [{ id: first, quantity: 2 }]
+      },
+      later: { device: later, inserts: [{ id: third, productId: products.fan, quantity: 7 }] }
+    };
+    for (const batch of order === 'earlier-first' ? [batches.earlier, batches.later] : [batches.later, batches.earlier])
+      expect(await push(shopper, batch)).toMatchObject({ receipts: { [third]: 'applied' } });
+    const { rows: logged } = await db.pool.query<{ clientId: string; createdAt: Date }>(
+      `SELECT "clientId", "createdAt" FROM public.rxdb_change WHERE entity = 'CartItem' AND "entityId" = $1 ORDER BY id`,
+      [third]
+    );
+    const pulled = rows(
+      await as(shopper, 'SELECT * FROM public.rxdb_pull_bucket_changes(0, 1000, $1, $2, $3)', [
+        'public',
+        'CartItem',
+        `user:${shopper.id}`
+      ])
+    ).map(row => ({
+      id: Number(row['id']),
+      namespace: String(row['namespace']),
+      entity: String(row['entity']),
+      entityId: String(row['entityId']),
+      type: row['type'] as 'INSERT' | 'UPDATE' | 'DELETE',
+      patch: row['patch'] as Record<string, unknown> | null,
+      inversePatch: null,
+      createdAt: row['createdAt'] as Date,
+      updatedAt: row['updatedAt'] as Date
+    }));
+    const compacted = compactChanges(pulled);
+    const quantities = Object.fromEntries(
+      [...compacted.inserts, ...compacted.updates].map(([entityKey, change]) => [
+        String(parseRxDBChangeKey(entityKey)[2]),
+        change.patch?.['quantity']
+      ])
+    );
+    return {
+      cart: await cartOf(shopper),
+      log: logged.map(row => ({ clientId: row.clientId, editedAt: row.createdAt })),
+      pulled: { first: quantities[first], third: quantities[third], deletes: compacted.deletes.size },
+      earlier,
+      later
+    };
+  }
+
+  it('先改的一台先联网、后改的一台后联网：丙只有一行、数量是后改的 7，甲是 2；两台设备拉到的与服务端相同', async () => {
+    const { cart, log, pulled, earlier, later } = await twoDevices('earlier-first');
+    expect(cart).toEqual(
+      sortedCart([
+        { productId: products.lamp, quantity: 2 },
+        { productId: products.fan, quantity: 7 }
+      ])
+    );
+    expect(log).toEqual([
+      { clientId: earlier.clientId, editedAt: earlier.editedAt },
+      { clientId: later.clientId, editedAt: later.editedAt }
+    ]);
+    expect(pulled).toEqual({ first: 2, third: 7, deletes: 0 });
+  });
+
+  it('后改的一台先联网：丙只有一行，数量是后推上来的 4（先改的那一次），不是后改的 7；甲是 2，两台设备拉到的与服务端相同。服务端按推送的先后取值、不比编辑时刻，与 AC#4「数量是后改的那一次」不符（产品发现，待定）', async () => {
+    const { cart, log, pulled, earlier, later } = await twoDevices('later-first');
+    expect(cart).toEqual(
+      sortedCart([
+        { productId: products.lamp, quantity: 2 },
+        { productId: products.fan, quantity: 4 }
+      ])
+    );
+    // 两台的编辑时刻都原样记在日志里：排在后面的那一条编辑得更早
+    expect(log).toEqual([
+      { clientId: later.clientId, editedAt: later.editedAt },
+      { clientId: earlier.clientId, editedAt: earlier.editedAt }
+    ]);
+    expect(pulled).toEqual({ first: 2, third: 4, deletes: 0 });
   });
 });
 
