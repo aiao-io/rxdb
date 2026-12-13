@@ -342,7 +342,12 @@ test(
     await checkout(page);
     await expect.poll(async () => (await serverOrders(request, shopper)).length, period).toBe(1);
     const [placed] = await serverOrders(request, shopper);
-    await expect(order(page, placed.number)).toBeVisible(period);
+    // 等订单副本拉回来：回执刚到时订单显示为待提交（带着订单号，不能取消），断网之前要拿到可以取消的待处理订单
+    await expect(order(page, placed.number).getByTestId('order-status')).toHaveText(
+      label('orders.status.pending'),
+      period
+    );
+    await expect(order(page, placed.number).getByTestId('order-cancel')).toBeVisible();
     await shellCached(page);
     await page.context().setOffline(true);
     try {
