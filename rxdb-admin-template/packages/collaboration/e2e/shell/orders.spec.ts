@@ -9,9 +9,11 @@ import {
   createTask,
   enterWorkbench,
   entityTab,
+  expectInviteState,
   expectUnpushed,
   failGrants,
   freshOtp,
+  issueInvitation,
   login,
   logout,
   openView,
@@ -19,6 +21,7 @@ import {
   t
 } from '../support/index.js';
 import {
+  accessToken,
   asRole,
   byCodePoint,
   cell,
@@ -26,6 +29,7 @@ import {
   createOrder,
   detailItems,
   editOrder,
+  identityExpiry,
   openDetail,
   openOrders,
   orderCommand,
@@ -33,11 +37,14 @@ import {
   ordersPage,
   pullOrders,
   pushOrders,
+  refreshSessionInPage,
   rejectedItems,
   row,
   serverItems,
   serverOrders,
-  setPermissions
+  serverSnapshot,
+  setPermissions,
+  swapTokenInFlight
 } from './orders-support.js';
 
 /**
@@ -48,10 +55,16 @@ import {
  *
  * 用到本机隔离栈才有的夹具路由（`/__customer-orders`、`/__order-limits`）的用例带 `@local-fixture`。
  *
- * 覆盖 AC#1～AC#9、AC#12、AC#13、AC#18～AC#20、AC#23 的界面部分（AC#3、AC#5 的绕过界面部分以真实账号直接请求）。
+ * 覆盖 AC#1～AC#13、AC#17～AC#20、AC#23 的界面部分（AC#3、AC#5、AC#10 的绕过界面部分以真实账号直接请求）。
  */
 
 const stopped = (page: Page) => page.getByTestId('orders-summary').getAttribute('data-stopped');
+
+/** 给这一页做个记号：页面重新载入之后记号就没了（核对「不刷新页面」）。 */
+const markPage = (page: Page) => page.evaluate(() => void Object.assign(window, { __ordersPageMark: true }));
+/** 这一页还带着 {@link markPage} 的记号（没有重新载入过）。 */
+const pageMarked = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __ordersPageMark?: boolean }).__ordersPageMark === true);
 
 test(
   '新建带两条订单项的订单：推送之前标为未推送、只在此设备，顶栏的 ↑N 与 ↓N、「我的修改」页与分支芯片不计订单，推送入口旁写明直接生效；推送之后由建单命令写入、记在发起人名下（ADMIN-US-284 AC#1、AC#13）',
@@ -465,6 +478,155 @@ test(
 );
 
 test(
+  '编辑者有 2 个未推送的订单操作时被降为只读成员：不刷新页面，写入口与推送停用并写明原因，两个操作仍标为未推送；绕过界面以他的会话直接调用同样的订单命令，服务端以没有编辑权拒绝，订单、订单项与日志不变；恢复编辑权之后不拉取即可推送（ADMIN-US-284 AC#10）',
+  { tag: bilingual.tag },
+  async ({ page, request, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(request);
+    const { admin, editor } = fixture.accounts;
+    const tag = randomUUID().slice(0, 6);
+    const [base, added] = [`R-${tag}`, `R2-${tag}`];
+    await login(page, await freshOtp(request, editor));
+    await openOrders(page);
+    await createOrder(page, base, 10, [['甲', 10, 1]]);
+    expect(await pushOrders(page)).toMatchObject({ applied: 1 });
+    await pullOrders(page);
+    // 两个未推送的操作：新建一张、改已生效的那张的金额
+    await createOrder(page, added, 5, [['乙', 5, 1]]);
+    await editOrder(page, base, { amount: 42 });
+    expect(await count(page, 'orders-unpushed')).toBe('2');
+    const addedId = (await row(page, added).getAttribute('data-order-id'))!;
+    const [server] = await serverOrders(page, fixture, base);
+    const before = await serverSnapshot(page, fixture, [base, added]);
+    await markPage(page);
+    const adminSession = await asRole(browser, baseURL, request, admin);
+    try {
+      await setPermissions(adminSession.page, fixture, editor.id, fixture.permissions.viewer);
+      // 不刷新：订单页跟着工作台副本重读订单库的授权，写入口与推送停用并写明原因
+      await expect(page.getByTestId('orders-readonly')).toContainText(t('你在这个工作台没有编辑权：订单只能查看'), {
+        timeout: 30_000
+      });
+      for (const entry of ['orders-create', 'orders-undo', 'orders-redo'])
+        await expect(page.getByTestId(entry)).toHaveCount(0);
+      await expect(page.getByTestId('orders-push')).toBeDisabled();
+      await expect(page.getByTestId('orders-push-blocked')).toContainText(t('没有编辑权，不能推送订单操作'));
+      await openDetail(page, base);
+      for (const entry of ['orders-edit', 'orders-delete', 'orders-confirm', 'orders-cancel', 'orders-note-input'])
+        await expect(page.getByTestId(entry)).toHaveCount(0);
+      // 尚未推送的操作原样保留在本机、仍标为未推送
+      expect(await count(page, 'orders-unpushed')).toBe('2');
+      await expect(row(page, added)).toHaveAttribute('data-marker', 'unpushed');
+      await expect(row(page, base)).toHaveAttribute('data-marker', 'unpushed');
+      await expect(cell(page, base, 4)).toHaveText('42.00');
+      expect(await pageMarked(page)).toBe(true);
+
+      // 绕过界面：以他的会话直接调用同样的订单命令（这张新订单的建单、改金额），服务端以没有编辑权拒绝
+      const commands = [
+        {
+          type: 'create',
+          order: { id: addedId, number: added, amount: 5 },
+          items: [{ id: randomUUID(), name: '乙', unitPrice: 5, quantity: 1 }]
+        },
+        { type: 'update', orderId: server.id, baseRevision: server.revision, order: { amount: 42 } }
+      ];
+      for (const command of commands) {
+        const response = await orderCommand(page, fixture, editor.id, command);
+        expect(response.status, JSON.stringify(response.body)).toBe(403);
+        expect(response.body).toMatchObject({ code: '42501', details: 'forbidden' });
+      }
+      expect(await serverSnapshot(page, fixture, [base, added])).toEqual(before);
+      expect(await count(page, 'orders-unpushed')).toBe('2');
+
+      // 恢复编辑权：写入口不刷新即回来，不拉取即可推送
+      await setPermissions(adminSession.page, fixture, editor.id, fixture.permissions.editor);
+      await expect(page.getByTestId('orders-create')).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId('orders-readonly')).toHaveCount(0);
+      expect(await pushOrders(page)).toEqual({ applied: 2, rejected: 0, unconfirmed: 0 });
+      expect(await pageMarked(page)).toBe(true);
+      expect(await serverOrders(page, fixture, added)).toHaveLength(1);
+      expect((await serverOrders(page, fixture, base))[0]).toMatchObject({ amount: 42, updatedBy: editor.id });
+    } finally {
+      await adminSession.context.close();
+    }
+  }
+);
+
+test(
+  '编辑者有 2 个未推送的订单操作时被移出工作台：不刷新即到无权访问页，订单不展示；「此设备上的数据」里订单库那一行随工作台副本一起标为已锁定、列出 2 个未推送的订单操作，没有导出入口，可以随工作台副本移除；重新被邀请加入、联网验证之后订单页解锁，两个操作仍标为未推送，推送之后生效（ADMIN-US-284 AC#11）',
+  { tag: bilingual.tag },
+  async ({ page, request, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(request);
+    const { admin, editor } = fixture.accounts;
+    const tag = randomUUID().slice(0, 6);
+    const [base, added] = [`M-${tag}`, `M2-${tag}`];
+    await login(page, await freshOtp(request, editor));
+    await openOrders(page);
+    await createOrder(page, base, 10, [['甲', 10, 1]]);
+    expect(await pushOrders(page)).toMatchObject({ applied: 1 });
+    await pullOrders(page);
+    // 两个未推送的操作：新建一张、改已生效的那张的金额
+    await createOrder(page, added, 5, [['乙', 5, 1]]);
+    await editOrder(page, base, { amount: 42 });
+    expect(await count(page, 'orders-unpushed')).toBe('2');
+    const adminSession = await asRole(browser, baseURL, request, admin);
+    try {
+      const before = await serverSnapshot(adminSession.page, fixture, [base, added]);
+      // 管理员把他移出工作台（停用成员关系）
+      await setPermissions(adminSession.page, fixture, editor.id, fixture.permissions.editor, false);
+      // 不刷新即到无权访问页；订单页随工作台副本一起锁定（卸下，或写明已锁定），一张订单都不展示
+      const unavailable = page.locator('[data-testid="space-unavailable"][data-reason="no-access"]');
+      await expect(unavailable).toBeVisible({ timeout: 30_000 });
+      const notice = page.getByTestId('space-left-notice');
+      await expect(notice).toHaveAttribute('data-reason', 'removed');
+      await expect(page.getByTestId('orders-row')).toHaveCount(0);
+      await expect(ordersPage(page).filter({ hasNot: page.getByTestId('orders-locked') })).toHaveCount(0);
+
+      // 「此设备上的数据」：订单库那一行与工作台副本一起标为已锁定，仍列出未推送的条数
+      await notice.getByTestId('space-left-device-data').click();
+      const data = page.getByTestId('device-data');
+      await expect(data).toBeVisible();
+      const workbenchRow = data.locator('[data-testid="device-data-row"][data-row-kind="workbench"]');
+      const ordersRow = data.locator('[data-testid="device-data-row"][data-row-kind="orders"]');
+      await expect(workbenchRow).toHaveAttribute('data-state', 'locked');
+      await expect(ordersRow).toHaveAttribute('data-state', 'locked');
+      await expect(ordersRow).toHaveAttribute('data-unpushed', '2');
+      await expect(ordersRow).toContainText(t('已锁定'));
+      // 不能导出：订单库那一行没有任何入口（不单独导出、不单独移除）
+      await expect(ordersRow.getByRole('button')).toHaveCount(0);
+      // 可以移除：随工作台副本移除，确认框写明将丢失的订单操作条数；这里取消，留着它们等重新加入
+      await workbenchRow.getByTestId('device-data-remove').click();
+      const remove = page.getByTestId('device-data-remove-confirm');
+      await expect(remove.getByTestId('device-data-remove-orders')).toHaveAttribute('data-unpushed', '2');
+      await remove.getByTestId('device-data-cancel').click();
+      await expect(remove).toBeHidden();
+      await expect(ordersRow).toHaveAttribute('data-unpushed', '2');
+      await data.getByTestId('device-data-close').click();
+      // 移出期间这两个操作没有到服务端
+      expect(await serverSnapshot(adminSession.page, fixture, [base, added])).toEqual(before);
+
+      // 管理员重新邀请（编辑者角色）；从邀请链接加入、联网验证之后订单页解锁，两个操作仍在
+      const invite = await issueInvitation(adminSession.page, fixture.workbench, editor.email);
+      await page.goto(invite.link);
+      await expectInviteState(page, 'joinable');
+      await page.getByTestId('invite-join').click();
+      await enterWorkbench(page);
+      await openOrders(page);
+      await expect(page.getByTestId('orders-locked')).toHaveCount(0);
+      expect(await count(page, 'orders-unpushed')).toBe('2');
+      await expect(row(page, added)).toHaveAttribute('data-marker', 'unpushed');
+      await expect(row(page, base)).toHaveAttribute('data-marker', 'unpushed');
+      await expect(cell(page, base, 4)).toHaveText('42.00');
+      expect(await pushOrders(page)).toEqual({ applied: 2, rejected: 0, unconfirmed: 0 });
+      expect(await serverOrders(page, fixture, added)).toHaveLength(1);
+      expect((await serverOrders(page, fixture, base))[0]).toMatchObject({ amount: 42, updatedBy: editor.id });
+    } finally {
+      await adminSession.context.close();
+    }
+  }
+);
+
+test(
   '编辑者有 2 个未推送的订单操作、分支上另有 1 项未推送修改：退出确认在分支之外另列订单操作与条数；「此设备上的数据」列出订单库与它的未推送条数；移除工作台副本时确认框写明将丢失的订单操作条数，两个库一起移除（ADMIN-US-284 AC#12）',
   { tag: bilingual.tag },
   async ({ page, request }) => {
@@ -528,6 +690,109 @@ test(
     await expect(workbenchRow).toHaveCount(0);
     await expect(ordersRow).toHaveCount(0);
     await expect.poll(async () => (await databases()).filter(name => before.includes(name))).toEqual([]);
+  }
+);
+
+test(
+  '换号的两个时刻（推送的请求发出之前；请求因网络失败、等自动重试期间）：服务端按发起人不是调用者拒绝，删除也不例外，订单、订单项与日志不变；推送以身份不符结束、不再重试，三个操作仍标为未推送；编辑者重新登录后核对并继续推送，只刷新他自己的令牌时页面不变、推送照常完成（ADMIN-US-284 AC#17）',
+  { tag: bilingual.tag },
+  async ({ page, request }) => {
+    test.slow();
+    const fixture = await roleFixture(request);
+    const { admin, editor } = fixture.accounts;
+    const tag = randomUUID().slice(0, 6);
+    const [kept, doomed, added] = [`K-${tag}`, `D-${tag}`, `N-${tag}`];
+    const numbers = [kept, doomed, added];
+    await login(page, await freshOtp(request, editor));
+    await openOrders(page);
+    await createOrder(page, kept, 10, [['甲', 10, 1]]);
+    await createOrder(page, doomed, 20, [
+      ['乙', 10, 1],
+      ['丙', 10, 1]
+    ]);
+    expect(await pushOrders(page)).toEqual({ applied: 2, rejected: 0, unconfirmed: 0 });
+    await pullOrders(page);
+    // 三个未推送的操作（同 AC#5）；删除带订单项的已生效订单记在最前，推送时第一个发出的就是删除
+    const [target] = await serverOrders(page, fixture, doomed);
+    await openDetail(page, doomed);
+    await page.getByTestId('orders-delete').click();
+    await expect(row(page, doomed)).toHaveCount(0);
+    await createOrder(page, added, 5, [['丁', 5, 1]]);
+    await editOrder(page, kept, { amount: 99 });
+    expect(await count(page, 'orders-unpushed')).toBe('3');
+    const before = await serverSnapshot(page, fixture, numbers);
+    /** 推送以身份不符结束：没有一个生效、被拒或待确认，写明账号已切换；三个操作原样留在本机、仍标为未推送。 */
+    const expectIdentityStop = async () => {
+      expect(await stopped(page)).toBe('identity');
+      await expect(page.getByTestId('orders-failure')).toContainText(
+        t('账号已切换：没有推送的订单操作仍在此设备，用记下它们的账号重新登录后可以核对并继续推送')
+      );
+      expect(await count(page, 'orders-unpushed')).toBe('3');
+      await expect(page.getByTestId('orders-unconfirmed')).toHaveCount(0);
+      await expect(page.getByTestId('orders-rejected')).toHaveCount(0);
+      await expect(row(page, added)).toHaveAttribute('data-marker', 'unpushed');
+      await expect(row(page, kept)).toHaveAttribute('data-marker', 'unpushed');
+      await expect(row(page, doomed)).toHaveCount(0);
+      expect(await serverSnapshot(page, fixture, numbers)).toEqual(before);
+    };
+    // 夹具换号：另一个标签页退出并以管理员（同样持有 edit）登录之后，本页的订单命令带着的就是管理员的令牌
+    const adminToken = await accessToken(request, fixture, admin);
+
+    // 场景一：推送的请求发出之前换号——只发出第一个（删除），服务端按发起人不是调用者拒绝，推送停下
+    const beforeSend = await swapTokenInFlight(page, adminToken);
+    try {
+      expect(await pushOrders(page)).toEqual({ applied: 0, rejected: 0, unconfirmed: 0 });
+    } finally {
+      await beforeSend.release();
+    }
+    expect(beforeSend.seen).toEqual([{ key: expect.any(String), type: 'delete', status: 403, details: 'initiator' }]);
+    await expectIdentityStop();
+
+    // 场景二：请求因网络失败没到服务端，等自动重试期间换号——重试以同一个幂等键发出，被服务端按发起人拒绝，之后不再重试
+    const duringRetry = await swapTokenInFlight(page, adminToken, true);
+    try {
+      expect(await pushOrders(page)).toEqual({ applied: 0, rejected: 0, unconfirmed: 0 });
+      // 第二次重试的间隔（3 秒）过后仍只有两次请求
+      await page.waitForTimeout(4000);
+    } finally {
+      await duringRetry.release();
+    }
+    expect(duringRetry.seen).toHaveLength(2);
+    const [failed, retried] = duringRetry.seen;
+    expect(failed).toMatchObject({ type: 'delete', status: null, details: null });
+    expect(retried).toEqual({ key: failed!.key, type: 'delete', status: 403, details: 'initiator' });
+    await expectIdentityStop();
+
+    // 编辑者重新登录：三个操作仍在本机，可以核对
+    await logout(page);
+    await login(page, await freshOtp(request, editor));
+    await openOrders(page);
+    expect(await count(page, 'orders-unpushed')).toBe('3');
+    await expect(row(page, added)).toHaveAttribute('data-marker', 'unpushed');
+    await expect(row(page, kept)).toHaveAttribute('data-marker', 'unpushed');
+    await expect(cell(page, kept, 4)).toHaveText('99.00');
+    await expect(row(page, doomed)).toHaveCount(0);
+    expect(await serverSnapshot(page, fixture, numbers)).toEqual(before);
+
+    // 场景三：只刷新编辑者自己的令牌（同一个账号）：页面收到刷新、订单库不关、页面不重新载入，推送带着刷新后的令牌照常完成
+    const authorizations: Promise<string | undefined>[] = [];
+    page.on('request', sent => {
+      if (new URL(sent.url()).pathname.endsWith('/rest/v1/rpc/admin_order_command'))
+        authorizations.push(sent.allHeaders().then(headers => headers['authorization']));
+    });
+    await markPage(page);
+    const refreshed = await refreshSessionInPage(page, fixture);
+    expect(refreshed.after).not.toBe(refreshed.before);
+    await expect.poll(() => identityExpiry(page)).toBe(refreshed.expiresAt * 1000);
+    await expect(page.getByTestId('orders-locked')).toHaveCount(0);
+    expect(await count(page, 'orders-unpushed')).toBe('3');
+    expect(await pushOrders(page)).toEqual({ applied: 3, rejected: 0, unconfirmed: 0 });
+    expect(await pageMarked(page)).toBe(true);
+    expect(await Promise.all(authorizations)).toEqual(Array(3).fill(`Bearer ${refreshed.after}`));
+    expect(await serverOrders(page, fixture, added)).toHaveLength(1);
+    expect((await serverOrders(page, fixture, kept))[0]).toMatchObject({ amount: 99, updatedBy: editor.id });
+    expect(await serverOrders(page, fixture, doomed)).toEqual([]);
+    expect(await serverItems(page, fixture, target.id)).toEqual([]);
   }
 );
 

@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Browser, type Page, type Route } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import type { Permission } from '../../src/model.js';
 import type { RoleFixture } from '../fixtures.js';
@@ -277,12 +277,16 @@ export async function asRole(
   return session;
 }
 
-/** 以管理员页面里的会话调整一名成员的权限（`member` 命令，带当前的成员代次）；页面要在工作台里。 */
+/**
+ * 以管理员页面里的会话调整一名成员的权限（`member` 命令，带当前的成员代次）；页面要在工作台里。
+ * @param active - false 即把他移出工作台（停用成员关系，ADMIN-US-284 AC#11）
+ */
 export async function setPermissions(
   admin: Page,
   fixture: RoleFixture,
   userId: string,
-  permissions: readonly (Permission | string)[]
+  permissions: readonly (Permission | string)[],
+  active = true
 ) {
   const [membership] = await rows<{ generation: number }>(
     admin,
@@ -293,8 +297,150 @@ export async function setPermissions(
     type: 'member',
     userId,
     permissions,
-    active: true,
+    active,
     expectedGeneration: membership!.generation
+  });
+}
+
+/** 服务端此刻的一张订单：订单本身、订单项，以及它们在日志里的行（按写入顺序的类型）。 */
+export interface ServerOrderSnapshot {
+  order: ServerOrder;
+  items: ServerItem[];
+  log: string[];
+  itemLogs: string[][];
+}
+
+/**
+ * 服务端此刻的这几张订单（按订单号，读按工作台分区）：订单、订单项与它们的日志。前后两次相等即服务端的订单、订单项都没变、日志没有新行。
+ * 服务端没有的订单号对应空数组。
+ */
+export async function serverSnapshot(
+  page: Page,
+  fixture: RoleFixture,
+  numbers: readonly string[]
+): Promise<ServerOrderSnapshot[][]> {
+  const snapshot: ServerOrderSnapshot[][] = [];
+  for (const number of numbers) {
+    const orders: ServerOrderSnapshot[] = [];
+    for (const order of await serverOrders(page, fixture, number)) {
+      const items = await serverItems(page, fixture, order.id);
+      const itemLogs: string[][] = [];
+      for (const item of items) itemLogs.push(await orderLog(page, fixture, 'AdminOrderItem', item.id));
+      orders.push({ order, items, log: await orderLog(page, fixture, 'AdminOrder', order.id), itemLogs });
+    }
+    snapshot.push(orders);
+  }
+  return snapshot;
+}
+
+/**
+ * 以验证码向 Auth 换一个账号的访问令牌（不经界面、不动任何页面的会话）：签出新的验证码再验证，得到这个账号一份新会话的访问令牌。
+ * 换号夹具（{@link swapTokenInFlight}）用它拿到另一个账号的真实令牌。
+ */
+export async function accessToken(
+  request: APIRequestContext,
+  fixture: RoleFixture,
+  account: RoleFixture['accounts']['admin']
+): Promise<string> {
+  const { otp } = await freshOtp(request, account);
+  const response = await request.post(`${fixture.supabaseUrl}/auth/v1/verify`, {
+    headers: { apikey: fixture.supabaseKey, 'content-type': 'application/json' },
+    data: { type: 'email', email: account.email, token: otp }
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+  return ((await response.json()) as { access_token: string }).access_token;
+}
+
+/** 订单命令的请求（拦截用）。 */
+const orderCommandRoute = '**/rest/v1/rpc/admin_order_command';
+
+/** 换号夹具经手的一次订单命令：幂等键与类型，交给服务端之后的状态码与错误详情（因网络失败没到服务端时都是 null）。 */
+export interface SwappedCommand {
+  key: string;
+  type: string;
+  status: number | null;
+  details: string | null;
+}
+
+/**
+ * 换号夹具（ADMIN-US-284 AC#17）：本页接下来发出的订单命令换上 `token`（另一个账号的真实访问令牌）再交给服务端，交回服务端的原样响应。
+ * 另一个标签页退出并以别的账号登录之后，本页的请求带着的就是那个账号的令牌，服务端看到的与这里相同；不在同一个浏览器上下文里真的换号，
+ * 是因为本页会随即被带到登录页、换号之后整页重新载入（三端根组件的换号跟随），推送的结局就看不到了。
+ *
+ * @param failFirst - 第一次请求先因网络失败没到服务端（`internetdisconnected`）：订单簿等一会儿以同一个幂等键自动重试，重试才带着新令牌
+ *   到服务端，即「等自动重试期间换了号」
+ * @returns 经手的请求（按发出顺序）与撤销拦截的函数
+ */
+export async function swapTokenInFlight(page: Page, token: string, failFirst = false) {
+  const seen: SwappedCommand[] = [];
+  const handler = async (route: Route) => {
+    const request = route.request();
+    const { p_command: command } = request.postDataJSON() as { p_command: { key: string; type: string } };
+    if (failFirst && seen.length === 0) {
+      seen.push({ key: command.key, type: command.type, status: null, details: null });
+      await route.abort('internetdisconnected');
+      return;
+    }
+    // 伪首部（HTTP/2 的 `:method` 等）不是可以重发的请求头
+    const headers = Object.fromEntries(
+      Object.entries(await request.allHeaders()).filter(([name]) => !name.startsWith(':'))
+    );
+    const response = await route.fetch({ headers: { ...headers, authorization: `Bearer ${token}` } });
+    // 正文不是 JSON（网关的错误页）时照样原样交回，详情记为 null，由用例的断言报出
+    const body = (await response.json().catch(() => ({}))) as { details?: string };
+    seen.push({ key: command.key, type: command.type, status: response.status(), details: body.details ?? null });
+    await route.fulfill({ response });
+  };
+  await page.route(orderCommandRoute, handler);
+  return { seen, release: () => page.unroute(orderCommandRoute, handler) };
+}
+
+/** 本页会话刷新前后的访问令牌，与刷新后的到期时间（秒）。 */
+export interface RefreshedSession {
+  before: string;
+  after: string;
+  expiresAt: number;
+}
+
+/**
+ * 只刷新本页账号的令牌（同一个账号，ADMIN-US-284 AC#17 的第三个场景）：照 supabase-js 在另一个标签页刷新令牌的做法——以共享存储里的
+ * 刷新令牌向 Auth 换一份新会话，写回会话存储，再在与存储键同名的广播频道上通知 `TOKEN_REFRESHED`，本页随之确认这份新会话。
+ */
+export async function refreshSessionInPage(page: Page, fixture: RoleFixture): Promise<RefreshedSession> {
+  return page.evaluate(
+    async ({ url, key }) => {
+      const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
+      if (!storage) throw new Error('Missing authenticated test session');
+      const current = JSON.parse(localStorage.getItem(storage)!) as { access_token: string; refresh_token: string };
+      const response = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: current.refresh_token })
+      });
+      if (!response.ok) throw new Error(`Token refresh failed: ${response.status} ${await response.text()}`);
+      const refreshed = (await response.json()) as { access_token: string; expires_in: number; expires_at?: number };
+      const session = {
+        ...refreshed,
+        expires_at: refreshed.expires_at ?? Math.round(Date.now() / 1000) + refreshed.expires_in
+      };
+      localStorage.setItem(storage, JSON.stringify(session));
+      const channel = new BroadcastChannel(storage);
+      channel.postMessage({ event: 'TOKEN_REFRESHED', session });
+      setTimeout(() => channel.close(), 1000);
+      return { before: current.access_token, after: session.access_token, expiresAt: session.expires_at };
+    },
+    { url: fixture.supabaseUrl, key: fixture.supabaseKey }
+  );
+}
+
+/** 平台会话层本机记下的身份的到期时间（毫秒）：本页确认了一份新会话之后随之更新。 */
+export async function identityExpiry(page: Page): Promise<number | null> {
+  return page.evaluate(() => {
+    const key = Object.keys(localStorage).find(
+      item => item.startsWith('admin-collaboration-session:') && item.endsWith(':identity')
+    );
+    const record = key ? localStorage.getItem(key) : null;
+    return record ? (JSON.parse(record) as { expiresAt: number }).expiresAt : null;
   });
 }
 
