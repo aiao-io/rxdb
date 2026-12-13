@@ -15,6 +15,7 @@ import {
   domainZhMessages
 } from '../i18n/domain-messages';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
+import { SPACE_PAGES } from '../space-pages';
 import { buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
 
 /** 已知授权：查看权加给出的权限（ADMIN-US-242：菜单按授权快照查功能权限表）。 */
@@ -109,16 +110,17 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     ).toBe(true);
     const keys = (group: string) =>
       deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [route.menu.key] : []));
-    expect(collaboration?.children?.map(item => item.id)).toEqual(keys('collaboration'));
+    // 模板自带的订单页（ADMIN-US-284）接在「协作」组末尾
+    expect(collaboration?.children?.map(item => item.id)).toEqual([...keys('collaboration'), 'space-orders']);
     expect(settings?.children?.map(item => item.id)).toEqual(keys('settings'));
     const all = [...(collaboration?.children ?? []), ...(settings?.children ?? [])];
     expect(all.map(item => item.testId)).toEqual(all.map(item => item.id));
-    expect(all.map(item => item.route)).toEqual(
-      deliveredSpaceRoutes
-        .filter(route => route.menu && route.menu.group !== 'top')
-        .sort((a, b) => Number(a.menu!.group === 'settings') - Number(b.menu!.group === 'settings'))
-        .map(route => workbenchPath(route.path))
-    );
+    const routes = deliveredSpaceRoutes
+      .filter(route => route.menu && route.menu.group !== 'top')
+      .sort((a, b) => Number(a.menu!.group === 'settings') - Number(b.menu!.group === 'settings'))
+      .map(route => workbenchPath(route.path));
+    const split = keys('collaboration').length;
+    expect(all.map(item => item.route)).toEqual([...routes.slice(0, split), '/orders', ...routes.slice(split)]);
     expect(all.every(item => item.icon !== undefined)).toBe(true);
     // 没有 manage 的成员：设置组整组不出现
     expect(buildSpaceMenu(grants()).map(group => group.id)).toEqual([
@@ -181,10 +183,13 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
         '设置'
       ]);
       /** 清单里某个分组的菜单项名称：协作包的中文原文经 `collaboration.` 前缀翻译。 */
-      const names = (group: string) =>
-        deliveredSpaceRoutes.flatMap(route =>
+      const names = (group: string) => [
+        ...deliveredSpaceRoutes.flatMap(route =>
           route.menu?.group === group ? [runtime.t(`collaboration.${route.menu.label}`)] : []
-        );
+        ),
+        // 登记进工作台的自定义页面（订单页，ADMIN-US-284）接在分组末尾，菜单名经应用的词条表翻译
+        ...SPACE_PAGES.filter(page => page.menu.group === group).map(page => runtime.t(page.menu.label))
+      ];
       expect(chinese[6]?.children?.map(item => item.label)).toEqual(names('collaboration'));
       expect(chinese[7]?.children?.map(item => item.label)).toEqual(names('settings'));
       const chineseNames = chinese.flatMap(group => group.children?.map(item => item.label) ?? []);

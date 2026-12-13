@@ -109,16 +109,17 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     ).toBe(true);
     const keys = (group: string) =>
       deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [route.menu.key] : []));
-    expect(collaboration?.children?.map(item => item.id)).toEqual(keys('collaboration'));
+    // 模板自带的订单页（ADMIN-US-284）接在「协作」组末尾
+    expect(collaboration?.children?.map(item => item.id)).toEqual([...keys('collaboration'), 'space-orders']);
     expect(settings?.children?.map(item => item.id)).toEqual(keys('settings'));
     const all = [...(collaboration?.children ?? []), ...(settings?.children ?? [])];
     expect(all.map(item => item.testId)).toEqual(all.map(item => item.id));
-    expect(all.map(item => item.route)).toEqual(
-      deliveredSpaceRoutes
-        .filter(route => route.menu && route.menu.group !== 'top')
-        .sort((a, b) => Number(a.menu!.group === 'settings') - Number(b.menu!.group === 'settings'))
-        .map(route => workbenchPath(route.path))
-    );
+    const routes = deliveredSpaceRoutes
+      .filter(route => route.menu && route.menu.group !== 'top')
+      .sort((a, b) => Number(a.menu!.group === 'settings') - Number(b.menu!.group === 'settings'))
+      .map(route => workbenchPath(route.path));
+    const split = keys('collaboration').length;
+    expect(all.map(item => item.route)).toEqual([...routes.slice(0, split), '/orders', ...routes.slice(split)]);
     expect(all.every(item => item.icon !== undefined)).toBe(true);
     // 没有 manage 的成员：设置组整组不出现
     expect(buildSpaceMenu(grants()).map(group => group.id)).toEqual([
