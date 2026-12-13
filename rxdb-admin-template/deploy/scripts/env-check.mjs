@@ -1,7 +1,7 @@
 /**
  * 密钥与部署环境核对（ADMIN-US-217 AC#3），Nx 目标 `rxdb-admin-template:env-check`，对本地预演栈当前在线的发布执行：
  *
- * 1. 部署出去的三端产物（`current` 指向的发布）：用 `scripts/check-secrets.mjs` 的产物规则扫（服务端角色 JWT、`sb_secret_`、
+ * 1. 部署出去的三端与用户端产物（`current` 指向的发布，用户端在 `web/storefront`）：用 `scripts/check-secrets.mjs` 的产物规则扫（服务端角色 JWT、`sb_secret_`、
  *    带口令的连接串、PEM 私钥、服务端变量名），再逐字节搜 `.env.local` 里每一个密钥的原值；函数产物也搜原值（它是服务端代码，
  *    可以出现变量名，但不能把任何密钥打进产物）；
  * 2. 产品根里会被提交的文件（已跟踪的加上未忽略的新文件）：值规则 + 密钥原值；
@@ -75,7 +75,7 @@ async function main() {
   const values = secretValues(env);
   const release = await linkedRelease(siteRoot, 'current');
   if (!release) throw new Error('还没有在线的发布：先 deploy-local');
-  const web = frameworks.map(name => path.join(releasesRoot, release, 'web', name));
+  const web = [...frameworks, 'storefront'].map(name => path.join(releasesRoot, release, 'web', name));
   const problems = [];
   const relative = file => path.relative(productRoot, file);
 

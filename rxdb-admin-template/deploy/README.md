@@ -77,7 +77,7 @@ compose 项目名 `admin-template-local`：容器、网络与卷都带这个前�
 
 托管平台会给函数注入 `SUPABASE_SERVICE_ROLE_KEY` 与 `SUPABASE_DB_URL`；本地预演照样注入，命令入口从不读取它们（`runtime.spec.ts` 以环境访问记录证明）。
 
-核对命令：`pnpm nx run rxdb-admin-template:env-check`——扫描当前发布的三端产物（`check-secrets` 的产物规则，再逐字节搜 `.env.local` 里每个密钥的原值）、函数产物与产品根里不被 git 忽略的全部文件；逐个容器读环境变量，确认密钥只在需要它的服务端容器里（以 `local-up -- --studio` 起栈时 meta、studio 容器同样核对，没带时它们不存在、跳过）、函数的连接串与密钥都来自部署环境、静态站点容器没有任何密钥；三端下发的公开配置只有地址与 anon key；`.env.local` 权限 600、被忽略且未被跟踪。仓库门禁仍是 `pnpm nx run rxdb-admin-template:secrets-check`。
+核对命令：`pnpm nx run rxdb-admin-template:env-check`——扫描当前发布的三端与用户端产物（`check-secrets` 的产物规则，再逐字节搜 `.env.local` 里每个密钥的原值）、函数产物与产品根里不被 git 忽略的全部文件；逐个容器读环境变量，确认密钥只在需要它的服务端容器里（以 `local-up -- --studio` 起栈时 meta、studio 容器同样核对，没带时它们不存在、跳过）、函数的连接串与密钥都来自部署环境、静态站点容器没有任何密钥；三端下发的公开配置只有地址与 anon key；`.env.local` 权限 600、被忽略且未被跟踪。仓库门禁仍是 `pnpm nx run rxdb-admin-template:secrets-check`。
 
 ## 3. 发布
 
@@ -446,4 +446,4 @@ pnpm nx run rxdb-admin-template:migration-check
     - **单独一个源**（例如 `shop.example.com`）：按默认的 base href 构建（`nx run rxdb-admin-template-storefront:build:production`，不加 `--baseHref`）。这个源上同样要配 `/collaboration-api/* <函数地址>/:splat 200` 改写：用户端的 `configPath` 是同源的绝对路径 `/collaboration-api/config`，没有改写就读不到公开配置。不要让浏览器跨源直连函数：带 `Origin` 的请求不在 `ADMIN_ALLOWED_ORIGINS` 里时，函数一律拒绝。
     - **管理端站点的子路径**（与本地预演相同）：`--baseHref=/shop/` 构建，产物放到站点的 `/shop/` 下。`/shop/` 下没有对应文件的地址回 `/shop/index.html`，不能落到管理端的 `/index.html` 回退；子路径不能与工作台的路由同名。公开配置用管理端站点已有的改写。
 
-    两种都要核对离线外壳：`storefront-sw.js` 按 JavaScript 下发，不能被改写成 HTML 回退；它的 scope 是用户端所在的目录（单独一个源时是 `/`，子路径时是 `/shop/`），缓存前缀与管理端不同。子路径部署时管理端外壳的 Service Worker（scope `/`）也在同一个源上，用户端的 Service Worker 注册之后，`/shop/` 下的页面归 scope 更长的用户端。首页与 `storefront-sw.js` 不设长期缓存（本地预演是 `Cache-Control: no-cache`）。用户端用邮箱验证码登录，不经跳转，Auth 的 Site URL / Redirect URLs 不用为它加地址。上线后对线上地址按第 3 节第 7 步的用户端核对做一遍：首页、base href、子路径的回退、脚本、Service Worker 与公开配置。
+    两种都要核对离线外壳：`storefront-sw.js` 按 JavaScript 下发，不能被改写成 HTML 回退；它的 scope 是用户端所在的目录（单独一个源时是 `/`，子路径时是 `/shop/`），缓存前缀与管理端不同。子路径部署时管理端外壳的 Service Worker（scope `/`）也在同一个源上，用户端的 Service Worker 注册之后，`/shop/` 下的页面归 scope 更长的用户端。首页与 `storefront-sw.js` 不设长期缓存（本地预演是 `Cache-Control: no-cache`）。用户端用邮箱验证码登录，不经跳转，Auth 的 Site URL / Redirect URLs 不用为它加地址。上传前用产物规则扫一遍用户端产物（第 4 条的 `hosted-secrets-check` 只管三端）：从仓库根执行 `node rxdb-admin-template/scripts/check-secrets.mjs --artifact <用户端产物目录>`。上线后对线上地址按第 3 节第 7 步的用户端核对做一遍：首页、base href、子路径的回退、脚本、Service Worker 与公开配置。

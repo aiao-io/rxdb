@@ -152,7 +152,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      # Nx Cloud 关停开关（下游 9 个 job 的 NX_NO_CLOUD override 全部读这个 output）。
+      # Nx Cloud 关停开关（下游 10 个 job 的 NX_NO_CLOUD override 全部读这个 output）。
       #
       # 2026-09-03 起钉死 true。原因不是 nx.json 的 nxCloudId 坏了——它有效，
       # `GET /nx-cloud/ping` 带 `Nx-Cloud-Id: 6a7b30a94caecff9b5bf52d6` 返回 200，
