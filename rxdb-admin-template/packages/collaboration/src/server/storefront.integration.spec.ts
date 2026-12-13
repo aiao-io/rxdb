@@ -778,12 +778,30 @@ describe('安全评审的回归', () => {
     const before = await sequence();
     const holder = await ownerClient();
     const outcomes: unknown[] = [];
+    /** 结算时等锁不超过 3 秒：要等那把日志锁的话以 55P03 失败，而不是按规则被拒（与机器快慢无关）。 */
+    const attempt = async (items: { productId: string; quantity: number; unitPrice: number }[]) => {
+      const client = await ownerClient();
+      try {
+        await client.query('BEGIN');
+        await client.query("SET LOCAL lock_timeout = '3s'");
+        await client.query('SET LOCAL ROLE authenticated');
+        await client.query(
+          "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+          [JSON.stringify({ sub: buyer.id, role: 'authenticated', aud: 'authenticated' }), buyer.id]
+        );
+        return await client.query(placeSql, [JSON.stringify({ id: randomUUID(), initiator: buyer.id, items })]).then(
+          () => ({ code: 'placed' }),
+          (error: { code?: string; detail?: string }) => ({ code: error.code, detail: error.detail })
+        );
+      } finally {
+        await client.query('ROLLBACK');
+        await client.end();
+      }
+    };
     try {
       // 别的事务拿着平台的日志锁（与一次停在提交之前的合并相同）
       await holder.query('BEGIN');
       await holder.query("SELECT pg_advisory_xact_lock(hashtext('rxdb'), hashtext('rxdb_change:append'))");
-      const attempt = (items: { productId: string; quantity: number; unitPrice: number }[]) =>
-        Promise.race([place(buyer, items), pause(1500).then(() => 'waited on the log lock')]);
       outcomes.push(await attempt([{ productId: randomUUID(), quantity: 1, unitPrice: 1 }]));
       outcomes.push(await attempt([{ productId: products.hidden, quantity: 1, unitPrice: 1 }]));
       outcomes.push(await attempt([{ productId: products.bulb, quantity: 1, unitPrice: 4 }]));
