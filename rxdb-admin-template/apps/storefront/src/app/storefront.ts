@@ -503,27 +503,49 @@ export class Storefront {
     this.catalogSyncedAt.set(now);
   }
 
+  /**
+   * 登录用户的一轮：推送购物车 → 按顺序提交待提交的下单与取消 → 拉取个人分区 → 清掉已生效的操作。
+   *
+   * @remarks
+   * 在线结算之前先等购物车的改动推上去（ADMIN-US-286 技术笔记）：推送失败、而购物车还有没推上去的改动时这一轮不提交订单，
+   * 免得订单与购物车各说各的；购物车没有待推的改动时照常提交（下单与取消是另外的服务端函数，不经日志同步）。
+   */
   async #userRound(user: OpenUser, reconnect: boolean): Promise<void> {
     const session = this.#session;
     if (reconnect && session && !session.snapshot.online) await session.reconnect();
     await user.rxdb.connect(REMOTE_ADAPTER);
     if (this.cartKeyMissing()) this.cartKeyMissing.set((await this.#cartKey(user)) === null);
-    // 推送之前记下行与商品的对应：被拒的新增行推送之后就从本机消失了
-    const products = new Map(this.cartRows().map(row => [row.id, row.productId]));
-    const startedAt = Date.now();
-    const pushed = await user.rxdb.syncManager.pushRepository('public', 'CartItem');
-    if (pushed.rejected > 0) this.#reportCartRejections(user.rxdb, products, startedAt);
-    assertSynced(pushed);
+    const pushFailure = await this.#pushCart(user);
+    const unpushed = await firstValueFrom(user.rxdb.versionManager.pushableCount$);
     const store = this.#operationStore(user);
-    let unreachable: unknown;
-    if (session)
+    let unreachable: unknown = pushFailure;
+    if (session && (pushFailure === undefined || unpushed === 0))
       await submitQueued(store, this.#transport(session)).catch((error: unknown) => {
-        unreachable = error;
+        unreachable ??= error;
       });
     const applied = (await store.list()).filter(operation => operation.state === 'applied').map(item => item.id);
     assertSynced(await user.rxdb.syncManager.pull({ fetchAll: true }));
     await settleApplied(store, applied);
-    if (unreachable) throw unreachable;
+    if (unreachable !== undefined) throw unreachable;
+  }
+
+  /**
+   * 推送购物车；被服务端按记录拒绝的改动给一句提示（本机已回到云端的状态）。
+   *
+   * @returns 推送没完成时的错误（连不上）；完成时为 undefined
+   */
+  async #pushCart(user: OpenUser): Promise<unknown> {
+    // 推送之前记下行与商品的对应：被拒的新增行推送之后就从本机消失了
+    const products = new Map(this.cartRows().map(row => [row.id, row.productId]));
+    const startedAt = Date.now();
+    try {
+      const pushed = await user.rxdb.syncManager.pushRepository('public', 'CartItem');
+      if (pushed.rejected > 0) this.#reportCartRejections(user.rxdb, products, startedAt);
+      assertSynced(pushed);
+      return undefined;
+    } catch (error) {
+      return error;
+    }
   }
 
   /** 推送里被服务端按记录拒绝的购物车改动：本机已回到云端的状态（平台对齐），这里每处给一句写明原因的提示。 */
