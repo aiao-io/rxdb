@@ -892,8 +892,10 @@ jobs:
     if: needs.setup.outputs.has_e2e == 'true'
     runs-on: ubuntu-latest
     # 带重试的 desktop 套件一次 ~35 分钟、最多 3 次；40 分钟会在 attempt 2 中途把 job 杀掉（表现为 cancelled）。
-    # admin 全栈分片（matrix.playwrightProject 非空）沿用 65 分钟上限，其余 job 取 150。
-    timeout-minutes: ${{ matrix.playwrightProject != '' && 65 || 150 }}
+    # admin 全栈分片（matrix.playwrightProject 非空）取 90 分钟，其余 job 取 150。
+    # 最重的是 `-en` 的 1/2 片：没有缓存可复用的全量 PR（如整体改名）里实测 59～61 分钟，加上构建约 65 分钟；
+    # 原先的 65 分钟上限会在用例全过之后把 job 取消（`Run admin fullstack E2E shard` 被 cancelled），整轮门禁因此红。
+    timeout-minutes: ${{ matrix.playwrightProject != '' && 90 || 150 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.setup.outputs.e2e_matrix) }}
