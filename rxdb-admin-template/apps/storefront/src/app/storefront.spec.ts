@@ -1,5 +1,5 @@
 import type { RxDBIdentity } from '@aiao/rxdb';
-import { BehaviorSubject, map, Subject, type Observable } from 'rxjs';
+import { BehaviorSubject, defer, map, of, Subject, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appConfig } from './app-config';
 import { cartRowId } from './model/cart-row-id';
@@ -50,10 +50,20 @@ interface IdQuery {
   readonly where: { readonly rules: readonly { readonly value: unknown }[] };
 }
 
-/** 内存里的一张表：查询是活的（改动之后立即发出），记录就地改了再保存，与实体的用法相同。 */
+/**
+ * 内存里的一张表：查询是活的（改动之后立即发出），记录就地改了再保存，与实体的用法相同。
+ *
+ * @remarks
+ * 应用的保存与删除像真的库一样要过一会儿才落库（下一个宏任务），落库时记一次还没推上去的写入（`unpushed`，推送成功清零）；
+ * 库关掉之后才落库的写入失败。`put` 是夹具与拉取直接放进来的行：立即可见，不算本机的写入。
+ */
 class FakeTable {
   readonly #rows = new Map<string, FakeRecord>();
   readonly #changes = new BehaviorSubject<void>(undefined);
+  /** 还没推上去的本机写入。 */
+  unpushed = 0;
+  /** 库关掉了：之后落库的写入失败。 */
+  closed = false;
 
   record(data: Fields): FakeRecord {
     const record: FakeRecord = {
@@ -61,20 +71,16 @@ class FakeTable {
       createdAt: new Date(),
       ...data,
       id: data.id ?? crypto.randomUUID(),
-      save: async () => {
-        this.#rows.set(record.id, record);
-        this.#changes.next();
-      },
-      remove: async () => {
-        this.#rows.delete(record.id);
-        this.#changes.next();
-      }
+      save: () => this.#write(() => this.#rows.set(record.id, record)),
+      remove: () => this.#write(() => this.#rows.delete(record.id))
     };
     return record;
   }
 
   put(data: Fields): void {
-    void this.record(data).save();
+    const record = this.record(data);
+    this.#rows.set(record.id, record);
+    this.#changes.next();
   }
 
   get(id: string): FakeRecord | undefined {
@@ -92,21 +98,45 @@ class FakeTable {
   findOne(query: IdQuery): Observable<FakeRecord | undefined> {
     return this.#changes.pipe(map(() => this.#rows.get(String(query.where.rules[0]?.value))));
   }
+
+  async #write(apply: () => void): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve));
+    if (this.closed) throw new Error('The database is closed.');
+    apply();
+    this.unpushed++;
+    this.#changes.next();
+  }
 }
 
-/** 一个假的 RxDB：本地与远端适配器的连接、读写、推送与拉取都记下来。 */
+/**
+ * 一个假的 RxDB：本地与远端适配器的连接、读写、推送与拉取都记下来。
+ *
+ * @remarks
+ * 待推数像平台一样分两种读法：`pushableHistories$` 每次订阅现查（购物车表还没推上去的写入），`pushableCount$` 是写入之后
+ * 才异步刷新的流，这里一直停在 0（刷新还没赶上）。关掉库之后落库的写入失败。
+ */
 function fakeRxdb(table: (entity: unknown) => FakeTable) {
+  const cart = () => table('CartItem');
   return {
     connect: vi.fn<(adapter: string) => Promise<void>>(async () => undefined),
-    destroy: vi.fn(async () => undefined),
+    destroy: vi.fn(async () => {
+      for (const entity of ['CartItem', 'MyOrder', 'PendingOperation', 'CartKey']) table(entity).closed = true;
+    }),
     entityManager: {
       getRepository: table,
       instantiate: (entity: unknown, data: Fields) => table(entity).record(data)
     },
-    versionManager: { pushableCount$: new BehaviorSubject(0), pullableCount$: new BehaviorSubject(0) },
+    versionManager: {
+      pushableCount$: new BehaviorSubject(0),
+      pushableHistories$: defer(() => of(Array.from({ length: cart().unpushed }, (_, index) => ({ index })))),
+      pullableCount$: new BehaviorSubject(0)
+    },
     syncManager: {
       pullRepository: vi.fn(async () => ({ failures: [] as { error?: unknown }[] })),
-      pushRepository: vi.fn(async () => ({ rejected: 0, failures: [] as { error?: unknown }[] })),
+      pushRepository: vi.fn(async () => {
+        cart().unpushed = 0;
+        return { rejected: 0, failures: [] as { error?: unknown }[] };
+      }),
       pull: vi.fn(async () => ({ failures: [] as { error?: unknown }[] }))
     },
     syncState: { snapshot: { lastRejections: [] } }
@@ -138,6 +168,7 @@ function tablesOf(name: string): UserTables {
 
 function openUserDatabase(name: string) {
   const tables = tablesOf(name);
+  for (const table of Object.values(tables)) table.closed = false;
   const rxdb = fakeRxdb(entity => tables[entity as keyof UserTables]);
   rxdb.syncManager.pull.mockImplementation(async () => {
     for (const order of serverOrders)
@@ -404,6 +435,47 @@ describe('别的设备的改动经实时通知自动出现（ADMIN-US-285 AC#3�
   });
 });
 
+describe('两台设备离线各改同一行，数量取后改的那一次（ADMIN-US-285 AC#4）', () => {
+  it('一轮先拉取购物车（平台按编辑时刻取舍本机还没推上去的改动），再推送购物车、提交待提交的下单，最后拉取个人分区', async () => {
+    const { store: target } = await signedInWithLamp();
+    const [user] = opened;
+    await target.checkout([lampLine]);
+    const placed = session.client.rpc.mock.calls.findIndex(([name]) => name === 'storefront_place_order');
+    expect(placed).toBeGreaterThanOrEqual(0);
+    expect(user.syncManager.pullRepository).toHaveBeenLastCalledWith('public', 'CartItem', { fetchAll: true });
+    expect(user.syncManager.pushRepository).toHaveBeenLastCalledWith('public', 'CartItem');
+    expect(user.syncManager.pull).toHaveBeenLastCalledWith({ fetchAll: true });
+    const last = (order: readonly number[]) => order.at(-1)!;
+    const steps = [
+      last(user.syncManager.pullRepository.mock.invocationCallOrder),
+      last(user.syncManager.pushRepository.mock.invocationCallOrder),
+      session.client.rpc.mock.invocationCallOrder[placed]!,
+      last(user.syncManager.pull.mock.invocationCallOrder)
+    ];
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+  });
+
+  it('先拉取购物车失败（连不上）：这一轮不推送购物车，购物车有没推上去的改动时也不提交订单，状态为暂时连不上；下一轮照常', async () => {
+    const { store: target, tables } = await signedInWithLamp();
+    const [user] = opened;
+    const pushes = user.syncManager.pushRepository.mock.calls.length;
+    tables.CartItem.unpushed = 1;
+    user.syncManager.pullRepository.mockResolvedValueOnce({ failures: [{ error: new Error('fetch failed') }] });
+    await target.checkout([lampLine]);
+    await settled(target);
+    expect(user.syncManager.pushRepository).toHaveBeenCalledTimes(pushes);
+    expect(session.client.rpc.mock.calls.filter(([name]) => name === 'storefront_place_order')).toHaveLength(0);
+    expect(target.operations().map(item => item.state)).toEqual(['queued']);
+    expect(target.sync().unreachable).toBe(true);
+    // 下一轮拉取成功：推送之后提交
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(user.syncManager.pushRepository).toHaveBeenCalledTimes(pushes + 1));
+    await settled(target);
+    expect(serverOrders).toHaveLength(1);
+    expect(target.sync().unreachable).toBe(false);
+  });
+});
+
 describe('进了待提交订单的商品提交前不能改（ADMIN-US-286 AC#15）', () => {
   it('离线结算了台灯：台灯不能再加、改数量或移除；别的商品照常', async () => {
     online = false;
@@ -475,6 +547,32 @@ describe('结算的回执丢了（ADMIN-US-286 AC#9）', () => {
 });
 
 describe('退出（ADMIN-US-285 AC#9）', () => {
+  it('离线改了数量、紧接着点退出（改动还在写入）：等它落库之后现数，要确认、写明 1 项购物车修改会丢失', async () => {
+    online = false;
+    localStorage.setItem(keys.config, JSON.stringify(CONFIG));
+    const { store: target, tables, lampRow } = await signedInWithLamp();
+    // 页面不等这次改动写完（数量框的事件里是 void store.setQuantity(...)）
+    void target.setQuantity(lampRow, 5);
+    expect(await target.logoutCheck()).toEqual({ cartChanges: 1, checkouts: 0, cancels: 0 });
+    expect(tables.CartItem.get(lampRow)?.['quantity']).toBe(5);
+  });
+
+  it('离线结算、紧接着点退出：等这次结算记进本机之后再数，写明 1 项待提交的下单会丢失', async () => {
+    online = false;
+    localStorage.setItem(keys.config, JSON.stringify(CONFIG));
+    const { store: target } = await signedInWithLamp();
+    void target.checkout([lampLine]);
+    expect(await target.logoutCheck()).toEqual({ cartChanges: 0, checkouts: 1, cancels: 0 });
+  });
+
+  it('退出（确认之后）时还有改动在写入：等它写完再删用户库，改动不会写进已经关掉的库', async () => {
+    const { store: target } = await signedInWithLamp();
+    const added = target.addToCart(BULB);
+    expect(await target.logout()).toBe(true);
+    await expect(added).resolves.toBe('added');
+    expect(disk.has(USER_DB)).toBe(false);
+  });
+
   it('删掉此设备上这个账号的用户库之后再退出登录', async () => {
     const { store: target } = await signedInWithLamp();
     const [user] = opened;

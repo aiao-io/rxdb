@@ -176,22 +176,20 @@ test('实时通知：第二台设备的定时调成 10 分钟，第一台加入�
 });
 
 /**
- * AC#4 的两种联网次序：第一台设备先改（加入丙、改成 4，另把甲改成 2），第二台设备后改（加入丙、改成 7）。服务端按推送的先后取值、不比
- * 编辑时刻（集成用例 `src/server/storefront-cart.integration.spec.ts` 的 AC#4），丙取后联网的那一台：后改的一台后联网时是 7，与 AC#4
- * 相符；后改的一台先联网时是 4，与 AC#4「数量是后改的那一次」不符，是待定的产品发现，这一条按现状断言，产品定了之后随之改。
+ * AC#4 的两种联网次序：第一台设备先改（加入丙、改成 4，另把甲改成 2），第二台设备后改（加入丙、改成 7）。用户端每一轮先拉取购物车、
+ * 再推送，平台按编辑时刻取舍本机还没推上去的改动（集成用例 `src/server/storefront-cart.integration.spec.ts` 的 AC#4）：丙取后改的
+ * 那一次，与联网的先后无关。
  */
 const reconnectOrders = [
   {
     title:
       '两台设备都离线，各自加入丙、数量不同，一台另把甲改成 2；先后联网：丙只有一行、数量是后改的那一次，甲是 2，三处一致（AC#4）',
-    laterFirst: false,
-    third: 7
+    laterFirst: false
   },
   {
     title:
-      '两台设备都离线，各自加入丙、数量不同，一台另把甲改成 2；后改的一台先联网：丙只有一行、数量是后联网（先改）的那一次，甲是 2，三处一致——按推送的先后取值，与 AC#4「数量是后改的那一次」不符（产品发现，待定）',
-    laterFirst: true,
-    third: 4
+      '两台设备都离线，各自加入丙、数量不同，一台另把甲改成 2；后改的一台先联网：丙只有一行、数量仍是后改的那一次，甲是 2，三处一致（AC#4）',
+    laterFirst: true
   }
 ] as const;
 
@@ -225,11 +223,11 @@ for (const order of reconnectOrders) {
         await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: 4 });
         await other.context.setOffline(false);
       }
-      await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: order.third });
+      await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: 7 });
       expect((await serverCart(request, shopper)).filter(row => row.productId === third.id)).toHaveLength(1);
       for (const device of [page, other.page]) {
         await expect(device.getByTestId('cart-line')).toHaveCount(2, period);
-        await expect(cartLine(device, third).getByTestId('cart-quantity')).toHaveValue(String(order.third), period);
+        await expect(cartLine(device, third).getByTestId('cart-quantity')).toHaveValue('7', period);
         await expect(cartLine(device, first).getByTestId('cart-quantity')).toHaveValue('2', period);
       }
     } finally {

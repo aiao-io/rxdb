@@ -118,8 +118,8 @@ const recordOf = (operation: PendingOperation): OperationRecord => ({
  * @remarks
  * - 启动：读公开配置（离线时用缓存）→ 打开访客库的本地部分（离线可看）→ 启动登录会话（离线时沿用本机记录）→ 登录了就打开这个
  *   身份的用户库 → 开始自动同步，并注册离线外壳。
- * - 自动同步的一轮：访客库拉取公开商品；登录了另推送购物车（被拒的给一句提示，本机已回到云端的状态）、按顺序提交待提交的下单与取消、
- *   拉取个人分区，最后清掉已生效的操作。页面没有任何同步入口。
+ * - 自动同步的一轮：访客库拉取公开商品；登录了另先拉取购物车、再推送购物车（被拒的给一句提示，本机已回到云端的状态）、按顺序提交
+ *   待提交的下单与取消、拉取个人分区，最后清掉已生效的操作。页面没有任何同步入口。
  * - 身份变了（在这一页或别的页登录、退出、换号）整页重新载入，按新身份打开它自己的库。
  */
 @Injectable({ providedIn: 'root' })
@@ -132,6 +132,8 @@ export class Storefront {
   readonly #subscriptions: Subscription[] = [];
   /** 用户库的订阅：退出时先撤掉。 */
   readonly #userSubscriptions: Subscription[] = [];
+  /** 进行中的本机写入（购物车的加入、改数量、移除，记下与清掉待提交的操作、存购物车密钥）：退出之前等它们落库。 */
+  readonly #localWrites = new Set<Promise<unknown>>();
   #noticeSeq = 0;
   /** 正在取的购物车密钥：同时要它的几处（登录之后补加入的商品、自动同步）共用一次，不重复写本机记录。 */
   #cartKeyRequest?: Promise<string | null>;
@@ -244,31 +246,33 @@ export class Storefront {
       sessionStorage.setItem(storageKeys.pendingAdd, productId);
       return 'sign-in';
     }
-    if ((await this.#productsInCheckout(user)).has(productId)) return 'pending-order';
-    const key = await this.#cartKey(user);
-    if (!key) {
-      this.cartKeyMissing.set(true);
-      return 'unavailable';
-    }
-    const id = await cartRowId(key, productId);
-    const repository = user.rxdb.entityManager.getRepository(user.entities.CartItem);
-    const existing = await firstValueFrom(
-      repository.findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] } })
-    );
-    if (existing) {
-      existing.quantity = existing.quantity + 1;
-      await existing.save();
-    } else {
-      const created = user.rxdb.entityManager.instantiate(user.entities.CartItem, {
-        id,
-        userId: user.userId,
-        productId: asUuid(productId),
-        quantity: 1
-      });
-      await created.save();
-    }
-    this.#autoSync?.localChanged();
-    return 'added';
+    return this.#localWrite(async () => {
+      if ((await this.#productsInCheckout(user)).has(productId)) return 'pending-order';
+      const key = await this.#cartKey(user);
+      if (!key) {
+        this.cartKeyMissing.set(true);
+        return 'unavailable';
+      }
+      const id = await cartRowId(key, productId);
+      const repository = user.rxdb.entityManager.getRepository(user.entities.CartItem);
+      const existing = await firstValueFrom(
+        repository.findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] } })
+      );
+      if (existing) {
+        existing.quantity = existing.quantity + 1;
+        await existing.save();
+      } else {
+        const created = user.rxdb.entityManager.instantiate(user.entities.CartItem, {
+          id,
+          userId: user.userId,
+          productId: asUuid(productId),
+          quantity: 1
+        });
+        await created.save();
+      }
+      this.#autoSync?.localChanged();
+      return 'added';
+    });
   }
 
   /**
@@ -281,11 +285,13 @@ export class Storefront {
   async setQuantity(rowId: string, quantity: number): Promise<void> {
     const user = this.#user;
     if (!user || !Number.isInteger(quantity) || quantity < 1) return;
-    const row = await this.#editableCartRow(user, rowId);
-    if (!row || row.quantity === quantity) return;
-    row.quantity = quantity;
-    await row.save();
-    this.#autoSync?.localChanged();
+    await this.#localWrite(async () => {
+      const row = await this.#editableCartRow(user, rowId);
+      if (!row || row.quantity === quantity) return;
+      row.quantity = quantity;
+      await row.save();
+      this.#autoSync?.localChanged();
+    });
   }
 
   /**
@@ -296,10 +302,12 @@ export class Storefront {
   async removeLine(rowId: string): Promise<void> {
     const user = this.#user;
     if (!user) return;
-    const row = await this.#editableCartRow(user, rowId);
-    if (!row) return;
-    await row.remove();
-    this.#autoSync?.localChanged();
+    await this.#localWrite(async () => {
+      const row = await this.#editableCartRow(user, rowId);
+      if (!row) return;
+      await row.remove();
+      this.#autoSync?.localChanged();
+    });
   }
 
   /**
@@ -337,7 +345,8 @@ export class Storefront {
       return;
     }
     const user = this.#user;
-    if (user) await this.#operationStore(user).remove(notice.operationId);
+    const operationId = notice.operationId;
+    if (user) await this.#localWrite(() => this.#operationStore(user).remove(operationId));
   }
 
   /**
@@ -373,22 +382,28 @@ export class Storefront {
   }
 
   /**
-   * 退出之前要说明会丢失的东西（ADMIN-US-285 AC#9、ADMIN-US-286 AC#23）：在线时先自动同步一轮，再数还没同步上去的购物车修改
-   * 与待提交的下单、取消。
+   * 退出之前要说明会丢失的东西（ADMIN-US-285 AC#9、ADMIN-US-286 AC#23）：先等进行中的本机写入落库，在线时再自动同步一轮，
+   * 然后现数还没同步上去的购物车修改与待提交的下单、取消。
+   *
+   * @remarks
+   * 页面不等购物车的改动写完（数量框的事件里是 `void store.setQuantity(...)`）：刚改完就点退出时那次写入可能还没落库，不等它
+   * 就数不到它，退出会不经确认丢掉它。
    *
    * @returns 要确认时是会丢失的东西；不用确认时为 null
    */
   async logoutCheck(): Promise<LogoutLoss | null> {
     const user = this.#user;
     if (!user) return null;
+    await this.#localWritesSettled();
     await this.#autoSync?.request('action');
-    const unsynced = await firstValueFrom(user.rxdb.versionManager.pushableCount$);
+    const unsynced = await this.#unpushedCartChanges(user);
     const operations = await this.#operationStore(user).list();
     return logoutLoss(unsynced, operations, await this.#placedOrderIds(user));
   }
 
   /**
-   * 退出（确认之后）：关掉并删除此设备上这个账号的用户库，再退出登录；会话层发出身份变化，整页重新载入成访客。
+   * 退出（确认之后）：等进行中的本机写入结束，关掉并删除此设备上这个账号的用户库，再退出登录；会话层发出身份变化，整页重新载入
+   * 成访客。
    *
    * @remarks
    * 用户库删不掉（例如别的标签页还开着它）时不退出登录：重新打开这个库，页面照旧可用，给一句「退出没有完成，请稍后重试」，
@@ -398,8 +413,9 @@ export class Storefront {
    */
   async logout(): Promise<boolean> {
     const session = this.#session;
-    const user = this.#user;
     if (!session) return true;
+    await this.#localWritesSettled();
+    const user = this.#user;
     if (user && !(await this.#dropUser(user))) {
       this.#notify({ key: 'logout.failed' });
       return false;
@@ -554,11 +570,14 @@ export class Storefront {
   }
 
   /**
-   * 登录用户的一轮：推送购物车 → 按顺序提交待提交的下单与取消 → 拉取个人分区 → 清掉已生效的操作。
+   * 登录用户的一轮：拉取购物车 → 推送购物车 → 按顺序提交待提交的下单与取消 → 拉取个人分区 → 清掉已生效的操作。
    *
    * @remarks
-   * 在线结算之前先等购物车的改动推上去（ADMIN-US-286 技术笔记）：推送失败、而购物车还有没推上去的改动时这一轮不提交订单，
-   * 免得订单与购物车各说各的；购物车没有待推的改动时照常提交（下单与取消是另外的服务端函数，不经日志同步）。
+   * - 推送之前先拉取购物车，两台设备离线各改同一行时数量取编辑时刻靠后的那一次，与联网的先后无关（ADMIN-US-285 AC#4，见 `#pushCart`）。
+   *   拉取失败时这一轮不推送，按推送失败处理。
+   * - 在线结算之前先等购物车的改动推上去（ADMIN-US-286 技术笔记）：推送失败、而购物车还有没推上去的改动时这一轮不提交订单，
+   *   免得订单与购物车各说各的；购物车没有待推的改动时照常提交（下单与取消是另外的服务端函数，不经日志同步）。
+   * - 最后再拉一次整个个人分区：带回提交之后的订单副本与结算清掉的购物车行。
    */
   async #userRound(user: OpenUser, reconnect: boolean): Promise<void> {
     const session = this.#session;
@@ -566,10 +585,9 @@ export class Storefront {
     await user.rxdb.connect(REMOTE_ADAPTER);
     if (this.cartKeyMissing()) this.cartKeyMissing.set((await this.#cartKey(user)) === null);
     const pushFailure = await this.#pushCart(user);
-    const unpushed = await firstValueFrom(user.rxdb.versionManager.pushableCount$);
     const store = this.#operationStore(user);
     let unreachable: unknown = pushFailure;
-    if (session && (pushFailure === undefined || unpushed === 0))
+    if (session && (pushFailure === undefined || (await this.#unpushedCartChanges(user)) === 0))
       await submitQueued(store, this.#transport(session)).catch((error: unknown) => {
         unreachable ??= error;
       });
@@ -580,6 +598,35 @@ export class Storefront {
     const committed = (await store.list()).filter(operation => committedCheckout(operation, placed));
     await settleApplied(store, [...applied, ...committed.map(operation => operation.id)]);
     if (unreachable !== undefined) throw unreachable;
+  }
+
+  /**
+   * 记下一次本机写入，直到它结束（成功或失败），原样交回它的结果。
+   *
+   * @param write - 写入（同步开始，第一次等待之前就记下了）
+   */
+  #localWrite<T>(write: () => Promise<T>): Promise<T> {
+    const pending = write();
+    const settle = () => void this.#localWrites.delete(pending);
+    this.#localWrites.add(pending);
+    pending.then(settle, settle);
+    return pending;
+  }
+
+  /** 等进行中的本机写入都结束，等的期间又开始的也等。 */
+  async #localWritesSettled(): Promise<void> {
+    while (this.#localWrites.size > 0) await Promise.allSettled([...this.#localWrites]);
+  }
+
+  /**
+   * 还没推上去的购物车修改（按记录计，同一次改动算一项）：现查本机的待推清单。
+   *
+   * @remarks
+   * 平台的 `pushableHistories$` 在订阅时查询（用户端别处不订阅它，每次都是现查）；不读 `pushableCount$`：它在写入之后才异步刷新，
+   * 刚写完时读到的可能还是写入之前的数。
+   */
+  async #unpushedCartChanges(user: OpenUser): Promise<number> {
+    return (await firstValueFrom(user.rxdb.versionManager.pushableHistories$)).length;
   }
 
   /** 用户库里已有订单副本的订单。 */
@@ -615,15 +662,22 @@ export class Storefront {
   }
 
   /**
-   * 推送购物车；被服务端按记录拒绝的改动给一句提示（本机已回到云端的状态）。
+   * 先拉取购物车、再推送购物车（ADMIN-US-285 AC#4）；被服务端按记录拒绝的改动给一句提示（本机已回到云端的状态）。
    *
-   * @returns 推送没完成时的错误（连不上）；完成时为 undefined
+   * @remarks
+   * 拉取在先：平台在拉取时按编辑时刻取舍「本机还没推上去的改动」与「别的设备推上去的同一行」（`LWWConflictResolver`，两侧比的都是
+   * 改动在本机发生的时刻，推送原样保留它），本机的改动更早时被远端取代、不再推送，更晚时留着推上去。推送在先的话服务端按行标识直接
+   * 覆盖、不比编辑时刻，行上留下的是后联网的那一台，后改的一台先联网时数量就成了先改的那一次。拉取失败时这一轮不推送：推上去的
+   * 改动就没经过这一步取舍。
+   *
+   * @returns 拉取或推送没完成时的错误（连不上）；完成时为 undefined
    */
   async #pushCart(user: OpenUser): Promise<unknown> {
     // 推送之前记下行与商品的对应：被拒的新增行推送之后就从本机消失了
     const products = new Map(this.cartRows().map(row => [row.id, row.productId]));
     const startedAt = Date.now();
     try {
+      assertSynced(await user.rxdb.syncManager.pullRepository('public', 'CartItem', { fetchAll: true }));
       const pushed = await user.rxdb.syncManager.pushRepository('public', 'CartItem');
       if (pushed.rejected > 0) this.#reportCartRejections(user.rxdb, products, startedAt);
       assertSynced(pushed);
@@ -665,7 +719,7 @@ export class Storefront {
       limit: null,
       number: null
     });
-    await created.save();
+    await this.#localWrite(() => created.save());
     await this.#autoSync?.request('action');
   }
 
@@ -716,7 +770,7 @@ export class Storefront {
     const { data, error } = await this.#session.client.rpc('storefront_cart_key');
     if (error || typeof data !== 'string') return null;
     const record = user.rxdb.entityManager.instantiate(user.entities.CartKey, { id: user.userId, key: data });
-    await record.save();
+    await this.#localWrite(() => record.save());
     this.cartKeyMissing.set(false);
     return data;
   }

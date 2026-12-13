@@ -1,11 +1,13 @@
-import { compactChanges, junctionEntityId, parseRxDBChangeKey } from '@aiao/rxdb';
+import { junctionEntityId, type UUID } from '@aiao/rxdb';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { firstValueFrom } from 'rxjs';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { Identity } from '../model.js';
 import { rerunProductMigrations } from './install.js';
 import { readMigrations } from './migrate.js';
+import { openStorefrontDevice, type StorefrontDevice } from './storefront-device.testing.js';
 import { registerUsers, startTestDatabase, type TestDatabase } from './test-database.testing.js';
 
 /**
@@ -13,6 +15,8 @@ import { registerUsers, startTestDatabase, type TestDatabase } from './test-data
  * `RxDBAdapterSupabase` 相同），以调用者身份执行，行级安全与触发器照常生效。
  * - 上限的拒绝（AC#7、AC#18）：超出的改动按记录拒绝，同一批其余的改动照常生效；被拒记录的消息原文能被用户端
  *   （`apps/storefront/src/app/model/notices.ts`）认出是哪一种上限。推送写下的删除同样按记录拒绝，不让整批推送失败。
+ * - 两台设备离线各改同一行（AC#4）：两台设备跑平台真实的日志同步，照用户端一轮的次序先拉取购物车、再推送，数量取编辑时刻靠后的
+ *   那一次，与联网的先后无关。
  * - 探不出别人的购物车（AC#17）：按平台关联行的公式与别的公开规则算出的标识，探针与经推送入口改写的结果都与一条不存在的行相同。
  * - 重跑产品迁移（AC#14、AC#15）：在定义授权函数与分区函数的每个文件之后暂停，个人分区一直在；连续两次重跑不产生任何变更。
  */
@@ -103,17 +107,11 @@ interface Batch {
   inserts?: { id: string; productId: string; quantity: number }[];
   updates?: { id: string; quantity: number }[];
   deletes?: string[];
-  /**
-   * 推送的是哪一台设备、改动是什么时候在本机做的：日志的 `clientId` 与编辑时刻（`createdAt`，平台的推送原样保留本机变更的编辑时刻，
-   * 推送时刻另记在 `updatedAt`），也是新增行的创建与修改时间。不给时是这个账号的一台固定设备、此刻编辑。
-   */
-  device?: { clientId: string; editedAt: Date };
 }
 let localId = 0;
 /** 经平台的推送入口推一批购物车改动：业务写与日志一一配对，`p_skip_sync = true`、`p_receipts = true`，与用户端相同。 */
 async function push(who: Identity, batch: Batch, pool = db.pool) {
-  const clientId = batch.device?.clientId ?? `cart-spec-${who.id.slice(0, 8)}`;
-  const editedAt = (batch.device?.editedAt ?? new Date()).toISOString();
+  const clientId = `cart-spec-${who.id.slice(0, 8)}`;
   const change = (entityId: string, type: string, extra: Record<string, unknown>) => ({
     namespace: 'public',
     entity: 'CartItem',
@@ -124,11 +122,11 @@ async function push(who: Identity, batch: Batch, pool = db.pool) {
     branchId: 'main',
     clientId,
     localId: ++localId,
-    createdAt: editedAt,
+    createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     ...extra
   });
-  const at = editedAt;
+  const at = new Date().toISOString();
   const inserts = (batch.inserts ?? []).map(item => ({
     ...item,
     userId: who.id,
@@ -377,105 +375,133 @@ describe('经平台的推送入口写购物车：上限按记录拒绝（AC#7、
 });
 
 /**
- * AC#4 的两台设备怎样收敛：用户端每一轮先推送购物车、再拉取个人分区（`apps/storefront/src/app/storefront.ts` 的 `#userRound`）。
- * - 推送时本机还没拉过对方的改动，两台推上来的都是同一个行标识的新增；推送入口按行标识插入或覆盖（`rxdb_batch_upsert`），不比编辑
- *   时刻，行上留下的是后推上来的那一次。平台在拉取时按编辑时刻取舍「本机待推变更对远端变更」（`LWWConflictResolver`），推送在先，
- *   那一步碰不到这两处改动。
- * - 分区日志不存改动的内容：拉取（`rxdb_pull_bucket_changes`）对每条日志给的都是这一行在服务端的当前内容，所以两台设备拉完都与
- *   服务端相同。
+ * AC#4 的两台设备怎样收敛：两台设备都对着临时库跑平台真实的日志同步（`storefront-device.testing.ts`），每一轮照用户端的次序
+ * （`apps/storefront/src/app/storefront.ts` 的 `#userRound`）先拉取购物车、再推送购物车，最后拉取个人分区。
+ * - 拉取时平台按编辑时刻取舍「本机还没推上去的改动」与「别的设备推上去的同一行」（`LWWConflictResolver`）：两侧比的都是改动在本机
+ *   发生的时刻，推送原样把它记在日志的 `createdAt`。本机的改动更早就被远端取代、不再推送；更晚就留着推上去，覆盖服务端的行。
+ * - 推送入口自己不比编辑时刻，按行标识插入或覆盖（`rxdb_batch_upsert`）：推送之前不先拉取的话，行上留下的是后联网的那一台。
  */
 describe('同一个账号的两台设备离线各自改同一行，先后联网（AC#4）', () => {
+  const devices: StorefrontDevice[] = [];
+  afterEach(async () => {
+    for (const device of devices.splice(0)) await device.rxdb.destroy();
+  });
+
+  /** 用户端一轮里的同步：连上远端，先拉取购物车、再推送购物车，最后拉取个人分区；每一步都不该有失败或被拒。 */
+  async function round(device: StorefrontDevice): Promise<void> {
+    const { syncManager } = device.rxdb;
+    await device.rxdb.connect('supabase');
+    expect((await syncManager.pullRepository('public', 'CartItem', { fetchAll: true })).failures).toEqual([]);
+    expect(await syncManager.pushRepository('public', 'CartItem')).toMatchObject({ rejected: 0, failures: [] });
+    expect((await syncManager.pull({ fetchAll: true })).failures).toEqual([]);
+  }
+  /** 本机购物车：商品 → 数量。 */
+  const quantities = async ({ rxdb, CartItem }: StorefrontDevice) =>
+    Object.fromEntries(
+      (
+        await firstValueFrom(
+          rxdb.entityManager.getRepository(CartItem).findAll({ where: { combinator: 'and', rules: [] } })
+        )
+      ).map(row => [row.productId, row.quantity])
+    );
+  /** 在本机改一行的数量（没有就加入），与用户端的加入与改数量相同：按行标识找到那一行，改了再保存。 */
+  async function edit(
+    { rxdb, CartItem }: StorefrontDevice,
+    who: Identity,
+    id: string,
+    productId: string,
+    quantity: number
+  ) {
+    const existing = await firstValueFrom(
+      rxdb.entityManager
+        .getRepository(CartItem)
+        .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id as UUID }] } })
+    );
+    const row = existing ?? rxdb.entityManager.instantiate(CartItem, { id: id as UUID, userId: who.id, productId });
+    row.quantity = quantity;
+    await row.save();
+  }
+  /** 等时钟走过当前这一毫秒：之后的编辑时刻一定晚于之前的。 */
+  async function nextMillisecond(): Promise<void> {
+    const now = Date.now();
+    while (Date.now() <= now) await new Promise(resolve => setTimeout(resolve, 1));
+  }
+
   /**
-   * 两台设备离线之前都同步到了甲 ×1。先改的一台加入丙、改成 4，另把甲改成 2；半分钟之后，后改的一台加入丙、改成 7。两台按 `order`
-   * 先后联网推送。
+   * 两台设备离线之前都同步到了甲 ×1。离线时先改的一台加入丙、改成 4，另把甲改成 2；之后后改的一台加入丙、改成 7。两台按 `order` 先后
+   * 联网，先联网的那一台再同步一轮（自动同步的下一轮）。
    *
-   * @returns 服务端的购物车；丙的日志（按日志的先后：哪一台、编辑时刻）；本人从头拉取个人分区、按平台的规则压实之后每一行的数量
+   * @returns 服务端的购物车；两台设备本机的购物车；后联网的一台联网那一轮之后本机的购物车；丙的日志依次来自哪一台
    */
   async function twoDevices(order: 'earlier-first' | 'later-first') {
     const shopper = person(`cart-two-devices-${order}`);
     await registerUsers(db, [shopper]);
     const key = await keyOf(shopper);
     const [first, third] = [cartRowId(key, products.lamp), cartRowId(key, products.fan)];
-    await push(shopper, { inserts: [{ id: first, productId: products.lamp, quantity: 1 }] });
-    const now = Date.now();
-    const earlier = { clientId: `device-earlier-${randomUUID()}`, editedAt: new Date(now - 60_000) };
-    const later = { clientId: `device-later-${randomUUID()}`, editedAt: new Date(now - 30_000) };
-    const batches: Record<'earlier' | 'later', Batch> = {
-      earlier: {
-        device: earlier,
-        inserts: [{ id: third, productId: products.fan, quantity: 4 }],
-        updates: [{ id: first, quantity: 2 }]
-      },
-      later: { device: later, inserts: [{ id: third, productId: products.fan, quantity: 7 }] }
-    };
-    for (const batch of order === 'earlier-first' ? [batches.earlier, batches.later] : [batches.later, batches.earlier])
-      expect(await push(shopper, batch)).toMatchObject({ receipts: { [third]: 'applied' } });
-    const { rows: logged } = await db.pool.query<{ clientId: string; createdAt: Date }>(
-      `SELECT "clientId", "createdAt" FROM public.rxdb_change WHERE entity = 'CartItem' AND "entityId" = $1 ORDER BY id`,
+    const caller = { id: shopper.id, pool: db.pool };
+    const earlier = await openStorefrontDevice(caller);
+    const later = await openStorefrontDevice(caller);
+    devices.push(earlier, later);
+    await edit(earlier, shopper, first, products.lamp, 1);
+    await round(earlier);
+    await round(later);
+    expect(await quantities(later)).toEqual({ [products.lamp]: 1 });
+
+    await edit(earlier, shopper, third, products.fan, 1);
+    await edit(earlier, shopper, third, products.fan, 4);
+    await edit(earlier, shopper, first, products.lamp, 2);
+    await nextMillisecond();
+    await edit(later, shopper, third, products.fan, 1);
+    await edit(later, shopper, third, products.fan, 7);
+
+    const [online, offline] = order === 'earlier-first' ? [earlier, later] : [later, earlier];
+    await round(online);
+    await round(offline);
+    const reconnected = await quantities(offline);
+    await round(online);
+    const device = new Map([
+      [earlier.rxdb.context.clientId, 'earlier'],
+      [later.rxdb.context.clientId, 'later']
+    ]);
+    const { rows: logged } = await db.pool.query<{ clientId: string }>(
+      `SELECT "clientId" FROM public.rxdb_change WHERE entity = 'CartItem' AND "entityId" = $1 ORDER BY id`,
       [third]
-    );
-    const pulled = rows(
-      await as(shopper, 'SELECT * FROM public.rxdb_pull_bucket_changes(0, 1000, $1, $2, $3)', [
-        'public',
-        'CartItem',
-        `user:${shopper.id}`
-      ])
-    ).map(row => ({
-      id: Number(row['id']),
-      namespace: String(row['namespace']),
-      entity: String(row['entity']),
-      entityId: String(row['entityId']),
-      type: row['type'] as 'INSERT' | 'UPDATE' | 'DELETE',
-      patch: row['patch'] as Record<string, unknown> | null,
-      inversePatch: null,
-      createdAt: row['createdAt'] as Date,
-      updatedAt: row['updatedAt'] as Date
-    }));
-    const compacted = compactChanges(pulled);
-    const quantities = Object.fromEntries(
-      [...compacted.inserts, ...compacted.updates].map(([entityKey, change]) => [
-        String(parseRxDBChangeKey(entityKey)[2]),
-        change.patch?.['quantity']
-      ])
     );
     return {
       cart: await cartOf(shopper),
-      log: logged.map(row => ({ clientId: row.clientId, editedAt: row.createdAt })),
-      pulled: { first: quantities[first], third: quantities[third], deletes: compacted.deletes.size },
-      earlier,
-      later
+      devices: { earlier: await quantities(earlier), later: await quantities(later) },
+      reconnected,
+      log: [...new Set(logged.map(row => device.get(row.clientId)))]
     };
   }
 
-  it('先改的一台先联网、后改的一台后联网：丙只有一行、数量是后改的 7，甲是 2；两台设备拉到的与服务端相同', async () => {
-    const { cart, log, pulled, earlier, later } = await twoDevices('earlier-first');
+  const converged = { [products.lamp]: 2, [products.fan]: 7 };
+
+  it('先改的一台先联网、后改的一台后联网：丙只有一行、数量是后改的 7，甲是 2；两台设备与服务端一致', async () => {
+    const { cart, devices: local, reconnected, log } = await twoDevices('earlier-first');
     expect(cart).toEqual(
       sortedCart([
         { productId: products.lamp, quantity: 2 },
         { productId: products.fan, quantity: 7 }
       ])
     );
-    expect(log).toEqual([
-      { clientId: earlier.clientId, editedAt: earlier.editedAt },
-      { clientId: later.clientId, editedAt: later.editedAt }
-    ]);
-    expect(pulled).toEqual({ first: 2, third: 7, deletes: 0 });
+    expect(local).toEqual({ earlier: converged, later: converged });
+    expect(reconnected).toEqual(converged);
+    // 两台的丙都推了上去：后改的一台拉到先改的那一次时，本机的改动更晚、留着推上去
+    expect(log).toEqual(['earlier', 'later']);
   });
 
-  it('后改的一台先联网：丙只有一行，数量是后推上来的 4（先改的那一次），不是后改的 7；甲是 2，两台设备拉到的与服务端相同。服务端按推送的先后取值、不比编辑时刻，与 AC#4「数量是后改的那一次」不符（产品发现，待定）', async () => {
-    const { cart, log, pulled, earlier, later } = await twoDevices('later-first');
+  it('后改的一台先联网：丙只有一行、数量仍是后改的 7，甲是 2；先改的一台联网那一轮本机的丙就被取代、不再推送，两台设备与服务端一致', async () => {
+    const { cart, devices: local, reconnected, log } = await twoDevices('later-first');
     expect(cart).toEqual(
       sortedCart([
         { productId: products.lamp, quantity: 2 },
-        { productId: products.fan, quantity: 4 }
+        { productId: products.fan, quantity: 7 }
       ])
     );
-    // 两台的编辑时刻都原样记在日志里：排在后面的那一条编辑得更早
-    expect(log).toEqual([
-      { clientId: later.clientId, editedAt: later.editedAt },
-      { clientId: earlier.clientId, editedAt: earlier.editedAt }
-    ]);
-    expect(pulled).toEqual({ first: 2, third: 4, deletes: 0 });
+    expect(local).toEqual({ earlier: converged, later: converged });
+    expect(reconnected).toEqual(converged);
+    expect(log).toEqual(['later']);
   });
 });
 
