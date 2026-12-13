@@ -1,29 +1,17 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": [
-    "rxdb-admin-template"
-  ],
+  "implicitDependencies": ["rxdb-admin-template"],
   "name": "rxdb-admin-template-storefront",
   "prefix": "app",
   "projectType": "application",
   "sourceRoot": "rxdb-admin-template/apps/storefront/src",
-  "tags": [
-    "angular-app",
-    "product:admin-template",
-    "scope:admin-template",
-    "type:app",
-    "layer:ui"
-  ],
+  "tags": ["angular-app", "product:admin-template", "scope:admin-template", "type:app", "layer:ui"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "options": {
         "outputPath": "dist/apps/rxdb-admin-template-storefront",
         "browser": "rxdb-admin-template/apps/storefront/src/main.ts",
@@ -41,15 +29,9 @@
             "followSymlinks": true
           }
         ],
-        "styles": [
-          "rxdb-admin-template/apps/storefront/src/styles.css"
-        ],
-        "allowedCommonJsDependencies": [
-          "@babel/runtime/regenerator"
-        ],
-        "externalDependencies": [
-          "node:crypto"
-        ],
+        "styles": ["rxdb-admin-template/apps/storefront/src/styles.css"],
+        "allowedCommonJsDependencies": ["@babel/runtime/regenerator"],
+        "externalDependencies": ["node:crypto"],
         "define": {
           "import.meta.env.DEV": "false"
         }
@@ -83,16 +65,9 @@
     "build-e2e": {
       "executor": "@angular/build:application",
       "cache": true,
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "production",
-        "^production"
-      ],
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"],
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/rxdb-admin-template-storefront-e2e",
         "browser": "rxdb-admin-template/apps/storefront/src/main.ts",
@@ -116,15 +91,9 @@
             "followSymlinks": true
           }
         ],
-        "styles": [
-          "rxdb-admin-template/apps/storefront/src/styles.css"
-        ],
-        "allowedCommonJsDependencies": [
-          "@babel/runtime/regenerator"
-        ],
-        "externalDependencies": [
-          "node:crypto"
-        ],
+        "styles": ["rxdb-admin-template/apps/storefront/src/styles.css"],
+        "allowedCommonJsDependencies": ["@babel/runtime/regenerator"],
+        "externalDependencies": ["node:crypto"],
         "define": {
           "import.meta.env.DEV": "false"
         },
@@ -161,9 +130,7 @@
       "dependsOn": [
         {
           "target": "requirements-check",
-          "projects": [
-            "rxdb-admin-template"
-          ]
+          "projects": ["rxdb-admin-template"]
         }
       ]
     },
@@ -172,19 +139,13 @@
       "dependsOn": [
         {
           "target": "requirements-test",
-          "projects": [
-            "rxdb-admin-template"
-          ]
+          "projects": ["rxdb-admin-template"]
         }
       ]
     },
     "test": {
       "executor": "nx:run-commands",
-      "dependsOn": [
-        "^build",
-        "requirements-check",
-        "requirements-test"
-      ],
+      "dependsOn": ["^build", "requirements-check", "requirements-test"],
       "options": {
         "cwd": "rxdb-admin-template/apps/storefront",
         "command": "vitest run --config vitest.config.mts",
@@ -200,9 +161,7 @@
     },
     "typecheck": {
       "executor": "nx:run-commands",
-      "dependsOn": [
-        "^build"
-      ],
+      "dependsOn": ["^build"],
       "options": {
         "command": "tsc --build tsconfig.app.json tsconfig.spec.json --emitDeclarationOnly",
         "cwd": "rxdb-admin-template/apps/storefront"
