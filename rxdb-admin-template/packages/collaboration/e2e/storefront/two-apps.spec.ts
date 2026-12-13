@@ -84,30 +84,37 @@ interface AdminPage {
   readonly databases: string[];
 }
 
+/** 经侧栏「订单」进入订单页，等订单库打开（与 e2e/shell/orders.spec.ts 的进入方式相同）。 */
+async function openOrders(page: Page): Promise<void> {
+  await page.getByTestId('space-orders').click();
+  await expect(page).toHaveURL(/\/orders$/);
+  await expect(page.getByTestId('orders-page')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('orders-loading')).toHaveCount(0, { timeout: 30_000 });
+}
+
 /**
- * 管理员在管理端登录、进入工作台并在本机改一条（↑1，只在此设备），再打开订单页（订单库随之打开）；记下这个源下管理端的本机库。
+ * 管理员在管理端登录、进入工作台，打开订单页（订单库随之打开），再在本机改一条（↑1，只在此设备）；记下这个源下管理端的本机库。
+ * 停在实体页上。
  */
 async function adminAtWork(context: BrowserContext, request: APIRequestContext, shop: Shop): Promise<AdminPage> {
   const account = await freshOtp(request, shop.fixture.accounts.admin);
   const page = await context.newPage();
   await login(page, account);
   await enterWorkbench(page);
+  await openOrders(page);
   await createRecord(page, '资产分类', { 分类名: `两个应用-${shop.tag}` });
-  await expectUnpushed(page, 1);
-  await page.goto('/orders');
-  await expect(page.getByTestId('orders-page')).toBeVisible(firstOpenOnNewDevice);
   await expectUnpushed(page, 1);
   return { page, account, databases: await adminDatabases(page) };
 }
 
-/** 回到管理端、刷新：账号、↑1 与订单页都在，之前的本机库一个不少。 */
+/** 回到管理端、刷新：账号与 ↑1 都在，订单页照常打开，之前的本机库一个不少。 */
 async function expectAdminUnchanged(admin: AdminPage): Promise<void> {
   await admin.page.bringToFront();
   await admin.page.reload();
   await enterWorkbench(admin.page);
   await expect(accountMenu(admin.page)).toContainText(admin.account.email);
-  await expect(admin.page.getByTestId('orders-page')).toBeVisible(firstOpenOnNewDevice);
   await expectUnpushed(admin.page, 1);
+  await openOrders(admin.page);
   expect(await adminDatabases(admin.page)).toEqual(expect.arrayContaining(admin.databases));
 }
 
