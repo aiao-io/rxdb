@@ -65,10 +65,10 @@ import type { CommitExchangeRecord } from './commit-exchange.js';
 import type { CommitKind } from './commit.entity.js';
 
 /** 单元摘要的域分隔前缀；`v1` 是算法版本，换算法必须换它。 */
-const UNIT_DOMAIN = 'rx.commit.change-unit.v1';
+const UNIT_DOMAIN = 'rxdb.commit.change-unit.v1';
 
 /** commit 摘要的域分隔前缀；`v1` 是算法版本，换算法必须换它。 */
-const COMMIT_DOMAIN = 'rx.commit.content.v1';
+const COMMIT_DOMAIN = 'rxdb.commit.content.v1';
 
 /**
  * 变更单元的操作类型，与 `CommitChangeSet.operation` 同一取值域。

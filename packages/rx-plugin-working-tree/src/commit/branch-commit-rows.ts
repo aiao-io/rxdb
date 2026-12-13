@@ -119,7 +119,7 @@ export const ensureBranchCommitRows = async (
  * 与本条分支**刚发放**的 `generation` 合成，而代际全局单调不复用
  * （与 `ENABLE_MIGRATION_OPERATION_ID` 同一条理由）。
  */
-export const BRANCH_BASELINE_OPERATION_ID = 'rx.commit.branch-baseline.v1';
+export const BRANCH_BASELINE_OPERATION_ID = 'rxdb.commit.branch-baseline.v1';
 
 /**
  * `branch_baseline` 那一条写入用的 codec 上下文：两个解析器都直接抛。

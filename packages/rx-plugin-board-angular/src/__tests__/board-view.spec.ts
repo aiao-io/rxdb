@@ -75,7 +75,7 @@ describe('BoardViewComponent（Angular 视图，看板 v2）', () => {
 
   const mount = async () => {
     const fixture = TestBed.createComponent(BoardViewComponent);
-    fixture.componentRef.setInput('rxdb', rx);
+    fixture.componentRef.setInput('rx', rx);
     fixture.detectChanges();
     // zoneless 下 whenStable 会等活查询等永不安静的异步工作；固定等待一次微任务轮转
     await new Promise(resolve => setTimeout(resolve, 120));

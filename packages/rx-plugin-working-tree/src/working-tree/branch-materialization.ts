@@ -160,7 +160,7 @@ export class BranchNotMaterializedError extends AiaoRxError {
  * 与 `commit-idempotency.ts` 同一个手法：不带域前缀时，另一处恰好也拿「水位 + scope」算摘要的
  * 代码会与本处撞上同一个值，而两边的语义并不相同。
  */
-const MATERIALIZATION_FINGERPRINT_DOMAIN = 'rx.working-tree.materialization.v1';
+const MATERIALIZATION_FINGERPRINT_DOMAIN = 'rxdb.working-tree.materialization.v1';
 
 /** 算指纹用的编码器；每次现 new 一个是白白的分配。抖音 iOS 没有原生编码器、polyfill 在 import 之后才装，模块顶层不能构造：第一次用到再建。 */
 let textEncoder: TextEncoder | undefined;

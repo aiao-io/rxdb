@@ -339,7 +339,7 @@ type SuiteExportName =
   | 'menuIntegrationSuite'
   | 'querySqlSuite'
   | 'relationIntegrationSuite'
-  | 'rxdbAdapterSuite'
+  | 'rxAdapterSuite'
   | 'sqliteClientBatchTimeoutSuite'
   | 'sqliteClientSuite'
   | 'sqliteRepositorySuite'
@@ -470,7 +470,7 @@ export const systemSchemaMigrationSuite = getSharedSuite(
   './__tests__/shared-system-schema-migration.suite.ts',
   'systemSchemaMigrationSuite'
 );
-export const rxAdapterSuite = getSharedSuite('./__tests__/shared-rx-adapter.suite.ts', 'rxdbAdapterSuite');
+export const rxAdapterSuite = getSharedSuite('./__tests__/shared-rx-adapter.suite.ts', 'rxAdapterSuite');
 export const sqliteClientBatchTimeoutSuite = getSharedSuite(
   './__tests__/shared-sqlite-client-batch-timeout.suite.ts',
   'sqliteClientBatchTimeoutSuite'

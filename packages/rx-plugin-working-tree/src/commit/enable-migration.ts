@@ -91,7 +91,7 @@ export class BranchNotMaterializableError extends AiaoRxError {
  * 全部分支共用同一个值是安全的，理由见 {@link RunEnableMigrationOptions.operationId}。
  * 不是 uuid 形状也没关系：它只是 `deriveCommitOperationId` 的输入，落库的是那个函数折出来的 uuid。
  */
-export const ENABLE_MIGRATION_OPERATION_ID = 'rx.commit.enable-migration.v1';
+export const ENABLE_MIGRATION_OPERATION_ID = 'rxdb.commit.enable-migration.v1';
 
 /** {@link runEnableMigration} 的入参。 */
 export interface RunEnableMigrationOptions {

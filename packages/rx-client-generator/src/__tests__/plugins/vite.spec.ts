@@ -24,7 +24,7 @@ const runBuildStart = async (plugin: Plugin): Promise<void> => {
   await (buildStart as () => void | Promise<void>)();
 };
 
-describe('rxdbClientGeneratorVitePlugin', () => {
+describe('rxClientGeneratorVitePlugin', () => {
   const buildClientLibraryMock = vi.mocked(buildClientLibrary);
   const tempDirs: string[] = [];
   const first: AiaoRxClientCLIentGeneratorOptions = {

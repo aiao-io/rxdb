@@ -33,7 +33,7 @@ import { Commit } from './commit.entity.js';
  * 将来换算法时能并存——但注意换算法等于全库已有 `operationId` 作废，所以它实际上
  * 和 `contentFingerprint` 一样是冻结的。
  */
-const IDEMPOTENCY_DOMAIN = 'rx.commit.idempotency.v1';
+const IDEMPOTENCY_DOMAIN = 'rxdb.commit.idempotency.v1';
 
 /** 只此一份，避免每次调用都新建。抖音 iOS 没有原生编码器、polyfill 在 import 之后才装，模块顶层不能构造：第一次用到再建。 */
 let textEncoder: TextEncoder | undefined;
@@ -99,7 +99,7 @@ export const deriveCommitOperationId = (key: CommitIdempotencyKey): string =>
  * @remarks
  * 带 `v1` 的理由与 {@link IDEMPOTENCY_DOMAIN} 相同：它一旦落库就冻结了，换算法必须换串。
  */
-const IMPORT_IDEMPOTENCY_DOMAIN = 'rx.commit.import.v1';
+const IMPORT_IDEMPOTENCY_DOMAIN = 'rxdb.commit.import.v1';
 
 /**
  * 给一个导入的提交派生它在本库里的 `operationId`（US-319）。

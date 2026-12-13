@@ -100,7 +100,7 @@ describe('RWS-010 发布声明 TSDoc 契约', () => {
       /get ready\(\):/,
       /get cacheCount\(\):/,
       /get corruptedEntries\(\):/,
-      /constructor\(rxdb:/,
+      /constructor\(rx:/,
       /flush\(\):/,
       /install\(scope:/,
       /list\(\): WorkspaceCacheEntry\[\]/,
@@ -117,7 +117,7 @@ describe('RWS-010 发布声明 TSDoc 契约', () => {
     expect(documentationFor(workspace, /list\(\): WorkspaceCacheEntry\[\]/)).toContain('深快照');
     expect(documentationFor(workspace, /list\(\): WorkspaceCacheEntry\[\]/)).toContain('@throws');
     expect(documentationFor(workspace, /flush\(\):/)).toContain('@throws');
-    expect(documentationFor(workspace, /constructor\(rxdb:/)).toContain('@throws');
+    expect(documentationFor(workspace, /constructor\(rx:/)).toContain('@throws');
     expect(documentationFor(workspace, /discard\(cacheId:/)).toContain('不是落盘屏障');
     // destroy() 已让位给作用域释放，声明里必须写明它被弃用且不再是终态
     expect(documentationFor(workspace, /destroy\(\):/)).toContain('@deprecated');

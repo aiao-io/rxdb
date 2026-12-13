@@ -71,7 +71,7 @@ const createFixture = async (): Promise<{
   };
 };
 
-describe('rxdbClientGeneratorVitePlugin integration', () => {
+describe('rxClientGeneratorVitePlugin integration', () => {
   const roots: string[] = [];
   const servers: ViteDevServer[] = [];
 

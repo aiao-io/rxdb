@@ -50,8 +50,8 @@ const digestOf = async (domain: string, payload: string): Promise<string> => {
 
 describe('内容指纹的规范化规则（插件文档）', () => {
   it('文档示例：手拼规范串直接算出的摘要，就是文档写着的那两个', async () => {
-    expect(await digestOf('rx.commit.change-unit.v1', UNIT_PAYLOAD)).toBe(UNIT_FINGERPRINT);
-    expect(await digestOf('rx.commit.content.v1', COMMIT_PAYLOAD)).toBe(COMMIT_FINGERPRINT);
+    expect(await digestOf('rxdb.commit.change-unit.v1', UNIT_PAYLOAD)).toBe(UNIT_FINGERPRINT);
+    expect(await digestOf('rxdb.commit.content.v1', COMMIT_PAYLOAD)).toBe(COMMIT_FINGERPRINT);
   });
 
   it('实现算出的单元指纹与提交指纹，与文档示例逐字相同', () => {
@@ -71,7 +71,7 @@ describe('内容指纹的规范化规则（插件文档）', () => {
     const unit = { ...UNIT, patch: { title: '🙂' } };
     const payload = 's2:u1zs6:publics4:Tasks2:t1s6:inserto1:k5:titles2:🙂zs5:local';
 
-    expect(computeChangeUnitFingerprint(unit)).toBe(await digestOf('rx.commit.change-unit.v1', payload));
+    expect(computeChangeUnitFingerprint(unit)).toBe(await digestOf('rxdb.commit.change-unit.v1', payload));
   });
 
   it('键序不进指纹、值为 undefined 的键等于不存在，-0 写成 0', () => {

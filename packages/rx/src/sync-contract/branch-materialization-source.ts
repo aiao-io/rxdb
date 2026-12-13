@@ -205,7 +205,7 @@ export const canonicalMaterializationJson = (value: unknown): string => {
  * 与工作树的意图指纹前缀分开：两者算的是同一条链路上的两样东西（一份意图、一页内容），
  * 共用前缀的话，一份恰好等于 scope 清单的 payload 会与那份清单算出同一个指纹。
  */
-const MATERIALIZATION_PAGE_FINGERPRINT_DOMAIN = 'rx.working-tree.materialization.page.v1';
+const MATERIALIZATION_PAGE_FINGERPRINT_DOMAIN = 'rxdb.working-tree.materialization.page.v1';
 
 /**
  * 算一页快照 payload 的指纹——**这是分页指纹的公开口径**（FR-044）。

@@ -38,7 +38,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('rxdbTaroPlugin 的钩子注册', () => {
+describe('rxTaroPlugin 的钩子注册', () => {
   it('只注册被 await 的 modifyRunnerOpts，装上时不读平台、不改配置', () => {
     vi.stubEnv('TARO_ENV', 'h5');
     const { ctx, runnerOptsHooks, unsafeHooks } = fakeContext();
@@ -52,7 +52,7 @@ describe('rxdbTaroPlugin 的钩子注册', () => {
   });
 });
 
-describe('rxdbTaroPlugin：weapp / tt + vite', () => {
+describe('rxTaroPlugin：weapp / tt + vite', () => {
   it('compiler 为字符串 vite 时换成对象并挂上插件', () => {
     const opts = build('weapp', { compiler: 'vite' });
 
@@ -102,7 +102,7 @@ describe('rxdbTaroPlugin：weapp / tt + vite', () => {
   });
 });
 
-describe('rxdbTaroPlugin：构建期拒绝', () => {
+describe('rxTaroPlugin：构建期拒绝', () => {
   it.each([undefined, 'webpack5', { type: 'webpack5' }, 'webpack4'])('编译器 %o 不是 vite 时失败', compiler => {
     expect(() => build('weapp', { compiler })).toThrow(/只支持 vite 编译器/);
   });

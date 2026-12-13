@@ -22,7 +22,7 @@ const transform = async (id: string, code = SOURCE): Promise<string | null> => {
   return typeof resultCode === 'string' ? resultCode : null;
 };
 
-describe('rxdbClientGeneratorCliShebangPlugin', () => {
+describe('rxClientGeneratorCliShebangPlugin', () => {
   it('recognizes POSIX, Windows, query, and file URL module ids', () => {
     expect(isCliEntryModuleId('/Users/alice/rxdb/packages/rx-client-generator/src/cli/cli.ts')).toBe(true);
     expect(isCliEntryModuleId('D:/a/rxdb/rxdb/packages/rx-client-generator/src/cli/cli.ts')).toBe(true);
