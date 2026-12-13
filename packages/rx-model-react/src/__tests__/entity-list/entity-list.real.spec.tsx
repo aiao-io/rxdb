@@ -350,7 +350,10 @@ describe('EntityList（真实组件）', () => {
     });
 
     const redoBtn = () => container.querySelector('[aria-label^="重做 (Ctrl+Shift+Z)"]') as HTMLButtonElement;
-    expect(redoBtn().disabled).toBe(false);
+    // 表格数据（活查询）与重做计数（historyScope.redoCount$ → React state）是两条异步流：数据先回来，计数后到。
+    await waitFor(() => {
+      expect(redoBtn().disabled).toBe(false);
+    });
     fireEvent.click(redoBtn());
     await waitFor(() => {
       expect(tableOf().records.map(r => r['title'])).toContain('changed');
