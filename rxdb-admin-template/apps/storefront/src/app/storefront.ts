@@ -1,8 +1,18 @@
-import { type RxDB, type RxDBIdentity, type UUID } from '@aiao/rxdb';
+import { type RxDB, type RxDBIdentity, type SyncRejection, type UUID } from '@aiao/rxdb';
 import { SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES } from '@aiao/rxdb-adapter-sqlite-wasm';
 import type { SupabaseSession } from '@aiao/rxdb-adapter-supabase/session';
 import { computed, Injectable, signal } from '@angular/core';
-import { filter, firstValueFrom, pairwise, startWith, timeout, type Subscription } from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  firstValueFrom,
+  map,
+  pairwise,
+  skip,
+  startWith,
+  timeout,
+  type Subscription
+} from 'rxjs';
 import { appConfig } from './app-config';
 import {
   createUserDatabase,
@@ -150,6 +160,15 @@ export class Storefront {
   #cancelStartRetry?: () => void;
   /** 进了还在提交中的订单的商品（按商品标识，值是结算时的快照）。 */
   readonly #pendingLines = computed(() => pendingCheckoutLines(this.operations()));
+  /**
+   * 购物车行属于哪件商品（行标识 → 商品标识）：这台设备上见过的每一行都记着，行没了也不删。
+   *
+   * @remarks
+   * 被拒的提示要写明是哪一件商品，而被拒的新增行推送之后就从本机移除了；一轮推上去的也可能是这一轮开始之后才加入的行（先拉取购物车
+   * 要好几次网络往返，这期间落库的改动赶上了这一轮的推送），所以不能在一轮开始时照当时的购物车记下（ADMIN-US-285 AC#7）。
+   * 本机写一行之前先记下它（加入、改数量、移除），拉取带来的行由购物车的实时查询记下。
+   */
+  readonly #cartRowProducts = new Map<string, string>();
 
   /** 整页的阶段。 */
   readonly phase = signal<StorefrontPhase>('starting');
@@ -263,6 +282,7 @@ export class Storefront {
         return 'unavailable';
       }
       const id = await cartRowId(key, productId);
+      this.#cartRowProducts.set(id, productId);
       const repository = user.rxdb.entityManager.getRepository(user.entities.CartItem);
       const existing = await firstValueFrom(
         repository.findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] } })
@@ -518,7 +538,8 @@ export class Storefront {
       rxdb.entityManager
         .getRepository(entities.CartItem)
         .findAll({ where: ALL })
-        .subscribe(rows =>
+        .subscribe(rows => {
+          for (const row of rows) this.#cartRowProducts.set(row.id, row.productId);
           this.cartRows.set(
             rows.map(row => ({
               id: row.id,
@@ -526,8 +547,8 @@ export class Storefront {
               quantity: row.quantity,
               createdAt: new Date(row.createdAt)
             }))
-          )
-        ),
+          );
+        }),
       rxdb.entityManager
         .getRepository(entities.MyOrder)
         .findAll({ where: ALL })
@@ -680,41 +701,65 @@ export class Storefront {
   }
 
   /**
-   * 先拉取购物车、再推送购物车（ADMIN-US-285 AC#4）；被服务端按记录拒绝的改动给一句提示（本机已回到云端的状态）。
+   * 先拉取购物车、再推送购物车（ADMIN-US-285 AC#4）；被服务端按记录拒绝的改动每处给一句提示（本机已回到云端的状态，ADMIN-US-285
+   * AC#7、AC#18）。
    *
    * @remarks
-   * 拉取在先：平台在拉取时按编辑时刻取舍「本机还没推上去的改动」与「别的设备推上去的同一行」（`LWWConflictResolver`，两侧比的都是
-   * 改动在本机发生的时刻，推送原样保留它），本机的改动更早时被远端取代、不再推送，更晚时留着推上去。推送在先的话服务端按行标识直接
-   * 覆盖、不比编辑时刻，行上留下的是后联网的那一台，后改的一台先联网时数量就成了先改的那一次。拉取失败时这一轮不推送：推上去的
-   * 改动就没经过这一步取舍。
+   * - 拉取在先：平台在拉取时按编辑时刻取舍「本机还没推上去的改动」与「别的设备推上去的同一行」（`LWWConflictResolver`，两侧比的都是
+   *   改动在本机发生的时刻，推送原样保留它），本机的改动更早时被远端取代、不再推送，更晚时留着推上去。推送在先的话服务端按行标识直接
+   *   覆盖、不比编辑时刻，行上留下的是后联网的那一台，后改的一台先联网时数量就成了先改的那一次。拉取失败时这一轮不推送：推上去的
+   *   改动就没经过这一步取舍。
+   * - 被拒的提示：这两步期间平台上报的购物车被拒都给提示（见 `#watchCartRejections`），不论推送结果数到几处、这一轮是否失败；
+   *   是哪一件商品按行标识查 `#cartRowProducts`。
    *
    * @returns 拉取或推送没完成时的错误（连不上）；完成时为 undefined
    */
   async #pushCart(user: OpenUser): Promise<unknown> {
-    // 推送之前记下行与商品的对应：被拒的新增行推送之后就从本机消失了
-    const products = new Map(this.cartRows().map(row => [row.id, row.productId]));
-    const startedAt = Date.now();
+    const rejections = this.#watchCartRejections(user.rxdb);
     try {
       assertSynced(await user.rxdb.syncManager.pullRepository('public', 'CartItem', { fetchAll: true }));
-      const pushed = await user.rxdb.syncManager.pushRepository('public', 'CartItem');
-      if (pushed.rejected > 0) this.#reportCartRejections(user.rxdb, products, startedAt);
-      assertSynced(pushed);
+      assertSynced(await user.rxdb.syncManager.pushRepository('public', 'CartItem'));
       return undefined;
     } catch (error) {
       return error;
+    } finally {
+      this.#reportCartRejections(rejections.stop());
     }
   }
 
-  /** 推送里被服务端按记录拒绝的购物车改动：本机已回到云端的状态（平台对齐），这里每处给一句写明原因的提示。 */
-  #reportCartRejections(rxdb: RxDB, products: ReadonlyMap<string, string>, since: number): void {
+  /**
+   * 从现在起平台上报的购物车被拒，到 `stop()` 时交回。
+   *
+   * @remarks
+   * 平台在推送的回执落库之后上报被拒（`SyncStateHub.reportRejections`，每次整体替换上一份清单）。这里订阅它，而不是推送之后读一次快照：
+   * 期间上报几次都收得到，订阅时已有的那一份（上一轮的）不算，不按时刻去猜哪些是这一轮的。
+   */
+  #watchCartRejections(rxdb: RxDB): { stop(): readonly SyncRejection[] } {
+    const collected: SyncRejection[] = [];
+    const subscription = rxdb.syncState.state$
+      .pipe(
+        map(state => state.lastRejections),
+        distinctUntilChanged(),
+        skip(1)
+      )
+      .subscribe(list =>
+        collected.push(...list.filter(rejection => rejection.namespace === 'public' && rejection.entity === 'CartItem'))
+      );
+    return {
+      stop: () => {
+        subscription.unsubscribe();
+        return collected;
+      }
+    };
+  }
+
+  /** 被服务端按记录拒绝的购物车改动：本机已回到云端的状态（平台对齐），这里每处给一句写明是哪一件、什么原因的提示。 */
+  #reportCartRejections(rejections: readonly SyncRejection[]): void {
     const names = this.knownNames();
-    const notices = rxdb.syncState.snapshot.lastRejections
-      .filter(rejection => rejection.entity === 'CartItem' && rejection.at.getTime() >= since - 1000)
-      .map(rejection => {
-        const productId = products.get(rejection.entityId);
-        return cartRejectionNotice(rejection, productId ? (names.get(productId) ?? null) : null);
-      });
-    for (const notice of notices) this.#notify(notice);
+    for (const rejection of rejections) {
+      const productId = this.#cartRowProducts.get(rejection.entityId);
+      this.#notify(cartRejectionNotice(rejection, productId ? (names.get(productId) ?? null) : null));
+    }
   }
 
   #notify(notice: Notice): void {
@@ -810,6 +855,7 @@ export class Storefront {
         .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: asUuid(rowId) }] } })
     );
     if (!row || (await this.#productsInCheckout(user)).has(row.productId)) return undefined;
+    this.#cartRowProducts.set(row.id, row.productId);
     return row;
   }
 

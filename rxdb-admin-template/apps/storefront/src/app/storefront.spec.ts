@@ -1,4 +1,4 @@
-import type { RxDBIdentity } from '@aiao/rxdb';
+import type { RxDBIdentity, SyncRejection } from '@aiao/rxdb';
 import { BehaviorSubject, defer, map, NEVER, of, Subject, throwError, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appConfig } from './app-config';
@@ -83,6 +83,12 @@ class FakeTable {
     this.#changes.next();
   }
 
+  /** 平台把被拒的新增行对齐成云端的状态（云端没有这一行）：直接移除，不算本机的写入。 */
+  drop(id: string): void {
+    this.#rows.delete(id);
+    this.#changes.next();
+  }
+
   get(id: string): FakeRecord | undefined {
     return this.#rows.get(id);
   }
@@ -106,6 +112,20 @@ class FakeTable {
     this.unpushed++;
     this.#changes.next();
   }
+}
+
+/** 平台的同步状态汇聚器（`SyncStateHub`）里用户端用到的部分：被拒清单，每次上报整体替换，空清单不上报。 */
+function fakeSyncState() {
+  const rejections = new BehaviorSubject<readonly SyncRejection[]>([]);
+  return {
+    get snapshot() {
+      return { lastRejections: rejections.value };
+    },
+    state$: rejections.pipe(map(lastRejections => ({ lastRejections }))),
+    reportRejections(list: readonly SyncRejection[]): void {
+      if (list.length > 0) rejections.next(list);
+    }
+  };
 }
 
 /**
@@ -140,7 +160,7 @@ function fakeRxdb(table: (entity: unknown) => FakeTable) {
       }),
       pull: vi.fn(async () => ({ failures: [] as { error?: unknown }[] }))
     },
-    syncState: { snapshot: { lastRejections: [] } }
+    syncState: fakeSyncState()
   };
 }
 
@@ -474,6 +494,80 @@ describe('两台设备离线各改同一行，数量取后改的那一次（ADMI
     await settled(target);
     expect(serverOrders).toHaveLength(1);
     expect(target.sync().unreachable).toBe(false);
+  });
+});
+
+describe('购物车的改动被服务端按记录拒绝：每处给一句写明是哪一件、什么原因的提示（ADMIN-US-285 AC#7、AC#18）', () => {
+  /** 平台上报的一条被拒（`SyncRejection`），服务端的消息原文写明是哪一种上限。 */
+  const rejection = (entityId: string, op: SyncRejection['op'], message: string): SyncRejection => ({
+    namespace: 'public',
+    entity: 'CartItem',
+    entityId,
+    op,
+    code: '42501',
+    reason: 'denied',
+    message,
+    at: new Date(),
+    changeIds: [1]
+  });
+  /** 实时通知（待拉数涨了）触发一轮自动同步。 */
+  let pending = 0;
+  const notifyRound = (user: ReturnType<typeof fakeRxdb>) => user.versionManager.pullableCount$.next(++pending);
+  beforeEach(() => {
+    pending = 0;
+  });
+
+  it('一轮已经开始、正在拉取购物车时加入的商品赶上了这一轮的推送、因行数上限被拒：提示写明是哪一件商品，本机回到云端的状态（AC#7）', async () => {
+    const { store: target, tables } = await signedInWithLamp();
+    catalog.put({ id: BULB, name: '灯泡', category: '灯具', price: 5 });
+    const [user] = opened;
+    const bulbRow = await cartRowId(CART_KEY, BULB);
+    const pulls = user.syncManager.pullRepository.mock.calls.length;
+    // 这一轮拉取购物车停在半路（网络往返），用户这时加入灯泡、写入落库
+    let release = () => undefined as void;
+    const pulling = new Promise<void>(resolve => (release = resolve));
+    user.syncManager.pullRepository.mockImplementationOnce(async () => {
+      await pulling;
+      return { failures: [] };
+    });
+    // 平台：灯泡这一行赶上了这一轮的推送，被服务端按记录拒绝；新增的行在云端没有，本机移除；被拒清单随推送上报
+    user.syncManager.pushRepository.mockImplementationOnce(async () => {
+      tables.CartItem.unpushed = 0;
+      tables.CartItem.drop(bulbRow);
+      user.syncState.reportRejections([rejection(bulbRow, 'INSERT', 'cart can hold at most 1 items')]);
+      return { rejected: 1, failures: [] };
+    });
+    notifyRound(user);
+    await vi.waitFor(() => expect(user.syncManager.pullRepository).toHaveBeenCalledTimes(pulls + 1));
+    expect(await target.addToCart(BULB)).toBe('added');
+    release();
+    await vi.waitFor(() => expect(target.notices()).toHaveLength(1));
+    expect(target.notices().map(item => item.notice)).toEqual([
+      { key: 'notice.cart.rows', params: { name: '灯泡', limit: 1 } }
+    ]);
+    expect(target.cartRows().map(row => row.productId)).toEqual([LAMP]);
+  });
+
+  it('被拒在这一轮购物车同步的哪一步上报都给提示：拉取那一步上报、推送的结果没数到的也给，每处只给一次，下一轮不重复（AC#18）', async () => {
+    const { store: target, lampRow } = await signedInWithLamp();
+    catalog.put({ id: LAMP, name: '台灯', category: '灯具', price: 10 });
+    const [user] = opened;
+    user.syncManager.pullRepository.mockImplementationOnce(async () => {
+      user.syncState.reportRejections([rejection(lampRow, 'UPDATE', 'cart writes are limited to 60 per minute')]);
+      return { failures: [] };
+    });
+    const rounds = user.syncManager.pull.mock.calls.length;
+    notifyRound(user);
+    await vi.waitFor(() => expect(user.syncManager.pull).toHaveBeenCalledTimes(rounds + 1));
+    await settled(target);
+    expect(target.notices().map(item => item.notice)).toEqual([
+      { key: 'notice.cart.rate', params: { name: '台灯', limit: 60 } }
+    ]);
+    // 下一轮没有新的被拒：平台的被拒清单还是上一轮那一份，不再提示
+    notifyRound(user);
+    await vi.waitFor(() => expect(user.syncManager.pull).toHaveBeenCalledTimes(rounds + 2));
+    await settled(target);
+    expect(target.notices()).toHaveLength(1);
   });
 });
 

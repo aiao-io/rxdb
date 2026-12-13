@@ -16,9 +16,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type pg from 'pg';
 
 /**
- * 用户端的一台设备，在 Node 里对着临时库跑平台真实的日志同步（ADMIN-US-285 AC#4）：本机库是 PGlite 内存库，装 history 与 sync 两个
- * 插件，远端是 `RxDBAdapterSupabase`，与用户端的用户库同一套配置（`apps/storefront/src/app/data/databases.ts`）。PostgREST 由
- * {@link postgrestGateway} 代替：函数调用以登录角色加令牌声明在临时库上执行，一个请求一个事务；实时通知换成不推送任何消息的桩频道。
+ * 用户端的一台设备，在 Node 里对着临时库跑平台真实的日志同步（ADMIN-US-285 AC#4、AC#7）：本机库是 PGlite 内存库，装 history 与 sync
+ * 两个插件，远端是 `RxDBAdapterSupabase`，与用户端的用户库同一套配置（`apps/storefront/src/app/data/databases.ts`）。PostgREST 由
+ * {@link postgrestGateway} 代替：函数调用与按标识读行都以登录角色加令牌声明在临时库上执行，一个请求一个事务；实时通知换成不推送
+ * 任何消息的桩频道。
  */
 
 /** 网关在临时库上的身份：账号与连接池（迁移所有者的池，每个请求切到登录角色）。 */
@@ -53,6 +54,17 @@ function postgrestStatus(code: string): number {
   if (code === '23503' || code === '23505') return 409;
   if (['40', '53', '54', '55', '57', '58', 'XX'].includes(code.slice(0, 2))) return 500;
   return 400;
+}
+
+/** 数据库错误换成 PostgREST 的错误应答。 */
+function errorReply(failure: unknown): RpcReply {
+  const error = failure as { code?: string; message?: string; detail?: string; hint?: string };
+  const code = error.code ?? '';
+  return {
+    data: null,
+    error: { code, message: error.message ?? '', details: error.detail ?? null, hint: error.hint ?? null },
+    status: postgrestStatus(code)
+  };
 }
 
 /** 一个 PostgREST 请求：登录角色加令牌声明，执行之后提交；出错回滚并抛出。 */
@@ -161,13 +173,32 @@ async function rpc(caller: GatewayCaller, name: string, args: Row = {}): Promise
     const rows = await asCaller(caller, sql, values);
     return { data: signature.set ? rows.map(row => row['v']) : (rows[0]?.['v'] ?? null), error: null, status: 200 };
   } catch (failure) {
-    const error = failure as { code?: string; message?: string; detail?: string; hint?: string };
-    const code = error.code ?? '';
-    return {
-      data: null,
-      error: { code, message: error.message ?? '', details: error.detail ?? null, hint: error.hint ?? null },
-      status: postgrestStatus(code)
-    };
+    return errorReply(failure);
+  }
+}
+
+/** 按标识读行的请求：`schema(…).from(表).select('*').in(列, 值)`。 */
+interface SelectIn {
+  readonly schema: string;
+  readonly table: string;
+  readonly columns: string;
+  readonly column: string;
+}
+
+/**
+ * PostgREST 读表的桩：只认平台推送对齐被拒行时那一种读法（`findByIds`，整行、按主键列取一组标识），以 `caller` 的登录身份读，
+ * 行级安全照常生效；应答与 supabase-js 同形，行是 JSON（与 PostgREST 一样经 `to_jsonb`）。
+ */
+async function selectIn(caller: GatewayCaller, query: SelectIn, values: readonly unknown[]): Promise<RpcReply> {
+  for (const name of [query.schema, query.table, query.column])
+    if (!identifier.test(name)) throw new Error(`unexpected identifier ${name}`);
+  if (query.columns !== '*') throw new Error(`unexpected columns ${query.columns}`);
+  const sql = `SELECT pg_catalog.to_jsonb(t) AS v FROM "${query.schema}"."${query.table}" AS t WHERE t."${query.column}"::text = ANY($1::text[])`;
+  try {
+    const rows = await asCaller(caller, sql, [values.map(String)]);
+    return { data: rows.map(row => row['v']), error: null, status: 200 };
+  } catch (failure) {
+    return errorReply(failure);
   }
 }
 
@@ -178,7 +209,8 @@ const accessToken = (subject: string): string => {
 };
 
 /**
- * 交给 `RxDBAdapterSupabase` 的客户端：函数调用经 PostgREST 的桩，表访问直接报错（日志同步只走函数），实时频道订阅成功却不推送。
+ * 交给 `RxDBAdapterSupabase` 的客户端：函数调用经 PostgREST 的桩；表访问只有推送对齐被拒行时按标识读行那一种（`schema(…).from(…)`），
+ * 其余直接报错（日志同步只走函数）；实时频道订阅成功却不推送。
  *
  * @param caller - 登录的账号与临时库的连接池
  * @param supabaseUrl - 项目地址（身份的 `scope`）
@@ -195,6 +227,14 @@ export function postgrestGateway(caller: GatewayCaller, supabaseUrl: string): Su
   return {
     supabaseUrl,
     rpc: (name: string, args?: Row) => rpc(caller, name, args),
+    schema: (schema: string) => ({
+      from: (table: string) => ({
+        select: (columns: string) => ({
+          in: (column: string, values: readonly unknown[]) =>
+            selectIn(caller, { schema, table, columns, column }, values)
+        })
+      })
+    }),
     from: (table: string) => {
       throw new Error(`unexpected table access: ${table}`);
     },

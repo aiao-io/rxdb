@@ -1,8 +1,8 @@
-import { junctionEntityId, type UUID } from '@aiao/rxdb';
+import { junctionEntityId, type SyncRejection, type UUID } from '@aiao/rxdb';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
-import { firstValueFrom } from 'rxjs';
+import { distinctUntilChanged, firstValueFrom, map, skip } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { teamAccessScope, type Command, type Identity } from '../model.js';
 import { rolePresets } from '../roles.js';
@@ -194,6 +194,46 @@ const recognised = (patterns: Map<string, RegExp>, message: string) => {
   }
   return null;
 };
+
+/** 一台设备本机的购物车：商品 → 数量。 */
+const quantities = async ({ rxdb, CartItem }: StorefrontDevice) =>
+  Object.fromEntries(
+    (
+      await firstValueFrom(
+        rxdb.entityManager.getRepository(CartItem).findAll({ where: { combinator: 'and', rules: [] } })
+      )
+    ).map(row => [row.productId, row.quantity])
+  );
+/** 在一台设备上改一行的数量（没有就加入），与用户端的加入与改数量相同：按行标识找到那一行，改了再保存。 */
+async function edit(
+  { rxdb, CartItem }: StorefrontDevice,
+  who: Identity,
+  id: string,
+  productId: string,
+  quantity: number
+) {
+  const existing = await firstValueFrom(
+    rxdb.entityManager
+      .getRepository(CartItem)
+      .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id as UUID }] } })
+  );
+  const row = existing ?? rxdb.entityManager.instantiate(CartItem, { id: id as UUID, userId: who.id, productId });
+  row.quantity = quantity;
+  await row.save();
+}
+
+/** 一台设备的同步状态里先后上报的被拒清单（开始订阅之前的那一份不算），直到 `stop()`。 */
+function watchRejections({ rxdb }: StorefrontDevice): { readonly reported: SyncRejection[][]; stop(): void } {
+  const reported: SyncRejection[][] = [];
+  const subscription = rxdb.syncState.state$
+    .pipe(
+      map(state => state.lastRejections),
+      distinctUntilChanged(),
+      skip(1)
+    )
+    .subscribe(list => reported.push([...list]));
+  return { reported, stop: () => subscription.unsubscribe() };
+}
 
 /** 一个工作台：初始管理员建起，`editor` 经邀请以编辑者加入；返回工作台的作用域键。 */
 async function workbenchWithEditor(admin: Identity, editor: Identity): Promise<string> {
@@ -420,32 +460,6 @@ describe('同一个账号的两台设备离线各自改同一行，先后联网�
     expect(await syncManager.pushRepository('public', 'CartItem')).toMatchObject({ rejected: 0, failures: [] });
     expect((await syncManager.pull({ fetchAll: true })).failures).toEqual([]);
   }
-  /** 本机购物车：商品 → 数量。 */
-  const quantities = async ({ rxdb, CartItem }: StorefrontDevice) =>
-    Object.fromEntries(
-      (
-        await firstValueFrom(
-          rxdb.entityManager.getRepository(CartItem).findAll({ where: { combinator: 'and', rules: [] } })
-        )
-      ).map(row => [row.productId, row.quantity])
-    );
-  /** 在本机改一行的数量（没有就加入），与用户端的加入与改数量相同：按行标识找到那一行，改了再保存。 */
-  async function edit(
-    { rxdb, CartItem }: StorefrontDevice,
-    who: Identity,
-    id: string,
-    productId: string,
-    quantity: number
-  ) {
-    const existing = await firstValueFrom(
-      rxdb.entityManager
-        .getRepository(CartItem)
-        .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id as UUID }] } })
-    );
-    const row = existing ?? rxdb.entityManager.instantiate(CartItem, { id: id as UUID, userId: who.id, productId });
-    row.quantity = quantity;
-    await row.save();
-  }
   /** 等时钟走过当前这一毫秒：之后的编辑时刻一定晚于之前的。 */
   async function nextMillisecond(): Promise<void> {
     const now = Date.now();
@@ -527,6 +541,65 @@ describe('同一个账号的两台设备离线各自改同一行，先后联网�
     expect(local).toEqual({ earlier: converged, later: converged });
     expect(reconnected).toEqual(converged);
     expect(log).toEqual(['later']);
+  });
+});
+
+/**
+ * AC#7 的行数上限在真实的日志同步上怎样回到用户端：照用户端一轮的次序（`#pushCart`）先拉取购物车、再推送。用户端在一轮开始时
+ * 不能假定本机购物车的行已经定下来：拉取要好几次网络往返，用户这时加入的商品落库之后就赶上了这一轮的推送。
+ */
+describe('购物车已到行数上限，一轮拉取购物车的途中又加入一件商品（AC#7）', () => {
+  const devices: StorefrontDevice[] = [];
+  afterEach(async () => {
+    for (const device of devices.splice(0)) await device.rxdb.destroy();
+  });
+
+  it('拉取不推送、不上报被拒；新加入的一行在这一轮的推送里按记录被拒，推送的结果与同步状态都交出这一条，本机这一行随之移除；它不在这一轮开始时本机的购物车里', async () => {
+    const shopper = person('cart-rows-mid-round');
+    await registerUsers(db, [shopper]);
+    const key = await keyOf(shopper);
+    const [first, second] = [cartRowId(key, products.lamp), cartRowId(key, products.bulb)];
+    const device = await openStorefrontDevice({ id: shopper.id, pool: db.pool });
+    devices.push(device);
+    const { syncManager } = device.rxdb;
+    await edit(device, shopper, first, products.lamp, 1);
+    await device.rxdb.connect('supabase');
+    expect(await syncManager.pushRepository('public', 'CartItem')).toMatchObject({ pushed: 1, rejected: 0 });
+    await setLimits({ rows: 1, quantity: 999, rate: 60 });
+    try {
+      // 一轮开始时本机购物车的行（用户端旧的做法在这里记下行与商品的对应）
+      const atRoundStart = await quantities(device);
+      const watch = watchRejections(device);
+      try {
+        const pulling = syncManager.pullRepository('public', 'CartItem', { fetchAll: true });
+        await edit(device, shopper, second, products.bulb, 1);
+        expect((await pulling).failures).toEqual([]);
+        expect(watch.reported).toEqual([]);
+        expect(await syncManager.pushRepository('public', 'CartItem')).toMatchObject({
+          pushed: 0,
+          rejected: 1,
+          failures: []
+        });
+      } finally {
+        watch.stop();
+      }
+      const rejected = expect.objectContaining({
+        namespace: 'public',
+        entity: 'CartItem',
+        entityId: second,
+        op: 'INSERT',
+        code: '42501',
+        reason: 'denied',
+        message: 'cart can hold at most 1 items'
+      });
+      expect(watch.reported).toEqual([[rejected]]);
+      expect(device.rxdb.syncState.snapshot.lastRejections).toEqual([rejected]);
+      expect(atRoundStart).toEqual({ [products.lamp]: 1 });
+      expect(await quantities(device)).toEqual({ [products.lamp]: 1 });
+      expect(await cartOf(shopper)).toEqual([{ productId: products.lamp, quantity: 1 }]);
+    } finally {
+      await setLimits(defaultLimits);
+    }
   });
 });
 
