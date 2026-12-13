@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import type { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-// @ts-expect-error 纯 JS 的 Node 脚本，没有类型声明
-import { fixtureService } from '../../scripts/e2e-fixtures.mjs';
 import type { SchemaManifest } from '../model.js';
 import { parseSchemaManifest } from '../schema.js';
 import { CollaborationRepository } from './repository.js';
@@ -43,7 +42,22 @@ const published = async () =>
 const advisoryLocks = async () =>
   Number((await db.pool.query("SELECT count(*) AS n FROM pg_catalog.pg_locks WHERE locktype = 'advisory'")).rows[0].n);
 
-function service() {
+/** 本用例用到的夹具服务的那几处（`roles` 交回的工作台、本轮建的团队与清理）。 */
+interface FixtureRun {
+  roles(url: string): Promise<{ workbench: { teamId: string; appId: string } }>;
+  readonly teams: readonly string[];
+  removeRows(pool: Pool): Promise<void>;
+}
+
+/**
+ * 夹具服务（纯 JS 的 Node 脚本，没有类型声明）：按地址动态导入，与 `role-consistency.spec.ts` 导入开发种子相同，不把脚本及其导入的
+ * 包外文件拉进类型检查。
+ */
+const { fixtureService } = (await import(new URL('../../scripts/e2e-fixtures.mjs', import.meta.url).href)) as {
+  fixtureService: (options: Record<string, unknown>) => FixtureRun;
+};
+
+function service(): FixtureRun {
   return fixtureService({
     auth: {
       auth: {

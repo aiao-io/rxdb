@@ -3942,11 +3942,11 @@ describe('联网提示（ADMIN-US-252）', () => {
     const confirms: (() => void)[] = [];
     controller.reconnect.mockImplementation(
       () =>
-        new Promise<void>(resolve => {
+        new Promise<undefined>(resolve => {
           confirms.push(() => {
             controller.online = true;
             controller.changed();
-            resolve();
+            resolve(undefined);
           });
         })
     );
