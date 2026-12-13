@@ -3936,6 +3936,40 @@ describe('联网提示（ADMIN-US-252）', () => {
     expect(workbench.reconnect?.pushable).toBe(3);
   });
 
+  it('关闭发生在一次重连收尾之前：界面上已是上一条没关闭的提示，关掉之后这次重连收尾不把它开回来（AC#3、AC#9）', async () => {
+    const { workbench, controller, events, storage } = await offlineOnLocal(['a', 'b']);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+    await goOffline(controller, events);
+    // 再联网：云端确认（控制器标为在线）之后、重连还没收尾（还要重算 ↑N）时，界面上已经是上一条没关闭的提示
+    vi.stubGlobal('navigator', { onLine: true });
+    let finish!: () => void;
+    controller.reconnect.mockImplementationOnce(async () => {
+      controller.online = true;
+      controller.changed();
+      await new Promise<void>(resolve => (finish = resolve));
+    });
+    events.dispatchEvent(new Event('online'));
+    await flush();
+    expect(workbench.state.online).toBe(true);
+    expect(workbench.reconnect?.pushable).toBe(2);
+    // 这时关闭它：之后重连收尾，不该再出一次（网络抖动用例在慢机器上红过：点关闭后提示又回来）
+    workbench.dismissReconnect();
+    expect(workbench.reconnect).toBeNull();
+    finish();
+    await flush();
+    expect(workbench.reconnect).toBeNull();
+    expect(
+      [...storage.keys()]
+        .filter(key => key.startsWith('admin-collaboration-reconnect-v1:'))
+        .map(key => storage.getItem(key))
+    ).toEqual(['dismissed']);
+    // 下一次离线到在线才再出
+    await goOffline(controller, events);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+  });
+
   it('同一工作台的另一个标签页关闭了提示：经 storage 事件一并收起，不各弹一次（AC#3）', async () => {
     const storage = memoryStorage();
     const { workbench, controller, events } = await offlineOnLocal(['a'], storage);

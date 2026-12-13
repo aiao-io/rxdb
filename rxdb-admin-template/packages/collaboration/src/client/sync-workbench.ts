@@ -1791,10 +1791,15 @@ export class SyncWorkbench {
    * 重连（ADMIN-US-252）：交给控制器刷新会话、团队页与授权快照。云端确认在线之后重算 ↑N，从离线回来的那次按需出联网提示；浏览器
    * 仍报告在线、云端却没确认（局域网通而外网不通、门户页劫持）时保持离线，隔一段时间再试，间隔逐次翻倍、至多 {@link retryLimitMs}。
    *
+   * 重连还没收尾时界面上已经是上一条没关闭的提示（云端一确认在线它就回来，数字现读）。这时关闭它（本页，或同一工作台的另一个标签页）、
+   * 之后这次重连收尾，不该再把它开回来：开始时记下提示的状态，收尾时若期间变成了「已关闭」就不再出。
+   *
    * @param wasOffline - 这次重连之前控制器是离线的（只有这种才出联网提示）
    */
   async #reconnect(controller: CollaborationController, wasOffline: boolean): Promise<void> {
     const generation = this.#generation;
+    const key = reconnectStorageKey(controller);
+    const before = key ? this.#deps.storage.getItem(key) : null;
     await controller.reconnect().catch(error => controller.failure(error));
     if (generation !== this.#generation) return;
     if (!controller.online) {
@@ -1804,7 +1809,8 @@ export class SyncWorkbench {
     this.#retryDelay = retryFirstMs;
     if (!wasOffline) return;
     await this.#recount();
-    if (generation === this.#generation) this.#raiseReconnect(controller);
+    const closedMeanwhile = !!key && before !== 'dismissed' && this.#deps.storage.getItem(key) === 'dismissed';
+    if (generation === this.#generation && !closedMeanwhile) this.#raiseReconnect(controller);
   }
 
   /** 浏览器报告在线、已登录而云端没确认时，过一段时间再重连一次。 */
