@@ -24,7 +24,7 @@
   "peerDependencies": {
     "@aiao/rxdb": "workspace:^",
     "@aiao/rxdb-plugin-bom": "workspace:^",
-    "@angular/core": "22.3.3",
+    "@angular/core": "^22.3.3",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {

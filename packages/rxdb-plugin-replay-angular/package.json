@@ -23,7 +23,7 @@
   "type": "module",
   "peerDependencies": {
     "@aiao/rxdb-plugin-replay": "workspace:^",
-    "@angular/core": "22.3.3"
+    "@angular/core": "^22.3.3"
   },
   "devDependencies": {
     "@aiao/rxdb-plugin-replay": "workspace:*",

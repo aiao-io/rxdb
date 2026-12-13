@@ -30,10 +30,10 @@
   },
   "peerDependencies": {
     "@aiao/code-editor": "workspace:^",
-    "@angular/common": "22.3.3",
-    "@angular/core": "22.3.3",
-    "@angular/forms": "22.3.3",
-    "@angular/platform-browser": "22.3.3"
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3"
   },
   "devDependencies": {
     "@aiao/code-editor": "workspace:*",

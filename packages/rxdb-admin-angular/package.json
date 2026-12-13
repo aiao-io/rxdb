@@ -28,10 +28,10 @@
   },
   "peerDependencies": {
     "@aiao/rxdb-admin": "workspace:^",
-    "@angular/common": "22.3.3",
-    "@angular/core": "22.3.3",
-    "@angular/platform-browser": "22.3.3",
-    "@lucide/angular": "1.91.0",
+    "@angular/common": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@lucide/angular": "^1.91.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
