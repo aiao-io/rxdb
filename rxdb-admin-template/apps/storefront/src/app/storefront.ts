@@ -95,6 +95,7 @@ const recordOf = (operation: PendingOperation): OperationRecord => ({
   reason: operation.reason ?? null,
   reasonText: operation.reasonText ?? null,
   productId: operation.productId ?? null,
+  limit: operation.limit ?? null,
   number: operation.number ?? null
 });
 
@@ -579,6 +580,7 @@ export class Storefront {
       reason: null,
       reasonText: null,
       productId: null,
+      limit: null,
       number: null
     });
     await created.save();

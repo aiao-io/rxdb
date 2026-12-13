@@ -14,6 +14,7 @@ const op = (kind: OperationRecord['kind'], state: OperationRecord['state']): Ope
   reason: null,
   reasonText: null,
   productId: null,
+  limit: null,
   number: null
 });
 

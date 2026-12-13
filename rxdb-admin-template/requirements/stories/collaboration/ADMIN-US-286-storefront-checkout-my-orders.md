@@ -133,7 +133,7 @@ capabilities: [rxdb:US-033, rxdb:US-035, rxdb:US-218]
 - 交付前过独立安全评审（ADMIN-EPIC-011）：本故事给不是成员的登录账号开了两条命令，命令以定义者权限写工作台的订单表。
 - 落地记录（2026-12-13）：
   - 合计按提交的单价算。先写订单拿到平台的日志锁，再在锁内逐件核对公开投影，有任何一件不等就整体回滚（「校验在锁内」的做法）。
-  - 按规则拒绝以 SQLSTATE `ZA286` 报出，事务整体回滚。`detail` 是原因：`invalid`、`unavailable`（不公开与不存在同一种）、`price_changed`、`limit`、`state`、`not_found`、`exists`。`message` 写明是哪一件商品。没登录、邮箱未验证与发起人不是调用者以 42501 报出。
+  - 按规则拒绝以 SQLSTATE `ZA286` 报出，事务整体回滚。`detail` 是原因：`invalid`、`unavailable`（不公开与不存在同一种）、`price_changed`、`limit-pending`（待处理的订单数到上限）、`limit-daily`（最近 24 小时的下单次数到上限）、`state`、`not_found`、`exists`。`message` 写明是哪一件商品（`product=<标识>`），到上限时另带上限值（`limit=<n>`），用户端据此选提示，不解析给人看的说明（`hint`）。没登录、邮箱未验证与发起人不是调用者以 42501 报出。
   - 订单号由服务端按日期与序列给出，格式 `S<年月日>-<序号>`。
   - 按安全评审收紧：结算按账号取事务级咨询锁再数上限。订单副本的写入人记成下单的用户，明细按品名排序。迁移覆盖平台的 `rxdb_caller_can_edit()`，让订单副本的变更历史不对用户开放，安装集核对守住这个覆盖（[ADMIN-US-281](ADMIN-US-281-mixed-install-set.md)）。
 

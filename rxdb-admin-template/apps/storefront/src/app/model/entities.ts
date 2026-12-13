@@ -142,6 +142,7 @@ export interface CheckoutLine {
     { name: 'reason', type: PropertyType.string, displayName: '被拒的原因', nullable: true },
     { name: 'reasonText', type: PropertyType.string, displayName: '被拒的说明', nullable: true },
     { name: 'productId', type: PropertyType.string, displayName: '被拒的商品', nullable: true },
+    { name: 'limit', type: PropertyType.number, displayName: '到上限时的上限值', nullable: true },
     { name: 'number', type: PropertyType.string, displayName: '订单号', nullable: true }
   ]
 })
@@ -156,6 +157,7 @@ export class PendingOperation extends EntityBase {
   declare reason: string | null;
   declare reasonText: string | null;
   declare productId: string | null;
+  declare limit: number | null;
   declare number: string | null;
 }
 

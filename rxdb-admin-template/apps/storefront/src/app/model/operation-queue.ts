@@ -13,11 +13,15 @@ export interface OperationRecord {
   readonly reason: string | null;
   readonly reasonText: string | null;
   readonly productId: string | null;
+  /** 到上限被拒时服务端给的上限值（消息里的 `limit=<n>`），其余为 null。 */
+  readonly limit: number | null;
   readonly number: string | null;
 }
 
 /** 可以改的字段：状态与它带出来的结果。 */
-export type OperationPatch = Partial<Pick<OperationRecord, 'state' | 'reason' | 'reasonText' | 'productId' | 'number'>>;
+export type OperationPatch = Partial<
+  Pick<OperationRecord, 'state' | 'reason' | 'reasonText' | 'productId' | 'limit' | 'number'>
+>;
 
 /** 待提交操作的存放处（用户库里只在本机的实体）。 */
 export interface OperationStore {
@@ -73,10 +77,12 @@ export type SubmitOutcome =
       readonly reason: string;
       readonly productId: string | null;
       readonly text: string | null;
+      readonly limit: number | null;
     }
   | { readonly kind: 'transport' };
 
 const productPattern = /product=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/;
+const limitPattern = / limit=(\d+)$/;
 
 /**
  * 把一次命令调用的结果归类（迁移 `202612130286_storefront_checkout.sql` 的约定）。
@@ -95,9 +101,16 @@ export function submitOutcomeOf(result: CommandResult): SubmitOutcome {
       kind: 'rejected',
       reason: error.details || (error.code === '42501' ? 'unauthenticated' : 'invalid'),
       productId: productPattern.exec(error.message ?? '')?.[1] ?? null,
-      text: error.hint || null
+      text: error.hint || null,
+      limit: limitOf(error.message ?? '')
     };
   return { kind: 'transport' };
+}
+
+/** 到上限被拒时消息末尾的上限值。 */
+function limitOf(message: string): number | null {
+  const match = limitPattern.exec(message);
+  return match ? Number(match[1]) : null;
 }
 
 /** 没拿到服务端的裁决：这一轮停在这里，剩下的操作原样排着，下一轮按原来的顺序重试。 */
@@ -144,7 +157,8 @@ export async function submitQueued(store: OperationStore, transport: CommandTran
       state: 'rejected',
       reason: outcome.reason,
       reasonText: outcome.text,
-      productId: outcome.productId
+      productId: outcome.productId,
+      limit: outcome.limit
     });
   }
   return applied;

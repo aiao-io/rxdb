@@ -27,6 +27,7 @@ function operation(id: string, overrides: Partial<OperationRecord> = {}): Operat
     reason: null,
     reasonText: null,
     productId: null,
+    limit: null,
     number: null,
     ...overrides
   };
@@ -52,13 +53,13 @@ const applied = (number = 'S20261213-000001'): CommandResult => ({
   data: { status: 'applied', orderId: 'x', number, amount: 20 },
   error: null
 });
-const rejected = (details: string, hint: string, product = ''): CommandResult => ({
+const rejected = (details: string, hint: string, product = '', limit?: number): CommandResult => ({
   data: null,
   error: {
     code: 'ZA286',
     details,
     hint,
-    message: `storefront operation rejected: ${details} product=${product}`
+    message: `storefront operation rejected: ${details} product=${product}${limit === undefined ? '' : ` limit=${limit}`}`
   }
 });
 
@@ -69,7 +70,16 @@ describe('待提交的下单与取消（ADMIN-US-286 AC#15、AC#21～AC#23）', 
       kind: 'rejected',
       reason: 'price_changed',
       productId: productA,
-      text: '甲 的价格已变'
+      text: '甲 的价格已变',
+      limit: null
+    });
+    // 到上限：上限值取消息里的 `limit=<n>`，不解析给人看的说明（说明里的「24 小时」不会被当成上限值）
+    expect(submitOutcomeOf(rejected('limit-daily', '最近 24 小时至多下单 3 次', '', 3))).toEqual({
+      kind: 'rejected',
+      reason: 'limit-daily',
+      productId: null,
+      text: '最近 24 小时至多下单 3 次',
+      limit: 3
     });
     expect(
       submitOutcomeOf({
@@ -131,7 +141,8 @@ describe('待提交的下单与取消（ADMIN-US-286 AC#15、AC#21～AC#23）', 
       state: 'rejected',
       reason: 'price_changed',
       reasonText: '甲 的价格已变',
-      productId: productA
+      productId: productA,
+      limit: null
     });
     await submitQueued(store, transport);
     expect(transport.placeOrder).toHaveBeenCalledTimes(2);

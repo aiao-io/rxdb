@@ -43,17 +43,6 @@ export function cartRejectionNotice(rejection: PushRejection, productName: strin
 }
 
 /**
- * 下单的上限有两种（迁移 `202612130286` 的 `checkout_limits`）：待处理的订单数与最近 24 小时的下单次数。服务端都以原因 `limit`
- * 报出，区别只在给人看的说明（`hint`）里，这里据此分开并取出上限值。
- */
-function limitNotice(text: string | null): Notice {
-  const numbers = (text ?? '').match(/\d+/g) ?? [];
-  if (/24/.test(text ?? ''))
-    return { key: 'notice.checkout.limitDaily', params: { limit: Number(numbers.at(-1) ?? 0) } };
-  return { key: 'notice.checkout.limitPending', params: { limit: Number(numbers[0] ?? 0) } };
-}
-
-/**
  * 被服务端拒绝的下单或取消给的一句提示（ADMIN-US-286 AC#5、AC#6、AC#14、AC#21～AC#23）：整单没有生效，写明原因与是哪一件。
  *
  * @param operation - 被拒的操作（带服务端的原因与商品）
@@ -72,8 +61,11 @@ export function operationRejectionNotice(operation: OperationRecord, productName
       return { key: 'notice.checkout.priceChanged', params: { name } };
     case 'unavailable':
       return { key: 'notice.checkout.unavailable', params: { name } };
-    case 'limit':
-      return limitNotice(operation.reasonText);
+    // 下单的两种上限（迁移 `202612130286` 的 `checkout_limits`）各有原因，上限值由服务端写在消息里
+    case 'limit-pending':
+      return { key: 'notice.checkout.limitPending', params: { limit: operation.limit ?? 0 } };
+    case 'limit-daily':
+      return { key: 'notice.checkout.limitDaily', params: { limit: operation.limit ?? 0 } };
     default:
       return { key: identity(operation.reason) ?? 'notice.checkout.invalid' };
   }

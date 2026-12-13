@@ -398,7 +398,12 @@ describe('下单与我的订单（ADMIN-US-286）', () => {
       const items = [{ productId: products.bulb, quantity: 1, unitPrice: 5 }];
       expect(receipt(await place(shopper, items))).toMatchObject({ status: 'applied' });
       await addToCart(shopper, products.lamp, 1);
-      expect(await place(shopper, items)).toMatchObject({ code: 'ZA286', detail: 'limit' });
+      // 两种上限各有原因，上限值以 `limit=<n>` 写在消息里：用户端据此选提示，不去解析给人看的说明
+      expect(await place(shopper, items)).toMatchObject({
+        code: 'ZA286',
+        detail: 'limit-pending',
+        error: expect.stringMatching(/ limit=1$/)
+      });
       const [pending] = await myOrders(shopper);
       await as(shopper, 'SELECT public.storefront_cancel_order($1::jsonb)', [
         JSON.stringify({ key: randomUUID(), initiator: shopper.id, orderId: pending['id'] })
@@ -408,7 +413,11 @@ describe('下单与我的订单（ADMIN-US-286）', () => {
       await as(shopper, 'SELECT public.storefront_cancel_order($1::jsonb)', [
         JSON.stringify({ key: randomUUID(), initiator: shopper.id, orderId: latest['id'] })
       ]);
-      expect(await place(shopper, items)).toMatchObject({ code: 'ZA286', detail: 'limit' });
+      expect(await place(shopper, items)).toMatchObject({
+        code: 'ZA286',
+        detail: 'limit-daily',
+        error: expect.stringMatching(/ limit=2$/)
+      });
       expect(await cartOf(shopper)).toEqual([{ productId: products.lamp, quantity: 1 }]);
     } finally {
       await db.pool.query('UPDATE admin_private.checkout_limits SET max_pending = 5, max_daily = 20');

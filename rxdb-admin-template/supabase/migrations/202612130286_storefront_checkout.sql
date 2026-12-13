@@ -113,15 +113,22 @@ $$;
 REVOKE ALL ON FUNCTION admin_private.order_changed(uuid) FROM PUBLIC, anon, authenticated;
 
 -- 按规则拒绝：SQLSTATE ZA286，DETAIL 是原因（invalid、unavailable、price_changed、limit、state、not_found、exists），HINT 是给人看的说明
-CREATE OR REPLACE FUNCTION admin_private.checkout_reject(p_reason text, p_message text, p_product text DEFAULT NULL)
+-- 早先的三参版本（上限值写进本函数之前）：留着会让三参调用有两个候选
+DROP FUNCTION IF EXISTS admin_private.checkout_reject(text, text, text);
+CREATE OR REPLACE FUNCTION admin_private.checkout_reject(
+  p_reason text, p_message text, p_product text DEFAULT NULL, p_limit integer DEFAULT NULL
+)
 RETURNS void LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
-  -- 经 PostgREST 交回 message、details 与 hint：details 是原因，message 带上是哪一件商品，hint 是给人看的说明
-  RAISE EXCEPTION 'storefront operation rejected: % product=%', p_reason, COALESCE(p_product, '')
-    USING ERRCODE = 'ZA286', DETAIL = p_reason, HINT = p_message;
+  -- 经 PostgREST 交回 message、details 与 hint：details 是原因，message 带上是哪一件商品（到上限时另带上限值
+  -- `limit=<n>`），hint 是给人看的说明
+  RAISE EXCEPTION '%', pg_catalog.format(
+    'storefront operation rejected: %s product=%s%s', p_reason, COALESCE(p_product, ''),
+    CASE WHEN p_limit IS NULL THEN '' ELSE ' limit=' || p_limit::text END
+  ) USING ERRCODE = 'ZA286', DETAIL = p_reason, HINT = p_message;
 END
 $$;
-REVOKE ALL ON FUNCTION admin_private.checkout_reject(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION admin_private.checkout_reject(text, text, text, integer) FROM PUBLIC, anon, authenticated;
 
 -- 调用者：登录、邮箱已验证、是发起人
 CREATE OR REPLACE FUNCTION admin_private.storefront_caller(p_initiator text)
@@ -203,11 +210,16 @@ BEGIN
   SELECT * INTO v_limits FROM admin_private.checkout_limits WHERE singleton;
   IF (SELECT pg_catalog.count(*) FROM public.admin_orders o
       WHERE o.source = 'customer' AND o."customerId" = v_user AND o.status = 'pending') >= v_limits.max_pending THEN
-    PERFORM admin_private.checkout_reject('limit', pg_catalog.format('待处理的订单至多 %s 张，请等之前的订单处理之后再下单', v_limits.max_pending));
+    PERFORM admin_private.checkout_reject(
+      'limit-pending', pg_catalog.format('待处理的订单至多 %s 张，请等之前的订单处理之后再下单', v_limits.max_pending),
+      NULL, v_limits.max_pending
+    );
   END IF;
   IF (SELECT pg_catalog.count(*) FROM admin_private.checkout_placements p
       WHERE p.user_id = v_user AND p.at > pg_catalog.now() - interval '24 hours') >= v_limits.max_daily THEN
-    PERFORM admin_private.checkout_reject('limit', pg_catalog.format('最近 24 小时至多下单 %s 次', v_limits.max_daily));
+    PERFORM admin_private.checkout_reject(
+      'limit-daily', pg_catalog.format('最近 24 小时至多下单 %s 次', v_limits.max_daily), NULL, v_limits.max_daily
+    );
   END IF;
   SELECT * INTO v_deployed FROM admin_private.deployed_workspace();
   IF v_deployed.team_id IS NULL THEN

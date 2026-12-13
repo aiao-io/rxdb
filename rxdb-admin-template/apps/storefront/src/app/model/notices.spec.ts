@@ -15,6 +15,7 @@ const op = (overrides: Partial<OperationRecord>): OperationRecord => ({
   reason: null,
   reasonText: null,
   productId: null,
+  limit: null,
   number: null,
   ...overrides
 });
@@ -58,17 +59,20 @@ describe('被拒时的一句提示（ADMIN-US-285 AC#7、AC#18，ADMIN-US-286）
     });
   });
 
-  it('两种下单上限按服务端的说明分开，取出上限值', () => {
+  it('两种下单上限按服务端的原因分开，上限值取服务端给的数（待处理上限设成 24 也不会被当成 24 小时的那一种）', () => {
     expect(
       operationRejectionNotice(
-        op({ reason: 'limit', reasonText: '待处理的订单至多 5 张，请等之前的订单处理之后再下单' }),
+        op({
+          reason: 'limit-pending',
+          reasonText: '待处理的订单至多 24 张，请等之前的订单处理之后再下单',
+          limit: 24
+        }),
         null
       )
-    ).toEqual({ key: 'notice.checkout.limitPending', params: { limit: 5 } });
-    expect(operationRejectionNotice(op({ reason: 'limit', reasonText: '最近 24 小时至多下单 20 次' }), null)).toEqual({
-      key: 'notice.checkout.limitDaily',
-      params: { limit: 20 }
-    });
+    ).toEqual({ key: 'notice.checkout.limitPending', params: { limit: 24 } });
+    expect(
+      operationRejectionNotice(op({ reason: 'limit-daily', reasonText: '最近 24 小时至多下单 20 次', limit: 20 }), null)
+    ).toEqual({ key: 'notice.checkout.limitDaily', params: { limit: 20 } });
   });
 
   it('取消被拒：订单已在处理、没有这张订单；身份不对两种操作同一句', () => {
