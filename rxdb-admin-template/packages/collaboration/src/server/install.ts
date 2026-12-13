@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { productOverrides } from './install-check.js';
 import { applyMigrations } from './migrate.js';
 
 /**
@@ -9,9 +10,12 @@ import { applyMigrations } from './migrate.js';
  * - 平台 SQL 直接读仓库根 `docker/sql` 里的同一份文件，不复制；不装测试夹具（03）与任何 demo 的 SQL，也不用 `docker/init-db.sh`。
  * - 首次安装只面向空库：系统表、同步函数、工具函数与生产权限四份脚本放在同一个事务里，任一份失败整体回滚。系统表脚本末尾的整库授权
  *   与关掉日志表、分支表、远端身份表行级安全的那一段，由同一事务里随后的生产权限脚本收回，别的连接看不到这段宽松的状态。
- * - 已按本安装集装好的库走升级：平台的增量脚本、同步函数、工具函数与生产权限脚本同一个事务（平台的升级指引，不重跑系统表脚本），
- *   之后紧接着全量重跑产品迁移，把产品对授权函数与分区函数的覆盖恢复回来。
- * - 只装了产品迁移的库与平台对象装到一半的库一律停止并报告，不执行任何平台脚本（D-31：产品没有存量部署，从零重建）。
+ * - 已按本安装集装好的库走升级：平台的增量脚本、同步函数、工具函数与生产权限脚本同一个事务（平台的升级指引，不重跑系统表脚本）。
+ *   平台脚本会把产品覆盖的三个函数（授权函数、分区函数与变更历史的编辑判定）换回平台默认，而平台默认的授权函数不核对邮箱验证、
+ *   编辑判定把订单副本的变更历史交给用户：所以同一个事务在平台脚本之后按原样重建这三个函数与它们的执行权，提交之后的任何时刻
+ *   都是产品的版本。之后紧接着全量重跑产品迁移。
+ * - 只装了产品迁移的库、平台对象装到一半的库，以及 `public` 里有安装集之外的对象的库（别的应用、平台的测试夹具或 demo 的 SQL）
+ *   一律停止并报告，不执行任何平台脚本（D-31：产品没有存量部署，从零重建）。
  *
  * 发布流水线、本地预演栈、本地开发环境、全栈用例的一次性栈、协作包的集成用例与基准脚本都经 {@link installAdmin} 安装；
  * 入口核对（`tests/install-entries.spec.ts`）不允许任何入口绕过它直接调用 `applyMigrations()`。
@@ -85,8 +89,8 @@ export async function platformSqlDirectory(
 }
 
 /**
- * 库的起点：空库、已按本安装集装好、只装了产品迁移、平台对象装到一半，或 `public` 里已有别的对象（不是空库：平台系统表脚本末尾的
- * 整库授权会落到它们上面）。
+ * 库的起点：空库、已按本安装集装好、只装了产品迁移、平台对象装到一半，或 `public` 里已有安装集之外的对象（平台系统表脚本末尾的
+ * 整库授权会落到它们上面；库里已经有平台对象时，升级还会把别的应用对授权函数与分区函数的覆盖换掉）。
  */
 export type StartPointKind = 'empty' | 'installed' | 'product-only' | 'partial' | 'occupied';
 
@@ -153,8 +157,13 @@ async function inventory(connection: InstallConnection): Promise<Inventory> {
   };
 }
 
+/** 起点判定依据里「装过产品迁移」的那一条。 */
+const productEvidence = 'admin_private exists (product migrations installed)';
+
 /**
- * 判定库的起点（AC#11）：空库走首次安装，已按本安装集装好的库走升级；只装了产品迁移的库与平台对象装到一半的库停止。
+ * 判定库的起点（AC#11）：空库走首次安装，已按本安装集装好的库走升级；只装了产品迁移的库、平台对象装到一半的库与 `public` 里
+ * 有安装集之外的对象的库停止。还没有 `admin_private` 时，`public` 里除了平台对象不能有别的对象：首次安装的平台事务提交之后、
+ * 产品迁移失败留下的库只有平台对象，照常接着装；按平台的整套初始化链（含测试夹具与 demo）装过的库、别的应用在用的库都停止。
  * 只读目录，不改库。
  */
 export async function detectStartPoint(connection: InstallConnection): Promise<StartPoint> {
@@ -162,7 +171,7 @@ export async function detectStartPoint(connection: InstallConnection): Promise<S
   const missingTables = platformTables.filter(name => !found.tables.includes(name));
   const missingFunctions = platformMarkers.filter(name => !found.functions.includes(name));
   const evidence = [
-    found.admin ? 'admin_private exists (product migrations installed)' : 'no admin_private',
+    found.admin ? productEvidence : 'no admin_private',
     found.tables.length ? `platform tables ${found.tables.length}/${platformTables.length}` : 'no platform tables',
     found.functions.length ?
       `platform marker functions ${found.functions.length}/${platformMarkers.length}`
@@ -176,6 +185,12 @@ export async function detectStartPoint(connection: InstallConnection): Promise<S
     return { kind: 'occupied', evidence };
   }
   if (found.admin && !found.tables.length && !found.functions.length) return { kind: 'product-only', evidence };
+  if (!found.admin && found.others.length) {
+    evidence.push(
+      `public has objects outside the install set: ${found.others.slice(0, 10).join(', ')}${found.others.length > 10 ? ', …' : ''}`
+    );
+    return { kind: 'occupied', evidence };
+  }
   if (missingTables.length) evidence.push(`missing platform tables: ${missingTables.join(', ')}`);
   if (missingFunctions.length) evidence.push(`missing platform functions: ${missingFunctions.join(', ')}`);
   if (found.unguarded.length)
@@ -192,7 +207,7 @@ export class InstallRefused extends Error {
   constructor(readonly startPoint: StartPoint) {
     const remedy =
       startPoint.kind === 'occupied' ?
-        'public is not empty: the system tables script grants every table and sequence in public to anon and authenticated; install into an empty Supabase project'
+        'public is not empty: it holds objects outside the Admin install set (another app, the platform test fixtures or demo SQL); the system tables script grants every table and sequence in public to anon and authenticated, and the upgrade replaces the caller functions; install into an empty Supabase project'
       : startPoint.kind === 'product-only' ?
         'This database only has the product migrations: the platform SQL is not added in place (the system tables script would grant on the existing Admin objects); rebuild from an empty database (D-31)'
       : 'The platform objects are half installed: the system tables script is not run again; rebuild from an empty database, or recover a database where the system tables script ran again by mistake in the handbook order (production grants first, then the product migrations, then compare the data)';
@@ -230,26 +245,80 @@ export class InjectedInstallFailure extends Error {
   }
 }
 
-/** 在同一个事务里依次执行平台脚本：任一份失败（含注入的失败）整体回滚，库里没有任何平台对象。 */
+/** 产品覆盖的一个平台函数：只带参数类型的签名（`public.f(text, jsonb)`）、原样的定义语句与能执行它的角色（`PUBLIC` 照写）。 */
+interface CarriedOverride {
+  signature: string;
+  definition: string;
+  executors: string[];
+}
+
+/**
+ * 读一个产品覆盖的函数的执行权：按访问控制列表里的顺序列出角色（`PUBLIC` 照写，角色名已按需加引号）。按原来的顺序重新授权，
+ * 列表与升级之前逐字相同。
+ */
+const executorsSql = `
+  ARRAY(SELECT CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE a.grantee::regrole::text END
+    FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner)))
+      WITH ORDINALITY AS a(grantor, grantee, privilege_type, is_grantable, position)
+    WHERE a.privilege_type = 'EXECUTE' ORDER BY a.position)`;
+const overrideNames = productOverrides.map(signature => `'${signature.slice(0, signature.indexOf('('))}'`).join(', ');
+
+/** 读出产品覆盖的三个函数现在的定义与执行权（升级事务里、平台脚本之前）。 */
+async function readOverrides(connection: InstallConnection): Promise<CarriedOverride[]> {
+  const { rows } = await connection.query(`
+    SELECT pg_catalog.format('public.%I(%s)', p.proname, pg_catalog.oidvectortypes(p.proargtypes)) AS signature,
+      pg_catalog.pg_get_functiondef(p.oid) AS definition, ${executorsSql} AS executors
+    FROM pg_catalog.pg_proc p
+    WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN (${overrideNames})
+    ORDER BY 1`);
+  return rows.map(row => ({
+    signature: String(row['signature']),
+    definition: String(row['definition']),
+    executors: row['executors'] as string[]
+  }));
+}
+
+/** 平台脚本之后按原样重建产品覆盖的函数，执行权换回升级之前的那一份。 */
+async function restoreOverrides(connection: InstallConnection, overrides: readonly CarriedOverride[]): Promise<void> {
+  for (const override of overrides) {
+    await connection.query(override.definition);
+    const { rows } = await connection.query(`
+      SELECT ${executorsSql} AS executors FROM pg_catalog.pg_proc p
+      WHERE p.oid = '${override.signature.replaceAll("'", "''")}'::regprocedure`);
+    const current = rows[0]['executors'] as string[];
+    if (JSON.stringify(current) === JSON.stringify(override.executors)) continue;
+    for (const role of current) await connection.query(`REVOKE EXECUTE ON FUNCTION ${override.signature} FROM ${role}`);
+    for (const role of override.executors)
+      await connection.query(`GRANT EXECUTE ON FUNCTION ${override.signature} TO ${role}`);
+  }
+}
+
+/**
+ * 在同一个事务里依次执行平台脚本：任一份失败（含注入的失败）整体回滚，库里没有任何平台对象。`carryOverrides` 为 true 时
+ * （升级已装过产品迁移的库）先读出产品覆盖的三个函数，平台脚本之后在同一个事务里按原样重建。
+ */
 async function runPlatform(
   connection: InstallConnection,
   scripts: readonly string[],
-  options: InstallOptions
-): Promise<string[]> {
+  options: InstallOptions,
+  carryOverrides: boolean
+): Promise<{ scripts: string[]; carried: string[] }> {
   const directory = options.platform ?? (await platformSqlDirectory());
   const bodies = await Promise.all(scripts.map(script => readFile(path.join(directory, script), 'utf8')));
   await connection.query('BEGIN');
   try {
+    const overrides = carryOverrides ? await readOverrides(connection) : [];
     for (const [index, script] of scripts.entries()) {
       await connection.query(bodies[index]);
       if (options.failAfter === script) throw new InjectedInstallFailure(script);
     }
+    await restoreOverrides(connection, overrides);
     await connection.query('COMMIT');
+    return { scripts: [...scripts], carried: overrides.map(override => override.signature) };
   } catch (error) {
     await connection.query('ROLLBACK');
     throw error;
   }
-  return [...scripts];
 }
 
 /**
@@ -275,11 +344,18 @@ export async function installAdmin(
       'Realtime has not created realtime.messages yet: the production grants add channel policies on it, install once Realtime is ready'
     );
   const mode = startPoint.kind === 'empty' ? 'first' : 'upgrade';
-  const platform = await runPlatform(connection, platformScripts[mode], options);
-  log(`platform SQL (${mode === 'first' ? 'first install' : 'upgrade'}, one transaction): ${platform.join(', ')}`);
+  // 升级一个装过产品迁移的库：产品覆盖的三个函数随平台脚本同一个事务按原样重建
+  const carry = mode === 'upgrade' && startPoint.evidence.includes(productEvidence);
+  const platform = await runPlatform(connection, platformScripts[mode], options, carry);
+  log(
+    `platform SQL (${mode === 'first' ? 'first install' : 'upgrade'}, one transaction): ${platform.scripts.join(', ')}` +
+      (platform.carried.length ?
+        `; product overrides kept in the same transaction: ${platform.carried.join(', ')}`
+      : '')
+  );
   const migrations = await applyMigrations(connection, options.migrations);
   log(`product migrations: ${migrations.length} files`);
-  return { startPoint, mode, platform, migrations };
+  return { startPoint, mode, platform: platform.scripts, migrations };
 }
 
 /**

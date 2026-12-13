@@ -7,7 +7,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { teamAccessScope, type Command, type Identity } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema } from '../schema.testing.js';
-import { captureInstallSet, installBaselineFile, verifyInstallSet, type InstallBaseline } from './install-check.js';
+import {
+  captureInstallSet,
+  installBaselineFile,
+  productOverrides,
+  verifyInstallSet,
+  type InstallBaseline
+} from './install-check.js';
 import {
   detectStartPoint,
   InjectedInstallFailure,
@@ -230,6 +236,28 @@ describe('起点判定（AC#11）', () => {
     }
     expect((await detectStartPoint(partial.pool)).evidence.join('；')).toContain('row level security disabled');
   });
+
+  it('平台对象齐全、还没有 admin_private 也没有别的对象（首次安装的平台事务提交、产品迁移失败）：判为已装好，接着装', async () => {
+    await runPlatformScripts(partial.pool, ['production/rxdb-change-grants.sql']);
+    const point = await detectStartPoint(partial.pool);
+    expect(point.kind).toBe('installed');
+    expect(point.evidence).toContain('no admin_private');
+  });
+
+  it('按平台的整套初始化链装过（含测试夹具 03）、没有 admin_private 的库：判为 occupied，在执行任何平台脚本之前停止，授权函数与分区函数不变（评审）', async () => {
+    await runPlatformScripts(partial.pool, ['03-business-tables.sql']);
+    const before = await fingerprint(partial.pool);
+    const point = await detectStartPoint(partial.pool);
+    expect(point.kind).toBe('occupied');
+    expect(point.evidence).toContain('no admin_private');
+    expect(point.evidence.join('; ')).toContain('todos');
+    const refused = await installOn(partial.pool).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(InstallRefused);
+    expect((refused as Error).message).toContain('outside the Admin install set');
+    expect(await fingerprint(partial.pool)).toEqual(before);
+    const { rows } = await partial.pool.query("SELECT to_regnamespace('admin_private') IS NULL AS clean");
+    expect(rows[0].clean).toBe(true);
+  });
 });
 
 describe('首次安装：平台四份脚本同一个事务（AC#12），安装集核对（AC#2）', () => {
@@ -245,7 +273,7 @@ describe('首次安装：平台四份脚本同一个事务（AC#12），安装�
     }
   );
 
-  it('去掉注入之后：先装平台 SQL 再装产品迁移，安装集核对通过（平台对象齐全、没有夹具与 demo、两个覆盖是产品的版本）', async () => {
+  it('去掉注入之后：先装平台 SQL 再装产品迁移，安装集核对通过（平台对象齐全、没有夹具与 demo、三个覆盖是产品的版本）', async () => {
     const report = await installOn(main.pool);
     expect(report.mode).toBe('first');
     expect(report.platform).toEqual(platformScripts.first);
@@ -254,7 +282,7 @@ describe('首次安装：平台四份脚本同一个事务（AC#12），安装�
     if (process.env['ADMIN_UPDATE_INSTALL_BASELINE']) {
       const baseline: InstallBaseline = {
         $comment:
-          'ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、策略与两个产品覆盖。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异',
+          'ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、触发器、策略与三个产品覆盖。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异',
         ...(await captureInstallSet(main.pool))
       };
       await writeFile(await installBaselineFile(), `${JSON.stringify(baseline, null, 2)}\n`);
@@ -419,7 +447,7 @@ describe('重跑（AC#8）、只做了平台升级的一半（AC#5）与核对�
     expect(await verify()).toEqual([]);
   });
 
-  it('只执行平台升级的那一半：编辑者失去授权与分区，没有任何账号多出权限，核对指出两个函数不是产品的版本；重跑产品迁移后恢复', async () => {
+  it('手工只执行平台升级的那一半：编辑者失去工作台的授权与分区，没有账号对工作台数据多出权限；平台默认另把个人分区的读写交给邮箱未验证的账号；核对指出三个覆盖都不是产品的版本；重跑产品迁移后恢复', async () => {
     const people = [admin, editor, reader, unverified, outsider];
     const before = await Promise.all(
       people.map(async who => ({ grants: await grantsOf(who), buckets: await bucketsOf(who) }))
@@ -427,21 +455,53 @@ describe('重跑（AC#8）、只做了平台升级的一半（AC#5）与核对�
     await runPlatformScripts(main.pool, platformScripts.upgrade);
     expect(await grantsOf(editor)).not.toContainEqual(expect.objectContaining({ scope }));
     expect(await bucketsOf(editor)).not.toContain(scope);
-    // 只少不多：每个人的分区都是之前的子集；平台默认的授权函数只交出调用者自己的 user: 区，不交出任何工作台
+    // 工作台数据只少不多：每个人的分区都是之前的子集，平台默认的授权函数不交出任何工作台
     for (const [index, who] of people.entries()) {
       for (const bucket of await bucketsOf(who)) expect(before[index].buckets).toContain(bucket);
       expect((await grantsOf(who)).map(row => String(row['scope'])).filter(key => key.startsWith('team:'))).toEqual([]);
     }
+    // 但不是「只少不多」：平台默认的授权函数不核对邮箱验证，邮箱未验证的账号在这一段拿到自己个人分区的读写（能写购物车）。
+    // 发布流水线的安装步骤不会停在这里（见下一条用例），手工升级的部署方要接着重跑产品迁移
+    expect(before[3].grants).toEqual([]);
+    expect(await grantsOf(unverified)).toEqual([{ scope: `user:${unverified.id}`, permissions: ['read', 'edit'] }]);
     const deviations = await verify();
-    expect(deviations).toContain(
-      'rxdb_caller_grants() is not the product migration version (platform SQL ran again without the product migrations?)'
-    );
-    expect(deviations).toContain(
-      'rxdb_caller_buckets() is not the product migration version (platform SQL ran again without the product migrations?)'
-    );
+    for (const signature of productOverrides)
+      expect(deviations).toContain(
+        `${signature} is not the product migration version (platform SQL ran again without the product migrations?)`
+      );
     await rerunProductMigrations(main.pool);
     expect(await grantsOf(editor)).toEqual(before[1].grants);
     expect(await bucketsOf(editor)).toEqual(before[1].buckets);
+    expect(await verify()).toEqual([]);
+  });
+
+  it('安装步骤的升级：平台脚本与产品的三个覆盖同一个事务提交，产品迁移重跑之前没有任何账号多出或失去权限，核对通过', async () => {
+    const people = [admin, editor, reader, unverified, outsider];
+    const access = () =>
+      Promise.all(people.map(async who => ({ grants: await grantsOf(who), buckets: await bucketsOf(who) })));
+    const before = await access();
+    // 产品迁移目录换成空目录：安装步骤只做平台那一半，停在产品迁移重跑之前
+    const none = await mkdtemp(path.join(tmpdir(), 'admin-no-migrations-'));
+    try {
+      const report = await installOn(main.pool, { migrations: none });
+      expect(report).toMatchObject({ mode: 'upgrade', platform: platformScripts.upgrade, migrations: [] });
+    } finally {
+      await rm(none, { recursive: true, force: true });
+    }
+    expect(await access()).toEqual(before);
+    expect(await verify()).toEqual([]);
+    await rerunProductMigrations(main.pool);
+    expect(await verify()).toEqual([]);
+  });
+
+  it('产品挂在平台日志表上的触发器（只在主干上、推送只收本人购物车）被停用或删掉：核对指出是哪一个；重跑产品迁移之后恢复', async () => {
+    await main.pool.query('ALTER TABLE public.rxdb_change DISABLE TRIGGER admin_guard_pushed_log');
+    await main.pool.query('DROP TRIGGER admin_reject_branch_log ON public.rxdb_change');
+    const deviations = await verify();
+    expect(deviations).toContain('trigger rxdb_change.admin_guard_pushed_log is disabled');
+    expect(deviations).toContain('missing trigger rxdb_change.admin_reject_branch_log');
+    await main.pool.query('ALTER TABLE public.rxdb_change ENABLE TRIGGER admin_guard_pushed_log');
+    await rerunProductMigrations(main.pool);
     expect(await verify()).toEqual([]);
   });
 
