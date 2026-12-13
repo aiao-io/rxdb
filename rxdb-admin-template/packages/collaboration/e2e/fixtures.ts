@@ -47,9 +47,9 @@ export async function roleFixture(
   protection: Protection = 'review',
   schema: 'current' | 'older' = 'current',
   /**
-   * 这个工作台成为栈上部署的那一个（商品只发布它的，用户下的订单落进它，ADMIN-US-282、ADMIN-US-286）。只有本机一次性栈提供，
-   * 用到它的用例带 `@local-fixture`：已部署目标上夹具拒绝，不接管真实部署的工作台。整个栈只有一个部署的工作台，同一轮里的用例必须
-   * 串行（单个 worker），否则后建的会抢走先建的；夹具服务另以咨询锁挡住同一个栈上的另一轮用例。
+   * 这个工作台成为栈上部署的那一个（商品只发布它的，用户下的订单落进它，ADMIN-US-282、ADMIN-US-286）。只有本机一次性栈提供：
+   * 已部署目标上夹具拒绝，不接管真实部署的工作台，三端用例里用到它的带 `@local-fixture`（用户端的项目本来只在本机拓扑）。整个栈只有
+   * 一个部署的工作台，同一轮里的用例必须串行（单个 worker），否则后建的会抢走先建的；夹具服务另以咨询锁挡住同一个栈上的另一轮用例。
    */
   deployed = false
 ): Promise<RoleFixture> {
