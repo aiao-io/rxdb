@@ -647,7 +647,7 @@ describe('订单管理：状态与处理备注（ADMIN-US-287 AC#2、AC#3、AC#6
 });
 
 describe('用户订单的规则（ADMIN-US-287 AC#5、AC#14、AC#15）', () => {
-  it('编辑者删除、改明细与金额、改订单号、把状态改回待处理：都被拒并写明原因；成员建的订单同样的修改照常生效', async () => {
+  it('编辑者删除、改明细与金额、改订单号、把状态改回待处理：都被拒并写明原因；已确认的成员建的订单同样的修改（改明细与金额、把状态改回待处理、删除）照常生效', async () => {
     const order = await customerOrder('confirmed');
     const items = await itemRows(order.id);
     const before = { row: await orderRow(order.id), items, logs: await logCount() };
@@ -670,7 +670,8 @@ describe('用户订单的规则（ADMIN-US-287 AC#5、AC#14、AC#15）', () => {
     ).toMatchObject({ status: 'rejected', reason: 'invalid' });
     expect(await process(editor, 'update', order.id, { ...base, order: { status: 'pending' } })).toMatchObject({
       status: 'rejected',
-      reason: 'invalid'
+      reason: 'invalid',
+      message: '用户下的订单明细与金额不可改'
     });
     for (const key of ['source', 'customerId', 'customerEmail', 'placedAt'])
       expect(
@@ -684,16 +685,91 @@ describe('用户订单的规则（ADMIN-US-287 AC#5、AC#14、AC#15）', () => {
         reason: 'invalid'
       });
     expect({ row: await orderRow(order.id), items: await itemRows(order.id), logs: await logCount() }).toEqual(before);
+    // 成员建的订单不受这些约束（ADMIN-US-287）：同样先确认，再做同样的修改
     const member = create(editor);
     await command(editor, member.body);
+    expect(await process(editor, 'confirm', member.id)).toMatchObject({ status: 'applied', revision: 2 });
     expect(
       await process(editor, 'update', member.id, {
-        baseRevision: 1,
+        baseRevision: 2,
         order: { amount: 7 },
         items: { delete: [member.items[0].id] }
       })
-    ).toMatchObject({ status: 'applied' });
-    expect(await process(editor, 'delete', member.id, { baseRevision: 2 })).toMatchObject({ status: 'applied' });
+    ).toMatchObject({ status: 'applied', revision: 3 });
+    expect(await process(editor, 'update', member.id, { baseRevision: 3, order: { status: 'pending' } })).toMatchObject(
+      { status: 'applied', revision: 4 }
+    );
+    expect(await orderRow(member.id)).toMatchObject({ status: 'pending', amount: '7.00', revision: 4 });
+    expect(await process(editor, 'delete', member.id, { baseRevision: 4 })).toMatchObject({ status: 'applied' });
+  });
+
+  it('成员建的订单不受状态机约束：改单把状态改成四种中的任何一种，确认、完成、取消从任何状态都到目标状态，已完成与已取消的也能写处理备注；不认识的状态值被拒（不合规则）；同样的操作对用户订单照旧被拒', async () => {
+    const member = create(editor);
+    await command(editor, member.body);
+    let revision = 1;
+    const update = (status: unknown) =>
+      process(editor, 'update', member.id, { baseRevision: revision, order: { status } });
+    for (const status of ['completed', 'pending', 'cancelled', 'confirmed', 'pending'] as const) {
+      expect(await update(status), status).toMatchObject({ status: 'applied', revision: ++revision });
+      expect(await orderRow(member.id)).toMatchObject({ status, revision });
+    }
+    const logs = await logCount();
+    for (const status of ['shipped', '', null, 1, ['pending']])
+      expect(await update(status), JSON.stringify(status)).toMatchObject({
+        status: 'rejected',
+        reason: 'invalid',
+        message: '订单状态只能是待处理、已确认、已完成或已取消'
+      });
+    expect(
+      await process(editor, 'update', member.id, { baseRevision: revision, order: { status: 'completed', note: 'x' } })
+    ).toMatchObject({
+      status: 'rejected',
+      reason: 'invalid',
+      message: '改单只能改订单号、金额与状态；工作台归属不能修改'
+    });
+    expect(await orderRow(member.id)).toMatchObject({ status: 'pending', revision });
+    expect(await logCount()).toBe(logs);
+    const steps = [
+      ['complete', 'completed'],
+      ['note', 'completed'],
+      ['confirm', 'confirmed'],
+      ['confirm', 'confirmed'],
+      ['cancel', 'cancelled'],
+      ['note', 'cancelled'],
+      ['complete', 'completed'],
+      ['cancel', 'cancelled'],
+      ['confirm', 'confirmed']
+    ] as const;
+    for (const [index, [type, next]] of steps.entries()) {
+      const note = `第 ${index + 1} 步`;
+      expect(await process(editor, type, member.id, { note }), `${type} → ${next}`).toMatchObject({
+        status: 'applied',
+        orderStatus: next
+      });
+      expect(await orderRow(member.id)).toMatchObject({ status: next, note });
+    }
+
+    const customer = await customerOrder('completed');
+    const before = { row: await orderRow(customer.id), copy: await copyOf(customer.id) };
+    expect(
+      await process(editor, 'update', customer.id, { baseRevision: 1, order: { status: 'pending' } })
+    ).toMatchObject({ status: 'rejected', reason: 'invalid', message: '用户下的订单明细与金额不可改' });
+    expect(await process(editor, 'confirm', customer.id)).toMatchObject({
+      status: 'rejected',
+      reason: 'state',
+      message: '只有待处理的订单能确认'
+    });
+    expect(await process(editor, 'cancel', customer.id)).toMatchObject({
+      status: 'rejected',
+      reason: 'state',
+      message: '只有待处理与已确认的订单能取消'
+    });
+    expect(await process(editor, 'note', customer.id, { note: 'x' })).toMatchObject({
+      status: 'rejected',
+      reason: 'state',
+      message: '已完成与已取消的订单不能再改'
+    });
+    expect({ row: await orderRow(customer.id), copy: await copyOf(customer.id) }).toEqual(before);
   });
 
   it('U 的待处理订单：冒充 U 建单，改来源、下单人、订单号与下单时间，加、删、改订单项，经 REST 直接写订单表，全部被拒；订单、订单项、日志与 U 的订单副本都不变，U 没有多出订单（ADMIN-US-287 AC#14）', async () => {

@@ -2466,8 +2466,9 @@ export const collaborationEnglish: Record<string, string> = {
   用户下的订单只有已取消的才能删除: 'Only cancelled customer orders can be deleted',
   删除用户下的订单要有成员管理权限: 'Deleting customer orders needs member management permission',
   用户下的订单明细与金额不可改: "Customer order items and amounts can't be changed",
-  '改单只能改订单号与金额；工作台归属不能修改':
-    "Only the order number and amount can be changed; the workbench can't be changed",
+  '改单只能改订单号、金额与状态；工作台归属不能修改':
+    "Only the order number, amount and status can be changed; the workbench can't be changed",
+  '订单状态只能是待处理、已确认、已完成或已取消': 'An order status must be pending, confirmed, completed or cancelled',
   这张订单已经存在: 'This order already exists',
   建单只接受订单号与金额: 'New orders accept only an order number and amount',
   订单的标识不对: 'The order ID is invalid',
