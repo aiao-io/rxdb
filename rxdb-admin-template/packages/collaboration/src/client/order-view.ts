@@ -464,7 +464,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   };
 
   const select = (orderId: string) => {
-    page.selected = page.selected === orderId ? null : orderId;
+    page.selected = orderId;
     if (page.note && page.note.orderId !== page.selected) {
       page.note = null;
       setDirty(false);
