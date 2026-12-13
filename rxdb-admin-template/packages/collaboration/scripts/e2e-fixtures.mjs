@@ -51,6 +51,8 @@ export const workspaceTables = [
  * @param {(account: { id: string, email: string }) => Promise<string>} options.accessToken 取一个已登录用户的 access token
  * @param {(workspace: { teamId: string, appId: string }, commitId: string, source: string) => Promise<void>} [options.legacyMerge]
  *   把一个压缩合并版本改写成升级前的双父合并版本（ADMIN-US-275 AC#6，只有本机隔离栈提供；已部署目标不提供，路由返回 404）
+ * @param {(workspace: { teamId: string, appId: string }, orders: object[]) => Promise<void>} [options.customerOrders]
+ *   以服务端身份写入用户下的订单（ADMIN-US-287 的夹具：来源是用户、带下单人与脱敏邮箱，只有本机隔离栈提供；用户端的下单命令归 ADMIN-US-286）
  * @param {(workspace: { teamId: string, appId: string }, events: object[]) => Promise<void>} [options.legacyAudit]
  *   以服务端身份向热表写入升级前形状的审计行并执行迁移的存量清除（ADMIN-US-259 AC#1、AC#4、AC#9 的旧行，同样只有本机隔离栈提供）
  */
@@ -272,6 +274,22 @@ export function fixtureService(options) {
     return { inserted: events.length };
   }
   /**
+   * 向一个工作台写入用户下的订单（`/__customer-orders?teamId=…&appId=…&orders=<JSON 数组>`，ADMIN-US-287 AC#1～AC#4 的夹具）：管理端的订单命令
+   * 不接受来源与下单人，全栈里不经用户端造不出用户订单。每项是 `{ id, number, amount, status, note?, customerId, customerEmail, items: [{ id, name,
+   * unitPrice, quantity }] }`。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function customerOrders(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const [teamId, appId, raw] = ['teamId', 'appId', 'orders'].map(name => params.get(name));
+    if (!teamId || !appId || !raw) throw new Error('Customer orders need teamId, appId and orders');
+    if (!teams.includes(teamId)) throw new Error('Customer orders only go into teams this fixture created');
+    const orders = JSON.parse(raw);
+    if (!Array.isArray(orders) || !orders.length) throw new Error('Customer orders need a non-empty orders array');
+    await options.customerOrders({ teamId, appId }, orders);
+    return { inserted: orders.length };
+  }
+  /**
    * 部署方登记数据模式（`/__schema-register?teamId=…&appId=…&schema=current|newer`，ADMIN-US-246 AC#6、AC#7）：与发布流水线第 4 步同一个
    * 入口（`CollaborationRepository.registerSchema()`，执行者是部署身份），用例借它模拟「部署方完成登记」。
    * @param {string} url 请求路径（带查询串）
@@ -309,7 +327,7 @@ export function fixtureService(options) {
     });
   }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -327,6 +345,7 @@ export function fixtureService(options) {
       : request.url?.startsWith('/__set-quota?') ? setQuota(request.url)
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
+      : options.customerOrders && request.url?.startsWith('/__customer-orders?') ? customerOrders(request.url)
       : undefined;
     if (!route) {
       response.writeHead(404).end();
