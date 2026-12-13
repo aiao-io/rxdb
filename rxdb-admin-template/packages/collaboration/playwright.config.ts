@@ -22,8 +22,16 @@ const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
 /** ADMIN-US-279 的误授权用例：对整个一次性栈做整库授权，只在单独的入口（`ADMIN_E2E_GUARD=1`）下出现，不与浏览器用例同栈并行。 */
 const guardOnly = /projection-guard\.spec\.ts$/;
 const guard = process.env['ADMIN_E2E_GUARD'] === '1';
+/**
+ * 用户端（ADMIN-US-283、285、286）的用例（`e2e/storefront/`）：只由 `storefront`（中文）与 `storefront-en`（英文，只跑带 @bilingual 的）
+ * 两个项目运行，打用户端的端口；三端项目不跑它们，三端比对也不看这两个项目（用户端只有 Angular 一端）。
+ */
+const storefrontOnly = /storefront\/.*\.spec\.ts$/;
 
-/** 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口与验证页依次占用之后的六个，见 `browser-server.mjs`。 */
+/**
+ * 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口、验证页与用户端依次占用之后的七个，
+ * 见 `browser-server.mjs`。
+ */
 const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
 const local = (offset: number) => `http://127.0.0.1:${portBase + offset}`;
 
@@ -43,7 +51,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
       projects: [
         ...frameworks.map((name, index) => ({
           name,
-          testIgnore: [deployedOnly, validationOnly, guardOnly],
+          testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly],
           use: { baseURL: local(index) }
         })),
         // 英文一遍（各故事 AC 的「界面语言中文与英文各一遍」）：浏览器语言 en-US，只跑带 @bilingual 标签的用例，
@@ -51,9 +59,12 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
         ...frameworks.map((name, index) => ({
           name: `${name}-en`,
           grep: /@bilingual/,
-          testIgnore: [deployedOnly, validationOnly, guardOnly],
+          testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly],
           use: { baseURL: local(index), locale: 'en-US' }
         })),
+        // 用户端：一端、中英文各一遍（ADMIN-US-283 AC#12、ADMIN-US-285 AC#16、ADMIN-US-286 AC#19）
+        { name: 'storefront', testMatch: storefrontOnly, use: { baseURL: local(6) } },
+        { name: 'storefront-en', testMatch: storefrontOnly, grep: /@bilingual/, use: { baseURL: local(6), locale: 'en-US' } },
         // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
         ...(validation ? [{ name: 'validation', testMatch: validationOnly, use: { baseURL: local(5) } }] : []),
         // ADMIN-US-279 AC#1～AC#3：经 PostgREST 的误授权用例，只在它自己的入口（ADMIN_E2E_GUARD=1）下出现，不计入三端比对
@@ -80,7 +91,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
     projects: [
       ...frameworks.map((name, index) => ({
         name,
-        testIgnore: [deployedOnly, validationOnly, guardOnly],
+        testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly],
         grepInvert: /@local-fixture\b/,
         use: { baseURL: urls[index] }
       })),

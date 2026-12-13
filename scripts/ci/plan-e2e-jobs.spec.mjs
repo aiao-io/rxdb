@@ -164,12 +164,20 @@ test('CLI 拒绝不是 true/false 的 --desktop —— 打错字不能静默跳�
   assert.match(result.stderr, /--desktop/);
 });
 
-test('管理台全栈为三端中英文各排齐分片，其他 E2E 保持独立', () => {
+test('管理台全栈为三端中英文与用户端各排齐分片，其他 E2E 保持独立', () => {
   const fullstack = 'rxdb-admin-template-fullstack-e2e';
   const { include } = plan([fullstack, 'solo-e2e']);
   const jobs = include.filter(job => job.projects === fullstack);
-  assert.equal(jobs.length, 18);
-  assert.equal(new Set(jobs.map(job => job.key)).size, 18);
+  assert.equal(jobs.length, 21);
+  assert.equal(new Set(jobs.map(job => job.key)).size, 21);
+  assert.deepEqual(
+    jobs.filter(job => job.playwrightProject === 'storefront').map(job => job.shard),
+    ['1/2', '2/2']
+  );
+  assert.deepEqual(
+    jobs.filter(job => job.playwrightProject === 'storefront-en').map(job => job.shard),
+    ['1/1']
+  );
   for (const framework of ['react', 'angular', 'vue']) {
     assert.deepEqual(
       jobs.filter(job => job.playwrightProject === framework).map(job => job.shard),
