@@ -84,8 +84,11 @@ export async function platformSqlDirectory(
   }
 }
 
-/** 库的起点：空库、已按本安装集装好、只装了产品迁移、平台对象装到一半。 */
-export type StartPointKind = 'empty' | 'installed' | 'product-only' | 'partial';
+/**
+ * 库的起点：空库、已按本安装集装好、只装了产品迁移、平台对象装到一半，或 `public` 里已有别的对象（不是空库：平台系统表脚本末尾的
+ * 整库授权会落到它们上面）。
+ */
+export type StartPointKind = 'empty' | 'installed' | 'product-only' | 'partial' | 'occupied';
 
 /** 起点判定的结果：类型与判定依据（给运维看的逐条事实）。 */
 export interface StartPoint {
@@ -100,6 +103,8 @@ interface Inventory {
   unguarded: string[];
   bucketPolicy: boolean;
   realtime: boolean;
+  /** `public` 里不属于扩展、也不是平台系统表的对象（表、视图、序列与函数）。 */
+  others: string[];
 }
 
 async function inventory(connection: InstallConnection): Promise<Inventory> {
@@ -116,7 +121,18 @@ async function inventory(connection: InstallConnection): Promise<Inventory> {
           AND NOT c.relrowsecurity ORDER BY 1) AS unguarded,
       EXISTS (SELECT 1 FROM pg_catalog.pg_policies
         WHERE schemaname = 'public' AND tablename = 'rxdb_change' AND policyname = 'rxdb_change_read_by_bucket') AS bucket_policy,
-      pg_catalog.to_regclass('realtime.messages') IS NOT NULL AS realtime`);
+      pg_catalog.to_regclass('realtime.messages') IS NOT NULL AS realtime,
+      ARRAY(
+        SELECT c.relname::text FROM pg_catalog.pg_class c
+        WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'v', 'm', 'p', 'S', 'f')
+          AND c.relname NOT IN (${quote(platformTables)}, 'rxdb_change_id_seq', 'rxdb_change_history_id_seq')
+          AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
+        UNION ALL
+        SELECT p.proname::text || '()' FROM pg_catalog.pg_proc p
+        WHERE p.pronamespace = 'public'::regnamespace AND p.proname NOT LIKE 'rxdb\\_%' AND p.proname <> 'update_updated_at_column'
+          AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
+        ORDER BY 1
+      ) AS others`);
   const row = rows[0] as {
     admin: boolean;
     tables: string[];
@@ -124,6 +140,7 @@ async function inventory(connection: InstallConnection): Promise<Inventory> {
     unguarded: string[];
     bucket_policy: boolean;
     realtime: boolean;
+    others: string[];
   };
   return {
     admin: row.admin,
@@ -131,7 +148,8 @@ async function inventory(connection: InstallConnection): Promise<Inventory> {
     functions: row.functions,
     unguarded: row.unguarded,
     bucketPolicy: row.bucket_policy,
-    realtime: row.realtime
+    realtime: row.realtime,
+    others: row.others
   };
 }
 
@@ -150,7 +168,13 @@ export async function detectStartPoint(connection: InstallConnection): Promise<S
       `platform marker functions ${found.functions.length}/${platformMarkers.length}`
     : 'no platform functions'
   ];
-  if (!found.admin && !found.tables.length && !found.functions.length) return { kind: 'empty', evidence };
+  if (!found.admin && !found.tables.length && !found.functions.length) {
+    if (!found.others.length) return { kind: 'empty', evidence };
+    evidence.push(
+      `public already has other objects: ${found.others.slice(0, 10).join(', ')}${found.others.length > 10 ? ', …' : ''}`
+    );
+    return { kind: 'occupied', evidence };
+  }
   if (found.admin && !found.tables.length && !found.functions.length) return { kind: 'product-only', evidence };
   if (missingTables.length) evidence.push(`missing platform tables: ${missingTables.join(', ')}`);
   if (missingFunctions.length) evidence.push(`missing platform functions: ${missingFunctions.join(', ')}`);
@@ -167,7 +191,9 @@ export async function detectStartPoint(connection: InstallConnection): Promise<S
 export class InstallRefused extends Error {
   constructor(readonly startPoint: StartPoint) {
     const remedy =
-      startPoint.kind === 'product-only' ?
+      startPoint.kind === 'occupied' ?
+        'public is not empty: the system tables script grants every table and sequence in public to anon and authenticated; install into an empty Supabase project'
+      : startPoint.kind === 'product-only' ?
         'This database only has the product migrations: the platform SQL is not added in place (the system tables script would grant on the existing Admin objects); rebuild from an empty database (D-31)'
       : 'The platform objects are half installed: the system tables script is not run again; rebuild from an empty database, or recover a database where the system tables script ran again by mistake in the handbook order (production grants first, then the product migrations, then compare the data)';
     super(

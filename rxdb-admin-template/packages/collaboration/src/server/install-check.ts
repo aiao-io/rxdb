@@ -19,8 +19,12 @@ import type { InstallConnection } from './install.js';
 
 /** 核对的角色：访客、登录账号与协作专用角色。 */
 export const checkedRoles = Object.freeze(['anon', 'authenticated', 'admin_collaboration']);
-/** 产品迁移覆盖的平台函数：核对它们的定义是产品的版本。 */
-export const productOverrides = Object.freeze(['rxdb_caller_grants()', 'rxdb_caller_buckets()']);
+/** 产品迁移覆盖的平台函数：核对它们的定义是产品的版本（授权函数、分区函数与变更历史的编辑判定）。 */
+export const productOverrides = Object.freeze([
+  'rxdb_caller_grants()',
+  'rxdb_caller_buckets()',
+  'rxdb_caller_can_edit(p_namespace text, p_entity text, p_row jsonb)'
+]);
 
 const tablePrivileges = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'];
 const sequencePrivileges = ['USAGE', 'SELECT', 'UPDATE'];
@@ -113,10 +117,11 @@ export async function captureInstallSet(connection: InstallConnection): Promise<
     };
   const overrides: Record<string, string> = {};
   const overrideRows = await connection.query(`
-    SELECT p.proname || '()' AS signature, pg_catalog.md5(pg_catalog.pg_get_functiondef(p.oid)) AS digest
+    SELECT p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')' AS signature,
+      pg_catalog.md5(pg_catalog.pg_get_functiondef(p.oid)) AS digest
     FROM pg_catalog.pg_proc p
-    WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets')
-      AND p.pronargs = 0`);
+    WHERE p.pronamespace = 'public'::regnamespace
+      AND p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets', 'rxdb_caller_can_edit')`);
   for (const row of overrideRows.rows) overrides[String(row['signature'])] = String(row['digest']);
   return { functions: sortKeys(functions), relations: sortKeys(relations), policies: sortKeys(policies), overrides };
 }
