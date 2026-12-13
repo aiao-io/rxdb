@@ -31,14 +31,10 @@ function failure(type: string, message: string, status: number): Response {
   return Response.json({ type, message, status }, { status, headers: NO_STORE });
 }
 
-/** 本机回环地址：`nx dev` 的 Worker 只会在这里被访问。 */
-function isLoopback({ hostname }: URL): boolean {
-  return (
-    hostname === 'localhost' ||
-    hostname.endsWith('.localhost') ||
-    hostname === '[::1]' ||
-    /^127(?:\.\d{1,3}){3}$/.test(hostname)
-  );
+/** 本机回环地址：`nx dev` 的 Worker 只会在这里被访问；主机名末尾的点（`localhost.`）是同一个地址。 */
+function isLoopback(url: URL): boolean {
+  const host = url.hostname.replace(/\.$/, '');
+  return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(host);
 }
 
 /**

@@ -90,7 +90,9 @@ describe('开发环境密钥', () => {
     'http://127.0.0.1:8788',
     'http://127.1.2.3:8788',
     'http://[::1]:8788',
-    'http://designer.localhost:4400'
+    'http://designer.localhost:4400',
+    'http://localhost.:8788',
+    'http://designer.localhost.:4400'
   ])('本机 %s 上的 `nx dev` 允许：本地 `trigger dev` 会话会执行 run', async origin => {
     expect(await agentConfig(development, configRequest(origin)).json()).toEqual({
       enabled: true,
