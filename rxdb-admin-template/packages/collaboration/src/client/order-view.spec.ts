@@ -1,0 +1,398 @@
+import { Window } from 'happy-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { orderCopyKey } from './order-copy.js';
+import type { OrderDatabase } from './order-database.js';
+import { mountOrderPage } from './order-view.js';
+import { FakeOrderServer, MemoryOrderStore, testUuid } from './order.testing.js';
+import type { AuthSession } from './session.js';
+import { registerSpaceUnsavedSink } from './space-leave.js';
+import type { SpaceLocks } from './space-lock.js';
+import { disposeUiSdkDom, installUiSdkDom } from './ui-sdk-dom.testing.js';
+
+/**
+ * 订单页（ADMIN-US-284、ADMIN-US-287）：三端共用的原生 DOM。列表、筛选与待处理的用户订单数，详情与处理备注的可见提示，按权限与状态
+ * 显隐的入口，推送与拉取的常驻说明、离线与无权时的呈现，本机记录的未推送条数，表单的未保存输入报给工作台。
+ */
+let window: Window;
+beforeEach(async () => {
+  window = new Window({ url: 'https://app.example/orders' });
+  await installUiSdkDom(window);
+  vi.stubGlobal('document', window.document);
+  vi.stubGlobal('location', window.location);
+  vi.stubGlobal('localStorage', window.localStorage);
+});
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await disposeUiSdkDom();
+  vi.unstubAllGlobals();
+});
+
+/** 全局会话的替身：账号、在线状态与 `change` 事件。 */
+class TestSession {
+  readonly #listeners = new Set<() => void>();
+  online = true;
+  readonly auth = {};
+  constructor(readonly user: { id: string } | null = { id: 'editor' }) {}
+  databaseIdentityFor(userId: string) {
+    return { scope: 'https://team.test', subject: userId };
+  }
+  addEventListener(_type: 'change', listener: () => void) {
+    this.#listeners.add(listener);
+  }
+  removeEventListener(_type: 'change', listener: () => void) {
+    this.#listeners.delete(listener);
+  }
+  /** 会话变化（联网、断网）。 */
+  changed() {
+    for (const listener of [...this.#listeners]) listener();
+  }
+}
+
+/** Web Locks 的替身：记下持锁与放锁。 */
+function fakeLocks() {
+  const held: string[] = [];
+  const locks: SpaceLocks = {
+    request: async (name, _options, callback) => {
+      held.push(name);
+      const result = await callback(null);
+      held.splice(held.indexOf(name), 1);
+      return result;
+    }
+  };
+  return { locks, held };
+}
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+const query = (testid: string) => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+const all = (testid: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
+
+async function mount(
+  options: { store?: MemoryOrderStore; server?: FakeOrderServer; session?: TestSession; storage?: Storage } = {}
+) {
+  const server = options.server ?? new FakeOrderServer();
+  server.permissions.set('editor', ['read', 'edit']);
+  const store = options.store ?? new MemoryOrderStore(server);
+  const session = options.session ?? new TestSession();
+  const { locks, held } = fakeLocks();
+  const host = document.createElement('div');
+  document.body.append(host);
+  const opened = vi.fn(async () => Object.assign(store, { scope: {}, rxdb: {} }) as unknown as OrderDatabase);
+  const unmount = mountOrderPage(host, {
+    createOrderDatabase: vi.fn(),
+    workbench: { state: { space: { teamId: 'team', appId: 'app' } }, subscribe: () => () => undefined },
+    session: session as unknown as AuthSession,
+    storage: options.storage ?? localStorage,
+    locks,
+    open: opened,
+    send: server.send
+  });
+  await vi.waitFor(() => expect(query('orders-loading')).toBeNull());
+  return { server, store, session, host, unmount, opened, held };
+}
+
+const click = async (node: HTMLElement | null) => {
+  node!.click();
+  await settle();
+  await settle();
+};
+
+const type = (node: HTMLElement | null, value: string) => {
+  const input = node as HTMLInputElement;
+  input.value = value;
+  input.dispatchEvent(new window.Event('input', { bubbles: true }) as unknown as Event);
+};
+
+describe('订单页的入口与说明（ADMIN-US-284 AC#1、AC#13）', () => {
+  it('推送与拉取订单两个入口，旁边常驻「直接生效，不经变更请求」；页面自己显示未推送的条数', async () => {
+    const { held } = await mount();
+    expect(query('orders-page')!.querySelector('h1')!.textContent).toBe('订单');
+    expect(query('orders-push')!.textContent).toContain('推送订单');
+    expect(query('orders-pull')!.textContent).toContain('拉取订单');
+    expect(query('orders-direct-hint')!.textContent).toBe('直接生效，不经变更请求');
+    expect(query('orders-unpushed')!.dataset['count']).toBe('0');
+    expect(query('orders-empty')!.textContent).toBe('还没有订单');
+    expect(held).toEqual([`admin-collaboration-space-open:${JSON.stringify(['editor', 'team', 'app'])}`]);
+  });
+
+  it('新增一张带两条订单项的订单：标为未推送、只在此设备，条数与本机记录随之变化；推送之后写明已生效的个数', async () => {
+    const { server } = await mount();
+    await click(query('orders-create'));
+    const form = query('orders-form') as HTMLDialogElement;
+    expect(form.open).toBe(true);
+    type(query('orders-form-number'), 'A-100');
+    type(query('orders-form-amount'), '30');
+    await click(query('orders-form-item-add'));
+    await click(query('orders-form-item-add'));
+    const names = all('orders-form-item-name');
+    const prices = all('orders-form-item-price');
+    type(names[0], '甲');
+    type(prices[0], '10');
+    type(names[1], '乙');
+    type(prices[1], '20');
+    await click(query('orders-form-save'));
+    expect(query('orders-form')).toBeNull();
+    const row = query('orders-row')!;
+    expect(row.dataset).toMatchObject({ marker: 'unpushed', status: 'pending', source: 'member' });
+    expect(query('orders-marker')!.textContent).toBe('未推送，只在此设备');
+    expect(query('orders-unpushed')!.dataset['count']).toBe('1');
+    expect(query('orders-detail-facts')!.textContent).toContain('合计 30.00');
+    expect(all('orders-detail-item')).toHaveLength(2);
+    expect(JSON.parse(localStorage.getItem(orderCopyKey({ userId: 'editor', teamId: 'team', appId: 'app' }))!)).toEqual(
+      {
+        teamId: 'team',
+        appId: 'app',
+        unpushed: 1
+      }
+    );
+
+    await click(query('orders-push'));
+    expect(query('orders-summary')!.dataset).toMatchObject({ applied: '1', rejected: '0', unconfirmed: '0' });
+    expect(query('orders-summary')!.textContent).toContain('已生效 1 个，被拒 0 个，结果待确认 0 个');
+    expect(query('orders-row')!.dataset['marker']).toBe('applied');
+    expect(server.orders.size).toBe(1);
+  });
+
+  it('表单格式不对时写明原因、不记操作', async () => {
+    const { store } = await mount();
+    await click(query('orders-create'));
+    await click(query('orders-form-save'));
+    expect(query('orders-form-error')!.textContent).toBe('订单号不能为空');
+    expect(store.operations).toHaveLength(0);
+  });
+
+  it('有待拉取的变更时写明条数，拉取之前列表不自行变化（AC#2）', async () => {
+    const server = new FakeOrderServer();
+    const { store } = await mount({ server });
+    server.seed({ id: testUuid(), number: 'R-1' });
+    store.setPullable(2);
+    await settle();
+    expect(query('orders-pullable')!.dataset['count']).toBe('2');
+    expect(query('orders-row')).toBeNull();
+    await click(query('orders-pull'));
+    expect(query('orders-pullable')).toBeNull();
+    expect(all('orders-row').map(row => row.textContent)).toEqual([expect.stringContaining('R-1')]);
+  });
+
+  it('撤销与重做只作用在未推送的操作上', async () => {
+    const { store } = await mount();
+    await click(query('orders-create'));
+    type(query('orders-form-number'), 'U-1');
+    await click(query('orders-form-save'));
+    expect((query('orders-undo') as HTMLButtonElement).disabled).toBe(false);
+    await click(query('orders-undo'));
+    expect(query('orders-row')).toBeNull();
+    expect(query('orders-unpushed')!.dataset['count']).toBe('0');
+    await click(query('orders-redo'));
+    expect(query('orders-unpushed')!.dataset['count']).toBe('1');
+    expect(store.operations.map(operation => operation.state)).toEqual(['pending']);
+  });
+});
+
+describe('离线与没有编辑权（ADMIN-US-284 AC#3、AC#8、AC#10）', () => {
+  it('离线：推送与拉取停用并写明需要联网，操作照常记下', async () => {
+    const session = new TestSession();
+    session.online = false;
+    await mount({ session });
+    expect(query('orders-offline')).not.toBeNull();
+    expect((query('orders-push') as HTMLButtonElement).disabled).toBe(true);
+    expect((query('orders-pull') as HTMLButtonElement).disabled).toBe(true);
+    expect(query('orders-push-blocked')!.textContent).toContain('需要联网才能推送订单');
+    expect(query('orders-push')!.getAttribute('aria-describedby')).toBe('orders-push-blocked');
+    await click(query('orders-create'));
+    type(query('orders-form-number'), 'O-1');
+    await click(query('orders-form-save'));
+    expect(query('orders-row')!.dataset['marker']).toBe('unpushed');
+    // 联网之后不自动推送，只提示有未推送的订单操作
+    session.online = true;
+    session.changed();
+    await settle();
+    expect(query('orders-unpushed-hint')).not.toBeNull();
+    expect((query('orders-push') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('只读成员：没有新增、编辑、删除与状态动作的入口，推送停用并写明原因；读得到全部订单', async () => {
+    const server = new FakeOrderServer();
+    server.seed({ id: testUuid(), number: 'V-1', source: 'customer', customerEmail: 'v***@example.com' });
+    const store = new MemoryOrderStore(server);
+    store.granted = new Set(['read']);
+    await store.pull();
+    await mount({ server, store });
+    expect(query('orders-create')).toBeNull();
+    expect(query('orders-undo')).toBeNull();
+    expect(query('orders-readonly')!.textContent).toContain('没有编辑权');
+    expect((query('orders-push') as HTMLButtonElement).disabled).toBe(true);
+    expect(query('orders-push-blocked')!.textContent).toContain('没有编辑权，不能推送订单操作');
+    await click(query('orders-open'));
+    expect(query('orders-detail')).not.toBeNull();
+    expect(query('orders-confirm')).toBeNull();
+    expect(query('orders-note-input')).toBeNull();
+    expect(query('orders-delete')).toBeNull();
+  });
+});
+
+describe('订单管理（ADMIN-US-287 AC#1～AC#4、AC#11）', () => {
+  async function seeded(granted = ['read', 'edit']) {
+    const server = new FakeOrderServer();
+    const at = (day: number) => Date.parse(`2026-12-0${day}T00:00:00Z`);
+    const orders = {
+      member: server.seed({ id: testUuid(), number: 'M-1', placedAt: at(1) }),
+      pending: server.seed({
+        id: testUuid(),
+        number: 'C-1',
+        source: 'customer',
+        customerEmail: 'a***@example.com',
+        placedAt: at(2),
+        items: []
+      }),
+      confirmed: server.seed({
+        id: testUuid(),
+        number: 'C-2',
+        source: 'customer',
+        status: 'confirmed',
+        placedAt: at(3)
+      }),
+      completed: server.seed({
+        id: testUuid(),
+        number: 'C-3',
+        source: 'customer',
+        status: 'completed',
+        placedAt: at(4)
+      }),
+      cancelled: server.seed({
+        id: testUuid(),
+        number: 'C-4',
+        source: 'customer',
+        status: 'cancelled',
+        placedAt: at(5)
+      })
+    };
+    const store = new MemoryOrderStore(server);
+    store.granted = new Set(granted);
+    await store.pull();
+    const mounted = await mount({ server, store });
+    return { ...mounted, orders };
+  }
+
+  const select = (testid: string, value: string) => {
+    const control = query(testid) as HTMLSelectElement;
+    control.value = value;
+    control.dispatchEvent(new window.Event('change') as unknown as Event);
+  };
+  const rowOf = (id: string) =>
+    document.querySelector<HTMLElement>(`[data-testid="orders-row"][data-order-id="${id}"]`);
+  const open = (id: string) => click(rowOf(id)!.querySelector<HTMLElement>('[data-testid="orders-open"]'));
+
+  it('列表有订单号、来源、下单人、状态、合计与下单时间；按状态与来源筛选；写明待处理的用户订单有几张', async () => {
+    const { orders } = await seeded();
+    expect([...query('orders-table')!.querySelectorAll('th')].map(th => th.textContent)).toEqual([
+      '订单号',
+      '来源',
+      '下单人',
+      '状态',
+      '合计',
+      '下单时间',
+      '本机标记'
+    ]);
+    expect(all('orders-row')).toHaveLength(5);
+    const pending = rowOf(orders.pending.id)!;
+    expect([...pending.querySelectorAll('td')].slice(0, 5).map(td => td.textContent)).toEqual([
+      'C-1',
+      '用户下的',
+      'a***@example.com',
+      '待处理',
+      '0.00'
+    ]);
+    expect(rowOf(orders.member.id)!.querySelectorAll('td')[2].textContent).toBe('—');
+    expect(query('orders-pending-customers')!.dataset['count']).toBe('1');
+    select('orders-filter-status', 'cancelled');
+    expect(all('orders-row').map(row => row.dataset['orderId'])).toEqual([orders.cancelled.id]);
+    select('orders-filter-status', 'all');
+    select('orders-filter-source', 'member');
+    expect(all('orders-row').map(row => row.dataset['orderId'])).toEqual([orders.member.id]);
+  });
+
+  it('用户订单的详情写明处理备注下单的用户看得到；确认并写备注记成未推送的操作，推送之后服务端依次已确认', async () => {
+    const { orders, server } = await seeded();
+    await open(orders.pending.id);
+    expect(query('orders-note-hint')!.textContent).toBe('用户订单的处理备注，下单的用户看得到');
+    expect(query('orders-edit')).toBeNull();
+    expect(query('orders-delete')).toBeNull();
+    type(query('orders-note-input'), '今天发货');
+    await click(query('orders-confirm'));
+    expect(rowOf(orders.pending.id)!.dataset).toMatchObject({ status: 'confirmed', marker: 'unpushed' });
+    expect(query('orders-detail-note')!.textContent).toBe('处理备注：今天发货');
+    await click(query('orders-push'));
+    expect(server.orders.get(orders.pending.id)).toMatchObject({ status: 'confirmed', note: '今天发货' });
+  });
+
+  it('已完成与已取消的订单没有状态动作；已取消的用户订单对编辑者没有删除入口，持有成员管理权时才有；成员建的订单可以改、可以删', async () => {
+    const editor = await seeded();
+    await open(editor.orders.completed.id);
+    expect(query('orders-no-actions')).not.toBeNull();
+    await open(editor.orders.cancelled.id);
+    expect(query('orders-no-actions')).not.toBeNull();
+    expect(query('orders-delete')).toBeNull();
+    await open(editor.orders.member.id);
+    expect(query('orders-edit')).not.toBeNull();
+    expect(query('orders-delete')).not.toBeNull();
+    expect(query('orders-note-hint')).toBeNull();
+    editor.unmount();
+
+    const admin = await seeded(['read', 'edit', 'manage']);
+    await open(admin.orders.cancelled.id);
+    expect(query('orders-delete')).not.toBeNull();
+    expect(query('orders-confirm')).toBeNull();
+  });
+
+  it('只写处理备注要先写备注；被服务端拒绝的操作进被拒清单，核对之后移出', async () => {
+    const { orders, server } = await seeded();
+    await open(orders.confirmed.id);
+    await click(query('orders-note'));
+    expect(query('orders-notice')!.textContent).toBe('先写处理备注');
+    await click(query('orders-cancel'));
+    server.orders.set(orders.confirmed.id, { ...server.orders.get(orders.confirmed.id)!, status: 'completed' });
+    await click(query('orders-push'));
+    expect(query('orders-summary')!.dataset['rejected']).toBe('1');
+    expect(all('orders-rejected-item').map(item => item.dataset['reason'])).toEqual(['state']);
+    await click(query('orders-rejected-dismiss'));
+    expect(query('orders-rejected')).toBeNull();
+  });
+
+  it('表单里有未保存的输入时报给工作台（切换分支照契约 C07 被拦下）；关闭表单之后撤销', async () => {
+    const reports: boolean[] = [];
+    const unregister = registerSpaceUnsavedSink(dirty => reports.push(dirty));
+    const { orders } = await seeded();
+    await open(orders.member.id);
+    await click(query('orders-edit'));
+    type(query('orders-form-number'), 'M-2');
+    expect(reports.at(-1)).toBe(true);
+    await click(query('orders-form-cancel'));
+    expect(reports.at(-1)).toBe(false);
+    unregister();
+  });
+});
+
+describe('打开与卸载', () => {
+  it('卸载时关闭订单库、放开「工作台的库开着」的锁', async () => {
+    const { unmount, store, held, host } = await mount();
+    unmount();
+    await vi.waitFor(() => expect(held).toEqual([]));
+    expect(store.closed).toBe(true);
+    expect(host.childElementCount).toBe(0);
+  });
+
+  it('订单库打不开时写明原因', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountOrderPage(host, {
+      createOrderDatabase: vi.fn(),
+      workbench: { state: { space: { teamId: 'team', appId: 'app' } }, subscribe: () => () => undefined },
+      session: new TestSession() as unknown as AuthSession,
+      locks: fakeLocks().locks,
+      open: async () => {
+        throw new Error('订单库配置不正确');
+      }
+    });
+    await vi.waitFor(() => expect(query('orders-open-failed')!.textContent).toContain('订单库配置不正确'));
+  });
+});

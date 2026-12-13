@@ -48,7 +48,8 @@ describe('顶栏的账号菜单（ADMIN-US-237 AC#12）', () => {
     await render();
     const { options } = lastMount();
     expect(Object.keys(options)).not.toContain('localDataPath');
-    expect(Object.keys(options.deviceData ?? {})).toEqual(['teamDatabase']);
+    // 订单库（ADMIN-US-284 AC#12）与工作台副本一起移除
+    expect(Object.keys(options.deviceData ?? {})).toEqual(['teamDatabase', 'orderDatabase']);
   });
 
   it('侧栏模式：placement 是 sidebar，触发器带侧栏样式', async () => {

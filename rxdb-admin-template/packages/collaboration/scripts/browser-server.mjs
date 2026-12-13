@@ -263,6 +263,7 @@ try {
         confirmed
       ])),
     legacyMerge: (workspace, commitId, source) => rewriteAsLegacyMerge(owner, workspace, commitId, source),
+    customerOrders: (workspace, orders) => insertCustomerOrders(owner, workspace, orders),
     legacyAudit: async (workspace, events) => {
       const migration = (await readMigrations()).find(item => item.name === '202612060259_audit_log.sql');
       if (!migration) throw new Error('Missing audit migration');
@@ -342,5 +343,49 @@ async function serve(request, response, directory) {
     response.end(body);
   } catch {
     response.writeHead(500).end('Fixture request failed');
+  }
+}
+
+/**
+ * 用户下的订单（ADMIN-US-287 的夹具）：以迁移所有者在一个事务里写进工作台的订单表与订单项表，来源是用户、带下单人与脱敏邮箱。平台的同步
+ * 触发器照常记日志，成员在订单页拉取之后看到它们；用户端的下单命令（ADMIN-US-286）不经这里。
+ * @param {import('pg').Pool} pool 迁移所有者的连接池
+ * @param {{ teamId: string, appId: string }} workspace 工作台
+ * @param {{ id: string, number: string, amount: number, status: string, note?: string, customerId: string, customerEmail: string,
+ *   items?: { id: string, name: string, unitPrice: number, quantity: number }[] }[]} orders 订单
+ */
+async function insertCustomerOrders(pool, workspace, orders) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const order of orders) {
+      await client.query(
+        `INSERT INTO public.admin_orders (id, "teamId", "appId", number, amount, status, note, source, "customerId", "customerEmail")
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'customer', $8, $9)`,
+        [
+          order.id,
+          workspace.teamId,
+          workspace.appId,
+          order.number,
+          order.amount,
+          order.status,
+          order.note ?? null,
+          order.customerId,
+          order.customerEmail
+        ]
+      );
+      for (const item of order.items ?? [])
+        await client.query(
+          `INSERT INTO public.admin_order_items (id, "teamId", "appId", "orderId", name, "unitPrice", quantity)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [item.id, workspace.teamId, workspace.appId, order.id, item.name, item.unitPrice, item.quantity]
+        );
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
   }
 }

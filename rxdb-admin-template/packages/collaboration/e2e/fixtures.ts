@@ -89,3 +89,35 @@ export async function setQuota(
   const response = await request.get(`${fixtures}/__set-quota?${query.toString()}`, { timeout: 60_000 });
   if (!response.ok()) throw new Error(`Set quota failed: ${response.status()}`);
 }
+
+/** 夹具写入的一张用户订单（ADMIN-US-287）。 */
+export interface CustomerOrderFixture {
+  id: string;
+  number: string;
+  amount: number;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  note?: string;
+  /** 下单人：一个真实账号（角色夹具的 `extra`，不是工作台成员） */
+  customerId: string;
+  /** 下单人的脱敏邮箱 */
+  customerEmail: string;
+  items: { id: string; name: string; unitPrice: number; quantity: number }[];
+}
+
+/**
+ * 以服务端身份写入用户下的订单（`/__customer-orders`，ADMIN-US-287 的夹具）：管理端的订单命令不接受来源与下单人，用户端的下单命令归
+ * ADMIN-US-286，用例借它造出带下单人的订单。只有本机隔离栈提供。
+ */
+export async function customerOrders(
+  request: { get(url: string, options?: { timeout?: number }): Promise<{ ok(): boolean; status(): number }> },
+  workbench: RoleSpace,
+  orders: readonly CustomerOrderFixture[]
+): Promise<void> {
+  const query = new URLSearchParams({
+    teamId: workbench.teamId,
+    appId: workbench.appId,
+    orders: JSON.stringify(orders)
+  });
+  const response = await request.get(`${fixtures}/__customer-orders?${query.toString()}`, { timeout: 60_000 });
+  if (!response.ok()) throw new Error(`Customer orders failed: ${response.status()}`);
+}
