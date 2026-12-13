@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
@@ -55,6 +55,18 @@ const pushableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pushable
 const pullableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pullable-count');
 const round = async (page: Page) => Number(await syncGroup(page).getAttribute('data-sync-round'));
 const addButton = (page: Page) => editor(page).getByRole('button', { name: t('+ 新增'), exact: true });
+
+/**
+ * 元素的位置与尺寸。`boundingBox()` 不等元素可见，而这一页的清单与详情是整块重画的：`toBeVisible()` 刚过、
+ * 恰好撞上一次重画，就会量到 null（CI 上红过一次）。所以轮询到量出盒子为止，返回最后一次量到的。
+ */
+async function boxOf(locator: Locator) {
+  let box = null as Awaited<ReturnType<Locator['boundingBox']>>;
+  await expect
+    .poll(async () => (box = await locator.boundingBox()), { message: `${locator} 量不出位置（不可见）` })
+    .not.toBeNull();
+  return box!;
+}
 
 /** 经侧栏打开「我的修改」，等清单载入完。 */
 async function openMyChanges(page: Page) {
@@ -202,23 +214,23 @@ test('照 GitHub Desktop 的一页（ADMIN-US-276 AC#1、AC#2）：侧栏没有�
   // 右栏默认是第一行的字段差异；两栏左右并排
   await expect(rowsOf(page).first()).toHaveAttribute('aria-selected', 'true');
   await expect(detail(page).getByTestId('my-changes-field').first()).toBeVisible();
-  const [left, right] = await Promise.all([sidebar.boundingBox(), detail(page).boundingBox()]);
-  expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x + 1);
+  const [left, right] = await Promise.all([boxOf(sidebar), boxOf(detail(page))]);
+  expect(left.x + left.width).toBeLessThanOrEqual(right.x + 1);
   // 「隐藏相同项」在右栏顶部的最右边（不在左栏的筛选栏里）；树形 / 列表切换在筛选栏的最后一个，在「放弃修改」右边
   const hideSame = detail(page).getByTestId('my-changes-hide-same');
   await expect(hideSame).toBeVisible();
   await expect(sidebar.getByTestId('my-changes-hide-same')).toHaveCount(0);
-  const [toggle, panel] = await Promise.all([hideSame.boundingBox(), detail(page).boundingBox()]);
-  expect(panel!.x + panel!.width - (toggle!.x + toggle!.width)).toBeLessThan(40);
-  expect(toggle!.y - panel!.y).toBeLessThan(48);
+  const [toggle, panel] = await Promise.all([boxOf(hideSame), boxOf(detail(page))]);
+  expect(panel.x + panel.width - (toggle.x + toggle.width)).toBeLessThan(40);
+  expect(toggle.y - panel.y).toBeLessThan(48);
   const [discardBox, viewBox, filterBox] = await Promise.all([
-    sidebar.getByTestId('my-changes-discard').boundingBox(),
-    sidebar.getByTestId('my-changes-view-mode').boundingBox(),
-    sidebar.getByTestId('my-changes-filter').boundingBox()
+    boxOf(sidebar.getByTestId('my-changes-discard')),
+    boxOf(sidebar.getByTestId('my-changes-view-mode')),
+    boxOf(sidebar.getByTestId('my-changes-filter'))
   ]);
-  expect(discardBox!.x).toBeGreaterThanOrEqual(filterBox!.x + filterBox!.width - 1);
-  expect(viewBox!.x).toBeGreaterThanOrEqual(discardBox!.x + discardBox!.width - 1);
-  expect(Math.abs(viewBox!.y + viewBox!.height / 2 - (discardBox!.y + discardBox!.height / 2))).toBeLessThan(2);
+  expect(discardBox.x).toBeGreaterThanOrEqual(filterBox.x + filterBox.width - 1);
+  expect(viewBox.x).toBeGreaterThanOrEqual(discardBox.x + discardBox.width - 1);
+  expect(Math.abs(viewBox.y + viewBox.height / 2 - (discardBox.y + discardBox.height / 2))).toBeLessThan(2);
   // 筛选框按显示名过滤，只留匹配的行
   await fillSettled(sidebar.getByTestId('my-changes-filter'), '桌面乙');
   await expect(rowsOf(page)).toHaveCount(1);
@@ -263,14 +275,14 @@ test('筛选框连续输入（用户 2026-12-10）：一个字一个字输入，
   await expect(rowsOf(page)).toHaveCount(2);
   // 「放弃修改」与筛选框同一行、在它右边，树形 / 列表切换再在它右边（筛选栏的最后一个）；没有导出修改清单的下载按钮
   const [box, discard, viewMode] = await Promise.all([
-    filter.boundingBox(),
-    sidebar.getByTestId('my-changes-discard').boundingBox(),
-    sidebar.getByTestId('my-changes-view-mode').boundingBox()
+    boxOf(filter),
+    boxOf(sidebar.getByTestId('my-changes-discard')),
+    boxOf(sidebar.getByTestId('my-changes-view-mode'))
   ]);
-  expect(discard!.x).toBeGreaterThanOrEqual(box!.x + box!.width - 1);
-  expect(Math.abs(box!.y + box!.height / 2 - (discard!.y + discard!.height / 2))).toBeLessThan(12);
-  expect(viewMode!.x).toBeGreaterThanOrEqual(discard!.x + discard!.width - 1);
-  expect(Math.abs(box!.y + box!.height / 2 - (viewMode!.y + viewMode!.height / 2))).toBeLessThan(12);
+  expect(discard.x).toBeGreaterThanOrEqual(box.x + box.width - 1);
+  expect(Math.abs(box.y + box.height / 2 - (discard.y + discard.height / 2))).toBeLessThan(12);
+  expect(viewMode.x).toBeGreaterThanOrEqual(discard.x + discard.width - 1);
+  expect(Math.abs(box.y + box.height / 2 - (viewMode.y + viewMode.height / 2))).toBeLessThan(12);
   await expect(sidebar.getByTestId('unpushed-export')).toHaveCount(0);
   // 不写「未推送 n 项，只存在于此设备」与可能被自动清理：这页上提示要少
   await expect(page$(page).getByTestId('unpushed-device-only')).toHaveCount(0);
