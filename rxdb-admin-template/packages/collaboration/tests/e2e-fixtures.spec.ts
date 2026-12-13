@@ -127,7 +127,7 @@ describe('`?deployed=1`：接管栈上部署的那一个工作台', () => {
 });
 
 describe('清理（removeRows）', () => {
-  it('先把本轮团队主干上的商品从公开投影撤下再删主干记录；接管过部署的工作台时最后再对齐一次，随后释放接管锁', async () => {
+  it('先把本轮团队主干上的商品从公开投影撤下再删主干记录，删完再对齐一次公开投影，随后释放接管锁', async () => {
     const lock = fakeClient();
     const { fixtures } = service({ deployedTakeover: poolOf(lock) });
     const { workbench } = await fixtures.roles('/__roles?deployed=1');
@@ -146,13 +146,15 @@ describe('清理（removeRows）', () => {
     expect(lock.released).toBe(1);
   });
 
-  it('没有接管过：只撤本轮团队的商品，不对齐整个公开投影', async () => {
+  it('没有接管过（已部署目标）：同样先撤本轮团队的商品、删完再对齐，没有接管锁要释放', async () => {
     const { fixtures } = service();
     await fixtures.roles('/__roles');
     const cleanup = fakeClient();
     await fixtures.removeRows(poolOf(cleanup));
     expect(index(cleanup, 'DELETE FROM public.published_catalog_items p USING')).toBeGreaterThan(0);
-    for (const sql of publishedCatalogRepair as string[]) expect(index(cleanup, sql)).toBe(-1);
+    for (const sql of publishedCatalogRepair as string[])
+      expect(index(cleanup, sql)).toBeGreaterThan(index(cleanup, 'DELETE FROM admin_private.workspaces'));
+    expect(index(cleanup, 'pg_advisory_unlock')).toBe(-1);
   });
 
   it('库里还没有公开投影（202612130282 之前的版本）：只删团队的行', async () => {

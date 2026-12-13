@@ -574,7 +574,8 @@ export function fixtureService(options) {
   }
   /**
    * 一个事务里删本轮团队的全部行。公开投影（ADMIN-US-282）先撤本轮团队的商品：删主干记录时发布触发器只撤当时部署的那一个工作台的，
-   * 几个测试团队一起删时其余团队的公开商品会留在投影里。接管过部署的工作台时，删完再让投影对齐到之后部署的那一个（或者没有）。
+   * 几个测试团队一起删时其余团队的公开商品会留在投影里。删完再让投影对齐到之后部署的那一个（或者没有）：测试团队排第一期间（接管过、
+   * 或随机标识恰好排在前面），原来部署的那一个的公开商品已撤下，没有谁让它们回来。本来一致时对齐不写任何东西。
    * 库里还没有公开投影（202612130282 之前的版本）时只删团队的行。
    */
   async function removeTeams(client) {
@@ -591,7 +592,7 @@ export function fixtureService(options) {
       "DELETE FROM realtime.messages WHERE topic LIKE 'collab:%' AND split_part(topic, ':', 2) = ANY($1::text[])",
       [teams]
     );
-    if (catalog && takeover) for (const sql of publishedCatalogRepair) await client.query(sql);
+    if (catalog) for (const sql of publishedCatalogRepair) await client.query(sql);
     await client.query('COMMIT');
   }
   /** 释放接管锁（没有接管过时什么都不做）：清理的最后一步，调用方随后关闭连接池。 */
