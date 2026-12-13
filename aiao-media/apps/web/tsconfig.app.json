@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "rewriteRelativeImportExtensions": true
   },
   "exclude": [
     "jest.config.ts",
@@ -21,7 +24,9 @@
     "src/test-setup.ts"
   ],
   "extends": "./tsconfig.json",
-  "include": ["src/**/*.ts"],
+  "include": [
+    "src/**/*.ts"
+  ],
   "references": [
     {
       "path": "../api"
