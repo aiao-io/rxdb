@@ -10,8 +10,9 @@
  *    `supabase functions deploy`，部署后即在线），等函数的健康检查报出本次发布 ID；
  * 4. 初始化（幂等）：`admin-collaboration:bootstrap`，稳定键与已有工作区一致时返回既有团队；随后数据模式先演练再登记
  *    （`admin-collaboration:schema-dry-run`、`schema-register`，ADMIN-US-246），不能升级时停在这里；
- * 5. 构建三端产物：三个应用的 `build`；
- * 6. 发布新 release 目录：三端产物拷进 `releases/<发布 ID>/web/`，写清单 `release.json`，`staged` 指向它（预览 4513～4515）；
+ * 5. 构建三端与用户端产物：三个管理端应用与用户端（ADMIN-US-283）的 `build`；
+ * 6. 发布新 release 目录：三端产物与用户端产物拷进 `releases/<发布 ID>/web/`（用户端在 `web/storefront/`），写清单 `release.json`，
+ *    `staged` 指向它（预览 4513～4515；用户端还没有本地预演的静态服务）；
  * 7. 健康检查：函数（数据库与 Auth、发布 ID）、Supabase 各服务、三端预览（页面、前端路由、脚本、`/collaboration-api/*` 改写）；
  * 8. 原子切换 current：rename 覆盖链接，再核对三端当前版本送出的就是本次发布的页面，最后撤掉 staged。
  *
@@ -37,6 +38,7 @@ import {
   schemaFile,
   siteRoot,
   stackFile,
+  storefrontBuild,
   webBuilds
 } from './lib/paths.mjs';
 import { deployFailPoints, parseFailPoint, parseFailStep, runPipeline } from './lib/pipeline.mjs';
@@ -147,14 +149,14 @@ async function main() {
     },
     {
       n: 5,
-      name: '构建三端产物',
+      name: '构建三端与用户端产物',
       run: async context => {
         await nx([
           'run-many',
           '-t',
           'build',
           '-p',
-          'rxdb-admin-template-react,rxdb-admin-template-angular,rxdb-admin-template-vue'
+          'rxdb-admin-template-react,rxdb-admin-template-angular,rxdb-admin-template-vue,rxdb-admin-template-storefront'
         ]);
         await context.checkpoint();
       }
@@ -169,6 +171,10 @@ async function main() {
           await cp(webBuilds[framework], destination, { recursive: true });
           web[framework] = await treeDigest(destination);
         }
+        // 用户端（ADMIN-US-283）：同一个发布目录里的另一个静态产物
+        const storefront = path.join(release, 'web', 'storefront');
+        await cp(storefrontBuild, storefront, { recursive: true });
+        web.storefront = await treeDigest(storefront);
         const manifest = {
           id,
           createdAt: new Date().toISOString(),

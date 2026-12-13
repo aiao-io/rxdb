@@ -339,6 +339,11 @@
           "projects": ["rxdb-admin-template-vue"],
           "target": "serve",
           "waitFor": "ready"
+        },
+        {
+          "projects": ["rxdb-admin-template-storefront"],
+          "target": "serve",
+          "waitFor": "ready"
         }
       ],
       "options": {

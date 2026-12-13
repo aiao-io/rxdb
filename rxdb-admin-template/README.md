@@ -2,12 +2,13 @@
 
 `rxdb-admin-template` 是由 React、Angular、Vue 三个 Nx 应用共同组成的 Admin 产品模板。三个应用提供等价的用户能力和浏览器验收入口，产品需求、状态、路线图和验收记录集中在本目录的 [requirements](requirements/README.md)。
 
-| 产品组成       | Nx 项目                                                 |
-| -------------- | ------------------------------------------------------- |
-| React 应用     | [`rxdb-admin-template-react`](apps/react/README.md)     |
-| Angular 应用   | [`rxdb-admin-template-angular`](apps/angular/README.md) |
-| Vue 应用       | [`rxdb-admin-template-vue`](apps/vue/README.md)         |
-| 三端浏览器验收 | `rxdb-admin-template-fullstack-e2e`                     |
+| 产品组成       | Nx 项目                                                       |
+| -------------- | ------------------------------------------------------------- |
+| React 应用     | [`rxdb-admin-template-react`](apps/react/README.md)           |
+| Angular 应用   | [`rxdb-admin-template-angular`](apps/angular/README.md)       |
+| Vue 应用       | [`rxdb-admin-template-vue`](apps/vue/README.md)               |
+| 用户端         | [`rxdb-admin-template-storefront`](apps/storefront/README.md) |
+| 三端浏览器验收 | `rxdb-admin-template-fullstack-e2e`                           |
 
 ## 产品目录
 
@@ -24,6 +25,7 @@ rxdb-admin-template/
     ├── angular/
     ├── react/
     ├── vue/
+    ├── storefront/        # 用户端：Angular 一个页面（公开商品、购物车、我的订单），不是管理端的第四个实现
     └── fullstack-e2e/     # 三端全栈用例的 Nx 入口（用例在 packages/collaboration/e2e/）
 ```
 
@@ -53,6 +55,7 @@ pnpm nx dev rxdb-admin-template
 | ---------------------- | ------------------------------------------------------------------------- |
 | React / Angular / Vue  | <http://127.0.0.1:4206>、<http://127.0.0.1:4207>、<http://127.0.0.1:4208> |
 | 开发导航               | <http://127.0.0.1:4209/>                                                  |
+| 用户端                 | <http://127.0.0.1:4210>                                                   |
 | 协作命令服务（Node）   | <http://127.0.0.1:8088/health>                                            |
 | Supabase 网关          | <http://127.0.0.1:4500>                                                   |
 | Supabase Studio        | <http://127.0.0.1:4503>                                                   |
@@ -89,6 +92,10 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 ```
 
 产品需求不把底层公共包的完成状态当作三端产品能力已经完成。产品级故事在 [requirements/stories](requirements/stories/) 中描述用户行为、三端验收和实现归属；公共能力仍由仓库根 [requirements](../requirements/README.md) 管理。
+
+## 用户端
+
+[用户端](apps/storefront/README.md)（ADMIN-US-283、ADMIN-US-285、ADMIN-US-286）是产品的另一个应用：Angular 一个页面，有商品、购物车与我的订单三个区。访客不用登录就能看公开商品，普通用户用邮箱验证码登录之后有自己的购物车与订单；数据自动进出本机，页面没有推送、拉取、刷新入口，离线也能看、能改购物车、能结算。管理端三端不为它改动，仍然全站先登录。`pnpm nx dev rxdb-admin-template` 一并起它的开发服务器（4210，4209 是开发导航）；单独起用 `pnpm nx serve rxdb-admin-template-storefront`。
 
 ## 接入一组新业务
 
