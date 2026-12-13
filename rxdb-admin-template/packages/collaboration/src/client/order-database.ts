@@ -76,14 +76,15 @@ const replicaWrites = {
 const operationWrites = { create: { requires: 'edit' } } as const satisfies EntityPermissionOptions;
 
 /**
- * 订单库的库名：`<前缀>-o-<作用域的 80 位散列>`，与工作台副本（`<前缀>-<散列>`）分开，同样不超过 sqlite-wasm 的路径上限。
+ * 订单库的库名：`<前缀>-<作用域与「orders」的 80 位散列>`，与工作台副本（作用域的散列）不同，长度与前缀的上限都与工作台副本相同
+ * （sqlite-wasm 的路径上限容不下多一个字的前缀）。
  *
  * @param prefix - 应用的本机库名（与工作台副本同一个前缀）
  * @param scope - 用户 × 团队 × 应用
  * @returns 库名
  */
 export function orderDatabaseName(prefix: string, scope: TeamScope): string {
-  return teamDatabaseName(`${prefix}-o`, scope);
+  return teamDatabaseName(prefix, scope, 'orders');
 }
 
 /**

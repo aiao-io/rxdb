@@ -54,6 +54,8 @@ describe('订单库的配置（三端工厂共用）', () => {
     expect(options.dbName).toBe(orderDatabaseName('admin-workbench', scope));
     expect(options.dbName).not.toBe(teamDatabaseName('admin-workbench', scope));
     expect(new TextEncoder().encode(options.dbName).length).toBeLessThanOrEqual(41);
+    // 前缀的上限与工作台副本相同（20 个字节，三端里最长的是 admin-workbench-vue）
+    expect(orderDatabaseName('admin-workbench-vue1', scope)).toHaveLength(41);
     expect(options).toMatchObject({
       identity,
       context: { userId: scope.userId },
