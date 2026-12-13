@@ -543,6 +543,59 @@ test(
 );
 
 test(
+  '分区函数与授权函数经网关（PostgREST 的 rpc，真实令牌）：访客只得到 public、调用授权函数被拒；登录的非成员与邮箱未验证的成员只得到 public 与自己的 user: 区，授权函数只交给非成员自己的个人分区（读写）、对邮箱未验证的成员交出空；管理员、编辑者与只读成员另得到这个工作台的分区与自己的权限；没交出工作台分区的人拉它被拒，交出的人拉得到（ADMIN-US-281 AC#3 的网关一侧）',
+  local,
+  async ({ request }) => {
+    test.setTimeout(120_000);
+    const fixture = await roleFixture(request, 1, 'none');
+    const gateway = gatewayOf(request, fixture);
+    const workbench = teamBucket(fixture.workbench);
+    const admin = await signIn(fixture, fixture.accounts.admin);
+    const editor = await signIn(fixture, fixture.accounts.editor);
+    const viewer = await signIn(fixture, fixture.accounts.viewer);
+    const unverified = await signIn(fixture, fixture.accounts.merger);
+    const outsider = await signIn(fixture, fixture.extra[0]);
+    await unverify(request, fixture.accounts.merger);
+    const bucketsOf = async (who: Caller) => {
+      const reply = await gateway.rpc(who, 'rxdb_caller_buckets');
+      expect(reply.status, reply.text).toBe(200);
+      return reply.body;
+    };
+    const own = (who: Session) => ({ scope: userBucket(who), permissions: ['read', 'edit'] });
+
+    // 访客：分区函数只交出 public，授权函数拒绝执行
+    expect(await bucketsOf(visitor), '访客的分区').toEqual(['public']);
+    expectDenied(await gateway.rpc(visitor, 'rxdb_caller_grants'), visitor, '访客调用授权函数');
+    // 登录的非成员与邮箱未验证的成员：public 与自己的 user: 区；授权函数给非成员自己的个人分区，对邮箱未验证的成员交出空
+    expect(await bucketsOf(outsider), '登录的非成员的分区').toEqual(['public', userBucket(outsider)]);
+    expect(await bucketsOf(unverified), '邮箱未验证的成员的分区').toEqual(['public', userBucket(unverified)]);
+    expect(await grantsOf(gateway, outsider), '登录的非成员的授权').toEqual([own(outsider)]);
+    expect(await grantsOf(gateway, unverified), '邮箱未验证的成员的授权').toEqual([]);
+    for (const [label, who] of [
+      ['访客', visitor],
+      ['登录的非成员', outsider],
+      ['邮箱未验证的成员', unverified]
+    ] as const)
+      await expectBucketDenied(gateway, who, 'AdminOrder', workbench, label);
+
+    // 三名成员：另得到这个工作台的分区，授权函数交出工作台与自己的权限（角色预设），拉得到工作台分区
+    for (const [role, who] of [
+      ['admin', admin],
+      ['editor', editor],
+      ['viewer', viewer]
+    ] as const) {
+      expect(await bucketsOf(who), `${role} 的分区`).toEqual(['public', userBucket(who), workbench]);
+      expect(await grantsOf(gateway, who), `${role} 的授权`).toEqual([
+        { scope: workbench, permissions: fixture.permissions[role] },
+        own(who)
+      ]);
+      const snapshot = await pullSnapshot(gateway, who, 'AdminOrder', workbench);
+      expect(snapshot.status, `${role} 拉工作台分区：${snapshot.text}`).toBe(200);
+    }
+  }
+);
+
+test(
   '只读成员读得到全部订单，订单命令与经 REST 直写订单表都被拒；登录的非成员、邮箱未验证的成员与访客读不到订单与订单项，命令被拒，工作台分区的日志与快照按分区未授权被拒；以管理员的会话提交发起人是编辑者的建单与删除被拒；非成员用存在性探针至多得知标识是否存在（ADMIN-US-284 AC#3、AC#4、AC#5、AC#15 的绕过界面部分；ADMIN-US-281 AC#4）',
   local,
   async ({ request }) => {
