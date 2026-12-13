@@ -3,6 +3,7 @@ import { bilingual } from '../support/i18n.js';
 import type { Account } from '../support/types.js';
 import {
   addToCart,
+  autoSyncEvery,
   cartLine,
   catalogRow,
   changeProduct,
@@ -129,10 +130,73 @@ test(
   }
 );
 
-test(
-  '两台设备都离线，各自加入丙、数量不同，一台另把甲改成 2；先后联网：丙只有一行、数量是后改的那一次，甲是 2，三处一致（AC#4）',
-  bilingual,
-  async ({ page, request, browser, baseURL }) => {
+/** 第二台设备的定时周期（秒）：调成 10 分钟，用例里远等不到它。 */
+const slowPeriodSeconds = 600;
+/** 实时通知带来改动的上限：远小于 {@link slowPeriodSeconds}，又留出推送、通知、拉取与渲染的时间。 */
+const realtime = { timeout: 30_000 };
+
+test('实时通知：第二台设备的定时调成 10 分钟，第一台加入乙、把甲改成 5，第二台不做任何操作，远不到一个定时周期就显示同样的内容；对照：它当访客时公开商品改价，过了三个 5 秒的周期仍是旧价（AC#3）', async ({
+  page,
+  request,
+  browser,
+  baseURL
+}) => {
+  test.setTimeout(150_000);
+  const shop = await openShop(request, 1);
+  const [shopper] = shop.shoppers;
+  const first = await putProduct(request, shop, '甲', 10);
+  const second = await putProduct(request, shop, '乙', 20);
+  await signedIn(page, shop, shopper);
+  await addToCart(page, first);
+  await expectServerCart(request, shopper, { [first.id]: 1 });
+  const context = await browser.newContext({ baseURL });
+  try {
+    const other = await context.newPage();
+    await autoSyncEvery(other, slowPeriodSeconds);
+    // 对照（定时确实停了）：访客库没有实时通知，公开商品的改价只能靠定时拉到；开关没生效时是缺省的 5 秒一周期，15 秒里至少拉两轮、早该显示新价
+    await openStorefront(other);
+    await filterCatalog(other, shop);
+    await expect(catalogRow(other, second).getByTestId('catalog-price')).toHaveText(money(20), period);
+    await changeProduct(request, shop, second, { price: 25 });
+    await other.waitForTimeout(15_000);
+    await expect(catalogRow(other, second).getByTestId('catalog-price')).toHaveText(money(20));
+    // 同一个账号登录（整页重新载入，开关照旧）：打开时的那一轮拉到购物车
+    await signIn(other, request, shopper);
+    await filterCatalog(other, shop);
+    await expect(cartLine(other, first)).toBeVisible(period);
+    // 等打开时的那一轮与订阅频道时可能补的一轮都结束：此后第二台设备只有实时通知会触发同步
+    await other.waitForTimeout(5_000);
+    await addToCart(page, second);
+    await setQuantity(page, first, 5);
+    await expect(cartLine(other, second)).toBeVisible(realtime);
+    await expect(cartLine(other, first).getByTestId('cart-quantity')).toHaveValue('5', realtime);
+  } finally {
+    await context.close();
+  }
+});
+
+/**
+ * AC#4 的两种联网次序：第一台设备先改（加入丙、改成 4，另把甲改成 2），第二台设备后改（加入丙、改成 7）。服务端按推送的先后取值、不比
+ * 编辑时刻（集成用例 `src/server/storefront-cart.integration.spec.ts` 的 AC#4），丙取后联网的那一台：后改的一台后联网时是 7，与 AC#4
+ * 相符；后改的一台先联网时是 4，与 AC#4「数量是后改的那一次」不符，是待定的产品发现，这一条按现状断言，产品定了之后随之改。
+ */
+const reconnectOrders = [
+  {
+    title:
+      '两台设备都离线，各自加入丙、数量不同，一台另把甲改成 2；先后联网：丙只有一行、数量是后改的那一次，甲是 2，三处一致（AC#4）',
+    laterFirst: false,
+    third: 7
+  },
+  {
+    title:
+      '两台设备都离线，各自加入丙、数量不同，一台另把甲改成 2；后改的一台先联网：丙只有一行、数量是后联网（先改）的那一次，甲是 2，三处一致——按推送的先后取值，与 AC#4「数量是后改的那一次」不符（产品发现，待定）',
+    laterFirst: true,
+    third: 4
+  }
+] as const;
+
+for (const order of reconnectOrders) {
+  test(order.title, bilingual, async ({ page, request, browser, baseURL }) => {
     test.setTimeout(150_000);
     const shop = await openShop(request, 1);
     const [shopper] = shop.shoppers;
@@ -152,22 +216,28 @@ test(
       await addToCart(other.page, third);
       // 后改的那一次：第二台设备
       await setQuantity(other.page, third, 7);
-      await page.context().setOffline(false);
-      await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: 4 });
-      await other.context.setOffline(false);
-      await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: 7 });
+      if (order.laterFirst) {
+        await other.context.setOffline(false);
+        await expectServerCart(request, shopper, { [first.id]: 1, [third.id]: 7 });
+        await page.context().setOffline(false);
+      } else {
+        await page.context().setOffline(false);
+        await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: 4 });
+        await other.context.setOffline(false);
+      }
+      await expectServerCart(request, shopper, { [first.id]: 2, [third.id]: order.third });
       expect((await serverCart(request, shopper)).filter(row => row.productId === third.id)).toHaveLength(1);
       for (const device of [page, other.page]) {
         await expect(device.getByTestId('cart-line')).toHaveCount(2, period);
-        await expect(cartLine(device, third).getByTestId('cart-quantity')).toHaveValue('7', period);
+        await expect(cartLine(device, third).getByTestId('cart-quantity')).toHaveValue(String(order.third), period);
         await expect(cartLine(device, first).getByTestId('cart-quantity')).toHaveValue('2', period);
       }
     } finally {
       await page.context().setOffline(false);
       await other.context.close();
     }
-  }
-);
+  });
+}
 
 test(
   '购物车里的甲被改价：单价与合计变成新价；随后被撤下：这一行标为已下架、不计入合计、可以移除（AC#5）',

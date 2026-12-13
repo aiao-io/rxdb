@@ -434,6 +434,20 @@ export async function pauseSync(page: Page, shop: Shop): Promise<() => Promise<v
 }
 
 /**
+ * 把这一页的定时自动同步换成 `seconds` 秒一周期（用例构建的开关：用户端 `src/e2e-fixture/app-config.ts` 的
+ * `E2E_SYNC_INTERVAL_KEY`，页面载入时读一次）。在这一页每次载入之前写进 localStorage，登录之后整页重新载入也照旧；要在打开用户端之前调用。
+ *
+ * @param page - 还没打开用户端的页面
+ * @param seconds - 周期（秒，正整数）
+ */
+export async function autoSyncEvery(page: Page, seconds: number): Promise<void> {
+  await page.addInitScript(
+    value => localStorage.setItem('storefront-e2e.sync-interval-seconds', value),
+    String(seconds)
+  );
+}
+
+/**
  * 让服务端对这一页不可达（Supabase 的全部请求失败）。
  *
  * @returns 恢复
