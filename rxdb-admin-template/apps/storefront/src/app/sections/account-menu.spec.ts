@@ -73,6 +73,19 @@ describe('退出账号（ADMIN-US-285 AC#9、ADMIN-US-286 AC#23）', () => {
     expect(byTestId(element, 'logout-dialog')).toBeNull();
   });
 
+  it('没能确认购物车的修改是否都已同步（本机的待推清单读不出来）：照样要确认，写明这一点而不是写 0 项', async () => {
+    const store = fakeStore({ cartChanges: null, checkouts: 1, cancels: 0 });
+    const { fixture, element } = await render(store);
+    byTestId(element, 'sign-out')?.click();
+    await vi.waitFor(() => expect(store.logoutCheck).toHaveBeenCalledTimes(1));
+    await fixture.whenStable();
+    expect(byTestId(element, 'logout-dialog')).not.toBeNull();
+    expect(text(byTestId(element, 'logout-cart-unknown'))).toBe('没能确认购物车的修改是否都已同步');
+    expect(byTestId(element, 'logout-cart')).toBeNull();
+    expect(text(byTestId(element, 'logout-checkouts'))).toBe('1 张待提交的订单');
+    expect(store.logout).not.toHaveBeenCalled();
+  });
+
   it('英文界面：确认框里的数量按单复数写', async () => {
     const store = fakeStore({ cartChanges: 1, checkouts: 0, cancels: 2 });
     const { fixture, element } = await render(store, 'en-US');
@@ -81,5 +94,15 @@ describe('退出账号（ADMIN-US-285 AC#9、ADMIN-US-286 AC#23）', () => {
     await fixture.whenStable();
     expect(text(byTestId(element, 'logout-cart'))).toBe('1 cart change is not saved yet');
     expect(text(byTestId(element, 'logout-cancels'))).toBe('2 cancellations are waiting to be sent');
+  });
+
+  it('英文界面：没能确认购物车的修改是否都已同步', async () => {
+    const store = fakeStore({ cartChanges: null, checkouts: 0, cancels: 0 });
+    const { fixture, element } = await render(store, 'en-US');
+    byTestId(element, 'sign-out')?.click();
+    await vi.waitFor(() => expect(store.logoutCheck).toHaveBeenCalledTimes(1));
+    await fixture.whenStable();
+    expect(text(byTestId(element, 'logout-cart-unknown'))).toBe('Couldn’t confirm that all cart changes are saved');
+    expect(store.logout).not.toHaveBeenCalled();
   });
 });

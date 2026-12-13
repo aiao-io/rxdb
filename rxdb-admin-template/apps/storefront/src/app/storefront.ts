@@ -2,7 +2,7 @@ import { type RxDB, type RxDBIdentity, type UUID } from '@aiao/rxdb';
 import { SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES } from '@aiao/rxdb-adapter-sqlite-wasm';
 import type { SupabaseSession } from '@aiao/rxdb-adapter-supabase/session';
 import { computed, Injectable, signal } from '@angular/core';
-import { filter, firstValueFrom, pairwise, startWith, type Subscription } from 'rxjs';
+import { filter, firstValueFrom, pairwise, startWith, timeout, type Subscription } from 'rxjs';
 import { appConfig } from './app-config';
 import {
   createUserDatabase,
@@ -72,6 +72,15 @@ const storageKeys = {
 };
 
 const ALL = { combinator: 'and' as const, rules: [] };
+
+/**
+ * 现查本机待推清单最多等多久（毫秒）。
+ *
+ * @remarks
+ * 本机的待推查询失败时，平台的 `pushableHistories$` 只报错、不发出结果，流也不结束，要等别的写入触发重查才有下文；
+ * 不设上限的话，一轮同步（以及排在它后面的每一次请求）与退出前的检查都会一直等下去。正常时这次查询在毫秒级完成。
+ */
+export const UNPUSHED_READ_TIMEOUT_MS = 5000;
 
 /** 同步结果里的失败：平台把逐仓库的失败放在 `failures` 里，不一定抛错。 */
 function assertSynced(result: { readonly failures: readonly { readonly error?: unknown }[]; readonly error?: Error }) {
@@ -387,7 +396,7 @@ export class Storefront {
    *
    * @remarks
    * 页面不等购物车的改动写完（数量框的事件里是 `void store.setQuantity(...)`）：刚改完就点退出时那次写入可能还没落库，不等它
-   * 就数不到它，退出会不经确认丢掉它。
+   * 就数不到它，退出会不经确认丢掉它。本机的待推清单读不出来时购物车修改数是未知（null），照样要确认，不当成 0 直接退出。
    *
    * @returns 要确认时是会丢失的东西；不用确认时为 null
    */
@@ -576,7 +585,8 @@ export class Storefront {
    * - 推送之前先拉取购物车，两台设备离线各改同一行时数量取编辑时刻靠后的那一次，与联网的先后无关（ADMIN-US-285 AC#4，见 `#pushCart`）。
    *   拉取失败时这一轮不推送，按推送失败处理。
    * - 在线结算之前先等购物车的改动推上去（ADMIN-US-286 技术笔记）：推送失败、而购物车还有没推上去的改动时这一轮不提交订单，
-   *   免得订单与购物车各说各的；购物车没有待推的改动时照常提交（下单与取消是另外的服务端函数，不经日志同步）。
+   *   免得订单与购物车各说各的；购物车没有待推的改动时照常提交（下单与取消是另外的服务端函数，不经日志同步）。本机的待推清单
+   *   读不出来时按还有没推上去的改动处理，同样不提交。
    * - 最后再拉一次整个个人分区：带回提交之后的订单副本与结算清掉的购物车行。
    */
   async #userRound(user: OpenUser, reconnect: boolean): Promise<void> {
@@ -623,10 +633,18 @@ export class Storefront {
    *
    * @remarks
    * 平台的 `pushableHistories$` 在订阅时查询（用户端别处不订阅它，每次都是现查）；不读 `pushableCount$`：它在写入之后才异步刷新，
-   * 刚写完时读到的可能还是写入之前的数。
+   * 刚写完时读到的可能还是写入之前的数。查询失败时那条流不发出也不结束，所以最多等 {@link UNPUSHED_READ_TIMEOUT_MS}。
+   *
+   * @returns 待推的项数；读不出来（查询出错、超时没有结果、库已关掉）时为 null，数目未知，调用方按「可能有」处理
    */
-  async #unpushedCartChanges(user: OpenUser): Promise<number> {
-    return (await firstValueFrom(user.rxdb.versionManager.pushableHistories$)).length;
+  async #unpushedCartChanges(user: OpenUser): Promise<number | null> {
+    try {
+      const pushable = user.rxdb.versionManager.pushableHistories$.pipe(timeout({ first: UNPUSHED_READ_TIMEOUT_MS }));
+      return (await firstValueFrom(pushable)).length;
+    } catch (error) {
+      console.warn('[storefront] the unpushed cart changes could not be read', error);
+      return null;
+    }
   }
 
   /** 用户库里已有订单副本的订单。 */

@@ -1,11 +1,11 @@
 import type { RxDBIdentity } from '@aiao/rxdb';
-import { BehaviorSubject, defer, map, of, Subject, type Observable } from 'rxjs';
+import { BehaviorSubject, defer, map, NEVER, of, Subject, throwError, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appConfig } from './app-config';
 import { cartRowId } from './model/cart-row-id';
 import type { CheckoutLine } from './model/entities';
 import type { CommandResult } from './model/operation-queue';
-import { Storefront } from './storefront';
+import { Storefront, UNPUSHED_READ_TIMEOUT_MS } from './storefront';
 
 /** 数据层换成内存里的假实现：页面模型的编排（启动、自动同步的一轮、购物车动作、退出）照真的跑。 */
 const mocks = vi.hoisted(() => ({
@@ -113,7 +113,8 @@ class FakeTable {
  *
  * @remarks
  * 待推数像平台一样分两种读法：`pushableHistories$` 每次订阅现查（购物车表还没推上去的写入），`pushableCount$` 是写入之后
- * 才异步刷新的流，这里一直停在 0（刷新还没赶上）。关掉库之后落库的写入失败。
+ * 才异步刷新的流，这里一直停在 0（刷新还没赶上）。关掉库之后落库的写入失败。单测可以把 `pushableHistories$` 换掉，
+ * 模拟本机的待推查询失败（平台只报错、不发出，流也不结束）。
  */
 function fakeRxdb(table: (entity: unknown) => FakeTable) {
   const cart = () => table('CartItem');
@@ -473,6 +474,57 @@ describe('两台设备离线各改同一行，数量取后改的那一次（ADMI
     await settled(target);
     expect(serverOrders).toHaveLength(1);
     expect(target.sync().unreachable).toBe(false);
+  });
+});
+
+describe('本机的待推清单读不出来：一轮同步与退出都不一直等下去', () => {
+  /**
+   * 本机的待推查询失败时平台的 `pushableHistories$`：只报错、不发出，流也不结束（一直等到别的写入触发重查）。
+   *
+   * @returns 订阅了几次
+   */
+  function stuckPushable(user: ReturnType<typeof fakeRxdb>): { count: number } {
+    const reads = { count: 0 };
+    user.versionManager.pushableHistories$ = defer(() => {
+      reads.count++;
+      return NEVER;
+    });
+    return reads;
+  }
+
+  it('推送失败、待推清单迟迟读不出来：按购物车还有没推上去的改动处理，不提交订单；这一轮照常结束、状态为暂时连不上', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const { store: target } = await signedInWithLamp();
+    const [user] = opened;
+    const reads = stuckPushable(user);
+    const pulls = user.syncManager.pull.mock.calls.length;
+    user.syncManager.pullRepository.mockResolvedValueOnce({ failures: [{ error: new Error('fetch failed') }] });
+    const checkout = target.checkout([lampLine]);
+    await vi.waitFor(() => expect(reads.count).toBe(1));
+    await vi.advanceTimersByTimeAsync(UNPUSHED_READ_TIMEOUT_MS);
+    await settled(target);
+    await checkout;
+    expect(session.client.rpc.mock.calls.filter(([name]) => name === 'storefront_place_order')).toHaveLength(0);
+    expect(target.operations().map(item => item.state)).toEqual(['queued']);
+    expect(target.sync().unreachable).toBe(true);
+    // 这一轮其余的步骤照常：个人分区照样拉取
+    expect(user.syncManager.pull).toHaveBeenCalledTimes(pulls + 1);
+  });
+
+  it('退出前待推清单迟迟读不出来：不一直等，要确认、写明没能确认购物车的修改是否都已同步', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const { store: target } = await signedInWithLamp();
+    const reads = stuckPushable(opened[0]);
+    const check = target.logoutCheck();
+    await vi.waitFor(() => expect(reads.count).toBe(1));
+    await vi.advanceTimersByTimeAsync(UNPUSHED_READ_TIMEOUT_MS);
+    await expect(check).resolves.toEqual({ cartChanges: null, checkouts: 0, cancels: 0 });
+  });
+
+  it('退出前现查待推清单出错：同样要确认，不让退出报错', async () => {
+    const { store: target } = await signedInWithLamp();
+    opened[0].versionManager.pushableHistories$ = throwError(() => new Error('local query failed'));
+    await expect(target.logoutCheck()).resolves.toEqual({ cartChanges: null, checkouts: 0, cancels: 0 });
   });
 });
 
