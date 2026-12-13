@@ -8,8 +8,10 @@ import type { InstallConnection } from './install.js';
  *
  * 把库里的 `public` 与登记的基线（`supabase/install-baseline.json`，由一次干净的安装生成）逐项比对：
  * - 平台对象齐全、没有多出来的表与函数（测试夹具、demo 的 SQL 都会多出对象）；
- * - 授权函数 `rxdb_caller_grants()` 与分区函数 `rxdb_caller_buckets()` 是产品迁移的版本；
+ * - 授权函数 `rxdb_caller_grants()`、分区函数 `rxdb_caller_buckets()` 与变更历史的编辑判定 `rxdb_caller_can_edit()` 是产品迁移的版本；
  * - 访客、登录账号与专用角色能执行的函数、对每张表与视图的权限与基线一致；
+ * - 每张表与视图上的触发器（含产品挂在平台日志表上的 `admin_reject_branch_log`、`admin_guard_pushed_log`）在、生效、调用的函数
+ *   与触发时机不变；
  * - 每张表的行级安全开关与策略（含 Realtime 消息表上的频道策略）与基线一致。
  * 有偏差时逐表、逐函数、逐角色指出；空列表才算通过。
  *
@@ -40,6 +42,12 @@ export interface RelationEntry {
   rls: boolean;
   privileges: Record<string, string[]>;
 }
+/** 一个触发器：调用的函数、触发时机（`pg_trigger.tgtype`）与是否生效。 */
+export interface TriggerEntry {
+  function: string;
+  type: number;
+  enabled: boolean;
+}
 /** 一条策略：命令、角色与条件的摘要。 */
 export interface PolicyEntry {
   command: string;
@@ -51,8 +59,10 @@ export interface PolicyEntry {
 export interface InstallSnapshot {
   functions: Record<string, FunctionEntry>;
   relations: Record<string, RelationEntry>;
+  /** `public` 里表与视图上的触发器，键是「表.触发器」。 */
+  triggers: Record<string, TriggerEntry>;
   policies: Record<string, PolicyEntry>;
-  /** 产品覆盖的两个函数的定义摘要（md5）。 */
+  /** 产品覆盖的三个函数的定义摘要（md5）。 */
   overrides: Record<string, string>;
 }
 /** 登记的基线：快照加一段说明。 */
@@ -101,6 +111,18 @@ export async function captureInstallSet(connection: InstallConnection): Promise<
     }
     relations[String(row['relname'])] = { kind, rls: row['rls'] === true, privileges };
   }
+  const triggers: Record<string, TriggerEntry> = {};
+  const triggerRows = await connection.query(`
+    SELECT c.relname || '.' || t.tgname AS key, t.tgfoid::regprocedure::text AS function, t.tgtype AS type,
+      t.tgenabled <> 'D' AS enabled
+    FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+    WHERE c.relnamespace = 'public'::regnamespace AND NOT t.tgisinternal`);
+  for (const row of triggerRows.rows)
+    triggers[String(row['key'])] = {
+      function: String(row['function']),
+      type: Number(row['type']),
+      enabled: row['enabled'] === true
+    };
   const policies: Record<string, PolicyEntry> = {};
   const policyRows = await connection.query(`
     SELECT schemaname || '.' || tablename || ':' || policyname AS key, cmd, roles::text[] AS roles,
@@ -123,7 +145,13 @@ export async function captureInstallSet(connection: InstallConnection): Promise<
     WHERE p.pronamespace = 'public'::regnamespace
       AND p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets', 'rxdb_caller_can_edit')`);
   for (const row of overrideRows.rows) overrides[String(row['signature'])] = String(row['digest']);
-  return { functions: sortKeys(functions), relations: sortKeys(relations), policies: sortKeys(policies), overrides };
+  return {
+    functions: sortKeys(functions),
+    relations: sortKeys(relations),
+    triggers: sortKeys(triggers),
+    policies: sortKeys(policies),
+    overrides
+  };
 }
 
 function sortKeys<T>(record: Record<string, T>): Record<string, T> {
@@ -188,6 +216,18 @@ function compareRelations(baseline: InstallSnapshot, actual: InstallSnapshot, ou
       out.push(`extra table or view ${name} (not in the install set: test fixtures, demo SQL or made by hand)`);
 }
 
+function compareTriggers(baseline: InstallSnapshot, actual: InstallSnapshot, out: string[]): void {
+  for (const [key, expected] of Object.entries(baseline.triggers)) {
+    const found = actual.triggers[key];
+    if (!found) out.push(`missing trigger ${key}`);
+    else if (expected.enabled && !found.enabled) out.push(`trigger ${key} is disabled`);
+    else if (JSON.stringify(found) !== JSON.stringify(expected)) out.push(`trigger ${key} differs from the baseline`);
+  }
+  for (const key of Object.keys(actual.triggers))
+    if (!baseline.triggers[key])
+      out.push(`extra trigger ${key} (not in the install set: test fixtures, demo SQL or made by hand)`);
+}
+
 function comparePolicies(baseline: InstallSnapshot, actual: InstallSnapshot, out: string[]): void {
   for (const [key, expected] of Object.entries(baseline.policies)) {
     const found = actual.policies[key];
@@ -202,6 +242,7 @@ export function compareInstallSet(baseline: InstallSnapshot, actual: InstallSnap
   const out: string[] = [];
   compareFunctions(baseline, actual, out);
   compareRelations(baseline, actual, out);
+  compareTriggers(baseline, actual, out);
   comparePolicies(baseline, actual, out);
   return out;
 }

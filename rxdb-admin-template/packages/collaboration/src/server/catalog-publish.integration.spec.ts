@@ -32,6 +32,7 @@ const admin = person('catalog-admin');
 const editor = person('catalog-editor');
 const reviewer = person('catalog-reviewer');
 const merger = person('catalog-merger');
+const viewer = person('catalog-viewer');
 const outsider = person('catalog-outsider');
 const deployed = { teamId: `0${randomUUID().slice(1)}`, appId: 'assets' };
 const second = { teamId: `f${randomUUID().slice(1)}`, appId: 'assets' };
@@ -86,6 +87,22 @@ const notifications = async () =>
     (await db.pool.query("SELECT count(*) AS n FROM realtime.messages WHERE topic LIKE 'rxdb:changes:bucket:public%'"))
       .rows[0].n
   );
+/** public 分区通知的内容（只带元数据：命名空间、实体、记录标识、类型、分支、推送方、时间与分区）。 */
+const noticePayloads = async () =>
+  (
+    await db.pool.query<{ payload: { changes: Record<string, unknown>[] } }>(
+      "SELECT payload FROM realtime.messages WHERE topic = 'rxdb:changes:bucket:public' AND extension = 'broadcast'"
+    )
+  ).rows.flatMap(row => row.payload.changes);
+/** 以某个身份读 public 分区的快照（平台的分区快照入口），结果是 JSON 文本。 */
+const publicSnapshot = async (who: Identity | 'anon') => {
+  const outcome = await as(
+    who,
+    "SELECT public.rxdb_pull_bucket_snapshot('public', 'PublishedCatalogItem', 'public')::text AS snapshot"
+  );
+  if (outcome.error) throw new Error(outcome.error);
+  return String(outcome.rows?.[0]['snapshot']);
+};
 
 /**
  * 在分支上改主干商品、送审、生成候选：返回合并需要的三个标识。`edit` 拿到主干记录的副本，返回改后的记录。
@@ -161,7 +178,7 @@ async function as(who: Identity | 'anon', sql: string, values: unknown[] = []) {
 
 beforeAll(async () => {
   db = await startTestDatabase({ name: 'admin-catalog-publish', poolSize: 8 });
-  await registerUsers(db, [admin, editor, reviewer, merger, outsider]);
+  await registerUsers(db, [admin, editor, reviewer, merger, viewer, outsider]);
   schema = parseSchemaManifest(
     JSON.parse(await readFile(new URL('../../../../schema/collaboration-schema.json', import.meta.url), 'utf8'))
   );
@@ -193,6 +210,7 @@ beforeAll(async () => {
   await join(editor, 'editor');
   await join(reviewer, 'reviewer');
   await join(merger, 'merger');
+  await join(viewer, 'viewer');
 }, 180_000);
 afterAll(async () => {
   await db?.stop();
@@ -319,6 +337,38 @@ describe('改可见范围、删除与只改成本价（AC#4、AC#5、AC#9）', (
     expect(added).toEqual([expect.objectContaining({ type: 'DELETE', entityId: id })]);
   });
 
+  it('同一个记录标识从商品换成别的实体（主干上一行的实体变了）：投影里这一行随之消失，public 分区多一条只有标识的移除事件', async () => {
+    const id = randomUUID();
+    await change(deployed, records => ({
+      ...records,
+      [id]: item({ name: '换实体', category: '杂货', price: 5, visibility: 'public' })
+    }));
+    const logs = await publicLogs();
+    // 在一个事务里以迁移所有者改主干那一行的实体（合并把一条记录换成别的实体时落库就是这一种写法），看完回滚，主干不留夹具
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        "UPDATE public.shared_records SET entity = 'Asset' WHERE team_id = $1 AND app_id = $2 AND record_id = $3",
+        [deployed.teamId, deployed.appId, id]
+      );
+      const left = await client.query('SELECT 1 FROM public.published_catalog_items WHERE id = $1', [id]);
+      expect(left.rowCount).toBe(0);
+      const added = await client.query(
+        `SELECT type, "entityId", patch, "inversePatch", "beforeData", "afterData" FROM public.rxdb_change
+         WHERE bucket = 'public' AND id > $1 ORDER BY id`,
+        [logs.at(-1)?.id ?? 0]
+      );
+      expect(added.rows).toEqual([
+        { type: 'DELETE', entityId: id, patch: null, inversePatch: null, beforeData: null, afterData: null }
+      ]);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+    expect((await projection()).map(row => row.id)).toContain(id);
+  });
+
   it('只改内部商品的成本价、只改公开商品的成本价：主干是新值；投影那一行连同时间戳不变，public 分区没有新日志与通知', async () => {
     const pub = randomUUID();
     const internal = randomUUID();
@@ -441,6 +491,11 @@ describe('记录标识与数据模式（AC#7、AC#8）', () => {
         )
       );
       expect(outcome, String(fields.name)).toBeInstanceOf(CollaborationError);
+      // 拒绝来自数据模式检查：候选的最终结果检查不通过，逐条指出这条记录的哪个字段
+      expect((outcome as CollaborationError).code, String(fields.name)).toBe('checks');
+      expect((outcome as CollaborationError).details['checks'], String(fields.name)).toContainEqual(
+        expect.objectContaining({ recordId: id, field: fields.name === '越界' ? 'visibility' : 'price' })
+      );
       expect((await mainline(deployed)).records[id], String(fields.name)).toBeUndefined();
     }
     const missing = randomUUID();
@@ -450,6 +505,37 @@ describe('记录标识与数据模式（AC#7、AC#8）', () => {
     }));
     expect((await mainline(deployed)).records[missing]).toBeDefined();
     expect((await projection()).find(row => row.id === missing)).toBeUndefined();
+  });
+});
+
+describe('公开商品的售价放不进投影（评审）', () => {
+  it('公开商品的售价超出投影的范围（10 位整数、2 位小数）：合并被拒并写明原因，不是要求重试的服务错误；同价的内部商品照常合并，改成公开时同样被拒', async () => {
+    const huge = 12345678901;
+    const pub = randomUUID();
+    const before = { mainline: await mainline(deployed), projection: await projection() };
+    const rejected = await failure(
+      prepare(admin, deployed, records => ({
+        ...records,
+        [pub]: item({ name: '天价', category: '杂货', price: huge, visibility: 'public' })
+      })).then(prepared => merge(admin, deployed, prepared))
+    );
+    expect(rejected).toBeInstanceOf(CollaborationError);
+    expect(rejected).toMatchObject({ code: 'invalid', details: { reason: 'price-range' } });
+    expect({ mainline: await mainline(deployed), projection: await projection() }).toEqual(before);
+    const internal = randomUUID();
+    await change(deployed, records => ({
+      ...records,
+      [internal]: item({ name: '天价样品', category: '杂货', price: huge, visibility: 'internal' })
+    }));
+    expect((await mainline(deployed)).records[internal]?.fields['price']).toBe(huge);
+    const toPublic = await failure(
+      change(deployed, records => ({
+        ...records,
+        [internal]: item({ ...records[internal].fields, visibility: 'public' })
+      }))
+    );
+    expect(toPublic).toMatchObject({ code: 'invalid', details: { reason: 'price-range' } });
+    expect((await mainline(deployed)).records[internal]?.fields['visibility']).toBe('internal');
   });
 });
 
@@ -512,14 +598,21 @@ describe('并发与发布范围（AC#15、AC#17）', () => {
       const winner = outcomes[0] === 'ok' ? 'deployed' : 'second';
       if (winner === 'second') expect(await mainline(deployed)).toEqual(before.deployed);
       else expect(await mainline(second)).toEqual(before.second);
+      // 成功一方的商品在它的主干上原样
+      const kept = (await mainline(winner === 'deployed' ? deployed : second)).records[id];
+      expect(kept?.fields['name']).toBe(winner === 'deployed' ? '并发甲' : '并发乙');
       const published = (await projection()).some(row => row.id === id);
       expect(published).toBe(winner === 'deployed' && first === 'public');
+      // public 分区的日志：失败的一方没有写下任何一条；只有部署的工作台赢、又是公开时多一条它的新增
+      const added = (await publicLogs()).slice(before.logs.length);
+      expect(added).toEqual(published ? [expect.objectContaining({ type: 'INSERT', entityId: id })] : []);
     }
   );
 
-  it('第二个工作台的公开商品只进它自己的主干，不进投影与 public 分区；把它塞进投影再重跑修复，它被移除、其余行与时间戳不变', async () => {
+  it('第二个工作台的公开商品只进它自己的主干，不进投影、快照、public 分区的日志与通知；把它塞进投影再重跑修复，它被移除、其余行与时间戳不变', async () => {
     const id = randomUUID();
     const logs = await publicLogs();
+    const notices = await notifications();
     await change(second, records => ({
       ...records,
       [id]: item({ name: '遗留区', category: '杂货', price: 1, visibility: 'public' })
@@ -527,6 +620,9 @@ describe('并发与发布范围（AC#15、AC#17）', () => {
     expect((await mainline(second)).records[id]).toBeDefined();
     expect((await projection()).find(row => row.id === id)).toBeUndefined();
     expect((await publicLogs()).slice(logs.length).filter(log => log.entityId === id)).toEqual([]);
+    expect(await notifications()).toBe(notices);
+    expect(JSON.stringify(await noticePayloads())).not.toContain(id);
+    for (const who of [outsider, 'anon'] as const) expect(await publicSnapshot(who)).not.toContain(id);
     // 以迁移所有者把它塞进投影，重跑产品迁移：按差集移除，其余的行与时间戳不变
     const others = await projection();
     await db.pool.query(
@@ -642,9 +738,9 @@ describe('存量冲突（AC#16）', () => {
 });
 
 describe('写不进与对外看不到（AC#11、AC#12 的数据库层）', () => {
-  it('管理员、登录的非成员与访客对公开投影的插入、更新、删除都被拒或命中 0 行', async () => {
+  it('管理员、只读成员、登录的非成员与访客对公开投影的插入、更新、删除都被拒或命中 0 行', async () => {
     const before = await projection();
-    for (const who of [admin, outsider, 'anon'] as const) {
+    for (const who of [admin, viewer, outsider, 'anon'] as const) {
       const insert = await as(
         who,
         "INSERT INTO public.published_catalog_items (id, name, category, price) VALUES (gen_random_uuid(), 'x', 'y', 1)"
@@ -659,38 +755,150 @@ describe('写不进与对外看不到（AC#11、AC#12 的数据库层）', () =>
     expect(await projection()).toEqual(before);
   });
 
-  it('登录的非成员与访客：投影没有成本价一列；从未公开的商品不在投影与 public 日志里；存在性探针对登录账号回答不存在、对访客拒绝', async () => {
+  it('经平台的推送入口（rxdb_mutations 的插入、修改、删除）与批量写入口（rxdb_batch_upsert / update / delete）指向公开投影：全部被拒或命中 0 行，投影与 public 日志不变', async () => {
+    const target = randomUUID();
+    await change(deployed, records => ({
+      ...records,
+      [target]: item({ name: '守门', category: '杂货', price: 9, visibility: 'public' })
+    }));
+    const before = { projection: await projection(), logs: await publicLogs() };
+    const at = new Date().toISOString();
+    const fresh = randomUUID();
+    const logOf = (entityId: string, type: string, extra: Record<string, unknown>) => ({
+      namespace: 'public',
+      entity: 'PublishedCatalogItem',
+      schema: 'public',
+      table: 'published_catalog_items',
+      entityId,
+      type,
+      branchId: 'main',
+      clientId: `catalog-spec-${randomUUID().slice(0, 8)}`,
+      localId: 1,
+      createdAt: at,
+      updatedAt: at,
+      ...extra
+    });
+    const row = { id: fresh, name: '伪造', category: '杂货', price: 0, createdAt: at, updatedAt: at };
+    const table = [{ schema: 'public', table: 'published_catalog_items' }];
+    const pushes = {
+      insert: {
+        upserts: [{ ...table[0], data: [row] }],
+        changes: [logOf(fresh, 'INSERT', { patch: row, inversePatch: null })]
+      },
+      update: {
+        updates: [{ ...table[0], data: [{ id: target, price: 0, updatedAt: at }] }],
+        changes: [logOf(target, 'UPDATE', { patch: { price: 0 }, inversePatch: { price: 9 } })]
+      },
+      delete: {
+        deletes: [{ ...table[0], ids: [target] }],
+        changes: [logOf(target, 'DELETE', { patch: null, inversePatch: { rxdb_bucket: 'public' } })]
+      }
+    };
+    for (const who of [admin, viewer, outsider, 'anon'] as const) {
+      for (const [kind, payload] of Object.entries(pushes)) {
+        const pushed = await as(
+          who,
+          'SELECT public.rxdb_mutations($1::jsonb, $2::jsonb, $3::jsonb, true, $4::jsonb, true) AS r',
+          [
+            JSON.stringify('upserts' in payload ? payload.upserts : []),
+            JSON.stringify('deletes' in payload ? payload.deletes : []),
+            JSON.stringify(payload.changes),
+            JSON.stringify('updates' in payload ? payload.updates : [])
+          ]
+        );
+        const receipts = (pushed.rows?.[0]?.['r'] as { entity_results?: { status: string }[] } | undefined)
+          ?.entity_results;
+        // 要么整批报错（访客没有执行权），要么这一条按记录被拒
+        const verdict = pushed.error === undefined ? receipts?.map(receipt => receipt.status) : 'error';
+        expect([['rejected'], 'error'], `${String(who)} ${kind}: ${JSON.stringify(pushed)}`).toContainEqual(verdict);
+      }
+      const batches = [
+        [
+          "SELECT public.rxdb_batch_upsert('published_catalog_items', 'public', $1::jsonb) AS r",
+          [JSON.stringify([row])]
+        ],
+        [
+          "SELECT public.rxdb_batch_update('published_catalog_items', 'public', $1::jsonb) AS r",
+          [JSON.stringify([{ id: target, price: 0 }])]
+        ],
+        ["SELECT public.rxdb_batch_delete('published_catalog_items', 'public', $1::text[]) AS r", [[target]]]
+      ] as const;
+      for (const [sql, values] of batches) {
+        const outcome = await as(who, sql, [...values]);
+        const verdict = outcome.error === undefined ? outcome.rows?.[0]?.['r'] : 'error';
+        expect([0, [], 'error'], `${String(who)} ${sql}: ${JSON.stringify(outcome)}`).toContainEqual(verdict);
+      }
+    }
+    expect({ projection: await projection(), logs: await publicLogs() }).toEqual(before);
+  });
+
+  it('甲从未公开、乙改为内部、丙公开过已删除：登录的非成员与访客读投影没有成本价一列，三者都不在投影与快照里；日志只留乙与丙公开期间的事件与一条移除事件，两条移除事件除标识外没有差别；日志、快照与通知里没有工作台标识与字段内容；探针对登录账号回答不存在、对访客拒绝', async () => {
     const never = randomUUID();
     const unpublished = randomUUID();
+    const deleted = randomUUID();
+    const names = { never: '从未公开', unpublished: '曾公开', deleted: '已删除' };
     await change(deployed, records => ({
       ...records,
-      [never]: item({ name: '从未公开', category: '杂货', price: 1, visibility: 'internal' }),
-      [unpublished]: item({ name: '曾公开', category: '杂货', price: 1, visibility: 'public' })
+      [never]: item({ name: names.never, category: '机密分类', price: 1, cost: 77, visibility: 'internal' }),
+      [unpublished]: item({ name: names.unpublished, category: '机密分类', price: 1, cost: 77, visibility: 'public' }),
+      [deleted]: item({ name: names.deleted, category: '机密分类', price: 1, cost: 77, visibility: 'public' })
     }));
     await change(deployed, records => ({
-      ...records,
+      ...Object.fromEntries(Object.entries(records).filter(([key]) => key !== deleted)),
       [unpublished]: item({ ...records[unpublished].fields, visibility: 'internal' })
     }));
+    const three = [never, unpublished, deleted];
     for (const who of [outsider, 'anon'] as const) {
       expect((await as(who, 'SELECT cost FROM public.published_catalog_items')).error, String(who)).toMatch(
         /column "cost" does not exist/
       );
-      const rows = (await as(who, 'SELECT id::text FROM public.published_catalog_items')).rows ?? [];
-      expect(
-        rows.map(row => row['id']),
-        String(who)
-      ).not.toContain(never);
-      expect(
-        rows.map(row => row['id']),
-        String(who)
-      ).not.toContain(unpublished);
+      const rows = ((await as(who, 'SELECT id::text FROM public.published_catalog_items')).rows ?? []).map(
+        row => row['id']
+      );
+      const snapshot = await publicSnapshot(who);
+      for (const id of three) {
+        expect(rows, String(who)).not.toContain(id);
+        expect(snapshot, String(who)).not.toContain(id);
+      }
+      for (const secret of [deployed.teamId, second.teamId, '"cost"', '机密分类', ...Object.values(names)])
+        expect(snapshot, `${String(who)} ${secret}`).not.toContain(secret);
     }
-    const logs = await publicLogs();
-    expect(logs.filter(log => log.entityId === never)).toEqual([]);
-    const traces = logs.filter(log => log.entityId === unpublished);
-    expect(traces.at(-1)).toMatchObject({ type: 'DELETE', afterData: null });
-    const probe = "SELECT public.rxdb_existing_ids('published_catalog_items', 'public', ARRAY[$1, $2]::text[]) AS ids";
-    expect((await as(outsider, probe, [never, unpublished])).rows).toEqual([{ ids: [] }]);
-    expect((await as('anon', probe, [never, unpublished])).error).toMatch(/permission denied/);
+    // 日志：只有类型、分区、实体名与记录标识，不带任何字段内容
+    const { rows: logs } = await db.pool.query<Record<string, unknown>>(
+      `SELECT "entityId", type, bucket, entity, namespace, "branchId", patch, "inversePatch", "beforeData", "afterData"
+       FROM public.rxdb_change WHERE bucket = 'public' ORDER BY id`
+    );
+    expect(logs.filter(log => log['entityId'] === never)).toEqual([]);
+    for (const id of [unpublished, deleted]) {
+      const events = logs.filter(log => log['entityId'] === id);
+      expect(events.map(log => log['type'])).toEqual(['INSERT', 'DELETE']);
+      for (const event of events)
+        expect(event).toMatchObject({ patch: null, inversePatch: null, beforeData: null, afterData: null });
+    }
+    const removal = (id: string) => {
+      const event = logs.filter(log => log['entityId'] === id).at(-1) as Record<string, unknown>;
+      return { ...event, entityId: '<id>' };
+    };
+    expect(removal(unpublished)).toEqual(removal(deleted));
+    const everything = JSON.stringify(logs) + JSON.stringify(await noticePayloads());
+    for (const secret of [deployed.teamId, second.teamId, '机密分类', ...Object.values(names)])
+      expect(everything, secret).not.toContain(secret);
+    // 登录的非成员订阅 public 分区的通知：读得到的通知同样只有元数据，没有从未公开的甲
+    const subscribed = await as(
+      outsider,
+      "SELECT payload FROM realtime.messages WHERE topic = 'rxdb:changes:bucket:public' AND extension = 'broadcast'"
+    );
+    const received = (subscribed.rows ?? []).flatMap(
+      row => (row['payload'] as { changes: Record<string, unknown>[] }).changes
+    );
+    expect(received.length).toBeGreaterThan(0);
+    expect(JSON.stringify(received)).not.toContain(never);
+    for (const notice of received)
+      expect(Object.keys(notice).sort()).toEqual(
+        ['branchId', 'bucket', 'clientId', 'createdAt', 'entity', 'entityId', 'namespace', 'type'].sort()
+      );
+    const probe = `SELECT public.rxdb_existing_ids('published_catalog_items', 'public', $1::text[]) AS ids`;
+    expect((await as(outsider, probe, [three])).rows).toEqual([{ ids: [] }]);
+    expect((await as('anon', probe, [three])).error).toMatch(/permission denied/);
   });
 });

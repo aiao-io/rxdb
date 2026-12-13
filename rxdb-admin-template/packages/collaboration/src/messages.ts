@@ -170,6 +170,8 @@ export const collaborationEnglish: Record<string, string> = {
   名称必须唯一: 'The name must be unique',
   商品的记录标识已被别的工作台占用: 'This product record ID is already used by another workbench',
   '商品的记录标识必须是规范的小写 UUID': 'Product record IDs must be canonical lowercase UUIDs',
+  '公开商品的售价超出范围：最多 10 位整数、2 位小数':
+    'The price of a public product is out of range: at most 10 integer digits and 2 decimals',
   关联记录不存在: 'The referenced record does not exist',
   日期不能为空: 'The date is required',
   必须为文本: 'A text value is required',

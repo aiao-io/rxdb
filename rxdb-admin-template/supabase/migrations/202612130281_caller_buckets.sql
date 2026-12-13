@@ -2,12 +2,15 @@
 -- 安装集加入平台的日志同步 SQL（ADMIN-US-281）：分区函数的覆盖与登记同步的辅助步骤
 -- ============================================
 -- Admin 的库按安装清单先装平台的日志同步 SQL（docker/sql 的 01、02、04 与生产权限脚本），再装全部产品迁移
--- （协作包 src/server/install.ts）。库里只有 Admin 一个部署方，所以按平台的扩展方式覆盖两个函数，各只有一处定义：
+-- （协作包 src/server/install.ts）。库里只有 Admin 一个部署方，所以按平台的扩展方式覆盖三个函数，各只有一处定义：
 -- - 授权函数 rxdb_caller_grants()：在 202611290001 里（ADMIN-US-224），不另起迁移覆盖；
--- - 分区函数 rxdb_caller_buckets()：在本迁移里。平台的分区日志、快照与私有频道都按它判定调用者能读哪些分区。
+-- - 分区函数 rxdb_caller_buckets()：在本迁移里。平台的分区日志、快照与私有频道都按它判定调用者能读哪些分区；
+-- - 变更历史的编辑判定 rxdb_caller_can_edit()：在 202612130286 里（订单副本的变更历史不对用户开放）。
 --
--- 平台 SQL 重跑之后两个函数都回到平台默认（02 换回分区函数，04 换回授权函数），成员随即失去工作台的授权与分区：
--- 只少权限，不多权限。每次发布的安装步骤在平台 SQL 之后紧接着全量重跑产品迁移，两个覆盖随之恢复。
+-- 平台 SQL 重跑之后三个函数都回到平台默认（02 换回分区函数，04 换回授权函数与编辑判定）。这一段不是只少权限：成员失去工作台的
+-- 授权与分区，但平台默认的授权函数不核对邮箱验证，邮箱未验证的账号拿到自己个人分区的读写（能写购物车）；平台默认的编辑判定把
+-- 订单副本的变更历史交给用户，看得到处理订单的成员。所以安装步骤升级时在平台 SQL 的同一个事务里按原样重建这三个函数
+-- （install.ts），提交之后不会出现平台默认的版本，之后再全量重跑产品迁移；手工只跑平台 SQL 的部署方要紧接着重跑产品迁移。
 --
 -- 分区键就是作用域键 team:<团队 ID>:app:<应用 ID>，与授权函数同口径（成员启用、带 read、邮箱已验证）。
 -- 必须用 plpgsql 并让访客先返回：授权函数不给访客执行权，写成 SQL 函数时访客调用分区函数会直接得到权限错误，
@@ -133,8 +136,14 @@ CREATE OR REPLACE TRIGGER admin_reject_branch_log BEFORE INSERT OR UPDATE ON pub
 
 -- 推送入口写下的日志只收调用者自己的购物车（安全评审复核）：平台的推送对「删除一条不存在的行」照样记日志，实体与分区取自客户端，
 -- 任何登录账号都能借它往 public、别的工作台或别人的个人分区写一条删除，让拉取主干的客户端删掉还在的商品或订单。推送期间
--- （rxdb_mutations 在事务内设置 rxdb.sync_enabled）写下的日志，Admin 只认一种：public 命名空间的 CartItem、调用者自己的 user: 分区；
--- 推送写下的删除另计入购物车的写入次数（与增改共用每分钟的上限）。数据库自己的触发器与命令写下的日志不经推送，不受影响。
+-- （rxdb_mutations 在事务内设置 rxdb.sync_enabled）写下的日志，Admin 只认一种：public 命名空间的 CartItem、调用者自己的 user: 分区。
+-- 数据库自己的触发器与命令写下的日志不经推送，不受影响。
+-- 推送写下的删除计入购物车的写入次数（与增改共用每分钟的上限）：
+-- - 真的删掉了一行：购物车表上的删除触发器（202612130285 的 count_cart_delete）在业务写里数过、超限时按记录拒绝，这里按事务级设置
+--   admin.cart_counted_deletes 跳过，不再数一次；
+-- - 删的行已经不在（空删除）：不改任何数据，平台照样当成功并在推送的最后一步记日志，这一步已经没法按记录拒绝，只能整批失败。
+--   这里照样计数，但只有窗里的次数超过「每分钟上限加行数上限」才拒绝：合法的客户端一批里最多只有行数上限那么多条已经不在
+--   服务端的行，按记录计数的增删改又在每分钟上限处就被拒，碰不到这条线；只有反复推空删除刷日志才会走到。
 CREATE OR REPLACE FUNCTION admin_private.guard_pushed_log()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -149,17 +158,15 @@ BEGIN
     OR NEW.bucket IS DISTINCT FROM 'user:' || auth.uid()::text THEN
     RAISE EXCEPTION 'pushed changes may only touch the caller''s own cart' USING ERRCODE = '42501';
   END IF;
-  IF NEW.type = 'DELETE' AND pg_catalog.to_regclass('admin_private.cart_limits') IS NOT NULL THEN
-    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('admin-cart:' || auth.uid()::text, 0));
-    EXECUTE 'SELECT max_writes_per_minute FROM admin_private.cart_limits WHERE singleton' INTO v_limit;
-    EXECUTE 'INSERT INTO admin_private.cart_writes AS w (user_id, window_start, writes)
-      VALUES ($1, pg_catalog.date_trunc(''minute'', pg_catalog.now()), 1)
-      ON CONFLICT (user_id) DO UPDATE SET
-        writes = CASE WHEN w.window_start = EXCLUDED.window_start THEN w.writes + 1 ELSE 1 END,
-        window_start = EXCLUDED.window_start
-      RETURNING w.writes' INTO v_writes USING auth.uid();
+  IF NEW.type = 'DELETE' AND pg_catalog.to_regprocedure('admin_private.tally_cart_write(uuid)') IS NOT NULL
+    AND pg_catalog.strpos(
+      COALESCE(pg_catalog.current_setting('admin.cart_counted_deletes', true), ''), ',' || NEW."entityId" || ','
+    ) = 0 THEN
+    EXECUTE 'SELECT max_writes_per_minute + max_rows FROM admin_private.cart_limits WHERE singleton' INTO v_limit;
+    v_writes := admin_private.tally_cart_write(auth.uid());
     IF v_writes > v_limit THEN
-      RAISE EXCEPTION 'cart writes are limited to % per minute', v_limit USING ERRCODE = '42501', DETAIL = 'cart-rate';
+      RAISE EXCEPTION 'cart deletes of missing rows are limited to % per minute', v_limit
+        USING ERRCODE = '42501', DETAIL = 'cart-rate';
     END IF;
   END IF;
   RETURN NEW;

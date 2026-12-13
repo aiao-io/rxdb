@@ -14,6 +14,8 @@
 -- - 商品的记录标识跨工作台唯一，由主干记录表上的部分唯一索引保证（内部商品同样占用标识），触发器里的查询只为给出可读的原因。
 -- - 只有名称、分类、售价或可见范围变了才写投影：只改成本价的合并不写公开日志、不广播，也不与订单命令排队。
 -- - 可见范围缺失或不是 public 时不公开；从公开改为内部与删除，在对外一侧是同一种移除（public 分区日志只留记录标识）。
+-- - 投影的售价是 numeric(12, 2)：公开商品的售价按两位小数取整之后放不进去（绝对值到 100 亿）时拒绝合并，原因 price-range
+--   （数据模式只限非负，不限上界；内部商品不进投影，照常合并）。
 -- 拒绝以 SQLSTATE ZA282 报出（仓储把它转成可读的合并失败，不当成并发冲突重试）。可重复执行。
 BEGIN;
 
@@ -130,6 +132,10 @@ BEGIN
   -- 旧行是部署的工作台的商品：新行不再公开（删除、改为内部、换成别的实体）时从投影移除
   IF TG_OP <> 'INSERT' AND OLD.entity = 'CatalogItem' AND admin_private.canonical_uuid(OLD.record_id) THEN
     v_old_in_scope := OLD.team_id = v_deployed.team_id AND OLD.app_id = v_deployed.app_id;
+  END IF;
+  IF v_new_public AND pg_catalog.abs(pg_catalog.round((NEW.fields ->> 'price')::numeric, 2)) >= 10000000000 THEN
+    RAISE EXCEPTION 'catalog item price does not fit the public catalog: %', NEW.record_id
+      USING ERRCODE = 'ZA282', DETAIL = 'price-range';
   END IF;
   IF v_new_public THEN
     -- 只在公开字段变化时写：名称、分类、售价都没变就不动投影，不写公开日志、不广播

@@ -332,6 +332,7 @@ describe('全量重跑不回退（AC#10）', () => {
     );
   });
 
+  // 全量重跑两轮产品迁移、每个文件之后核对一遍：机器忙时远超默认的 20 秒
   it('在每个定义读取判定的文件提交之后暂停：另一条连接上邮箱未验证的成员读不到、频道判定拒绝，只读成员读到的不变；中途中止之后同样', async () => {
     const watcher = new pg.Pool({ ...db.connection, user: 'postgres', max: 2 });
     try {
@@ -366,7 +367,7 @@ describe('全量重跑不回退（AC#10）', () => {
       // 补完中止的那一轮
       await rerunProductMigrations(db.pool);
     }
-  });
+  }, 180_000);
 });
 
 describe('邮箱通过验证之后（AC#4）', () => {

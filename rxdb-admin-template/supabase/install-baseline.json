@@ -1,5 +1,5 @@
 {
-  "$comment": "ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、策略与两个产品覆盖。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异",
+  "$comment": "ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、触发器、策略与三个产品覆盖。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异",
   "functions": {
     "admin_audit_page(p_team_id text, p_app_id text, p_before bigint, p_limit integer, p_pr_id text, p_thread_id text, p_actions text[], p_actor_id text)": {
       "executableBy": ["authenticated"],
@@ -727,6 +727,208 @@
         "anon": [],
         "admin_collaboration": []
       }
+    }
+  },
+  "triggers": {
+    "admin_audit_events.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_candidates.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_comments.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_commits.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_invitations.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_members.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_notifications.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_order_items.admin_order_items_workspace_immutable": {
+      "function": "admin_private.order_workspace_immutable()",
+      "type": 19,
+      "enabled": true
+    },
+    "admin_order_items.rxdb_sync_trigger": {
+      "function": "rxdb_log_change_trigger()",
+      "type": 29,
+      "enabled": true
+    },
+    "admin_order_items.rxdb_timestamp_trigger": {
+      "function": "rxdb_update_timestamp_trigger()",
+      "type": 19,
+      "enabled": true
+    },
+    "admin_orders.admin_orders_workspace_immutable": {
+      "function": "admin_private.order_workspace_immutable()",
+      "type": 19,
+      "enabled": true
+    },
+    "admin_orders.rxdb_sync_trigger": {
+      "function": "rxdb_log_change_trigger()",
+      "type": 29,
+      "enabled": true
+    },
+    "admin_orders.rxdb_timestamp_trigger": {
+      "function": "rxdb_update_timestamp_trigger()",
+      "type": 19,
+      "enabled": true
+    },
+    "admin_prs.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_receipts.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_reviews.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_schemas.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_task_comparisons.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_tasks.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_threads.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "admin_workspaces.reject_write": {
+      "function": "admin_private.reject_projection_write()",
+      "type": 93,
+      "enabled": true
+    },
+    "published_catalog_items.rxdb_sync_trigger": {
+      "function": "rxdb_log_change_trigger()",
+      "type": 29,
+      "enabled": true
+    },
+    "published_catalog_items.rxdb_timestamp_trigger": {
+      "function": "rxdb_update_timestamp_trigger()",
+      "type": 19,
+      "enabled": true
+    },
+    "rxdb_branch.update_rxdb_branch_updated_at": {
+      "function": "update_updated_at_column()",
+      "type": 19,
+      "enabled": true
+    },
+    "rxdb_change.admin_guard_pushed_log": {
+      "function": "admin_private.guard_pushed_log()",
+      "type": 7,
+      "enabled": true
+    },
+    "rxdb_change.admin_reject_branch_log": {
+      "function": "admin_private.reject_branch_log()",
+      "type": 23,
+      "enabled": true
+    },
+    "rxdb_change.rxdb_change_broadcast": {
+      "function": "rxdb_change_broadcast()",
+      "type": 4,
+      "enabled": true
+    },
+    "rxdb_change.rxdb_change_rotate_backend_id": {
+      "function": "rxdb_rotate_backend_id()",
+      "type": 32,
+      "enabled": true
+    },
+    "rxdb_change.rxdb_change_serialize_append": {
+      "function": "rxdb_change_serialize_append()",
+      "type": 6,
+      "enabled": true
+    },
+    "rxdb_change.rxdb_change_strip_bucket_payload": {
+      "function": "rxdb_strip_bucket_change_payload()",
+      "type": 23,
+      "enabled": true
+    },
+    "rxdb_change.update_rxdb_change_updated_at": {
+      "function": "update_updated_at_column()",
+      "type": 19,
+      "enabled": true
+    },
+    "shared_records.check_catalog_item": {
+      "function": "admin_private.check_catalog_item()",
+      "type": 23,
+      "enabled": true
+    },
+    "shared_records.publish_catalog_item": {
+      "function": "admin_private.publish_catalog_item()",
+      "type": 29,
+      "enabled": true
+    },
+    "storefront_cart_items.check_cart_quantity": {
+      "function": "admin_private.check_cart_quantity()",
+      "type": 23,
+      "enabled": true
+    },
+    "storefront_cart_items.count_cart_delete": {
+      "function": "admin_private.count_cart_delete()",
+      "type": 9,
+      "enabled": true
+    },
+    "storefront_cart_items.count_cart_write": {
+      "function": "admin_private.count_cart_write()",
+      "type": 21,
+      "enabled": true
+    },
+    "storefront_cart_items.rxdb_sync_trigger": {
+      "function": "rxdb_log_change_trigger()",
+      "type": 29,
+      "enabled": true
+    },
+    "storefront_cart_items.rxdb_timestamp_trigger": {
+      "function": "rxdb_update_timestamp_trigger()",
+      "type": 19,
+      "enabled": true
+    },
+    "storefront_my_orders.rxdb_sync_trigger": {
+      "function": "rxdb_log_change_trigger()",
+      "type": 29,
+      "enabled": true
+    },
+    "storefront_my_orders.rxdb_timestamp_trigger": {
+      "function": "rxdb_update_timestamp_trigger()",
+      "type": 19,
+      "enabled": true
     }
   }
 }
