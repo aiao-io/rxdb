@@ -396,6 +396,21 @@ describe('失去查看权时锁定（ADMIN-US-284 AC#11）', () => {
     expect(query('orders-empty')).not.toBeNull();
   });
 
+  it('同一个标签页里换了账号：关掉上一个账号的订单库，按新账号打开它自己的（看不到上一个账号未推送的操作）', async () => {
+    const { session, store, opened } = await mount();
+    await createOrder('S-9');
+    Object.assign(session, { user: { id: 'admin' } });
+    session.changed();
+    await vi.waitFor(() => expect(opened).toHaveBeenCalledTimes(2));
+    expect(store.closed).toBe(true);
+    expect(opened.mock.calls[1]).toMatchObject([
+      expect.anything(),
+      { userId: 'admin', teamId: 'team', appId: 'app' },
+      { subject: 'admin' },
+      expect.anything()
+    ]);
+  });
+
   it('工作台副本的授权里没有查看权：同样锁定；不在工作台里时不打开订单库', async () => {
     const { workbench, store } = await mount();
     workbench.set({ permissions: [] });
