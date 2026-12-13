@@ -27,13 +27,13 @@
 覆盖登记来自 `scripts/ai-review/ai-review.mjs status`，没有手动编辑覆盖状态文件。
 
 - 必审单元：6996
-- 已覆盖：201
-- 尚未覆盖：6795
-- 尚未覆盖代码行：1370680
+- 已覆盖：292
+- 尚未覆盖：6704
+- 尚未覆盖代码行：1357241
 - 被工具排除：379 个二进制文件
 - 全范围 `complete`：`false`
 
-已覆盖表示实际阅读并核对了冻结快照中的源码、配置或测试文件。未覆盖单元没有被标记为通过，也没有使用空的 `findings: []` 代替阅读。
+已覆盖表示实际阅读并核对了冻结快照中的源码、配置或测试文件。`domain` 与 `rxdb-plugin-working-tree` 已完成本轮清单，其他项目按表格和剩余清单持续补审。未覆盖单元没有被标记为通过，也没有使用空的 `findings: []` 代替阅读。
 
 ## 已登记问题
 
@@ -67,7 +67,7 @@
 | `aiao-media-supabase-functions` | 7 / 7 | 0 | 是 | 已完成源码与测试核对 |
 | `aiao-media-admin` | 4 / 60 | 56 | 否 | 已核对数据库隔离、配置库建库、分支展示核心 |
 | `aiao-media` | 1 / 174 | 173 | 否 | 已核对 relay 任务客户端，Web 应用主体待补 |
-| `domain`（`@aiao-media/domain`） | 11 / 14 | 3 | 否 | 已核对领域实体、同步计划与指纹契约，剩余 3 个测试文件 |
+| `domain`（`@aiao-media/domain`） | 14 / 14 | 0 | 是 | 已完成领域实体、同步计划、指纹契约和测试文件核对 |
 | `aiao-model-design-api` | 16 / 16 | 0 | 是 | 已完成 API 源码与测试核对 |
 | `aiao-model-design-web` | 8 / 227 | 219 | 否 | 已核对 AI 会话、分支、写入、守卫与设计器入口，登记 2 个 P1 |
 | `aiao-model-design-agent` | 0 / 36 | 36 | 否 | 尚未覆盖 |
@@ -78,7 +78,7 @@
 | `aiao-bom` | 8 / 230 | 222 | 否 | 已核对草稿、版本、快照、查询索引与场景批处理核心 |
 | `rxdb` | 0 / 75 | 75 | 否 | 尚未覆盖 |
 | `rxdb-model` | 0 / 56 | 56 | 否 | 尚未覆盖 |
-| `rxdb-plugin-working-tree` | 0 / 88 | 88 | 否 | 尚未覆盖 |
+| `rxdb-plugin-working-tree` | 88 / 88 | 0 | 是 | 已完成源码、测试、公开入口、交换子路径、构建配置与 README 核对，未发现新增问题 |
 | `rxdb-admin-template` | 0 / 323 | 323 | 否 | 尚未覆盖 |
 | `aiao-desktop` | 0 / 1096 | 1096 | 否 | 尚未覆盖 |
 | `aiao-desktop-web` | 0 / 1071 | 1071 | 否 | 尚未覆盖 |
@@ -200,6 +200,11 @@ pnpm nx run rxdb:build --output-style=static
 pnpm nx run bom-workspace:build --output-style=static
 ```
 
+工作树包测试结果。
+
+- `rxdb-plugin-working-tree:test`：94 个测试文件通过，1585/1585 测试通过，语句覆盖率 95.88%、分支覆盖率 90.47%、函数覆盖率 97.49%、行覆盖率 97.00%
+- Nx 将该任务标记为 flaky，但任务本身已通过，当前没有把并发标记当成业务失败
+
 本轮模型设计测试结果。
 
 - `aiao-model-design-api` 2 个测试文件，80/80 通过
@@ -211,5 +216,6 @@ pnpm nx run bom-workspace:build --output-style=static
 
 - 评审基于冻结快照 `f291a9f5978706ad18a54c3488e35c8df93b8057`。GitHub fetch 曾出现 HTTP/2 framing error，后续继续使用该快照，避免把远端变动混入当前结论。
 - PGMQ 当前是默认关闭的 PoC，没有接入生产 `local-first-worker.ts`，本轮没有把它登记为生产缺陷。
+- 范围外线索：`packages/rxdb-plugin-working-tree/src/working-tree/raw-write-judgment.ts` 中的 `words.includes('set_config')` 在基线与冻结快照之间没有变化，未作为本轮问题登记。
 - 本分支没有修改业务代码，只新增评审记录、覆盖登记和评审报告。
 - Draft PR 保持草稿状态，评审覆盖与问题记录会继续追加。
