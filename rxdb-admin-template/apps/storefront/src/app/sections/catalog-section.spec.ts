@@ -133,6 +133,17 @@ describe('商品区的状态（ADMIN-US-283 AC#1、AC#4、AC#5、AC#7）', () =>
     expect(button('a')?.disabled).toBe(false);
   });
 
+  it.each(['zh-CN', 'en-US'])(
+    '「加入购物车」的可访问名称含按钮上看得见的文字（WCAG 2.5.3 名称含标签，axe label-content-name-mismatch）：%s',
+    async locale => {
+      const fixture = await render(fakeStore({ products: [lamp] }), locale);
+      const button = byTestId(fixture.nativeElement as HTMLElement, 'add-to-cart');
+      expect(text(button)).not.toBe('');
+      expect(button?.getAttribute('aria-label')).toContain(text(button));
+      expect(button?.getAttribute('aria-label')).toContain(lamp.name);
+    }
+  );
+
   it('英文界面：同样的状态写成英文', async () => {
     const fixture = await render(fakeStore({ products: [] }), 'en-US');
     const element = fixture.nativeElement as HTMLElement;

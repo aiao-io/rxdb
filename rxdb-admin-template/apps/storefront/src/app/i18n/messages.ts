@@ -136,7 +136,7 @@ export const storefrontEnMessages: Record<StorefrontMessageKey, string> = {
   'catalog.category': 'Category',
   'catalog.price': 'Price',
   'catalog.add': 'Add to cart',
-  'catalog.addNamed': 'Add “{name}” to cart',
+  'catalog.addNamed': 'Add to cart: “{name}”',
   'catalog.signInToAdd': 'Sign in first to add products to your cart',
   'cart.title': 'Cart',
   'cart.signedOut': 'Sign in to get your own cart. It’s the same cart on every device you sign in on.',
