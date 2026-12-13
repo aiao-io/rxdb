@@ -357,10 +357,19 @@ describe('授权变了不用刷新（ADMIN-US-284 AC#10、AC#17、AC#20）', () 
 
 describe('失去查看权时锁定（ADMIN-US-284 AC#11）', () => {
   it('移出工作台：订单库关掉、订单不展示，写明已锁定；重新加入并在线验证之后解锁，未推送的订单操作仍在', async () => {
+    const reports: boolean[] = [];
+    const unregister = registerSpaceUnsavedSink(dirty => reports.push(dirty));
     const { workbench, store, opened, held } = await mount();
     await createOrder('X-1');
+    // 锁定时打开着的表单里的输入不保留（同工作台副本被移出时，ADMIN-US-233 AC#4）
+    await click(query('orders-create'));
+    type(query('orders-form-number'), 'X-2');
+    expect(reports.at(-1)).toBe(true);
     workbench.set({ space: null });
     await vi.waitFor(() => expect(query('orders-locked')).not.toBeNull());
+    expect(query('orders-form')).toBeNull();
+    expect(reports.at(-1)).toBe(false);
+    unregister();
     expect(store.closed).toBe(true);
     expect(query('orders-table')).toBeNull();
     expect(query('orders-push')).toBeNull();

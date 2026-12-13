@@ -744,9 +744,16 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     );
   };
 
-  /** 失去查看权、离开工作台或换了账号：关掉订单库（未推送的订单操作留在库里），页面写明已锁定。 */
+  /**
+   * 失去查看权、离开工作台或换了账号：关掉订单库（未推送的订单操作留在库里），页面写明已锁定。打开着的表单与处理备注里的输入不保留
+   * （同工作台副本被移出时，ADMIN-US-233 AC#4）。
+   */
   const lock = async () => {
     locked = true;
+    host.querySelector<HTMLDialogElement>('dialog[data-testid="orders-form"]')?.close();
+    page.note = null;
+    page.selected = null;
+    setDirty(false);
     await close();
     render();
     follow();
