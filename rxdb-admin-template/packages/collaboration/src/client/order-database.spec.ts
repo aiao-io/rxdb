@@ -155,6 +155,11 @@ describe('打开订单库', () => {
     expect(grants.requests).toContain('rpc:rxdb_caller_grants');
     expect(database.grantsStatus()).toBe('known');
     expect(database.permits('edit')).toBe(true);
+    // 授权函数另交出调用者自己的个人分区（ADMIN-US-285）：快照照收，订单库只按工作台判定
+    expect(database.rxdb.grants.snapshot.grants).toEqual([
+      { scope: teamAccessScope(scope), permissions: ['edit', 'read'] },
+      { scope: `user:${scope.userId}`, permissions: ['edit', 'read'] }
+    ]);
     const server = new FakeOrderServer({ teamId: scope.teamId, appId: scope.appId });
     server.caller = scope.userId;
     server.permissions.set(scope.userId, ['read', 'edit']);
@@ -190,6 +195,8 @@ describe('打开订单库', () => {
     await database.refreshGrants();
     expect(changes).toHaveBeenCalledTimes(1);
     expect(database.permits('edit')).toBe(false);
+    // 个人分区上的 edit 一直都在（ADMIN-US-285），不让订单操作可记
+    expect(database.rxdb.grants.snapshot.has(`user:${scope.userId}`, 'edit')).toBe(true);
     await database.refreshGrants();
     expect(changes).toHaveBeenCalledTimes(1);
     grants.set(['read', 'edit']);
