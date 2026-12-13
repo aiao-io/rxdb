@@ -11,6 +11,9 @@
  */
 import {
   cloneEntityClasses,
+  ENTITY_LOCAL_CREATE_EVENT,
+  ENTITY_LOCAL_REMOVE_EVENT,
+  ENTITY_LOCAL_UPDATE_EVENT,
   getEntityAccessScope,
   getEntityMetadata,
   getEntityPermission,
@@ -216,6 +219,9 @@ const isReplica = (entity: EntityType): boolean =>
     operation => getEntityPermission(getEntityMetadata(entity), operation) === 'system'
   );
 
+/** 本地写入事件：实体新建、修改与删除成功之后各发一次。 */
+const writeEvents = [ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_UPDATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT] as const;
+
 /** 读全部行用的查询。 */
 const everything = { where: { combinator: 'and' as const, rules: [] } };
 
@@ -319,13 +325,14 @@ function rxdbOrderStore(
       ]);
       return { orders: orders.map(orderOf), items: items.map(itemOf), operations: operations.map(operationOf) };
     },
+    // 订单库的本地写入（记下、推送的结果、撤销；另一个标签页经跨标签页网关转发过来的同样触发）。不挂活查询：活查询的结果有缓存，
+    // 挂着它时 `load()` 读到的是还没跟上这次写入的那一份；拉取落库之后由订单簿自己重读
     onChange(listener) {
-      const subscriptions = [types.order, types.item, types.operation].map(type =>
-        repository(type)
-          .findAll(everything as never)
-          .subscribe(() => listener())
-      );
-      return () => subscriptions.forEach(subscription => subscription.unsubscribe());
+      const relay = () => listener();
+      for (const type of writeEvents) rxdb.addEventListener(type, relay);
+      return () => {
+        for (const type of writeEvents) rxdb.removeEventListener(type, relay);
+      };
     },
     async addOperation(operation: NewOrderOperation) {
       const { change, recordedAt, ...fields } = operation;

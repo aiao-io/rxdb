@@ -13,6 +13,7 @@ import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { afterEach, describe, expect, it } from 'vitest';
 import { teamAccessScope } from '../model.js';
+import { OrderBook } from './order-book.js';
 import {
   openOrderDatabase,
   ORDER_REMOTE_ADAPTER,
@@ -23,6 +24,7 @@ import {
   type OrderDatabaseFactory
 } from './order-database.js';
 import { AdminOrder, AdminOrderOperation } from './order-entities.js';
+import { FakeOrderServer } from './order.testing.js';
 import { teamDatabaseName, type TeamScope } from './team-database.js';
 import { grantsSession, teamIdentity } from './team-fixture.testing.js';
 
@@ -128,6 +130,48 @@ describe('打开订单库', () => {
     await expect(orders.create(order as never)).rejects.toBeInstanceOf(PermissionDeniedError);
     expect(database.pullable()).toBe(0);
     await expect(database.pull()).rejects.toMatchObject({ code: 'offline' });
+  });
+
+  it('在线打开：连上远端读授权快照；有 edit 时订单操作的记下、改与删都落在本机库，订单簿在真实订单库上记下并推送（ADMIN-US-284 AC#1）', async () => {
+    const grants = grantsSession(scope);
+    // 订单与订单项经远端同步：连上远端时订阅变更通知（桩频道），授权函数照桩会话应答
+    const client = grants.session.auth as unknown as Record<string, unknown>;
+    const channel = {
+      on: () => channel,
+      subscribe: (callback?: (status: string) => void) => {
+        callback?.('SUBSCRIBED');
+        return channel;
+      },
+      unsubscribe: async () => 'ok'
+    };
+    client['channel'] = () => channel;
+    client['removeChannel'] = async () => 'ok';
+    const database = await openOrderDatabase(pgliteOrderFactory(), scope, identity, grants.session);
+    opened.push(database);
+    expect(grants.requests).toContain('rpc:rxdb_caller_grants');
+    expect(database.grantsStatus()).toBe('known');
+    expect(database.permits('edit')).toBe(true);
+    const server = new FakeOrderServer({ teamId: scope.teamId, appId: scope.appId });
+    server.caller = scope.userId;
+    server.permissions.set(scope.userId, ['read', 'edit']);
+    const book = new OrderBook({
+      store: database,
+      send: server.send,
+      userId: scope.userId,
+      workspace: { teamId: scope.teamId, appId: scope.appId },
+      online: () => true
+    });
+    await book.reload();
+    const id = await book.create({ number: 'N-1', amount: 3, items: [{ name: '甲', unitPrice: 3, quantity: 1 }] });
+    expect(book.state.orders).toMatchObject([{ id, marker: 'unpushed', local: true }]);
+    const [recorded] = (await database.load()).operations;
+    expect(recorded).toMatchObject({ orderId: id, initiator: scope.userId, seq: 1, state: 'pending' });
+    expect(recorded.change).toMatchObject({ type: 'create', order: { number: 'N-1', amount: 3 } });
+    expect(await book.push()).toEqual({ applied: 1, rejected: 0, unconfirmed: 0, stopped: null });
+    expect((await database.load()).operations).toMatchObject([{ state: 'applied', revision: 1 }]);
+    await database.removeOperations([recorded.id]);
+    expect((await database.load()).operations).toEqual([]);
+    book.dispose();
   });
 
   it('工厂不合约定时抛出 configuration：身份不是作用域里的用户、没装 sync 插件、库级作用域不对', async () => {
