@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { bilingual } from '../support/i18n.js';
 import type { Account } from '../support/types.js';
@@ -443,11 +443,14 @@ test('结算的请求在服务端提交之后丢了响应：页面重试同一�
   const first = await putProduct(request, shop, '甲', 10);
   await signedIn(page, shop, shopper);
   await cartWith(page, shop, shopper, [first]);
-  // 第一次下单让请求到达服务端、等服务端提交，再丢掉响应；之后的重试照常放行
+  // 第一次下单让请求到达服务端、等服务端提交，再丢掉响应；之后的重试照常放行。丢了响应之后、重试之前拉不到个人分区：
+  // 订单副本回不来，页面只能按原订单标识重试这一次结算（副本先拉回来的话，页面按副本认定已生效、不再重试）
   let calls = 0;
   let committed = 0;
+  const orderIds: string[] = [];
   await page.route('**/rest/v1/rpc/storefront_place_order', async route => {
     calls += 1;
+    orderIds.push((route.request().postDataJSON() as { p_order: { id: string } }).p_order.id);
     if (calls > 1) {
       await route.continue();
       return;
@@ -455,14 +458,21 @@ test('结算的请求在服务端提交之后丢了响应：页面重试同一�
     committed = (await route.fetch()).status();
     await route.abort('connectionreset');
   });
+  const holdPull = async (route: Route) => {
+    if (calls === 1) await route.abort('connectionreset');
+    else await route.continue();
+  };
+  for (const pull of ['rxdb_pull_bucket_changes', 'rxdb_pull_bucket_snapshot', 'rxdb_bucket_snapshot_point'])
+    await page.route(`**/rest/v1/rpc/${pull}`, holdPull);
   await checkout(page);
   await expect.poll(async () => (await serverOrders(request, shopper)).length, period).toBe(1);
   const [copy] = await serverOrders(request, shopper);
   await expect(order(page, copy.number).getByTestId('order-status')).toHaveText(label('orders.status.pending'), period);
   await expect(queued(page)).toHaveCount(0, period);
-  // 服务端提交了第一次（200），页面没拿到响应，又重试了同一次结算
+  // 服务端提交了第一次（200），页面没拿到响应，又按同一个订单标识重试了这一次结算
   expect(committed).toBe(200);
   expect(calls).toBeGreaterThanOrEqual(2);
+  expect(new Set(orderIds)).toEqual(new Set([copy.id]));
   expect(await serverOrders(request, shopper)).toHaveLength(1);
   await expect(page.getByTestId('cart-line')).toHaveCount(0, period);
   await expect(notices(page)).toHaveCount(0);
