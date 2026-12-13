@@ -43,7 +43,7 @@ export async function restore_entity<T extends EntityType>(
   });
 
   if (changes.length === 0) {
-    throw new AiaoRxError(`RxDBChange not found: ${options.changeId}`);
+    throw new AiaoRxError(`AiaoRxChange not found: ${options.changeId}`);
   }
 
   const change = changes[0];
@@ -53,7 +53,7 @@ export async function restore_entity<T extends EntityType>(
   }
 
   if (!change.inversePatch) {
-    throw new AiaoRxError(`RxDBChange ${options.changeId} has no inversePatch`);
+    throw new AiaoRxError(`AiaoRxChange ${options.changeId} has no inversePatch`);
   }
 
   const EntityType = entity.constructor as T;
@@ -65,13 +65,13 @@ export async function restore_entity<T extends EntityType>(
   // InstanceType<T>。分支同理：别的分支的 change 不能应用到当前分支。
   if (change.namespace !== metadata.namespace || change.entity !== metadata.name) {
     throw new AiaoRxError(
-      `RxDBChange ${options.changeId} belongs to ${change.namespace}:${change.entity}, ` +
+      `AiaoRxChange ${options.changeId} belongs to ${change.namespace}:${change.entity}, ` +
         `not ${metadata.namespace}:${metadata.name}`
     );
   }
   if (change.branchId != null && change.branchId !== currentBranch.id) {
     throw new AiaoRxError(
-      `RxDBChange ${options.changeId} belongs to branch '${change.branchId}', current branch is '${currentBranch.id}'`
+      `AiaoRxChange ${options.changeId} belongs to branch '${change.branchId}', current branch is '${currentBranch.id}'`
     );
   }
 

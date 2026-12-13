@@ -15,7 +15,7 @@ import { StoragePage } from './storage.page';
 const ENTITY_ERROR_KINDS: Record<string, EntityErrorKind | undefined> = {
   ENTITY_NOT_FOUND: 'entity-not-found',
   ENTITY_AMBIGUOUS: 'entity-ambiguous',
-  RX_NOT_READY: 'rxdb-not-ready',
+  RX_NOT_READY: 'rx-not-ready',
   KEYRING_LOCKED: 'keyring-locked'
 };
 

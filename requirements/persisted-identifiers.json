@@ -179,7 +179,7 @@
     {
       "id": "devtools.theme-key",
       "level": "C",
-      "state": "pending",
+      "state": "compat-read",
       "old": "rxdb-devtools-theme",
       "target": "rx-devtools-theme",
       "canonicalFiles": ["modules/rx-devtools-panel/src/services/theme.service.ts"]

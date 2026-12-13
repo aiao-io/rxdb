@@ -22,7 +22,7 @@ const appRoots = await resolveProfileAppRoots({
 
 async function connectScene({ appRoot, size, mode }) {
   const base = `/@fs${appRoot}/`;
-  const { createWorkbenchDatabase } = await import(`${base}rxdb/setup_rxdb.ts`);
+  const { createWorkbenchDatabase } = await import(`${base}rx/setup_rx.ts`);
   const database = createWorkbenchDatabase();
   const adapter = await database.getAdapter('sqlite-wasm');
   if (mode === 'logic') await adapter.restore((await fetch('/__profile_fixture')).body);

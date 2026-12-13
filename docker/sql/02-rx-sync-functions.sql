@@ -1211,7 +1211,7 @@ REVOKE ALL ON FUNCTION public.rxdb_claim_branch(text) FROM PUBLIC, anon, authent
 -- ============================================
 -- 分支同步函数
 -- ============================================
--- 用途: 将本地分支数据同步到远程 RxDBBranch 表
+-- 用途: 将本地分支数据同步到远程 AiaoRxBranch 表
 -- 规则:
 --   1. 不同步 id='main' 的分支
 --   2. 不修改远程已存在分支的 activated 属性

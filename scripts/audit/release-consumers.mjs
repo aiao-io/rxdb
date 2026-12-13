@@ -434,7 +434,7 @@ console.log('✅ 探针：入口导入、核心单实例（' + coreReal + '）�
 /** 类型检查源码：每个包的主入口都要能被消费端 TS 解析并真用一遍类型。 */
 const writeTypecheckSource = (root, packageNames) => {
   const source = `
-import * as rxdb from '@aiao/rx';
+import * as aiaoRx from '@aiao/rx';
 import { AiaoRx } from '@aiao/rx';
 ${packageNames
   .filter(name => name !== '@aiao/rx')
@@ -442,7 +442,7 @@ ${packageNames
   .join('\n')}
 import type { EntityBase } from '@aiao/rx';
 
-const namespaces: unknown[] = [rx, ${packageNames
+const namespaces: unknown[] = [aiaoRx, ${packageNames
     .filter(name => name !== '@aiao/rx')
     .map((_, index) => `pkg${index}`)
     .join(', ')}];

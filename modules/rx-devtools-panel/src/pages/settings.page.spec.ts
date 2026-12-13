@@ -111,7 +111,7 @@ describe('SettingsPage', () => {
 
   it('collects partial clear failures without reloading', async () => {
     hostAccess.respondWith({
-      rx: { success: false, error: 'rxdb failed' },
+      rx: { success: false, error: 'rx failed' },
       opfs: { success: false, error: 'opfs failed' },
       indexedDB: { success: false, error: 'idb failed' },
       localStorage: { success: false, error: 'storage failed' }
@@ -121,7 +121,7 @@ describe('SettingsPage', () => {
     await vi.waitFor(() => expect(page.clearLoading()).toBe(false));
 
     expect(page.error()).toBe(
-      'AiaoRX: rxdb failed; OPFS: opfs failed; IndexedDB: idb failed; localStorage: storage failed'
+      'AiaoRX: rx failed; OPFS: opfs failed; IndexedDB: idb failed; localStorage: storage failed'
     );
     expect(hostAccess.reloadCount).toBe(0);
   });

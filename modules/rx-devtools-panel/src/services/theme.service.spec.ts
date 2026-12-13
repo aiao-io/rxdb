@@ -63,7 +63,7 @@ describe('ThemeService', () => {
   });
 
   it('restores a valid stored theme and applies it', () => {
-    localStorage.setItem('rxdb-devtools-theme', 'dark');
+    localStorage.setItem('rx-devtools-theme', 'dark');
     const service = TestBed.inject(ThemeService);
 
     service.initTheme();
@@ -74,8 +74,18 @@ describe('ThemeService', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
+  it('reads the legacy key once and migrates it to the new key', () => {
+    localStorage.setItem('rxdb-devtools-theme', 'dark');
+    const service = TestBed.inject(ThemeService);
+
+    service.initTheme();
+
+    expect(service.theme()).toBe('dark');
+    expect(localStorage.getItem('rx-devtools-theme')).toBe('dark');
+  });
+
   it('ignores an invalid stored theme', () => {
-    localStorage.setItem('rxdb-devtools-theme', 'sepia');
+    localStorage.setItem('rx-devtools-theme', 'sepia');
     const service = TestBed.inject(ThemeService);
 
     service.initTheme();
@@ -90,7 +100,7 @@ describe('ThemeService', () => {
     service.setTheme('dark');
     service.setTheme('light');
 
-    expect(localStorage.getItem('rxdb-devtools-theme')).toBe('light');
+    expect(localStorage.getItem('rx-devtools-theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });

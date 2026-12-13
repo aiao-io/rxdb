@@ -172,7 +172,7 @@ const SYNC_TYPE_INELIGIBILITY: Readonly<Record<RepositorySyncType, string>> = {
  * 是配置决定的；这条说「有能力但被人关掉了」，改一行记录就能恢复。调用方（以及用户）
  * 需要能分清这两件事。
  */
-export const SYNC_DISABLED_REASON = `sync is disabled (RxDBSync.enabled = false)`;
+export const SYNC_DISABLED_REASON = `sync is disabled (AiaoRxSync.enabled = false)`;
 
 /**
  * 读取某个同步类型的能力

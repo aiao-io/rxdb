@@ -1,7 +1,8 @@
 import { computed, Injectable, OnDestroy, signal } from '@angular/core';
 import type { Theme } from '../types/devtools.types';
 
-const THEME_STORAGE_KEY = 'rxdb-devtools-theme';
+const THEME_STORAGE_KEY = 'rx-devtools-theme';
+const LEGACY_THEME_STORAGE_KEY = 'rxdb-devtools-theme';
 
 /**
  * 主题管理服务
@@ -54,9 +55,10 @@ export class ThemeService implements OnDestroy {
 
   private loadTheme(): void {
     try {
-      const stored = localStorage.getItem(THEME_STORAGE_KEY);
+      const stored = localStorage.getItem(THEME_STORAGE_KEY) ?? localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
       if (stored && this.isValidTheme(stored)) {
         this.theme.set(stored as Theme);
+        if (localStorage.getItem(THEME_STORAGE_KEY) === null) localStorage.setItem(THEME_STORAGE_KEY, stored);
       }
     } catch {
       // 存储不可用，使用默认值

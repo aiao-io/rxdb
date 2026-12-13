@@ -881,7 +881,7 @@ describe('VersionManager', () => {
     (mockAiaoRx.entityManager as unknown as { instantiate: (c: unknown) => T }).instantiate(Ctor);
 
   describe('restoreEntity', () => {
-    it('should restore a deleted entity from RxDBChange inversePatch', async () => {
+    it('should restore a deleted entity from AiaoRxChange inversePatch', async () => {
       const mockDeleteChange = {
         id: 42,
         type: 'DELETE',
@@ -924,7 +924,7 @@ describe('VersionManager', () => {
 
       await expect(
         versionManager.restoreEntity<typeof RestoreTestEntity>(instantiate(RestoreTestEntity), { changeId: '999' })
-      ).rejects.toThrow('RxDBChange not found: 999');
+      ).rejects.toThrow('AiaoRxChange not found: 999');
     });
 
     it('should throw if change type is not DELETE', async () => {

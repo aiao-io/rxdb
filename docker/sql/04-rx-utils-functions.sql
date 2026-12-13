@@ -777,7 +777,7 @@ $$;
  * 客户端直接调用时设置不是 'on'，抛 42501（PostgREST 不暴露 pg_catalog.set_config，客户端无法预置）。
  * 写入按 ("clientId", "localId") 去重（ON CONFLICT DO NOTHING），重放不重复落库。
  *
- * @param p_changes 待写的 RxDBChange 记录（已由 rxdb_mutations 规范化并按原顺序筛好）
+ * @param p_changes 待写的 AiaoRxChange 记录（已由 rxdb_mutations 规范化并按原顺序筛好）
  * @returns {changes: 新写条数, max_change_id, change_id_mapping: [{localId, remoteId}]}
  */
 CREATE OR REPLACE FUNCTION public.rxdb_insert_changes(p_changes jsonb)
@@ -1353,7 +1353,7 @@ $$;
  *
  * @param p_upserts JSONB 数组，每个元素: {table, schema?, data: [...]}
  * @param p_deletes JSONB 数组，每个元素: {table, schema?, ids: [...]}
- * @param p_changes JSONB 数组，RxDBChange 记录（可选，用于同步场景）
+ * @param p_changes JSONB 数组，AiaoRxChange 记录（可选，用于同步场景）
  * @param p_skip_sync 是否跳过同步触发器 (默认 false)
  * @param p_updates JSONB 数组，每个元素: {table, schema?, data: [{id, ...本次修改的列}]}
  * @param p_receipts 是否返回逐实体回执 entity_results（默认 false，向后兼容）

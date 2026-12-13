@@ -87,7 +87,7 @@ const emitChangeEvent = (adapter: AiaoRxAdapterPGlite, changes: AiaoRxChange[]):
 
   for (const change of changes) {
     if (!change.namespace || !change.entity) {
-      console.warn(`RxDBChange record missing namespace or entity: id=${change.id}`);
+      console.warn(`AiaoRxChange record missing namespace or entity: id=${change.id}`);
       continue;
     }
 
@@ -107,7 +107,7 @@ const emitChangeEvent = (adapter: AiaoRxAdapterPGlite, changes: AiaoRxChange[]):
     switch (change.type) {
       case 'INSERT':
         if (!change.patch) {
-          console.warn(`RxDBChange INSERT missing patch: id=${change.id}`);
+          console.warn(`AiaoRxChange INSERT missing patch: id=${change.id}`);
           continue;
         }
         created.push({
@@ -119,7 +119,7 @@ const emitChangeEvent = (adapter: AiaoRxAdapterPGlite, changes: AiaoRxChange[]):
         break;
       case 'UPDATE':
         if (!change.patch || !change.inversePatch) {
-          console.warn(`RxDBChange UPDATE missing patch pair: id=${change.id}`);
+          console.warn(`AiaoRxChange UPDATE missing patch pair: id=${change.id}`);
           continue;
         }
         updated.push({
@@ -131,7 +131,7 @@ const emitChangeEvent = (adapter: AiaoRxAdapterPGlite, changes: AiaoRxChange[]):
         break;
       case 'DELETE':
         if (!change.inversePatch) {
-          console.warn(`RxDBChange DELETE missing inverse patch: id=${change.id}`);
+          console.warn(`AiaoRxChange DELETE missing inverse patch: id=${change.id}`);
           continue;
         }
         removed.push({
@@ -270,7 +270,7 @@ export const handle_rx_change = <T extends EntityType = EntityType>(
     if (isAiaoRxChangeMetadata(metadata)) {
       const changes = entities.filter(isAiaoRxChangeEntity);
       if (changes.length !== entities.length) {
-        console.warn(`Invalid RxDBChange rows received: expected=${entities.length}, valid=${changes.length}`);
+        console.warn(`Invalid AiaoRxChange rows received: expected=${entities.length}, valid=${changes.length}`);
       }
       if (changes.length === 0) return;
       // 日志UPDATE只改撤销或同步元状态，业务投影已经执行，不能重放原操作。

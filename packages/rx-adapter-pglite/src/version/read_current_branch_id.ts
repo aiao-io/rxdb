@@ -37,7 +37,7 @@ export interface BranchColumnNames {
 function branchColumnName(metadata: EntityMetadata, propertyName: string): string {
   const property = metadata.propertyMap.get(propertyName);
   if (!property) {
-    throw new AiaoRxAdapterPGliteError(`RxDBBranch metadata is missing the "${propertyName}" property.`);
+    throw new AiaoRxAdapterPGliteError(`AiaoRxBranch metadata is missing the "${propertyName}" property.`);
   }
   return property.columnName;
 }

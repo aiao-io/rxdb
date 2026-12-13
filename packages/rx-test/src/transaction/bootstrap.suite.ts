@@ -51,7 +51,7 @@ export const runBootstrapAtomicitySuite = ({ factory }: TransactionSuiteOptions)
       expect(executed).toEqual([]);
     });
 
-    it('首装必须把每条 migration 的水位线写进 RxDBMigration 表', async () => {
+    it('首装必须把每条 migration 的水位线写进 AiaoRxMigration 表', async () => {
       // 直接查表，而不是「重连同名库再断言没重跑」—— 内存 VFS 下第二次连接其实又是一次首装，
       // 那种写法在任何实现上都会 vacuously 通过，等于假绿。
       // 水位线缺失的真实后果：下次启动读到空的已执行集合，把每条旧 migration 重新打在一个

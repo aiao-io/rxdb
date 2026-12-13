@@ -142,7 +142,7 @@ const ensureBranchActiveKey = async (
 
   const activeKeyProperty = branchMetadata.properties.find(property => property.name === 'activeKey');
   if (!activeKeyProperty) {
-    throw new AiaoRxAdapterPGliteError('RxDBBranch metadata is missing the "activeKey" property.');
+    throw new AiaoRxAdapterPGliteError('AiaoRxBranch metadata is missing the "activeKey" property.');
   }
   const branchTable = getTableNameByMetadata(branchMetadata, WorktreeTableSet.MAIN);
   const activeKeyColumn = quoteIdentifier(activeKeyProperty.columnName);
@@ -369,11 +369,11 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         );
         const entityIdType = columnResult.rows[0]?.data_type;
         if (!entityIdType) {
-          throw new AiaoRxAdapterPGliteError('RxDBChange.entityId column is missing.');
+          throw new AiaoRxAdapterPGliteError('AiaoRxChange.entityId column is missing.');
         }
         if (entityIdType !== 'text') {
           if (entityIdType !== 'uuid' && entityIdType !== 'character varying') {
-            throw new AiaoRxAdapterPGliteError(`Unsupported legacy RxDBChange.entityId column type: ${entityIdType}`);
+            throw new AiaoRxAdapterPGliteError(`Unsupported legacy AiaoRxChange.entityId column type: ${entityIdType}`);
           }
           const changeTable = getTableNameByMetadata(changeMetadata, WorktreeTableSet.MAIN);
           await tx.query(`ALTER TABLE ${changeTable} ALTER COLUMN "entityId" TYPE text USING "entityId"::text`);
@@ -395,7 +395,7 @@ export async function migrateSystemSchema(host: SystemSchemaMigrationHost): Prom
         // 并把整个升级卡死。保留最小 id 的那条：它是最先落库的，`executedAt` 也最接近真实执行时刻。
         const nameProperty = migrationMetadata.properties.find(property => property.name === 'name');
         if (!nameProperty) {
-          throw new AiaoRxAdapterPGliteError('RxDBMigration metadata is missing the "name" property.');
+          throw new AiaoRxAdapterPGliteError('AiaoRxMigration metadata is missing the "name" property.');
         }
         await tx.query(
           `DELETE FROM ${migrationTable}

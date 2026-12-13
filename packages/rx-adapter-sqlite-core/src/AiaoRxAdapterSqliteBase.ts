@@ -272,7 +272,7 @@ const ensureBranchActiveKey = async (client: SqliteClientLike): Promise<void> =>
 
   const activeKeyProperty = branchMetadata.properties.find(property => property.name === 'activeKey');
   if (!activeKeyProperty) {
-    throw new AiaoRxAdapterSqliteError('RxDBBranch metadata is missing the "activeKey" property.');
+    throw new AiaoRxAdapterSqliteError('AiaoRxBranch metadata is missing the "activeKey" property.');
   }
   const branchTable = quote_sql_identifier(branchTableName);
   const activeKeyColumn = quote_sql_identifier(activeKeyProperty.columnName);
@@ -1147,7 +1147,7 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
           // 并把整个升级卡死。保留最小 id 的那条：它是最先落库的，`executedAt` 也最接近真实执行时刻。
           const nameProperty = migrationMetadata.properties.find(property => property.name === 'name');
           if (!nameProperty) {
-            throw new AiaoRxAdapterSqliteError('RxDBMigration metadata is missing the "name" property.');
+            throw new AiaoRxAdapterSqliteError('AiaoRxMigration metadata is missing the "name" property.');
           }
           await client.execute(
             `DELETE FROM ${migrationTable}

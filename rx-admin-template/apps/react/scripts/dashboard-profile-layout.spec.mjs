@@ -17,7 +17,7 @@ async function createWorkspace(t, paths) {
 }
 
 const entries = [
-  'rxdb/setup_rxdb.ts',
+  'rx/setup_rx.ts',
   'pages/dashboard-activity-source.ts',
   'pages/dashboard-model.ts',
   'backup/backup-ops.ts'
@@ -54,6 +54,6 @@ test('未知框架在启动浏览器前报错', async t => {
 });
 
 test('缺少活动源时报告具体文件，不能产出不完整测量', async t => {
-  const workspace = await createWorkspace(t, ['apps/rx-admin-template-react/src/app/rxdb/setup_rxdb.ts']);
+  const workspace = await createWorkspace(t, ['apps/rx-admin-template-react/src/app/rx/setup_rx.ts']);
   await assert.rejects(resolveProfileAppRoots({ workspace, frameworks: ['react'] }), /dashboard-activity-source\.ts/);
 });

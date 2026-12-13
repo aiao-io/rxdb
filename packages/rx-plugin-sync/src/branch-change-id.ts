@@ -44,7 +44,7 @@ export const toRemoteFromChangeId = async (
 ): Promise<number | null> => {
   const change = await findOneChange(repository, 'id', localFromChangeId);
   if (!change) {
-    throw new AiaoRxError(`分支分叉点翻译失败：本地不存在 RxDBChange id=${localFromChangeId}，分支表与变更表已不一致`);
+    throw new AiaoRxError(`分支分叉点翻译失败：本地不存在 AiaoRxChange id=${localFromChangeId}，分支表与变更表已不一致`);
   }
   return change.remoteId ?? null;
 };
