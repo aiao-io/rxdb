@@ -17,16 +17,18 @@
 
 ## 进行中（8 条）
 
-混合写入这一批（ADMIN-US-280～287）的服务端已落地，迁移 `202612130280`～`202612130286` 与服务端集成用例都在；三端订单页、用户端应用与全流程用例在另一条线上开发。独立安全评审的六条发现已修复，复核待做。
+混合写入这一批（ADMIN-US-280～287）的代码都已合进本分支：迁移 `202612130280`～`202612130286`、三端订单页（订单库与订单簿在协作包的 `src/client/order-*.ts`）、用户端应用（`apps/storefront`）与全流程用例（`e2e/fullflow/`）。独立安全评审的六条发现（仓库根 `requirements/reviews/admin-collaboration/` 下的 `RV-01a26df6*`）都已在独立复核之后关闭。单元与集成用例在本机通过，集成用例另由 PR CI 的 `test (integration)` 任务运行。
 
-- [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)（✅ 3 / ⚠️ 7 / ⬜ 0）：还差带 PostgREST 与 Realtime 的一次性栈上以真实账号的复验（AC#1、AC#2、AC#5），干净栈上的迁移核对（AC#7），三端用例的复跑（AC#6、AC#9），以及规模基准的出数（AC#8）
-- [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)（✅ 4 / ⚠️ 10 / ⬜ 0）：数据库层都已通过。还差部署验收工作流在干净预演栈上的部署与演练、新的结构基线（AC#1～AC#6、AC#8、AC#12），以及三端既有用例在新安装集上的完整一轮（AC#7、AC#10）
-- [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)（✅ 14 / ⚠️ 3 / ⬜ 0）：还差经推送入口与批量写入口写公开投影、只读成员这一身份（AC#11），快照与通知订阅、两条移除事件的比对（AC#12），以及三端商品用例的复跑（AC#13）
-- [ADMIN-US-283 用户端应用：一个 Angular 页面，不登录就能看公开商品，内容自动更新](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)（✅ 0 / ⚠️ 1 / ⬜ 12）：用户端应用开发中（本地开发端口 4210）；访客绕过界面的请求只有数据库层的一部分（AC#8）
-- [ADMIN-US-284 订单服务端优先：订单与订单项只经服务端命令写入，本机照常离线操作](stories/collaboration/ADMIN-US-284-direct-write-orders.md)（✅ 4 / ⚠️ 11 / ⬜ 8）：订单命令与表已有集成用例；订单库、订单操作的推送与拉取、三端订单页与三端用例待做
-- [ADMIN-US-287 管理端订单管理：成员处理用户下的订单，订单不分分支](stories/collaboration/ADMIN-US-287-admin-order-management.md)（✅ 1 / ⚠️ 6 / ⬜ 8）：状态机与用户订单的规则已有集成用例（与 284 同一个迁移）；订单管理的三端界面、订单不分分支的验收待做
-- [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)（✅ 1 / ⚠️ 6 / ⬜ 11）：购物车表、密钥与上限已有集成用例；用户端的登录、用户库与自动同步待做，重跑迁移的两条（AC#14、AC#15）还没有用例
-- [ADMIN-US-286 用户端下单与我的订单：结算是服务端命令、离线也能发起，订单进工作台由成员处理，结果自动回到用户端](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)（✅ 3 / ⚠️ 14 / ⬜ 6）：下单、取消与订单副本已有集成用例；用户端的结算、「我的订单」、待提交队列与全流程串联用例待做
+还差三样证据。一是浏览器用例：都已写好，还没在真实栈上跑过，等 PR CI 的全栈 e2e 分片跑通（`react`、`angular`、`vue` 各 4 片，三个 `-en` 项目各 2 片，`storefront` 3 片，`storefront-en` 2 片，`fullflow-react`、`fullflow-angular`、`fullflow-vue` 各 1 片）并通过三端比对。二是 `test (integration)` 在 CI 上第一次跑通。三是部署验收：`af95ff224` 上的运行 49090283124 九步都已成功，含 `/shop/` 下的用户端，结构基线已换成这次的导出（`deploy/evidence/local-preview-2026-12-13/`，`33eab18ab`），各故事的证据已按它改写；之后部署脚本还有改动，最终提交上再跑一次。接受的残留（例如推送里的空删除每分钟超过「写入上限加行数上限」时整次推送被拒，284 与 286 之外的迁移在线重跑仍拿排他锁）记在各故事的技术笔记里。
+
+- [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)（✅ 4 / ⚠️ 6 / ⬜ 0）：数据库层（AC#3、AC#4、AC#10）的集成用例与规模基准的前后对比（AC#8，运行 47688812552 对 49072467928）已通过；网关与三端用例已写好，等 PR CI 的全栈 e2e（AC#1、AC#2、AC#5、AC#6、AC#9）；干净栈的迁移核对（AC#7）在 `af95ff224` 上的部署验收里通过；AC#6 冷启动被拒时「此设备上的数据」要不要把副本显示为锁定，待产品负责人定
+- [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)（✅ 4 / ⚠️ 10 / ⬜ 0）：数据库层（AC#9、AC#11、AC#13、AC#14）已通过；部署一类（AC#1、AC#2、AC#5、AC#6、AC#8、AC#12）在 `af95ff224` 上的部署验收里通过，结构基线已用那次的导出更换；网关与三端用例等 PR CI 的全栈 e2e，含每片跑完后的安装集核对与三端比对（AC#3、AC#4、AC#7、AC#10）；AC#3 的措辞已随 ADMIN-US-285 修订
+- [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)（✅ 14 / ⚠️ 3 / ⬜ 0）：数据库层与服务端的 14 条由集成用例覆盖；还差 PR CI 的全栈 e2e：经网关写公开投影与对外可见范围（AC#11、AC#12，`mixed-write-gateway.spec.ts` 与 `shell/catalog.spec.ts`），以及三端商品用例与三端比对（AC#13）
+- [ADMIN-US-283 用户端应用：一个 Angular 页面，不登录就能看公开商品，内容自动更新](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)（✅ 1 / ⚠️ 12 / ⬜ 0）：用户端的门禁、构建与「管理端三端不依赖、不打包用户端」的检查已通过（AC#11）；界面、自动同步、离线与同源部署的用例（AC#1～AC#7、AC#10、AC#12、AC#13，`storefront` 与 `storefront-en`），管理端的登录门（AC#9）与访客绕过界面（AC#8）的用例都已写好，等 PR CI 的全栈 e2e；全流程 `fullflow-*` 另覆盖上架、改价与撤下
+- [ADMIN-US-284 订单服务端优先：订单与订单项只经服务端命令写入，本机照常离线操作](stories/collaboration/ADMIN-US-284-direct-write-orders.md)（✅ 4 / ⚠️ 19 / ⬜ 0）：服务端、订单库、订单簿与三端订单页已落地；合并期间建单、存在性探针、跨工作台与重跑迁移（AC#14、AC#15、AC#21、AC#22）的集成用例已通过，订单簿经真实订单命令发送的集成用例也已通过；三端用例与无障碍检查已写好，等 PR CI 的全栈 e2e；AC#10、AC#11、AC#17 还没有全栈用例
+- [ADMIN-US-287 管理端订单管理：成员处理用户下的订单，订单不分分支](stories/collaboration/ADMIN-US-287-admin-order-management.md)（✅ 1 / ⚠️ 14 / ⬜ 0）：订单管理界面已落地；重跑迁移（AC#12）以及状态机、用户订单规则、防冒充与清理的集成用例已通过；三端用例（含订单不分分支的 AC#7～AC#10）、全流程与网关用例已写好，等 PR CI 的全栈 e2e；AC#5 里成员建的订单「把状态改回待处理」的口径待产品负责人定
+- [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)（✅ 3 / ⚠️ 15 / ⬜ 0）：服务端与用户端已落地；访客与邮箱未验证的账号被拒、重跑迁移（AC#10、AC#14、AC#15）的集成用例已通过；购物车、同一浏览器的两个应用、网关与全流程的浏览器用例已写好，等 PR CI 的全栈 e2e；AC#13 等管理端三端既有用例在交出个人分区的授权函数上跑通
+- [ADMIN-US-286 用户端下单与我的订单：结算是服务端命令、离线也能发起，订单进工作台由成员处理，结果自动回到用户端](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)（✅ 5 / ⚠️ 18 / ⬜ 0）：下单、取消与订单副本的集成用例已通过，AC#7、AC#8、AC#13、AC#16、AC#17 只靠这一层；结算、「我的订单」、待提交队列与全流程的用例已写好，等 PR CI 的全栈 e2e，全流程（AC#18）是 `fullflow-*` 三项与它们的三端比对；AC#19 还要给 AC#4 的用例加英文一遍
 
 ## 待评审（0 条）
 
