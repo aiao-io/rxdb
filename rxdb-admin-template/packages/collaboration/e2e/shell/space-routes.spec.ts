@@ -15,6 +15,7 @@ import {
   expectList,
   expectUnpushed,
   firstOpenOnNewDevice,
+  freshOtp,
   login,
   openPushBox,
   openView,
@@ -25,6 +26,7 @@ import {
   scope,
   secondTab,
   showSettings,
+  submitLogin,
   syncAction,
   syncGroup,
   t
@@ -454,5 +456,29 @@ test(
     // 另一个标签页始终停在工作台
     await expect(other).toHaveURL(workbenchAddress);
     await expect(syncGroup(other)).toBeVisible();
+  }
+);
+
+test(
+  '浏览器没有任何会话：依次打开实体页、变更请求页与订单页，都进入登录页、地址里带着原地址，登录后回到原地址（ADMIN-US-283 AC#9：管理端的登录门没有因为用户端开任何例外）',
+  bilingual,
+  async ({ browser, baseURL, request }) => {
+    test.setTimeout(150_000);
+    const fixture = await roleFixture(request);
+    const account = fixture.accounts.admin;
+    for (const path of ['/entities/assets/AssetCategory', '/pulls', '/orders']) {
+      // 每个地址一个新的浏览器上下文：没有任何会话与本机记录
+      const context = await browser.newContext({ baseURL });
+      const page = await context.newPage();
+      await page.goto(path);
+      await expect(page, path).toHaveURL(new RegExp(`/login\\?redirect=${encodeURIComponent(path)}$`));
+      await expect(page.getByLabel(t('验证码'), { exact: true })).toBeVisible();
+      await expect(page.getByTestId('space-entities')).toHaveCount(0);
+      await submitLogin(page, await freshOtp(request, account));
+      await expect.poll(() => new URL(page.url()).pathname, firstOpenOnNewDevice).toBe(path);
+      await expect(accountMenu(page)).toContainText(account.email, { timeout: 15_000 });
+      await expect(page.getByLabel(t('验证码'), { exact: true })).toHaveCount(0);
+      await context.close();
+    }
   }
 );
