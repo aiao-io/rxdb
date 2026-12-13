@@ -9,7 +9,7 @@ AiaoRX 与浏览器 DevTools Extension 之间的开发期连接器。它通过�
 ```ts
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   const { getDevToolsConnector } = await import('@aiao/rx-devtools');
-  getDevToolsConnector().init(rxdb, getEntityMetadata);
+  getDevToolsConnector().init(rx, getEntityMetadata);
 }
 ```
 
@@ -18,13 +18,13 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 ## 生命周期
 
 - `getDevToolsConnector()` 返回页面级 connector 单例。
-- `init(rxdb, getEntityMetadata)` 注册 AiaoRX 实例、读取实体 metadata、监听 AiaoRX 事件并发送 `HANDSHAKE`。
+- `init(rx, getEntityMetadata)` 注册 AiaoRX 实例、读取实体 metadata、监听 AiaoRX 事件并发送 `HANDSHAKE`。
 - DevTools 返回 `HANDSHAKE_ACK` 后，connector 发送实时事件，并刷新握手前的内存事件缓冲区。
 - 对同一个 AiaoRX 对象重复 `init()` 是幂等操作，不会重复握手、读取 metadata 或注册监听。
 - `init()` 第三个参数可显式补充 `i18n` 与 `mutationPolicy`；同实例只有选项改变时才清理旧会话并重新握手。
 - 当前协议明确只支持一个 AiaoRX 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
-- `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rxdb.disconnectAll()`。
-- `DISCONNECT_RXDB` 或 `window.__AIAO_RX_DEVTOOLS__.disconnectRxdb()` 会请求关闭 AiaoRX：
+- `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rx.disconnectAll()`。
+- `DISCONNECT_RXDB` 或 `window.__AIAO_RX_DEVTOOLS__.disconnectAiaoRx()` 会请求关闭 AiaoRX：
   - `graceful`：`disconnectAll()` 成功，随后清理实例和监听；
   - `forced`：graceful 失败，但本地 Worker 终止或 SharedWorker port 关闭成功，随后清理；
   - `failed`：关闭、超时或强制释放失败，保留实例、监听和全局 helper，允许重试；
@@ -39,7 +39,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 应用把已有的 `I18n` 实例作为结构端口传入，连接器不创建国际化单例，也不依赖 `@aiao/rx-i18n`：
 
 ```ts
-getDevToolsConnector().init(rxdb, getEntityMetadata, {
+getDevToolsConnector().init(rx, getEntityMetadata, {
   i18n,
   mutationPolicy: 'allow'
 });

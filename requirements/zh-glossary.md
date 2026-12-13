@@ -56,17 +56,17 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 
 | 词                 | 出处                 | 理由                                                             |
 | ------------------ | -------------------- | ---------------------------------------------------------------- |
-| 纪元               | rxdb / utils         | 一次 `init() → #shutdown()` 的连接生命周期                       |
+| 纪元               | rx / utils           | 一次 `init() → #shutdown()` 的连接生命周期                       |
 | 宿主               | 多个项目             | `host` 的上下文译法；需说明是 AiaoRX、应用、DOM 元素还是桌面进程 |
-| 活查询             | rxdb / rx-test       | 项目内既有术语（live query）                                     |
-| 同步水位线         | rxdb / supabase      | 每个实体的 `sinceId` 游标                                        |
-| 迁移执行标记       | rxdb                 | `rxdb_migration.name` 中已执行的迁移集合                         |
-| 系统版本标记       | rxdb                 | schema / change codec 的固定版本标记                             |
+| 活查询             | rx / rx-test         | 项目内既有术语（live query）                                     |
+| 同步水位线         | rx / supabase        | 每个实体的 `sinceId` 游标                                        |
+| 迁移执行标记       | rx                   | `rxdb_migration.name` 中已执行的迁移集合                         |
+| 系统版本标记       | rx                   | schema / change codec 的固定版本标记                             |
 | 就绪门             | sqlite-core          | `ready()` 的项目内标准术语                                       |
 | 半成品             | 多个项目             | 准确、简洁                                                       |
-| 半拆 / 半装        | rxdb                 | 准确、简洁                                                       |
+| 半拆 / 半装        | rx                   | 准确、简洁                                                       |
 | 放行               | 多个项目             | 含义清晰                                                         |
-| 退回去             | rxdb                 | 逆序拆卸的"退"字很贴                                             |
+| 退回去             | rx                   | 逆序拆卸的"退"字很贴                                             |
 | 裸                 | electron             | 准确（raw BEGIN）                                                |
 | 桩                 | client-generator     | 标准（stub）                                                     |
 | 钩子               | 多个项目             | 标准（hook）                                                     |
@@ -75,7 +75,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 拦截 / 阻止 / 截断 | 多项目               | 按对象语义选择，不设全局禁词                                     |
 | 落 / 落到          | 多项目               | 表示控制流或结果落入目标分支时可保留                             |
 | 走 / 跑到          | 多项目               | 表示控制流时可保留                                               |
-| 报成 / 报到        | rxdb                 | "报成断开" 准确                                                  |
+| 报成 / 报到        | rx                   | "报成断开" 准确                                                  |
 | 闸                 | sqlite-core          | 准确（gate）                                                     |
 | 桥                 | electron             | 准确（bridge）                                                   |
 
@@ -188,13 +188,13 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 
 | 术语         | 锚点                                                                          | 最小解释                                                                |
 | ------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 纪元         | `RxDB.#ensure_connection_scope()` / `#release_connection_scope()`             | 一次 `init() → #shutdown()` 的完整连接生命周期；作用域不跨纪元复用      |
-| 宿主         | `IRxDBPlugin.install(scope)` 或具体 `host` 类型                               | 说明宿主是谁：AiaoRX 实例、应用、DOM 元素或桌面进程，不使用全局单一定义 |
+| 纪元         | `AiaoRx.#ensure_connection_scope()` / `#release_connection_scope()`           | 一次 `init() → #shutdown()` 的完整连接生命周期；作用域不跨纪元复用      |
+| 宿主         | `IAiaoRxPlugin.install(scope)` 或具体 `host` 类型                             | 说明宿主是谁：AiaoRX 实例、应用、DOM 元素或桌面进程，不使用全局单一定义 |
 | 认领执行权   | `runMigrations()` / `MIGRATION_CLAIM_RETRIES`（`system/migration-runner.ts`） | 通过唯一键 `INSERT` 竞争迁移执行权；冲突时整批回滚并重试                |
-| 同步水位线   | `RxDBAdapterRemoteBase.pullChangesBatch` 的 `PullBatchRequest.sinceId`        | 某个实体已处理到的远程 change ID，不包含该 ID 本身                      |
+| 同步水位线   | `AiaoRxAdapterRemoteBase.pullChangesBatch` 的 `PullBatchRequest.sinceId`      | 某个实体已处理到的远程 change ID，不包含该 ID 本身                      |
 | 迁移执行标记 | `rxdb_migration.name`                                                         | 已成功执行的迁移名称集合，不等同于同步水位线                            |
 | 系统版本标记 | `RX_SYSTEM_SCHEMA_WATERMARK` / `RX_CHANGE_CODEC_WATERMARK`                    | 固定的系统 schema 或 change codec 版本，不等同于远程游标                |
-| 就绪门       | `RxDBAdapterSqliteBase.ready()`                                               | `connect()` 完成、表结构就绪后才放行的等待门                            |
+| 就绪门       | `AiaoRxAdapterSqliteBase.ready()`                                             | `connect()` 完成、表结构就绪后才放行的等待门                            |
 
 “首次出现”按模块或 API 符号计算。不要在规范中写易失效的行号；代码移动后只需确认锚点仍存在。
 

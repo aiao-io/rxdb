@@ -12,7 +12,7 @@ import {
   createWebRTCTransport,
   downloadP2PFile,
   openP2PSession,
-  rxDBPluginP2PFiles
+  aiaoRxPluginP2PFiles
 } from '@aiao/rx-plugin-p2p';
 ```
 

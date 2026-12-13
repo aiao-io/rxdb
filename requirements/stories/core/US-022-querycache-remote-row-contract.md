@@ -31,7 +31,7 @@ INVEST 检查清单:
 
 ### 病灶：`upsertMany` 是裸 SQL 写，实体默认值不参与
 
-QueryCache 的拉取落地走的是 `RxDBAdapterSqliteBase.upsertMany`
+QueryCache 的拉取落地走的是 `AiaoRxAdapterSqliteBase.upsertMany`
 （[RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)），
 文件里对这条路径已有自述注释：「`upsertMany` 是绕开仓储的裸 SQL 写（QueryCache 的拉取落地路径）」。
 
@@ -172,14 +172,14 @@ AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 fil
 
 ## 实现文件
 
-| 文件                                                                                                                                        | 说明                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts) | 新增：必需列判据 + 校验 + `RxDBQueryCacheRowContractError` |
-| [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)       | `upsertMany` 落地前调用校验；目标解析上提出事务            |
-| [packages/rx-adapter-sqlite-core/src/index.ts](../../../packages/rx-adapter-sqlite-core/src/index.ts)                                       | 导出三个新符号                                             |
-| [requirements/api-baseline/rx-adapter-sqlite-core.json](../../api-baseline/rx-adapter-sqlite-core.json)                                     | AC#9：新增导出进基线                                       |
-| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                           | AC#6：契约正文                                             |
-| [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                                   | AC#7：示例修正 + 指回 `sync.md`                            |
+| 文件                                                                                                                                        | 说明                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts) | 新增：必需列判据 + 校验 + `AiaoRxQueryCacheRowContractError` |
+| [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)       | `upsertMany` 落地前调用校验；目标解析上提出事务              |
+| [packages/rx-adapter-sqlite-core/src/index.ts](../../../packages/rx-adapter-sqlite-core/src/index.ts)                                       | 导出三个新符号                                               |
+| [requirements/api-baseline/rx-adapter-sqlite-core.json](../../api-baseline/rx-adapter-sqlite-core.json)                                     | AC#9：新增导出进基线                                         |
+| [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                           | AC#6：契约正文                                               |
+| [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                                   | AC#7：示例修正 + 指回 `sync.md`                              |
 
 ## References
 

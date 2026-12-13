@@ -19,7 +19,7 @@ console.log(todo.title);
 
 ## 没找到会怎样
 
-`get()` 找不到记录时不会返回 `null`，而是抛出 `RxDBError`。
+`get()` 找不到记录时不会返回 `null`，而是抛出 `AiaoRxError`。
 
 当前错误文本是：
 

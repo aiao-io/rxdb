@@ -18,12 +18,12 @@ SELECT
   to_regprocedure('public.rxdb_caller_buckets()') AS buckets_rpc;
 ```
 
-| 查询结果                                   | 下一步                                                                                                                                                             |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `identity_table` 或 `identity_rpc` 为 NULL | 对照现役发行提交的 RxDB 表、身份函数、日志轮换触发器与授权，准备适用于已有数据的增量升级。先备份并核对现有变更日志和身份记录。请提供查询结果，供开发核定升级范围。 |
-| 表和函数都存在，`can_execute` 为 false     | 核对 `authenticated` 的函数执行权限和所在 schema 的使用权限，再按现役发行版本修正授权。                                                                            |
-| 三项都正常，客户端仍返回 `PGRST202`        | 核对当前项目、函数签名和 Data API 暴露的 schema。由运维刷新 PostgREST schema 缓存，再用正式 Web 的「启用同步」复验。                                               |
-| `buckets_rpc` 为 NULL                      | 同时记录该差异。较新的桌面客户端曾在读取分区时收到 404，是否需要分区升级应按目标客户端版本核对。                                                                   |
+| 查询结果                                   | 下一步                                                                                                                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity_table` 或 `identity_rpc` 为 NULL | 对照现役发行提交的 AiaoRX 表、身份函数、日志轮换触发器与授权，准备适用于已有数据的增量升级。先备份并核对现有变更日志和身份记录。请提供查询结果，供开发核定升级范围。 |
+| 表和函数都存在，`can_execute` 为 false     | 核对 `authenticated` 的函数执行权限和所在 schema 的使用权限，再按现役发行版本修正授权。                                                                              |
+| 三项都正常，客户端仍返回 `PGRST202`        | 核对当前项目、函数签名和 Data API 暴露的 schema。由运维刷新 PostgREST schema 缓存，再用正式 Web 的「启用同步」复验。                                                 |
+| `buckets_rpc` 为 NULL                      | 同时记录该差异。较新的桌面客户端曾在读取分区时收到 404，是否需要分区升级应按目标客户端版本核对。                                                                     |
 
 本机产品测试库已执行同一查询，依次返回 `rxdb_backend`、`rxdb_backend_id()`、`true`、`rxdb_caller_buckets()`。正式库的两次查询结果见下节。已有站点只执行评审过的增量升级，空库初始化包用于新站点。[平台服务运维说明](../../deploy/supabase/platform-services.md) · [现网基线的身份表](https://github.com/aiao-io/rxdb/blob/6a11934e/docker/sql/01-rxdb-system-tables.sql#L109-L116) · [身份函数和触发器](https://github.com/aiao-io/rxdb/blob/6a11934e/docker/sql/02-rxdb-sync-functions.sql#L172-L202)
 
@@ -75,7 +75,7 @@ SELECT
 
 12 月 6 日在两个独立 Chrome 浏览器上下文和新建的本机 Supabase、私有 Storage 中补验 AC8/AC11 的部分场景。接收端取回原图后断网、关闭页面，再新开图库。页面由已激活的 Service Worker 提供，安装接口请求因断网失败；图库下载的 PNG 仍与源文件逐字节摘要一致。联网后在接收端选择“仅删本机”，刷新后本机副本为零，远端卡片显示“本机无原图”。发送端仍可下载，私有 Storage 文件记录仍为 `uploaded`；接收端再次显式取回后，三处文件与源文件同为 7,081,647 字节，SHA-256 均为 `ae86c109a81bde3fa6881851f5bf6fee63da4aa46987e801b7a70b37911acf40`。本机回执位于验收工作树的 `aiao-media/tmp/desktop-sync-dec03/offline-local-deletion-receipt.json`。
 
-同日在隔离库用旧版 RxDB SQL 和产品迁移还原 schema 16，升级前从已登录的 Data API 复现 `rxdb_backend_id()` 缺失的 `PGRST202`。整段升级后，预置旧日志的字段值、日志 ID 和序列、产品日志策略表达式、旧 Web publication 均保留。再次执行迁移被前置检查拦截，读取的远端 UUID 保持一致。使用当前客户端代码的浏览器上传原图，另一浏览器和旧 Web 发行构建均显式取回 7,081,647 字节，SHA-256 与源图一致。所有者会话统计到 1 条产品日志，另一独立账号统计为 0、直接读取也为 0 行。本机结果记录在 `aiao-media/tmp/desktop-sync-dec03/sql305-upgrade-receipt.json`。正式库执行结果和 Tauri 安装版仍待联验。
+同日在隔离库用旧版 AiaoRX SQL 和产品迁移还原 schema 16，升级前从已登录的 Data API 复现 `rxdb_backend_id()` 缺失的 `PGRST202`。整段升级后，预置旧日志的字段值、日志 ID 和序列、产品日志策略表达式、旧 Web publication 均保留。再次执行迁移被前置检查拦截，读取的远端 UUID 保持一致。使用当前客户端代码的浏览器上传原图，另一浏览器和旧 Web 发行构建均显式取回 7,081,647 字节，SHA-256 与源图一致。所有者会话统计到 1 条产品日志，另一独立账号统计为 0、直接读取也为 0 行。本机结果记录在 `aiao-media/tmp/desktop-sync-dec03/sql305-upgrade-receipt.json`。正式库执行结果和 Tauri 安装版仍待联验。
 
 桌面任务续接后曾出现积分显示仍有预占、同步入口禁用。修复后会在原工作区结清时重新读取积分并恢复账号状态。新增的回归能在修复前稳定复现，修复后 Web 的 990 个测试、lint 和类型检查通过，API 和协议包的测试、lint 和类型检查通过。最终 macOS ZIP 的 SHA-256 为 `f409d8ba6330d0d107934282065e9f65e5f912f731f9573293c795a045267963`，解包后的本地签名校验通过，已保存的 PNG 在重开后仍可读取。
 

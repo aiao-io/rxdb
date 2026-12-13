@@ -54,11 +54,11 @@ Generate automatically after the build finishes:
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
+import { rxClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default defineConfig({
   plugins: [
-    rxdbClientGeneratorVitePlugin([
+    rxClientGeneratorVitePlugin([
       {
         entities: ['src/entities/*.ts'],
         outDir: 'src/generated/entities',
@@ -85,8 +85,8 @@ dist/
 // 1) Import the generated entity types
 import { Todo } from './dist/entities';
 
-// 2) Register them with RxDB
-const rxdb = new RxDB({
+// 2) Register them with AiaoRx
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }

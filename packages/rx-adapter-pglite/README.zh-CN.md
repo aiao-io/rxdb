@@ -39,10 +39,10 @@ pnpm add @aiao/rx-adapter-pglite
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: {
@@ -51,11 +51,11 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { store: 'memory' }));
-await rxdb.connect('pglite');
+rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { store: 'memory' }));
+await rx.connect('pglite');
 
 // 应用退出时释放 Worker 和数据库资源
-await rxdb.disconnect('pglite');
+await rx.disconnect('pglite');
 ```
 
 ## 事务 API（C2 已落地第二步）
@@ -70,7 +70,7 @@ await adapter.transaction(async executor => {
 });
 ```
 
-> `PGliteTransactionExecutor` 不直接导出 —— 它是 `RxDBAdapterPGlite` 的内部产物；状态**自持**，绝不从驱动的 `tx.closed` 派生（该标志在失败路径上不翻转，逃逸出去的 tx 会以 autocommit 继续写）。外部代码通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
+> `PGliteTransactionExecutor` 不直接导出 —— 它是 `AiaoRxAdapterPGlite` 的内部产物；状态**自持**，绝不从驱动的 `tx.closed` 派生（该标志在失败路径上不翻转，逃逸出去的 tx 会以 autocommit 继续写）。外部代码通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
 
 ## 备份与恢复
 
@@ -86,17 +86,17 @@ const handle = await showSaveFilePicker({ suggestedName: 'demo.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 console.log(result.sha256, result.bytes);
 
-// 恢复到 IndexedDB：目标 RxDB 实例已注册 adapter，但尚未 connect
+// 恢复到 IndexedDB：目标 AiaoRx 实例已注册 adapter，但尚未 connect
 const file = await (await showOpenFilePicker())[0].getFile();
-await restorePGliteDatabase(file.stream(), { rxdb: target, options: { store: 'idb' } });
+await restorePGliteDatabase(file.stream(), { rx: target, options: { store: 'idb' } });
 await target.connect('pglite');
 ```
 
 恢复到内存目标时，结果里的 `database` 句柄要交给 adapter 的 `restoredDatabase` 选项领取（只能领取一次，且只能由恢复时传入的那个 AiaoRX 实例、以同一组扩展领取，否则报 `invalid_state`）：
 
 ```typescript
-const { database } = await restorePGliteDatabase(stream, { rxdb: target, options: { store: 'memory' } });
-target.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory', restoredDatabase: database }));
+const { database } = await restorePGliteDatabase(stream, { rx: target, options: { store: 'memory' } });
+target.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { store: 'memory', restoredDatabase: database }));
 await target.connect('pglite');
 ```
 
@@ -118,7 +118,7 @@ await target.connect('pglite');
 - **中断**：IndexedDB 目标在校验通过前不写 IndexedDB，并用持久标记记录「恢复进行中」。进程在恢复中途被杀后，连接与再次恢复都会报 `restore_incomplete`，调用 `cleanupIncompletePGliteRestore(target)` 清理后即可重新恢复；清理失败时报 `cleanup_pending`。
 - **独占**：同一目标上并发的恢复只有一个能赢（`target_busy`），恢复期间的连接尝试报 `restore_in_progress`。
 
-所有错误都是 `RxDBBackupError`，按 `error.code` 分支处理（`isRxDBBackupError()` 可做类型收窄）。
+所有错误都是 `AiaoRxBackupError`，按 `error.code` 分支处理（`isAiaoRxBackupError()` 可做类型收窄）。
 
 ## 完整示例
 

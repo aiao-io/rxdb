@@ -20,24 +20,24 @@ A full view requires loading the corresponding binding's `board-view.css` subpat
 Add the five entities to the same AiaoRX. Install the history and search plugins and register the local adapter before connecting. The first supported combination for the full `BoardShell` is **sqlite-wasm on the main thread with `vfs: 'idb'`**; the instance factory returns an unconnected database and the shell assigns the database name:
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-export function createRxdb(dbName: string): RxDB {
-  const db = new RxDB({
+export function createAiaoRx(dbName: string): AiaoRx {
+  const db = new AiaoRx({
     dbName,
     entities: [Board, Column, Task, BoardLabel, TaskLabel],
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  db.use(rxDBPluginHistory);
-  db.use(rxDBPluginSearch);
+  db.use(aiaoRxPluginHistory);
+  db.use(aiaoRxPluginSearch);
   db.adapter(
     'sqlite-wasm',
     () =>
-      new RxDBAdapterSqlite(db, {
+      new AiaoRxAdapterSqlite(db, {
         vfs: 'idb',
         wasmUrl: '/sqlite-wasm/wa-sqlite-async.wasm'
       })
@@ -56,9 +56,9 @@ React example. Keep `options` as a stable reference outside the component:
 import type { BoardShellOptions } from '@aiao/rx-plugin-board';
 import { BoardShell } from '@aiao/rx-plugin-board-react';
 import '@aiao/rx-plugin-board-react/board-view.css';
-import { createRxdb } from './board-rx';
+import { createAiaoRx } from './board-rx';
 
-const options: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm' };
+const options: BoardShellOptions = { createAiaoRx, adapterName: 'sqlite-wasm' };
 
 export function BoardPage() {
   return <BoardShell options={options} />;

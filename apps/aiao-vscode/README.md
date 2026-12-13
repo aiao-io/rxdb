@@ -44,7 +44,7 @@ pnpm nx e2e aiao-vscode-e2e        # Playwright e2e：四模板编辑 / 运行 /
 
 | 位置                           | 职责                                                          |
 | ------------------------------ | ------------------------------------------------------------- |
-| `src/app/`                     | Angular 外壳：RxDB 项目目录、编辑器挂载、连接与离线生命周期   |
+| `src/app/`                     | Angular 外壳：AiaoRX 项目目录、编辑器挂载、连接与离线生命周期 |
 | `src/workbench/`               | 框架无关内核：会话、Git / 编译协议、Dockview 布局、SCM 与差异 |
 | `src/benchmark/`               | 真实浏览器探针：Git 持久化、预览隔离、Angular JIT / AOT       |
 | `src/runtime-hosts/`           | 运行时宿主页入口与部署配置（工作台来源 → 宿主源）             |

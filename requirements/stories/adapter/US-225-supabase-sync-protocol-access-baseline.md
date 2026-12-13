@@ -37,7 +37,7 @@ INVEST 检查清单:
 
    [`rxdb_pull_changes`](../../../docker/sql/02-rx-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
 
-2. **实时通知带完整行。** [`RxDBAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
+2. **实时通知带完整行。** [`AiaoRxAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
 
    ```ts
    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rxdb_change' }, payload =>
@@ -94,7 +94,7 @@ INVEST 检查清单:
 | 14  | `dev-rx-supabase` 首次打开，没有会话                                                        | 启动应用；在 Todo 页点「匿名登录」                                                                          | 以访客打开、不自动登录（epic-015 起公开数据给 anon）；匿名登录后完成同步；e2e 通过                                             | ✅   |
 | 15  | `website/docs/adapters/supabase.md`                                                         | 阅读                                                                                                        | 写明 anon 不参与日志同步、未分区旧日志与分区日志的适用边界、分支所有者与旧分支补登、实时通知不带内容、已知的存在性信号         | ✅   |
 | 16  | 生产授权脚本已执行过                                                                        | 再执行一次                                                                                                  | 幂等，权限与发布结果不变                                                                                                       | ✅   |
-| 17  | 客户端没有登录会话（令牌是 anon key、不是 JWT 或没有）                                      | `rxdb.connect('supabase')`                                                                                  | 不订阅通知频道、不按退避重试，只提示一次；登录后再 `connect()` 才订阅；service_role 令牌照常订阅                               | ✅   |
+| 17  | 客户端没有登录会话（令牌是 anon key、不是 JWT 或没有）                                      | `rx.connect('supabase')`                                                                                    | 不订阅通知频道、不按退避重试，只提示一次；登录后再 `connect()` 才订阅；service_role 令牌照常订阅                               | ✅   |
 | 18  | 生产库部署的是本故事之前的参考 SQL；public 下一张业务表预先收紧了表、列、序列权限并开了 RLS | 按迁移指南执行增量脚本、02、04 与生产权限脚本                                                               | 业务表的表级、列级、序列权限与 RLS 策略逐项和升级前相同；所有者表建好、日志表移出 Realtime 发布、anon 只能执行连接时的三个函数 | ✅   |
 | 19  | 同上                                                                                        | 升级命令在生产权限脚本之前失败                                                                              | 整批回滚，本次执行里的改动一条都不留下                                                                                         | ✅   |
 | 20  | 升级后有两类没有所有者的旧分支：登记过的，与只有日志、从未登记的                            | 按迁移指南列出待补登分支，以管理员身份按分支 ID 补登所有者 A                                                | 两类都列得出来；补登后 A 能登记与推送，B 登记、推送都得 42501                                                                  | ✅   |

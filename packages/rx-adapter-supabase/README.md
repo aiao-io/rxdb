@@ -46,7 +46,7 @@ pnpm add @aiao/rx-adapter-wa-sqlite
 
 ## 导出
 
-- `RxDBAdapterSupabase` — 远程适配器主类
+- `AiaoRxAdapterSupabase` — 远程适配器主类
 - `SupabaseRepository` — 表级 CRUD / 查询 Repository
 - `SupabaseTreeRepository` — 树形（邻接表）Repository
 - `SupabaseAdapterOptions` — 配置类型
@@ -58,7 +58,7 @@ pnpm add @aiao/rx-adapter-wa-sqlite
 - `SupabaseSession` — 会话层：一页一个 supabase-js 客户端，负责登录确认、会话恢复、离线身份、跨标签页的退出与换号、退出拦截，并按当前身份给出本地库名（US-237）。用法见[会话层文档](https://rx.aiao.io/docs/adapters/supabase#会话层)
 - `SupabaseSessionError` — 会话层错误，按 `code` 分支
 
-> ⚠️ 不存在 `createSupabaseAdapter()` / `createRxdb()` 这类工厂函数，请用下方的类 + `rxdb.adapter()` 注册方式。
+> ⚠️ 不存在 `createSupabaseAdapter()` / `createAiaoRx()` 这类工厂函数，请用下方的类 + `rx.adapter()` 注册方式。
 
 ### 错误类型的分工
 
@@ -73,14 +73,14 @@ pnpm add @aiao/rx-adapter-wa-sqlite
 ### 1. 配置 AiaoRX（本地 wa-sqlite + 远程 supabase）
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from './entities/Todo';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'my-app',
   context: { userId: 'current-user-id' },
   entities: [Todo],
@@ -92,23 +92,23 @@ const rxdb = new RxDB({
 });
 
 // 推拉同步住在 `@aiao/rx-plugin-sync`，它 `inject: ['plugin:history']`，两个都要装；
-// 不装的话 `rxdb.syncManager` 这个槽位根本不存在（core 不做 fallback 兜底）。
+// 不装的话 `rx.syncManager` 这个槽位根本不存在（core 不做 fallback 兜底）。
 // 必须早于 `connect()`——插件是在那一刻装上的。
-rxdb.use(rxDBPluginHistory);
-rxdb.use(rxDBPluginSync);
+rx.use(aiaoRxPluginHistory);
+rx.use(aiaoRxPluginSync);
 
 // 注册本地适配器
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtomicVFS', async: true }));
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'IDBBatchAtomicVFS', async: true }));
 
 // 注册远程适配器：分区日志按 caller buckets 读取，通用日志协议与推送仍需已登录身份
 // 传入应用里已经登录的客户端，或使用带 JWT 的 accessToken 回调
-rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: signedInSupabaseClient }));
+rx.adapter('supabase', async db => new AiaoRxAdapterSupabase(db, { client: signedInSupabaseClient }));
 
 // 连接本地（自动建表）
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
 // 连接远程（启动 Realtime 订阅 + RLS 自检）
-const supabase = await rxdb.getAdapter('supabase');
+const supabase = await rx.getAdapter('supabase');
 await supabase.connect();
 ```
 
@@ -117,12 +117,12 @@ await supabase.connect();
 ```typescript
 // 创建
 const todo = new Todo();
-todo.title = 'Learn RxDB';
+todo.title = 'Learn AiaoRX';
 todo.completed = false;
 await todo.save();
 
 // 查询（本地 SQLite，响应式）
-const todos = await rxdb.repository(Todo).find({
+const todos = await rx.repository(Todo).find({
   where: { combinator: 'and', rules: [{ field: 'completed', operator: '=', value: false }] }
 });
 ```
@@ -130,14 +130,14 @@ const todos = await rxdb.repository(Todo).find({
 ### 3. 同步
 
 ```typescript
-await rxdb.syncManager.push(); // 推送本地变更到远程
-await rxdb.syncManager.pull(); // 拉取远程变更到本地
-await rxdb.syncManager.sync(); // 双向（pull + push）
+await rx.syncManager.push(); // 推送本地变更到远程
+await rx.syncManager.pull(); // 拉取远程变更到本地
+await rx.syncManager.sync(); // 双向（pull + push）
 
 // 也可按实体粒度同步
-await rxdb.syncManager.pushRepository('public', 'Todo');
-await rxdb.syncManager.pullRepository('public', 'Todo', { limit: 200 });
-await rxdb.syncManager.syncRepository('public', 'Todo');
+await rx.syncManager.pushRepository('public', 'Todo');
+await rx.syncManager.pullRepository('public', 'Todo', { limit: 200 });
+await rx.syncManager.syncRepository('public', 'Todo');
 ```
 
 ## 配置项（`SupabaseAdapterOptions`）
@@ -150,7 +150,7 @@ await rxdb.syncManager.syncRepository('public', 'Todo');
 `rlsCheck` 默认行为：调用 RPC `rxdb_check_rls` 检查实体表是否启用 RLS，未启用时 **告警但不阻断**（`failureMode: 'warn'`）。设为 `'throw'` 可在生产环境强制阻断未开启 RLS 的连接。
 
 ```typescript
-const adapter = new RxDBAdapterSupabase(rxdb, {
+const adapter = new AiaoRxAdapterSupabase(rx, {
   client,
   rlsCheck: { failureMode: 'throw' }
 });
@@ -224,15 +224,15 @@ CREATE TABLE public.rxdb_branch (
 
 ## API
 
-### RxDBAdapterSupabase
+### AiaoRxAdapterSupabase
 
 ```typescript
-class RxDBAdapterSupabase extends RxDBAdapterRemoteBase {
-  constructor(rxdb: RxDB, options: SupabaseAdapterOptions);
+class AiaoRxAdapterSupabase extends AiaoRxAdapterRemoteBase {
+  constructor(rx: AiaoRx, options: SupabaseAdapterOptions);
   readonly client: SupabaseClient;
 
   // 连接 / 生命周期
-  connect(): Promise<IRxDBAdapter>; // RLS 自检 + 启动 Realtime
+  connect(): Promise<IAiaoRxAdapter>; // RLS 自检 + 启动 Realtime
   disconnect(): Promise<void>;
   version(): Promise<string>;
 
@@ -335,7 +335,7 @@ class SupabaseTreeRepository<T> extends SupabaseRepository<T> {
 | `p_upserts`   | `[{ table, schema, data: [{ id, ...全部列 }] }]`   | 新增实体：`INSERT … ON CONFLICT (id) DO UPDATE`                                            |
 | `p_updates`   | `[{ table, schema, data: [{ id, ...修改的列 }] }]` | 修改实体：普通 `UPDATE`，只改出现的列，未出现的列保持原值                                  |
 | `p_deletes`   | `[{ table, schema, ids: [...] }]`                  | 删除实体                                                                                   |
-| `p_changes`   | `RxDBChange[]`                                     | 写入 `rxdb_change`；`(clientId, localId)` 重复时整批实体操作跳过                           |
+| `p_changes`   | `AiaoRxChange[]`                                   | 写入 `rxdb_change`；`(clientId, localId)` 重复时整批实体操作跳过                           |
 | `p_skip_sync` | `boolean`                                          | `true` 时显式变更使用 `p_changes`，触发器捕获实际删除，RPC 在源日志之后统一写入隐式 DELETE |
 
 推送返回对象含 `upserted`（新增行）/ `updated`（修改计数）/ `deleted` / `changes` / `max_change_id` / `change_id_mapping`；直写事务的 `upserted` 另包含修改的服务器行，推送不返回这些修改行。

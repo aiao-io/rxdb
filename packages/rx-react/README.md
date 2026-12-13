@@ -11,18 +11,18 @@ pnpm add @aiao/rx @aiao/rx-react rxjs react react-dom
 ## Provide a database
 
 ```tsx
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 
 export function App() {
   return (
-    <RxDBProvider db={database}>
+    <AiaoRxProvider db={database}>
       <TodoList />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 ```
 
-A provider can receive an instance, Promise, or factory through the package's `RxDBSource` contract. Provider-created instances are destroyed with the provider. Application-owned instances remain application-owned.
+A provider can receive an instance, Promise, or factory through the package's `AiaoRxSource` contract. Provider-created instances are destroyed with the provider. Application-owned instances remain application-owned.
 
 ## Query data
 

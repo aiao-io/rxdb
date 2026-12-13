@@ -36,11 +36,11 @@ Which database the local cache lands in, and with which engine, is entirely deci
 Plugins with `inject: ['adapter:local']` (search, graph queries, etc.) therefore bind to your SQLite, never to this package.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterHttp } from '@aiao/rx-adapter-http';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterHttp } from '@aiao/rx-adapter-http';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'catalog',
   entities: [Product],
   sync: {
@@ -50,8 +50,8 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db));
-rxdb.adapter('http', db => new RxDBAdapterHttp(db, { baseUrl: 'https://api.example.com', handlers }));
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db));
+rx.adapter('http', db => new AiaoRxAdapterHttp(db, { baseUrl: 'https://api.example.com', handlers }));
 ```
 
 ## handlers: protocol mapping only, no requests
@@ -103,12 +103,12 @@ The vast majority of REST backends map identically: resource path + fixed body s
 the adapter is unchanged; pagination, chunking, single emission, and error classification all work as before.
 
 ```typescript
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
+import { createRestHandlers, AiaoRxAdapterHttp } from '@aiao/rx-adapter-http';
 
-rxdb.adapter(
+rx.adapter(
   'http',
   db =>
-    new RxDBAdapterHttp(db, {
+    new AiaoRxAdapterHttp(db, {
       baseUrl: 'https://api.example.com/v1',
       handlers: createRestHandlers({
         resources: { Recipe: 'recipes' }, // entities not listed use the entity name as the path segment
@@ -199,7 +199,7 @@ Returning partial metadata would make the absent ids count as "deleted on the re
 ## Configuration
 
 ```typescript
-new RxDBAdapterHttp(db, {
+new AiaoRxAdapterHttp(db, {
   baseUrl: 'https://api.example.com',
   handlers,
   auth: () => ({ Authorization: `Bearer ${getToken()}` }),
@@ -234,7 +234,7 @@ Off by default. When enabled, `fetchMetadata` / `findByIds` remember the last `2
 and the next identical request asks with `If-None-Match`; a remote `304` reuses that result directly.
 
 ```typescript
-new RxDBAdapterHttp(db, { baseUrl, handlers, conditionalRequests: true });
+new AiaoRxAdapterHttp(db, { baseUrl, handlers, conditionalRequests: true });
 ```
 
 **Why it is explicitly opt-in.** It only pays off when the remote really sends `ETag` and honors `If-None-Match`, and the adapter has no way to probe that.
@@ -262,7 +262,7 @@ Off by default. When enabled, the adapter keeps an [SSE](/adapters/http-protocol
 **entity name**, the adapter calls core's invalidation report, making the queries hung on that entity re-fetch per their own strategies.
 
 ```typescript
-new RxDBAdapterHttp(db, {
+new AiaoRxAdapterHttp(db, {
   baseUrl,
   handlers,
   changeFeed: {
@@ -302,9 +302,9 @@ And "does this row belong to my current `where`" is only answerable by the serve
 invalidation per subscribed entity. This is not conservatism; it is necessary: nobody replays the changes that happened while disconnected, and at the moment
 you connect you know nothing about that window. The cost is one round of re-fetches per reconnect.
 
-**Your own changes do not come back around.** When an event carries `clientId` equal to this machine's `rxdb.context.clientId`, it is dropped outright.
+**Your own changes do not come back around.** When an event carries `clientId` equal to this machine's `rx.context.clientId`, it is dropped outright.
 Neither side having a `clientId` does **not** count as self-echo — that is "the server did not report", not "it was me". To make it work, inject
-`rxdb.context.clientId` into write requests through `auth`, and have the backend echo it into the broadcast.
+`rx.context.clientId` into write requests through `auth`, and have the backend echo it into the broadcast.
 
 **Only `onNotification` can count "how many were suppressed".** Suppression happens inside the package: dropped notifications never report
 invalidation to core, and from the outside event stream it looks identical to "never received". Working backwards from "broadcasts from the backend − invalidations
@@ -349,7 +349,7 @@ coincide completely on the client side; guessing one would send people to fix an
 Configuring `changeFeed` enables it by default; no extra start call is needed. To switch it at runtime (e.g. give users a "realtime sync" checkbox):
 
 ```typescript
-const adapter = await rxdb.getAdapter('http');
+const adapter = await rx.getAdapter('http');
 
 adapter.stopChangeFeed(); // close the connection and cancel the pending backoff reconnect
 adapter.startChangeFeed(); // reconnect; connecting triggers a round of full invalidation

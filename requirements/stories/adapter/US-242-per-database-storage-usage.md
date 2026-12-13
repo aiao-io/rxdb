@@ -31,7 +31,7 @@ tags: [adapter, storage, device-data, admin]
 
 ## 现状
 
-适配器接口上与本机存储有关的只有删除：[`RxDBAdapter`](../../../packages/rx/src/rx-adapter.ts) 的 `dropStorage?()` 与 `canDropStorage?()`（US-313 为只读检出位的快照库加入），没有读取占用的方法。
+适配器接口上与本机存储有关的只有删除：[`AiaoRxAdapter`](../../../packages/rx/src/rx-adapter.ts) 的 `dropStorage?()` 与 `canDropStorage?()`（US-313 为只读检出位的快照库加入），没有读取占用的方法。
 
 ## 范围边界
 

@@ -33,18 +33,18 @@ npm install @aiao/rx-plugin-replay-vue
 The plugin has exactly one required option: the recording database factory `createRecordingDb`. It receives the recording entities and returns **another AiaoRX** (whether or not it has been `init()`ed). Do not return the application database being recorded.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginReplay } from '@aiao/rx-plugin-replay';
 
-db.use(rxDBPluginReplay, {
+db.use(aiaoRxPluginReplay, {
   createRecordingDb: entities =>
-    new RxDB({
+    new AiaoRx({
       dbName: 'my-app-replay',
       entities: [...entities],
       multiInstance: false,
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).adapter('sqlite-wasm', async recordingDb => new RxDBAdapterSqlite(recordingDb, sqliteOptions)),
+    }).adapter('sqlite-wasm', async recordingDb => new AiaoRxAdapterSqlite(recordingDb, sqliteOptions)),
   limits: { sessionBytes: 16 * 1024 * 1024, storeBytes: 128 * 1024 * 1024 },
   flush: { intervalMs: 1000, maxEvents: 200 },
   record: { maskTextSelector: '.secret' }
@@ -160,7 +160,7 @@ import { ReplayerComponent } from '@aiao/rx-plugin-replay-angular';
   `
 })
 export class SessionPlayer {
-  readonly replay = inject(RxDB).replay;
+  readonly replay = inject(AiaoRx).replay;
   readonly sessionId = 'session-id';
   readonly time = signal(0);
 }
@@ -200,7 +200,7 @@ const player = useTemplateRef<ReplayerRef>('player');
 
 ## Errors
 
-Business errors are uniformly thrown as `RxDBReplayError`; branch on `code`, never match `message`:
+Business errors are uniformly thrown as `AiaoRxReplayError`; branch on `code`, never match `message`:
 
 | `code`                     | When                                                                               |
 | -------------------------- | ---------------------------------------------------------------------------------- |

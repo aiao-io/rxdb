@@ -39,10 +39,10 @@ Serve `wa-sqlite-async.wasm` from the installed adapter’s `wa-sqlite/dist` dep
 
 ```ts
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const database = new RxDB({
+const database = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
@@ -51,7 +51,7 @@ const database = new RxDB({
 database.adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'IDBBatchAtomicVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
@@ -77,7 +77,7 @@ Queries return RxJS observables. Writes update active query results through the 
 
 ## Public contracts
 
-The package exports entity metadata, repositories, queries, transactions, migrations, sync contracts, structured errors, and adapter interfaces. Narrow caught errors to the concrete class before reading `code` or the context fields below. Use the code for application logic and translated UI messages. The base `RxDBError` also accepts plain messages.
+The package exports entity metadata, repositories, queries, transactions, migrations, sync contracts, structured errors, and adapter interfaces. Narrow caught errors to the concrete class before reading `code` or the context fields below. Use the code for application logic and translated UI messages. The base `AiaoRxError` also accepts plain messages.
 
 | Code                                  | How to handle it                                                                                                           |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |

@@ -45,13 +45,13 @@ INVEST 检查清单:
 3. 撤销第一步就失败，而且卡死：插回的客户还带着 `idCardId`，那张证件要到第五步才回来，提交时外键检查不过：
 
    ```text
-   RxDBAdapterSqliteError: switch branch main failed
+   AiaoRxAdapterSqliteError: switch branch main failed
      cause: wa-sqlite execute() failed for SQL "COMMIT;": FOREIGN KEY constraint failed
    ```
 
    可撤销数不变，再点还是这一步。`undo(5)` 一次撤五步时五条逆变更在同一个事务里，提交时外键满足，整组恢复——印证问题在事务归属，不在逆变更本身。
 
-复验方式：dev 栈以访客打开订单页（访客的订单只存本机，不碰远端），按上面建数据后删除客户；读 `rxdb.versionManager.history().histories$`，调 `history().undo()` 看报错与 cause，再调 `history().undo(5)` 看恢复。
+复验方式：dev 栈以访客打开订单页（访客的订单只存本机，不碰远端），按上面建数据后删除客户；读 `rx.versionManager.history().histories$`，调 `history().undo()` 看报错与 cause，再调 `history().undo(5)` 看恢复。
 
 ## 范围边界
 

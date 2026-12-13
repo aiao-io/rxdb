@@ -50,8 +50,8 @@ npm install @aiao/rx-angular
 ### SQLite 适配器
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 @Entity({
   name: 'Todo',
@@ -62,33 +62,33 @@ import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 })
 class Todo extends EntityBase {}
 
-export async function createRxdb() {
-  const rxdb = new RxDB({
+export async function createAiaoRx() {
+  const rx = new AiaoRx({
     dbName: 'demo',
     entities: [Todo],
     sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
   });
 
-  rxdb.adapter(
+  rx.adapter(
     'wa-sqlite',
     db =>
-      new RxDBAdapterWaSqlite(db, {
+      new AiaoRxAdapterWaSqlite(db, {
         vfs: 'IDBBatchAtomicVFS',
         async: true,
         wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
       })
   );
 
-  await rxdb.connect('wa-sqlite');
-  return rxdb;
+  await rx.connect('wa-sqlite');
+  return rx;
 }
 ```
 
 ### PGlite 适配器
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 @Entity({
@@ -100,20 +100,20 @@ import { PGlite } from '@electric-sql/pglite';
 })
 class Todo extends EntityBase {}
 
-export async function createRxdb() {
-  const rxdb = new RxDB({
+export async function createAiaoRx() {
+  const rx = new AiaoRx({
     dbName: 'demo',
     entities: [Todo],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
 
-  rxdb.adapter('pglite', async db => {
+  rx.adapter('pglite', async db => {
     const pg = await PGlite.create({ dataDir: `idb://rxdb-${db.dbName}` });
-    return new RxDBAdapterPGlite(db, pg);
+    return new AiaoRxAdapterPGlite(db, pg);
   });
 
-  await rxdb.connect('pglite');
-  return rxdb;
+  await rx.connect('pglite');
+  return rx;
 }
 ```
 

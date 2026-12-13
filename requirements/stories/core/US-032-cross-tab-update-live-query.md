@@ -74,7 +74,7 @@ tags: [core, reactive-query, cross-tab, bug]
 - JSON 顶层列已知时，内部键不存在是数据本身的状态，不等于整列未知；它在 SQL 里取出来是 `NULL`，`= null` 按 `IS NULL` 判。
 - 关系不是实体实例的自有属性，条件或排序经多对一 / 一对一关系时读本表外键；to-many 关系由既有的关系规则交给 SQL。
 - 同批同 id 的多条 UPDATE 先合并（patch 后写覆盖、inversePatch 先写为准），否则只被前一条改过的列在更新后态里看不见。
-- where 里认不出的条件（如大写组合子 `'AND'`，SQL 翻译接受、类型与 JS 判定只认小写）收集读取属性时跳过，求值走到时抛带原文的 `RxDBError`、由 `QueryManager` 按任务退回整查；短路没走到它，结论就与它组内的属性无关。
+- where 里认不出的条件（如大写组合子 `'AND'`，SQL 翻译接受、类型与 JS 判定只认小写）收集读取属性时跳过，求值走到时抛带原文的 `AiaoRxError`、由 `QueryManager` 按任务退回整查；短路没走到它，结论就与它组内的属性无关。
 - 变更限于核心查询门控与树插件的接线；Angular / React / Vue 继续消费同一 Repository 结果流。
 
 ## 实现文件

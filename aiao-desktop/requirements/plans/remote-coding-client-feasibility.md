@@ -1,8 +1,8 @@
 # 远程编码客户端可行性研究
 
-> 历史研究稿，下述备选不作为实现依据。2026-12-01 Q1～Q4 已确认：US-213 阶段 A 优先；US-210 只管目标登记与连接；US-214 用网关快照与版本增量，本地 RxDB 存储，v1 不回写。以 [D-30](../decisions.md#d-30远程编码客户端的目标形态) 为准。本文原先提出的代收 OAuth 凭证方案不采用。
+> 历史研究稿，下述备选不作为实现依据。2026-12-01 Q1～Q4 已确认：US-213 阶段 A 优先；US-210 只管目标登记与连接；US-214 用网关快照与版本增量，本地 AiaoRX 存储，v1 不回写。以 [D-30](../decisions.md#d-30远程编码客户端的目标形态) 为准。本文原先提出的代收 OAuth 凭证方案不采用。
 
-2026-12-01。本文回答「能不能做、用什么做法、主要风险」；对应的产品承诺见 [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) 与 Aiao Code 侧的 [US-413 远程代码变更回显](../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)。
+2026-12-01。本文回答「能不能做、用什么做法、主要风险」；对应的产品承诺见 [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214 工作区未提交变更的 AiaoRX 同步与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) 与 Aiao Code 侧的 [US-413 远程代码变更回显](../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)。
 
 结论的复验方式：两个参考仓库的浅克隆在 `/tmp/ref-cc-web` 与 `/tmp/ref-claude-web-ui`（2026-12-01 克隆），SDK 与 Codex 结论来自官方文档（URL 见各节）；本仓库相关代码的断言以符号名与文件路径锚定。
 
@@ -11,7 +11,7 @@
 - **可行，路线明确。** 驱动层用 `@anthropic-ai/claude-agent-sdk` 进程内驱动（结构化事件、`canUseTool` 权限回调、会话恢复与中断），不做 PTY 解析；远程执行靠自研 agent 网关（部署在远程目标上的 Node 进程）承载 SDK 与 WebSocket 通道。
 - **两个参考仓库都不可直接复用**：cc-web 是 MIT，可以借鉴设计；claude-web-ui 是 AGPL-3.0，只能参考不能搬代码。两者都**不做**编辑器回显；cc-web 有 rsync 式的未提交文件同步（文件级镜像、自注不安全、无冲突裁决），claude-web-ui 没有。结构化 overlay（可查询、可裁决、提交后显式清理）仍是我们的差异化。
 - **回显通道已有现成侵入点**：Aiao Code 的 `WorkbenchSession.applyExternalFiles()` 已承接桌面文件导入、终端回写、Markdown 写回三路外部变更；缺的是推送通道——首选复用工作台既有的远程宿主页模式（`runtime-host-frame.ts` 的 iframe + MessagePort 握手），连接建立先按「仓库 + 路径 + 版本」拉全量再注册 watch；Orbit 现有 `workspace` 通道无 overlay 操作与宿主推送，协议扩展待立项。
-- **overlay 同步用自家 RxDB**：未提交变更以「仓库 + 路径」为粒度做双向复制，提交后软删 + 清扫；冲突语义对齐本仓库已接受的「同步冲突与 git 一致」决策。
+- **overlay 同步用自家 AiaoRX**：未提交变更以「仓库 + 路径」为粒度做双向复制，提交后软删 + 清扫；冲突语义对齐本仓库已接受的「同步冲突与 git 一致」决策。
 - **远程控制面落在桌面现有软件内**：远程编码客户端（Claude 会话）+ 远程终端 + Aiao Code 回显 + GitHub 工作台，各自独立窗口、共用远程目标登记，不新建独立站点；低延迟按各故事 AC 的口径验收（客户端流式 P95 ≤ 200ms 本机 / 300ms 局域网，overlay 可见 P95 ≤ 500ms 本机 / 1s 局域网，终端回显 P95 ≤ 200ms 本机 / 300ms 局域网）。
 - **多引擎放第二阶段**：Codex 的 app-server（JSON-RPC）是官方推荐的程序化接口，但权限模型与文本粒度与 Claude 差异大；事件模型按超集 schema 设计，UI 只消费归一化事件。
 
@@ -57,10 +57,10 @@
 - 通道（已核实）：Orbit 的 `workspace` 通道是纯请求/响应（60s 时限、全文件 base64），没有宿主 → 应用的推送事件，不适合实时回显；首选复用工作台既有的远程宿主页模式（`runtime-host-frame.ts` 的 iframe + MessagePort 握手，Vivari/Nodepod 同款），独立部署同样成立。第一期冻结协议形态「仓库 + 路径 + 版本 + 全内容」。
 - 边界：外部变更与本地未保存草稿同路径时走明确裁决，不静默覆盖；正被编辑文件的外部变更只落已保存快照、缓冲保留；Monaco 编辑器全量刷新会丢光标与撤销历史（默认 CodeMirror 已做最小差量更新、外部变更不进撤销历史，不在 v1 承诺）。
 
-## 工作区 overlay 同步（RxDB）
+## 工作区 overlay 同步（AiaoRX）
 
 - 实体：`WorkingTreeOverlay`（文档粒度「仓库 + 路径」，同路径收敛到最新状态）：`id`=repoId+path、内容哈希（sha256，两端统一）、`baseCommit`（捕获时 HEAD）与 `baselineSha`、变更类型、`origin`、`deviceId`、`staged`、`updatedAt`+`seq`、软删 `deleted`/`gcAt`。远端捕获以 git 为真相源：`git status --porcelain=v2`（重命名占两行直接成对）+ `git hash-object` + `git rev-parse HEAD:<path>`，不依赖文件系统事件；浏览器端 wasm-git 的等价能力（`status --short`、index/HEAD 两侧 blob 比对）已核实存在。
-- 复制栈盘点（已实测，本 fork `@aiao/rx` 0.0.28）：没有上游 RxDB 的 `ReplicationOptions`，等价面是 `rx-plugin-sync` 的 `PullOptions`/`PushOptions`（手动调用，无 live 循环与内建 retry），水位线在系统表 `RxDBSync`（`lastPullRemoteChangeId`/`lastPushedChangeId`），远端身份不匹配抛 `RemoteBackendMismatchError`。**变更日志 append-only、仓库无 purge/compaction API**——因此文件内容字节**不进文档与变更日志**：元数据走同步，内容经外置载荷通道按需传输（p2p files 式 manifest + 字节区间拉取，本仓 `rx-plugin-p2p` 已产品化该形态）。这样「提交上 git 后清理 overlay 数据」在物理上成立：清理的是 overlay 行（软删墓碑 + GC 物理删），日志只含元数据。
+- 复制栈盘点（已实测，本 fork `@aiao/rx` 0.0.28）：没有上游 RxDB 的 `ReplicationOptions`，等价面是 `rx-plugin-sync` 的 `PullOptions`/`PushOptions`（手动调用，无 live 循环与内建 retry），水位线在系统表 `AiaoRxSync`（`lastPullRemoteChangeId`/`lastPushedChangeId`），远端身份不匹配抛 `RemoteBackendMismatchError`。**变更日志 append-only、仓库无 purge/compaction API**——因此文件内容字节**不进文档与变更日志**：元数据走同步，内容经外置载荷通道按需传输（p2p files 式 manifest + 字节区间拉取，本仓 `rx-plugin-p2p` 已产品化该形态）。这样「提交上 git 后清理 overlay 数据」在物理上成立：清理的是 overlay 行（软删墓碑 + GC 物理删），日志只含元数据。
 - 传输通道两候选（立项时二选一）：a) WebSocket 直连 agent 网关——需要新 WS 信封包 + 远端 sync 适配器（仿 `rx-adapter-supabase` 形态）；b) HTTP pull/push + SSE 变更通知（复用 `rx-adapter-http` transport）——该适配器当前只支持 QueryCache 只读缓存，`pullChanges`/`mergeChanges` 直接抛错，远端幂等/回执语义要自建。两者都要自证幂等与回执。
 - 冲突：引擎没有逐实体的挂起冲突存储（`MERGE`/`DEFER` 会使整轮拉取 fail-closed 回滚、游标不推进）——v1 冲突不依赖引擎 conflictResolver：overlay 行应用层冲突标志 + 裁决流，「一个文件冲突不阻塞其余同步」。同文件两端各改 → 冲突态保留双方内容，用户裁决；对齐「同步冲突与 git 一致」（依托分支与工作树，不做 CRDT、不改进 LWW）。
 - 提交检测与清理：每轮心跳 `rev-parse HEAD` + porcelain；对每行 overlay，若新 HEAD 树中该路径 blob oid == overlay 内容 oid → 判已提交，软删 + GC。blob-oid 相等判定对 rebase/amend/force-push 稳健；已提交路径绝不把 overlay 内容回写工作树；删除同步先推后删，避免 LWW 下先删后推的复活时序。

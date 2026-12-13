@@ -12,31 +12,31 @@ npm install @aiao/rx-devtools
 
 ## 接入
 
-公开入口是 `getDevToolsConnector()`——它返回**页面级 connector 单例**（`DevToolsConnector`）。拿到后调用 `init(rxdb, getEntityMetadata)` 注册要观测的 AiaoRX 实例：
+公开入口是 `getDevToolsConnector()`——它返回**页面级 connector 单例**（`DevToolsConnector`）。拿到后调用 `init(rx, getEntityMetadata)` 注册要观测的 AiaoRX 实例：
 
 ```typescript
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { getEntityMetadata, AiaoRx, SyncType } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'my-app',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
 });
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
 // 仅在开发环境启用
 if (import.meta.env.DEV && typeof window !== 'undefined') {
-  getDevToolsConnector().init(rxdb, getEntityMetadata);
+  getDevToolsConnector().init(rx, getEntityMetadata);
 }
 ```
 
-`init(rxdb, getEntityMetadata)` 会读取实体元数据、订阅 AiaoRX 事件并立刻发出一次握手；扩展面板返回 `HANDSHAKE_ACK` 后，connector 开始转发实时事件，并刷新握手前缓存在内存里的事件。要点：
+`init(rx, getEntityMetadata)` 会读取实体元数据、订阅 AiaoRX 事件并立刻发出一次握手；扩展面板返回 `HANDSHAKE_ACK` 后，connector 开始转发实时事件，并刷新握手前缓存在内存里的事件。要点：
 
 - 对同一个 AiaoRX 对象重复 `init()` 是幂等操作；当前协议只支持**一个** AiaoRX 实例，换一个不同实例会抛错。
 - `getEntityMetadata` 来自 `@aiao/rx`，是加密字段遮罩的唯一依据——不传它，connector 就不知道哪些字段是密文，`QUERY_ENTITY` 的结果与事件载荷也不会遮罩。
-- `disconnect()` 只断开 connector 通信并清理监听，不会调用 `rxdb.disconnectAll()`；调用后可以再次 `init()`。
+- `disconnect()` 只断开 connector 通信并清理监听，不会调用 `rx.disconnectAll()`；调用后可以再次 `init()`。
 - 没有 `window` 的环境（SSR）里 `init()` / `disconnect()` 是 no-op。
 - 调用方负责保证生产 bundle 不执行 `init()`。`getDevToolsConnector({ enabled: false })` 可以用于测试或显式关闭，但不能替代构建期的开发环境门禁；生产环境还可以把 `capabilities` 降到 `'readonly'` 或 `'none'`，收紧面板能下达的命令档位。
 
@@ -56,7 +56,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 使用[客户端国际化](/i18n/README.md)时，把同一个运行时显式传给连接器：
 
 ```ts
-getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n: runtime });
+getDevToolsConnector().init(rx, getEntityMetadata, { i18n: runtime });
 ```
 
 I18n 面板显示当前语言、可用语言、消息目录的来源与覆盖优先级，以及缺失文案诊断。目录、语言和诊断变化会刷新检视内容；只有连接允许变更时才显示清空缺失诊断入口。清空只作用于缺失文案表，保留语言偏好与应用目录。
@@ -75,7 +75,7 @@ Tauri WebView 不支持安装 Chrome 扩展，所以 Tauri 侧不承诺「把 CR
 
 主 WebView 与调试窗口之间是一条**版本化、双向、严格校验的定向 transport**：消息绑定 session、sender 身份、主窗口 label、调试窗口 label 与 provider owner，承载握手、实体查询、全部 `RX_EVENT_TYPES`、分支操作、Storage 元数据与版本化 provider 消息。调试窗口不是第二个 AiaoRX writer——它不直接打开 SQLite，也没有 Tauri SQL / filesystem 原始权限；能力全部经主 WebView 里的 connector 转发，由 capability / descriptor / mutation policy 三层约束。
 
-- **原生存储集成**：SQLite provider（`createDevToolsRxdbDatabaseProvider`）直连应用 AiaoRX 实例；native files provider（`createDevToolsNativeFilesProvider`）只暴露 storage 插件的逻辑根，支持浏览、刷新、上传、下载、新建目录与删除；两个桌面宿主共用同一个 settings provider（`createDevToolsDesktopSettingsProvider(runtime)`），数据库下载恒回 `export_unsupported`。
+- **原生存储集成**：SQLite provider（`createDevToolsAiaoRxDatabaseProvider`）直连应用 AiaoRX 实例；native files provider（`createDevToolsNativeFilesProvider`）只暴露 storage 插件的逻辑根，支持浏览、刷新、上传、下载、新建目录与删除；两个桌面宿主共用同一个 settings provider（`createDevToolsDesktopSettingsProvider(runtime)`），数据库下载恒回 `export_unsupported`。
 - **VFS 三态映射**：wa-sqlite demo 按运行时**真实选中**的后端声明 `files: opfs` / `settings: idb` 或结构化 unavailable，`runtime: tauri` 只用于显示，不据 adapter 名或平台猜行为。
 - **idb 档走 dedicated Worker**：idb 强制档（`DEV_RX_DEVTOOLS_FORCE_VFS=idb`）走与 opfs 档同形态的 dedicated Worker（`resolveWaSqliteIdbTransport`）；生产路径（未强制、浏览器回落 IDB）保留 SharedWorker 让多标签页共享同一条连接。win32 上模块 SharedWorker 的 worker 脚本不开始，实测挂到 60s 看门狗只报 `timedOut`，所以强制档不经过它。
 - **快照与错误**：1001+ 条目走有界 immutable snapshot，遵守从请求进入起算的 deadline（`snapshot_busy` / `snapshot_too_large` / `snapshot_expired`）；错误响应保留稳定类别，不泄漏绝对路径、SQL 绑定值、加密字段或文件内容。

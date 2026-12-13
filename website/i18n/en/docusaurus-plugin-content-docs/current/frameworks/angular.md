@@ -12,18 +12,18 @@ npm install @aiao/rx @aiao/rx-angular
 
 ```typescript
 import type { ApplicationConfig } from '@angular/core';
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRxDB(rxdb)]
+  providers: [provideAiaoRx(rx)]
 };
 ```
 
-`provideRxDB` accepts an instance, a Promise, or a factory returning either value. The factory runs in the Angular injection context.
+`provideAiaoRx` accepts an instance, a Promise, or a factory returning either value. The factory runs in the Angular injection context.
 
 ## Read reactive data
 
-Inject `RxDB` for imperative operations and use the query helpers for Signals-backed component state.
+Inject `AiaoRx` for imperative operations and use the query helpers for Signals-backed component state.
 
 ```typescript
 import { Component } from '@angular/core';

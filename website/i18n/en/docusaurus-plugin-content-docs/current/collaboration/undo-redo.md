@@ -2,10 +2,10 @@
 
 ## Overview
 
-Undo/Redo builds on the `RxDBChange` change log: the `inversePatch` and `patch` fields record the inverse and forward operations of every change, which powers undo and redo.
+Undo/Redo builds on the `AiaoRxChange` change log: the `inversePatch` and `patch` fields record the inverse and forward operations of every change, which powers undo and redo.
 
 :::info Plugin dependency
-Undo/Redo comes from [@aiao/rx-plugin-history](../plugins/rx-plugin-history/README.md), not core — without it, `rxdb.versionManager` does not exist. See the plugin manual for installation and usage.
+Undo/Redo comes from [@aiao/rx-plugin-history](../plugins/rx-plugin-history/README.md), not core — without it, `rx.versionManager` does not exist. See the plugin manual for installation and usage.
 :::
 
 :::info Development status

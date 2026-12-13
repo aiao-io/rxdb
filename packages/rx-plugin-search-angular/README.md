@@ -12,12 +12,12 @@ pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-plugin-search-angular @angular
 
 ```typescript
 import { Component, input } from '@angular/core';
-import type { RxDB } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import type { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { useSearch, type UseSearchReturn } from '@aiao/rx-plugin-search-angular';
 
-export async function startSearch(database: RxDB): Promise<void> {
-  database.use(rxDBPluginSearch, { debounce: 200, pageSize: 20 });
+export async function startSearch(database: AiaoRx): Promise<void> {
+  database.use(aiaoRxPluginSearch, { debounce: 200, pageSize: 20 });
   await database.connect('sqlite-wasm');
   await database.searchPlugin.ready;
 }
@@ -45,7 +45,7 @@ export async function startSearch(database: RxDB): Promise<void> {
   `
 })
 export class SearchPage {
-  readonly database = input.required<RxDB>();
+  readonly database = input.required<AiaoRx>();
   readonly search: UseSearchReturn = useSearch(this.database, {
     collections: ['Article'],
     initialQuery: ''

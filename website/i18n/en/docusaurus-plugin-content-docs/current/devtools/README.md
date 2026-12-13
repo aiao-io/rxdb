@@ -12,31 +12,31 @@ npm install @aiao/rx-devtools
 
 ## Wiring it up
 
-The public entry is `getDevToolsConnector()` — it returns the **page-level connector singleton** (`DevToolsConnector`). Call `init(rxdb, getEntityMetadata)` on it to register the AiaoRX instance to observe:
+The public entry is `getDevToolsConnector()` — it returns the **page-level connector singleton** (`DevToolsConnector`). Call `init(rx, getEntityMetadata)` on it to register the AiaoRX instance to observe:
 
 ```typescript
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
+import { getEntityMetadata, AiaoRx, SyncType } from '@aiao/rx';
 import { getDevToolsConnector } from '@aiao/rx-devtools';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'my-app',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
 });
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
 // Development only
 if (import.meta.env.DEV && typeof window !== 'undefined') {
-  getDevToolsConnector().init(rxdb, getEntityMetadata);
+  getDevToolsConnector().init(rx, getEntityMetadata);
 }
 ```
 
-`init(rxdb, getEntityMetadata)` reads entity metadata, subscribes to AiaoRX events, and immediately sends one handshake; after the extension panel returns `HANDSHAKE_ACK`, the connector starts forwarding live events and flushes the events buffered in memory before the handshake. Notes:
+`init(rx, getEntityMetadata)` reads entity metadata, subscribes to AiaoRX events, and immediately sends one handshake; after the extension panel returns `HANDSHAKE_ACK`, the connector starts forwarding live events and flushes the events buffered in memory before the handshake. Notes:
 
 - Repeated `init()` on the same AiaoRX object is idempotent; the current protocol supports **one** AiaoRX instance — passing a different instance throws.
 - `getEntityMetadata` from `@aiao/rx` is the sole basis for masking encrypted fields — without it, the connector cannot tell which fields are ciphertext, and neither `QUERY_ENTITY` results nor event payloads get masked.
-- `disconnect()` only breaks the connector's communication and cleans up listeners; it does not call `rxdb.disconnectAll()`. You can `init()` again afterwards.
+- `disconnect()` only breaks the connector's communication and cleans up listeners; it does not call `rx.disconnectAll()`. You can `init()` again afterwards.
 - In environments without `window` (SSR), `init()` / `disconnect()` are no-ops.
 - The caller is responsible for keeping `init()` out of production bundles. `getDevToolsConnector({ enabled: false })` works for tests or explicit opt-out, but is not a substitute for the build-time development gate; in production you can also lower `capabilities` to `'readonly'` or `'none'` to tighten the command tiers the panel can issue.
 
@@ -56,7 +56,7 @@ Once connected, the extension panel provides these panels:
 When using [client-side i18n](/i18n/README.md), pass the same runtime to the connector explicitly:
 
 ```ts
-getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n: runtime });
+getDevToolsConnector().init(rx, getEntityMetadata, { i18n: runtime });
 ```
 
 The I18n panel shows the current language, available languages, the message catalog's source and override priority, and diagnostics for missing texts. Catalog, language, and diagnostic changes refresh the inspection content; the entry to clear missing-text diagnostics is only shown when the connection allows changes. Clearing acts only on the missing-text table; language preferences and app catalogs are preserved.
@@ -75,7 +75,7 @@ Tauri WebViews cannot install Chrome extensions, so the Tauri side does not prom
 
 Between the main WebView and the debug window runs a **versioned, bidirectional, strictly validated directed transport**: messages bind session, sender identity, main window label, debug window label, and provider owner, carrying the handshake, entity queries, all `RX_EVENT_TYPES`, branch operations, Storage metadata, and versioned provider messages. The debug window is not a second AiaoRX writer — it does not open SQLite directly and has no raw Tauri SQL / filesystem permissions; every capability is relayed through the connector in the main WebView, constrained by three layers: capability / descriptor / mutation policy.
 
-- **Native storage integration**: the SQLite provider (`createDevToolsRxdbDatabaseProvider`) connects directly to the app's AiaoRX instance; the native files provider (`createDevToolsNativeFilesProvider`) exposes only the storage plugin's logical root — browse, refresh, upload, download, new directory, and delete; both desktop hosts share one settings provider (`createDevToolsDesktopSettingsProvider(runtime)`), and database downloads always return `export_unsupported`.
+- **Native storage integration**: the SQLite provider (`createDevToolsAiaoRxDatabaseProvider`) connects directly to the app's AiaoRX instance; the native files provider (`createDevToolsNativeFilesProvider`) exposes only the storage plugin's logical root — browse, refresh, upload, download, new directory, and delete; both desktop hosts share one settings provider (`createDevToolsDesktopSettingsProvider(runtime)`), and database downloads always return `export_unsupported`.
 - **Three-state VFS mapping**: the wa-sqlite demo declares `files: opfs` / `settings: idb` — or structured unavailability — according to the backend the runtime **actually selected**; `runtime: tauri` is display-only and never guesses behavior from the adapter name or platform.
 - **The idb tier goes through a dedicated Worker**: the forced idb tier (`DEV_RX_DEVTOOLS_FORCE_VFS=idb`) uses a dedicated Worker with the same shape as the opfs tier (`resolveWaSqliteIdbTransport`); the production path (not forced, browser falls back to IDB) keeps the SharedWorker so multiple tabs share one connection. On win32 the module SharedWorker's worker script never starts — measured as `timedOut` against a 60s watchdog — so the forced tier does not go through it.
 - **Snapshots and errors**: 1001+ entries go through a bounded immutable snapshot honoring the deadline measured from request entry (`snapshot_busy` / `snapshot_too_large` / `snapshot_expired`); error responses keep stable categories and never leak absolute paths, SQL bound values, encrypted fields, or file contents.

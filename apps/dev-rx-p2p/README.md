@@ -98,7 +98,7 @@ Worker 启动前，`scripts/e2e-admin-user.mjs` 先在栈里建好管理员账�
 以下命令在 `apps/dev-rx-p2p` 目录执行，`wrangler` 即 `./node_modules/.bin/wrangler`，先 `wrangler login`。
 
 1. **Supabase 项目**：
-   - SQL Editor 里整段执行 `node scripts/supabase-setup-sql.mjs` 打印的 SQL（rxdb 系统表、同步函数、p2p 表结构、生产权限，包在一个事务里）；
+   - SQL Editor 里整段执行 `node scripts/supabase-setup-sql.mjs` 打印的 SQL（AiaoRX 系统表、同步函数、p2p 表结构、生产权限，包在一个事务里）；
    - Project Settings → Data API → Exposed schemas 加上 `p2p`；
    - 测试期可在 Authentication → Sign In / Providers → Email 关掉 Confirm email，否则注册后要先点邮件里的验证链接。
 2. **R2 bucket**：`wrangler r2 bucket create aiao-rx-p2p-files`。

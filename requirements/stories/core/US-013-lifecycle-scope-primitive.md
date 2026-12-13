@@ -61,7 +61,7 @@ INVEST 检查清单:
 
 ### Out of Scope
 
-- **迁移任何既有调用方**（`RxDB`、四个插件、三框架绑定）——归 [US-014](US-014-plugin-scope-contract.md) 及后续
+- **迁移任何既有调用方**（`AiaoRx`、四个插件、三框架绑定）——归 [US-014](US-014-plugin-scope-contract.md) 及后续
 - **依赖声明与按需重装**——归 [US-015](US-015-plugin-inject-dependency.md) 系列
 - **`acquireAsync()` 与它的 `AbortSignal` 取消出口**——本 Epic 全链条零调用方，推迟到出现第一个
   「资源获取跨 `await`」的调用方时再加（判据与已选定的形状见技术笔记「已推迟」一节）。
@@ -239,23 +239,23 @@ setup 跑到一半抛错时，已经拿到的那几个资源仍会被回滚—�
 ```ts
 // ❌ 一次 acquire 两步：defineProperty 抛错时，已经 new 出来的 storage 实例无人持有
 scope.acquire(() => {
-  this.storage = new RxdbFileStorage(this.rxdb, options); // 已占资源
-  Object.defineProperty(this.rxdb, 'storage', { value: this.storage, configurable: true }); // 可能抛
+  this.storage = new AiaoRxFileStorage(this.rx, options); // 已占资源
+  Object.defineProperty(this.rx, 'storage', { value: this.storage, configurable: true }); // 可能抛
   return async () => {
     await this.storage.destroy();
-    Reflect.deleteProperty(this.rxdb, 'storage');
+    Reflect.deleteProperty(this.rx, 'storage');
   };
 }, 'storage');
 
 // ✅ 两次 acquire：第二次抛错时，第一条已在清单里，宿主逆序回滚能把实例销毁掉
 scope.acquire(() => {
-  this.storage = new RxdbFileStorage(this.rxdb, options);
+  this.storage = new AiaoRxFileStorage(this.rx, options);
   return async () => await this.storage.destroy();
 }, 'storage:construct');
 
 scope.acquire(() => {
-  Object.defineProperty(this.rxdb, 'storage', { value: this.storage, configurable: true });
-  return () => Reflect.deleteProperty(this.rxdb, 'storage');
+  Object.defineProperty(this.rx, 'storage', { value: this.storage, configurable: true });
+  return () => Reflect.deleteProperty(this.rx, 'storage');
 }, 'storage:defineProperty');
 ```
 
@@ -267,12 +267,12 @@ AC#12 与 AC#12b 合起来就是这条契约的可执行形式：前者固定「
 
 结论的依据是逐个核过 US-013 → US-017 链条上**全部四个**迁移点的资源获取方式（每一行都可点开复验）：
 
-| 迁移点                | 资源获取                                                       | 是否跨 await |
-| --------------------- | -------------------------------------------------------------- | ------------ |
-| `RxDBPluginGraph`     | 属性赋值 + 注册                                                | 否           |
-| `RxDBPluginStorage`   | `new RxdbFileStorage(...)` + `Object.defineProperty`           | 否           |
-| `RxDBPluginWorkspace` | `createWorkspaceStore()`（[workspace-store.ts:47] 是同步函数） | 否           |
-| `RxDBPluginSearch`    | `subscribe()` / `addEventListener`                             | 否           |
+| 迁移点                  | 资源获取                                                       | 是否跨 await |
+| ----------------------- | -------------------------------------------------------------- | ------------ |
+| `AiaoRxPluginGraph`     | 属性赋值 + 注册                                                | 否           |
+| `AiaoRxPluginStorage`   | `new AiaoRxFileStorage(...)` + `Object.defineProperty`         | 否           |
+| `AiaoRxPluginWorkspace` | `createWorkspaceStore()`（[workspace-store.ts:47] 是同步函数） | 否           |
+| `AiaoRxPluginSearch`    | `subscribe()` / `addEventListener`                             | 否           |
 
 [workspace-store.ts:47]: ../../../packages/rx-plugin-workspace/src/workspace-store.ts#L47
 

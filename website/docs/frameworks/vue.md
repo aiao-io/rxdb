@@ -12,23 +12,23 @@ npm install @aiao/rx @aiao/rx-vue
 
 ### 提供 AiaoRX 实例
 
-`provideRxDB` 底层是 Vue 的 `provide`，只能在**组件的 setup 中**调用 —— 在 `createApp()` 之后的模块顶层调用没有活动组件实例，Vue 会告警且什么也不会被提供。放在会渲染业务组件的祖先组件里：
+`provideAiaoRx` 底层是 Vue 的 `provide`，只能在**组件的 setup 中**调用 —— 在 `createApp()` 之后的模块顶层调用没有活动组件实例，Vue 会告警且什么也不会被提供。放在会渲染业务组件的祖先组件里：
 
 ```vue
 <!-- App.vue -->
 <script lang="ts" setup>
-import { provideRxDB } from '@aiao/rx-vue';
-import { RxDB, SyncType } from '@aiao/rx';
+import { provideAiaoRx } from '@aiao/rx-vue';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import TodoList from './TodoList.vue';
 import { Todo } from './entities/Todo';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
 });
 
-provideRxDB(rxdb);
+provideAiaoRx(rx);
 </script>
 
 <template>
@@ -38,15 +38,15 @@ provideRxDB(rxdb);
 
 ### 注入 AiaoRX 实例
 
-在组件中使用 `injectRxDB` 获取 AiaoRX 实例：
+在组件中使用 `injectAiaoRx` 获取 AiaoRX 实例：
 
 ```typescript
-import { injectRxDB } from '@aiao/rx-vue';
+import { injectAiaoRx } from '@aiao/rx-vue';
 
 export default {
   setup() {
-    const rxdb = injectRxDB();
-    // 使用 rxdb
+    const rx = injectAiaoRx();
+    // 使用 rx
   }
 };
 ```
@@ -54,27 +54,27 @@ export default {
 读取共有三条，区别只有「没就绪该怎么办」：
 
 ```typescript
-import { injectRxDB, useRxDB, useRxDBOptional } from '@aiao/rx-vue';
+import { injectAiaoRx, useAiaoRx, useAiaoRxOptional } from '@aiao/rx-vue';
 
-const a = injectRxDB(); // RxDB | undefined；无 provider 时 dev 下有 Vue 告警
-const b = useRxDBOptional(); // 同上，但缺 provider 不告警 —— 可选读取本就允许没有 provider
-const c = useRxDB(); // 无 provider / 未就绪各抛一条不同文案；创建失败原样抛出创建异常
+const a = injectAiaoRx(); // AiaoRx | undefined；无 provider 时 dev 下有 Vue 告警
+const b = useAiaoRxOptional(); // 同上，但缺 provider 不告警 —— 可选读取本就允许没有 provider
+const c = useAiaoRx(); // 无 provider / 未就绪各抛一条不同文案；创建失败原样抛出创建异常
 ```
 
 ### 异步 source
 
-`provideRxDB` 收 `RxDBInput`：三端共享的 `RxDBSource`（实例、`Promise`，或返回二者之一的工厂）之外，Vue 还多收 `Ref<RxDB | undefined>` 与 `undefined`。
+`provideAiaoRx` 收 `AiaoRxInput`：三端共享的 `AiaoRxSource`（实例、`Promise`，或返回二者之一的工厂）之外，Vue 还多收 `Ref<AiaoRx | undefined>` 与 `undefined`。
 
 `Promise` / 工厂形态用于桌面/浏览器分流 —— 静态 `import` 会把桌面分支打进 web bundle，`await import()` 才不会：
 
 ```typescript
-provideRxDB(async () => {
+provideAiaoRx(async () => {
   const { setupDesktop } = await import('./setup-desktop');
   return setupDesktop();
 });
 ```
 
-`Ref` 形态是 Vue 独有的：由调用方自己持有、自己决定何时填上，消费者用 `useRxDBRef()` / `injectRxDBRef()` 等它就绪。
+`Ref` 形态是 Vue 独有的：由调用方自己持有、自己决定何时填上，消费者用 `useAiaoRxRef()` / `injectAiaoRxRef()` 等它就绪。
 
 ### 生命周期所有权
 
@@ -84,12 +84,12 @@ provideRxDB(async () => {
 
 `@aiao/rx-vue` 提供了一系列响应式 Composables，自动管理订阅生命周期。
 
-### RxDBResource 接口
+### AiaoRxResource 接口
 
-所有 Composables 返回一个响应式的 `RxDBResource` 对象，包含以下属性：
+所有 Composables 返回一个响应式的 `AiaoRxResource` 对象，包含以下属性：
 
 ```typescript
-interface RxDBResource<T> {
+interface AiaoRxResource<T> {
   value: T; // 查询结果值
   error: Error | undefined; // 错误信息
   isLoading: boolean; // 加载状态
@@ -361,7 +361,7 @@ const { value: todos, isLoading, isEmpty, hasMore } = toRefs(list);
 
 用于查询树形结构的实体（使用 `@TreeEntity` 定义）。
 
-> 这四个来自独立包 `@aiao/rx-plugin-tree-vue`，不在 `@aiao/rx-vue` 里。库侧还需 `rxdb.use(rxDBPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
+> 这四个来自独立包 `@aiao/rx-plugin-tree-vue`，不在 `@aiao/rx-vue` 里。库侧还需 `rx.use(aiaoRxPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
 
 #### useFindDescendants
 

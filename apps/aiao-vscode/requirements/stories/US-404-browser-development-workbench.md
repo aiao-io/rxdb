@@ -41,7 +41,7 @@ tags: [code-editor, browser-workspace, opfs, git, playground, angular, aiao-vsco
 - 远端 Git clone / fetch / push、私库认证、合并 / rebase、多工作树、实时协作、AI agent 与部署发布。
 - 完整语言服务器、完整 TS 类型检查与断点调试；不把语法高亮或转译成功称为类型检查通过。
 - Electron / Tauri、移动浏览器、其他浏览器兼容矩阵，以及跨设备同步文件。
-- 使用宿主 RxDB / OPFS 作为预览应用的数据源；预览应用需要持久数据时另行验收其独立 origin 与数据隔离。
+- 使用宿主 AiaoRX / OPFS 作为预览应用的数据源；预览应用需要持久数据时另行验收其独立 origin 与数据隔离。
 
 ## 交付阶段
 
@@ -95,7 +95,7 @@ owner 已授权把工作台升为 `aiao-vscode` 应用实现本故事，不再�
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：阶段 A 留可重跑 fixture、依赖清单、浏览器版本和原始结果；B / C 的工作区、编译与消息协议先写红测，
-组合行为以真实浏览器 e2e、原生 Git 校验和仓外安装构建关闭。内核测试覆盖率不低于 80%；若修改 RxDB 核心，其覆盖率不低于 90%。
+组合行为以真实浏览器 e2e、原生 Git 校验和仓外安装构建关闭。内核测试覆盖率不低于 80%；若修改 AiaoRX 核心，其覆盖率不低于 90%。
 验收入口与原始结果见下方「验收证据」；故事合并前保持 In Review，不以分支验证代替合并。
 
 ## 验收证据
@@ -123,7 +123,7 @@ owner 已授权把工作台升为 `aiao-vscode` 应用实现本故事，不再�
 - 依赖已交付的 [US-402](../../../../requirements/stories/ui/US-402-code-editor.md)。Git 原型需按
   [现有研究](../../../../requirements/domain-research/browser-git-opfs.md)补齐产品契约，不能把数据库 working-tree 当真实 Git。
 - Git Worker 独占项目文件，编辑器通过命令保存；编译 Worker 只消费带 `projectId / revision` 的不可变快照。
-  编译输出与依赖缓存不写回工作树；RxDB 保存项目目录与会话设置，不虚构跨 OPFS / DB 的原子事务。
+  编译输出与依赖缓存不写回工作树；AiaoRX 保存项目目录与会话设置，不虚构跨 OPFS / DB 的原子事务。
 - 推荐受控编译路线，具体转译器和模块实现由 A 的证据确定。Angular JIT 已由固定模板和普通 AOT 导出分别验证；
   不能把其运行时模板编译全部宣称发生在后台 Worker，也不能用单纯 TS 转译代替 Angular 语义处理。
 - 预览使用 opaque origin iframe，和 IDE 的存储 / 凭据隔离。支持 `credentialless` 时启用无凭据上下文，否则用外层文档的 CSP 禁止内层预览发起导航请求，并打包全部运行时依赖。此边界不宣称阻断任意 JavaScript 的导航或 WebRTC 网络访问。若 sandbox 开启 `allow-same-origin`，
@@ -140,7 +140,7 @@ owner 已授权把工作台升为 `aiao-vscode` 应用实现本故事，不再�
 | ----- | ------------------------------------------- | ------------------------------------------------------------- |
 | A     | `apps/aiao-vscode/src/benchmark/`           | 固定模板、编译 / 隔离预览探针、Git 与导出互通证据             |
 | B / C | `apps/aiao-vscode/src/workbench/`           | 框架无关会话、Git / 编译协议、依赖清单、归档与生命周期        |
-| B / C | `apps/aiao-vscode/src/app/`                 | Angular 应用外壳：RxDB 项目目录、编辑器挂载与生命周期         |
+| B / C | `apps/aiao-vscode/src/app/`                 | Angular 应用外壳：AiaoRX 项目目录、编辑器挂载与生命周期       |
 | B / C | `apps/aiao-vscode-e2e/`                     | 应用与四类模板的组合验收                                      |
 | A / C | `apps/aiao-vscode/scripts/build-assets.mjs` | 自托管静态资源构建；隔离预览协议位于 `src/workbench/preview/` |
 

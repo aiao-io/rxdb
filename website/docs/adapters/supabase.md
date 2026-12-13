@@ -21,7 +21,7 @@ npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 
 ### 变更追踪
 
-所有数据变更统一记录到 `RxDBChange` 表（而非按实体分表），每条记录包含：
+所有数据变更统一记录到 `AiaoRxChange` 表（而非按实体分表），每条记录包含：
 
 - `namespace` / `entity` / `entityId` — 标识变更的实体
 - `type` — `INSERT` / `UPDATE` / `DELETE`
@@ -32,7 +32,7 @@ npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 
 ### 同步游标
 
-使用 `RxDBChange` 表的自增 `id` 作为同步游标（而非时间戳），避免同毫秒内多条变更导致的重复问题。
+使用 `AiaoRxChange` 表的自增 `id` 作为同步游标（而非时间戳），避免同毫秒内多条变更导致的重复问题。
 
 自增 `id` 在写入时分配、提交时才对其他会话可见。为了让游标不漏行，参考 SQL 给 `rxdb_change` 挂了语句级触发器
 `rxdb_change_serialize_append`：每个写日志的事务先取同一把事务级咨询锁，持有到提交，于是后提交的变更一定拿到更大的 `id`。
@@ -54,7 +54,7 @@ npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 `fetchMetadata` 只拉取 `{id, updatedAt}` 做新鲜度比较，脏数据再通过 `findByIds` 拉取完整内容，减少 90%+ 的数据传输量。
 
 这条策略下 Supabase 是唯一事实源：写走 `create` / `update` / `delete` 直连远端，成功后才更新本地缓存；
-本地**不记 `RxDBChange`**，因此没有 push 阶段，也没有 undo/redo 与冲突解决。远端已删除的行在下一次
+本地**不记 `AiaoRxChange`**，因此没有 push 阶段，也没有 undo/redo 与冲突解决。远端已删除的行在下一次
 同步该 `where` 时从本地清除。配置与调用面见[同步策略 · QueryCache 快速入门](../collaboration/sync.md#querycache-快速入门)。
 
 ## 按授权分区同步
@@ -190,11 +190,11 @@ export class Document extends EntityBase {}
 
 ### 在本机写分区实体
 
-分区实体和普通实体一样可以在本机增删改（US-034）：写入留下带 `patch` / `inversePatch` 的变更，离线也能改，推送之前可以用 `rxdb.versionManager.history(Entity)` 撤销、重做。推送经 `rxdb_mutations`，不需要额外的协议：
+分区实体和普通实体一样可以在本机增删改（US-034）：写入留下带 `patch` / `inversePatch` 的变更，离线也能改，推送之前可以用 `rx.versionManager.history(Entity)` 撤销、重做。推送经 `rxdb_mutations`，不需要额外的协议：
 
 - 区由服务端按写后的行算：载荷里的 `rxdb_bucket` 一律不认（它是生成列，推送不写它），分区日志也不带正文。每次修改的完整前后快照记在[远端变更历史](#远端变更历史)里，只对能编辑这一行的成员开放。
 - 一行换区（例如公开改成租户内部）时，旧区记一条不带内容的移除、新区记一条写入；只读得到旧区的客户端下次同步时把这一行删掉。
-- 能不能写由业务表 RLS 裁决。被拒的修改在本地对齐成远端的样子，被拒清单在 `rxdb.syncState` 的 `lastRejections` 里（见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)）；被移出某个区时，本地清理会跳过未推送的行，这些行随后推送被拒，同样对齐。
+- 能不能写由业务表 RLS 裁决。被拒的修改在本地对齐成远端的样子，被拒清单在 `rx.syncState` 的 `lastRejections` 里（见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)）；被移出某个区时，本地清理会跳过未推送的行，这些行随后推送被拒，同样对齐。
 - 推送成功之后撤销历史清空，已推送的修改不能再撤销；拉取到远端改写了本地数据之后同样清空。没推送的修改照样待推。
 - 与远端的修改冲突时沿用拉取的冲突解决（默认按编辑时刻 LWW）。
 
@@ -299,7 +299,7 @@ $$;
 class Document extends EntityBase {}
 ```
 
-- **什么时候读**：远端连接时、同步每一轮进门时（`pull` / `push` / `sync` 与按仓库的入口、`bulkSync`、`syncBranches`）、应用调 `rxdb.grants.refresh()` 时，各读一次；读之前先核对会话身份。应用不能再自己 `rxdb.grants.set()`。
+- **什么时候读**：远端连接时、同步每一轮进门时（`pull` / `push` / `sync` 与按仓库的入口、`bulkSync`、`syncBranches`）、应用调 `rx.grants.refresh()` 时，各读一次；读之前先核对会话身份。应用不能再自己 `rx.grants.set()`。
 - **没有实体声明作用域时一次都不读**：没装成员权限的部署照常可用，客户端升级不要求服务端同时升级。
 - **服务端没装 `rxdb_caller_grants()`**：声明了作用域的客户端连接时报 `SupabaseConfigError`，点名缺的函数与部署文档；不会静默放行，也不当成空授权。先按[装上成员权限](#装上成员权限)部署。
 - **离线**：连接时连不上远端，沿用本地库里上一次的快照；降权在下一轮同步之后才在本机生效，那之前写下的修改推送时被拒、按回执对齐（见上一条「降权后推送被拒」）。
@@ -321,7 +321,7 @@ class Document extends EntityBase {}
 })
 class TeamNote extends EntityBase {}
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName,
   identity: { scope: supabaseUrl, subject: userId },
   access: { scope: `team:${teamId}` },
@@ -368,9 +368,9 @@ GRANT SELECT ON public.catalog_items_public TO anon, authenticated;
 浏览实体与同步实体分开声明，同步类型用 `syncOverrides` 给出：
 
 ```ts
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
 @Entity({
   name: 'PublicCatalogItem',
@@ -384,7 +384,7 @@ import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 })
 export class PublicCatalogItem extends EntityBase {}
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   // ...
   entities: [CatalogItem, PublicCatalogItem],
   syncOverrides: [
@@ -403,9 +403,9 @@ const rxdb = new RxDB({
   ]
 });
 // 传工厂函数本身，不要调用它。注册顺序随意，宿主按 `inject` 保证 history 先于 sync
-rxdb.use(rxDBPluginHistory);
-rxdb.use(rxDBPluginSync);
-rxdb.use(rxDBPluginQueryCache);
+rx.use(aiaoRxPluginHistory);
+rx.use(aiaoRxPluginSync);
+rx.use(aiaoRxPluginQueryCache);
 ```
 
 浏览要按有界条件查，例如按分类、按名称关键字再分页。QueryCache 的同步粒度是整个 `where`：每次查询都要取该条件命中的全部 `{ id, updatedAt }` 来对账，`limit` 收窄不了这一步，无条件列出全部公开行就是每次拉回全部元数据。查过的行变成私有或被删除，下一次查同一个条件时从浏览缓存里消失。
@@ -419,17 +419,17 @@ rxdb.use(rxDBPluginQueryCache);
 用 `scopedDatabaseName()` 给每个 Supabase 项目和身份生成稳定、互不相同的数据库名。结果包含不透明的身份摘要，不包含用户 ID 原文。未登录时使用 `RX_ANONYMOUS_SUBJECT`，匿名登录用户仍使用 Supabase JWT 的 `sub`，因此不会与未登录访客共用本地库。
 
 ```ts
-import { RX_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
+import { RX_ANONYMOUS_SUBJECT, AiaoRx, SyncType, type AiaoRxIdentity } from '@aiao/rx';
 import { scopedDatabaseName } from '@aiao/rx-plugin-sync';
 
 const supabaseUrl = 'https://your-project.supabase.co';
-const identity: RxDBIdentity = {
+const identity: AiaoRxIdentity = {
   // 与适配器 callerIdentity() 报告的同口径：项目 URL 的 origin，不带尾斜杠和路径
   scope: new URL(supabaseUrl).origin,
   subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT
 };
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: scopedDatabaseName('notes', identity),
   identity,
   entities: [Document],
@@ -445,16 +445,16 @@ const rxdb = new RxDB({
 
 同步第一次访问远端时还会在本地绑定身份。已绑定 A 的数据库被 B 或 anon 继续使用，会抛身份不匹配，不会发起远端请求，也不会修改本地行。应用应关闭当前实例，按当前 Supabase 会话重新计算数据库名，再打开对应身份的库。A 刷新 token 只要 `sub` 不变，就继续使用 A 的库。
 
-声明了 `identity` 时，会话先与声明的身份核对，对不上抛核心的 `RxDBIdentityMismatchError`，本地绑定不会被写错；没有声明时按第一次同步的会话绑定，之后对不上抛同步插件的 `IdentityMismatchError`。这份绑定同时记进库的身份绑定：应用之后改为声明 `identity` 打开同一个库，打开时按第一次同步的那个会话核对，声明成别的身份会被拒绝连接。`IdentityMismatchError` 是 `RxDBIdentityMismatchError` 的子类，按后者 catch 能接住两种情况：
+声明了 `identity` 时，会话先与声明的身份核对，对不上抛核心的 `AiaoRxIdentityMismatchError`，本地绑定不会被写错；没有声明时按第一次同步的会话绑定，之后对不上抛同步插件的 `IdentityMismatchError`。这份绑定同时记进库的身份绑定：应用之后改为声明 `identity` 打开同一个库，打开时按第一次同步的那个会话核对，声明成别的身份会被拒绝连接。`IdentityMismatchError` 是 `AiaoRxIdentityMismatchError` 的子类，按后者 catch 能接住两种情况：
 
 ```ts
-import { RxDBIdentityMismatchError } from '@aiao/rx';
+import { AiaoRxIdentityMismatchError } from '@aiao/rx';
 
 try {
-  await rxdb.syncManager.sync();
+  await rx.syncManager.sync();
 } catch (error) {
-  if (!(error instanceof RxDBIdentityMismatchError)) throw error;
-  await rxdb.disconnectAll();
+  if (!(error instanceof AiaoRxIdentityMismatchError)) throw error;
+  await rx.disconnectAll();
   // 重新用当前 session 的 identity 创建 scopedDatabaseName() 对应的实例
 }
 ```
@@ -466,10 +466,10 @@ try {
 ### 方式一：传入 URL + Key
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo, User, Order],
   sync: {
@@ -478,8 +478,8 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('supabase', db => {
-  return new RxDBAdapterSupabase(db, {
+rx.adapter('supabase', db => {
+  return new AiaoRxAdapterSupabase(db, {
     supabaseUrl: 'https://your-project.supabase.co',
     supabaseKey: 'your-anon-key'
   });
@@ -493,8 +493,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient('https://your-project.supabase.co', 'your-anon-key');
 
-rxdb.adapter('supabase', db => {
-  return new RxDBAdapterSupabase(db, { client: supabase });
+rx.adapter('supabase', db => {
+  return new AiaoRxAdapterSupabase(db, { client: supabase });
 });
 ```
 
@@ -518,7 +518,7 @@ import { SupabaseSession } from '@aiao/rx-adapter-supabase/session';
 const session = new SupabaseSession({ url: 'https://your-project.supabase.co', key: 'your-anon-key', visitor: true });
 await session.start();
 
-rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: session.client }));
+rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: session.client }));
 ```
 
 ## 会话层
@@ -526,24 +526,24 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: session.cli
 `@aiao/rx-adapter-supabase/session` 的 `SupabaseSession` 是应用连 Supabase 的标准逻辑：一页一个 supabase-js 客户端，负责登录确认、会话恢复、离线身份、跨标签页的退出与换号、退出拦截，并按当前身份给出本地库名。适配器与应用自己的 REST / RPC 调用用同一个客户端；身份的 `scope` 与适配器 `callerIdentity()` 用同一个函数从项目 URL 算出，逐字相同，按它命名的库通过[身份绑定](#为每个身份创建本地库)的核对。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
 import { SupabaseSession } from '@aiao/rx-adapter-supabase/session';
-import { RxDBAdapterWaSqlite, WA_SQLITE_MAX_DATABASE_NAME_BYTES } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite, WA_SQLITE_MAX_DATABASE_NAME_BYTES } from '@aiao/rx-adapter-wa-sqlite';
 
 // visitor：没有会话时以 anon 身份访问公开数据；不启用时没有会话就是未登录，没有身份
 const session = new SupabaseSession({ url: 'https://your-project.supabase.co', key: 'your-anon-key', visitor: true });
 const { identity } = await session.start();
 if (!identity) throw new Error('visitor 模式下启动之后总有身份');
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: session.databaseName('notes', { maxBytes: WA_SQLITE_MAX_DATABASE_NAME_BYTES }),
   identity,
   entities: [Note],
   sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
 });
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db));
-rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: session.client }));
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db));
+rx.adapter('supabase', db => new AiaoRxAdapterSupabase(db, { client: session.client }));
 
 // 换号：身份一变就整页重新载入，按新身份打开它自己的库
 session.identityChange$.subscribe(() => location.reload());
@@ -609,7 +609,7 @@ release();
 
 ### 库名上限
 
-`databaseName(baseName, { maxBytes })` 在算名字时就按本地后端的上限校验，超出时报错写明上限、实际长度与基础名最多多长，不用等到打开库那一刻报不透明的失败。名字比基础名多 17 个字节，后端看到的库名（`rxdb.config.dbName`）再多 `@0_1` 4 个字节：
+`databaseName(baseName, { maxBytes })` 在算名字时就按本地后端的上限校验，超出时报错写明上限、实际长度与基础名最多多长，不用等到打开库那一刻报不透明的失败。名字比基础名多 17 个字节，后端看到的库名（`rx.config.dbName`）再多 `@0_1` 4 个字节：
 
 | 本地后端                         | 库名上限（含 `@0_1`） | 基础名最多 | 常量                                      |
 | -------------------------------- | --------------------- | ---------- | ----------------------------------------- |
@@ -644,7 +644,7 @@ onScopeDispose(() => subscription.unsubscribe());
 ## 配置选项
 
 ```typescript
-interface SupabaseAdapterOptions extends IRxDBAdapterOptions {
+interface SupabaseAdapterOptions extends IAiaoRxAdapterOptions {
   /** Supabase 项目 URL */
   supabaseUrl?: string;
 
@@ -688,10 +688,10 @@ interface SupabaseAdapterOptions extends IRxDBAdapterOptions {
 
 - 通知由参考 SQL 的语句级触发器 `rxdb_change_broadcast` 在日志落库后经 `realtime.send` 发出，同一 bucket 每 200 条变更聚合成一条。载荷只有元数据（`namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`），**不带** `patch`、`inversePatch`、`beforeData`、`afterData`。
 - 频道是私有的：Realtime 加入时按 `realtime.messages` 的 RLS 策略以当前登录身份放行。旧日志频道只对 `authenticated` 开放，分区频道还要匹配 `rxdb_caller_buckets()`，任何频道都不开放客户端发送。适配器订阅前先调用 `client.realtime.setAuth()`，否则 Realtime 客户端带着 apikey（anon 的令牌）加入，会被拒绝。
-- 没登录时不订阅：令牌是 anon key、不是 JWT（如 `sb_publishable_` 开头的新式 key）或干脆没有时，`connect()` 只打一条 `console.info` 提示（访客是正式支持的身份，不算配置错误）、不发起订阅，也就不会反复重试；supabase-js 订阅后补报的 `INITIAL_SESSION` 不算身份变化，不会再建一遍。拉取与推送按每次请求的令牌鉴权，登录后立即可用；实时通知要在登录后再调一次 `rxdb.connect('supabase')` 开启。
+- 没登录时不订阅：令牌是 anon key、不是 JWT（如 `sb_publishable_` 开头的新式 key）或干脆没有时，`connect()` 只打一条 `console.info` 提示（访客是正式支持的身份，不算配置错误）、不发起订阅，也就不会反复重试；supabase-js 订阅后补报的 `INITIAL_SESSION` 不算身份变化，不会再建一遍。拉取与推送按每次请求的令牌鉴权，登录后立即可用；实时通知要在登录后再调一次 `rx.connect('supabase')` 开启。
 - 实例里没有实体经 Supabase 同步时不订阅（[只接身份与授权](#只接身份与授权)）：连接、登录事件与令牌换人都不建频道，也不调 `rxdb_caller_buckets()`。
 - 认不出调用者时也不订阅：令牌声称是已登录角色（如 `authenticated`）却没有 `sub`，多见于自行签发的令牌。适配器不知道该按谁的分区订阅，打一条警告后跳过；`callerIdentity()` 对这样的令牌同样拒绝回答，声明了 `identity` 的实例因此不会与远端交换数据。
-- 换了账号按新身份重建频道：用会话登录的客户端听 auth 事件；用 `accessToken` 回调的客户端没有 auth 事件，适配器在下一次同步问调用者身份、或再调 `rxdb.connect('supabase')` 时发现令牌换了主人，随即重建。
+- 换了账号按新身份重建频道：用会话登录的客户端听 auth 事件；用 `accessToken` 回调的客户端没有 auth 事件，适配器在下一次同步问调用者身份、或再调 `rx.connect('supabase')` 时发现令牌换了主人，随即重建。
 - 同一个身份的分区变了（被加进或移出租户）也重建频道：同步每次按区拉取与统计待拉数都会读 `rxdb_caller_buckets()`，读到的分区与订阅时不同，就按新分区重新订阅，新分区的通知不必等断线重连，被撤销分区的频道随之退订。订阅时分区没读出来、只订了旧日志频道的，下一次读成功时同样补上。
 - 库里没有 `realtime.send`（没有 Realtime 服务的部署）时通知触发器什么都不发，推送与业务写照常提交。
 - 派发的 Remote 事件 `data` 只有 `id`，不是整行。同步插件只用它累计可拉取条数（按当前分支过滤），活查询不监听远端事件。
@@ -722,10 +722,10 @@ rxdb_change_broadcast 触发器经 realtime.send 发通知（只有元数据）
 
 ```typescript
 // 启动实时订阅
-await rxdb.connect('supabase');
+await rx.connect('supabase');
 
 // 断开订阅
-await rxdb.disconnect('supabase');
+await rx.disconnect('supabase');
 ```
 
 ## RPC 函数
@@ -742,7 +742,7 @@ const { data } = await client.rpc('rxdb_mutations', {
   p_upserts: [{ table: 'todos', schema: 'public', data: [...] }],
   p_updates: [{ table: 'todos', schema: 'public', data: [{ id, completed: true }] }],
   p_deletes: [{ table: 'todos', schema: 'public', ids: [...] }],
-  p_changes: [...],        // RxDBChange 记录
+  p_changes: [...],        // AiaoRxChange 记录
   p_skip_sync: true         // 触发器捕获实际删除，RPC 在源日志后统一写入隐式 DELETE
 });
 ```
@@ -752,7 +752,7 @@ const { data } = await client.rpc('rxdb_mutations', {
 | `p_upserts`          | `json[]`  | 按表分组的新增实体（全部列），`INSERT … ON CONFLICT DO UPDATE`                                      |
 | `p_updates`          | `json[]`  | 按表分组的修改实体（`id` + 修改的列），普通 `UPDATE`                                                |
 | `p_deletes`          | `json[]`  | 按表分组的删除 ID                                                                                   |
-| `p_changes`          | `json[]`  | 变更记录（写入 RxDBChange 表）                                                                      |
+| `p_changes`          | `json[]`  | 变更记录（写入 AiaoRxChange 表）                                                                    |
 | `p_skip_sync`        | `boolean` | 显式变更是否使用 `p_changes`；触发器捕获实际删除，RPC 在源日志后统一写入隐式 DELETE                 |
 | `p_deferred_columns` | `json[]`  | 可选。外键成环时先写空、再补写的外键列 `{schema, table, column}`，见[外键成环](#外键成环的三遍执行) |
 
@@ -843,7 +843,7 @@ const { data } = await client.rpc('rxdb_mutations', {
 const changes = await adapter.pullChanges(sinceId, limit);
 ```
 
-- 使用 `RxDBChange.id`（自增）作为游标
+- 使用 `AiaoRxChange.id`（自增）作为游标
 - 支持 `repositoryFilter` 按实体过滤
 - 支持 `filter`（RuleGroup）行级过滤
 - 返回 `RemoteChange[]`，按 `id ASC` 排序
@@ -851,7 +851,7 @@ const changes = await adapter.pullChanges(sinceId, limit);
 ### 合并变更
 
 ```typescript
-// 事务性双写：实体表 + RxDBChange 表
+// 事务性双写：实体表 + AiaoRxChange 表
 const maxChangeId = await adapter.mergeChanges(actions);
 ```
 
@@ -906,7 +906,7 @@ import {
 } from '@aiao/rx-adapter-supabase';
 
 try {
-  await rxdb.connect('supabase');
+  await rx.connect('supabase');
 } catch (error) {
   if (error instanceof SupabaseConfigError) {
     // 配置错误：URL 或 Key 无效
@@ -1021,15 +1021,15 @@ VALUES (
 适配器的 `getEntityHistory` 包了这个 RPC，`createdAt` 转成 `Date`，其余字段与上表一致：
 
 ```ts
-import type { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import type { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
-const adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+const adapter = (await rx.getAdapter('supabase')) as AiaoRxAdapterSupabase;
 const page = await adapter.getEntityHistory(CatalogItem, item.id, { limit: 50 });
 const last = page.at(-1);
 const nextPage = last ? await adapter.getEntityHistory(CatalogItem, item.id, { afterId: last.id, limit: 50 }) : [];
 ```
 
-anon 调用、远端没有这个 RPC 或返回的不是历史数组时抛 `SupabaseDataError`；连不上远端时与其他远端调用一样抛 `NetworkOfflineError`。本机还没推送的修改不在远端历史里，它们在本机的撤销历史里（`rxdb.versionManager.history(Entity)`）。
+anon 调用、远端没有这个 RPC 或返回的不是历史数组时抛 `SupabaseDataError`；连不上远端时与其他远端调用一样抛 `NetworkOfflineError`。本机还没推送的修改不在远端历史里，它们在本机的撤销历史里（`rx.versionManager.history(Entity)`）。
 
 ### 按自己的权限模型判定
 
@@ -1239,13 +1239,13 @@ ERROR: function rxdb_mutations does not exist
 ### 同步报 RemoteBackendMismatchError
 
 本地游标属于另一个远端：远端被推倒重建、`rxdb_change` 被 `TRUNCATE`，或者 `supabaseUrl` 被改到了另一个项目。同步停在原地，本地数据没有被改动。
-确认新远端就是要同步的那一个之后，调 `rxdb.syncManager.rebindRemoteBackend()` 再 `pull({ fetchAll: true })`；地址配错时改回原地址即可，不要改绑。
+确认新远端就是要同步的那一个之后，调 `rx.syncManager.rebindRemoteBackend()` 再 `pull({ fetchAll: true })`；地址配错时改回原地址即可，不要改绑。
 
-### 报 RxDBIdentityMismatchError
+### 报 AiaoRxIdentityMismatchError
 
-声明了 `RxDBOptions.identity` 的实例，库或远端会话属于另一个身份：
+声明了 `AiaoRxOptions.identity` 的实例，库或远端会话属于另一个身份：
 
-- `connect()` 时报：本地库绑定的是别的身份（例如换了账号却还开着上一个账号的库）。本地数据没有被改动，换到当前身份自己的库即可，库名用 `getRxDBIdentityDatabaseName` 算；
+- `connect()` 时报：本地库绑定的是别的身份（例如换了账号却还开着上一个账号的库）。本地数据没有被改动，换到当前身份自己的库即可，库名用 `getAiaoRxIdentityDatabaseName` 算；
 - 同步或 QueryCache 读写时报：库声明的身份是 A，而适配器的会话令牌已经是 B。一个请求都没发出，待推变更留在原处；会话回到 A 之后照常同步。
 
 两种情况都不要改绑，见[每个身份一个本地库](../collaboration/sync.md#每个身份一个本地库)。

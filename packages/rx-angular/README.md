@@ -14,14 +14,14 @@ Angular 22 and RxJS 7.8 are the supported baseline. The database core and the ad
 
 ```ts
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 
 bootstrapApplication(AppComponent, {
-  providers: [provideRxDB(database)]
+  providers: [provideAiaoRx(database)]
 });
 ```
 
-`provideRxDB` accepts an `RxDB` instance, a Promise, or a factory returning either. The provider owns and destroys instances it creates from a factory or Promise. An instance supplied by the application remains application-owned.
+`provideAiaoRx` accepts an `AiaoRx` instance, a Promise, or a factory returning either. The provider owns and destroys instances it creates from a factory or Promise. An instance supplied by the application remains application-owned.
 
 ## Consume queries
 
@@ -47,7 +47,7 @@ export class TodoPage {
 }
 ```
 
-The Angular query APIs mirror the React hooks and Vue composables. `useAction`, `useInfiniteScroll`, `usePersistedState`, `useSyncState`, and `RxDBEntityChangeDirective` cover the corresponding interaction and lifecycle cases.
+The Angular query APIs mirror the React hooks and Vue composables. `useAction`, `useInfiniteScroll`, `usePersistedState`, `useSyncState`, and `AiaoRxEntityChangeDirective` cover the corresponding interaction and lifecycle cases.
 
 Run package tests with:
 

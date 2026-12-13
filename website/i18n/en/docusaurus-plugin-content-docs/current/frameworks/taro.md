@@ -60,7 +60,7 @@ import { taroMiniProgramRuntime } from '@aiao/rx-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();
 await prepareMiniProgramHostRuntime(host);
-// Then create the database per the miniprogram adapter: new RxDBAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
+// Then create the database per the miniprogram adapter: new AiaoRxAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
 ```
 
 - Platform detection is a literal comparison with `process.env.TARO_ENV`; Taro replaces it with a constant at build time, and the other platform's branch — along with the globals it reads — is tree-shaken away: no `typeof tt` / `TTWebAssembly` in the WeChat artifact, no `typeof wx` / `WXWebAssembly` in the Douyin artifact.

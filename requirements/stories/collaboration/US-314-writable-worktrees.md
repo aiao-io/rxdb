@@ -94,11 +94,11 @@ INVEST 检查清单:
 
 - 系统 schema 8；已发布基线为 schema 7，下一次发布必须完成 7 → 8 的真实迁移门禁，见
   [release-plan](../../release-plan.md#下一次发布迁移发布schema-79)。故事代码交付不代替发布验收。
-  **待平台负责人改正**：源码常量 `RX_SYSTEM_SCHEMA_VERSION`（`packages/rx/src/system/migration.ts`）已是 9（9 号水位给 `RxDBSync` 补 `remoteBackendId`），
+  **待平台负责人改正**：源码常量 `RX_SYSTEM_SCHEMA_VERSION`（`packages/rx/src/system/migration.ts`）已是 9（9 号水位给 `AiaoRxSync` 补 `remoteBackendId`），
   本条与实现文件里的「系统 schema 8」与它不一致；登记与改正范围见 [release-plan「开项：系统 schema 版本号与源码常量不一致」](../../release-plan.md#开项系统-schema-版本号与源码常量不一致)。
 - 库内影子表是选定方案，分库方案的否决理由见 [存储方案](US-314-storage-options.md)。主表集保留旧物理名；
   SQLite 影子表加表集后缀，PGlite 使用影子 schema。物理名只从适配器表名解析器产生，系统表、QueryCache 和无日志实体共享。
-- `WorktreeTableSet.heldBranchWhere` 决定实例当前分支。`RxDBBranch.activeKey` 区分主检出位哨兵和可写检出位持有键；
+- `WorktreeTableSet.heldBranchWhere` 决定实例当前分支。`AiaoRxBranch.activeKey` 区分主检出位哨兵和可写检出位持有键；
   一条分支只能被一个可写检出位持有，被持有时不得删除或被其他检出位抢占。合并时 `deleteSource` 无法删除被持有的源分支，返回删除错误。
 - 事务执行器携带表集；触发器、写捕获、分支切换与合并只作用于该表集。切分支只推进本表集的激活版本号，改动留在原分支。
   合并与播种按 `table-set-scope.ts` 限定成员，不把共享的 QueryCache 数据写入主检出位。

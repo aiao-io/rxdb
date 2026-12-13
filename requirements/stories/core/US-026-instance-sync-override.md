@@ -33,7 +33,7 @@ INVEST 检查清单:
    [`getSyncConfig()`](../../../packages/rx/src/sync-contract/sync-type-utils.ts) 调
    `toEntitySyncResolver(globalSync).resolve(metadata)`（[`entity-sync-resolver.ts`](../../../packages/rx/src/sync-contract/entity-sync-resolver.ts)，
    优先级为实例覆盖 > 实体声明 > 库级默认），核心与插件（`rx-plugin-sync` 的 `pull-repository.ts` /
-   `cleanup-expired.ts` 等）都传入 `rxdb.entitySync`，不自己回读 `metadata.sync`。
+   `cleanup-expired.ts` 等）都传入 `rx.entitySync`，不自己回读 `metadata.sync`。
    复验：`grep -rnE 'metadata\??\.sync\b' packages/*/src --include='*.ts'`，排除测试后剩下的只有解析器本身、
    元数据层和说明「不能回读」的注释。
 
@@ -58,7 +58,7 @@ INVEST 检查清单:
 
 ### 选择与优先级
 
-- 可选的实例配置入口 `RxDBOptions.syncOverrides: [{ entity, sync }]`，按已注册的业务实体类引用选择覆盖目标。
+- 可选的实例配置入口 `AiaoRxOptions.syncOverrides: [{ entity, sync }]`，按已注册的业务实体类引用选择覆盖目标。
 - 生效配置的优先级为：**该实例对该实体的显式覆盖 > 实体装饰器的 `sync` > 数据库默认 `sync`**。
 - 覆盖条目提供完整的 `SyncOptions`，选中后整体替换低优先级配置，不逐字段或递归合并。
   例如用 `None + local: pglite` 覆盖 `QueryCache + local: wa-sqlite + remote: http` 后，生效配置中没有 remote。
@@ -77,7 +77,7 @@ INVEST 检查清单:
 - 校验针对生效配置执行。未被选择的实体原始 remote 不得成为纯本地覆盖的依赖；选中 QueryCache 时，
   已有适配器能力校验与缺插件错误仍须成立。覆盖不自动创建 adapter 或安装插件。
 - 首版配置只在创建实例时指定，运行中不支持改变策略；关闭后重连同一实例仍使用相同配置。
-- 同 realm 多实例验收通过显式的 `rxdb.getRepository(Entity)` 等实例入口执行。
+- 同 realm 多实例验收通过显式的 `rx.getRepository(Entity)` 等实例入口执行。
   无实例归属的实体静态方法继续遵守现有歧义处理契约，本故事不增加隐式“当前数据库”。
 
 ## 范围边界
@@ -129,9 +129,9 @@ INVEST 检查清单:
 - AC#4：「AC#4」：两实例交替读写、销毁其一后另一个继续；共享元数据不变
 - AC#5：「AC#5」：构造期深拷贝快照，改调用方对象与重连后策略稳定
 - AC#6：「AC#6」：同名不同 namespace 分别命中，未覆盖实体与关系中间实体不受影响
-- AC#7：「AC#7」：`RxDBSyncOverrideError` 五种 reason（unregistered / system-entity / duplicate / invalid-entry / invalid-sync），构造期抛出；`invalid-sync` 还拦 Full / Filter / QueryCache 缺侧、Filter 缺 `remote.filter` 函数、覆盖声明的一侧未在库级注册同名适配器，稀疏数组空位按 `invalid-entry` 报
+- AC#7：「AC#7」：`AiaoRxSyncOverrideError` 五种 reason（unregistered / system-entity / duplicate / invalid-entry / invalid-sync），构造期抛出；`invalid-sync` 还拦 Full / Filter / QueryCache 缺侧、Filter 缺 `remote.filter` 函数、覆盖声明的一侧未在库级注册同名适配器，稀疏数组空位按 `invalid-entry` 报
 - AC#8：「AC#8」：库级缺 remote 构造期报 `invalid-sync`；缺插件与 adapter 不支持 QueryCache 仍按生效配置 fail-fast
-- AC#9：「AC#9」：单条 `save()`（`Repository.primary$`）与批量 `saveMany`（`EntityManager.mutations` → `resolveBatchPrimaryAdapter`）共用 `rxdb.entitySync.resolve`，两个方向的覆盖各有单条与批量用例；批量即事务边界——覆盖后同主端实体同批进同一次 `mutations`，未覆盖的混主端批按既有契约拒绝。`adapter.transaction()` 执行器由调用方绑定具体适配器、不经解析器选端，不属本 AC 的路由入口
+- AC#9：「AC#9」：单条 `save()`（`Repository.primary$`）与批量 `saveMany`（`EntityManager.mutations` → `resolveBatchPrimaryAdapter`）共用 `rx.entitySync.resolve`，两个方向的覆盖各有单条与批量用例；批量即事务边界——覆盖后同主端实体同批进同一次 `mutations`，未覆盖的混主端批按既有契约拒绝。`adapter.transaction()` 执行器由调用方绑定具体适配器、不经解析器选端，不属本 AC 的路由入口
 - AC#10：`rx-plugin-sync` 的 `sync-status-and-cleanup.spec.ts` / `query-cache-outbox.spec.ts` 与 `rx-plugin-querycache` 的 `querycache-production-path.spec.ts` 覆盖出站重放、失效刷新与状态统计；纯本地覆盖不进管道
 - AC#11：核心「AC#11」替身仓储 + `rx-plugin-tree` 的 `querycache-ban.browser.spec.ts` 经真实插件验证：覆盖成 QueryCache 被拒、QueryCache 覆盖成 Full 放行
 - AC#12：三端 `tri-framework-sync-override.spec.ts` 共用 `@aiao/rx-test` 的 `cross-framework-fixtures/sync-override.ts`，各 4/4
@@ -141,7 +141,7 @@ INVEST 检查清单:
 
 ## 技术笔记
 
-- 配置字段名 `syncOverrides`（条目 `{ entity, sync }`）、解析入口 `rxdb.entitySync.resolve`、诊断错误 `RxDBSyncOverrideError`
+- 配置字段名 `syncOverrides`（条目 `{ entity, sync }`）、解析入口 `rx.entitySync.resolve`、诊断错误 `AiaoRxSyncOverrideError`
   已冻结。配置优先级、整体替换、无覆盖兼容与实例隔离是本故事的固定约束。
 - 不能只改 Repository：[`EntityManager.init()` 与批量写入口](../../../packages/rx/src/entity/entity-manager.ts)
   也消费数据库默认配置和实体元数据。

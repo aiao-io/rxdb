@@ -40,7 +40,7 @@ INVEST 检查清单:
 | 上传一个文件         | `storage:StorageFileMeta` ×1                |
 
 这些键不会再被清掉：它们留在 `workspace.list()` 与 `cacheCount` 里，新建时广播给其他标签页，每次启动经
-`RxDBPluginWorkspace` 的恢复流程读回内存，实体类型已登记的还会在实体缓存里建出标记为未保存的实例。
+`AiaoRxPluginWorkspace` 的恢复流程读回内存，实体类型已登记的还会在实体缓存里建出标记为未保存的实例。
 demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` 的 `readWorkspaceEntries`），界面上看不出来，
 「重置」也只丢 Todo 草稿。workspace 与 storage 已发布到 npm（`npm view` 均为 0.0.26）：只装这两个包的应用，
 每上传一个文件就多一条永久假草稿。
@@ -50,7 +50,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 由读源码确认：
 
 1. **草稿缓存的系统表名单是模块加载时的快照。** [`RxDBPluginWorkspace.ts`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)
-   的 `SYSTEM_ENTITY_IDENTITIES` 由 `[RxDBBranch, RxDBChange, RxDBMigration, RxDBSync]` 算出，插件经 `registerSystemEntities()`
+   的 `SYSTEM_ENTITY_IDENTITIES` 由 `[AiaoRxBranch, AiaoRxChange, AiaoRxMigration, AiaoRxSync]` 算出，插件经 `registerSystemEntities()`
    追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)
    对 `SYSTEM_ENTITIES` 写明：「不要在模块加载期把它 `map` 成一份派生常量」。
 2. **不写变更日志的实体没有 CREATE / REMOVE 事件。** 实体构造器经 `EntityManager` 的代理派发 NEW（`instantiate()` 同样如此）；

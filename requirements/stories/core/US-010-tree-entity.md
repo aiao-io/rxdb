@@ -33,7 +33,7 @@ tags: [core, tree, entity]
 ## 技术笔记
 
 - 装饰器：`@TreeEntity()`（`@aiao/rx-plugin-tree`）包装 `@Entity()`，补全 `features.tree` 并默认 `repository: 'TreeRepository'`；`parentId` 外键与 `children` 来自 `TreeAdjacencyListEntityBase` 的 parent / children 关系
-- 仓库：`TreeRepository`（同一插件，需 `rxdb.use(rxDBPluginTree)` 注册）继承 `Repository`，提供 `findDescendants` / `countDescendants` / `findAncestors` / `countAncestors`
+- 仓库：`TreeRepository`（同一插件，需 `rx.use(aiaoRxPluginTree)` 注册）继承 `Repository`，提供 `findDescendants` / `countDescendants` / `findAncestors` / `countAncestors`
 - 适配器支持：SQLite / PGlite / Supabase 各有 `ITreeRepository` 实现；Supabase 按层 `in('parentId')` 逐级展开，不用递归 CTE
 - 三端 hooks：`@aiao/rx-plugin-tree-{angular,react,vue}` 导出 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
 - Demo 覆盖：`apps/dev-rx-{angular,react,vue}` 均有 Tree Menu 与 File Manager 演示

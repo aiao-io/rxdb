@@ -7,7 +7,7 @@
 ## 已实现
 
 - 默认 CSR 入口为 `LocalImageMvp`。`aiao-media:serve` 无 API 启动依赖，生产不生成 SSR server bundle。
-- 无登录启动固定本机 UUID 工作区；RxDB / wa-sqlite / IndexedDB 保存配置、草稿和任务，storage plugin / OPFS 保存真实 PNG。
+- 无登录启动固定本机 UUID 工作区；AiaoRX / wa-sqlite / IndexedDB 保存配置、草稿和任务，storage plugin / OPFS 保存真实 PNG。
 - 供应商 CRUD、默认选择、用户 Base URL / 模型 / Key、自建配置默认直连；默认预设明确显示代理通道，生成须由用户点击。
 - 默认 Key 仅当前页面内存；记住模式写入独立的 `provider-keys-v1` 本机凭据记录，不进入供应商元数据、任务或备份。
 - 请求前写本机日志；Web Locks 防止本机标签页同时生成。未知结果不重发，用户核对后才能解除锁定。
@@ -16,7 +16,7 @@
 
 ## 本机验证结果
 
-`aiao-media-e2e:local-first-e2e`：27/27 通过，包括 11 项本机图片场景、12 项本地可靠性场景与 4 项账号 fixture 场景。运行实际生产静态包、Chrome、RxDB、WASM、IndexedDB、OPFS、Service Worker；供应商响应为 fixture，不产生真实模型费用。
+`aiao-media-e2e:local-first-e2e`：27/27 通过，包括 11 项本机图片场景、12 项本地可靠性场景与 4 项账号 fixture 场景。运行实际生产静态包、Chrome、AiaoRX、WASM、IndexedDB、OPFS、Service Worker；供应商响应为 fixture，不产生真实模型费用。
 
 1. 无旧登录/API 调用，配置与草稿刷新恢复，图片保存、下载和回读。
 2. 网络失败结果未知，刷新后仍锁定，不自动重发或调用代理。

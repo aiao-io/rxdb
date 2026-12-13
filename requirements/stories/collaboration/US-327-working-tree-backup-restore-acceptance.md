@@ -43,7 +43,7 @@ sqlite-wasm 主线程 + IndexedDB，三条分支（已存版本与未存修改�
 ## 现状
 
 1. **备份恢复不承诺版本库。** [US-217](../adapter/US-217-local-database-backup-restore.md) 的独立性检查写明「不依赖工作树 / commit graph」，它的验收没有启用提交能力的库。
-2. **兼容核对不看作用域。** [`assertRxDBBackupCompatible()`](../../../packages/rx/src/backup/backup-manifest.ts) 只比适配器、系统表版本与实体结构指纹；身份绑定由 [US-040](../core/US-040-restore-identity-binding.md) 核对，同一身份下不同作用域（Admin 的空间）之间的恢复不拒绝。
+2. **兼容核对不看作用域。** [`assertAiaoRxBackupCompatible()`](../../../packages/rx/src/backup/backup-manifest.ts) 只比适配器、系统表版本与实体结构指纹；身份绑定由 [US-040](../core/US-040-restore-identity-binding.md) 核对，同一身份下不同作用域（Admin 的空间）之间的恢复不拒绝。
 3. **多标签页备份的口径。** `target_busy` 的定义包括「备份源的存储还被其他连接持有，快照看不到它们的提交」（`packages/rx/src/backup/backup-error.ts`），V9 在另一个标签页开着时拿到的是快照，没有触发它。
 
 ## 范围边界

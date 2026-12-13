@@ -187,7 +187,7 @@ docker/supabase-ci-compose.sh exec -T db psql -U postgres -c "NOTIFY pgrst, 'rel
    Bob 这时把 X 设为员工；X 取消拦截、点「推送」：远端拒绝、本机对齐，写入口变灰。
 
 本机判定（US-234 阶段 B）：商品实体 `CatalogItem` 声明了作用域与所需权限（一行属于 `tenant:<tenantId>`，增删改都要 `edit`，
-与商品的三条写策略同口径）。授权快照由 Supabase 适配器读 `rxdb_caller_grants()` 交给引擎（`rxdb.grants`）：远端连接时、
+与商品的三条写策略同口径）。授权快照由 Supabase 适配器读 `rxdb_caller_grants()` 交给引擎（`rx.grants`）：远端连接时、
 每轮同步进门时、本页改了成员关系之后各刷新一次，存进本地库，断网重开沿用上次的快照。商品页的写入口按声明与快照逐行派生，
 演示里没有自己的判定；员工就算绕过界面、在控制台里调商品的 `save()` / `remove()`，本机也当场 `PermissionDeniedError`，
 不留待推修改。

@@ -22,7 +22,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 ## 背景
 
 - [D-10](../../decisions.md#d-10全站登录与全局会话) 第 4 条：本机工作台库与团队库按账号隔离，同一浏览器换账号看不到上一个账号的本机数据；方向见 [D-11](../../decisions.md#d-11supabase-接入走平台标准层) 第 4 条。
-- 平台 [US-035](../../../../requirements/stories/core/US-035-identity-bound-local-database.md)（Done）提供按身份命名与绑定：`getRxDBIdentityDatabaseName(base, identity)` 得到 `<base>-<16 位摘要>`，名字里不含用户 id；`RxDBOptions.identity` 让库记住身份、打开时核对，对不上抛 `RxDBIdentityMismatchError`、不动本地数据、不自动改绑。
+- 平台 [US-035](../../../../requirements/stories/core/US-035-identity-bound-local-database.md)（Done）提供按身份命名与绑定：`getAiaoRxIdentityDatabaseName(base, identity)` 得到 `<base>-<16 位摘要>`，名字里不含用户 id；`AiaoRxOptions.identity` 让库记住身份、打开时核对，对不上抛 `AiaoRxIdentityMismatchError`、不动本地数据、不自动改绑。
 - 平台 [US-040](../../../../requirements/stories/core/US-040-restore-identity-binding.md)（Done）让恢复归档核对身份绑定：别的身份的备份在提交之前被拒，目标保持原样。
 - 产品尚未部署：改库名不涉及线上用户的数据；上线之后再改，就要给真实设备写迁移。
 
@@ -30,7 +30,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 
 ### In Scope
 
-- 工作台库名 = `getRxDBIdentityDatabaseName(三端 app.config.json 的 dbName, 当前身份)`，并以同一身份开启 `identity` 绑定。身份的 `scope` 与适配器报告的口径逐字相同（Supabase 项目 URL 的 origin），`subject` 为登录用户 id。
+- 工作台库名 = `getAiaoRxIdentityDatabaseName(三端 app.config.json 的 dbName, 当前身份)`，并以同一身份开启 `identity` 绑定。身份的 `scope` 与适配器报告的口径逐字相同（Supabase 项目 URL 的 origin），`subject` 为登录用户 id。
 - 团队库开启同一身份的 `identity` 绑定；库名继续区分团队与应用，并满足 sqlite-wasm idb VFS 的库名上限。
 - 生产代码不再从 `@aiao/rx-test` 取库名。e2e 每个浏览器上下文仍各用一个库：自动化环境（`navigator.webdriver`）下改用一个短的基础名，保证加上 17 字节身份后缀之后仍在 sqlite-wasm 的库名上限内（原来的隔离名本身就有 36 字节）。
 - 换账号（退出后另一个账号登录、另一个标签页换号）时不再沿用旧账号的库：登录成功后整页载入目标地址，按新身份打开它自己的库；运行中的页面发现会话换了人就重新载入。旧账号的库原样保留在本机。
@@ -70,7 +70,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 
 - AC#1：三端 `apps/{react,angular,vue}/src/app/rxdb/setup_rxdb.spec.ts` 的「工作台库按账号隔离（ADMIN-US-222）」：库名是应用库名加身份摘要、库声明这份身份，名字里没有账号 id，sqlite-wasm 的 idb 文件系统打得开；默认按全局会话本机记下的身份建库，首屏之前不联网。
 - AC#2、#6：三端 e2e [`account-isolation.spec.ts`](../../../packages/collaboration/e2e/app/account-isolation.spec.ts) 的 AC#1/#2/#6：B 登录后工作台列表、搜索与 Dashboard 都是空库，A 换回来数据都在；本上下文里只有两个按身份派生的库，没有以基础名本身命名的库。`setup_rxdb.spec.ts` 另证不是自动化测试时基础名就是应用配置的库名、未登录时的占位实例也不用旧的设备共用库名；代码里没有打开、迁移或删除旧库的路径。
-- AC#3：协作包 [`team-database.spec.ts`](../../../packages/collaboration/src/client/team-database.spec.ts)「以别的身份打开已绑定的团队库」：连接报 `RxDBIdentityMismatchError`，草稿原样保留；工作台库声明同一份身份（AC#1 的用例），核对由平台 US-035 承担。
+- AC#3：协作包 [`team-database.spec.ts`](../../../packages/collaboration/src/client/team-database.spec.ts)「以别的身份打开已绑定的团队库」：连接报 `AiaoRxIdentityMismatchError`，草稿原样保留；工作台库声明同一份身份（AC#1 的用例），核对由平台 US-035 承担。
 - AC#4：三端 e2e `account-isolation.spec.ts` 的 AC#4：一个标签页退出，另一个随之回到登录页；换成 B 之后另一个标签页打开的也是 B 的库，A 的数据只在 A 的库里。三端根组件发现会话换了人就重新载入页面。
 - AC#5：`team-database.spec.ts`「每个账号一个团队库」与「身份的主体不是作用域里的用户时不打开」；[`session.spec.ts`](../../../packages/collaboration/src/client/session.spec.ts)「按用户取库身份」：会话换了人或已退出时按会话失效拒绝，协作界面不替别人打开团队库。
 - AC#7：三端 e2e `account-isolation.spec.ts` 的 AC#7：同一账号在全新的浏览器上下文里恢复成功；B 恢复 A 的备份被拒，提示「这份备份属于另一个账号」，B 仍是空库、A 的数据不变。三端 `backup/backup-ops.spec.ts` 覆盖这条提示的中英文；拒绝本身由平台 US-040 在提交之前做。
@@ -83,7 +83,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 
 - 库名长度：sqlite-wasm idb VFS 的库名上限约 41 字节（根 roadmap「零散收尾项」第 6 条），按身份派生的名字比基础名多 17 字节；三端基础名最长是 `admin-workbench-vue`（19 字节），在上限内。团队库名要同时区分团队、应用与身份，按同一上限设计；协作包已有的长度校验（`teamDatabaseNameLimit`）保留到平台 US-237 的库名校验接手。
 - D-03 里三端各自的默认数据库名（`admin-workbench` / `admin-workbench-ng` / `admin-workbench-vue`）是按身份派生库名的基础名；三端各自的偏好前缀仍按设备共用（外观与布局偏好不涉及业务数据）。
-- 三端都是根组件在启动时同步建库并注入（React 顶层、Angular `provideRxDB`、Vue `provideRxDB`），登录页也挂在同一个根下。所以不改注入结构：启动时用会话缓存下的身份与公开配置同步算出库名；没有身份时建一个不注册本地适配器的占位实例，谁误连它都会当场报错，而登录门禁之外本来就没有页面会连库。登录成功后整页载入目标地址，换号即换库。
+- 三端都是根组件在启动时同步建库并注入（React 顶层、Angular `provideAiaoRx`、Vue `provideAiaoRx`），登录页也挂在同一个根下。所以不改注入结构：启动时用会话缓存下的身份与公开配置同步算出库名；没有身份时建一个不注册本地适配器的占位实例，谁误连它都会当场报错，而登录门禁之外本来就没有页面会连库。登录成功后整页载入目标地址，换号即换库。
 - React 的搜索页 loader 与布局路由的登录门禁并行执行，改成先等门禁放行再连库。
 - 首屏的身份与门禁确认出的账号对不上时整页重新载入：工作台库在首屏之前按本机记下的身份建好，本机没记下身份（例如缓存授权被清掉）或记的是别人时，三端门禁在确认身份之后重新载入，按确认出的账号建库。根组件的跟随只管本页之后的换号——Angular 的阻塞式首次导航、React 的布局 loader 都在根组件订阅之前就确认完了，Vue 在门禁之后才建库。确认身份时请求被刷新打断不算会话失效（ADMIN-US-201 的口径：连不上 Auth 不清缓存授权），否则下一次载入会落在占位库上。
 - 登录页随入口一起加载、不拆懒加载分包：登录成功后整页载入目标地址，那次页面加载不会再取登录页；协作的离线外壳只缓存本次页面加载取过的资源，离线时缓存授权过期（C01）要打得开登录页。三端 `login-route.spec.ts` 守着这条约束。

@@ -33,7 +33,7 @@ INVEST 检查清单:
 
 本地 UPDATE 产生的 `patch` 只含变更过的列。依据：
 
-- [`IRxDBChange`](../../../packages/rx/src/system/change.ts) 的契约注释写明「UPDATE: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）」；
+- [`IAiaoRxChange`](../../../packages/rx/src/system/change.ts) 的契约注释写明「UPDATE: `patch = { 变更字段的新值 }`（仅记录变更字段，增量数据，**不含 id**）」；
 - SQLite 的更新触发器（[`trigger_sql.ts`](../../../packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts)）逐列以 `WHERE OLD.col IS NOT NEW.col` 收集，
   PGlite 的同名文件（[`trigger_sql.ts`](../../../packages/rx-adapter-pglite/src/table/trigger_sql.ts)）用 `IS DISTINCT FROM`；
 - [`compactChanges()`](../../../packages/rx/src/sync-contract/compact-changes.ts) 把同一实体的多条 UPDATE 用 `Object.assign` 合并，结果仍是部分列。
@@ -101,7 +101,7 @@ SELECT `USING (true)`、INSERT `WITH CHECK (owner = uid)`、UPDATE `USING (true)
 - INSERT 路径：本地 INSERT 的 patch 是整行，仍走 `rxdb_batch_upsert`
 - `SupabaseRepository.update` 的 PostgREST 直写路径
 - 远端行已删、本地仍在更新这类并发冲突的解决策略：本故事只保证它被明确报错，不保证它被自动解决
-- `RxDBAdapterSupabase.mutations()` 的直写修改由 [US-223](US-223-supabase-mutations-update-semantics.md) 负责：序列化整实体经 `p_updates` 执行普通 UPDATE，并返回服务器最终行；本故事只负责同步推送路径
+- `AiaoRxAdapterSupabase.mutations()` 的直写修改由 [US-223](US-223-supabase-mutations-update-semantics.md) 负责：序列化整实体经 `p_updates` 执行普通 UPDATE，并返回服务器最终行；本故事只负责同步推送路径
 
 ## 验收标准
 

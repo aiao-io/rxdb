@@ -25,7 +25,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - 交付阶段：阶段 3，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。同阶段的分工：[ADMIN-US-241](ADMIN-US-241-role-presets-member-management.md) 管管理员怎么改角色；[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md) 验收角色变化那一刻不刷新即重算，重算机制由本故事提供；[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 管工作台路由与非成员的呈现，并在阶段 1 只做到「成员页只对管理员出现」：没有 manage 的成员直达成员页地址会被带回工作台的第一个页面，没有任何说明。本故事管成员在工作台内缺某项权限时的全部呈现。
 - 承接的旧验收：ADMIN-US-203 AC#7（范围扩到菜单与路由）。「入口、拒绝语义和服务端结果三端一致」保留并扩到侧栏与路由。旧故事保持 Done 留档，本故事交付时在该 AC 旁注明接替关系。ADMIN-US-224 的评估结论「审核、合并、评论入口不改读授权快照」由本故事按 D-18 反转；它不是 AC，按 D-23 只在本故事里引用，ADMIN-US-224 不加注。
 - 现状（外壳）：三端 `buildWorkbenchMenu(entities, translate)`（`rx-admin-template/apps/react/src/app/shell/workbench-menu.tsx`，Angular、Vue 的 `workbench-menu.ts` 同构）入参只有实体与翻译函数，没有会话与权限；三端路由表（同在 `rx-admin-template/apps/` 下：`react/src/app/router.tsx`、`angular/src/app/app.routes.ts`、`vue/src/app/router.ts`）只有全站登录门禁。所有已登录账号的菜单与可达路由相同。平台的 `MenuNode`（仓库根的 `packages/rx-admin/src/layout/menu.ts`）没有权限或隐藏字段。
-- 现状（协作页内）：同一个「我有没有这项权限」有四个判定来源。协作包 `rx-admin-template/packages/collaboration/src/client/` 下，`pr-view.ts` 的 `has()` 与 `chrome.ts` 的 `canManage()` 读在线成员列表；`controller.ts` 的 `permits()` 在团队库打开时读授权快照，否则读成员列表；三端 `EntityList` 读 `rxdb.grants.snapshot$`。离线时前两个没有数据，后两个沿用快照，同一屏口径不一。
+- 现状（协作页内）：同一个「我有没有这项权限」有四个判定来源。协作包 `rx-admin-template/packages/collaboration/src/client/` 下，`pr-view.ts` 的 `has()` 与 `chrome.ts` 的 `canManage()` 读在线成员列表；`controller.ts` 的 `permits()` 在团队库打开时读授权快照，否则读成员列表；三端 `EntityList` 读 `rx.grants.snapshot$`。离线时前两个没有数据，后两个沿用快照，同一屏口径不一。
 - 服务端不变：每条命令经 `authorize()` 逐项裁决（`rx-admin-template/packages/collaboration/src/server/access.ts`），读取投影按成员关系过滤，邀请投影 `public.admin_invitations` 只对持有 manage 的成员返回行。本故事不新增命令，不改授权。
 - 规则来源：四层共用一张功能权限表、工作台内只读授权快照、每个按角色隐藏或停用的入口都要有绕过界面被拒的用例，见[共享契约的下一版规则](../../collaboration-contract.md#下一版规则) C08 与计划的体验原则第 6、11 条；去掉「适用空间」一列与设置组的入口名见 C12「一个工作台」；方向见[决策](../../decisions.md#d-14单一数据通道) D-18 与其末尾的 D-25 修订注。
 
@@ -59,7 +59,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 ### 前置的平台能力
 
-- 授权快照 `rxdb.grants.snapshot` / `snapshot$`，状态分未知与已知，随库落盘、离线沿用：已有（[US-029](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)、[US-039](../../../../requirements/stories/core/US-039-instance-access-scope.md)、[US-238](../../../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)），ADMIN-US-224 已接入团队库。
+- 授权快照 `rx.grants.snapshot` / `snapshot$`，状态分未知与已知，随库落盘、离线沿用：已有（[US-029](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)、[US-039](../../../../requirements/stories/core/US-039-instance-access-scope.md)、[US-238](../../../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)），ADMIN-US-224 已接入团队库。
 - 三端 `EntityList` 随快照显隐写入口，本机写入口没有 edit 时以 `PermissionDeniedError` 拒绝：已有。显隐由仓库根 `packages/rx-model/src/entity-capabilities.ts` 的 `deriveEntityCapabilities()`、`deriveRowCapabilities()` 推导（停用原因码含 `grants-unknown` 与 `missing-permission`）；拒绝在 `packages/rx/src/entity/permission-rules.ts`。
 - 外壳菜单是可替换的状态，命令面板的菜单来源读同一份（仓库根的 `packages/rx-admin/src/shell/builtins.ts` 的 `menuSource()`）：已有。
 - 本故事不依赖平台新能力。

@@ -195,7 +195,7 @@ bigint、binary 与 JSONB 跨 `structuredClone` / IPC 序列化的行为必须�
 [US-207「已落定的决策：`ADAPTER_NAME` 分裂」](./US-207-desktop-local-database.md#已落定的决策adapter_name-分裂)。
 
 本故事拿到独立名字而不是复用 `sqlite-electron`，理由和当初把本故事从 US-207 拆出来的理由是同一个：
-**引擎不同，事务模型不同**。`rxdb.config.sync.local.adapter` 是写进配置、会被诊断日志和错误信息引用的
+**引擎不同，事务模型不同**。`rx.config.sync.local.adapter` 是写进配置、会被诊断日志和错误信息引用的
 用户可见字符串，让它同时指代「Electron 里的 SQLite」和「Electron 里的 PGlite」，等于把 AC#2 那条
 「协议无法保证事务语义时必须失败并报告能力缺失」的错误信息指向一个无法定位到具体引擎的名字。
 

@@ -110,9 +110,9 @@ const rootGroupId = service.getState().rootGroup.id;
 service.updateGroupCombinator(rootGroupId, 'or');
 service.moveItem(titleRuleId, rootGroupId, 1);
 
-// 与仓库查询格式双向转换（toRxDBQuery → 仓库查询；fromRxDBQuery ← 从既有查询回填状态）
-const repositoryQuery = service.toRxDBQuery();
-service.fromRxDBQuery(repositoryQuery);
+// 与仓库查询格式双向转换（toAiaoRxQuery → 仓库查询；fromAiaoRxQuery ← 从既有查询回填状态）
+const repositoryQuery = service.toAiaoRxQuery();
+service.fromAiaoRxQuery(repositoryQuery);
 
 // 逐规则即时校验：字段不存在（fieldExists）、操作符与字段类型不符（operatorTypeMatch）、
 // 值类型不符（valueType）都给出结构化错误
@@ -122,7 +122,7 @@ if (!result.valid) {
 }
 ```
 
-脱离状态容器单独使用：`QueryConverter`（`toRxDBQuery(state)` / `fromRxDBQuery(query)`，`state` 为 `{ rootGroup }` 形态的 `QueryBuilderState`）、`ValidationService`（`validateRule` / `validateGroup`）、`createOperatorRegistry` / `getDefaultOperatorRegistry`、`createSchemaParser`。核心模型（`UIRule`、`QueryBuilderRuleGroup`、`FieldMetadata`、`ValidationResult`）与完整导出见 [API 文档](../api)。
+脱离状态容器单独使用：`QueryConverter`（`toAiaoRxQuery(state)` / `fromAiaoRxQuery(query)`，`state` 为 `{ rootGroup }` 形态的 `QueryBuilderState`）、`ValidationService`（`validateRule` / `validateGroup`）、`createOperatorRegistry` / `getDefaultOperatorRegistry`、`createSchemaParser`。核心模型（`UIRule`、`QueryBuilderRuleGroup`、`FieldMetadata`、`ValidationResult`）与完整导出见 [API 文档](../api)。
 
 ## 手动排序实体（US-028）
 
@@ -132,4 +132,4 @@ if (!result.valid) {
 
 `deriveEntityCapabilities(metadata)` 把实体的写操作权限（create / update / delete 各为 `both` 或 `system`）投影为界面能力 `{ canCreate, canEdit, canDelete }`：`EntityList` 据此隐藏「+ 新增」、把行降级为只读（详情以查看模式打开）、或隐藏操作列的删除入口。权限声明与运行时判定语义见[实体操作权限](/model-definition/permissions.md)。
 
-规则形式（`{ requires }`，US-029）的操作再看授权快照：上下文传 `grants: rxdb.grants.snapshot`，按行用 `deriveRowCapabilities(metadata, record, context)`，写入口全关的原因用 `deriveWriteBlockedReason(metadata, context)`；`buildEditableColumns` 同样接受 `grants`，快照变化时重建列。见[界面按行派生](/model-definition/permissions.md#界面按行派生)。
+规则形式（`{ requires }`，US-029）的操作再看授权快照：上下文传 `grants: rx.grants.snapshot`，按行用 `deriveRowCapabilities(metadata, record, context)`，写入口全关的原因用 `deriveWriteBlockedReason(metadata, context)`；`buildEditableColumns` 同样接受 `grants`，快照变化时重建列。见[界面按行派生](/model-definition/permissions.md#界面按行派生)。

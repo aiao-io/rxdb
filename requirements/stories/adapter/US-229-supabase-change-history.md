@@ -53,7 +53,7 @@ INVEST 检查清单:
 - 读取：`SECURITY DEFINER` 的读取 RPC，只返回调用者**当前**有编辑权限的行的历史，并按列权限逐列脱敏。可见性按每条历史记录时的行（删除取前像）判定。
 - 编辑权限的判定交给部署方覆盖的函数，与 `rxdb_caller_buckets()` 同一模式。平台默认：未分区表按表级写权限，分区表按区；demo 按租户成员资格实现，与 `catalog_items_member_*` 策略同口径。
 - 生产升级：GRANT 写进参考 SQL，签名同步到 `production/rx-change-grants.sql`；迁移说明写在 `website/docs/migration/`。
-- 适配器：`RxDBAdapterSupabase` 增加读历史的方法（补 TSDoc）。
+- 适配器：`AiaoRxAdapterSupabase` 增加读历史的方法（补 TSDoc）。
 - demo：商品详情加「变更历史」，只对有编辑权限的成员显示。
 
 ### Out of Scope

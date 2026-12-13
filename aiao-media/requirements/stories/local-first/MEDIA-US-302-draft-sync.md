@@ -40,7 +40,7 @@ tags: [rxdb, sync, conflict, supabase]
 ### Out of Scope
 
 - 图片文件本体上传/下载、云作品备份、团队协作与 Electron 端同步。
-- 自建 Bun API/PostgreSQL 同步协议；仅安装 RxDB 包就宣称 Supabase 同步可用。
+- 自建 Bun API/PostgreSQL 同步协议；仅安装 AiaoRX 包就宣称 Supabase 同步可用。
 - 未确定策略便同步任何凭据；仅同步作品元数据就宣称原图已跨设备共享。
 
 ## 交付阶段

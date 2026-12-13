@@ -111,11 +111,11 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306, rxdb:US-546]
 
 **页面复用**
 
-- 三端 `pages/entity-list-page.*` 只依赖注入的库与路由参数（`findWorkbenchEntity(rxdb.config.entities, namespace, name)`）。工作台路由里注入的是工作台的本机库（ADMIN-US-237 的工作台布局），同一个组件直接可用，不再经 `renderEditor` 回调另起一棵组件树。工作台本机库没有注册的实体走现有的失败态（`entity-load-failed`），不会落到本机数据的库。工作台布局以库实例为键重建页面出口（ADMIN-US-237），ADMIN-US-249 在键里加上当前平台分支，所以重新打开库、换分支后实体页整页重挂，不持有旧库或旧分支的查询。
+- 三端 `pages/entity-list-page.*` 只依赖注入的库与路由参数（`findWorkbenchEntity(rx.config.entities, namespace, name)`）。工作台路由里注入的是工作台的本机库（ADMIN-US-237 的工作台布局），同一个组件直接可用，不再经 `renderEditor` 回调另起一棵组件树。工作台本机库没有注册的实体走现有的失败态（`entity-load-failed`），不会落到本机数据的库。工作台布局以库实例为键重建页面出口（ADMIN-US-237），ADMIN-US-249 在键里加上当前平台分支，所以重新打开库、换分支后实体页整页重挂，不持有旧库或旧分支的查询。
 - 地址前缀要参数化：`pages/entity-shell.*` 的重定向与侧栏菜单今天写死 `/entities/…`。抽出「实体页基地址」，工作台为 `/entities`，本机数据为 `/local/entities`（ADMIN-US-237 把本机数据移到 `/local/…`）。
 - 列表按实体重建：三端 `EntityList` 在实体变化时已经复位筛选、排序与列设置（React 在渲染期重置，Angular 用 `linkedSignal`），本机页换实体时不会带过去上一个实体的条件，这一点三端一致。差别只在组件是否复用：Vue 的本机页与三端 `team-editor` 以实体为键重建（React、Vue 用 `key`，Angular 用按实体名 `track` 的 `@for`），React 与 Angular 的本机页复用同一个列表实例。工作台实体页三端统一以实体为键重建，不依赖组件内部的复位；本机页不改。
 - 实体清单来自工作台本机库注册的实体，即三端 `entities/workbench-entities.ts` 的 `COLLABORATION_ENTITIES` 的克隆，今天是资产样例的三个；planning 夹具由 [ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md) 登记为工作台实体。菜单用三端 `entities/entity-registry.ts` 现有的 `visibleEntityEntries()` 生成。
-- 侧栏在工作台布局的 Provider 之外渲染，现有的记录数徽标（React `EntityCountBadge`、Angular `app-entity-count`、Vue `entity-count.vue`）用 `useRxDB()` 取库，在工作台里会数到本机数据的库。工作台菜单不带记录数徽标；未推送条数由 ADMIN-US-231 从内核取数后接到同一个菜单扩展位。
+- 侧栏在工作台布局的 Provider 之外渲染，现有的记录数徽标（React `EntityCountBadge`、Angular `app-entity-count`、Vue `entity-count.vue`）用 `useAiaoRx()` 取库，在工作台里会数到本机数据的库。工作台菜单不带记录数徽标；未推送条数由 ADMIN-US-231 从内核取数后接到同一个菜单扩展位。
 
 **写入的前提**
 

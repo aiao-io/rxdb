@@ -87,7 +87,7 @@ The Admin, I18n, Board, and P2P packages currently require this repository works
 ## Minimal model example
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',
@@ -101,7 +101,7 @@ export class Todo extends EntityBase {
   declare completed: boolean;
 }
 
-const database = new RxDB({
+const database = new AiaoRx({
   dbName: 'todo-demo',
   entities: [Todo],
   context: { userId: 'demo' },

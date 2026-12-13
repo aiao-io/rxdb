@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 症状
 
-在 PGlite 上复现（`RxDBAdapterPGlite`，`store: 'memory'`，只装历史插件），一条 Todo：
+在 PGlite 上复现（`AiaoRxAdapterPGlite`，`store: 'memory'`，只装历史插件），一条 Todo：
 
 | 步骤                                                                 | main 上读到的 `title` |
 | -------------------------------------------------------------------- | --------------------- |
@@ -69,7 +69,7 @@ main 在 feature 分叉之后把 `title` 改回了 `a`，合并会把它盖成 `
 
 - 撤销 / 重做的其余交互形态（撤销栈的容量、作用域选取）
 - 远端同步写入的回滚（`remote_sync` 不经撤销）
-- 分支表删行的活查询通知：`RxDBBranch` 不写变更日志，适配器派不出删除事件，按活查询列分支的地方删分支后都不刷新。
+- 分支表删行的活查询通知：`AiaoRxBranch` 不写变更日志，适配器派不出删除事件，按活查询列分支的地方删分支后都不刷新。
   本故事只在历史插件里绕开（见技术笔记），根上的缺口见 [US-222](../adapter/US-222-unlogged-entity-delete-live-query.md)
 
 ## 修法 A：撤销 / 重做不越过子分支分叉点
@@ -106,7 +106,7 @@ owner 2026-10-20 定。撤销与重做的候选去掉「当前分支上、不晚
   刚从本分支建出子分支时回滚，什么也不写，结果与停在分叉点相同）。视图（`undoHistories$` / `redoBarrier$` 等）用的分叉点每次都现查
   「库里当前激活的分支 + 它的子分支」：连上时查一次，此后在 `refreshChildForks()` 时重查（`VersionManager` 的建、删、合并分支之后，
   切分支时 `setUndoBranch()` 先清空再重查，工作树插件从提交建分支之后），`undo()` / `redo()` 执行前现查到的也写回视图。
-- **不用分支表的活查询**：`RxDBBranch` 不写变更日志，适配器派不出它的事件——删分支看不见；来回切分支、再清库之后，`current_branch$`
+- **不用分支表的活查询**：`AiaoRxBranch` 不写变更日志，适配器派不出它的事件——删分支看不见；来回切分支、再清库之后，`current_branch$`
   这类查询会停在旧分支上；常驻一条「全部分支」的查询还会被别人同条件的查询共用，把旧缓存发给它们。三样都在 PR #140 的 CI 上撞过
   （SQLite 系与 Tauri 的共享套件、sqlite / sqliteai 上的检出位一致性套件）。
 - **判定基准**：`MemoryBranchHistory.stateOf()`（`rx-plugin-history` 的测试夹具）按「撤销过的变更不算」正向重放出各分支的真实数据，

@@ -102,14 +102,14 @@ const operators = getDefaultOperatorRegistry().getForField(fields[0]);
 const kind = getInputType(field.type, rule.operator, field.enum); // 'string' | 'number' | 'enum' | 'none' …
 ```
 
-A rule's `value` is recorded exactly as the control passes it; for numeric fields convert the input text to a number before writing. Capability constraints also come from here via `deriveEntityCapabilities(metadata, { readOnly, grants })` (`grants` is `rxdb.grants.snapshot`; pass it again when the snapshot changes), passed to the list's `capabilities`; for entities declared with rules, whether a given row can be edited or deleted comes from `deriveRowCapabilities()`, see [Per-row UI derivation](../model-definition/permissions.md#per-row-ui-derivation).
+A rule's `value` is recorded exactly as the control passes it; for numeric fields convert the input text to a number before writing. Capability constraints also come from here via `deriveEntityCapabilities(metadata, { readOnly, grants })` (`grants` is `rx.grants.snapshot`; pass it again when the snapshot changes), passed to the list's `capabilities`; for entities declared with rules, whether a given row can be edited or deleted comes from `deriveRowCapabilities()`, see [Per-row UI derivation](../model-definition/permissions.md#per-row-ui-derivation).
 
 ### The create form's baseline
 
 The default components create a draft with `entityManager.instantiate(Entity)` first, keeping the defaults from the entity constructor. The controller's default baseline `createDefaultFormData` sets unfilled fields to `null`, and building an entity from the whole `data` would overwrite those defaults; columns that have a default and are NOT NULL (e.g. `Article.viewCount` in the sample) then fail to write. Use an instantiated draft as the baseline when creating:
 
 ```ts
-const blank = entityToFormData(rxdb.entityManager.instantiate(Article), fields);
+const blank = entityToFormData(rx.entityManager.instantiate(Article), fields);
 const form = createEntityFormController({ fields, data: blank, mode: 'create' });
 ```
 

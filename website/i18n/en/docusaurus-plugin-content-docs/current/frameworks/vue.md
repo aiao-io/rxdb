@@ -10,13 +10,13 @@ npm install @aiao/rx @aiao/rx-vue
 
 ## Provide the database
 
-Call `provideRxDB` from a component setup function that is an ancestor of the consuming components.
+Call `provideAiaoRx` from a component setup function that is an ancestor of the consuming components.
 
 ```vue
 <script lang="ts" setup>
-import { provideRxDB } from '@aiao/rx-vue';
+import { provideAiaoRx } from '@aiao/rx-vue';
 
-provideRxDB(rxdb);
+provideAiaoRx(rx);
 </script>
 
 <template>

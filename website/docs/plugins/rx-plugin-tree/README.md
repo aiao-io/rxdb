@@ -38,9 +38,9 @@ npm install @aiao/rx @aiao/rx-plugin-tree
 ## 使用
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { TreeAdjacencyListEntityBase, TreeEntity, aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
 @TreeEntity({
   name: 'Category',
@@ -51,17 +51,17 @@ class Category extends TreeAdjacencyListEntityBase {
   name!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'catalog',
   entities: [Category],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
 });
 
 // 必须在 init() 之前 use()：仓储注册发生在 init() 内部，早于实体元数据校验。
-rxdb.use(rxDBPluginTree).adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
+rx.use(aiaoRxPluginTree).adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
 
-await rxdb.connect('wa-sqlite');
-rxdb.init();
+await rx.connect('wa-sqlite');
+rx.init();
 
 Category.findDescendants({ entityId: rootId, level: 2 }).subscribe(nodes => {
   console.log(nodes.length);
@@ -72,7 +72,7 @@ Category.findDescendants({ entityId: rootId, level: 2 }).subscribe(nodes => {
 
 ## 查询语义
 
-`level` 包含当前节点本身：`level: 0` 只有当前节点，`level: 1` 是当前节点 + 直接子节点。数字以外的值（字符串、小数、NaN）在适配器层直接抛 `RxDBError`，没有兜底。
+`level` 包含当前节点本身：`level: 0` 只有当前节点，`level: 1` 是当前节点 + 直接子节点。数字以外的值（字符串、小数、NaN）在适配器层直接抛 `AiaoRxError`，没有兜底。
 
 - `findDescendants` / `findAncestors`：指定 `entityId` 时返回“当前节点 + 后代 / 祖先节点”。
 - `countDescendants` / `countAncestors`：指定 `entityId` 时**不含**当前节点，只统计后代 / 祖先数量。
@@ -103,7 +103,7 @@ Category.findDescendants({ entityId: rootId, level: 2 }).subscribe(nodes => {
 | React   | `@aiao/rx-plugin-tree-react`   | 同上                                                                                    |
 | Vue     | `@aiao/rx-plugin-tree-vue`     | 同上                                                                                    |
 
-装插件仍在库侧完成（`rxdb.use(rxDBPluginTree)`），绑定包只负责订阅与状态容器。
+装插件仍在库侧完成（`rx.use(aiaoRxPluginTree)`），绑定包只负责订阅与状态容器。
 
 ## 适配器
 

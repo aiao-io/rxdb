@@ -34,7 +34,7 @@ tags: [core, transaction, acid]
 - 适配器事务支持：SQLite 和 PGlite 均支持完整 ACID 语义
 - PGlite 特有：`SET CONSTRAINTS ALL DEFERRED` 支持延迟约束检查
 - 事务串行：适配器 `transaction()` 经并发度 1 的队列串行执行；事务体内必须经 executor 写，事务内再调适配器 `transaction()` 会二次入队而永久挂起（事务内的 `runInTransaction()` 由 executor 门面映射为 `executor.run()` 复用当前事务）
-- 事务 ID 追踪：每个事务生成唯一 UUID，记录到 RxDBChange 表用于审计
+- 事务 ID 追踪：每个事务生成唯一 UUID，记录到 AiaoRxChange 表用于审计
 - 触发器动态注入：SQLite 系在每个记日志事务首尾经 `generate_table_set_trigger_sql()` 重建触发器、烙入事务 ID；PGlite 经 `switch_transaction_id` 更新触发器中的事务 ID
 - **事务执行器（C2）**：`TransactionExecutor` 是「本事务内」这条判据的唯一落点 —— `transaction(tx => tx.getRepository(X).create(...))`。直接 `entity.save()` 会落回适配器队列并永久挂起
 - **mergeChanges 契约**：放在 **executor** 上而非 `adapter.mergeChanges()` 加 executor 形参 —— 「持有 executor 才算在本事务内」必须只有一处判据；同步链路里 4 个事务体（`merge-branch` / `cleanup-expired` / `pull-batch` / `pull-repository`）的主力写都是它
@@ -52,7 +52,7 @@ tags: [core, transaction, acid]
 - `packages/rx-adapter-sqlite-core/src/version/execute-sql-statements.ts` — `SqlStatementSink` 形参放宽，使 executor 与 client 都能传
 - `packages/rx-adapter-pglite/src/transaction/PGliteTransactionExecutor.ts` — PGlite executor 实现（状态自持，不从 `tx.closed` 派生）
 - `packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts` — 与 sqlite-core 同口径的 executor 接入
-- `packages/rx-adapter-wa-sqlite/src/RxDBAdapterSqlite.ts` — wa-sqlite 适配器，事务实现继承自 sqlite-core 的 `RxDBAdapterSqliteBase`
+- `packages/rx-adapter-wa-sqlite/src/RxDBAdapterSqlite.ts` — wa-sqlite 适配器，事务实现继承自 sqlite-core 的 `AiaoRxAdapterSqliteBase`
 - `packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts` — SQLite 事务结果处理（`forcedUpdate` 时 `structuredClone` 写入 origin，防止 entity 与 origin 共享 `Uint8Array`）
 - `packages/rx-adapter-pglite/src/transaction_pglite_result.ts` — PGlite 事务结果处理（同上）
 - `packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts` — SQLite 事务 ID 烙入触发器（`generate_table_set_trigger_sql()`）

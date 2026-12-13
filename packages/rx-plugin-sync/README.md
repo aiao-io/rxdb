@@ -2,9 +2,9 @@
 
 > Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
-推拉同步、冲突落地与仓库依赖序。装上它，`rxdb.syncManager` 才存在。
+推拉同步、冲突落地与仓库依赖序。装上它，`rx.syncManager` 才存在。
 
-核心 `@aiao/rx` 保留的是**原语**：`RxDBSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
+核心 `@aiao/rx` 保留的是**原语**：`AiaoRxSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `AiaoRxConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
 
 ## 安装
 
@@ -17,28 +17,28 @@ pnpm add @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'notes',
   entities: [Note],
   sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
 });
 
 // 传工厂函数本身，不要调用它；两句 use() 的先后随意——宿主按 inject 拓扑排序
-rxdb.use(rxDBPluginHistory).use(rxDBPluginSync).adapter('wa-sqlite' /* … */);
+rx.use(aiaoRxPluginHistory).use(aiaoRxPluginSync).adapter('wa-sqlite' /* … */);
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
-await rxdb.syncManager.sync();
-await rxdb.syncManager.pushRepository('public', 'note');
+await rx.syncManager.sync();
+await rx.syncManager.pushRepository('public', 'note');
 ```
 
 `use()` 必须早于 `connect()`——`connect()` 内部就会调 `init()`。
 
-`connect()` 返回之前本包的 `install()` 一定跑完，这一点比没有 `inject` 的插件更值得留意：声明了依赖的插件**不在** `init()` 里安装，它要等历史插件装好、状态转 `active`，宿主再对齐一趟才轮到它。`rxdb.init()` 之后紧接着读 `rxdb.syncManager` 会读到 `undefined`，那不是缺陷而是时序——`connect()` 是这条链的静止点。
+`connect()` 返回之前本包的 `install()` 一定跑完，这一点比没有 `inject` 的插件更值得留意：声明了依赖的插件**不在** `init()` 里安装，它要等历史插件装好、状态转 `active`，宿主再对齐一趟才轮到它。`rx.init()` 之后紧接着读 `rx.syncManager` 会读到 `undefined`，那不是缺陷而是时序——`connect()` 是这条链的静止点。
 
 ## 主要能力
 
@@ -51,7 +51,7 @@ await rxdb.syncManager.pushRepository('public', 'note');
 | 计数     | `refreshPullableCount()`                                                                      |
 | 清理     | `cleanupExpired()`                                                                            |
 
-水位线是 `RxDBSync.lastPushedChangeId`，push 与 QueryCache 出站共用同一条——两者都在把本地变更送去远端，各记一条水位会让「已推到哪」在同一张表上有两个答案。
+水位线是 `AiaoRxSync.lastPushedChangeId`，push 与 QueryCache 出站共用同一条——两者都在把本地变更送去远端，各记一条水位会让「已推到哪」在同一张表上有两个答案。
 
 ## 与历史插件的关系
 
@@ -67,7 +67,7 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 
 ## 没装插件时
 
-`rxdb.syncManager` **不存在**（读到 `undefined`），核心不给一个什么都不做的空壳。
+`rx.syncManager` **不存在**（读到 `undefined`），核心不给一个什么都不做的空壳。
 
 只装了本包、忘了装历史插件时，本包停在 `waiting` 永远装不上——依赖来源尘埃落定后宿主会点名一次：
 
@@ -79,6 +79,6 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 
 ## 连接纪元
 
-插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`SyncManager` 实例本身（`destroy()` 随它撤掉 `connected$` 自动回推订阅与远端事件监听）、`rxdb.syncManager` 槽位、`syncState.bindPullableRefresh()` 跳板。释放走逆拓扑序，本包先于历史插件撤销。
+插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`SyncManager` 实例本身（`destroy()` 随它撤掉 `connected$` 自动回推订阅与远端事件监听）、`rx.syncManager` 槽位、`syncState.bindPullableRefresh()` 跳板。释放走逆拓扑序，本包先于历史插件撤销。
 
 重新 `connect()` 装的是一个全新的管理器，而不是复活上一纪元那个——后者指向的事件总线已经拆了。

@@ -31,7 +31,7 @@ tags: [adapter, storage, device-data, admin]
 
 ## 现状
 
-[`RxDBAdapter`](../../../packages/rx/src/rx-adapter.ts) 只有 `dropStorage?()` 与 `canDropStorage?()`；判断存在与否只能连接，而连接会按库名建出存储。
+[`AiaoRxAdapter`](../../../packages/rx/src/rx-adapter.ts) 只有 `dropStorage?()` 与 `canDropStorage?()`；判断存在与否只能连接，而连接会按库名建出存储。
 
 ## 范围边界
 

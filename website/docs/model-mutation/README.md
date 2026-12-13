@@ -3,20 +3,20 @@
 模型修改就是把数据写回本地数据库。业务代码真正常用的入口不多,先记住:
 
 - 单条实体:`save()`、`remove()`、`reset()`
-- 批量实体:`rxdb.entityManager.saveMany()`、`rxdb.entityManager.removeMany()`
-- 更底层写入:`rxdb.entityManager.create()`、`update()`、`remove()`
+- 批量实体:`rx.entityManager.saveMany()`、`rx.entityManager.removeMany()`
+- 更底层写入:`rx.entityManager.create()`、`update()`、`remove()`
 - 手动排序:`Repository.reorder()`(声明 `manualOrder` 的实体)
 
 ## 推荐入口
 
-| 场景           | 推荐 API                          | 说明                                     |
-| -------------- | --------------------------------- | ---------------------------------------- |
-| 新建一条       | `new Entity()` + `entity.save()`  | 默认主路径                               |
-| 更新一条       | 改属性后 `entity.save()`          | 按 `status.local` 自动走 create / update |
-| 删除一条       | `entity.remove()`                 | 拿到实体实例时最直接                     |
-| 批量创建或更新 | `rxdb.entityManager.saveMany()`   | 统一合成 mutation                        |
-| 批量删除       | `rxdb.entityManager.removeMany()` | 避免逐条循环删除                         |
-| 手动排序       | `Repository.reorder(id, target)`  | 仅限声明 `manualOrder` 的实体            |
+| 场景           | 推荐 API                         | 说明                                     |
+| -------------- | -------------------------------- | ---------------------------------------- |
+| 新建一条       | `new Entity()` + `entity.save()` | 默认主路径                               |
+| 更新一条       | 改属性后 `entity.save()`         | 按 `status.local` 自动走 create / update |
+| 删除一条       | `entity.remove()`                | 拿到实体实例时最直接                     |
+| 批量创建或更新 | `rx.entityManager.saveMany()`    | 统一合成 mutation                        |
+| 批量删除       | `rx.entityManager.removeMany()`  | 避免逐条循环删除                         |
+| 手动排序       | `Repository.reorder(id, target)` | 仅限声明 `manualOrder` 的实体            |
 
 ## 写入关系图
 

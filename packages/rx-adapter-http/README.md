@@ -42,7 +42,7 @@ pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 
 ## 导出
 
-- `RxDBAdapterHttp` — 远程适配器主类
+- `AiaoRxAdapterHttp` — 远程适配器主类
 - `ADAPTER_NAME` — 常量 `'http'`
 - `createRestHandlers` — REST 资源 URL 模板工厂，产出的是普通 `HttpHandlers`
 - `HttpAdapterOptions` / `HttpHandlers` / `HttpRequestSpec` / `HttpNumericConfig` / `HttpAuthHook` 等配置与 handler 类型
@@ -58,7 +58,7 @@ pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 - 错误成因的判别串：`HttpRequestBuildFailure`（`HttpRequestBuildError.reason`）、
   `HttpPaginationFailure`（`HttpPaginationError.reason`）
 
-> ⚠️ 不存在 `createRxDatabase()` / `createHttpAdapter()` 这类函数，注册方式见下方 `rxdb.adapter()`。
+> ⚠️ 不存在 `createRxDatabase()` / `createHttpAdapter()` 这类函数，注册方式见下方 `rx.adapter()`。
 
 ## 快速开始
 
@@ -73,7 +73,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 
 读引擎本身是第三样东西，也要你装，而且不止一个包：`SyncType.QueryCache` 的读路径住在
 `@aiao/rx-plugin-querycache`，离线写出站住在 `@aiao/rx-plugin-sync`，后者又
-`inject: ['plugin:history']`——三个包缺一个，`connect()` 就以 `RxDBMissingPluginError`
+`inject: ['plugin:history']`——三个包缺一个，`connect()` 就以 `AiaoRxMissingPluginError`
 拒绝，不会静默退化成本地查询。对照表见
 [历史与同步拆包](../../website/docs/migration/history-sync-plugins.md)。
 
@@ -81,14 +81,14 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 `inject: ['adapter:local']` 的插件（搜索、图查询等）因此绑到你注册的 SQLite，不会绑到本包。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { createRestHandlers, AiaoRxAdapterHttp } from '@aiao/rx-adapter-http';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'catalog',
   entities: [Product],
   sync: {
@@ -99,15 +99,15 @@ const rxdb = new RxDB({
 });
 
 // 传的是插件工厂函数本身，不要调用它。注册顺序随意，先后由 `inject` 保证
-rxdb.use(rxDBPluginHistory);
-rxdb.use(rxDBPluginSync);
-rxdb.use(rxDBPluginQueryCache);
+rx.use(aiaoRxPluginHistory);
+rx.use(aiaoRxPluginSync);
+rx.use(aiaoRxPluginQueryCache);
 
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db));
-rxdb.adapter(
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db));
+rx.adapter(
   'http',
   db =>
-    new RxDBAdapterHttp(db, {
+    new AiaoRxAdapterHttp(db, {
       baseUrl: 'https://api.example.com/v1',
       handlers: createRestHandlers({ resources: { Product: 'products' } }),
       auth: () => ({ Authorization: `Bearer ${getToken()}` })
@@ -179,7 +179,7 @@ const handlers: HttpHandlers = {
 ## 配置项
 
 ```typescript
-new RxDBAdapterHttp(db, {
+new AiaoRxAdapterHttp(db, {
   baseUrl: 'https://api.example.com',
   handlers,
   auth: () => ({ Authorization: `Bearer ${getToken()}` }),
@@ -212,7 +212,7 @@ new RxDBAdapterHttp(db, {
 看 `onOpen` 与 `onUnavailable` 谁最后到（`malformed-message` 除外，连接还在）。
 
 ```typescript
-new RxDBAdapterHttp(db, {
+new AiaoRxAdapterHttp(db, {
   baseUrl,
   handlers,
   changeFeed: {
@@ -236,7 +236,7 @@ new RxDBAdapterHttp(db, {
 请求结算（成败都算）或变更通知上报失效之后发起的读，不会并进此前发出的在飞请求，一定再问一次远端。
 
 ```typescript
-new RxDBAdapterHttp(db, { baseUrl, handlers, conditionalRequests: true });
+new AiaoRxAdapterHttp(db, { baseUrl, handlers, conditionalRequests: true });
 ```
 
 四条要点：

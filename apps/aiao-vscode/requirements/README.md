@@ -2,7 +2,7 @@
 
 这里维护 aiao-vscode（浏览器开发工作台应用）的用户故事、研究报告与状态。当前状态、未完成 AC 与关闭条件见[状态概览](status-overview.md)，接下来做什么见[路线图](roadmap.md)。
 
-本应用承接仓库 `requirements/` 里登记的 US-404 手工开发工作台切片；需求原文迁移到本目录的 `stories/`，仓库级 `requirements/` 不再重复维护这条故事，两边通过链接关联。底层编辑器（US-402）、Git + OPFS 研究与 RxDB 能力仍归仓库 `requirements/` 管理，本应用只负责组合与验收。
+本应用承接仓库 `requirements/` 里登记的 US-404 手工开发工作台切片；需求原文迁移到本目录的 `stories/`，仓库级 `requirements/` 不再重复维护这条故事，两边通过链接关联。底层编辑器（US-402）、Git + OPFS 研究与 AiaoRX 能力仍归仓库 `requirements/` 管理，本应用只负责组合与验收。
 
 ## 目录结构
 

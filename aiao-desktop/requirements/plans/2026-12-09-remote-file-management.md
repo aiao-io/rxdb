@@ -33,7 +33,7 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 | 本地虚拟磁盘：DesktopFile、copy/move/import 操作、导入大小校验                      | `apps/web/src/app/disk/`、[file-import.ts](../../apps/web/src/app/services/file-import.ts)                                                           | 远程 → 本地的落点；上传的逆路径                                           |
 | 内置应用登记（纯数据清单 + 懒加载 loader）                                          | [app-manifests.ts](../../apps/web/src/app/apps/app-manifests.ts)、[registry.ts](../../apps/web/src/app/apps/registry.ts)                             | 新增「远程文件」应用条目                                                  |
 | 远程终端（Docker 隔离 shell）                                                       | US-215                                                                                                                                               | 可选联动：在远程终端打开目录                                              |
-| 本地 RxDB（SQLite、live query、变更日志）                                           | US-102、US-214 的 overlay 集合                                                                                                                       | 新增 `RemoteFileIndex` 与 `RemoteTransfer` 两个集合（§6）；界面响应式更新 |
+| 本地 AiaoRX（SQLite、live query、变更日志）                                         | US-102、US-214 的 overlay 集合                                                                                                                       | 新增 `RemoteFileIndex` 与 `RemoteTransfer` 两个集合（§6）；界面响应式更新 |
 
 ## 3. 总体架构
 
@@ -48,7 +48,7 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 │ │ Gateway-│                  │ ◀────── │        │                        │
 │ │ Conn.   │ files_confirm 卡 │         │   第二道闸：授权 roots + 敏感黑名单 │
 │ └────────┘                  │         │        ▼                        │
-│ 本地 RxDB：文件索引 + 传输任务 │ 游标增量  │   AIAO_FILES_ROOTS 授权目录子树   │
+│ 本地 AiaoRX：文件索引+传输任务 │ 游标增量  │   AIAO_FILES_ROOTS 授权目录子树   │
 │ （live query 驱动目录树）     │ ◀────── │  （缺省回退 AIAO_CODING_WORKTREE） │
 │ 本地虚拟磁盘（Downloads…）    │ 导入路径  │                                  │
 │ FileImport / FileOperations │ ◀────── │                                  │
@@ -74,7 +74,7 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 | `files_read` | `{ path, offset, length }` | `{ bytes, eof }`；单次 ≤ 64 KiB（沿用 overlay 口径）；文本预览按需取前 512 KiB |
 | `files_stat` | `{ path }`                 | `{ kind, size, mtime, hash }`                                                  |
 
-目录列举与索引**不经命令帧**：授权目录的文件索引是网关端 RxDB 集合，经 RxReplicationProtocol 增量同步到桌面（§6），目录树由本地 live query 消费。
+目录列举与索引**不经命令帧**：授权目录的文件索引是网关端 AiaoRX 集合，经 RxReplicationProtocol 增量同步到桌面（§6），目录树由本地 live query 消费。
 
 **内容按需原则**：文件内容默认不传输、不预取、不随索引同步——只在三种「需要的时候」拉取：预览（`files_read` 取前 512 KiB）、复制到本地（`files_read` 全量流式）、上传（hash 协商命中则零字节）。索引集合只含元数据，索引同步的开销与文件大小无关；点开目录/预览大文件都不触发全量传输。
 
@@ -115,7 +115,7 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 ### 5.2 窗口结构
 
 - 左栏：远程目标列表（身份、连接状态、失败原因与重试——复用 GatewayConnections 的重连语义）。
-- 主体：目录树 + 文件列表（树由本地 RxDB 的 `RemoteFileIndex` live query 驱动，§6；`indexWorktreeFiles`/`visibleWorktreeRows` 纯函数提出共用）；文件名过滤；选中文件右侧预览（文本 ≤ 512 KiB，二进制占位）。
+- 主体：目录树 + 文件列表（树由本地 AiaoRX 的 `RemoteFileIndex` live query 驱动，§6；`indexWorktreeFiles`/`visibleWorktreeRows` 纯函数提出共用）；文件名过滤；选中文件右侧预览（文本 ≤ 512 KiB，二进制占位）。
 - 底部：传输队列（复制/下载/上传任务、进度、取消、失败重试），任务状态持久化于 `RemoteTransfer` 集合，窗口重开不丢。
 - 菜单/快捷操作：新建文件夹、新建文件（进预览编辑后保存）、重命名、移动（树内拖拽，同目标内）、删除、复制到…（见 §7）。
 - 可选联动：条目「在远程终端打开目录」（US-215 通道把 shell 的 cwd 切到该目录）；「在 cladue 查看该仓库」互链。
@@ -126,22 +126,22 @@ related: [ADESK-US-210, ADESK-US-213, ADESK-US-214, ADESK-US-215, ADESK-US-111, 
 - 索引补齐：重连后 replication 从本地 checkpoint 增量拉取，断线期间的目录变化自动补齐（§6）。
 - 操作失败回结构化原因，界面显示原因与重试入口，不伪装成功。
 
-## 6. RxDB 的利用与增量传递
+## 6. AiaoRX 的利用与增量传递
 
-**索引层用 RxReplicationProtocol 同步（网关端也跑 RxDB）**：网关进程内建一个 RxDB 实例（本仓库核心产品，Node 26 + SQLite 适配器现成），授权目录的文件索引是它的一个集合（`{ path, kind, size, mtime, hash }`，主键 `[root, path]`）；文件系统变更由 watcher 写成文档写事件（启动时全量扫描构建，此后增量）。桌面经既有配对通道的 replication stream **增量拉取**：checkpoint 之后没有新文档就是零传输——「大部分文件不变」由 watcher 层兑现（不产生写事件），比自造快照 diff 更省。删除映射为文档软删 + 清理，复用 overlay 已验收的清理与复活抑制经验。**索引集合只有网关一个写者、桌面只读（pull 方向），无 LWW 冲突可发生。**
+**索引层用 RxReplicationProtocol 同步（网关端也跑 AiaoRX）**：网关进程内建一个 AiaoRX 实例（本仓库核心产品，Node 26 + SQLite 适配器现成），授权目录的文件索引是它的一个集合（`{ path, kind, size, mtime, hash }`，主键 `[root, path]`）；文件系统变更由 watcher 写成文档写事件（启动时全量扫描构建，此后增量）。桌面经既有配对通道的 replication stream **增量拉取**：checkpoint 之后没有新文档就是零传输——「大部分文件不变」由 watcher 层兑现（不产生写事件），比自造快照 diff 更省。删除映射为文档软删 + 清理，复用 overlay 已验收的清理与复活抑制经验。**索引集合只有网关一个写者、桌面只读（pull 方向），无 LWW 冲突可发生。**
 
-**内容层不用 RxDB replication（沿用仓库既有决策）**：US-214 技术笔记已定「协议不依赖网关 RxDB 或 RxDB replication backend」——该决策针对的是**内容字节**，本设计沿用。原因有三：
+**内容层不用 AiaoRX replication（沿用仓库既有决策）**：US-214 技术笔记已定「协议不依赖网关 AiaoRX 或 AiaoRX replication backend」——该决策针对的是**内容字节**，本设计沿用。原因有三：
 
-1. **replication 的增量是文档级，不是字节级**：把文件内容映射为「一个文件一个文档 + attachment」后，改一行字仍是整文件重传；RxDB 的复制协议不做 rsync 式内容 delta。
+1. **replication 的增量是文档级，不是字节级**：把文件内容映射为「一个文件一个文档 + attachment」后，改一行字仍是整文件重传；AiaoRX 的复制协议不做 rsync 式内容 delta。
 2. **git 是代码文件内容的真相源**：overlay 已按「git 状态 + blob oid」判定内容变更；再引入一份文档级内容复制会造成双真相源冲突。
 3. **写操作不能走文档同步**：新建/重命名/删除/覆盖必须经用户确认卡由网关裁决执行（§4.2），不能由「文档已变更、复制过去」绕过第二道闸。
 
-**本地 RxDB 集合**：
+**本地 AiaoRX 集合**：
 
 - **`RemoteFileIndex`**：replication 拉取的索引集合（本地落库），目录树用 live query 订阅，变更到达即响应式更新；断线时已索引部分可离线浏览，重连自动补齐。网关端同款集合以同一 schema 存在。
 - **内容寻址 blob 索引集合**（`RemoteFileBlob`）：`{ hash, size, desktopPath, stamp }`，记录「本窗口经手过的内容」——复制到本地的文件（含其 `DesktopFile` 路径与版本戳）；预览内容只留内存缓存，不落库。远程 → 本地复制时先比对 `files_stat` 的 hash：命中且本地文件版本戳未变 → 直接从本地文件复制字节，**零传输**；未命中才走 `files_read` 拉取，落盘后登记。同一内容跨目标、跨时间只传一次。版本戳用虚拟磁盘既有的 `modified:size` 口径，戳变即索引失效（弃用重拉），不做后台全盘扫描。
 - **`RemoteTransfer`**：复制/下载/上传任务的路径、方向、状态持久化，窗口重开不丢任务与失败原因；进度值留在内存帧，只落状态。
-- **增量边界**：索引增量 = RxDB replication（checkpoint + watcher 事件，网关单写者）；内容增量 = **文件级内容寻址**（hash 相同零传输：本地 blob 索引 + 网关 mtime/size 索引，§4.4）。滚动哈希分块（超大文件只传变化区间）仍列候选。
+- **增量边界**：索引增量 = AiaoRX replication（checkpoint + watcher 事件，网关单写者）；内容增量 = **文件级内容寻址**（hash 相同零传输：本地 blob 索引 + 网关 mtime/size 索引，§4.4）。滚动哈希分块（超大文件只传变化区间）仍列候选。
 
 ## 7. 复制语义（核心）
 
@@ -168,16 +168,16 @@ v1 不支持直传：经本地中转（下载到本地虚拟磁盘，再上传�
 - **US-214 overlay**：不变。overlay 是「未提交变更的自动回显 + 提交后清理」，以 git 为真相源；远程文件窗口是「用户按需的现场快照」，以文件系统为真相源。复制到本地的文件是普通 `DesktopFile`，**不是** overlay 注入，不参与提交清理。`RemoteFileIndex` 与 overlay 行是两套集合，不互相派生。
 - **US-215 终端**：仅可选联动（打开目录）。终端里的改动会经 overlay 照常捕获，与本窗口浏览互不干扰。
 - **US-111 备份**：远程 → 本地落盘的文件随桌面磁盘语义备份；远程目标自身不被备份。
-- **US-712**：本设计在**索引层**引入网关端 RxDB + RxReplicationProtocol，是其「RxDB 网关同步能力」的第一个真实消费者，建议与其阶段 B 合并评审、共同立项；**内容层**不引入 replication backend，两者边界以本 §6 为准。
+- **US-712**：本设计在**索引层**引入网关端 AiaoRX + RxReplicationProtocol，是其「AiaoRX 网关同步能力」的第一个真实消费者，建议与其阶段 B 合并评审、共同立项；**内容层**不引入 replication backend，两者边界以本 §6 为准。
 - **安全**：延续 US-213 AC#8 的原则——目录白名单与敏感黑名单在网关裁决，不依赖用户界面，也不因用户确认而放行越界路径。
 
 ## 9. 分阶段交付
 
-| 阶段 | 范围                                                                                                                                                                                                                    | 关闭判据                                                                                                                                                                                                                               |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | 网关端 RxDB 文件索引集合 + watcher 事件 + 第二道闸 + 内容寻址（§4.4）；本地 `RemoteFileIndex`（replication 拉取）/`RemoteTransfer`/`RemoteFileBlob` 集合；窗口浏览/预览；远程内复制；远程 → 本地下载（hash 命中零传输） | 本机档端到端：索引全量构建与增量同步（checkpoint 补齐）、文本预览（≤ 512 KiB）、二进制占位、同 hash 复制免传、复制与下载的进度/取消/失败重试、窗口重开后任务与索引仍在，`gateway-test` 风格回归 + 浏览器 e2e（沿用既有测试底座与夹具） |
-| B    | 局域网档：登记目标接入（能力 `files`）、断线恢复（索引游标补齐）、本地 → 远程上传、重命名/移动/删除                                                                                                                     | 按真实授权目标验收；文件操作确认卡延迟沿用 US-213/215 的 P95 口径（本机 ≤ 200 ms / 局域网 ≤ 300 ms，时钟偏移校准复用 LAN 套件）                                                                                                        |
-| 候选 | 跨目标直传、Finder 侧栏卷集成、缩略图预览、内容级增量（滚动哈希分块）                                                                                                                                                   | 另行评审                                                                                                                                                                                                                               |
+| 阶段 | 范围                                                                                                                                                                                                                      | 关闭判据                                                                                                                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | 网关端 AiaoRX 文件索引集合 + watcher 事件 + 第二道闸 + 内容寻址（§4.4）；本地 `RemoteFileIndex`（replication 拉取）/`RemoteTransfer`/`RemoteFileBlob` 集合；窗口浏览/预览；远程内复制；远程 → 本地下载（hash 命中零传输） | 本机档端到端：索引全量构建与增量同步（checkpoint 补齐）、文本预览（≤ 512 KiB）、二进制占位、同 hash 复制免传、复制与下载的进度/取消/失败重试、窗口重开后任务与索引仍在，`gateway-test` 风格回归 + 浏览器 e2e（沿用既有测试底座与夹具） |
+| B    | 局域网档：登记目标接入（能力 `files`）、断线恢复（索引游标补齐）、本地 → 远程上传、重命名/移动/删除                                                                                                                       | 按真实授权目标验收；文件操作确认卡延迟沿用 US-213/215 的 P95 口径（本机 ≤ 200 ms / 局域网 ≤ 300 ms，时钟偏移校准复用 LAN 套件）                                                                                                        |
+| 候选 | 跨目标直传、Finder 侧栏卷集成、缩略图预览、内容级增量（滚动哈希分块）                                                                                                                                                     | 另行评审                                                                                                                                                                                                                               |
 
 ## 10. 待拍板
 
@@ -190,16 +190,16 @@ v1 不支持直传：经本地中转（下载到本地虚拟磁盘，再上传�
 | Q5  | 浏览是否需要免确认（读族）                                                        | 读免确认（对齐 US-210「只读取授权目录」）；写族全部确认                                      |
 | Q6  | 承载方式：新建故事 vs US-210 扩展                                                 | 新建用户故事（沿用 speckit 流程），US-210 只加能力声明                                       |
 | Q7  | 内容寻址去重的覆盖范围：是否建网关侧内容池（授权 roots 之外存副本）与本地全盘扫描 | v1 不建：只查授权 roots 内的同 hash 文件、只索引本窗口经手的内容；列为候选                   |
-| Q8  | 索引同步走 RxReplicationProtocol（网关端跑 RxDB + watcher）vs 自造游标帧协议      | 推荐 RxReplicationProtocol（增量/断线/删除语义均现成，与 US-712 合并评审）；自造游标仅作回退 |
+| Q8  | 索引同步走 RxReplicationProtocol（网关端跑 AiaoRX + watcher）vs 自造游标帧协议    | 推荐 RxReplicationProtocol（增量/断线/删除语义均现成，与 US-712 合并评审）；自造游标仅作回退 |
 
 ## 11. 风险
 
 - 大目录列举性能：懒加载 + 游标分页；索引集合同步上限（沿用 1999 路径口径），超限 `truncated` 标记。
-- 索引集合的写入量：快照 diff 只发变化行；内容不入库，避免 RxDB 变更日志膨胀（沿用 overlay 决策）。
+- 索引集合的写入量：快照 diff 只发变化行；内容不入库，避免 AiaoRX 变更日志膨胀（沿用 overlay 决策）。
 - WebSocket 背压：写族帧沿用 128 KiB 缓冲上限检查；大文件一律分块（≤ 64 KiB/帧）与进度帧。
 - 网关持有操作者文件系统权限：写族全部确认卡 + 版本校验 + 原子写，不可逆操作单独强调；越界路径网关拒绝（不依赖界面）。
 - watcher 事件风暴：git 操作（checkout/pull）瞬间改大量文件——网关侧把 watcher 事件按短窗口批量合并成文档写事务，避免 replication 抖动；watcher 不可靠时回退按轮询快照 diff（Q8 回退方案）。
-- 网关部署形态：operator-cli 引入 RxDB + SQLite 适配器运行时（本仓库包，Node 26 支持）；索引库文件放网关私有状态目录（`~/.aiao-gateway/`），不随授权 roots 走。
+- 网关部署形态：operator-cli 引入 AiaoRX + SQLite 适配器运行时（本仓库包，Node 26 支持）；索引库文件放网关私有状态目录（`~/.aiao-gateway/`），不随授权 roots 走。
 - blob 索引腐烂：`RemoteFileBlob` 指向的本地文件被编辑/删除后索引失效——用版本戳（`modified:size`）前置校验，戳变即弃用并重新拉取；索引行按 LRU 上限清理。
 - hash 计算成本：网关按 `mtime + size` 惰性缓存，内容未变不重算；大文件 hash 只在协商时计算一次，客户端上传前算一次并随任务状态复用。
 - 与 overlay 的重复数据：两者目的不同（自动回显 vs 手动浏览），不合并；远端同一文件被复制到本地后若再被 overlay 捕获，以 git 语义为准，互不覆盖。

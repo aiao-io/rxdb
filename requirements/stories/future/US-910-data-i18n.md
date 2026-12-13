@@ -25,13 +25,13 @@ tags: [i18n, plugin, sync, search]
    C（单翻译表 + `locale` 列）保留为阶段 A 的研究对照，不进入阶段 B 公共 API。当前同步引擎的 Filter 只约束 pull/cleanup，不约束 push，也没有按 Filter 集合独立 watermark；把 C 作为生产方案会制造错误的“零流量”承诺。
 2. **阶段 A 不修改已发布的 `Recipe`。** 新建一个语言无关主表的试点实体，现有 `Recipe.title` / `Recipe.tag` 的数据搬迁另立迁移故事。US-910 不宣称自动把已有主表字段迁移到翻译表。
 3. **同步试点必须使用 Full/Filter 能力完整的同步测试夹具。** 当前 `@aiao/rx-adapter-http` v1 与 `dev-rx-http-server` 是 QueryCache/REST 示例，不承担 US-910 的 Full/Filter、离线写入或冲突验收。
-4. **按语言启停的目标是按实体隔离，但公开控制入口尚待验证。** `RxDBSync.enabled` 与每实体水位是内部状态，
-   [`RxDBSync`](../../../packages/rx/src/system/sync.ts) 的写权限为系统专用；应用和普通插件不能据此假定可直接开关或重置。
+4. **按语言启停的目标是按实体隔离，但公开控制入口尚待验证。** `AiaoRxSync.enabled` 与每实体水位是内部状态，
+   [`AiaoRxSync`](../../../packages/rx/src/system/sync.ts) 的写权限为系统专用；应用和普通插件不能据此假定可直接开关或重置。
    阶段 0 必须证明受支持的启停、retain、purge 入口及与在途同步的事务边界；若缺入口，先登记最小引擎需求并评审，
    再启动依赖它的同步 AC。所有语言实体仍有本地适配器，不启用语言同步不等于删除本地实体。
 5. **共享 locale 算法与显示偏好接口由 US-911 定义。** 本故事只消费规范化结果、显示偏好与 fallback 候选链，
    不另建设备探测、偏好实体或同名算法；语言同步集合是本故事独立的设备级配置，不从显示 locale 推导。
-6. **翻译实体必须在 `RxDB.init()` / `SchemaManager.init()` 之前显式加入 `config.entities`。** `@Translatable` 只登记声明，`createTranslatableEntities()` 负责生成实体类；插件不得在普通 `install()` 阶段追加已错过建表时机的实体。
+6. **翻译实体必须在 `AiaoRx.init()` / `SchemaManager.init()` 之前显式加入 `config.entities`。** `@Translatable` 只登记声明，`createTranslatableEntities()` 负责生成实体类；插件不得在普通 `install()` 阶段追加已错过建表时机的实体。
 7. **删除与迟到子行的规则须先有可复验的删除证据和扩展点。** [`pullBatchOnce`](../../../packages/rx-plugin-sync/src/pull-batch.ts)
    用 `mergeChanges(applyActions, undefined, true)` 合入远端变更，不为远端 DELETE 生成本地 changelog；
    不能用“查不到父行”或“本地日志没有父行”区分父行已删与父行尚未拉到。阶段 0 先确定删除证据的存储、保留期与恢复行为，

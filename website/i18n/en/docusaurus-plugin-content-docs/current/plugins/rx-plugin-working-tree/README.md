@@ -154,11 +154,11 @@ Without it, `db.versionManager` is `undefined` — core provides no fallback.
 ## Register the plugin
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← must run before connect()
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← must run before connect()
 await db.connect('sqlite-wasm');
 
 await db.workingTree.enable(); // a migration on an existing database, an idempotent confirmation on a new one
@@ -167,14 +167,14 @@ await db.workingTree.enable(); // a migration on an existing database, an idempo
 To use the two `switchBranch()` preconditions, `use()` the history plugin together — it mounts `db.versionManager`, and this package only adds preconditions on top:
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 
-db.use(rxDBPluginWorkingTree);
-db.use(rxDBPluginHistory);
+db.use(aiaoRxPluginWorkingTree);
+db.use(aiaoRxPluginHistory);
 ```
 
 :::warning
-**`use()` must come before `connect()`.** This plugin declares `system` (`RxDBSystemContribution`),
+**`use()` must come before `connect()`.** This plugin declares `system` (`AiaoRxSystemContribution`),
 so the host must read its entities, initial rows, and migrations before creating tables; a `use()` after `connect()` has already missed table creation,
 and core throws on the spot instead of silently skipping.
 :::
@@ -190,7 +190,7 @@ await db.workingTree.enable();
 console.log(await db.workingTree.isEnabled()); // true
 ```
 
-Calling the other members while disabled throws `WorkingTreeCapabilityDisabledError` (`code: 'commit_capability_disabled'`) — this is "not enabled yet", and the way out is `enable()`; it is a different thing from "enabled but the version does not match" (`UnsupportedRxDBSystemVersionError`, the way out is upgrading the client or running a migration).
+Calling the other members while disabled throws `WorkingTreeCapabilityDisabledError` (`code: 'commit_capability_disabled'`) — this is "not enabled yet", and the way out is `enable()`; it is a different thing from "enabled but the version does not match" (`UnsupportedAiaoRxSystemVersionError`, the way out is upgrading the client or running a migration).
 
 ## Status and changes
 
@@ -411,7 +411,7 @@ A `conflicted` session is **not** an empty session: it still occupies the unique
 
 Switching branches lives on `db.versionManager`, not on `db.workingTree` — branches belong to `@aiao/rx-plugin-history`, and the working tree only **adds two optional preconditions** on top.
 
-Therefore every line of this section assumes the history plugin is installed: without `use(rxDBPluginHistory)`, `db.versionManager` is `undefined`, and the error is reported on the line reading that slot — unrelated to the preconditions.
+Therefore every line of this section assumes the history plugin is installed: without `use(aiaoRxPluginHistory)`, `db.versionManager` is `undefined`, and the error is reported on the line reading that slot — unrelated to the preconditions.
 
 ```typescript
 // unconditional switch: byte-for-byte identical to not having this plugin installed
@@ -502,15 +502,15 @@ A snapshot is the data **at build time**, not live; `view.refresh()` rebuilds on
 The snapshot database uses the **same backend** as the main database, each with its own database name. The plugin option `worktrees.adapter` supplies the snapshot instance's adapter factory; the storage location follows the snapshot instance's own `db.config.dbName` (`wt-` plus a hash, one per checkout):
 
 ```typescript
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
-db.use(rxDBPluginWorkingTree, {
+db.use(aiaoRxPluginWorkingTree, {
   worktrees: {
     // main-thread IndexedDB: one independent IndexedDB database per checkout, deletable on close
-    adapter: snapshot => new RxDBAdapterSqlite(snapshot, { vfs: 'idb' }),
+    adapter: snapshot => new AiaoRxAdapterSqlite(snapshot, { vfs: 'idb' }),
     // the snapshot instance only loads plugins the read side needs: entities using TreeRepository need the tree plugin
-    plugins: [rxDBPluginTree]
+    plugins: [aiaoRxPluginTree]
   }
 });
 ```
@@ -528,7 +528,7 @@ const view = await db.workingTree.checkouts.open({ branchId: 'feature/x' }); // 
 
 const FeatureTodo = view.entityOf(Todo); // the main instance's entity class → the corresponding class on the snapshot instance
 const todos = await firstValueFrom(
-  view.rxdb.entityManager.getRepository(FeatureTodo).findAll({ where: { combinator: 'and', rules: [] } })
+  view.rx.entityManager.getRepository(FeatureTodo).findAll({ where: { combinator: 'and', rules: [] } })
 );
 
 await view.close(); // disconnect the read-only instance, delete the snapshot database and its registration
@@ -536,7 +536,7 @@ await view.close(); // disconnect the read-only instance, delete the snapshot da
 
 | Member            | Description                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rx-model entity lists work as usual                                             |
+| `view.rx`         | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rx-model entity lists work as usual                                             |
 | `view.entityOf()` | The corresponding class of the main instance's entity class on the snapshot instance (same namespace, same name); throws `incomplete_entities` when the snapshot does not have it |
 | `view.refresh()`  | Rebuild the snapshot against the same target, returning a new view; the old one closes with it                                                                                    |
 | `view.close()`    | Disconnect, delete the snapshot database, revoke the registration                                                                                                                 |
@@ -546,8 +546,8 @@ await view.close(); // disconnect the read-only instance, delete the snapshot da
 
 ### Read-only, without polluting the main instance
 
-- **Three layers of read-only**: core's `readOnly` makes the public write entry points throw `RxDBReadOnlyError`; read-only capture hooks block the adapter layer's bulk writes and raw writes; the engine seal (SQLite `PRAGMA query_only`, PGlite read-only transactions) catches writes that reach the adapter directly. Neither the snapshot database nor the main database changes.
-- **Entity classes are clones**: one entity class cannot be registered on two instances; the snapshot instance uses classes produced by `cloneEntityClasses()`, so the main instance's entity cache, NEW events, and draft cache cannot touch them. The core system entities share the same class between the two instances — static calls like `RxDBBranch.find()` land on the writable main instance.
+- **Three layers of read-only**: core's `readOnly` makes the public write entry points throw `AiaoRxReadOnlyError`; read-only capture hooks block the adapter layer's bulk writes and raw writes; the engine seal (SQLite `PRAGMA query_only`, PGlite read-only transactions) catches writes that reach the adapter directly. Neither the snapshot database nor the main database changes.
+- **Entity classes are clones**: one entity class cannot be registered on two instances; the snapshot instance uses classes produced by `cloneEntityClasses()`, so the main instance's entity cache, NEW events, and draft cache cannot touch them. The core system entities share the same class between the two instances — static calls like `AiaoRxBranch.find()` land on the writable main instance.
 - **Encryption works as usual**: encrypted fields are copied envelope-for-envelope without decryption; building a snapshot never calls the keyring. The snapshot instance shares the keyring with the main instance (the envelope's AAD binds the database name), so calling `lock()` on the snapshot instance also locks the main database.
 
 ### What is in a snapshot
@@ -626,7 +626,7 @@ When a plugin needs its own attached objects (such as indexes) per shadow table 
 - The auto-rebuild cannot layer deltas onto a new structure: a renamed column, or a new required column without a default, fails the whole rebuild (`schema_rebuild_failed`); the checkout stays as it was and cannot be mounted. Newly encrypted columns are plaintext in old changes and are copied as-is by the rebuild; writes on the main checkout that do not log (pull backfills and the like) blend into the rebuilt copy.
 - With integer auto-increment primary keys, the two table sets increment independently and may produce identical ids across sets (the sequence is aligned at seeding).
 - A remote branch must first be switched to once on the main checkout, materializing its data locally, before you can create a checkout for it or switch to it inside a checkout.
-- Checkouts are a local concept with no downgrade guarantee: databases with hold keys have migrated to system schema 8, and older clients are refused at connection (`UnsupportedRxDBSystemVersionError`).
+- Checkouts are a local concept with no downgrade guarantee: databases with hold keys have migrated to system schema 8, and older clients are refused at connection (`UnsupportedAiaoRxSystemVersionError`).
 
 PGlite and the SQLite family (wa-sqlite, sqlite-wasm, sqlite, sqliteai, Electron) are all supported, with one shared conformance suite. When an adapter has no table-set create/drop slots (`createWorktreeTableSet` / `dropWorktreeTableSet`), `add()` reports `unsupported_adapter`.
 
@@ -635,7 +635,7 @@ PGlite and the SQLite family (wa-sqlite, sqlite-wasm, sqlite, sqliteai, Electron
 A database that has been `enable()`d leaves a capability watermark row in `rxdb_migration` (`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`). **When a client without this package opens the database again, core refuses the connection** and reports the package name to install, verbatim:
 
 ```
-This database enables an RxDB capability the current process has not claimed; without the matching plugin, writes would not be governed by that capability, so the connection is refused:
+This database enables an AiaoRX capability the current process has not claimed; without the matching plugin, writes would not be governed by that capability, so the connection is refused:
   - workingTree v1 —— install @aiao/rx-plugin-working-tree
 ```
 
@@ -699,7 +699,7 @@ export class CommitBar {
 }
 ```
 
-`useWorkingTree()` **must be called inside an Angular injection context** — it gets the database through `useRxDB()`, so `provideRxDB()` must exist upstream. Each of the ten state cells is packed into its own `Signal`: when the template only reads `statusState`, a phase change from one `diff()` does not make it re-evaluate.
+`useWorkingTree()` **must be called inside an Angular injection context** — it gets the database through `useAiaoRx()`, so `provideAiaoRx()` must exist upstream. Each of the ten state cells is packed into its own `Signal`: when the template only reads `statusState`, a phase change from one `diff()` does not make it re-evaluate.
 
 ### React
 
@@ -736,7 +736,7 @@ export function CommitBar() {
 }
 ```
 
-`useWorkingTree()` gets the database through `useRxDB()`, so the component tree must have an `RxDBProvider`. The ten state fields are **plain read-only values** (`Readonly<WorkingTreeAsyncStates>`) and can be destructured directly; the ten methods have **stable references** and are safe to put into `useEffect` / `useMemo` dependency arrays.
+`useWorkingTree()` gets the database through `useAiaoRx()`, so the component tree must have an `AiaoRxProvider`. The ten state fields are **plain read-only values** (`Readonly<WorkingTreeAsyncStates>`) and can be destructured directly; the ten methods have **stable references** and are safe to put into `useEffect` / `useMemo` dependency arrays.
 
 ### Vue
 
@@ -771,7 +771,7 @@ const save = async (): Promise<void> => {
 </template>
 ```
 
-`useWorkingTree()` gets the database through `useRxDB()`, so `provideRxDB()` must exist upstream. Each of the ten state cells is packed into its own `ComputedRef`: when the template only reads `statusState`, a phase change from one `diff()` does not make it re-evaluate.
+`useWorkingTree()` gets the database through `useAiaoRx()`, so `provideAiaoRx()` must exist upstream. Each of the ten state cells is packed into its own `ComputedRef`: when the template only reads `statusState`, a phase change from one `diff()` does not make it re-evaluate.
 
 ### The fourteen async state cells
 
@@ -810,7 +810,7 @@ The error state keeps the `error` (the `Error` instance passed through untouched
 - Rejections of `commit()` / `discard()` / `restore()` / `checkBranchFromCommit()` / `createBranchFromCommit()` go through return values (`result.ok === false`), not exceptions; `switchBranch()` rejections go through **exceptions**.
 - `createBranchFromCommit()` does not switch and does not re-read `status()`: the current branch's working tree has not moved by one cell, and the `switchBranch()` that switches over re-reads.
 - After `enable()` / `discard()` / `restore()` / `switchBranch()` succeed, `status()` is re-read once automatically — the summary `switchBranch()` re-reads belongs to **another** branch.
-- `switchBranch()` lives on the history plugin (`@aiao/rx-plugin-history`)'s `versionManager`, not on `workingTree`, so the three framework entry points take the whole `RxDB`, not just `db.workingTree`.
+- `switchBranch()` lives on the history plugin (`@aiao/rx-plugin-history`)'s `versionManager`, not on `workingTree`, so the three framework entry points take the whole `AiaoRx`, not just `db.workingTree`.
 - Types and error classes are always imported directly from `@aiao/rx-plugin-working-tree`; the binding packages **do not redefine and do not re-export** them.
 
 ### Checkouts: `useWorktrees()`
@@ -835,28 +835,28 @@ There is also `mounted`: the table set this instance is currently mounted on (`d
 - After a remount, `useWorkingTree()`'s fourteen cells **do not re-read on their own** (it has no change stream, see above). Components that must follow the switch subscribe to `mounted` and re-read: React `useEffect(() => …, [worktrees.mounted])`, Angular `effect()` reading `worktrees.mounted()`, Vue `watch(worktrees.mounted, …)`, skipping the first initial value.
 - `mounted` takes its initial value from the stream, and throws if the stream has not delivered the current table set when subscribed; Angular unsubscribes at injector destruction, Vue at scope destruction, React at unmount. Vue's `useWorktrees()` must be called in `setup()` or an `effectScope`.
 
-The view obtained from opening a read-only checkout hands `view.rxdb` to each framework's existing Provider, and the query hooks and rx-model entity lists inside work as usual (on a read-only instance, lists render no write controls):
+The view obtained from opening a read-only checkout hands `view.rx` to each framework's existing Provider, and the query hooks and rx-model entity lists inside work as usual (on a read-only instance, lists render no write controls):
 
-- React: `<RxDBProvider db={view.rxdb}>…</RxDBProvider>`
-- Vue: `provideRxDB(view.rxdb)` in a child component; keep the view in a `shallowRef` — an AiaoRX instance's private fields cannot survive a deep reactive proxy
-- Angular: `{ provide: RxDB, useValue: view.rxdb }` in a child component's injector, for example through `NgComponentOutlet`'s `injector`
+- React: `<AiaoRxProvider db={view.rx}>…</AiaoRxProvider>`
+- Vue: `provideAiaoRx(view.rx)` in a child component; keep the view in a `shallowRef` — an AiaoRX instance's private fields cannot survive a deep reactive proxy
+- Angular: `{ provide: AiaoRx, useValue: view.rx }` in a child component's injector, for example through `NgComponentOutlet`'s `injector`
 
 `useWorktrees()` itself must be called **outside** the nested Provider: the snapshot instance has no working-tree plugin installed. Writable checkouts mount on the main instance, so there is no such nesting.
 
 ## Error types
 
-| Error                                | When                                                                                                                                                                                                | Way out                                                                          |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `WorkingTreeCapabilityDisabledError` | A managed member is called before the database enabled commit capability (`code: 'commit_capability_disabled'`)                                                                                     | `db.workingTree.enable()` first                                                  |
-| `UnsupportedRxDBSystemVersionError`  | The database enabled the capability, but the capability version triple does not match this process                                                                                                  | Upgrade the client or run a migration                                            |
-| `CommitValidationError`              | The commit message is empty, or the working tree is clean (`empty_commit`)                                                                                                                          | Check the arguments and `status()`                                               |
-| `CommitGraphCorruptedError`          | The current branch's commit graph is corrupted (FR-051)                                                                                                                                             | Diagnostics on the scene                                                         |
-| `WorkingTreeEntryCountMismatchError` | The redundant column disagrees with the actual entry row count — two truths in the database disagree                                                                                                | Diagnostics on the scene                                                         |
-| `WorkingTreeDirtyError`              | `switchBranch(..., { requireClean: true })` hit a non-empty working tree (`code: 'working_tree_dirty'`, carries `branchId` / `entryCount`)                                                          | `commit()` or `discard()` first, or do not pass `requireClean`                   |
-| `StaleActiveBranchError`             | `expectedActivationRevision` does not match the database's activation generation (`code: 'stale_active_branch'`, carries both tokens `expected` / `actual`)                                         | Re-read `status()` and switch again                                              |
-| `WorktreeUnavailableError`           | A checkout cannot be opened (`reason`: no snapshot database configured, backend unsupported, branch missing, commit unreachable, a restore in progress, `in_use`, and seven more — thirteen in all) | Handle by `reason`; commit view rejections use the same criterion as `restore()` |
-| `WorktreeBranchHeldError` (core)     | Creating a writable checkout or switching branches on the main checkout while another checkout holds the branch (`code: 'worktree_branch_held'`, carries `branchId` / `holderKey`)                  | Pick another branch, or delete the holding checkout first                        |
-| `RxDBReadOnlyError` (core)           | Writing on a read-only checkout's instance                                                                                                                                                          | Write on the main instance                                                       |
+| Error                                 | When                                                                                                                                                                                                | Way out                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `WorkingTreeCapabilityDisabledError`  | A managed member is called before the database enabled commit capability (`code: 'commit_capability_disabled'`)                                                                                     | `db.workingTree.enable()` first                                                  |
+| `UnsupportedAiaoRxSystemVersionError` | The database enabled the capability, but the capability version triple does not match this process                                                                                                  | Upgrade the client or run a migration                                            |
+| `CommitValidationError`               | The commit message is empty, or the working tree is clean (`empty_commit`)                                                                                                                          | Check the arguments and `status()`                                               |
+| `CommitGraphCorruptedError`           | The current branch's commit graph is corrupted (FR-051)                                                                                                                                             | Diagnostics on the scene                                                         |
+| `WorkingTreeEntryCountMismatchError`  | The redundant column disagrees with the actual entry row count — two truths in the database disagree                                                                                                | Diagnostics on the scene                                                         |
+| `WorkingTreeDirtyError`               | `switchBranch(..., { requireClean: true })` hit a non-empty working tree (`code: 'working_tree_dirty'`, carries `branchId` / `entryCount`)                                                          | `commit()` or `discard()` first, or do not pass `requireClean`                   |
+| `StaleActiveBranchError`              | `expectedActivationRevision` does not match the database's activation generation (`code: 'stale_active_branch'`, carries both tokens `expected` / `actual`)                                         | Re-read `status()` and switch again                                              |
+| `WorktreeUnavailableError`            | A checkout cannot be opened (`reason`: no snapshot database configured, backend unsupported, branch missing, commit unreachable, a restore in progress, `in_use`, and seven more — thirteen in all) | Handle by `reason`; commit view rejections use the same criterion as `restore()` |
+| `WorktreeBranchHeldError` (core)      | Creating a writable checkout or switching branches on the main checkout while another checkout holds the branch (`code: 'worktree_branch_held'`, carries `branchId` / `holderKey`)                  | Pick another branch, or delete the holding checkout first                        |
+| `AiaoRxReadOnlyError` (core)          | Writing on a read-only checkout's instance                                                                                                                                                          | Write on the main instance                                                       |
 
 ## Conformance suite
 

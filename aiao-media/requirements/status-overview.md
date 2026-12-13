@@ -4,14 +4,14 @@
 
 当前已交付主路径仍是桌面浏览器上的图片创作：灵感与提示词、平台积分生图与本机交付、本机作品检索与按需预览、可选账号与跨设备同步、跨用户业务后台。TTS、ASR、音乐生成和视频生成已纳入 MEDIA-US-111，应用与 fixture 链路已完成，当前进入 In Review，正式 provider 验收仍待外部凭据。按 [D-19](decisions.md#d-19登录用户经平台积分生图移除用户自配供应商)，用户不再配置供应商：模型与凭据由平台统一托管，登录平台账号且积分可用即可生成，未登录保留本机草稿、灵感浏览与本机作品。海外平台账号与同步已按 [D-16](decisions.md) 正式启用，国内自建 Supabase 与 IP HTTPS 已通过[发布验收](plans/self-hosted-release-20261109.md)；公众邮件与桌面联验仍待完成。旧 Bun API/PostgreSQL、SSR/BFF、Electron 桌面与通用供应商证据机不在范围内；充值计费按 [D-17](decisions.md#d-17充值退款与价格体系暂缓平台生图已按-d-19-恢复为积分制) 暂缓，积分由后台发放（MEDIA-US-206）。原自有项目接入需求与代码按用户决定移除。本站服务端任务与刷新续接拆为 MEDIA-US-109，服务端已完成平台凭据、积分预占/确认/释放及本地验证，前端改版与本地浏览器验收已完成，双区域真实账号三画幅、积分、海外刷新/关页续接、真实实例重置与 24 小时期满回收已验；双标签页已通过本地 fixture 浏览器验收，macOS 安装版已在正式任务中验证重开续接与单次扣费，范围决策见 [D-15](decisions.md#d-15本站代理生图改为服务端任务) 与 [D-19](decisions.md#d-19登录用户经平台积分生图移除用户自配供应商)。
 
-| 状态           |   数量 | 说明                                                                                                                                                        |
-| -------------- | -----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ✅ Done        |      8 | 工作区骨架，以及全部 AC 已验、按 [D-11](decisions.md) 结项的七条                                                                                            |
-| 🚧 In Progress |      3 | 桌面、同步与 PGMQ PoC 剩余验收                                                                                                                              |
-| 👀 In Review   |     13 | 本机交付、灵感库、国内部署、首次安装、平台生图、积分、账户资料、Supabase 后台权限边界、后台 RxDB 同步、模型驱动配置编辑、配置分支发布与多模态媒体待评审合入 |
-| ⬜ Backlog     |      2 | 移动与支付仍待排期                                                                                                                                          |
-| 🚫 Blocked     |      1 | 305 等待正式平台与双物理设备验收                                                                                                                            |
-| **合计**       | **27** | 不含模板和上游故事                                                                                                                                          |
+| 状态           |   数量 | 说明                                                                                                                                                          |
+| -------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ✅ Done        |      8 | 工作区骨架，以及全部 AC 已验、按 [D-11](decisions.md) 结项的七条                                                                                              |
+| 🚧 In Progress |      3 | 桌面、同步与 PGMQ PoC 剩余验收                                                                                                                                |
+| 👀 In Review   |     13 | 本机交付、灵感库、国内部署、首次安装、平台生图、积分、账户资料、Supabase 后台权限边界、后台 AiaoRX 同步、模型驱动配置编辑、配置分支发布与多模态媒体待评审合入 |
+| ⬜ Backlog     |      2 | 移动与支付仍待排期                                                                                                                                            |
+| 🚫 Blocked     |      1 | 305 等待正式平台与双物理设备验收                                                                                                                              |
+| **合计**       | **27** | 不含模板和上游故事                                                                                                                                            |
 
 ## 按 Epic 索引
 
@@ -50,13 +50,13 @@
 - ✅ [MEDIA-US-302 多端草稿同步与冲突处理](stories/local-first/MEDIA-US-302-draft-sync.md)
 - 🚧 [MEDIA-US-303 平台账号与同步管理](stories/local-first/MEDIA-US-303-sync-targets.md)
 - 🚫 [MEDIA-US-305 图片原文件同步到平台 Supabase](stories/local-first/MEDIA-US-305-supabase-image-sync.md)
-- 👀 [MEDIA-US-306 后台服务 RxDB 双向同步](stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)
+- 👀 [MEDIA-US-306 后台服务 AiaoRX 双向同步](stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)
 - 👀 [MEDIA-US-307 `rx-model` 驱动后台配置编辑](stories/local-first/MEDIA-US-307-admin-rxdb-model.md)
 - 👀 [MEDIA-US-308 配置分支提交与后台应用同步](stories/local-first/MEDIA-US-308-config-branch-commit-sync.md)
 
-本轮实现已进入本地真实 Supabase 验证阶段：Admin Auth/普通 Supabase 直连、特权 Edge Function、后台 RxDB 装配、`rx-model-angular` 配置入口、commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 均已有代码与证据。2026-11-15 已通过普通 JWT、workspace/RLS、Pull/Push、Realtime 恢复、revision 冲突、tombstone、PGMQ 真实入队授权和运维演练；当时尚待 Playwright、双区域、生产切换、配置投影同步和后台 UI 验收。详见[本轮验收记录](plans/requirements-completion-20261114.md#2026-11-15-supabase-first-后台与-rxdb-收口)。
+本轮实现已进入本地真实 Supabase 验证阶段：Admin Auth/普通 Supabase 直连、特权 Edge Function、后台 AiaoRX 装配、`rx-model-angular` 配置入口、commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 均已有代码与证据。2026-11-15 已通过普通 JWT、workspace/RLS、Pull/Push、Realtime 恢复、revision 冲突、tombstone、PGMQ 真实入队授权和运维演练；当时尚待 Playwright、双区域、生产切换、配置投影同步和后台 UI 验收。详见[本轮验收记录](plans/requirements-completion-20261114.md#2026-11-15-supabase-first-后台与-aiaorx-收口)。
 
-2026-11-16 配置实体与提交投影接入 RxDB 同步（迁移 023）：后台按账号分库、先显示本机内容再同步，提供提交入口、提交详情、应用与带确认的安全回滚；真实 RxDB 工作树、真实本地 Supabase 与真实浏览器验收通过，Spec Kit 任务 68 项全部完成。MEDIA-US-307 全部 AC 通过进入 In Review。
+2026-11-16 配置实体与提交投影接入 AiaoRX 同步（迁移 023）：后台按账号分库、先显示本机内容再同步，提供提交入口、提交详情、应用与带确认的安全回滚；真实 AiaoRX 工作树、真实本地 Supabase 与真实浏览器验收通过，Spec Kit 任务 68 项全部完成。MEDIA-US-307 全部 AC 通过进入 In Review。
 
 2026-11-21 配置页补齐本地分支创建、切换、合并预览和冲突阻塞；只有 `main` 分支允许 projection 与应用，feature 分支提交只保留本机。2026-12-06 在隔离 Supabase 补验模板显式发布、访客刷新读取和回滚恢复，6 项浏览器用例全部通过。MEDIA-US-308 的 9 条 AC 已验，进入 In Review。见[配置同步交付记录](plans/config-sync-delivery-20261116.md#2026-12-06-分支发布与回滚验收)。
 

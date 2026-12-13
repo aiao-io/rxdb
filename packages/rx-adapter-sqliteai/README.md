@@ -11,10 +11,10 @@ pnpm add @aiao/rx @aiao/rx-adapter-sqliteai rxjs
 ## 用法
 
 ```typescript
-import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-adapter-sqliteai';
+import { createSqliteClient, AiaoRxAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-adapter-sqliteai';
 ```
 
-- `RxDBAdapterSqliteai`：接入 `@aiao/rx` 的适配器实现
+- `AiaoRxAdapterSqliteai`：接入 `@aiao/rx` 的适配器实现
 - `createSqliteClient` / `SqliteaiClient`：sqliteai 客户端
 - `sqliteaiLoad`：运行时加载
 - 类型：`SqliteaiOptions`

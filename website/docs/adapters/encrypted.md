@@ -41,13 +41,13 @@ class User extends EntityBase {
 
 ### 2. 初始化数据库并解锁密钥环
 
-创建 `RxDB` 实例，注册适配器工厂，连接后调用 `adapter.encryption.unlock()` 才能读写加密字段：
+创建 `AiaoRx` 实例，注册适配器工厂，连接后调用 `adapter.encryption.unlock()` 才能读写加密字段：
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app.db',
   context: { userId: 'current-user' },
   entities: [User],
@@ -57,18 +57,18 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('wa-sqlite', async db => new RxDBAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
+rx.adapter('wa-sqlite', async db => new AiaoRxAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
-const adapter = await rxdb.getAdapter('wa-sqlite');
+const adapter = await rx.getAdapter('wa-sqlite');
 
 await adapter.encryption.unlock({
   passphrase: 'correct horse battery staple'
 });
 
 // 现在可以正常读写加密字段
-await rxdb.entityManager.getRepository(User).create(
+await rx.entityManager.getRepository(User).create(
   new User({
     displayName: 'Ada',
     email: 'ada@example.com' // 写入时自动加密
@@ -184,7 +184,7 @@ class Ledger extends EntityBase {
 - FTS 全文搜索字段（`searchable: true`）
 - 计算字段
 
-违反约束时 `RxDB` 连接阶段会抛 `EncryptedConfigurationError`，fail-fast。
+违反约束时 `AiaoRx` 连接阶段会抛 `EncryptedConfigurationError`，fail-fast。
 
 对加密字段执行 `where` / `order` / `group` / FTS 查询会抛 `EncryptedQueryError`（在 SQL 生成前拦截）。
 

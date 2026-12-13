@@ -29,7 +29,7 @@
 现有 Full、Filter、QueryCache、None 的边界见 [同步声明](../packages/rx/src/entity/sync-options.interface.ts)。
 Filter 的远端过滤作用于 pull / 清理，不限制 push；按不同语言集合过滤同一实体时，不能假定已有独立水位或自动基线补拉。
 
-[`RxDBSync`](../packages/rx/src/system/sync.ts) 的 `enabled` 与每实体水位是内部状态，系统专用写权限不等于应用可直接控制。
+[`AiaoRxSync`](../packages/rx/src/system/sync.ts) 的 `enabled` 与每实体水位是内部状态，系统专用写权限不等于应用可直接控制。
 语言启停、retain、purge 与在途同步的公开入口需要 US-910 S1 证明；若缺入口，先明确最小引擎前置。
 
 ### 2.3 HTTP 与同步测试基础设施

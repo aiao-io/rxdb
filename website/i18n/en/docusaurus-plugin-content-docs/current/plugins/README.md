@@ -1,6 +1,6 @@
 # Plugins
 
-Start with the capability your application needs. For plugins installed with `rxdb.use()`, register the plugin before the database is first initialized or connected. Each guide lists the required entities and adapter support.
+Start with the capability your application needs. For plugins installed with `rx.use()`, register the plugin before the database is first initialized or connected. Each guide lists the required entities and adapter support.
 
 | Capability             | What it adds                                                    | Detailed guide (Chinese)                                  |
 | ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------- |

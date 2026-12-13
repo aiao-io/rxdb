@@ -26,13 +26,13 @@ tags: [plugin, graph]
 | 3   | 调用 `findNeighbors({ entityId })` | 查询                                       | 返回所有相连节点  | ✅   |
 | 4   | 调用 `findPaths({ fromId, toId })` | 查询                                       | 返回可达路径      | ✅   |
 | 5   | 三端 Graph hooks                   | 使用 `useGraphNeighbors` / `useGraphPaths` | 跨框架行为一致    | ✅   |
-| 6   | 图数据作为插件实现                 | 通过 `IRxDBPlugin` 注册                    | 遵循插件架构规范  | ✅   |
+| 6   | 图数据作为插件实现                 | 通过 `IAiaoRxPlugin` 注册                  | 遵循插件架构规范  | ✅   |
 
 ## 技术笔记
 
 - 装饰器：`@GraphEntity()` 扩展实体定义
 - 仓库：`GraphRepository` 提供图操作方法
-- 插件：`rx-plugin-graph` 遵循 `IRxDBPlugin` + `RxDBPluginBase` 模式
+- 插件：`rx-plugin-graph` 遵循 `IAiaoRxPlugin` + `AiaoRxPluginBase` 模式
 - Demo 覆盖：Angular/React/Vue 三端均有图数据演示
 
 ## 实现文件

@@ -13,9 +13,9 @@ pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite @aiao/rx-plugin-graph
 ## 使用
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { GraphEntity, GraphEntityBase, rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { GraphEntity, GraphEntityBase, aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
 // SQLite 实现从子路径导入 —— 根入口不再强制拉入它，
 // 只用 PGlite / Supabase 时不会为此付出打包体积（GRAPH-010）
 import { SqliteGraphRepository } from '@aiao/rx-plugin-graph/sqlite';
@@ -29,16 +29,16 @@ class Person extends GraphEntityBase {
   name!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'social',
   entities: [Person],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
 });
 
-rxdb.use(rxDBPluginGraph).adapter(
+rx.use(aiaoRxPluginGraph).adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'MemoryAsyncVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm',
@@ -46,12 +46,12 @@ rxdb.use(rxDBPluginGraph).adapter(
     })
 );
 
-await rxdb.connect('wa-sqlite');
-rxdb.init();
+await rx.connect('wa-sqlite');
+rx.init();
 
 const alice = new Person({ name: 'Alice' });
 const bob = new Person({ name: 'Bob' });
-await rxdb.entityManager.saveMany([alice, bob]);
+await rx.entityManager.saveMany([alice, bob]);
 await Person.addEdge(alice, bob, 1);
 
 Person.findNeighbors$({ entityId: alice.id, direction: 'out', level: 1 }).subscribe(neighbors => {
@@ -74,4 +74,4 @@ Person.findNeighbors$({ entityId: alice.id, direction: 'out', level: 1 }).subscr
 
 插件声明 `lifecycle: 'scoped'`，唯一的宿主改动——注册 `GraphRepository`——登记在 `install(scope)`
 收到的作用域上，`disconnectAll()` 时随作用域一起撤销，宿主不会调用 `destroy()`。重新 `connect()`
-会重新注册。改造前这条注册没人管，断连后仓库仍挂在 `rxdb` 上、指向的却是一个已经拆掉的纪元。
+会重新注册。改造前这条注册没人管，断连后仓库仍挂在 `rx` 上、指向的却是一个已经拆掉的纪元。

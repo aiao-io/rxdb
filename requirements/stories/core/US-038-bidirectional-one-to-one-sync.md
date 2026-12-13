@@ -97,13 +97,13 @@ INVEST 检查清单:
 
 ### 阶段 A：依赖图与客户端推送
 
-| #   | 前置条件                                                        | 操作                 | 预期结果                                                                                                                         | 状态 |
-| --- | --------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 注册 shop 夹具全部实体，`SyncType.Full`                         | `push()` 与 `pull()` | 都不抛 `Circular dependency`；没有变更的仓库正常返回                                                                             | ✅   |
-| 2   | 两个实体互相持有非空外键（排不出顺序），本地有待推变更          | `push()`             | 环内仓库以 `RxDBForeignKeyCycleError`（`unbreakable`）失败，消息指明环上的关系并提示把一侧改为可空；下游被阻断；环外仓库照常推送 | ✅   |
-| 3   | 远端适配器不支持延迟列；本地同批新建互相引用的 User 与 IdCard   | `push()`             | 这一环以 `remote-unsupported` 失败，不发请求、不删本地行；其他仓库照常推送                                                       | ✅   |
-| 4   | 假远端；本地有两对互相引用的 User / IdCard，`batchSize = 1`     | `push()`             | 每对各一次 `mergeChanges`，同一对不拆开；请求带上延迟列 `shop.User.idCardId`                                                     | ✅   |
-| 5   | PGlite + `ScriptedRemote`；远端拒绝环内一个成员（`dependency`） | `push()`             | 两个仓库的回执、被拒对齐与水位线在一个本地事务里落库，没有本地外键错误                                                           | ✅   |
+| #   | 前置条件                                                        | 操作                 | 预期结果                                                                                                                           | 状态 |
+| --- | --------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 注册 shop 夹具全部实体，`SyncType.Full`                         | `push()` 与 `pull()` | 都不抛 `Circular dependency`；没有变更的仓库正常返回                                                                               | ✅   |
+| 2   | 两个实体互相持有非空外键（排不出顺序），本地有待推变更          | `push()`             | 环内仓库以 `AiaoRxForeignKeyCycleError`（`unbreakable`）失败，消息指明环上的关系并提示把一侧改为可空；下游被阻断；环外仓库照常推送 | ✅   |
+| 3   | 远端适配器不支持延迟列；本地同批新建互相引用的 User 与 IdCard   | `push()`             | 这一环以 `remote-unsupported` 失败，不发请求、不删本地行；其他仓库照常推送                                                         | ✅   |
+| 4   | 假远端；本地有两对互相引用的 User / IdCard，`batchSize = 1`     | `push()`             | 每对各一次 `mergeChanges`，同一对不拆开；请求带上延迟列 `shop.User.idCardId`                                                       | ✅   |
+| 5   | PGlite + `ScriptedRemote`；远端拒绝环内一个成员（`dependency`） | `push()`             | 两个仓库的回执、被拒对齐与水位线在一个本地事务里落库，没有本地外键错误                                                             | ✅   |
 
 ### 阶段 B：服务端协议与 Supabase 适配器
 
@@ -150,8 +150,8 @@ INVEST 检查清单:
 
 - **断环边**：在每个强连通分量里先去掉全部可空边；还有环就标 `unbreakable`，记下按最小仓库键 DFS 得到的环；否则按 `(fromKey, property)` 排序逐条加回可空边，加回会成环的就是断环边。shop 夹具的断环边是 `User.idCardId`，成员顺序 `[User, IdCard]`。
 - **排序**：在分量的凝聚图上做拓扑排序，环内成员连续排列，DELETE 相位倒序。没有环时输出与现在完全一致。
-- **错误类型**：`RxDBForeignKeyCycleError`，`reason` 为 `unbreakable` / `remote-unsupported` / `pull-unsupported-member`，从 `index.ts` 导出。下游走现有的 `RxDBDependencyFailedError` 闸门。
-- **核心契约**：`RxDBAdapterRemoteBase.mergeChanges` 加可选的第四个参数 `options?: { deferredForeignKeys }`，并加能力标志 `supportsDeferredForeignKeys`（默认 `false`）。第三方适配器忽略第四个参数会把环推上去撞外键，再被对齐删掉本地行，所以必须显式声明支持。`capture-mount-points.spec.ts` 对参数列表的断言要同步改。
+- **错误类型**：`AiaoRxForeignKeyCycleError`，`reason` 为 `unbreakable` / `remote-unsupported` / `pull-unsupported-member`，从 `index.ts` 导出。下游走现有的 `AiaoRxDependencyFailedError` 闸门。
+- **核心契约**：`AiaoRxAdapterRemoteBase.mergeChanges` 加可选的第四个参数 `options?: { deferredForeignKeys }`，并加能力标志 `supportsDeferredForeignKeys`（默认 `false`）。第三方适配器忽略第四个参数会把环推上去撞外键，再被对齐删掉本地行，所以必须显式声明支持。`capture-mount-points.spec.ts` 对参数列表的断言要同步改。
 - **合批**：环内条目按行用并查集分组——补丁里指向另一条目实体的环内外键值把两者并在一起；按 `batchSize` 贪心装批，单组超过上限就单独成批。延迟列只在本批确有非空值时才发。
 - **服务端三遍执行**：
   1. 写 INSERT / UPDATE，延迟列先从载荷里拿掉（INSERT 缺键即 NULL，`DO UPDATE SET` 只改载荷里有的键），记下待补写的值；
@@ -167,12 +167,12 @@ INVEST 检查清单:
 ### 实现记录
 
 - **断环与排序**按技术笔记实现：`findDependencyCycles`（Tarjan 强连通分量）给环上每个节点挂同一份 `DependencyCycle`，记着成员、环内外键与断环边，断不开时记 `unbreakable` 与环路。依赖图的边带上关系名、属性与可空标记（`DependencyForeignKey`），复合外键也成边；一条外键里有可空属性就算可空（`MATCH SIMPLE` 下一列为空就不检查）。shop 夹具的断环边有两条：关系外键 `idCard` 与复合外键 `id_card_owner_consistency`，共用可空的 `idCardId`。
-- **文件与草案不同**：推送的切批在 `push-cycle.ts`（`planCycleBatches`），相位调度与回执分发留在 `push-repository.ts`（`runCyclePhase`、`pushCyclePlans`、`distributeCycleReceipts`），没有抽出 `push-plan.ts`；拉取补齐在 `pull-cycle.ts`；Supabase 只改了 `RxDBAdapterSupabase.ts`。`RxDBForeignKeyCycleError` 放在 `@aiao/rx-plugin-sync`，与 `RxDBDependencyFailedError` 同一层。
+- **文件与草案不同**：推送的切批在 `push-cycle.ts`（`planCycleBatches`），相位调度与回执分发留在 `push-repository.ts`（`runCyclePhase`、`pushCyclePlans`、`distributeCycleReceipts`），没有抽出 `push-plan.ts`；拉取补齐在 `pull-cycle.ts`；Supabase 只改了 `RxDBAdapterSupabase.ts`。`AiaoRxForeignKeyCycleError` 放在 `@aiao/rx-plugin-sync`，与 `AiaoRxDependencyFailedError` 同一层。
 - **切批只按关系外键并组**：复合外键与断环的关系外键共用那一列，由关系外键带上，并查集只看单属性外键。
 - **分支深度评审之后（2026-11-27）**：只由复合外键成的环原先不并组，互相引用的行会拆进两批、永远推不上去，拉取补齐同样看不到这种外键。依赖图的边改为记下 `referencedIdProperty`（关系外键是它那一列，复合外键是映射到被引用实体 `id` 的那一列），推送并组、延迟外键与拉取补齐都按它认出被引用的行；复合外键引用别的唯一列时仍认不出，见 sync.md「外键成环」。续拉补齐加了 16 页上限：被引用的行远端一直看不到时，不再把整段历史拉进内存。
-- **远端能力**：`RxDBAdapterRemoteBase.supportsDeferredForeignKeys` 默认 `false`；`mergeChanges` 的第四个参数是 `RemoteMergeOptions`，其中 `deferredForeignKeys` 是 `RemoteDeferredForeignKey[]`。只在本批确有指向同批行的非空值时才带；Supabase 适配器只在 main 分支发 `p_deferred_columns`。
+- **远端能力**：`AiaoRxAdapterRemoteBase.supportsDeferredForeignKeys` 默认 `false`；`mergeChanges` 的第四个参数是 `RemoteMergeOptions`，其中 `deferredForeignKeys` 是 `RemoteDeferredForeignKey[]`。只在本批确有指向同批行的非空值时才带；Supabase 适配器只在 main 分支发 `p_deferred_columns`。
 - **服务端三遍执行**：第 3 步抽成 `rxdb_mutations_apply_groups`；延迟列在 `rxdb_mutations_deferred_columns` 里校验，并换成按表的列清单；补写在 `rxdb_mutations_fill_deferred`。补写失败的实体与原因经 plpgsql 变量带出整轮回滚，`RX004` 只是内部的重来信号，不会抛给客户端。一开始用事务级设置传，它随子事务回滚一起撤销了；回归用例同时核实了 `rxdb.captured_deletes` 也会撤销，补写失败的那一轮不留脏的删除捕获。只改了延迟列的 UPDATE 在第一遍记为已写、直接跳过（否则是一条只有 `id` 的空 UPDATE），第二遍补写。同一个实体第二次补写失败直接抛错，循环必然收敛。
-- **拉取**：补齐在 `pullBatch` 开事务之前做，因为要问远端，不能握着写事务。`pull()` 与 `pullRepository` 的级联把整个环当一个单元，经 `pullBatch` 的 `onlyRepositories` 一次拉进一个本地事务。环上有 `Filter` 或分区成员时，`pull()` 把这个环与它的下游排除出批量、分区与条件拉取，环上每个成员记一条 `pull-unsupported-member`，下游记 `RxDBDependencyFailedError`。
+- **拉取**：补齐在 `pullBatch` 开事务之前做，因为要问远端，不能握着写事务。`pull()` 与 `pullRepository` 的级联把整个环当一个单元，经 `pullBatch` 的 `onlyRepositories` 一次拉进一个本地事务。环上有 `Filter` 或分区成员时，`pull()` 把这个环与它的下游排除出批量、分区与条件拉取，环上每个成员记一条 `pull-unsupported-member`，下游记 `AiaoRxDependencyFailedError`。
 - **分支物化**：投影本来就在屏障那一笔事务里逐页执行，依赖图不再整体抛错就够了，物化代码没有改。
 - **夹具对齐**：shop 的 `User.idCard` 显式 `onDelete: SET_NULL`。改动之后 PGlite 与 SQLite 全量套件（1697 / 846 条）通过。
 - **已知限制**（本地全并行跑 dev-rx-supabase 远端 e2e 时发现）：删证件时，证件的删除走删除相位、客户的置空走新建/修改相位，是两次 `rxdb_mutations`。远端外键在第一次请求里就把 `idCardId` 置空了，但 `rxdb_mutations` 不给外键动作改动的行补日志，置空要等第二次请求才写进日志。两次请求之间，本地还没有这张证件、又在同一轮里拉到它的新建与删除的客户端（从头拉取的新客户端），客户还指着它，本地提交撞外键；这一轮不落库，下一次拉取恢复。这与环无关，任何 `SET NULL` 的外键都有同样的窗口，已写进 sync.md「推送顺序」。彻底修要让服务端像补级联删除的日志（US-224）那样，给外键动作置空的行补一条修改日志，本故事没有做。订单 e2e 改为文件内按顺序跑（与 CI 一致），不再让同文件的用例互相撞上这个窗口。
@@ -184,7 +184,7 @@ INVEST 检查清单:
 | ---- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | A    | `packages/rx-plugin-sync/src/dependency-graph.ts`、`topological-sort.ts`                      | 强连通分量、断环边、按环为单元的拓扑排序               |
 | A    | `packages/rx-plugin-sync/src/push-cycle.ts`、`push-repository.ts`                             | 环内切批；环的相位调度与回执分发                       |
-| A    | `packages/rx-plugin-sync/src/foreign-key-cycle-error.ts`                                      | `RxDBForeignKeyCycleError`                             |
+| A    | `packages/rx-plugin-sync/src/foreign-key-cycle-error.ts`                                      | `AiaoRxForeignKeyCycleError`                           |
 | A    | `packages/rx/src/rx-adapter.ts`                                                               | `mergeChanges` 的 `options` 与能力标志                 |
 | B    | `docker/sql/04-rx-utils-functions.sql`                                                        | `p_deferred_columns`、校验函数、三遍执行               |
 | B    | `docker/sql/production/rx-change-grants.sql`                                                  | 签名清单                                               |

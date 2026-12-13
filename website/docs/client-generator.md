@@ -54,11 +54,11 @@ npx @aiao/rx-client-generator ./rx.config.ts
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
+import { rxClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default defineConfig({
   plugins: [
-    rxdbClientGeneratorVitePlugin([
+    rxClientGeneratorVitePlugin([
       {
         entities: ['src/entities/*.ts'],
         outDir: 'src/generated/entities',
@@ -85,8 +85,8 @@ dist/
 // 1) 引入生成的实体类型
 import { Todo } from './dist/entities';
 
-// 2) 注册到 RxDB
-const rxdb = new RxDB({
+// 2) 注册到 AiaoRx
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }

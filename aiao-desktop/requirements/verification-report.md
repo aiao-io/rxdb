@@ -4,7 +4,7 @@
 
 US-217 AC#1～#10 与 US-218 AC#3～#10 逐条关闭，两条故事由 In Progress 转 Done。web 单测全量 **3255/3255**（含 coding-settings / coding-session / cladue-pairing / desktop-backup），网关单测 **143/143**，网关浏览器 **16/16**（2 条 Docker 依赖按既定条件跳过），冒烟定向四组（language / coding-environment / backup-storage / a11y）**EXIT=0**：`lazyHelpAndCoding`、`a11y.codingModels` 键盘与读屏零违规、US-218 AC#8 的 `excludesCladuePairing` / `restoreOmitsCladuePairing` 均通过。[验收回执](evidence/2026-12-09/cladue-217-218-verification.json)
 
-本轮修复三处：① `text-turn.mjs` 思考块合并窗口原靠定时器触发，事件循环被负载延迟时「间隔超窗的增量」会误并入上一个块（并发跑网关全量时实测复现一次）；改为按增量间隔计时、定时器只作静默兜底，并发重跑 143/143。② 备份归档曾含配对键字节：实测定位在 `rxdb$rxdb_change` 转储（该行摘除后变更日志仍载有历史事件）；导出时连同该行全部历史事件一起删除，entityId 按编码值与历史原值两种形态生成 IN 列表（`getRxDBChangeEntityIdQueryValues`），修复后归档逐条目字节检查不含该键、恢复后库中无记录。③ `backup-storage` 冒烟组补上这两项浏览器验收检查，`smoke-keys-current.json` 同步。修复前的失败回执保留：首轮四组冒烟 backup-storage 三次失败均为 `excludesCladuePairing = false`。
+本轮修复三处：① `text-turn.mjs` 思考块合并窗口原靠定时器触发，事件循环被负载延迟时「间隔超窗的增量」会误并入上一个块（并发跑网关全量时实测复现一次）；改为按增量间隔计时、定时器只作静默兜底，并发重跑 143/143。② 备份归档曾含配对键字节：实测定位在 `rxdb$rxdb_change` 转储（该行摘除后变更日志仍载有历史事件）；导出时连同该行全部历史事件一起删除，entityId 按编码值与历史原值两种形态生成 IN 列表（`getAiaoRxChangeEntityIdQueryValues`），修复后归档逐条目字节检查不含该键、恢复后库中无记录。③ `backup-storage` 冒烟组补上这两项浏览器验收检查，`smoke-keys-current.json` 同步。修复前的失败回执保留：首轮四组冒烟 backup-storage 三次失败均为 `excludesCladuePairing = false`。
 
 未覆盖部分照旧：异机 / 局域网 / 真实模型验收不属于本两条故事范围；Docker PTY 两条浏览器用例仍按环境跳过。
 
@@ -1244,7 +1244,7 @@ ADESK-US-124 自动验收完成：Freeform 画笔输入真实写入 SQLite；INS
 
 ## 2026-11-18：备忘录新建文件夹（ADESK-US-123）
 
-ADESK-US-123 自动验收完成：Notes 支持通过侧栏按钮或 File 菜单新建用户文件夹，目录真实写入 SQLite；选中自定义目录后新建笔记归属正确，重复名称被拒绝，刷新后目录和笔记继续存在；schema 升至 `2026111802`，旧库由 RxDB 补建 `desktop$note_folder`。
+ADESK-US-123 自动验收完成：Notes 支持通过侧栏按钮或 File 菜单新建用户文件夹，目录真实写入 SQLite；选中自定义目录后新建笔记归属正确，重复名称被拒绝，刷新后目录和笔记继续存在；schema 升至 `2026111802`，旧库由 AiaoRX 补建 `desktop$note_folder`。
 
 - `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/notes/notes-model.spec.ts src/app/data/schema-version.spec.ts src/app/data/schema-fingerprint.spec.ts --output-style=static`：模型、schema 和指纹检查通过；随后使用 `UPDATE_SCHEMA_SNAPSHOT=1` 更新实体指纹快照。
 - `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:typecheck --output-style=static`、`NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:lint --output-style=static`、`NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:lint --output-style=static` 和生产构建通过。

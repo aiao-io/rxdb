@@ -11,11 +11,11 @@ pnpm add @aiao/rx @aiao/rx-adapter-sqlite rxjs
 ## 用法
 
 ```typescript
-import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite';
+import { createSqliteClient, AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite';
 ```
 
 - `createSqliteClient`：创建 SQLite 客户端
-- `RxDBAdapterSqlite`：接入 `@aiao/rx` 的适配器实现
+- `AiaoRxAdapterSqlite`：接入 `@aiao/rx` 的适配器实现
 - `sqliteLoad` / `resetSqliteLoadCache`：WASM 加载与缓存控制
 - 类型：`SqliteOptions`、`SqliteLoadOptions`、`SqliteRepositoryConstructor` 等
 

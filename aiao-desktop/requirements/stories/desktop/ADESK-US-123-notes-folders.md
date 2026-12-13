@@ -22,7 +22,7 @@ capabilities: []
 - File 菜单和 Notes 侧栏按钮都能打开 New Folder 面板，创建结果写入真实本地 SQLite。
 - 用户文件夹显示在系统文件夹下面，侧栏数量来自活查询；选中文件夹后新建笔记归入该文件夹。
 - 空名、系统保留名、大小写重复名和过长名称给出可操作错误，原有目录和笔记保持不变。
-- 从旧 schema 升级时由 RxDB 补建用户文件夹表，既有笔记和系统虚拟文件夹不被改写。
+- 从旧 schema 升级时由 AiaoRX 补建用户文件夹表，既有笔记和系统虚拟文件夹不被改写。
 
 ### Out of Scope
 
@@ -46,4 +46,4 @@ capabilities: []
 
 - Notes 模型、schema 和实体指纹单测通过；`aiao-desktop-web:typecheck`、`aiao-desktop-web:lint`、`aiao-desktop-e2e:lint` 和生产构建通过。
 - `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=notes-folders --parallel=1 --report=/tmp/aiao-notes-folders-green.json --output-style=static`：4 项全绿，`folderPersists`、`noteUsesFolder`、`duplicateNameIsRejected` 和 `folderSurvivesReload` 均为 `true`，无页面错误。
-- schema 升级为 `2026111802`，新增 `NoteFolder` 实体；没有字段变更，所以旧库升级由 RxDB 连接阶段补建新表，不执行破坏性迁移。`upgrade-previous` 回归同时确认旧库内容、文件体和版本记录都保留，报告见 [证据](../../evidence/2026-11-17/aiao-upgrade-previous-after-notes-folders-green.json)。
+- schema 升级为 `2026111802`，新增 `NoteFolder` 实体；没有字段变更，所以旧库升级由 AiaoRX 连接阶段补建新表，不执行破坏性迁移。`upgrade-previous` 回归同时确认旧库内容、文件体和版本记录都保留，报告见 [证据](../../evidence/2026-11-17/aiao-upgrade-previous-after-notes-folders-green.json)。

@@ -16,7 +16,7 @@ D-05 采用**本机独立工作区 + 用户主动启用同步 + 远程工作区�
 
 | 标识 / 记录                  | 含义与约束                                                                                                                  |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `localProfileId`             | 现有随机 UUID；用于 RxDB/OPFS 命名空间和本机 Web Lock，不冒充 Auth 用户                                                     |
+| `localProfileId`             | 现有随机 UUID；用于 AiaoRX/OPFS 命名空间和本机 Web Lock，不冒充 Auth 用户                                                   |
 | `projectOrigin + authUserId` | 按规范化 Supabase URL 和已验证用户 UUID 定位账号；不用邮箱、显示名或客户端 owner 字段认领                                   |
 | `remoteWorkspaceId`          | 服务端持久工作区 ID；同账号设备共享，本机 profile ID 可以不同                                                               |
 | 本机绑定记录                 | 保存 profile、项目、账号、远程工作区、协议版本及 pending/active/paused 状态；不保存 access/refresh token 或供应商 Key       |

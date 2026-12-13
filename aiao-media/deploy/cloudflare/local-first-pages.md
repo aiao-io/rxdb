@@ -10,7 +10,7 @@
 
 ```text
 浏览器 ── 页面/JS/WASM ── Cloudflare Static Assets
-  ├── RxDB + OPFS：草稿、任务、设备令牌、原图与旧版公开配置
+  ├── AiaoRX + OPFS：草稿、任务、设备令牌、原图与旧版公开配置
   ├── 平台会话 + 模型 ID ── /api/relay/tasks/:id ── RelayTask DO ── 服务端模型
   │                                                 ├── PostgreSQL 积分预占/扣减/释放
   │                                                 └── R2 加密结果，保存后删除
@@ -117,7 +117,7 @@ pnpm nx run aiao-media:requirements-check
 pnpm nx run aiao-media:deploy-check
 ```
 
-浏览器测试使用实际生产静态包、Chrome、RxDB、WASM、IndexedDB、OPFS 和 Service Worker；平台账号、模型和任务使用 fixture。覆盖登录门禁、零积分、消费与释放、草稿恢复、图片下载/回读、三画幅、不确定任务续接、四路由离线、备份兼容、多标签页及本机写入失败。
+浏览器测试使用实际生产静态包、Chrome、AiaoRX、WASM、IndexedDB、OPFS 和 Service Worker；平台账号、模型和任务使用 fixture。覆盖登录门禁、零积分、消费与释放、草稿恢复、图片下载/回读、三画幅、不确定任务续接、四路由离线、备份兼容、多标签页及本机写入失败。
 
 正式发布后仍需记录：公网四路由和 WASM/CSP、发布回执与产物摘要、平台注册与真实邮件确认、两账号数据隔离，以及两设备草稿/作品/原图上传取回的原字节一致性。真实 Storage、续传与 Web/Tauri 验收不得由字节 fixture 替代；本地浏览器与账号套件顺序运行。正式 origin 的供应商 CORS、免费计划状态和真实生成/保存结果继续按各自范围验收。已经记录的本机 CORS 403 不能推导正式 origin 的结果。普通部署检查不调用真实模型；真实供应商验收走独立显式入口，持久记录每次尝试，遇到不确定结果停止，不自动重发。
 
@@ -127,7 +127,7 @@ pnpm nx run aiao-media:deploy-check
 
 ## 回退与数据
 
-保留已验证的静态产物和 Worker version ID，通过 Cloudflare 版本回退应用；新增 Durable Object 类之后，只能回退到同一类配置的版本（见上文分两次发布）。客户端 Service Worker 和 RxDB 不随服务器回退自动降级；禁止为回退清空本机库。正式域名应长期稳定，换 origin 时用户需先导出备份，再手动导入。备份不含凭据、账号会话或设备任务令牌；恢复后重新登录平台账号。
+保留已验证的静态产物和 Worker version ID，通过 Cloudflare 版本回退应用；新增 Durable Object 类之后，只能回退到同一类配置的版本（见上文分两次发布）。客户端 Service Worker 和 AiaoRX 不随服务器回退自动降级；禁止为回退清空本机库。正式域名应长期稳定，换 origin 时用户需先导出备份，再手动导入。备份不含凭据、账号会话或设备任务令牌；恢复后重新登录平台账号。
 
 含 schema 守卫的应用在打开数据库前和每次操作前检查 `aiao-local-schema-<UUID>`；未知或更高版本阻止访问并保留文件。未来不兼容迁移必须在同一工作区锁内先提高 marker，再修改数据；不得删除或降低 marker 绕过检查。**不认识 marker 的旧产物不能作为安全回退目标**；本地守卫测试不代替正式版本/Service Worker 更新验收。详见[可靠性验收](../../requirements/plans/local-reliability-verification.md)。
 

@@ -12,14 +12,14 @@ build 预算 `maximumWarning: 1.3mb / maximumError: 1.5mb`，当前余量约 **6
 
 主要构成（raw）：
 
-| 文件              | 大小  | 内容                                                          |
-| ----------------- | ----- | ------------------------------------------------------------- |
-| main-*.js         | 294K  | 桌面外壳（Finder/Dock/菜单栏/壁纸/窗口框架）                  |
-| chunk-lGYspBXg    | 225K  | RxDB core（根层 `provideRxDB` + `provideI18n` 强制入首屏）    |
-| chunk-D-qyGfJs    | 155K  | Angular core（已 zoneless）                                   |
-| chunk-BmjW2OJo    | 102K  | 数据装配：entities、DesktopData、17 域种子登记、守卫、TabSync |
-| styles-*.css      | 106K  | 整套桌面设计系统（22K gz）                                    |
-| 其余 ~60 个 chunk | ~385K | 外壳组件与共享代码                                            |
+| 文件              | 大小  | 内容                                                           |
+| ----------------- | ----- | -------------------------------------------------------------- |
+| main-*.js         | 294K  | 桌面外壳（Finder/Dock/菜单栏/壁纸/窗口框架）                   |
+| chunk-lGYspBXg    | 225K  | AiaoRX core（根层 `provideAiaoRx` + `provideI18n` 强制入首屏） |
+| chunk-D-qyGfJs    | 155K  | Angular core（已 zoneless）                                    |
+| chunk-BmjW2OJo    | 102K  | 数据装配：entities、DesktopData、17 域种子登记、守卫、TabSync  |
+| styles-*.css      | 106K  | 整套桌面设计系统（22K gz）                                     |
+| 其余 ~60 个 chunk | ~385K | 外壳组件与共享代码                                             |
 
 ### 1.2 关键路径上、但不在口径里的下载
 
@@ -111,10 +111,10 @@ if (shouldAwaitZhCatalog(navigator.language)) {
 
 **2026-12-05 正式构建复验**：普通标签页未请求或缓存计算器；注入安装信号后完整缓存 desktop 的 342 项并补缓存接管前已用到的默认壁纸，不额外预取终端资源。断网后首次打开计算器成功，数据与更新机制保持。两种反证变体均被冒烟拒绝。不把模拟信号当成实际系统安装，也不将 8,784,414 B 清单字节数视作网络实测。[真实 Worker 复验](../evidence/2026-12-05/pwa-install-cache.json)
 
-### P2-2 深水区：boot 链与 RxDB 瘦身（调研项，收益中等、风险中等）
+### P2-2 深水区：boot 链与 AiaoRX 瘦身（调研项，收益中等、风险中等）
 
-- **worker 归因已完成（2026-12-05）**：正式构建的 400,818 B 大块由备份恢复 worker 引用，不在普通开机路径；其中 RxDB 210,477 B、SQLite adapter core 128,204 B，有相同源模块出现在主线程构建，但服务于不同入口。两份 179,460 B VFS loader 分属 SQLite 专用 worker 和备份恢复 worker。Chromium 中英各三次空库冷启动（关闭 SW 与缓存）都只请求专用 worker 的三份脚本和同步 WASM。已将 `compare-initial` 升为 v3：SQLite 主线程适配器、专用 worker（含其动态依赖）、中文目录和两种 WASM；普通 Chromium 冒烟守住 worker 请求边界。相同产物按新口径少计 722,523 B，不是下载减量。安装 PWA 的后台暖缓存可按现行策略预取恢复资源，本批不改。[构建、网络和门禁正反证据](../evidence/2026-12-05/sqlite-worker-attribution.json)
-- **首屏 RxDB 结构复核**：构建模块表测得 RxDB 源模块 256,850 B 进入静态首屏。若改成先渲染静态 BootScreen、再懒载整个桌面，可能让第一帧更早，但不能据此推断 Finder 和 Dock 更快可用；数据和依赖仍要加载。当前首屏在预算内，先不拆根层注入图。
+- **worker 归因已完成（2026-12-05）**：正式构建的 400,818 B 大块由备份恢复 worker 引用，不在普通开机路径；其中 AiaoRX 210,477 B、SQLite adapter core 128,204 B，有相同源模块出现在主线程构建，但服务于不同入口。两份 179,460 B VFS loader 分属 SQLite 专用 worker 和备份恢复 worker。Chromium 中英各三次空库冷启动（关闭 SW 与缓存）都只请求专用 worker 的三份脚本和同步 WASM。已将 `compare-initial` 升为 v3：SQLite 主线程适配器、专用 worker（含其动态依赖）、中文目录和两种 WASM；普通 Chromium 冒烟守住 worker 请求边界。相同产物按新口径少计 722,523 B，不是下载减量。安装 PWA 的后台暖缓存可按现行策略预取恢复资源，本批不改。[构建、网络和门禁正反证据](../evidence/2026-12-05/sqlite-worker-attribution.json)
+- **首屏 AiaoRX 结构复核**：构建模块表测得 AiaoRX 源模块 256,850 B 进入静态首屏。若改成先渲染静态 BootScreen、再懒载整个桌面，可能让第一帧更早，但不能据此推断 Finder 和 Dock 更快可用；数据和依赖仍要加载。当前首屏在预算内，先不拆根层注入图。
 - **壁纸格式** ✅ 已实施（2026-12-01，随 P0-1）：6 张全尺寸 JPG → WebP，合计 3.85MB（-47%）；AVIF 未采用（用户指定 webp）。
 
 ## 三、建议落地顺序
@@ -131,4 +131,4 @@ if (shouldAwaitZhCatalog(navigator.language)) {
 
 1. ~~P2-1 桌面缓存范围~~：普通标签页与安装版分开处理，不把安装版降级到必须在线打开过应用。
 2. ~~字体方案选 A（删除）/ B（异步）/ C（自托管）~~ 已拍板 A（2026-12-01），已实施。
-3. ~~P2-2 worker 与 RxDB 首屏归因~~ 已完成；若以后出现实测回归，再评估装配拆分。
+3. ~~P2-2 worker 与 AiaoRX 首屏归因~~ 已完成；若以后出现实测回归，再评估装配拆分。

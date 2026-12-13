@@ -134,26 +134,26 @@ Admin 同步工作台暴露的平台缺口（Admin [ADMIN-US-226](../../rx-admin
 
 ## v1 状态模型（唯一真相源）
 
-v1 不持久化第二份独立 `HEAD`。当前分支仍由既有 `RxDBBranch.activated` 表示，当前 HEAD 从该分支的
+v1 不持久化第二份独立 `HEAD`。当前分支仍由既有 `AiaoRxBranch.activated` 表示，当前 HEAD 从该分支的
 `CommitBranchRef.headCommitId` 派生。主检出位的业务实体表保存**主检出位激活分支的物化投影**，不是所有分支工作树的
 唯一持久化副本；非激活分支必须能仅凭 HEAD 与自己的未提交变更单元恢复，不得依赖离开分支时残留的业务表值。
 当前可写检出位在同一库内各有独立表集，按 `WorktreeTableSet.heldBranchWhere` 解析持有分支；下表的 v1 数据库级 active 约束适用于主检出位。
 
-启用 commit 能力后，`RxDBBranch.activated` 必须满足“恰好一行是 true”。首次迁移发现零个 active 时沿用既有
+启用 commit 能力后，`AiaoRxBranch.activated` 必须满足“恰好一行是 true”。首次迁移发现零个 active 时沿用既有
 `resolve_current_branch` 语义：优先激活 `main`，没有 `main` 时创建它；发现多个 active 时以
 `ambiguous_active_branch` 整体拒绝迁移，不按查询顺序猜一个。系统 schema 必须用数据库约束保证至多一个 active，
 并在每次连接时验证至少一个；`activationRevision` 只防并发切换，不能替代该基数不变量。
 
-| 状态                         | 主键                     | 必须持久化的版本/内容                                                        | 写入规则                                                              |
-| ---------------------------- | ------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `CommitCapabilityState`      | database                 | enabled、protocol/schema/codec version                                       | 首次启用后数据库级生效；所有 writer 连接时协商                        |
-| `WorkingTreeActivationState` | database                 | `activationRevision`                                                         | switch branch CAS 成功后递增；不复制第二份 active branch ID           |
-| `Commit`                     | database + commit        | 不可变节点：父链、message、作者、时间、幂等 `operationId`                    | 只追加，永不改写或删除；同一 `operationId` 重复提交幂等命中现有节点   |
-| `CommitChangeSet`            | database + commit + unit | 该 commit 的变更单元：patch / inverse patch 或等价可恢复信息的完整不可变副本 | 与 `Commit` 节点同一事务写入；只追加，不引用可能被删除的 `RxDBChange` |
-| `CommitBranchRef`            | database + branch        | 不可变 `generation`、`headCommitId`、`headRevision`                          | commit 在同一事务内以 generation + revision 做 CAS 后推进             |
-| `WorkingTreeState`           | database + branch        | `baseHeadCommitId`、`workingTreeRevision`、未提交条目数                      | CRUD、commit rebase、restore、discard 改变逻辑工作树时递增            |
-| `WorkingTreeEntry`           | database + branch + unit | 实体/事务身份、操作、patch/inverse patch 或快照、当前指纹、来源 change ID    | 与业务 CRUD 同一事务写入；完整事务共享同一 unit                       |
-| branch materialization stage | database + attempt       | 目标分支、冻结远端水位、scope manifest、分页 payload、fingerprint            | 只落盘目标分支快照，不写当前业务投影；成功 switch 后删除              |
+| 状态                         | 主键                     | 必须持久化的版本/内容                                                        | 写入规则                                                                |
+| ---------------------------- | ------------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `CommitCapabilityState`      | database                 | enabled、protocol/schema/codec version                                       | 首次启用后数据库级生效；所有 writer 连接时协商                          |
+| `WorkingTreeActivationState` | database                 | `activationRevision`                                                         | switch branch CAS 成功后递增；不复制第二份 active branch ID             |
+| `Commit`                     | database + commit        | 不可变节点：父链、message、作者、时间、幂等 `operationId`                    | 只追加，永不改写或删除；同一 `operationId` 重复提交幂等命中现有节点     |
+| `CommitChangeSet`            | database + commit + unit | 该 commit 的变更单元：patch / inverse patch 或等价可恢复信息的完整不可变副本 | 与 `Commit` 节点同一事务写入；只追加，不引用可能被删除的 `AiaoRxChange` |
+| `CommitBranchRef`            | database + branch        | 不可变 `generation`、`headCommitId`、`headRevision`                          | commit 在同一事务内以 generation + revision 做 CAS 后推进               |
+| `WorkingTreeState`           | database + branch        | `baseHeadCommitId`、`workingTreeRevision`、未提交条目数                      | CRUD、commit rebase、restore、discard 改变逻辑工作树时递增              |
+| `WorkingTreeEntry`           | database + branch + unit | 实体/事务身份、操作、patch/inverse patch 或快照、当前指纹、来源 change ID    | 与业务 CRUD 同一事务写入；完整事务共享同一 unit                         |
+| branch materialization stage | database + attempt       | 目标分支、冻结远端水位、scope manifest、分页 payload、fingerprint            | 只落盘目标分支快照，不写当前业务投影；成功 switch 后删除                |
 
 ### 状态归属（哪个故事负责建表）
 
@@ -183,12 +183,12 @@ US-306 阶段 B 只负责建表与「从已存在的 session 派生 conflicted�
 `WorkingTreeEntry` 在本 Epic 层面是**逻辑契约**，本表只约束它必须持久化什么、按什么粒度隔离。
 物理表名、字段、索引、FK、加密 envelope 与迁移版本以代码为准（[`@aiao/rx-plugin-working-tree`](../../packages/rx-plugin-working-tree/src/)
 的 `*.entity.ts` 与 `migrations/`），设计记录归档在 `git show f9528e8f:specs/001-working-tree-commits/data-model.md`。
-本 Epic 只定死其中一条：`WorkingTreeEntry` 是**独立表**并完整复制 patch / inverse patch，**不复用 `RxDBChange`**、
+本 Epic 只定死其中一条：`WorkingTreeEntry` 是**独立表**并完整复制 patch / inverse patch，**不复用 `AiaoRxChange`**、
 也不只存其外键——`rxdb_change` 行会被删分支级联删除、[compact-changes.ts](../../packages/rx/src/sync-contract/compact-changes.ts)
 压缩合并、`revertChangeId` 标记回滚与 `redoInvalidatedAt` 标记失效四条既有路径删除或失效，只引用不复制会让冷重放缺项。
 但 `WorkingTreeState` 只存计数和 revision 不算完成：必须有可枚举、可重放、按分支隔离的未提交变更单元。
 `CommitChangeSet` 必须复制完整的不可变恢复数据，不能只引用可能被 undo、清理或删分支删除的
-`RxDBChange` 行。
+`AiaoRxChange` 行。
 
 ### commit 取整棵工作树（无暂存区的直接推论）
 
@@ -311,11 +311,11 @@ durable domain session 派生，v1 唯一来源是 `WorkingTreeRestoreSession` �
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 普通 CRUD、显式事务、Workspace 草稿 `save()`                                              | 写入/合并本地 `WorkingTreeEntry`，来源为 `local`，递增 working-tree revision                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `mergeBranch()`、undo/redo、restore/discard                                               | 按各自原子边界写入或重算本地工作树；不得绕过 active token 与 revision CAS。restore / discard 由命令自己写条目，它们对业务表的回写落在「branch switch、baseline 物化、restore / discard 回写」那一行                                                                                                                                                                                                                                                                                                                         |
-| `pull()`、autoSync、`pullRepository()`、`sync()`、`bulkSync()` 的实体应用                 | 即使为防回推而关闭 `RxDBChange` trigger，也必须写入来源为 `remote_sync` 的工作树单元；不生成可 push 的本地 change。冲突裁决（`KEEP_LOCAL` / `KEEP_REMOTE` / 无净变化）对工作树的影响见下文「远端冲突裁决对工作树的影响」                                                                                                                                                                                                                                                                                                    |
+| `pull()`、autoSync、`pullRepository()`、`sync()`、`bulkSync()` 的实体应用                 | 即使为防回推而关闭 `AiaoRxChange` trigger，也必须写入来源为 `remote_sync` 的工作树单元；不生成可 push 的本地 change。冲突裁决（`KEEP_LOCAL` / `KEEP_REMOTE` / 无净变化）对工作树的影响见下文「远端冲突裁决对工作树的影响」                                                                                                                                                                                                                                                                                                  |
 | 只更新 `remoteId`、同步水位或审计时间                                                     | **不构成业务实体净变化**（remoteId 回填本身是对实体行的 UPDATE），不创建工作树单元，不递增 working-tree revision                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `cleanupExpired()` 的过期删除                                                             | 与 `pull` 同类（实现在 [cleanup-expired.ts](../../packages/rx-plugin-sync/src/cleanup-expired.ts)，经 `SyncManager.cleanupExpired()` 暴露）：写入来源为 `remote_sync` 的 DELETE 工作树单元，递增 working-tree revision；不生成可 push 的本地 change                                                                                                                                                                                                                                                                         |
 | branch switch、baseline 物化、restore / discard 回写、远端提交导入、commit 后的工作树清空 | 由对应领域操作显式维护工作树，不产生工作树单元。branch switch 与 baseline 物化关 trigger：它们重放的是变更日志里已有的变更，再记一遍就是二次记录。restore / discard 回写（US-320）开 trigger：回写是当前分支上的一次新写入，变更日志要跟着它走，切分支、同步推送与撤销栈才与业务表一致；它们同样不被捕获成单元——条目由命令自己写，见「受信调用点登记表」#15 / #16。远端提交导入（US-319）同样开 trigger、不产生单元：HEAD 快进到导入的提交，业务表跟着新 HEAD 走，工作树保持 clean；它拒绝写走 changelog 推送的实体，见 #17 |
-| metadata-only 目标分支的远端预取                                                          | 只写 branch materialization staging 与独立水位，不得更新当前分支 `RxDBSync` 或业务表                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| metadata-only 目标分支的远端预取                                                          | 只写 branch materialization staging 与独立水位，不得更新当前分支 `AiaoRxSync` 或业务表                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | QueryCache 的 upsert/delete/孤儿清理与离线出站重放                                        | QueryCache 实体不进入 baseline、status、diff 或 commit；它仍是可重建缓存，不能与版本化实体混在同一事务单元中（覆盖路径见下注）                                                                                                                                                                                                                                                                                                                                                                                              |
 | raw SQL、adapter 直写或其他 trigger bypass                                                | 业务表写入前以 `commit_capability_mismatch` 拒绝；只有同时持有内部事务能力并原子维护工作树的受信路径可以关闭 trigger。判定机制（**按目标表 + 目标列**判定，非「rawQuery 整体只读」）与其能力边界见下文「raw SQL / adapter 直写的 bypass 门禁判定」                                                                                                                                                                                                                                                                          |
 | `upsertMany()` / `deleteByIds()` 等 adapter 公开批量写方法                                | 与上一行同判定：目标是版本化业务实体表即拒绝，目标是 QueryCache 实体表即放行。**这两个方法不经 `rawQuery`**，US-306 阶段 A 必须显式把门禁挂到它们上，见下注                                                                                                                                                                                                                                                                                                                                                                 |
@@ -324,7 +324,7 @@ durable domain session 派生，v1 唯一来源是 `WorkingTreeRestoreSession` �
 **`upsertMany` / `deleteByIds` 不经 `rawQuery`，门禁显式挂在这两个方法上**（挂载点 4，实现见
 [bulk-write-gate.ts](../../packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts)）。
 下文「raw SQL / adapter 直写的 bypass 门禁判定」的四步判定只覆盖 `rawQuery`，而
-[`upsertMany`](../../packages/rx/src/rx-adapter.ts) 是 `RxDBAdapterLocalBase` 上的**公开抽象写方法**，
+[`upsertMany`](../../packages/rx/src/rx-adapter.ts) 是 `AiaoRxAdapterLocalBase` 上的**公开抽象写方法**，
 方法签名 `upsertMany(entityName, data)` 不带意图：不显式挂载，任何调用方传一个 Full/Filter 实体名
 就能写版本化业务表且不产生工作树单元，直接违反发布门禁 10 的「任何业务表净变化都能由 HEAD + WorkingTreeEntry 重放」。
 判定按 `entityName` 解析出的 `sync.type` 走**同一份**版本化实体表清单（不另建第二份）：生产调用方
@@ -463,7 +463,7 @@ ChangeSet 是相对第一父的增量，侧枝对这条线的影响已经折进�
 与本表的「行」一起刷新。40 行够一次重构在函数内挪位置，不够它挪出一个函数。
 
 **静态扫描跑在 `pnpm audit:callsite-drift`（[working-tree-callsite-drift.mjs](../../scripts/audit/working-tree-callsite-drift.mjs)）里**，
-扫的是整个 `packages/`——15 处声明与 8 处 QueryCache 批量写分散在 rxdb / rx-plugin-history / rx-plugin-sync /
+扫的是整个 `packages/`——15 处声明与 8 处 QueryCache 批量写分散在 rx / rx-plugin-history / rx-plugin-sync /
 rx-plugin-working-tree / rx-plugin-querycache 五个包里，只扫单个包的门禁会全绿地什么都看不见。本表前 6 列由
 [trusted-callsite-registry.spec.ts](../../packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) 与登记表逐格比对
 （它另外断言核心自身零受信写、零批量写），第 7 列由 [trusted-callsite-capture.spec.ts](../../packages/rx-plugin-working-tree/src/__tests__/working-tree/trusted-callsite-capture.spec.ts)
@@ -497,7 +497,7 @@ rx-plugin-working-tree / rx-plugin-querycache 五个包里，只扫单个包的�
 
 `pull()` / `autoSync` / `pullRepository()` 在**同一事务内**先做冲突裁决、再应用实体
 （[pull-conflict-utils.ts](../../packages/rx-plugin-sync/src/pull-conflict-utils.ts) 的 `resolveConflictsAndBuildActions`
-→ `executor.mergeChanges(actions, undefined, true)`），并把落败的本地 `RxDBChange` 标记 superseded。
+→ `executor.mergeChanges(actions, undefined, true)`），并把落败的本地 `AiaoRxChange` 标记 superseded。
 `WorkingTreeEntry` 的主键粒度是 database + branch + unit，一个单元至多一行；其 patch / inverse patch 是完整快照、
 不引用 `rxdb_change`，因此标记 superseded 不会顺带改变条目，必须显式重算：
 
@@ -516,9 +516,9 @@ patch / inverse patch 换成新的完整快照、`type` 按 baseline 与新值�
 
 ### raw SQL / adapter 直写的 bypass 门禁判定
 
-上表的登记只能约束 AiaoRX **自己的内部路径**。[`rawQuery?()`](../../packages/rx/src/rx-adapter.ts) 是 `IRxDBAdapter`
+上表的登记只能约束 AiaoRX **自己的内部路径**。[`rawQuery?()`](../../packages/rx/src/rx-adapter.ts) 是 `IAiaoRxAdapter`
 的**公开可选原语**，用途明确包含绕过 ORM 的条件 UPDATE，6 个 v1 后端全部实现（SQLite 五家共用
-`RxDBAdapterSqliteBase`，PGlite 单独实现）。**「启用后 rawQuery 整体只读」不可行**：
+`AiaoRxAdapterSqliteBase`，PGlite 单独实现）。**「启用后 rawQuery 整体只读」不可行**：
 [`@aiao/rx-plugin-search`](../../packages/rx-plugin-search/src/core/fts5-runtime.ts) 的 FTS5 建表与回填本身就走
 `rawQuery` 写虚拟表，整体只读会连带打死搜索插件。
 
@@ -602,12 +602,12 @@ raw 写路径，先补一条能证明身份的传递通道，判据见 `git show
 - SQL/PGlite 主库是 commit 与工作树元数据的唯一一致性边界。
 - Workspace 插件的 NEW 草稿仍留在独立 IndexedDB 中，不参与系统 schema 事务，也不进入 baseline commit。
   草稿调用 `save()` 落入主表后，才作为普通 INSERT 进入工作树。
-- 首次迁移只为能仅凭本地主库与旧 `RxDBChange` 完整物化的分支生成 baseline。`local=false, remote=true` 且本地内容
+- 首次迁移只为能仅凭本地主库与旧 `AiaoRxChange` 完整物化的分支生成 baseline。`local=false, remote=true` 且本地内容
   尚不可完整物化的 metadata-only 分支暂不创建 `CommitBranchRef`，也不得伪造空 baseline；它在 US-308 的首次成功
   物化事务内原子建立 `kind=branch_baseline` 与 branch ref。其他本地分支无法物化时迁移整体失败，不留下部分启用状态。
 - metadata-only 分支预取必须使用独立、可恢复的 staging。开始时冻结目标分支身份、配置 sync scope 与远端终止水位；
   每页 payload、水位和 fingerprint 原子落盘，崩溃后从 staging 续传。预取期间当前业务投影、active 标记、当前分支
-  `RxDBSync` 与工作树全部不变。最终 switch 事务复核完整 scope、终止水位、fingerprint 与 active token 后一次性物化；
+  `AiaoRxSync` 与工作树全部不变。最终 switch 事务复核完整 scope、终止水位、fingerprint 与 active token 后一次性物化；
   网络失败、scope 漂移、配额不足或不收敛只留下可安全重试/清理的 staging，不得留下部分目标投影。
 - v1 支持矩阵为 **6 个后端**：PGlite、四个 SQLite 浏览器适配器（wa-sqlite / sqlite-wasm / sqlite / sqliteai）、
   以及 `@aiao/rx-adapter-electron` 的 **Electron `node:sqlite` host**。实验性的 miniprogram 适配器不承诺崩溃恢复，
@@ -863,7 +863,7 @@ review 不接受冻结的中位数时，改这条例外或改设计，不得在�
    - `@aiao/rx-plugin-working-tree` 的 api-baseline 同样适用该正向前缀（它承载 `Commit*` / `WorkingTree*` 的主体导出）
    - 框架包（`rx-angular` / `rx-react` / `rx-vue`，以及 `rx-plugin-working-tree-{angular,react,vue}`）的 api-baseline 只适用**负向**规则：
      无 `Workspace*` 新导出、不复用既有 `SwitchBranchOptions`。框架侧运行时入口沿用仓库既有的 `use*` 约定
-     （`useRxDB` / `useFind` / …），因此 `rx-plugin-working-tree-{angular,react,vue}` 里的 `useWorkingTree()` 合规——**不得**用正向前缀规则去拦它，
+     （`useAiaoRx` / `useFind` / …），因此 `rx-plugin-working-tree-{angular,react,vue}` 里的 `useWorkingTree()` 合规——**不得**用正向前缀规则去拦它，
      那会拦下本 Epic 自己的核心交付物
    - 两层都适用横切约束 4（不复活旧导出）
 9. 公开文档说明**这 6 项**：数据库级显式启用、工作树与草稿缓存的区别、恢复语义、历史保留敏感旧值的风险、
@@ -928,7 +928,7 @@ review 不接受冻结的中位数时，改这条例外或改设计，不得在�
 
 ### 当前能力与存储模型
 
-1. **主检出位唯一激活，可写检出位独立持有分支。** [`RxDBBranch`](../../packages/rx/src/system/branch.ts) 的
+1. **主检出位唯一激活，可写检出位独立持有分支。** [`AiaoRxBranch`](../../packages/rx/src/system/branch.ts) 的
    `activeKey` 区分主检出位哨兵与影子表集持有键。主检出位保留恰好一个 `activated` 分支；一条分支至多被一个可写检出位持有。
    [`WorktreeTableSet`](../../packages/rx/src/system/worktree-table-set.ts) 的 `heldBranchWhere` 让实例读取自己挂载表集的分支。
 2. **可写检出位使用同库独立业务表集。** SQLite/PGlite 的表名解析器接收必填表集，事务、触发器重建、写捕获与活查询按表集/分支隔离。

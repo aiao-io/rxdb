@@ -41,7 +41,7 @@ INVEST 检查清单:
    计算包与工厂集合；跨情景、可投递的统一载体由本阶段补齐：
    - [Supabase 快速开始](../../../packages/rx-adapter-supabase/README.md) 同时注册 wa-sqlite 与 Supabase，分别配到 local / remote；
    - [HTTP README「两个槽位各归各位」](../../../packages/rx-adapter-http/README.md) 要求消费者自备 local 端 SQLite，
-     且 QueryCache 路径必须 `use` history + sync + querycache 三个插件，缺一个 `connect()` 就抛 `RxDBMissingPluginError`——
+     且 QueryCache 路径必须 `use` history + sync + querycache 三个插件，缺一个 `connect()` 就抛 `AiaoRxMissingPluginError`——
      而 `rx-adapter-http` 的 `peerDependencies` 只有核心与 RxJS，**沿 npm 依赖边推不出这组运行时前置**。
 
    单个包的 tarball 里没有任何一处描述它与兄弟包的关系，AI 读完 `@aiao/rx-plugin-graph@0.0.26`
@@ -70,15 +70,15 @@ INVEST 检查清单:
 
 3. **致命约束不在高频入口的声明旁**。
    - **插件早装**：贡献仓储的插件必须在 `init()` 之前 `use()`。已发布的例子是 `@aiao/rx-plugin-graph`：
-     [`RxDBPluginGraph.install`](../../../packages/rx-plugin-graph/src/plugin.ts) 调 `this.rxdb.repository('GraphRepository', …)`，
-     而 [`RxDB.init`](../../../packages/rx/src/RxDB.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
-     `RxDB.connect()` 在异步启动前调 `init()`，所以实际就是第一次 `connect()` 之前。
+     [`AiaoRxPluginGraph.install`](../../../packages/rx-plugin-graph/src/plugin.ts) 调 `this.rx.repository('GraphRepository', …)`，
+     而 [`AiaoRx.init`](../../../packages/rx/src/RxDB.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
+     `AiaoRx.connect()` 在异步启动前调 `init()`，所以实际就是第一次 `connect()` 之前。
      带系统贡献的插件晚装由 `#register_system_contribution()` 直接抛错（例如未发布的 `rx-plugin-working-tree`；
-     未发布的 `rx-plugin-tree` 属于贡献仓储一类，发布后同样适用）。**普通插件晚装合法**——`RxDB.use` 的 TSDoc
+     未发布的 `rx-plugin-tree` 属于贡献仓储一类，发布后同样适用）。**普通插件晚装合法**——`AiaoRx.use` 的 TSDoc
      「`init()` 之后注册的插件立即安装」对它们是对的，缺的是对前两类的区分，照着 `.d.ts` 推理会把它推广到所有插件。
    - **事务内 `await entity.save()`**：会落回队列并永久挂起（[AiaoRX README](../../../packages/rx/README.md)）。
-     事务入口是 [`RxDBAdapterLocalBase.transaction`](../../../packages/rx/src/rx-adapter.ts) 的两个抽象重载，各具体适配器覆写
-     （如 `RxDBAdapterPGlite.transaction`）；`IRxDBAdapter` 接口上没有 `transaction`，`RxDB` 上也没有；
+     事务入口是 [`AiaoRxAdapterLocalBase.transaction`](../../../packages/rx/src/rx-adapter.ts) 的两个抽象重载，各具体适配器覆写
+     （如 `AiaoRxAdapterPGlite.transaction`）；`IAiaoRxAdapter` 接口上没有 `transaction`，`AiaoRx` 上也没有；
      [`TransactionExecutor`](../../../packages/rx/src/transaction/transaction-executor.interface.ts) 的 TSDoc 已写明
      「持有它才属于本事务，未持有必须重新排队」并给了正例，缺的是 `transaction()` 入口旁的 ❌ 反例。
 
@@ -215,9 +215,9 @@ SKILL.md 使用纯 YAML 围栏和必需的 `name` / `description`，manifest 的
 - **A1 · 可运行样例源**：一个完整、独立的样例——安装清单与版本范围、编译选项（装饰器配置）、实体定义、
   `use → 注册 adapter → await connect → CRUD → disconnect`。宿主为 Node、本地 backend 选一个能在 Node 离线运行的（plan 定案），
   不要求在线 Supabase。它是载体中样例片段与安装清单的唯一输入，A1 内就在工作区跑通并进 CI（AC#15），B / C 不投递未执行过的样例
-- **A1 · TSDoc**：`RxDB.use`（区分普通插件 / 贡献仓储 / 带系统贡献三类，保持现有安装与销毁语义）、
-  `RxDB.connect`（`init()` 时序）、`RxDBAdapterLocalBase.transaction` 两个重载（✅ 经 executor 取 repository 读写 / ❌ 回调里 `await entity.save()`），
-  并在 `TransactionExecutor` 与 `EntityBase.save` 加交叉提示。不新增 `RxDB.transaction()`，不改运行时行为
+- **A1 · TSDoc**：`AiaoRx.use`（区分普通插件 / 贡献仓储 / 带系统贡献三类，保持现有安装与销毁语义）、
+  `AiaoRx.connect`（`init()` 时序）、`AiaoRxAdapterLocalBase.transaction` 两个重载（✅ 经 executor 取 repository 读写 / ❌ 回调里 `await entity.save()`），
+  并在 `TransactionExecutor` 与 `EntityBase.save` 加交叉提示。不新增 `AiaoRx.transaction()`，不改运行时行为
 - **A2 · peer 统一**：`@aiao/rx` 一律进 `peerDependencies`；`@aiao/*` 之间所有 peer 写法统一为 `workspace:^`，
   原有 `peerDependenciesMeta.optional` 语义保留；门禁加这条规则
 - **A2 · 发布链验证**：从各项目**解析后的** release packageRoot（如 `rx-angular` 是 `dist/packages/rx-angular`）真实 `pnpm pack`，
@@ -260,7 +260,7 @@ SKILL.md 使用纯 YAML 围栏和必需的 `name` / `description`，manifest 的
 | 9   | B：本地 build                         | `pnpm nx build website`                                                                                                                                                                                                                                                                                                                               | 输出含 `llms.txt` 与 `llms-full.txt`；`llms.txt` 每节有链接与一句话描述，投递范围内的包都在选型索引里、范围外的包没有安装命令（另有 fixture：不在 tag 树里的包、npm 上停在旧版本的包不生成安装命令），版本标识等于登记的 `v*` tag，链接以 `docusaurus.config.ts` 的 `url` 为前缀；两文件不超过 B plan 定的 UTF-8 字节上限，超限时构建失败而非静默截断；中文与代码块完整 | ✅   |
 | 10  | B：站点已部署                         | 请求 `https://rx.aiao.io/llms.txt` 与 `https://rx.aiao.io/llms-full.txt`                                                                                                                                                                                                                                                                              | 主域直出 HTTP 200、零重定向，`Content-Type: text/plain; charset=utf-8`，正文不是 HTML fallback，含版本标识、选型表与样例片段。旧域的历史验收见 B 节；线上请求只作部署 smoke，不进 fixtures 单测                                                                                                                                                                         | ✅   |
 | 11  | C：exporter 已锁定                    | 临时项目安装真实核心 tgz（**核心为直接依赖**），执行锁定的 exporter 固定命令                                                                                                                                                                                                                                                                          | 生成的 Skill 路径、内容、相对引用与事实源一致；`SKILL.md` ≤ 8192 字节；tgz 含 `skills/aiao-rxdb/SKILL.md`，`files` 去掉 `"skills"` 时不含（反向用例）；核心仅被 peer 自动安装、或 Skill 路径无效时，结果与所选 exporter 文档一致并明确报告，不靠手工拷贝                                                                                                                | ✅   |
-| 12  | A1：TSDoc 已补                        | 读**实际打包**的 `.d.ts`，按符号与重载归属检查                                                                                                                                                                                                                                                                                                        | `RxDB.use` 区分三类插件且保留「普通插件晚装立即安装」；`RxDBAdapterLocalBase.transaction` 两个重载都带 ✅ / ❌ `@example`，各具体适配器的 `transaction` 覆写不带与基类矛盾的 TSDoc；正例可编译，反例由受控队列 spy 或带清理的超时用例证明会重新排队，不挂死测试套件                                                                                                     | ✅   |
+| 12  | A1：TSDoc 已补                        | 读**实际打包**的 `.d.ts`，按符号与重载归属检查                                                                                                                                                                                                                                                                                                        | `AiaoRx.use` 区分三类插件且保留「普通插件晚装立即安装」；`AiaoRxAdapterLocalBase.transaction` 两个重载都带 ✅ / ❌ `@example`，各具体适配器的 `transaction` 覆写不带与基类矛盾的 TSDoc；正例可编译，反例由受控队列 spy 或带清理的超时用例证明会重新排队，不挂死测试套件                                                                                                 | ✅   |
 | 13  | 全部阶段合并                          | `pnpm test-all` + CI 审计步骤                                                                                                                                                                                                                                                                                                                         | 绿；新增 `*.spec.mjs` 全部基于 `__fixtures__/` 假包，不断言真实 `packages/` 内容；真实仓库校验只走 `audit:package-graph`                                                                                                                                                                                                                                                | ✅   |
 | 14  | A1 合并                               | 读 epic-007 愿景段、status-overview 与 roadmap 的 US-602 摘要                                                                                                                                                                                                                                                                                         | 愿景已含「公开 API 的对外表达同样有真相源与门禁」一句且本故事列入目标清单；派生视图的阶段与排期表述与本故事一致                                                                                                                                                                                                                                                         | ✅   |
 | 15  | A1：样例源已落地                      | CI 中在工作区内用 Node + 离线本地 backend 编译并运行样例源                                                                                                                                                                                                                                                                                            | 跑通 `use → 注册 adapter → await connect → CRUD → disconnect`，CRUD 有断言，进程正常退出；样例任一步失败时 CI 失败                                                                                                                                                                                                                                                      | ✅   |
@@ -293,7 +293,7 @@ SKILL.md 使用纯 YAML 围栏和必需的 `name` / `description`，manifest 的
   `package.json` 同样叫 `@aiao/*` 且未标 `private`，只是不在门禁范围内。`packages/` 下没有 `package.json` 的目录不算包。
 
 **槽位规则**：互斥的作用域是「同一情景（同一实体同步配置）的同一 local / remote 槽位」，不是「同一项目只能装一个 adapter」——
-[`RxDB.adapter()`](../../../packages/rx/src/RxDB.ts) 按名称注册工厂，一个实例可注册多个、不同实体可选不同后端。
+[`AiaoRx.adapter()`](../../../packages/rx/src/RxDB.ts) 按名称注册工厂，一个实例可注册多个、不同实体可选不同后端。
 backend 之间的单向依赖边真实存在且合法（`rx-adapter-miniprogram` 依赖 `rx-adapter-wa-sqlite`、`rx-adapter-electron` 对
 `rx-adapter-pglite` 是 optional peer），门禁只禁成环，不禁单向边。
 
@@ -360,7 +360,7 @@ backend 之间的单向依赖边真实存在且合法（`rx-adapter-miniprogram`
 | A1   | `package.json` / `.github/workflows/ci-template.yml`                    | `audit:package-graph` 根命令与 CI 独立审计步骤                           |
 | A1   | `website/project.json` / `packages/rx/project.json`（或 `nx.json`）     | 事实源、模板、样例、生成器进入消费 target 的输入或依赖                   |
 | A1   | 样例源（位置在 plan 定，不进 `apps/`）                                  | 可运行初始化样例，载体片段与安装清单的唯一输入，CI 运行（AC#15）         |
-| A1   | `packages/rx/src/RxDB.ts` / `rx-adapter.ts` / `transaction/` 等         | `use` / `connect` / `RxDBAdapterLocalBase.transaction` 的 TSDoc          |
+| A1   | `packages/rx/src/RxDB.ts` / `rx-adapter.ts` / `transaction/` 等         | `use` / `connect` / `AiaoRxAdapterLocalBase.transaction` 的 TSDoc        |
 | A1   | `requirements/epics/epic-007-public-api-gates.md`                       | 愿景补一句 + 目标清单加本故事（AC#14）                                   |
 | A2   | `packages/*/package.json`                                               | `@aiao/*` peer 统一为 `workspace:^`，optional 保留                       |
 | A2   | `scripts/audit/tree-adapter-dependencies.spec.mjs`                      | optional peer 的断言并入 `package-graph` 门禁，类型导入的断言保留        |

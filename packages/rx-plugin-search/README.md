@@ -16,9 +16,9 @@ pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-adapter-sqlite-wasm rxjs
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-db.use(rxDBPluginSearch, {
+db.use(aiaoRxPluginSearch, {
   debounce: 300,
   pageSize: 50,
   snippetLength: 120

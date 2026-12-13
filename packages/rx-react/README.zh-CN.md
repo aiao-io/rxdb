@@ -10,21 +10,21 @@ pnpm add @aiao/rx @aiao/rx-react react react-dom rxjs
 
 ## Provider
 
-`RxDBProvider` 的 `db` 收 `RxDBSource`：实例、`Promise`，或返回二者之一的工厂。三个框架包收的是同一个联合类型。`db` 仍是**必填** —— 少传时报错要指得出「你没给数据库」，而不是把正在用 Provider 的人指回 Provider。
+`AiaoRxProvider` 的 `db` 收 `AiaoRxSource`：实例、`Promise`，或返回二者之一的工厂。三个框架包收的是同一个联合类型。`db` 仍是**必填** —— 少传时报错要指得出「你没给数据库」，而不是把正在用 Provider 的人指回 Provider。
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
-import { RxDBProvider } from '@aiao/rx-react';
+import type { AiaoRx } from '@aiao/rx';
+import { AiaoRxProvider } from '@aiao/rx-react';
 
 interface AppProps {
-  db: RxDB;
+  db: AiaoRx;
 }
 
 export function App({ db }: AppProps) {
   return (
-    <RxDBProvider db={db}>
+    <AiaoRxProvider db={db}>
       <Routes />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 ```
@@ -36,26 +36,26 @@ export function App({ db }: AppProps) {
 // 每次 render 新建一个工厂，会让 Provider 反复重建数据库。
 const source = useMemo(() => async () => (await import('./setup-desktop')).setupDesktop(), []);
 
-<RxDBProvider db={source}>…</RxDBProvider>;
+<AiaoRxProvider db={source}>…</AiaoRxProvider>;
 ```
 
 读取分两条，区别只有「没就绪该怎么办」：
 
 ```tsx
-const database = useRxDB(); // 未就绪抛错，创建失败原样抛出创建异常
-const maybe = useRxDBOptional(); // 无 Provider 或未就绪时返回 undefined，用于渲染 loading 态
-const hasProvider = useHasRxDBProvider(); // 只回答有没有 Provider，与是否就绪、是否创建失败无关
+const database = useAiaoRx(); // 未就绪抛错，创建失败原样抛出创建异常
+const maybe = useAiaoRxOptional(); // 无 Provider 或未就绪时返回 undefined，用于渲染 loading 态
+const hasProvider = useHasAiaoRxProvider(); // 只回答有没有 Provider，与是否就绪、是否创建失败无关
 ```
 
-`useRxDBOptional()` 的 `undefined` 分不出「没有 Provider」与「有 Provider 但还在解析（或已失败）」，要分路时配合 `useHasRxDBProvider()`：前者按独立形态运行（如表单直接透传数据），后者渲染 loading 态并拦截依赖数据库的操作。
+`useAiaoRxOptional()` 的 `undefined` 分不出「没有 Provider」与「有 Provider 但还在解析（或已失败）」，要分路时配合 `useHasAiaoRxProvider()`：前者按独立形态运行（如表单直接透传数据），后者渲染 loading 态并拦截依赖数据库的操作。
 
 **生命周期所有权：Provider 只销毁自己造的东西。** 传工厂或 `Promise`，实例由 Provider 等来，卸载时它负责 `destroy()`；传已就绪的实例，它归调用方所有，Provider 不碰 —— 否则 `StrictMode` 的双挂载（挂载 → 卸载 → 挂载）会断掉调用方的模块级单例，留下一个没人会去重连的死库。这条规则三端逐字相同。
 
-**`<Activity>` 隐藏等同于一次断开。** 隐藏与卸载一样会执行 effect 清理，Provider 在清理时分不出两者，只能照上面的所有权规则销毁自己持有的库（`destroy()` 是终态，销毁后不能再连接）。重新显示时，工厂会被重新调用、建出一个新库；`Promise` 不能重新求值，只会再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useRxDB()` 抛出说明原因的错误（`useRxDBOptional()` 返回 `undefined`）。所以会被 `<Activity>` 隐藏的 Provider 请传工厂（每次调用都新建数据库）或你自己持有的实例；工厂交回一个已被 Provider 销毁过的实例，同样按错误处理。
+**`<Activity>` 隐藏等同于一次断开。** 隐藏与卸载一样会执行 effect 清理，Provider 在清理时分不出两者，只能照上面的所有权规则销毁自己持有的库（`destroy()` 是终态，销毁后不能再连接）。重新显示时，工厂会被重新调用、建出一个新库；`Promise` 不能重新求值，只会再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useAiaoRx()` 抛出说明原因的错误（`useAiaoRxOptional()` 返回 `undefined`）。所以会被 `<Activity>` 隐藏的 Provider 请传工厂（每次调用都新建数据库）或你自己持有的实例；工厂交回一个已被 Provider 销毁过的实例，同样按错误处理。
 
 换 `db` 时，从新 source 的首个提交起子树拿到的就只属于新 source：异步 source 解析完成之前读到的是未就绪，不会先读到旧库或旧 source 的创建异常。
 
-需要隔离多个数据库 context 时使用 `makeRxDBProvider<T>()` 创建独立的 Provider/hook 对。
+需要隔离多个数据库 context 时使用 `makeAiaoRxProvider<T>()` 创建独立的 Provider/hook 对。
 
 ## 查询 Hooks
 
@@ -151,6 +151,6 @@ return <div>{live.value?.title}</div>;
 | 无限滚动     | `useInfiniteScroll`                     | `useInfiniteScroll`                                    | `useInfiniteScroll`                  |
 | 异步操作     | `useAction` → 渲染快照                  | `useAction` → `Signal<boolean>`                        | `useAction` → `ComputedRef<boolean>` |
 | 持久化状态   | `usePersistedState` → 快照 + `setValue` | `usePersistedState` / `useState` → `WritableSignal<T>` | `usePersistedState` → `Ref<T>`       |
-| 实体实时变更 | `useEntityChange`                       | `RxDBEntityChangeDirective`（`markForCheck`）          | `useEntityChange`                    |
+| 实体实时变更 | `useEntityChange`                       | `AiaoRxEntityChangeDirective`（`markForCheck`）        | `useEntityChange`                    |
 
 时间窗判定（`withTimeWindows`）与持久化内核（`PersistedStateRegistry`）都放在 `@aiao/utils` 里由三端共用，语义不会各自漂移。Angular 的 `usePersistedState` 是既有 `useState` 的扁平签名适配，与 Vue / React 侧**键格式一致**但各自持有内存状态。

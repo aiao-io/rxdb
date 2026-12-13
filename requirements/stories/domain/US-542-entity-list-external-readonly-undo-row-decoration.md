@@ -37,7 +37,7 @@ tags: [domain, admin-framework, rx-model, entity-list, tri-framework, admin]
 1. **写入口只按实例与授权派生。** React [`EntityList`](../../../packages/rx-model-react/src/entity-list/entity-list.tsx) 的能力上下文只有三项：
 
    ```ts
-   () => ({ readOnly: rxdb.readOnly, grants, databaseScope: rxdb.grants.databaseScope }),
+   () => ({ readOnly: rx.readOnly, grants, databaseScope: rx.grants.databaseScope }),
    ```
 
    宿主页面没有入参能关掉写入口；Angular、Vue 同构。

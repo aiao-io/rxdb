@@ -2,23 +2,23 @@
 
 - 评审日期：2026-11-15
 - 状态：Proposed
-- 范围：认证、注册、图片 Storage、后台管理、后台 RxDB 同步、`rx-model`、分支与提交同步、生成任务队列
+- 范围：认证、注册、图片 Storage、后台管理、后台 AiaoRX 同步、`rx-model`、分支与提交同步、生成任务队列
 - 评审目标：减少 Cloudflare 业务代理层，保留必要的特权和长任务边界
 
 ## 评审结论
 
-| 编号 | 方案                                 | 可行性                       | 评审结论                                                                                                                                                  |
-| ---- | ------------------------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | 用户认证直接走 Supabase Auth         | ✅ 可行                      | Web 已经这样做；Admin 应统一使用 Supabase Auth，不再把密码交给 Cloudflare Worker。                                                                        |
-| 2    | 图片直接存 Supabase Storage          | ✅ 已落地                    | 保留当前私有 bucket、RLS、TUS 续传、摘要校验和生命周期协议，不再增加图片代理。                                                                            |
-| 3    | 登录注册直接走 Supabase              | ✅ 可行                      | Web/Admin 共用 Auth 会话；生产环境补齐 SMTP、邮箱确认、找回密码和注册限制。                                                                               |
-| 4    | 后台直接调用 Supabase                | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                        |
-| 5    | 队列使用 Supabase PGMQ               | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。               |
-| 6    | 后台服务也使用 RxDB 同步             | ✅ 可行，建议采用            | 后台 Node 服务运行本地 RxDB，通过 `@aiao/rx-adapter-supabase` 和 `@aiao/rx-plugin-sync` 与 Supabase 双向同步；同步身份使用普通 JWT，不使用 service role。 |
-| 7.1  | 使用 `rx-model` 做后台显示和编辑     | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rx-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                    |
-| 7.2  | 使用 RxDB 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。               |
+| 编号 | 方案                                   | 可行性                       | 评审结论                                                                                                                                                    |
+| ---- | -------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | 用户认证直接走 Supabase Auth           | ✅ 可行                      | Web 已经这样做；Admin 应统一使用 Supabase Auth，不再把密码交给 Cloudflare Worker。                                                                          |
+| 2    | 图片直接存 Supabase Storage            | ✅ 已落地                    | 保留当前私有 bucket、RLS、TUS 续传、摘要校验和生命周期协议，不再增加图片代理。                                                                              |
+| 3    | 登录注册直接走 Supabase                | ✅ 可行                      | Web/Admin 共用 Auth 会话；生产环境补齐 SMTP、邮箱确认、找回密码和注册限制。                                                                                 |
+| 4    | 后台直接调用 Supabase                  | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                          |
+| 5    | 队列使用 Supabase PGMQ                 | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。                 |
+| 6    | 后台服务也使用 AiaoRX 同步             | ✅ 可行，建议采用            | 后台 Node 服务运行本地 AiaoRX，通过 `@aiao/rx-adapter-supabase` 和 `@aiao/rx-plugin-sync` 与 Supabase 双向同步；同步身份使用普通 JWT，不使用 service role。 |
+| 7.1  | 使用 `rx-model` 做后台显示和编辑       | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rx-model`，让列表、详情、表单、校验、撤销和本地编辑都走 AiaoRX。                                                                    |
+| 7.2  | 使用 AiaoRX 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。                 |
 
-最终建议是：**Supabase 负责 Auth、业务数据、RLS、Storage、普通 RPC 和未来的 PGMQ；RxDB 负责前端与后台的本地数据模型、离线读写、同步、分支和提交；Edge Function 只承载 Auth Admin、封禁用户以及所有 service role/secret 操作；Cloudflare/Node 只保留长任务、provider secret 和任务消费者边界。**
+最终建议是：**Supabase 负责 Auth、业务数据、RLS、Storage、普通 RPC 和未来的 PGMQ；AiaoRX 负责前端与后台的本地数据模型、离线读写、同步、分支和提交；Edge Function 只承载 Auth Admin、封禁用户以及所有 service role/secret 操作；Cloudflare/Node 只保留长任务、provider secret 和任务消费者边界。**
 
 这不是把所有请求都改成浏览器直连。正确的边界是：**普通业务数据直连 Supabase，特权操作经过 Edge Function，长任务由专门消费者执行。**
 
@@ -65,9 +65,9 @@ bucket 和 policy 见 [010-image-storage.sql](../../infra/supabase/migrations/01
 
 Cloudflare 绑定见 [wrangler.json](../../apps/api/wrangler.json)。当前服务解决的是浏览器断开后任务继续执行、刷新后续接、结果暂存、重复扣积分防护和任务状态收敛，不只是“把一条消息放进队列”。
 
-### RxDB 已具备后台同步的基础
+### AiaoRX 已具备后台同步的基础
 
-仓库已有 [Supabase RxDB 适配器](../../../packages/rx-adapter-supabase/README.md) 和 [同步插件](../../../packages/rx-plugin-sync/README.md)，已具备：
+仓库已有 [Supabase AiaoRX 适配器](../../../packages/rx-adapter-supabase/README.md) 和 [同步插件](../../../packages/rx-plugin-sync/README.md)，已具备：
 
 - Supabase 作为 remote adapter；
 - 本地 SQLite/PGlite/wa-sqlite；
@@ -78,9 +78,9 @@ Cloudflare 绑定见 [wrangler.json](../../apps/api/wrangler.json)。当前服�
 - `syncManager.sync()`；
 - `syncManager.syncBranches()`。
 
-因此后台服务可以运行一个和前端同构的 Node RxDB 实例，而不是重新维护一套“后台配置 API + 内存状态 + 手写缓存”。
+因此后台服务可以运行一个和前端同构的 Node AiaoRX 实例，而不是重新维护一套“后台配置 API + 内存状态 + 手写缓存”。
 
-### RxDB 已具备工作树和提交基础，但提交图尚未成为普通同步协议
+### AiaoRX 已具备工作树和提交基础，但提交图尚未成为普通同步协议
 
 [working-tree 插件](../../../packages/rx-plugin-working-tree/README.md) 已有：
 
@@ -95,20 +95,20 @@ Cloudflare 绑定见 [wrangler.json](../../apps/api/wrangler.json)。当前服�
 - 从提交创建分支；
 - 分支合并。
 
-但 `Commit`、`CommitChangeSet`、`CommitBranchRef`、`WorkingTreeEntry` 等属于 RxDB 系统实体。HTTP 等普通同步适配器会排除系统实体；Supabase 适配器目前能同步业务变更和分支元数据，不能据此推断完整 commit graph 和 `CommitChangeSet` 会自动同步。
+但 `Commit`、`CommitChangeSet`、`CommitBranchRef`、`WorkingTreeEntry` 等属于 AiaoRX 系统实体。HTTP 等普通同步适配器会排除系统实体；Supabase 适配器目前能同步业务变更和分支元数据，不能据此推断完整 commit graph 和 `CommitChangeSet` 会自动同步。
 
 所以以下判断是错误的：
 
 ```text
 前端 commit()
-  └── RxDB sync()
-        └── 后台自然得到完整 RxDB 提交历史
+  └── AiaoRX sync()
+        └── 后台自然得到完整 AiaoRX 提交历史
 ```
 
 当前真实能力更接近：
 
 ```text
-业务实体变更       → 可以通过现有 RxDB sync 同步
+业务实体变更       → 可以通过现有 AiaoRX sync 同步
 分支元数据         → 可以通过 syncBranches() 同步
 内部 commit 图     → 需要新增同步协议或领域投影
 CommitChangeSet    → 需要新增同步协议或领域投影
@@ -162,7 +162,7 @@ Web / Admin / Tauri
 - Storage policy 只允许当前用户访问自己的工作区路径；
 - 图片元数据继续走 PostgREST/RPC，并由数据库 RLS 和触发器校验；
 - `pending` 和 `needs_review` 记录继续由清理或运维修复流程处理；
-- 预览按需读取，不把原图写回 RxDB，也不缓存为长期公共 URL。
+- 预览按需读取，不把原图写回 AiaoRX，也不缓存为长期公共 URL。
 
 优点是少一层大文件代理、上传延迟更低、TUS 续传可以直接使用 Supabase Storage。代价是 Supabase Storage 成为客户端直接依赖，CORS、配额、跨区域延迟、备份和 bucket policy 必须纳入部署验收。
 
@@ -322,16 +322,16 @@ PGMQ 适合以下触发条件：
 
 当前一次一张图片、任务需要刷新续接、上游调用较长时，Durable Object 仍然更简单。PoC 不通过就保留现有实现。
 
-## 6. 后台服务必须使用 RxDB 同步
+## 6. 后台服务必须使用 AiaoRX 同步
 
-**结论：✅ 采用。后台不是另写一套 Supabase CRUD 服务，而是运行 RxDB 同步节点。**
+**结论：✅ 采用。后台不是另写一套 Supabase CRUD 服务，而是运行 AiaoRX 同步节点。**
 
 ### 目标结构
 
 ```text
 Admin Angular
   └── rx-model
-        └── Admin RxDB
+        └── Admin AiaoRX
               ├── local adapter: PGlite / SQLite
               ├── history
               ├── working-tree
@@ -340,7 +340,7 @@ Admin Angular
                       └── Supabase PostgREST + Realtime + RLS
 
 Node Backend Service
-  └── Backend RxDB
+  └── Backend AiaoRX
         ├── local adapter: PGlite / SQLite
         ├── sync + history
         ├── working-tree
@@ -351,10 +351,10 @@ Node Backend Service
 后台服务生命周期：
 
 1. 以专用 Supabase Auth 服务账号或用户 JWT 启动，不使用 service role 作为普通同步身份；
-2. 初始化本地 RxDB、实体 schema、history、sync 和 working-tree 插件；
+2. 初始化本地 AiaoRX、实体 schema、history、sync 和 working-tree 插件；
 3. 连接 Supabase adapter，执行 RLS 自检、远端 backend identity 检查和 Realtime 订阅；
 4. 启动 `syncManager.sync()` 和必要的 `syncBranches()`；
-5. 业务服务只读写本地 RxDB，网络恢复后由同步层推拉；
+5. 业务服务只读写本地 AiaoRX，网络恢复后由同步层推拉；
 6. 冲突按 revision/CAS、实体版本和业务规则处理；
 7. 需要 Auth Admin、封禁或绕过 RLS 的操作调用 Edge Function，不从后台同步节点直接使用 service role。
 
@@ -362,12 +362,12 @@ Node Backend Service
 
 - RLS 仍然有效，错误的查询不会变成全库读写；
 - 审计记录可以落到明确的服务账号；
-- 前端、后台和其他设备共享同一套 RxDB 同步协议。
+- 前端、后台和其他设备共享同一套 AiaoRX 同步协议。
 
 如果某个后台任务确实需要平台级权限，调用链应是：
 
 ```text
-Backend RxDB service
+Backend AiaoRX service
   └── Supabase Edge Function
         └── secret/service role
               └── Auth Admin / 特权 RPC / service-only Storage
@@ -389,12 +389,12 @@ Backend RxDB service
 
 不应直接加入普通业务同步范围的内容：
 
-- RxDB 内部连接状态；
+- AiaoRX 内部连接状态；
 - 本地 adapter 元数据；
-- 完整 RxDB 系统表；
+- 完整 AiaoRX 系统表；
 - 尚未设计远端兼容协议的 `CommitChangeSet` 内部行。
 
-这样可以让后台服务与前端共享业务模型和同步协议，同时避免把 RxDB 内部实现细节暴露成公共数据库契约。
+这样可以让后台服务与前端共享业务模型和同步协议，同时避免把 AiaoRX 内部实现细节暴露成公共数据库契约。
 
 ## 7.1 使用 `rx-model` 做后台显示和编辑
 
@@ -426,7 +426,7 @@ Angular 侧已有 `EntityListComponent`、`EntityDetailComponent`、`EntityFormC
 每个可编辑实体至少需要：
 
 - `@Entity` 元数据；
-- RxDB schema；
+- AiaoRX schema；
 - Supabase 表字段映射；
 - `workspaceId`、owner 或 tenant 字段；
 - revision/CAS 字段；
@@ -439,17 +439,17 @@ Angular 侧已有 `EntityListComponent`、`EntityDetailComponent`、`EntityFormC
 ```text
 EntityList / EntityTable
   └── EntityDetail / EntityForm
-        └── RxDB Repository
+        └── AiaoRX Repository
               └── 本地保存
                     └── working-tree 捕获
                           └── commit
-                                └── RxDB sync
+                                └── AiaoRX sync
                                       └── Supabase
 ```
 
 收益：
 
-- 列表和详情读取本地 RxDB，网络断开仍能查看已经同步的数据；
+- 列表和详情读取本地 AiaoRX，网络断开仍能查看已经同步的数据；
 - 编辑、校验、保存、撤销和重做使用同一套实体模型；
 - 前端 Admin 和后台 Node 服务共享 schema、字段名和 revision 语义；
 - 变更可以进入 working tree 和 commit projection；
@@ -462,9 +462,9 @@ EntityList / EntityTable
 - Auth 用户列表、封禁、Auth Admin API 继续由 Edge Function 提供专用动作；
 - 不能为了让表单好用而把 service role key 或管理密钥放入 Admin bundle。
 
-## 7.2 RxDB 分支、提交和后台同步
+## 7.2 AiaoRX 分支、提交和后台同步
 
-**结论：✅ 采用领域级提交同步；⚠️ 暂不把 RxDB 内部系统表直接暴露给 Supabase。**
+**结论：✅ 采用领域级提交同步；⚠️ 暂不把 AiaoRX 内部系统表直接暴露给 Supabase。**
 
 ### 业务目标
 
@@ -477,12 +477,12 @@ EntityList / EntityTable
 ### 推荐流程
 
 ```text
-Admin RxDB 本地编辑
+Admin AiaoRX 本地编辑
   └── rx-model
-        └── RxDB entity save/update
+        └── AiaoRX entity save/update
               └── working-tree 捕获
                     └── db.workingTree.commit(message)
-                          ├── 本地 RxDB 内部 Commit
+                          ├── 本地 AiaoRX 内部 Commit
                           ├── 生成 MediaConfigCommit 投影
                           └── 生成 MediaConfigCommitChange 投影
                                   ↓
@@ -490,7 +490,7 @@ Admin RxDB 本地编辑
                                   ↓
                          Supabase 业务表 / commit projection 表
                                   ↓
-                         Backend RxDB 拉取
+                         Backend AiaoRX 拉取
                                   ↓
                          校验 parent、fingerprint、权限和 revision
                                   ↓
@@ -499,7 +499,7 @@ Admin RxDB 本地编辑
 
 ### 领域级 commit projection
 
-不要直接把 RxDB 内部 `Commit` 和 `CommitChangeSet` 当作 Supabase 公共表。新增领域表：
+不要直接把 AiaoRX 内部 `Commit` 和 `CommitChangeSet` 当作 Supabase 公共表。新增领域表：
 
 ```text
 media_config_commits
@@ -533,7 +533,7 @@ prepared → synced → validated → applied → released
                               └── rejected
 ```
 
-`media_config_commit_changes` 是领域协议，不是 RxDB 内部表的镜像。它只包含后台需要校验、应用、回滚和审计的变更单元。
+`media_config_commit_changes` 是领域协议，不是 AiaoRX 内部表的镜像。它只包含后台需要校验、应用、回滚和审计的变更单元。
 
 ### 一次提交的可靠性要求
 
@@ -568,21 +568,21 @@ apply_media_config_commit(commitId, operationId)
 现有 `syncBranches()` 可以同步分支元数据，但不等于完整同步分支上的所有内部提交对象。目标分层如下：
 
 ```text
-RxDB branch metadata
+AiaoRX branch metadata
   └── 现有 rxdb_branch + syncBranches()
 
 业务配置实体
-  └── 现有 rxdb_change + RxDB Supabase sync
+  └── 现有 rxdb_change + AiaoRX Supabase sync
 
 领域提交投影
   └── media_config_commits + media_config_commit_changes
-        └── 普通 RxDB 实体同步 + apply RPC
+        └── 普通 AiaoRX 实体同步 + apply RPC
 
-完整 RxDB 内部 commit graph
+完整 AiaoRX 内部 commit graph
   └── 未来需要独立 CommitSyncAdapter 时再实现
 ```
 
-如果未来确实要求在不同设备之间还原完整 RxDB 提交图，再设计独立协议：
+如果未来确实要求在不同设备之间还原完整 AiaoRX 提交图，再设计独立协议：
 
 ```text
 CommitSyncAdapter
@@ -596,7 +596,7 @@ CommitSyncAdapter
 
 ## 当前方案与目标方案对比
 
-| 维度          | 当前方案                           | Supabase-first + RxDB 目标方案            | 优点变化                    | 新增代价                                  |
+| 维度          | 当前方案                           | Supabase-first + AiaoRX 目标方案          | 优点变化                    | 新增代价                                  |
 | ------------- | ---------------------------------- | ----------------------------------------- | --------------------------- | ----------------------------------------- |
 | Web Auth      | 直接 Supabase Auth                 | 不变                                      | 已经简单                    | 无                                        |
 | Admin 登录    | Worker 代理密码登录                | Admin 直接 Supabase Auth                  | 删除密码代理，统一会话      | 需要迁移旧 session                        |
@@ -605,9 +605,9 @@ CommitSyncAdapter
 | Auth 用户管理 | Worker service role                | Edge Function + Auth Admin API            | 特权边界独立，普通 API 更薄 | 新增 Edge Function 部署和日志             |
 | 封禁/解禁用户 | Worker service role                | Edge Function                             | 规则集中，浏览器无特权 key  | 需要管理员 JWT 校验                       |
 | 普通业务写入  | Worker 参数校验后调用 RPC          | 浏览器 JWT + `auth.uid()` RPC             | 业务路径短，审计集中        | 不能再信任客户端 actor                    |
-| 前端本地数据  | 前端 RxDB                          | 前端 RxDB + Supabase sync                 | 保持 local-first            | 需要统一实体 schema                       |
-| 后台服务数据  | 手写 API/缓存状态                  | 后台 Node RxDB + Supabase sync            | 前后端共享模型和同步协议    | 后台进程需要本地库、游标和身份            |
-| Admin UI      | 手写 signals、模板和请求状态       | `rx-model` + RxDB repository              | 显示、编辑、撤销、提交统一  | 需要领域实体和组件迁移                    |
+| 前端本地数据  | 前端 AiaoRX                        | 前端 AiaoRX + Supabase sync               | 保持 local-first            | 需要统一实体 schema                       |
+| 后台服务数据  | 手写 API/缓存状态                  | 后台 Node AiaoRX + Supabase sync          | 前后端共享模型和同步协议    | 后台进程需要本地库、游标和身份            |
+| Admin UI      | 手写 signals、模板和请求状态       | `rx-model` + AiaoRX repository            | 显示、编辑、撤销、提交统一  | 需要领域实体和组件迁移                    |
 | 配置变更      | 业务 API 写配置                    | branch + working-tree + commit projection | 配置和变更记录一起同步      | 需要 projection、fingerprint 和 apply RPC |
 | 生成任务      | Durable Object SQLite + alarm + R2 | 初期保留；未来可 PGMQ + Node consumer     | 当前任务协议稳定            | PGMQ PoC、消费者、幂等和监控              |
 | secret 边界   | Worker/Node                        | Edge Function/Worker/Node                 | 边界更清晰                  | 多运行时部署治理                          |
@@ -625,12 +625,12 @@ flowchart LR
   EF --> AA[Auth Admin API]
   EF --> PRIV[封禁 / service role / 特权 RPC]
 
-  U --> AR[Admin RxDB + rx-model]
-  AR <--> SYNC[RxDB Sync]
+  U --> AR[Admin AiaoRX + rx-model]
+  AR <--> SYNC[AiaoRX Sync]
   SYNC <--> DB
   SYNC <--> RT[Supabase Realtime]
 
-  N[Backend Node RxDB] <--> SYNC2[RxDB Sync]
+  N[Backend Node AiaoRX] <--> SYNC2[AiaoRX Sync]
   SYNC2 <--> DB
   N --> EF
 
@@ -653,7 +653,7 @@ flowchart LR
 - Supabase Auth、PostgREST/RPC、Storage 是客户端默认产品后端；
 - Admin 普通业务表和普通 RPC 直接调用 Supabase；
 - Auth Admin API、封禁/解禁、secret/service role 操作只能在 Edge Function；
-- 前端和后台服务都运行 RxDB 同步，不各自维护一套 CRUD 状态机；
+- 前端和后台服务都运行 AiaoRX 同步，不各自维护一套 CRUD 状态机；
 - `rx-model` 负责后台配置显示和编辑；
 - working-tree、分支和提交投影负责配置变更的可追踪同步；
 - 当前生成任务继续由 Durable Object + R2 承担；
@@ -688,13 +688,13 @@ flowchart LR
 5. Admin 改为直接调用 Auth、PostgREST/RPC 和 Edge Function；
 6. Worker `/api/admin/*` 灰度后删除。
 
-### 阶段四：建立后台 RxDB 同步节点和 `rx-model` Admin
+### 阶段四：建立后台 AiaoRX 同步节点和 `rx-model` Admin
 
 1. 先定义共享领域实体和 Supabase 表 schema；
 2. 为业务实体补齐 RLS、revision/CAS、创建者、更新者和 workspace 字段；
-3. Admin 接入 RxDB Supabase sync 和 working-tree；
+3. Admin 接入 AiaoRX Supabase sync 和 working-tree；
 4. Admin 配置页迁移到 `rx-model-angular`；
-5. Node 后台服务接入本地 RxDB、同步、分支和 Realtime；
+5. Node 后台服务接入本地 AiaoRX、同步、分支和 Realtime；
 6. 用同一套实体读写和冲突规则验证前端、后台和离线场景。
 
 ### 阶段五：配置分支和提交投影
@@ -704,7 +704,7 @@ flowchart LR
 3. 为 projection 实现 `operation_id`、fingerprint、parent 和补偿扫描；
 4. 实现后台 `apply_media_config_commit` 原子 RPC；
 5. 验收断网提交、重复推送、后台重启、父提交缺失、revision 冲突和回滚；
-6. 暂不把 RxDB 内部系统表加入普通 Supabase 同步。
+6. 暂不把 AiaoRX 内部系统表加入普通 Supabase 同步。
 
 ### 阶段六：PGMQ 可回退 PoC
 
@@ -728,19 +728,19 @@ PoC 必须与当前 Durable Object 并行，不能先删除现有实现。至少
 - **第 1、2、3 点：直接采纳。** 第 2 点当前已经落地，第 1、3 点重点是 Admin 统一到 Supabase Auth。
 - **第 4 点：直接采纳，但必须分层。** 业务表和普通 RPC 直连 Supabase；Auth Admin API、封禁/解禁和 service role 操作全部经过 Edge Function。
 - **第 5 点：立即研究，分阶段采用。** PGMQ 可以成为统一任务调度层，但当前不能作为 Durable Object 的无条件替代。
-- **第 6 点：直接采纳。** 后台服务必须使用 RxDB 同步，使用普通 JWT 和 RLS；特权操作调用 Edge Function。
+- **第 6 点：直接采纳。** 后台服务必须使用 AiaoRX 同步，使用普通 JWT 和 RLS；特权操作调用 Edge Function。
 - **第 7.1 点：直接采纳。** `rx-model` 作为 Admin 配置显示和编辑层，避免手写第二套状态系统。
-- **第 7.2 点：采纳领域级投影。** 使用 RxDB 分支、working-tree 和 commit 生成可同步的配置提交记录；完整内部 commit graph 另行设计，不直接暴露系统表。
+- **第 7.2 点：采纳领域级投影。** 使用 AiaoRX 分支、working-tree 和 commit 生成可同步的配置提交记录；完整内部 commit graph 另行设计，不直接暴露系统表。
 
-架构研究已经转成可验收用户故事，并在 2026-11-15 进入实施：普通业务直连、特权 Edge Function、后台 RxDB、`rx-model` 配置入口、领域级 commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 已有代码与包级测试证据；真实 Supabase、Realtime、Playwright、双区域和生产切换仍待验收：
+架构研究已经转成可验收用户故事，并在 2026-11-15 进入实施：普通业务直连、特权 Edge Function、后台 AiaoRX、`rx-model` 配置入口、领域级 commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 已有代码与包级测试证据；真实 Supabase、Realtime、Playwright、双区域和生产切换仍待验收：
 
 - [MEDIA-US-208 Supabase 后台直连与特权 Edge Function 边界](../stories/account/MEDIA-US-208-supabase-admin-boundary.md)
-- [MEDIA-US-306 后台服务 RxDB 双向同步](../stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)
+- [MEDIA-US-306 后台服务 AiaoRX 双向同步](../stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)
 - [MEDIA-US-307 `rx-model` 驱动后台配置编辑](../stories/local-first/MEDIA-US-307-admin-rxdb-model.md)
 - [MEDIA-US-308 配置分支提交与后台应用同步](../stories/local-first/MEDIA-US-308-config-branch-commit-sync.md)
 - [MEDIA-US-110 PGMQ 生成任务队列 PoC](../stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md)
 
-这些故事已经补齐角色、范围边界、验收标准、交付阶段、依赖和实现入口；下一步按依赖顺序进入 schema、Edge Function、后台 RxDB 和 PGMQ PoC 设计。
+这些故事已经补齐角色、范围边界、验收标准、交付阶段、依赖和实现入口；下一步按依赖顺序进入 schema、Edge Function、后台 AiaoRX 和 PGMQ PoC 设计。
 
 ## 研究依据
 
@@ -752,7 +752,7 @@ PoC 必须与当前 Durable Object 并行，不能先删除现有实现。至少
 - [Supabase PGMQ](https://supabase.com/docs/guides/queues/pgmq)
 - [Supabase Edge Function limits](https://supabase.com/docs/guides/functions/limits)
 - [Supabase Edge Function secrets](https://supabase.com/docs/guides/functions/secrets)
-- [RxDB Supabase adapter](../../../packages/rx-adapter-supabase/README.md)
-- [RxDB sync plugin](../../../packages/rx-plugin-sync/README.md)
-- [RxDB working-tree plugin](../../../packages/rx-plugin-working-tree/README.md)
-- [RxDB model](../../../packages/rx-model/README.md)
+- [AiaoRX Supabase adapter](../../../packages/rx-adapter-supabase/README.md)
+- [AiaoRX sync plugin](../../../packages/rx-plugin-sync/README.md)
+- [AiaoRX working-tree plugin](../../../packages/rx-plugin-working-tree/README.md)
+- [AiaoRX model](../../../packages/rx-model/README.md)

@@ -36,7 +36,7 @@ flowchart TD
 
 ## Current core logic
 
-The decision inside `RxDB.dispatchEvent()` is:
+The decision inside `AiaoRx.dispatchEvent()` is:
 
 ```ts
 if (this.#transaction_event_pending && isTransactionEvent(event) === false) {
@@ -84,7 +84,7 @@ import type { TransactionExecutor } from '@aiao/rx';
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const repo = executor.getRepository(Todo);
   // Repositories accept entity instances, not plain objects
-  await repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }));
+  await repo.create(rx.entityManager.instantiate(Todo, { title: 'inside tx' }));
 
   // Nested inner work reuses the current executor
   await executor.run(async inner => inner.getRepository(Todo).count());

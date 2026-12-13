@@ -6,7 +6,7 @@
 
 ## 提供的能力
 
-- `RxDBAdapterSqliteBase`：SQLite 适配器基类，封装事务、建表与变更钩子
+- `AiaoRxAdapterSqliteBase`：SQLite 适配器基类，封装事务、建表与变更钩子
 - `SqliteTransactionExecutor`：`TransactionExecutor` 在 SQLite 侧的实现；`transaction()` 回调收到的就是它
 - `SqliteRepository`：基于 SQLite 的类型安全 Repository 实现
 - `buildRuleGroup`：将查询规则编译为 SQL 条件
@@ -17,7 +17,7 @@
 
 ## 事务 API（C2 已落地第一步）
 
-`RxDBAdapterSqliteBase.transaction()` / `runInTransaction()` 的回调签名已收紧为接收 `SqliteTransactionExecutor`：
+`AiaoRxAdapterSqliteBase.transaction()` / `runInTransaction()` 的回调签名已收紧为接收 `SqliteTransactionExecutor`：
 
 ```typescript
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
@@ -25,7 +25,7 @@ import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 const fun: TransactionFun = async executor => {
   // 持有 executor 才算「在本事务内」；仓库只收实体实例，不收普通对象
   const repo = executor.getRepository(Todo);
-  await repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }));
+  await repo.create(rx.entityManager.instantiate(Todo, { title: 'inside tx' }));
 
   // executor.execute(sql, bindings) 透传底层 client.execute，
   // 既有的 `transaction(async tx => tx.execute(sql))` 写法不受影响
@@ -39,7 +39,7 @@ const fun: TransactionFun = async executor => {
 };
 ```
 
-> 零参回调仍然兼容（TS 允许形参更少）。`SqliteTransactionExecutor` 不直接导出 —— 它是 `RxDBAdapterSqliteBase` 的内部产物，外部代码只通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
+> 零参回调仍然兼容（TS 允许形参更少）。`SqliteTransactionExecutor` 不直接导出 —— 它是 `AiaoRxAdapterSqliteBase` 的内部产物，外部代码只通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
 
 ## 备份与恢复
 
@@ -53,10 +53,10 @@ const fun: TransactionFun = async executor => {
 const handle = await showSaveFilePicker({ suggestedName: 'notes.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
-// 恢复：目标 RxDB 实例已注册 adapter，但尚未 connect
-const target = await rxdb.getAdapter('wa-sqlite');
+// 恢复：目标 AiaoRx 实例已注册 adapter，但尚未 connect
+const target = await rx.getAdapter('wa-sqlite');
 await target.restore(file.stream());
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 ```
 
 要点：
@@ -98,7 +98,7 @@ await rxdb.connect('wa-sqlite');
   （关掉自动 checkpoint，已提交、只在 WAL 里的帧也要进快照）在两个桌面后端上跑。
 - **FTS5**：`sqlite-electron` 的 SQLite 编进了 FTS5，但 host 以 defensive 模式运行，写不回虚表的影子表，
   含 FTS5 的库备份与恢复都报 `unsupported_combination`（`details.field` 为 `adapter.extensions`）；`sqlite-tauri` 的 Rust 宿主不开 defensive，FTS5 可用。
-- 所有错误都是 `RxDBBackupError`，按 `error.code` 分支处理（`isRxDBBackupError()` 可做类型收窄）。
+- 所有错误都是 `AiaoRxBackupError`，按 `error.code` 分支处理（`isAiaoRxBackupError()` 可做类型收窄）。
 - 自定义后端要支持恢复，客户端需实现 `setChangeEventsMuted()` 与 `describeBlankDatabase()`（可用本包导出的
   `describeSqliteDatabase()`）；缺少时恢复报 `unsupported_combination`（`details.field` 为 `client.<方法名>`）。
   这两个方法调用失败（例如请求被宿主应用的 kind 守卫挡下）报 `io_error`，原始错误在 `cause`，此时目标还没被写过。

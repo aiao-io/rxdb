@@ -24,7 +24,7 @@ tags: [core, plugin, packaging]
 QueryCache 归 `@aiao/rx-plugin-querycache`、树归 `@aiao/rx-plugin-tree`，
 下面引的核心代码片段**均已不在 `RxDB.ts` 里**——留着是为了记录判据，不是现状描述：
 
-1. **可选子系统无法不装。** [`RxDB`](../../../packages/rx/src/RxDB.ts) 构造函数里
+1. **可选子系统无法不装。** [`AiaoRx`](../../../packages/rx/src/RxDB.ts) 构造函数里
    `new VersionManager(this)` 是**无条件**的：
 
    ```ts
@@ -32,26 +32,26 @@ QueryCache 归 `@aiao/rx-plugin-querycache`、树归 `@aiao/rx-plugin-tree`，
    ```
 
    `packages/rx/package.json` 的 `exports` 只有 `"."` 一个入口，`sideEffects: false` 对
-   「被构造函数直接引用的类」不生效——只要 `import { RxDB }`，`version/`（11,179 行，占核心包
+   「被构造函数直接引用的类」不生效——只要 `import { AiaoRx }`，`version/`（11,179 行，占核心包
    非测试代码 30%）就整棵进依赖图。纯本地应用（`SyncType.None` + 只配 `local`）为它全额付费。
 
 2. **「不需要」今天只能用 flag 表达，且表达不全。** 跨 tab 网关已经是可选的——
-   [`RxDB.init()`](../../../packages/rx/src/RxDB.ts) 里 `if (this.#config.multiInstance !== false) this.#init_gateway();`，
+   [`AiaoRx.init()`](../../../packages/rx/src/RxDB.ts) 里 `if (this.#config.multiInstance !== false) this.#init_gateway();`，
    小程序接入必须写 `multiInstance: false`（见 `packages/rx-adapter-miniprogram/README.md`）。
    也就是说这条边界已经被承认存在，只是以配置项而非安装与否表达：代码照样进包，
    而 `version` / `QueryCache` / `tree` 连对应的 flag 都没有——三者现已各自成包，
    边界改由「装不装插件」表达。
 
 3. **每多一个内置子系统，就多一处必须手工保持对称的拆卸。**
-   [`RxDB.#shutdown()`](../../../packages/rx/src/RxDB.ts) 与 `init()` 的失败回滚各自逐个销毁
+   [`AiaoRx.#shutdown()`](../../../packages/rx/src/RxDB.ts) 与 `init()` 的失败回滚各自逐个销毁
    `versionManager` / `#gateway` / `entityManager`，源码注释自己写明了代价：
 
    ```ts
-   // 三个管理器的资源释放与 {@link RxDB.#shutdown} 逐条对称——它们不在连接作用域里，
+   // 三个管理器的资源释放与 {@link AiaoRx.#shutdown} 逐条对称——它们不在连接作用域里，
    // 漏掉就没有第二个人会拆。
    ```
 
-   走 [`IRxDBPlugin.install(scope)`](../../../packages/rx/src/rx-plugin.ts) 的子系统没有这个问题：
+   走 [`IAiaoRxPlugin.install(scope)`](../../../packages/rx/src/rx-plugin.ts) 的子系统没有这个问题：
    撤销条目登记在作用域里，由总闸逆序释放（US-013 / US-014 已落地的原语）。
 
 ## 候选子系统与判定
@@ -97,7 +97,7 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
 [`query-cache-outbox.ts`](../../../packages/rx-plugin-sync/src/query-cache-outbox.ts) 的文件头自己写明：
 
 > 共用的是**队列与水位线**：出站行就是触发器已经在写的 `rxdb_change`，水位线就是
-> `RxDBSync.lastPushedChangeId`（`syncType` 的联合类型里本来就有 `'querycache'`）。不同的只有提交动作。
+> `AiaoRxSync.lastPushedChangeId`（`syncType` 的联合类型里本来就有 `'querycache'`）。不同的只有提交动作。
 
 按本故事自己的规则「搬走的是消费者，不是原语」，它归阶段 D 的 sync 插件，和 push / pull 共用同一条水位线。
 
@@ -109,17 +109,17 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
   `EventOrigin` 的 `'cross-tab'`、`isCrossTabEvent`、实体上的 `origin` 标记必须留在核心
   （[`rx.transaction.ts`](../../../packages/rx/src/rx.transaction.ts) 与
   [`VersionManager`](../../../packages/rx-plugin-history/src/VersionManager.ts) 在读）；
-  [`RxDB.firstConnectedAt`](../../../packages/rx/src/RxDB.ts) 的唯一消费者是
+  [`AiaoRx.firstConnectedAt`](../../../packages/rx/src/RxDB.ts) 的唯一消费者是
   [`HistoryManager`](../../../packages/rx-plugin-history/src/HistoryManager.ts)——
 
   ```ts
-  this.#firstConnectedAt = this.rxdb.firstConnectedAt ?? this.#sessionStartedAt;
+  this.#firstConnectedAt = this.rx.firstConnectedAt ?? this.#sessionStartedAt;
   ```
 
   网关一旦成包，这就是一条 tabs 插件 → history 插件的跨插件边，又多一处 `plugin:*` 依赖；
   而 `multiInstance` 在源码里只有两个落点（`RxDB.ts` 的判定与 `rx.interface.ts` 的声明），
   删掉它换来的不是净减少。网关真正值钱的那一条——症状 3 的拆卸对称——**不用成包就能拿到**：
-  [`RxDB.init()`](../../../packages/rx/src/RxDB.ts) 里连接作用域先于插件与网关建立，
+  [`AiaoRx.init()`](../../../packages/rx/src/RxDB.ts) 里连接作用域先于插件与网关建立，
 
   ```ts
   this.#ensure_connection_scope();
@@ -133,8 +133,8 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
   新增一个包、一条依赖边与一份文档，去掉不到 1% 的包体。抽象数 > 病灶数。
 - **元数据校验**：`validateEntityMetadata` 是公开导出，接入方与生成器都在调；改成插件等于
   把一条编译期护栏变成「装了才有」。除非先能证明它在生产构建里确实占体积，否则不动。
-- **`system/change-codec.ts` 与 changelog 原语**：`IRxDBAdapter` 已经把它写进契约
-  （`getRxDBChangeSequence()`、`transaction()` 的 `localChanges` / `disableTriggers` 形参），
+- **`system/change-codec.ts` 与 changelog 原语**：`IAiaoRxAdapter` 已经把它写进契约
+  （`getAiaoRxChangeSequence()`、`transaction()` 的 `localChanges` / `disableTriggers` 形参），
   sqlite-core 的 `WATCH_TABLES` 也直接列了 `rxdb$rxdb_change`。**搬走的是消费者，不是原语**。
 
 ## 两条都叫 Repository 的扩展轴
@@ -146,7 +146,7 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
 [`EntityManager.init()`](../../../packages/rx/src/entity/entity-manager.ts) 按名查表、查不到就拒绝注册：
 
 ```ts
-throw new RxDBError(`Repository '${metadata.repository}' not found for entity '${metadata.name}'`);
+throw new AiaoRxError(`Repository '${metadata.repository}' not found for entity '${metadata.name}'`);
 ```
 
 成员是 `Repository` / `TreeRepository` / `GraphRepository`，各自 `extends Repository` 并追加静态入口：
@@ -155,8 +155,8 @@ throw new RxDBError(`Repository '${metadata.repository}' not found for entity '$
 protected static override _STATIC_METHODS = [...super._STATIC_METHODS, 'get', 'findOneOrFail', 'find', …];
 ```
 
-注册要两侧各来一次——宿主侧 `RxDB.repository(name, config, scope)`
-（[`RxDBPluginGraph.install()`](../../../packages/rx-plugin-graph/src/plugin.ts) 是现成先例），
+注册要两侧各来一次——宿主侧 `AiaoRx.repository(name, config, scope)`
+（[`AiaoRxPluginGraph.install()`](../../../packages/rx-plugin-graph/src/plugin.ts) 是现成先例），
 适配器侧 `this.repository('TreeRepository', SqliteTreeRepository)`。
 
 **策略轴**决定 `Repository.primary$` 背后接哪个读写引擎，**不改公开面**。入口是 `@Entity({ sync: { type } })`，
@@ -186,16 +186,16 @@ export class QueryCacheRepository<T extends EntityBaseType = EntityBaseType> {
 未来新增的策略轴成员按 `*Engine` 命名，门面轴成员按 `*Repository` 命名，一个名字只属于一条轴。
 
 **门面轴对插件开放（阶段 A 交付）。** 注册 API（graph 插件是先例）之外，两处类型也向插件开放：
-`@Entity({ repository })` 取 `RxDBRepositoryName`，`EntityMetadataFeatures` 只留索引签名，
+`@Entity({ repository })` 取 `AiaoRxRepositoryName`，`EntityMetadataFeatures` 只留索引签名，
 `tree` / `graph` 都由插件用 `declare module` 挂上来。做法照抄
-[`RxDBAdapters`](../../../packages/rx/src/rx-adapter.ts)：
+[`AiaoRxAdapters`](../../../packages/rx/src/rx-adapter.ts)：
 
 ```ts
-export interface RxDBAdapters {}
-export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
+export interface AiaoRxAdapters {}
+export type AiaoRxAdapterName = keyof AiaoRxAdapters | (string & {});
 ```
 
-`RxDBRepositories {}` + `RxDBRepositoryName` 与它同构。这一步**不搬任何运行时代码**，
+`AiaoRxRepositories {}` + `AiaoRxRepositoryName` 与它同构。这一步**不搬任何运行时代码**，
 却是阶段 E 把 `TreeRepository` 搬出核心的前置——`features.tree` 要能跟着插件走，
 首先得有一条插件能往里写的路。
 
@@ -203,9 +203,9 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 ### In Scope
 
-- 把上表判定为「拆」的子系统外移为独立包，经 `IRxDBPlugin` + `install(scope)` 安装
-- 门面轴注册表类型化（`RxDBRepositories` / `RxDBRepositoryName`）与网关原地作用域化（阶段 A）
-- 系统表判定：`RxDBBranch` / `RxDBChange` / `RxDBSync` 是 changelog 原语，**留在核心**照常由 `SchemaManager.init()` 建表（见「必须留在核心」）
+- 把上表判定为「拆」的子系统外移为独立包，经 `IAiaoRxPlugin` + `install(scope)` 安装
+- 门面轴注册表类型化（`AiaoRxRepositories` / `AiaoRxRepositoryName`）与网关原地作用域化（阶段 A）
+- 系统表判定：`AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync` 是 changelog 原语，**留在核心**照常由 `SchemaManager.init()` 建表（见「必须留在核心」）
 - 三框架绑定与 DevTools 随之调整，保持 Angular / React / Vue API 对称
 - 每阶段更新 `requirements/api-baseline/` 基线与迁移文档
 
@@ -239,12 +239,12 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 ### 阶段 A
 
-| #   | 前置条件               | 操作                                     | 预期结果                                                                                          | 状态 |
-| --- | ---------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| A1  | 装 `rx-plugin-graph`   | 在 `@Entity({ repository: … })` 处取补全 | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
-| A2  | 声明一个未注册的仓储名 | `init()`                                 | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏       | ✅   |
-| A3  | `multiInstance` 未关闭 | `disconnectAll()`                        | 网关经连接作用域逆序释放；`RxDB.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                   | ✅   |
-| A4  | 阶段 A 完成            | 核对 `requirements/api-baseline/rx.json` | 零运行时代码迁出核心；基线只新增 `RxDBRepositories` / `RxDBRepositoryName`，无删除项（非破坏性）  | ✅   |
+| #   | 前置条件               | 操作                                     | 预期结果                                                                                             | 状态 |
+| --- | ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---- |
+| A1  | 装 `rx-plugin-graph`   | 在 `@Entity({ repository: … })` 处取补全 | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合    | ✅   |
+| A2  | 声明一个未注册的仓储名 | `init()`                                 | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏          | ✅   |
+| A3  | `multiInstance` 未关闭 | `disconnectAll()`                        | 网关经连接作用域逆序释放；`AiaoRx.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                    | ✅   |
+| A4  | 阶段 A 完成            | 核对 `requirements/api-baseline/rx.json` | 零运行时代码迁出核心；基线只新增 `AiaoRxRepositories` / `AiaoRxRepositoryName`，无删除项（非破坏性） | ✅   |
 
 ### 阶段 B
 
@@ -261,33 +261,33 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 ### 阶段 C
 
-| #   | 前置条件                           | 操作                       | 预期结果                                                                                                                                                                                          | 状态 |
-| --- | ---------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| C1  | 插件 X 声明 `inject: ['plugin:y']` | `init()`                   | Y 进入 `active` 后 X 才安装；Y 缺席时 X 停在等待态并 warn，`connect()` 不挂起                                                                                                                     | ✅   |
-| C2  | 未装 history 插件                  | `connect()`                | `versionManager` 槽位不存在、历史 / 分支 API 不可达；本地 CRUD 与「触发器 → `handle_rxdb_change` → `QueryManager`」增量链路照常；`RxDBBranch` / `RxDBChange` 系统表照建（changelog 原语，留核心） | ✅   |
-| C3  | 装 history 插件                    | 写入后 `undo()` / `redo()` | 行为与外移前一致（复用 US-301 / US-302 / US-307 测试）                                                                                                                                            | ✅   |
-| C4  | 装 history 插件                    | 建分支、切分支、合并分支   | 行为与外移前一致（复用 US-305 / US-308 测试）                                                                                                                                                     | ✅   |
-| C5  | 未装 history 插件                  | 访问 `rxdb.versionManager` | 运行期读到 `undefined` 而非半截对象；类型上该槽位由插件 `declare module` 合并而来——注意 TS 的模块增强是**程序级**的，编译单元里任何一处导入插件，整个程序都看得见它                               | ✅   |
-| C6  | 三框架 demo                        | 撤销重做 UI 操作           | Angular / React / Vue 三端 API 与行为对称                                                                                                                                                         | ✅   |
+| #   | 前置条件                           | 操作                       | 预期结果                                                                                                                                                                                              | 状态 |
+| --- | ---------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| C1  | 插件 X 声明 `inject: ['plugin:y']` | `init()`                   | Y 进入 `active` 后 X 才安装；Y 缺席时 X 停在等待态并 warn，`connect()` 不挂起                                                                                                                         | ✅   |
+| C2  | 未装 history 插件                  | `connect()`                | `versionManager` 槽位不存在、历史 / 分支 API 不可达；本地 CRUD 与「触发器 → `handle_rxdb_change` → `QueryManager`」增量链路照常；`AiaoRxBranch` / `AiaoRxChange` 系统表照建（changelog 原语，留核心） | ✅   |
+| C3  | 装 history 插件                    | 写入后 `undo()` / `redo()` | 行为与外移前一致（复用 US-301 / US-302 / US-307 测试）                                                                                                                                                | ✅   |
+| C4  | 装 history 插件                    | 建分支、切分支、合并分支   | 行为与外移前一致（复用 US-305 / US-308 测试）                                                                                                                                                         | ✅   |
+| C5  | 未装 history 插件                  | 访问 `rx.versionManager`   | 运行期读到 `undefined` 而非半截对象；类型上该槽位由插件 `declare module` 合并而来——注意 TS 的模块增强是**程序级**的，编译单元里任何一处导入插件，整个程序都看得见它                                   | ✅   |
+| C6  | 三框架 demo                        | 撤销重做 UI 操作           | Angular / React / Vue 三端 API 与行为对称                                                                                                                                                             | ✅   |
 
 **测试数**：`rx` 98 文件 / 1,952 条，`rx-plugin-history` 47 文件 / 683 条，
 合计 2,635 ≥ 搬迁前 `rx` 的 2,585（C3 / C4 判据）。
 
 ### 阶段 D
 
-| #   | 前置条件                                        | 操作                            | 预期结果                                                                                                                     | 状态 |
-| --- | ----------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---- |
-| D1  | 装 sync 插件（其 `inject` 含 `plugin:history`） | `push()` / `pull()` / `sync()`  | 行为与外移前一致（复用现有 push/pull 契约测试）                                                                              | ✅   |
-| D2  | 未装 sync 插件、只配 local                      | `connect()`                     | `reachability` 不往 `globalThis` 挂监听（`watch()` 引用计数，无订阅者时零监听）；`RxDBSync` 表照建（changelog 原语，留核心） | ✅   |
-| D3  | 核心 `Repository`                               | 构造 QueryCache 主仓储          | 核心不再值导入 `pendingQueryCacheWriteIds`——待提交写的查询改由插件注入                                                       | ✅   |
-| D4  | 装 sync 插件                                    | 断网后恢复                      | 退避重放与 `syncState` 面板数字与外移前一致                                                                                  | ✅   |
-| D5  | 装 sync + querycache 插件                       | QueryCache 实体离线写、恢复联网 | `flushQueryCacheOutbox` 由 sync 插件驱动，水位线仍是 `RxDBSync.lastPushedChangeId`，与 push 共用                             | ✅   |
-| D6  | 装 sync、未装 querycache，无 QueryCache 实体    | `connect()`                     | 正常运行——两包间连类型边都没有（`QueryCacheRemoteAdapter` 由核心导出，各自从 `@aiao/rx` 取），不产生 `inject` 运行期依赖     | ✅   |
+| #   | 前置条件                                        | 操作                            | 预期结果                                                                                                                       | 状态 |
+| --- | ----------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| D1  | 装 sync 插件（其 `inject` 含 `plugin:history`） | `push()` / `pull()` / `sync()`  | 行为与外移前一致（复用现有 push/pull 契约测试）                                                                                | ✅   |
+| D2  | 未装 sync 插件、只配 local                      | `connect()`                     | `reachability` 不往 `globalThis` 挂监听（`watch()` 引用计数，无订阅者时零监听）；`AiaoRxSync` 表照建（changelog 原语，留核心） | ✅   |
+| D3  | 核心 `Repository`                               | 构造 QueryCache 主仓储          | 核心不再值导入 `pendingQueryCacheWriteIds`——待提交写的查询改由插件注入                                                         | ✅   |
+| D4  | 装 sync 插件                                    | 断网后恢复                      | 退避重放与 `syncState` 面板数字与外移前一致                                                                                    | ✅   |
+| D5  | 装 sync + querycache 插件                       | QueryCache 实体离线写、恢复联网 | `flushQueryCacheOutbox` 由 sync 插件驱动，水位线仍是 `AiaoRxSync.lastPushedChangeId`，与 push 共用                             | ✅   |
+| D6  | 装 sync、未装 querycache，无 QueryCache 实体    | `connect()`                     | 正常运行——两包间连类型边都没有（`QueryCacheRemoteAdapter` 由核心导出，各自从 `@aiao/rx` 取），不产生 `inject` 运行期依赖       | ✅   |
 
 **`SyncType.QueryCache` 实体需要三个插件**：`rx-plugin-querycache`（读引擎）+
 `rx-plugin-sync`（出站队列）。`QueryCacheOutboxProvider` 槽位不能缺席退化成空集（空集的含义是
 「没有任何 id 被离线写占着」，对账会把每条离线写当孤儿删掉），核心因此在 `connect()` 直接抛
-`RxDBMissingPluginError`；而 sync 插件 `inject` 历史插件，实到是三个。
+`AiaoRxMissingPluginError`；而 sync 插件 `inject` 历史插件，实到是三个。
 
 **测试数**：`rx` 97 文件 / 1,930 条，`rx-plugin-history` 22 文件 / 316 条，
 `rx-plugin-sync` 32 文件 / 423 条，合计 2,669 ≥ 阶段 C 收尾时的 2,635。
@@ -302,12 +302,12 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 ### 阶段 E
 
-| #   | 前置条件                     | 操作                   | 预期结果                                                                         | 状态 |
-| --- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------------- | ---- |
-| E1  | 装 tree 插件                 | `@TreeEntity` 增删改查 | 行为与外移前一致（复用 US-010 测试）                                             | ✅   |
-| E2  | 未装 tree 插件               | 声明 `@TreeEntity`     | 注册阶段抛错点名缺失插件                                                         | ✅   |
-| E3  | 各适配器的 `*TreeRepository` | 经插件注册路径装配     | 六个适配器均不需为此改公开 API                                                   | ✅   |
-| E4  | 未装 tree 插件               | `connect()` 并建系统表 | `RxDBBranch` 建表成功——它已不是树实体；`EntityMetadataFeatures.tree?` 已随插件走 | ✅   |
+| #   | 前置条件                     | 操作                   | 预期结果                                                                           | 状态 |
+| --- | ---------------------------- | ---------------------- | ---------------------------------------------------------------------------------- | ---- |
+| E1  | 装 tree 插件                 | `@TreeEntity` 增删改查 | 行为与外移前一致（复用 US-010 测试）                                               | ✅   |
+| E2  | 未装 tree 插件               | 声明 `@TreeEntity`     | 注册阶段抛错点名缺失插件                                                           | ✅   |
+| E3  | 各适配器的 `*TreeRepository` | 经插件注册路径装配     | 六个适配器均不需为此改公开 API                                                     | ✅   |
+| E4  | 未装 tree 插件               | `connect()` 并建系统表 | `AiaoRxBranch` 建表成功——它已不是树实体；`EntityMetadataFeatures.tree?` 已随插件走 | ✅   |
 
 **E3 的判据是零 diff**：`pnpm audit:api-surface:update` 后，六个适配器的基线文件
 （`rx-adapter-{pglite,sqlite-core,sqlite,sqliteai,supabase,wa-sqlite}.json`）
@@ -349,7 +349,7 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 插件另补 5 份新 spec（10 条）——含 AC E2 的
 [`missing-plugin-error.browser.spec.ts`](../../../packages/rx-plugin-tree/src/__tests__/contracts/missing-plugin-error.browser.spec.ts)：
 只装核心声明 `@TreeEntity` 时 `init()` 同步抛错，消息三段齐全（缺哪个名字 / 现有哪些名字 /
-下一步 `rxdb.use(...)`），且**不点名任何插件包**。合计 15 文件 / 231 条。
+下一步 `rx.use(...)`），且**不点名任何插件包**。合计 15 文件 / 231 条。
 三框架插件包各 4 个 hook、三端同名同形。
 
 **覆盖率**：`rx` 92.57 / 90.08 / 92.58 / 93.59（四项 ≥ 90 核心门禁），
@@ -365,11 +365,11 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
 
 可用的形状：`inject: ['plugin:history']` 让 sync 插件等到 history 插件**装好**（不只是注册）
 才开始安装；释放走逆拓扑序，sync 先于 history 撤销；同层内仍是 `use()` 的逆序。依赖成环与名字
-歧义在 `use()` 同步抛 `RxDBPluginDependencyCycleError` / `RxDBPluginAmbiguousDependencyError`，
+歧义在 `use()` 同步抛 `AiaoRxPluginDependencyCycleError` / `AiaoRxPluginAmbiguousDependencyError`，
 不进半装状态。用法见[插件作者文档](../../../website/docs/plugins/authoring.md)，
 契约见 US-015 的 INV-1～7 与 D3 / D4。
-注意 `rxdb.init()` 是同步的：`inject` 把安装推迟到提供方就绪后，`init()` 返回时安装可能尚未落地——
-等待插件就绪的公开结算点是 `await rxdb.connect(<adapterName>)`，它对已连接的适配器同样有效，
+注意 `rx.init()` 是同步的：`inject` 把安装推迟到提供方就绪后，`init()` 返回时安装可能尚未落地——
+等待插件就绪的公开结算点是 `await rx.connect(<adapterName>)`，它对已连接的适配器同样有效，
 会重跑插件等待。
 
 ### 排序能力不挂在树接口下
@@ -384,31 +384,31 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
 **机制已经就绪的部分**（不需要新原语，照抄现有插件的做法即可）：
 
 - **插件可注册实体**：`LIVE_BEHAVIOUR_CONFIG_KEYS`（`rx.types.ts`）含 `entities` / `migrations`（另有 `syncOverrides`），
-  配置冻结时整棵跳过这些项，所以插件能在 `install(scope)` 里往 `rxdb.config.entities` 推类并登记撤销。
-  `RxDBPluginStorage.install()` 的 `'storage:entity'` 条目就是现成先例。
-- **插件可注册仓储实现**：`RxDB.repository(name, config, scope)` 第三个形参接作用域。
+  配置冻结时整棵跳过这些项，所以插件能在 `install(scope)` 里往 `rx.config.entities` 推类并登记撤销。
+  `AiaoRxPluginStorage.install()` 的 `'storage:entity'` 条目就是现成先例。
+- **插件可注册仓储实现**：`AiaoRx.repository(name, config, scope)` 第三个形参接作用域。
   `TreeRepository` 由 `@aiao/rx-plugin-tree` 的 `install()` 经这个 API 注册（阶段 E 把调用方从
   `EntityManager` 换成了插件）。
-- **安装时序**：`RxDB.init()` 里 `#install_plugin()` 排在 `schemaManager.init()` **之前**，
+- **安装时序**：`AiaoRx.init()` 里 `#install_plugin()` 排在 `schemaManager.init()` **之前**，
   所以插件推进去的实体赶得上建表。
 
 **必须留在核心的部分**：
 
-- **changelog 原语与三张系统表**：写入是适配器责任而非上层责任——`IRxDBAdapter.transaction()`
-  的 `localChanges` / `disableTriggers` 形参、`getRxDBChangeSequence()`、以及 sqlite-core 的
-  `WATCH_TABLES` 都已把 `RxDBChange` 写进适配器契约；changelog 触发器无条件写 `branchId`，
-  `RxDBChange.branch` 是真实外键（`rx-adapter-sqlite-core` 的 `trigger_sql.ts` /
+- **changelog 原语与三张系统表**：写入是适配器责任而非上层责任——`IAiaoRxAdapter.transaction()`
+  的 `localChanges` / `disableTriggers` 形参、`getAiaoRxChangeSequence()`、以及 sqlite-core 的
+  `WATCH_TABLES` 都已把 `AiaoRxChange` 写进适配器契约；changelog 触发器无条件写 `branchId`，
+  `AiaoRxChange.branch` 是真实外键（`rx-adapter-sqlite-core` 的 `trigger_sql.ts` /
   `create_table_sql.ts`），没有分支表就建不出变更表。本故事搬的是**消费者**（历史、撤销、
   分支、推拉、冲突解决、QueryCache 出站），原语与表结构留在 `@aiao/rx` + 适配器：
-  `RxDBBranch` / `RxDBChange` / `RxDBSync` 三张系统表照建，
+  `AiaoRxBranch` / `AiaoRxChange` / `AiaoRxSync` 三张系统表照建，
   [`system/system-repositories.ts`](../../../packages/rx/src/system/system-repositories.ts)
   （`getLocalSystemRepositories` / `getRemoteSystemRepositories` / `getCurrentBranch` /
   `resolve_current_branch`）与 `sync-contract/`（冲突模型、变更编解码、「哪些仓储可推」的判定）
   随之留核心。
-- **`SyncStateHub`**：留核心（三框架 `useSyncState` 绑 `rxdb.syncState`），插件经
+- **`SyncStateHub`**：留核心（三框架 `useSyncState` 绑 `rx.syncState`），插件经
   `install(scope)` 接上 `bindPushableCount(source$)` / `requestPullableRefresh()` /
   `bindPullableRefresh(fn)` 回填数字，作用域释放时退订。
-- **可达性监视器**：`ReachabilityMonitor` 留核心（`RxDBAdapterSupabase` 与核心 `Repository`
+- **可达性监视器**：`ReachabilityMonitor` 留核心（`AiaoRxAdapterSupabase` 与核心 `Repository`
   都在消费它），监听由 `watch()` 开、`release()` 关，按引用计数，计数归零即摘干净；插件经
   `scope.acquire(...)` 持有。
 - **`SyncType` 与 `SyncOptions` 闭合**：策略轴没有注册表，枚举成员与联合分支都写死在核心——
@@ -421,8 +421,8 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
   构造里那处分支无从判定。代价是核心保留一个指向「可能没装的插件」的枚举值——B3 那条运行期报错
   就是为它准备的。
 
-- **五个 QueryCache 适配器原语**：`RxDBAdapterLocalBase` 上的 `getMetadataByIds` / `upsertMany` /
-  `deleteByIds` 与 `RxDBAdapterRemoteBase` 上的 `fetchMetadata` / `findByIds` 全是抽象成员——
+- **五个 QueryCache 适配器原语**：`AiaoRxAdapterLocalBase` 上的 `getMetadataByIds` / `upsertMany` /
+  `deleteByIds` 与 `AiaoRxAdapterRemoteBase` 上的 `fetchMetadata` / `findByIds` 全是抽象成员——
 
   ```ts
   abstract fetchMetadata(entityName: string, query: RuleGroup<unknown>): Observable<QueryCacheEntityMetadata[]>;
@@ -431,7 +431,7 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
   与 changelog 原语同一性质，属适配器契约。因此 B1「依赖图里没有 QueryCache」能过，但**六个适配器
   仍要实现这五个方法**，适配器侧的包体不因阶段 B 变小。
 
-**归属（两处）**：[`RxDBAdapterHttp`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)
+**归属（两处）**：[`AiaoRxAdapterHttp`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)
 v1 只服务一种同步类型（拒绝原因见 [`errors.ts`](../../../packages/rx-adapter-http/src/errors.ts)）——
 
 ```ts
@@ -440,7 +440,7 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 
 **两处都不动**：
 
-- `rx-adapter-http` 留在适配器序列。它实现的是 `RxDBAdapterRemoteBase` 的 `fetchMetadata` /
+- `rx-adapter-http` 留在适配器序列。它实现的是 `AiaoRxAdapterRemoteBase` 的 `fetchMetadata` /
   `findByIds` 两个 abstract 原语，按本故事「搬走的是消费者，不是原语」的规则属适配器契约；
   它对 `QueryCacheRepository` / `query-cache-primary` / `query-cache-sync-memo` 零 import
   （只有上面那句文案提到 `SyncType.QueryCache`），搬走不减任何一条边。
@@ -454,14 +454,14 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
   阶段 D 后 457），阶段 B 起每个阶段都会动基线，
   且按 [versioning-policy.md](../../versioning-policy.md) 属破坏性变更（阶段 A 例外，只增不删）；
 - 三框架绑定**不直接**引用 `versionManager`（`rx-angular` / `rx-react` / `rx-vue`
-  的源码里零命中）——`useSyncState` 绑的 `rxdb.syncState` 没动：Hub 留核心、插件只回填数字；
+  的源码里零命中）——`useSyncState` 绑的 `rx.syncState` 没动：Hub 留核心、插件只回填数字；
 - `rx-devtools` 的 `connector.ts` 与 `rx/database-provider.ts` 读 `versionManager`，
-  经 `DevToolsRxDB.versionManager` 可选成员 + 手写的 `DevToolsVersionManager` 接口
+  经 `DevToolsAiaoRx.versionManager` 可选成员 + 手写的 `DevToolsVersionManager` 接口
   （见 `requirements/api-baseline/rx-devtools.json`）；DevTools 读的三个分支操作全在历史半区，
   不依赖同步半区；
 - demo 应用（`dev-rx-angular` / `dev-rx-supabase` / `dev-rx-electron` 的 branch-manager
-  与 todo 页）直接调 `versionManager`，是改造的实际验收面。推拉 API 现位于 `rxdb.syncManager`
-  （撤销重做 / 分支 / 计数流留 `rxdb.versionManager`）。
+  与 todo 页）直接调 `versionManager`，是改造的实际验收面。推拉 API 现位于 `rx.syncManager`
+  （撤销重做 / 分支 / 计数流留 `rx.versionManager`）。
 - 适配器包的 `typecheck` 只跑 `tsc --build tsconfig.lib.json --emitDeclarationOnly`，不覆盖
   `*.spec.ts`——构造函数改签名这类破坏在 `typecheck` 上一声不响，全量测试才暴露。
 

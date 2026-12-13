@@ -33,22 +33,22 @@ PGlite supports several storage options:
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 
-rxdb.adapter('pglite', async db => {
+rx.adapter('pglite', async db => {
   const pg = await PGlite.create({ dataDir: `idb://rxdb-${db.dbName}` });
-  return new RxDBAdapterPGlite(db, pg);
+  return new AiaoRxAdapterPGlite(db, pg);
 });
 
-await rxdb.connect('pglite');
+await rx.connect('pglite');
 ```
 
 ### In-memory mode
@@ -122,7 +122,7 @@ const settings = await firstValueFrom(
 
 ### 3. Full-text search
 
-PGlite natively supports PostgreSQL's `tsvector` / GIN indexes; the current rxdb metadata API does not directly expose these extension fields yet, so create the indexes yourself through raw SQL. For full-text search on structured fields, prefer [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md): this adapter supports it (pg-tsvector backend); in the SQLite family, sqlite-wasm / sqlite / sqliteai are compatible (FTS5 backend), while wa-sqlite and the mini-program adapter are not yet allowlisted.
+PGlite natively supports PostgreSQL's `tsvector` / GIN indexes; the current AiaoRX metadata API does not directly expose these extension fields yet, so create the indexes yourself through raw SQL. For full-text search on structured fields, prefer [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md): this adapter supports it (pg-tsvector backend); in the SQLite family, sqlite-wasm / sqlite / sqliteai are compatible (FTS5 backend), while wa-sqlite and the mini-program adapter are not yet allowlisted.
 
 ### 4. Array types
 
@@ -156,14 +156,14 @@ PGlite supports full ACID transactions (the correct entry point is the adapter's
 ```typescript
 import type { TransactionExecutor } from '@aiao/rx';
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   // Hold the executor to be "inside the transaction"
   const todoRepo = executor.getRepository(Todo);
   // Repositories accept entity instances only, not plain objects
-  await todoRepo.create(rxdb.entityManager.instantiate(Todo, { title: 'Task 1' }));
-  await todoRepo.create(rxdb.entityManager.instantiate(Todo, { title: 'Task 2' }));
+  await todoRepo.create(rx.entityManager.instantiate(Todo, { title: 'Task 1' }));
+  await todoRepo.create(rx.entityManager.instantiate(Todo, { title: 'Task 2' }));
 
   // await new Todo().save(); // ❌ falls back to the adapter queue and hangs forever
 });
@@ -197,9 +197,9 @@ Create database views (DDL issued through the adapter's exposed `writeQuery()`):
 
 ```typescript
 // Run after the adapter is initialized
-await rxdb.connect('pglite');
+await rx.connect('pglite');
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 // Create a view
 await adapter.writeQuery(`
@@ -236,7 +236,7 @@ export class Todo extends EntityBase {
 Analyze queries with EXPLAIN (issued through the adapter's exposed `query()`):
 
 ```typescript
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 const result = await adapter.query(`
   EXPLAIN ANALYZE
@@ -256,12 +256,12 @@ Use transactions for batch operations:
 ```typescript
 import type { TransactionExecutor } from '@aiao/rx';
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const todoRepo = executor.getRepository(Todo);
   for (const item of largeDataSet) {
-    await todoRepo.create(rxdb.entityManager.instantiate(Todo, { title: item.title }));
+    await todoRepo.create(rx.entityManager.instantiate(Todo, { title: item.title }));
   }
 });
 ```
@@ -274,13 +274,13 @@ PGlite runs in the browser and needs no traditional connection pool, but the ins
 // Singleton pattern
 let pgliteInstance: PGlite;
 
-rxdb.adapter('pglite', async db => {
+rx.adapter('pglite', async db => {
   if (!pgliteInstance) {
     pgliteInstance = await PGlite.create({
       dataDir: `idb://rxdb-${db.dbName}`
     });
   }
-  return new RxDBAdapterPGlite(db, pgliteInstance);
+  return new AiaoRxAdapterPGlite(db, pgliteInstance);
 });
 ```
 
@@ -370,11 +370,11 @@ AiaoRX has no whole-database export/import API. The data-preserving migration pa
 import { firstValueFrom } from 'rxjs';
 
 // 1. Keep the old SQLite connection and read all the data
-const sqliteRxdb = /* the existing SQLite RxDB instance */;
+const sqliteAiaoRx = /* the existing SQLite AiaoRx instance */;
 const todos = await firstValueFrom(Todo.find({}));
 
 // 2. Create a PGlite instance (new dbName, so the two underlying stores do not overwrite each other)
-const pgliteRxdb = new RxDB({
+const pgliteAiaoRx = new AiaoRx({
   dbName: 'myapp-pglite',
   entities: [Todo],
   sync: {
@@ -383,14 +383,14 @@ const pgliteRxdb = new RxDB({
   }
 });
 
-pgliteRxdb.adapter('pglite', async db => {
+pgliteAiaoRx.adapter('pglite', async db => {
   const pg = await PGlite.create({
     dataDir: `idb://rxdb-${db.dbName}`
   });
-  return new RxDBAdapterPGlite(db, pg);
+  return new AiaoRxAdapterPGlite(db, pg);
 });
 
-await pgliteRxdb.connect('pglite');
+await pgliteAiaoRx.connect('pglite');
 
 // 3. Write into the target database
 for (const todo of todos) {
@@ -400,14 +400,14 @@ for (const todo of todos) {
 }
 
 // 4. Disconnect the old database after verifying the counts match
-await sqliteRxdb.disconnect('wa-sqlite');
+await sqliteAiaoRx.disconnect('wa-sqlite');
 ```
 
 ## Complete example
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 // Define the entity
@@ -429,7 +429,7 @@ export class Todo extends EntityBase {}
 
 // Initialize the database
 async function initDatabase() {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'todo-app',
     entities: [Todo],
     sync: {
@@ -439,24 +439,24 @@ async function initDatabase() {
   });
 
   // Register the PGlite adapter
-  rxdb.adapter('pglite', async db => {
+  rx.adapter('pglite', async db => {
     const pg = await PGlite.create({
       dataDir: `idb://rxdb-${db.dbName}`,
       debug: process.env.NODE_ENV === 'development'
     });
 
-    return new RxDBAdapterPGlite(db, pg);
+    return new AiaoRxAdapterPGlite(db, pg);
   });
 
   // Connect the database
-  await rxdb.connect('pglite');
+  await rx.connect('pglite');
 
-  return rxdb;
+  return rx;
 }
 
 // Use the database
 async function main() {
-  const rxdb = await initDatabase();
+  const rx = await initDatabase();
 
   // Create a todo
   const todo = new Todo();

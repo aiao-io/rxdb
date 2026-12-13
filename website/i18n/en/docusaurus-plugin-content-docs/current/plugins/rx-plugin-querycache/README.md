@@ -12,15 +12,15 @@ The `SyncType.QueryCache` value and the primitive contracts adapters implement (
 npm install @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
-The QueryCache **write** path depends on the outbound queue provided by `@aiao/rx-plugin-sync`, and the sync plugin declares `inject: ['plugin:history']`. Missing any of the three plugin packages makes `connect()` throw `RxDBMissingPluginError`.
+The QueryCache **write** path depends on the outbound queue provided by `@aiao/rx-plugin-sync`, and the sync plugin declares `inject: ['plugin:history']`. Missing any of the three plugin packages makes `connect()` throw `AiaoRxMissingPluginError`.
 
 ## Usage
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
 @Entity({
   name: 'CachedProduct',
@@ -35,23 +35,23 @@ class CachedProduct extends EntityBase {
   title!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'shop',
   entities: [CachedProduct],
   sync: { type: SyncType.None, local: { adapter: 'sqlite' } }
 });
-rxdb.adapter('sqlite' /* … */).adapter('supabase' /* … */);
+rx.adapter('sqlite' /* … */).adapter('supabase' /* … */);
 
 // Pass the factory functions themselves, do not call them. Registration order is free — the host honors `inject` so history installs before sync
-rxdb.use(rxDBPluginHistory);
-rxdb.use(rxDBPluginSync);
-rxdb.use(rxDBPluginQueryCache);
+rx.use(aiaoRxPluginHistory);
+rx.use(aiaoRxPluginSync);
+rx.use(aiaoRxPluginQueryCache);
 
-await rxdb.connect('sqlite');
-rxdb.init();
+await rx.connect('sqlite');
+rx.init();
 ```
 
-When any `use()` is missing, `connect()` throws `RxDBMissingPluginError` with a message naming which entity declared `SyncType.QueryCache` and which package to install. `connect()` checks two slots — the read engine (this package) and the outbound queue (the sync plugin), so installing only this package also fails. It does **not** degrade to a local read — after a silent degradation, callers would see "the remote has no such row" instead of a failure, which is much harder to debug.
+When any `use()` is missing, `connect()` throws `AiaoRxMissingPluginError` with a message naming which entity declared `SyncType.QueryCache` and which package to install. `connect()` checks two slots — the read engine (this package) and the outbound queue (the sync plugin), so installing only this package also fails. It does **not** degrade to a local read — after a silent degradation, callers would see "the remote has no such row" instead of a failure, which is much harder to debug.
 
 ## Cache semantics
 
@@ -61,7 +61,7 @@ When any `use()` is missing, `connect()` throws `RxDBMissingPluginError` with a 
 - **Offline**: when the remote is unreachable, reads fall back to the local cache; writes land locally and enter the outbound queue, replayed by `@aiao/rx-plugin-sync`'s write-back path after recovery.
 - **Entity identity**: remote resources and the local cache table are located by `@aiao/rx-plugin-sync`'s `queryCacheEntityIdentifier` (`public` uses the bare entity name, other namespaces are written `namespace:entity`); online reads/writes and offline replay use the same identifier.
 - **Write acknowledgment order**: acknowledgments for several writes to the same row may arrive out of order. Cache writes are judged by send order — when a later-sent write (including offline writes) has already landed in the cache, a late acknowledgment is still returned to the caller but no longer written locally. The local cache reflects the last write that was sent; drift caused by the server executing in a different order than sent converges on the next read sync via remote metadata.
-- **The cache is a disposable projection**: cache writes and orphan cleanup do not enter the change log, and do not interact with the versioned write path of `SyncType.Full`. Mixing both entity kinds in one `saveMany()` batch is rejected (`RxDBMixedVersionedCacheTransactionError`); split the batches.
+- **The cache is a disposable projection**: cache writes and orphan cleanup do not enter the change log, and do not interact with the versioned write path of `SyncType.Full`. Mixing both entity kinds in one `saveMany()` batch is rejected (`AiaoRxMixedVersionedCacheTransactionError`); split the batches.
 
 ## Remote contract and invalidation reporting
 
@@ -69,13 +69,13 @@ When any `use()` is missing, `connect()` throws `RxDBMissingPluginError` with a 
 
 QueryCache pulls land through **raw SQL writes that bypass the repository** (`upsertMany`); the entity's `default` does not participate. Therefore every row the remote returns must carry **all non-null columns of the local table** — including the framework columns `createdAt` / `updatedAt` declared by `EntityBase`. `id`, `updatedAt`, and business fields alone are not enough:
 
-- Missing non-null columns → `RxDBQueryCacheRowContractError` before landing, with a message naming the entity and the missing columns; **not a single row of the batch lands**, leaving no half-batch dirty data (validation runs outside the transaction).
+- Missing non-null columns → `AiaoRxQueryCacheRowContractError` before landing, with a message naming the entity and the missing columns; **not a single row of the batch lands**, leaving no half-batch dirty data (validation runs outside the transaction).
 - Extra columns the local table does not have do not error (they are filtered by existing logic); a heterogeneous row set within a batch (first row has `tag`, second does not) is also judged as missing columns.
 - The contract holds for **all** QueryCache remotes (HTTP, Supabase views, and self-built services all share the same landing path) — it is not HTTP-specific; local defaults are not backfilled — a `createdAt` patched in place would be this machine's pull time, and two machines pulling the same row would get different values.
 
 ### The PGlite half's contract differences (US-024)
 
-The two local row-cache backends (`rx-adapter-sqlite-core` and `rx-adapter-pglite`) **judge by their own table DDL rules**, each with its own error class but the same `name` of `'RxDBQueryCacheRowContractError'` and the same message skeleton (cross-backend recognition uses `name`). Two deliberate divergences:
+The two local row-cache backends (`rx-adapter-sqlite-core` and `rx-adapter-pglite`) **judge by their own table DDL rules**, each with its own error class but the same `name` of `'AiaoRxQueryCacheRowContractError'` and the same message skeleton (cross-backend recognition uses `name`). Two deliberate divergences:
 
 | Case                                              | SQLite family                                           | PGlite                                                                |
 | ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -92,7 +92,7 @@ The two local row-cache backends (`rx-adapter-sqlite-core` and `rx-adapter-pglit
 For live queries to follow remote changes by themselves, use core's invalidation reporting entry:
 
 ```typescript
-rxdb.invalidateRemoteEntity('recipe'); // entity name; namespace defaults to 'public'
+rx.invalidateRemoteEntity('recipe'); // entity name; namespace defaults to 'public'
 ```
 
 - **Granularity is the whole entity**, propagated to dependent relation queries through the existing `depEntityTypeMap` / `relationEntityTypes`; the signature has **no place for row data** — the notification only says "it changed", not "what it became"; the authoritative value is decided by `fetchMetadata` on the rerun.
@@ -104,7 +104,7 @@ rxdb.invalidateRemoteEntity('recipe'); // entity name; namespace defaults to 'pu
 
 ## Connection epochs
 
-The plugin declares `lifecycle: 'scoped'`; its only host mutation — filling the engine factory into the `rxdb.queryCacheEngine()` slot — is registered on the scope received by `install(scope)` and revoked with the scope on `disconnectAll()`; the host never calls `destroy()`. A new `connect()` installs a brand-new factory instead of reviving the previous epoch's.
+The plugin declares `lifecycle: 'scoped'`; its only host mutation — filling the engine factory into the `rx.queryCacheEngine()` slot — is registered on the scope received by `install(scope)` and revoked with the scope on `disconnectAll()`; the host never calls `destroy()`. A new `connect()` installs a brand-new factory instead of reviving the previous epoch's.
 
 ## Migration
 

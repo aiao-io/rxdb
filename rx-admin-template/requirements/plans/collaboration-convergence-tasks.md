@@ -23,7 +23,7 @@
 
 ```text
 三端应用
-  ├─ 团队库（RxDB + working-tree，ADMIN-US-221 之前为现有 IndexedDB 任务存储）
+  ├─ 团队库（AiaoRX + working-tree，ADMIN-US-221 之前为现有 IndexedDB 任务存储）
   ├─ Supabase JS：会话 · RLS 分页读取 · Realtime Broadcast 失效通知 · Realtime Presence
   └─ 命令入口（唯一写路径）：Edge Function，或等价的 Node 服务
         └─ 纯 TypeScript 领域引擎（裁决规则与测试不变）

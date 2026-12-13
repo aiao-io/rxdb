@@ -41,7 +41,7 @@ Aiao 遵循 [semver 2.0](https://semver.org/lang/zh-CN/)：`主版本.次版本.
 
 ```typescript
 /**
- * @deprecated 保留仅为不破坏导出面：它既不在 {@link RxDBEventMap} 里，全仓也没有任何派发点，
+ * @deprecated 保留仅为不破坏导出面：它既不在 {@link AiaoRxEventMap} 里，全仓也没有任何派发点，
  * 订阅它永远收不到东西。要感知远端变化请用 {@link REMOTE_ENTITY_INVALIDATED_EVENT}。
  */
 export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;

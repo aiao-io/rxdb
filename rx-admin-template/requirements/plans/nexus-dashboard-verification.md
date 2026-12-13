@@ -46,7 +46,7 @@ NX_NO_CLOUD=true pnpm nx run-many -p rx-admin-template-angular rx-admin-template
 
 ## 实现决策与边界
 
-- 活动源从会话历史改为持久化 `RxDBChange`。会话历史会在刷新后丢失可见记录，不能用于此处的最近活动。
+- 活动源从会话历史改为持久化 `AiaoRxChange`。会话历史会在刷新后丢失可见记录，不能用于此处的最近活动。
 - 查询限定当前分支、`assets` 命名空间及三类资产实体，不展示系统内部日志。
 - 实体显示名通过 `rx-model` 命名空间翻译，日期复用现有 I18n `formatDate`。
 - 首页继续作为连接前入口，打开 Dashboard 才连接数据库；完整回归保留全新工作台恢复备份路径。

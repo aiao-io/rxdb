@@ -38,7 +38,7 @@ Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜
 
 ## D-07：系统数据存在本地 SQLite
 
-系统数据都存在浏览器本地的一个 RxDB 库里：磁盘的目录树与元数据、系统设置、桌面图标位置、最近使用，以及各内置应用的数据。技术栈是 `@aiao/rx` 加 `@aiao/rx-adapter-sqlite-wasm`，接法与 dev-rx-angular 相同：OPFS 可用时，库文件在专用 Worker 里以 OPFSCoopSyncVFS 落在 OPFS，否则用 IndexedDB——这只是库文件的后备：文件体（[D-08](#d-08文件体由-storage-插件放在-opfs)）与 Vivari 镜像（[D-09](#d-09终端按需复制磁盘)）仍放在 OPFS，没有 OPFS 的浏览器上整块磁盘是否可用没有验收（见[验收台账](verification-report.md#尚未证明)）。用户于 2026-11-12 拍板：用仓库自己的 RxDB 与现成插件管理全部数据，不另造存储；适配器在 sqlite-wasm 与 wa-sqlite 之间选了前者，因为它带 FTS5。
+系统数据都存在浏览器本地的一个 AiaoRX 库里：磁盘的目录树与元数据、系统设置、桌面图标位置、最近使用，以及各内置应用的数据。技术栈是 `@aiao/rx` 加 `@aiao/rx-adapter-sqlite-wasm`，接法与 dev-rx-angular 相同：OPFS 可用时，库文件在专用 Worker 里以 OPFSCoopSyncVFS 落在 OPFS，否则用 IndexedDB——这只是库文件的后备：文件体（[D-08](#d-08文件体由-storage-插件放在-opfs)）与 Vivari 镜像（[D-09](#d-09终端按需复制磁盘)）仍放在 OPFS，没有 OPFS 的浏览器上整块磁盘是否可用没有验收（见[验收台账](verification-report.md#尚未证明)）。用户于 2026-11-12 拍板：用仓库自己的 AiaoRX 与现成插件管理全部数据，不另造存储；适配器在 sqlite-wasm 与 wa-sqlite 之间选了前者，因为它带 FTS5。
 
 首次打开时写入内置内容，之后保留所有改动，这取代了 [ADESK-US-101](stories/desktop/ADESK-US-101-desktop-shell-baseline.md) 范围里的「不保存状态」。初始数据按数据域各写一次：每个域在一个事务里写入数据和 `seed:<domain>` 标记，要么完整写入，要么什么都没写。改了内置内容只影响新库与抹掉后的磁盘，已有的库不会被覆盖；`/Applications` 下的 `.app` 包元数据是例外，它由应用清单投影，清单升级时补齐，见 [D-17](#d-17应用清单是唯一真相源applications-是系统投影)。外网内容（地图、天气、网页）不进库（[D-04](#d-04外网内容可缺失)）。
 
@@ -191,7 +191,7 @@ Applications、Launchpad、Spotlight、Dock 和菜单栏都从同一个清单投
 
 组件、同源 HTML iframe 和 Orbit iframe 由同一个应用运行时管理生命周期：应用实例是 `registered → loading → ready → closing → closed`，失败走 `failed`；最小化、前台 / 后台、缩放是窗口的呈现状态，与实例生命周期正交，由 `WindowManager` 管。打开失败只影响当前窗口；重试创建新实例；关闭销毁组件、iframe、订阅和能力上下文。`WindowManager` 管窗口，运行适配器管具体应用载荷，不能让窗口管理器知道每种应用的内部实现。
 
-应用通过绑定到 `appId` 与窗口实例的 `DesktopAppContext` 使用系统能力。第一批统一能力为 `window`、`menu`、`app`、`appearance`、`notification`、`clipboard` 与 `filesystem`。清单逐项声明权限，默认拒绝；内置应用通过 facade 接现有服务，remote-web 通过 Orbit RPC；bundled HTML 本阶段只统一生命周期、不提供能力 bridge——唯一的 bundled-html 应用 `saltline.html` 保留独立入口，只按 D-23 增加隐藏暂停桥接、不调用通用桌面能力（[D-15](#d-15随桌面发布的单文件游戏在同源-iframe-里运行)），出现第一个需要能力的 bundled-html 应用时再做。remote-web 永远拿不到父页面 DOM、RxDB repository、OPFS 原始句柄或未登记的任意 URL；调用失败返回稳定错误码，涵盖能力拒绝、参数错误、用户取消、浏览器权限拒绝、超时和窗口已关闭。`filesystem` 指桌面的虚拟磁盘，不是用户机器上的文件：打开 / 保存由桌面自己的面板提供，这是产品给出的文件授权与交互，不是浏览器的文件选择器，也不依赖它——`showOpenFilePicker()` 这类句柄 API 在跨源 sandbox iframe 里被浏览器拒绝，应用自己的 `<input type="file">` 不属于该能力（[D-12](#d-12集成应用的接入契约)）。应用只拿到用户选定的文件内容，以及只能写回该文件的实例绑定凭证；目录选择、多选与拖放数据通道不在第一批内。
+应用通过绑定到 `appId` 与窗口实例的 `DesktopAppContext` 使用系统能力。第一批统一能力为 `window`、`menu`、`app`、`appearance`、`notification`、`clipboard` 与 `filesystem`。清单逐项声明权限，默认拒绝；内置应用通过 facade 接现有服务，remote-web 通过 Orbit RPC；bundled HTML 本阶段只统一生命周期、不提供能力 bridge——唯一的 bundled-html 应用 `saltline.html` 保留独立入口，只按 D-23 增加隐藏暂停桥接、不调用通用桌面能力（[D-15](#d-15随桌面发布的单文件游戏在同源-iframe-里运行)），出现第一个需要能力的 bundled-html 应用时再做。remote-web 永远拿不到父页面 DOM、AiaoRX repository、OPFS 原始句柄或未登记的任意 URL；调用失败返回稳定错误码，涵盖能力拒绝、参数错误、用户取消、浏览器权限拒绝、超时和窗口已关闭。`filesystem` 指桌面的虚拟磁盘，不是用户机器上的文件：打开 / 保存由桌面自己的面板提供，这是产品给出的文件授权与交互，不是浏览器的文件选择器，也不依赖它——`showOpenFilePicker()` 这类句柄 API 在跨源 sandbox iframe 里被浏览器拒绝，应用自己的 `<input type="file">` 不属于该能力（[D-12](#d-12集成应用的接入契约)）。应用只拿到用户选定的文件内容，以及只能写回该文件的实例绑定凭证；目录选择、多选与拖放数据通道不在第一批内。
 
 权限分两层，各管各的：登记表的浏览器权限（iframe 的 `allow`）决定应用能否直接调用浏览器 API，清单的 `capabilities` 决定应用能否经 Orbit 请求宿主。宿主接口的默认拒绝只约束第二层，不是对浏览器所有访问路径的保证；`clipboard` 这类两层都存在的能力，两层声明必须一致。每项能力的请求、授权、取消与关闭后行为见 [ADESK-US-206 的能力契约](stories/application/ADESK-US-206-lazy-app-runtime-and-host-capabilities.md#能力契约)。
 
@@ -312,17 +312,17 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 2026-11-26 立项，2026-12-01 随 [ADESK-US-132](stories/desktop/ADESK-US-132-desktop-i18n.md) 交付并验收；方案见 [plans/2026-11-24-desktop-i18n.md](plans/2026-11-24-desktop-i18n.md)。
 
 - 界面语言首批中英双语：目录注册 zh / zh-Hans / en 三份，zh 与 zh-Hans 是同一份中文消息的双注册（BCP 47 父链 zh-CN→zh 推不出 zh-Hans）；`defaultLocale:'en'`——中文系统自动中文，其他语言系统回退英文。
-- 跟随系统用 macOS 传统语义：首次建行冻结 `deviceLocale`（navigator.language），系统语言变更重登录后生效；应用内「语言与地区」分区覆盖即时生效并持久化（`devicePreferredLocale`），跨标签页经 RxDBTabsGateway 跟随。
+- 跟随系统用 macOS 传统语义：首次建行冻结 `deviceLocale`（navigator.language），系统语言变更重登录后生效；应用内「语言与地区」分区覆盖即时生效并持久化（`devicePreferredLocale`），跨标签页经 AiaoRxTabsGateway 跟随。
 - i18n 初始化串行于桌面数据之后：`I18n.init()` 等 `DesktopData.ready`（其 connect 引导不持 STARTUP_LOCK，过早 init 会掩盖 schema 损坏探测并与其他标签页升级交错）。
 - 实施三阶段分期：框架接线与外壳/设置面 → 内置应用与错误消息 → 收口验证；e2e 默认钉 `locale:'en-US'` 保护既有英文断言，语言矩阵由独立检查组覆盖（衔接 D-19 只验收桌面 Chrome）。
 - v1 不做：languagechange 热跟随、「跟随系统」重置、语言与区域独立设置、PWA 静态安装元数据、种子与样例数据本地化；品牌名 "Aiao Desktop" 不翻译。
 
 ## D-30：远程编码客户端的目标形态
 
-状态：已接受，尚未实现（[ADESK-US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)、[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215](stories/application/ADESK-US-215-remote-terminal.md)）。2026-12-01 用户拍板：先做 US-213 阶段 A；US-214 v1 采用网关协议，不用 RxDB 变更日志复制，且仅远程到本地；US-210 收窄为远程目标登记与连接底座。其余已接受选项与依据见[可行性研究](plans/remote-coding-client-feasibility.md)「开放决策点」：
+状态：已接受，尚未实现（[ADESK-US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)、[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215](stories/application/ADESK-US-215-remote-terminal.md)）。2026-12-01 用户拍板：先做 US-213 阶段 A；US-214 v1 采用网关协议，不用 AiaoRX 变更日志复制，且仅远程到本地；US-210 收窄为远程目标登记与连接底座。其余已接受选项与依据见[可行性研究](plans/remote-coding-client-feasibility.md)「开放决策点」：
 
 - 客户端形态：登记为桌面内置应用（builtin 组件），从 Dock 与启动台打开；agent 网关是独立可部署产物（远程目标上跑的 Node 进程），客户端本体不写死桌面耦合，后续可提取为独立 B/S 产品。
-- overlay 协议与存储：US-214 v1 由远程网关通过应用层协议发送快照、带版本号的增量与回执；桌面以本地 RxDB 实体持久化，不把远端网关当作 RxDB replication backend。RxDB 网关远端角色另随平台 US-712 阶段 B 立项。文件字节不进入变更日志，按需走外置载荷通道（manifest + 字节区间拉取），以支持提交后清理。
+- overlay 协议与存储：US-214 v1 由远程网关通过应用层协议发送快照、带版本号的增量与回执；桌面以本地 AiaoRX 实体持久化，不把远端网关当作 AiaoRX replication backend。AiaoRX 网关远端角色另随平台 US-712 阶段 B 立项。文件字节不进入变更日志，按需走外置载荷通道（manifest + 字节区间拉取），以支持提交后清理。
 - 同步方向：US-214 v1 只回显远程未提交变更到本地，提供冲突提示与裁决；本地变更回写远程工作树不在 v1，列为候选阶段，另行评审后才可实施。
 - 引擎范围：一期只接 Claude Code（Agent SDK 驱动）；事件信封按引擎无关的超集 schema 设计，Codex 二期经 app-server 接入（[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md) 候选阶段 C）。
 - 注入落点与存储域边界（2026-12-03 依 Q5 推荐项确认）：overlay 回显通道是对 [D-25](#d-25aiao-code-显式文件复制与嵌入边界)「显式复制、两个独立存储域」的扩展——v1 仅限 workbench 自有 OPFS git 项目与嵌入桌面的工作区绑定会话；工作区绑定会话的注入写入桌面侧仓库工作树（出现在 GitHub 工作台 SCM 与 git 面板、可被本地暂存与提交）；桌面文件夹绑定会话不接收注入（除非用户显式确认）；github: 虚拟仓库会话不支持。注入后的内容是工作树里普通的未提交改动，随会话的存储与备份语义处理；overlay 集合本身不进 Finder 虚拟磁盘投影与桌面备份。注入落点与资格以 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的落点 AC 为准。US-214 的「立项时二选一」三项（Q9）同日定案：无 GitHub 远端的远程仓库拒收并提示；单文件超过 512 KiB 拒收并提示原因；传输走网关 WebSocket（宿主页 + 一次性票据）。

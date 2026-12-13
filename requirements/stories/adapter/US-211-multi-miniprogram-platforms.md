@@ -108,7 +108,7 @@ INVEST 检查清单:
   阶段 B 即使给它加抖音 target，它也只是手工验证入口
 - uni-app / 快应用 / React Native / Harmony 作为一等运行时
 - 改 `ADAPTER_NAME`（保持 `wa-sqlite-miniprogram`）
-- 删除或重命名已发布的微信符号：`RxDBAdapterWaSqliteMiniProgram`、`MiniProgramWechatApi`、
+- 删除或重命名已发布的微信符号：`AiaoRxAdapterWaSqliteMiniProgram`、`MiniProgramWechatApi`、
   `createWechatFileVFS`、`prepareMiniProgramRuntime`
 
 ## 验收标准
@@ -183,8 +183,8 @@ INVEST 检查清单:
   `beginWork` 在 `e:{…}` 里的 `var o` 没登记，`case 5` 的 `o=a.children` 写穿到工厂闭包的 `Symbol.for("react.element")`。
   `config/labeled-var-hoist-vite-plugin.ts` 在 `generateBundle` 把标签语句里的 `var` 补声明到函数开头；本地用 Boatman
   加载真机调试包复现，修前 #31、修后与原生一致，iOS 真机调试待复测。
-  #31 修掉后，真机调试接着在连库时报 `Target has no entity status: it is not an attached RxDB entity`。原因是 Boatman
-  的成员赋值调完 setter 会再读 getter，而 `RxDBBranch` / `RxDBChange` 的关系属性写成了 `parent$!:` 字段。在 es2018
+  #31 修掉后，真机调试接着在连库时报 `Target has no entity status: it is not an attached AiaoRX entity`。原因是 Boatman
+  的成员赋值调完 setter 会再读 getter，而 `AiaoRxBranch` / `AiaoRxChange` 的关系属性写成了 `parent$!:` 字段。在 es2018
   产物里，构造时会执行 `this.parent$ = void 0`，碰到原型上的关系 getter，而 STATUS 这时还没挂上。改成 `declare` 后修复
   （`packages/rx/src/__tests__/system/system-relation-fields.spec.ts` 守住）。另外，define 语义下这些字段原本也会遮住
   原型 getter。demo 会在控制台逐步打出 `[dev-rx-miniprogram] …` 步骤，失败时打出 stack 与 cause 链。本地 Boatman 跑通

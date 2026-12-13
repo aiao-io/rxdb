@@ -27,7 +27,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 在微信小程序里做 Local-first 原型验证的开发者
-**我想要** 用与 Web 端一致的 `RxDBAdapterWaSqliteMiniProgram` 在小程序逻辑层跑通 wa-sqlite 持久化
+**我想要** 用与 Web 端一致的 `AiaoRxAdapterWaSqliteMiniProgram` 在小程序逻辑层跑通 wa-sqlite 持久化
 **以便** 不必为小程序另写一套数据层，同时**明确知道**这条路径的能力边界（实验性、单连接、无崩溃恢复保证）
 
 ## 范围边界

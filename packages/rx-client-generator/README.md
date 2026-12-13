@@ -45,11 +45,11 @@ export default {
 单配置：
 
 ```typescript
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
+import { rxClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default {
   plugins: [
-    rxdbClientGeneratorVitePlugin({
+    rxClientGeneratorVitePlugin({
       entities: ['./src/entities/**/*.ts'],
       outDir: './src/generated'
     })
@@ -60,7 +60,7 @@ export default {
 多配置：
 
 ```typescript
-rxdbClientGeneratorVitePlugin([
+rxClientGeneratorVitePlugin([
   {
     entities: ['./src/entities/**/*.ts'],
     outDir: './src/generated'

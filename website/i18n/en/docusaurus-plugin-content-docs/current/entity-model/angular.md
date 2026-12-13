@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-angular
 ```
 
-Components read `RxDB` through dependency injection; the app must provide the instance with `provideRxDB` first (see [Angular integration](/frameworks/angular.md)). `provideRxDB` resolves the database during app initialization, so pages themselves do not need to inject `RxDB`.
+Components read `AiaoRx` through dependency injection; the app must provide the instance with `provideAiaoRx` first (see [Angular integration](/frameworks/angular.md)). `provideAiaoRx` resolves the database during app initialization, so pages themselves do not need to inject `AiaoRx`.
 
 ## Entity list
 

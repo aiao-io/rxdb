@@ -29,7 +29,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302, rxdb:US-333, rxdb:US-547]
 - 现状：同一账号的两个标签页打开同一个空间时共用一个本机库，也共用「当前在哪条分支」这一个库级状态。一个标签页切了分支，另一个标签页读到的数据随之改变，但平台不通知它：多标签页网关只转发记录的新建、修改、删除（`packages/rx/src/gateway/RxDBTabsGateway.ts`），切换分支的事件不跨标签页。协作包自己没有用 Web Locks，也没有跨标签页广播；本机记录存在 `localStorage`，后写者为准（`client/task-ledger.ts`，路径前缀 `rx-admin-template/packages/collaboration/src/`，本节同）。
 - 现状：今天的兜底只挡得住协作包自己的命令。`client/team-tasks.ts` 的 `branchStatus()` 发现当前分支不是任务的分支时报「其他页面已修改草稿，请保留输入后重新打开」；实体列表的保存不经过它。平台在保存的事务里现读当前分支（`packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts` 的 `#capture()`），另一个标签页切走之后，这一页的保存落在那条分支上，界面没有任何提示。
 - 现状：新模型里实体页常驻（ADMIN-US-238），拉取又必须把库临时切到主干镜像才能导入（`importCommits()` 只写当前分支、要求工作树干净）。三端 `EntityList` 的写入口只按实例是否只读与授权快照派生，没有运行时开关；核心的写入拦截点只留给 working-tree 的捕获（`packages/rx/src/capture/capture-interceptor.ts`），没有给应用用的写入前钩子。切换窗口内的一次保存会落在主干镜像上。
-- 现状：撤销没有边界。三端 `EntityList` 的撤销与重做直接读 `rxdb.versionManager.history()`，快捷键触发，没有外部开关（`packages/rx-model-react/src/entity-list/entity-list.tsx`，Angular、Vue 同构）；导入在撤销栈上是一步，撤销它会把拉取到的版本变成本机的未推送修改。清栈入口 `versionManager.resetSessionState()` 已有，清的是本连接内存里的撤销会话，别的标签页的撤销会话不受影响。
+- 现状：撤销没有边界。三端 `EntityList` 的撤销与重做直接读 `rx.versionManager.history()`，快捷键触发，没有外部开关（`packages/rx-model-react/src/entity-list/entity-list.tsx`，Angular、Vue 同构）；导入在撤销栈上是一步，撤销它会把拉取到的版本变成本机的未推送修改。清栈入口 `versionManager.resetSessionState()` 已有，清的是本连接内存里的撤销会话，别的标签页的撤销会话不受影响。
 - 规则依据：[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)中 C07「显式边界」末段的本机落地并发保护，以及禁止项里的第一种例外：用户在共用主工作树的另一个标签页显式切换或新建分支时本页跟随，本页有未保存输入时不跟随、输入保留，给出「切回原分支」与「放弃输入并跟随」；C11 规定额外工作树的标签页不受这把锁影响。[D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-16（锁、遮罩、清撤销栈、检测与修复四道措施，并向平台提分支级写保护）；D-29 修订其中检测与修复的位置：正常保存的落点由落库边界内的写入前置条件保证（[C13](../../collaboration-contract.md#c13多标签页写入待确认请求与本机库下线)），检测与修复只处理已经存在的异常副本，归 [ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)。
 
 ## 范围边界
@@ -234,7 +234,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302, rxdb:US-333, rxdb:US-547]
 **撤销边界**
 
 - 调用点：导入之后（ADMIN-US-230 的拉取第 6 步）、推送成功之后（ADMIN-US-229 的推送第 6 步）、每次切换分支之后（独占段第 5 步）、每次打开空间库之后（含跟随时的重开），以及跟随方每次收到 `end` 之后（推送段的 `end` 只在写明边界已推进时清，见「跟随方」）。`resetSessionState()` 只清本连接的撤销会话，所以每个共用主工作树的标签页都要各清一次，否则旁观的标签页能把已经推送或拉取的修改撤成新的未推送修改（AC#10）。
-- `resetSessionState()` 调的是 `HistoryManager.clearAllUndoHistory()`（`packages/rx-plugin-history/src/HistoryManager.ts`），清的是内存里各分支的撤销会话。撤销边界默认取 `rxdb.firstConnectedAt`，多标签页时这个时间由网关在标签页之间共享。所以刷新之后、或另一个标签页一直开着时，被清掉的会话会不会又露出来，没有证据，由 ADMIN-US-226 的 V7 验证；「每次打开空间库之后也清一次」是针对它的做法，同样要 V7 验证。
+- `resetSessionState()` 调的是 `HistoryManager.clearAllUndoHistory()`（`packages/rx-plugin-history/src/HistoryManager.ts`），清的是内存里各分支的撤销会话。撤销边界默认取 `rx.firstConnectedAt`，多标签页时这个时间由网关在标签页之间共享。所以刷新之后、或另一个标签页一直开着时，被清掉的会话会不会又露出来，没有证据，由 ADMIN-US-226 的 V7 验证；「每次打开空间库之后也清一次」是针对它的做法，同样要 V7 验证。
 - 原因的呈现：`EntityList` 的撤销按钮只在「被子分支继承」时有停用说明（`packages/rx-model/src/entity-list/history-barrier.ts`），清栈后的停用没有说明，也没有入参可加。产品已定不在 ADMIN-US-227 的结果提示与切换后的提示里另写原因；按钮自身的说明属平台缺口。
 - 保存、删除、放弃修改（ADMIN-US-231）是边界之后的本机操作，不清栈，可以撤销。
 - 会话内的边界（AC#10）不依赖 V7，照常交付。刷新之后的边界（AC#11）随 V7：通过时清撤销栈即代替撤销开关，AC#11 照常交付；不通过时按 ADMIN-US-226 对 V7 的处置在根需求立平台故事，三端 `EntityList` 没有撤销开关，团队空间内停用撤销要等平台缺口「EntityList 外部只读入参、撤销开关与行装饰位」交付，在那之前 AC#11 标有保留（D-16），其余 AC 照常交付。产品不自造开关。ADMIN-US-239 与 ADMIN-US-267 导入之后的撤销按同一结论处理。

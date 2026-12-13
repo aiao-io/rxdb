@@ -35,7 +35,7 @@ INVEST 检查清单:
    expectAffected(await client.from('catalog_items').update(changes).eq('id', id).select('id'), '编辑');
    ```
 
-   本地库只经同步拉取落库，拉取写入时关闭本地触发器，所以本地没有这些修改的 `RxDBChange`，撤销/重做无从谈起。
+   本地库只经同步拉取落库，拉取写入时关闭本地触发器，所以本地没有这些修改的 `AiaoRxChange`，撤销/重做无从谈起。
 
 2. 本地入口不允许写。[`CatalogItem`](../../../packages/rx-test/entities/CatalogItem.ts) 的三项写权限都只许系统写：
 
@@ -57,7 +57,7 @@ INVEST 检查清单:
 
 ### In Scope
 
-- `CatalogItem` 允许本地新建、编辑、删除；写入产生带 `patch` / `inversePatch` 的 `RxDBChange`，可用 `versionManager.history(CatalogItem)` 撤销、重做。
+- `CatalogItem` 允许本地新建、编辑、删除；写入产生带 `patch` / `inversePatch` 的 `AiaoRxChange`，可用 `versionManager.history(CatalogItem)` 撤销、重做。
 - 推送：经现有的 `rxdb_mutations`，由服务端按写后的行算区并写进分区日志（不带正文）；被 RLS 拒绝时按 [US-218](../adapter/US-218-supabase-rls-push-integrity.md) 对齐本地，被拒清单可见。
 - 推送后锁定：已推送的修改不能撤销；拉取到远端变更后撤销历史失效。
 - 改 `visibility` / `tenantId` 导致换区：推送后，其他身份按各自能读的区收到写入或移除。
@@ -112,7 +112,7 @@ INVEST 检查清单:
 - **列权限**：成员推送的载荷包含 `cost` 等列，核对 `authenticated` 对 `catalog_items` 各列的写权限；缺什么在参考 SQL 里补，不新增协议。
 - **换区**：`tenantId` / `visibility` 改变时，服务端按写后的行算区；旧区成员下次拉取收到「移除」，由现有的分区拉取处理。
 - **未推送的行与清理**：被移出区时，`bucketed-scope-cleanup` 清理本地投影会跳过未推送的行；这些行随后推送被拒，按 US-218 对齐。
-- **撤销/重做**：写法同 Todo 页——`rxdb.versionManager.history(CatalogItem)`；推送用 `syncManager.pushRepository('public', 'CatalogItem')`。
+- **撤销/重做**：写法同 Todo 页——`rx.versionManager.history(CatalogItem)`；推送用 `syncManager.pushRepository('public', 'CatalogItem')`。
 
 ## 实现文件
 

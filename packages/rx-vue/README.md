@@ -12,10 +12,10 @@ pnpm add @aiao/rx @aiao/rx-vue rxjs vue
 
 ```vue
 <script lang="ts" setup>
-import { provideRxDB } from '@aiao/rx-vue';
+import { provideAiaoRx } from '@aiao/rx-vue';
 import { database } from './database';
 
-provideRxDB(database);
+provideAiaoRx(database);
 </script>
 
 <template>
@@ -23,7 +23,7 @@ provideRxDB(database);
 </template>
 ```
 
-`provideRxDB` accepts an instance, Promise, factory, or Vue ref. Provider-created instances are destroyed with the provider. Application-owned instances and refs remain application-owned.
+`provideAiaoRx` accepts an instance, Promise, factory, or Vue ref. Provider-created instances are destroyed with the provider. Application-owned instances and refs remain application-owned.
 
 ## Query data
 

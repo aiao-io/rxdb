@@ -15,14 +15,14 @@
 
 - 直接复用 `@aiao/rx-plugin-history` 与 `@aiao/rx-plugin-working-tree`，不修改公共插件。
 - 每个数据集使用独立 wa-sqlite 库 `aiao-bom-2-worktrees-<encoded-datasetId>`，持久化于 IndexedDB VFS。
-- 每个工作分支对应真实 RxDB branch 和持久可写 checkout。挂载后通过当前适配器事务读写草稿文档。
+- 每个工作分支对应真实 AiaoRX branch 和持久可写 checkout。挂载后通过当前适配器事务读写草稿文档。
 - 自动保存、挂载、提交和恢复串行执行。提交和恢复携带分支激活代际、HEAD revision、工作树 revision，冲突直接报告。
 - 提交身份、父节点、时间及内容以插件记录为准。一次提交包含多次编辑时，展示和恢复最后写入的完整草稿。
 - 原 `aiao-bom-2-workspace-v1` 保留视图、分支目录和快照比较缓存；旧草稿只在目标工作树为空时迁入。
 - 恢复保留 HEAD 和后续历史，历史内容同时写回业务文档并成为未提交改动；必须先提交当前改动，再恢复历史版本。
 - 切换分支前等待自动保存，切换后保存活动分支标记；索引缓存包含分支身份，避免相同修订号的分支互相污染。
 
-这里采用 Git 的分支、提交和 worktree 工作方式。数据保存在浏览器的 RxDB 中，不会生成文件系统 Git 仓库或推送 GitHub。
+这里采用 Git 的分支、提交和 worktree 工作方式。数据保存在浏览器的 AiaoRX 中，不会生成文件系统 Git 仓库或推送 GitHub。
 
 ## 回归范围
 

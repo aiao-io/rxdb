@@ -10,7 +10,7 @@
 
 2026-12-06 MEDIA-US-308 进入 In Review。9 条 AC 已验，隔离浏览器补验覆盖配置分支合并、模板显式发布、访客读取，以及回滚应答丢失后的重试和刷新恢复。见[配置同步交付记录](plans/config-sync-delivery-20261116.md#2026-12-06-分支发布与回滚验收)。
 
-2026-11-16 后台配置同步与提交工作流通过本地真实验收：配置实体经 RxDB 变更日志按工作区双向同步，提交投影改用 RxDB 形状的新表与查询缓存（迁移 023）；真实 RxDB 工作树、真实本地 Supabase 与真实浏览器 e2e 覆盖断网编辑、刷新恢复、提交、应用、冲突、回滚与 WCAG 2.1 AA，修复父提交指向系统基线、指纹含状态、UUID v7、CAS 预期值与冲突码重试等缺陷。MEDIA-US-307 进入 In Review，MEDIA-US-308 通过 8/9 AC，见[配置同步交付记录](plans/config-sync-delivery-20261116.md)。
+2026-11-16 后台配置同步与提交工作流通过本地真实验收：配置实体经 AiaoRX 变更日志按工作区双向同步，提交投影改用 AiaoRX 形状的新表与查询缓存（迁移 023）；真实 AiaoRX 工作树、真实本地 Supabase 与真实浏览器 e2e 覆盖断网编辑、刷新恢复、提交、应用、冲突、回滚与 WCAG 2.1 AA，修复父提交指向系统基线、指纹含状态、UUID v7、CAS 预期值与冲突码重试等缺陷。MEDIA-US-307 进入 In Review，MEDIA-US-308 通过 8/9 AC，见[配置同步交付记录](plans/config-sync-delivery-20261116.md)。
 
 2026-11-16 完成原样 24 小时期满终验：真实 alarm 在期限后 304 ms 删除 `received` 任务行与 R2 对象，核对先于产品状态读取，随后状态与结果接口均为 404、上游计数仍为 1；临时生命周期 Worker 与临时域名已删除，正式 deployment 不变。MEDIA-US-109 AC9 转为通过，累计 10/12，双标签页和桌面来源继续待验，见[Cloudflare 实测](plans/relay-cloudflare-verification-20261115.md#2026-11-16-期满终验结果)。
 
@@ -28,16 +28,16 @@
 
 > 本页回答「每项能力的证据来自哪一层、还缺哪一层」。故事状态与关闭条件只在[状态概览](status-overview.md)维护；带日期的执行记录在[计划与验收记录](plans/README.md)。
 
-同仓迁入后的复验与旧构建升级证据见[RxDB 迁入验收](plans/rxdb-import-verification.md)。
+同仓迁入后的复验与旧构建升级证据见[AiaoRX 迁入验收](plans/rxdb-import-verification.md)。
 
 ## 证据分层
 
-| 层                          | 典型入口                                                                               | 能证明                                                          | 不能证明                         |
-| --------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------- |
-| 单元与契约                  | `aiao-media:test`、`aiao-media:coverage`、各 `*-check` 脚本测试                        | 状态机、契约、序列化、错误分类与验收工具守卫                    | 浏览器存储、真实网络             |
-| 真实浏览器 + fixture 供应商 | `aiao-media-e2e:local-first-e2e`、`offline-update-e2e`、`provider-acceptance-fixture`  | 生产静态产物在真实 Chrome、RxDB、WASM、IndexedDB、OPFS 上的行为 | 真实供应商在正式 origin 可用     |
-| 真实本地服务                | `aiao-media:product-test`、`aiao-media-e2e:product-e2e`、`aiao-media-e2e:supabase-e2e` | 本地 Supabase 的 Auth、RLS、原生复制、后台与上报                | 生产项目已启用                   |
-| 正式环境                    | `aiao-media-e2e:public-origin-smoke`、`aiao-media-e2e:provider-acceptance`             | `https://media.aiao.io` 上的发布、离线与真实供应商交付          | 未覆盖的供应商、设备或系统输入法 |
+| 层                          | 典型入口                                                                               | 能证明                                                            | 不能证明                         |
+| --------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------- |
+| 单元与契约                  | `aiao-media:test`、`aiao-media:coverage`、各 `*-check` 脚本测试                        | 状态机、契约、序列化、错误分类与验收工具守卫                      | 浏览器存储、真实网络             |
+| 真实浏览器 + fixture 供应商 | `aiao-media-e2e:local-first-e2e`、`offline-update-e2e`、`provider-acceptance-fixture`  | 生产静态产物在真实 Chrome、AiaoRX、WASM、IndexedDB、OPFS 上的行为 | 真实供应商在正式 origin 可用     |
+| 真实本地服务                | `aiao-media:product-test`、`aiao-media-e2e:product-e2e`、`aiao-media-e2e:supabase-e2e` | 本地 Supabase 的 Auth、RLS、原生复制、后台与上报                  | 生产项目已启用                   |
+| 正式环境                    | `aiao-media-e2e:public-origin-smoke`、`aiao-media-e2e:provider-acceptance`             | `https://media.aiao.io` 上的发布、离线与真实供应商交付            | 未覆盖的供应商、设备或系统输入法 |
 
 合成 composition 事件只验证编辑器状态机，不替代真实系统 IME；视口模拟不替代移动真机；fixture 的 URL 结果只验证请求约束，不替代真实跨 origin 原图；dry-run 不代表已发布。
 

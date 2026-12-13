@@ -47,14 +47,14 @@ Studio 是该平台的开发界面，公开 SDK 则提供 `boot`、`mount`、`sp
 [`NATIVE_WASM_ALIASES`][v-shims] 与 [Bun CLI 实现][v-bun]。
 
 我们的核心是可持久化、可恢复的本地开发工作台：Git Worker 管理 OPFS 中的源码与 Git 历史，
-RxDB 保存项目元数据、恢复草稿和偏好，CodeMirror 提供编辑，Dockview 管理布局。
+AiaoRX 保存项目元数据、恢复草稿和偏好，CodeMirror 提供编辑，Dockview 管理布局。
 执行分为受控编译 Worker 和 WebContainer 项目进程两条路径。
 入口为 [`WorkbenchSession`](../src/workbench/session.ts)、
 [`GitWorkbenchRuntime`](../src/workbench/git/git-runtime.ts)、
 [`createCompiler()`](../src/workbench/compiler-client.ts) 与
 [`createWebContainerRuntime()`](../src/workbench/terminal/webcontainer-runtime.ts)。
 
-因此，比较应分成「运行平台」和「工作台体验」两层；整个 RxDB 仓库其他包的能力不自动算作 IDE 已有能力。
+因此，比较应分成「运行平台」和「工作台体验」两层；整个 AiaoRX 仓库其他包的能力不自动算作 IDE 已有能力。
 
 ## 相同功能的实现对照
 
@@ -179,7 +179,7 @@ Vue SFC、Angular 模板的语义服务另行评估，不能把 TS Worker 能力
 接收端导入新项目。它排除依赖目录与 `.git`，是源码传递，不是实时协作。
 复验入口为 [`IdeController.shareProject()`][v-controller] 与 [`encodeShare()`][v-archive]。
 
-建议：为小型 RxDB 示例和问题复现增加分享入口，保留现有完整 ZIP 归档。
+建议：为小型 AiaoRX 示例和问题复现增加分享入口，保留现有完整 ZIP 归档。
 分享前明确采用已保存快照还是保存全部缓冲；接收端校验大小、路径和格式，导入独立项目，运行采用显式操作。
 大项目可以直接提示改用归档，不需要立即引入分享服务端。
 

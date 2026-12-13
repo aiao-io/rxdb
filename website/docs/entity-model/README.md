@@ -43,7 +43,7 @@ const meta = getEntityMetadata(Todo);
 
 ### Repository
 
-Repository 是实体的数据访问门面，由客户端生成器为每个实体类产出（`find` / `findAll` / `findByCursor` / `count` / `create` / `update` / `remove` 等，详见[模型查询](../model-query/README.md)）。`rx-model` 组件不直接持有 Repository —— 组件按 `namespace` + `name` 定位实体类，查询、写入、撤销/重做全部走实体类的 Repository 路径，因此消费方只需在应用侧提供数据库实例（Angular / Vue 的 `provideRxDB`、React 的 `RxDBProvider`），组件自己读取。
+Repository 是实体的数据访问门面，由客户端生成器为每个实体类产出（`find` / `findAll` / `findByCursor` / `count` / `create` / `update` / `remove` 等，详见[模型查询](../model-query/README.md)）。`rx-model` 组件不直接持有 Repository —— 组件按 `namespace` + `name` 定位实体类，查询、写入、撤销/重做全部走实体类的 Repository 路径，因此消费方只需在应用侧提供数据库实例（Angular / Vue 的 `provideAiaoRx`、React 的 `AiaoRxProvider`），组件自己读取。
 
 ### 查询构建器
 

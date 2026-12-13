@@ -47,7 +47,7 @@ interface StorageFileMeta {
 ## 公开 API
 
 ```ts
-interface RxDBStoragePluginOptions {
+interface AiaoRxStoragePluginOptions {
   rootDir?: string;
   previewLimitBytes?: number;
   /** 文件系统后端工厂；省略即 OPFS。 */
@@ -69,7 +69,7 @@ interface RenameOptions {
   overwrite?: boolean;
 }
 
-class RxdbFileStorage {
+class AiaoRxFileStorage {
   readonly activeObjectUrlCount: number;
 
   init(): Promise<void>;
@@ -154,21 +154,21 @@ type StorageBackendErrorCode =
 ## 使用方式
 
 ```ts
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 
-rxdb.use(rxDBPluginStorage, {
+rx.use(aiaoRxPluginStorage, {
   rootDir: 'files',
   previewLimitBytes: 50 * 1024 * 1024
 });
 
-await rxdb.storage.init();
+await rx.storage.init();
 
-const meta = await rxdb.storage.upload(file, {
+const meta = await rx.storage.upload(file, {
   path: '/avatars',
   overwrite: true
 });
 
-const preview = await rxdb.storage.preview(meta.id);
+const preview = await rx.storage.preview(meta.id);
 try {
   image.src = preview.url;
 } finally {
@@ -179,7 +179,7 @@ try {
 远程缓存：
 
 ```ts
-const blob = await rxdb.storage.fetch('images/avatar.png', {
+const blob = await rx.storage.fetch('images/avatar.png', {
   url: 'https://static.example.com/avatar.png',
   signal: abortController.signal
 });
@@ -188,10 +188,10 @@ const blob = await rxdb.storage.fetch('images/avatar.png', {
 ## 桌面后端（Electron）
 
 ```ts
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
-rxdb.use(rxDBPluginStorage, {
+rx.use(aiaoRxPluginStorage, {
   rootDir: 'files',
   filesystem: createDesktopStorageFilesystem()
 });
@@ -211,7 +211,7 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 运行要求
 
-- `rxdb.config.sync.local.adapter` 必须存在，元数据必须落到本地适配器。
+- `rx.config.sync.local.adapter` 必须存在，元数据必须落到本地适配器。
 - 浏览器后端要求运行环境支持 `navigator.storage.getDirectory()`；桌面后端要求 preload 注入的 host 桥接可用。
 - `showSaveFilePicker` 可用时 `download()` 使用文件选择器；否则回退到临时 `<a download>`。
 - `watch()` 监听本插件触发的元数据变化，不监视其他代码绕过插件直接改动文件的行为。

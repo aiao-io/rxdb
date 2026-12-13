@@ -7,10 +7,10 @@ pnpm add @aiao/rx @aiao/rx-adapter-pglite rxjs
 ```
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: {
@@ -19,11 +19,11 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('pglite', database => new RxDBAdapterPGlite(database, { store: 'memory' }));
-await rxdb.connect('pglite');
+rx.adapter('pglite', database => new AiaoRxAdapterPGlite(database, { store: 'memory' }));
+await rx.connect('pglite');
 
 // Release resources on shutdown.
-await rxdb.disconnect('pglite');
+await rx.disconnect('pglite');
 ```
 
 Choose `store: 'idb'` for persistent browser storage. Register your entity classes in `entities` before connecting. Inside a transaction, use the callback executor’s `getRepository(Entity)` for all reads and writes that belong to that transaction.

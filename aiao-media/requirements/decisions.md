@@ -69,12 +69,12 @@
 
 国内自建与海外托管共用同一套平台生图契约（D-18），积分账本与发放入口两侧一致。需求设计见 [MEDIA-US-108](stories/generation/MEDIA-US-108-platform-generation.md) 与 [MEDIA-US-206](stories/account/MEDIA-US-206-credit-admin.md)。2026-11-13 已实现账本、后台调整与用户余额/流水，MEDIA-US-206 AC1–4 已通过本地验证，见[积分交付证据](plans/credits-delivery-20261113.md)；生成前后端接线与本地浏览器验收已完成，见[平台接线记录](plans/platform-relay-credits-20261113.md)；双部署正式验收继续推进。
 
-### D-20：后台配置经 RxDB 原生同步，提交投影由服务端推进
+### D-20：后台配置经 AiaoRX 原生同步，提交投影由服务端推进
 
 2026-11-16 实施 Spec Kit T051 时按[架构评审](plans/supabase-first-architecture-review-20261115.md)的分层确定以下做法，用户尚未逐项复审：
 
 - 配置实体（模板、供应商策略、平台模型）放在 `public` 命名空间，与同名远端表经变更日志按工作区双向同步，并受工作树版本控制。这样沿用产品已有的同步约定，不需要在托管与自建 Supabase 上额外暴露 schema。
-- 领域提交投影使用 RxDB 形状的新表，按查询缓存读取。客户端只能写入 prepared，并在变更到齐后标记 synced；校验、应用、发布与拒绝只由服务端 RPC 推进。Supabase 适配器没有查询缓存的远端写，所以投影写入走 PostgREST，由触发器和 RLS 把关。RxDB 内部提交图不进入远端。
+- 领域提交投影使用 AiaoRX 形状的新表，按查询缓存读取。客户端只能写入 prepared，并在变更到齐后标记 synced；校验、应用、发布与拒绝只由服务端 RPC 推进。Supabase 适配器没有查询缓存的远端写，所以投影写入走 PostgREST，由触发器和 RLS 把关。AiaoRX 内部提交图不进入远端。
 - 018 的旧投影表保留数据，不再接收客户端写入。后台每个账号一个本地库，旧开发库不迁移；退出登录后重新加载页面，避免账号之间串用库实例。
 - 远端分支仍只开放 main。配置分支在本机建立与合并，合并前用合并预览暴露冲突；服务端以 revision CAS 拒绝冲突应用，冲突码使用 PT409。
 
@@ -90,7 +90,7 @@
 
 ## 版本与证据
 
-应用已迁入 RxDB 工作区，依赖本仓 `0.0.28` 的 RxDB、wa-sqlite adapter 和 storage plugin；Supabase JS 使用工作区 `^2.117.3`。本机持久化、旧 0.0.26 数据升级和真实本地 Auth 已通过[迁入验收](plans/rxdb-import-verification.md)。
+应用已迁入 AiaoRX 工作区，依赖本仓 `0.0.28` 的 RxDB、wa-sqlite adapter 和 storage plugin；Supabase JS 使用工作区 `^2.117.3`。本机持久化、旧 0.0.26 数据升级和真实本地 Auth 已通过[迁入验收](plans/rxdb-import-verification.md)。
 
 最小同步已消费本仓 Supabase adapter、history 与 sync plugin，产品绑定、DTO/RLS 和双独立副本已通过[本地产品验收](plans/local-delivery-verification.md)；本地通过不代表正式服务已上线。原仓基线和依赖版本见[导入清单](plans/source-import.json)，不再以同级仓库软链接或另装 0.0.26 作为构建前置。
 

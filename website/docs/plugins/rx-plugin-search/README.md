@@ -1,6 +1,6 @@
 # @aiao/rx-plugin-search
 
-`@aiao/rx-plugin-search` 为 `@aiao/rx` 提供**统一的全局全文搜索入口**，基于 SQLite FTS5 的外部内容表与同步 trigger，让带 `searchable: true` 标注的字段在任意 INSERT/UPDATE/DELETE 后保持索引一致，并通过单一 `rxDB.search(query)` / `collection.search(query)` API 暴露响应式结果流。
+`@aiao/rx-plugin-search` 为 `@aiao/rx` 提供**统一的全局全文搜索入口**，基于 SQLite FTS5 的外部内容表与同步 trigger，让带 `searchable: true` 标注的字段在任意 INSERT/UPDATE/DELETE 后保持索引一致，并通过单一 `aiaoRx.search(query)` / `collection.search(query)` API 暴露响应式结果流。
 
 > 适配器放行名单以 [backend-registry.ts](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5 后端，`pglite` 走 `pg-tsvector` 后端；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`（未实测放行）。其余适配器无本地 SQL 连接，未放行的适配器在插件注册阶段抛 `SearchUnsupportedAdapterError` fail-fast。
 
@@ -57,28 +57,28 @@ class Article extends EntityBase {}
 ## 注册插件
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Article],
   sync: { type: SyncType.None, local: { adapter: 'sqlite-wasm' } }
 });
-rxdb.use(rxDBPluginSearch, {
+rx.use(aiaoRxPluginSearch, {
   debounce: 300, // 默认 300ms；0 表示关闭
   pageSize: 50,
   snippetLength: 120,
   excludedCollections: [] // 全局排除某些 collection
 });
-await rxdb.connect('sqlite-wasm');
+await rx.connect('sqlite-wasm');
 ```
 
 ## Angular 集成
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useSearch } from '@aiao/rx-plugin-search-angular';
 
 @Component({
@@ -111,7 +111,7 @@ import { useSearch } from '@aiao/rx-plugin-search-angular';
   `
 })
 export class SearchComponent {
-  private readonly db = inject(RxDB);
+  private readonly db = inject(AiaoRx);
   private readonly handle = useSearch(this.db);
 
   readonly query = this.handle.query;
@@ -133,10 +133,10 @@ export class SearchComponent {
 ```tsx
 'use client';
 import { useSearch } from '@aiao/rx-plugin-search-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 
 export function SearchPage() {
-  const db = useRxDB();
+  const db = useAiaoRx();
   const { query, setQuery, results, state, error, retry } = useSearch(db);
   return (
     <div>
@@ -160,10 +160,10 @@ export function SearchPage() {
 
 ```vue
 <script lang="ts" setup>
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { useSearch } from '@aiao/rx-plugin-search-vue';
 
-const db = useRxDB();
+const db = useAiaoRx();
 const { query, results, state, error, retry } = useSearch(db);
 </script>
 
@@ -183,7 +183,7 @@ const { query, results, state, error, retry } = useSearch(db);
 
 ## API 参考
 
-### `rxDBPluginSearch(options?)`
+### `aiaoRxPluginSearch(options?)`
 
 | 选项                  | 类型                | 默认值 | 说明                     |
 | --------------------- | ------------------- | ------ | ------------------------ |
@@ -192,7 +192,7 @@ const { query, results, state, error, retry } = useSearch(db);
 | `snippetLength`       | `number`            | `120`  | 命中 snippet 字符数上限  |
 | `excludedCollections` | `readonly string[]` | `[]`   | 全局排除的 collection 名 |
 
-### `rxDB.search(query, options?)` / `collection.search(query, options?)`
+### `aiaoRx.search(query, options?)` / `collection.search(query, options?)`
 
 返回 `SearchHandle`：
 
@@ -286,7 +286,7 @@ DELETE FROM rxdb_migration WHERE name IN (
 
 ## Collection 范围控制
 
-`rxDB.search(query, options)` 在聚合时按以下顺序求交集：
+`aiaoRx.search(query, options)` 在聚合时按以下顺序求交集：
 
 1. **Candidates**：所有「至少一个 `searchable` 字段」的 collection
 2. **Plugin-level exclusion**：减去 `excludedCollections`（硬排除，无论调用层是否要求）
