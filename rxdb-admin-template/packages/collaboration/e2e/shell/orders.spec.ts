@@ -703,7 +703,14 @@ test(
     await pullOrders(page);
     await expect(page.getByTestId('orders-create')).toBeVisible({ timeout: 30_000 });
     await expect(rejectedItems(page)).toHaveCount(3);
-    await createOrder(page, numbers[0], 1, [['甲', 1, 1]]);
+    // 对照被拒清单重新编辑：第一张按被拒时的内容保存，记下新的建单操作、移出清单
+    await rejectedItems(page).filter({ hasText: numbers[0] }).getByTestId('orders-rejected-revise').click();
+    const form = page.getByTestId('orders-form');
+    await expect(form.getByTestId('orders-form-number')).toHaveValue(numbers[0]);
+    await form.getByTestId('orders-form-save').click();
+    await expect(form).toHaveCount(0);
+    await expect(rejectedItems(page)).toHaveCount(2);
+    await expect(row(page, numbers[0])).toHaveAttribute('data-marker', 'unpushed');
     expect(await pushOrders(page)).toEqual({ applied: 1, rejected: 0, unconfirmed: 0 });
     expect(await serverOrders(page, fixture, numbers[0])).toHaveLength(1);
   }
@@ -738,14 +745,23 @@ test(
       await expect(row(page, number)).toHaveCount(0);
       expect(await serverOrders(page, fixture, number)).toEqual([]);
       expect(await serverItems(page, fixture, orderId)).toEqual([]);
-      // 改正那一条之后再推送：被拒清单只能核对，按原样重新录入，乙的数量改成 5
-      await rejected.getByTestId('orders-rejected-dismiss').click();
+      // 改正那一条之后再推送：从被拒清单重新编辑，表单里是被拒时的内容并写明原因；乙的数量改成 5，保存之后移出清单
+      await rejected.getByTestId('orders-rejected-revise').click();
+      const form = page.getByTestId('orders-form');
+      await expect(form).toBeVisible();
+      await expect(form.getByTestId('orders-form-rejected')).toContainText('乙');
+      await expect(form.getByTestId('orders-form-number')).toHaveValue(number);
+      expect(
+        await form
+          .getByTestId('orders-form-item-name')
+          .evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))
+      ).toEqual(['甲', '乙', '丙']);
+      await form.getByTestId('orders-form-item-quantity').nth(1).fill('5');
+      await form.getByTestId('orders-form-amount').fill('7');
+      await form.getByTestId('orders-form-save').click();
+      await expect(form).toHaveCount(0);
       await expect(rejectedItems(page)).toHaveCount(0);
-      await createOrder(page, number, 7, [
-        ['甲', 1, 1],
-        ['乙', 1, 5],
-        ['丙', 1, 1]
-      ]);
+      await expect(row(page, number)).toHaveAttribute('data-marker', 'unpushed');
       expect(await pushOrders(page)).toEqual({ applied: 1, rejected: 0, unconfirmed: 0 });
       const [order] = await serverOrders(page, fixture, number);
       expect((await serverItems(page, fixture, order.id)).map(item => `${item.name}×${item.quantity}`)).toEqual(

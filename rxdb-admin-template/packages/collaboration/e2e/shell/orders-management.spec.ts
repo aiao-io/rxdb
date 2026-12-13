@@ -502,6 +502,8 @@ test(
     await branchChip(page).click();
     await trunkItem(page).click();
     await expect(unsavedNotice(page)).toBeVisible();
+    // 被拦下时回到那条输入（契约 C07）
+    await expect(note).toBeFocused();
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: work }));
     await expect(note).toHaveValue('还没保存的备注');
     // 保存输入（只保存处理备注）之后切换成功
@@ -518,6 +520,7 @@ test(
     await branchChip(page).click();
     await branchMenuItem(page, work).click();
     await expect(unsavedNotice(page)).toBeVisible();
+    await expect(note).toBeFocused();
     // 切换要等一会儿才会发生：等过之后仍在主干
     await page.waitForTimeout(1500);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
