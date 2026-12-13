@@ -37,16 +37,16 @@ export type StatusLine =
         }
       }
       @if (notices().length) {
-        <ul class="flex flex-col gap-2" aria-live="polite" data-testid="notices">
+        <div class="flex flex-col gap-2" data-testid="notices">
           @for (item of notices(); track item.id) {
-            <li class="alert alert-error justify-between" data-testid="notice" role="alert">
+            <div class="alert alert-error justify-between" data-testid="notice" role="alert">
               <span data-testid="notice-text">{{ t(item.notice.key, item.notice.params ?? {}) }}</span>
               <button class="btn btn-ghost btn-xs" (click)="dismiss(item)" data-testid="notice-dismiss" type="button">
                 {{ t('notice.dismiss') }}
               </button>
-            </li>
+            </div>
           }
-        </ul>
+        </div>
       }
       <div class="grid gap-4 lg:grid-cols-5">
         <div class="lg:col-span-3"><app-catalog-section /></div>

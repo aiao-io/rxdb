@@ -127,6 +127,9 @@ describe('页面上的提示', () => {
     const { element } = await render(store);
     expect(text(byTestId(element, 'notice-text'))).toBe('退出没有完成，请稍后重试');
     expect(byTestId(element, 'notice')?.getAttribute('role')).toBe('alert');
+    // role=alert 不能放在列表项上（axe aria-allowed-role）：提示与它的容器都不是列表
+    expect(byTestId(element, 'notice')?.tagName).toBe('DIV');
+    expect(byTestId(element, 'notices')?.tagName).toBe('DIV');
     byTestId(element, 'notice-dismiss')?.click();
     expect(store.dismiss).toHaveBeenCalledWith(notice);
   });
