@@ -19,7 +19,7 @@ const apps = ['react', 'angular', 'vue'] as const;
 
 const crossProjectReads: [string, string[]][] = [
   [
-    '三端应用的全部源码（space-features、role-consistency、e2e-migration、sync-workbench-bindings 的扫描）',
+    '三端应用的全部源码（space-features、role-consistency、e2e-migration、sync-workbench-bindings、order-database-parity 的扫描）',
     apps.map(app => `${product}/apps/${app}/src/**/*`)
   ],
   [
@@ -41,7 +41,7 @@ const crossProjectReads: [string, string[]][] = [
   ],
   ['数据模式清单与指纹表（schema 用例读取）', [`${product}/schema/**/*`]],
   [
-    '产品的数据库迁移（migrate、invitation-preview、legacy-audit-fixture 读取）',
+    '产品的数据库迁移（migrate、invitation-preview、legacy-audit-fixture、order-messages 读取）',
     [`${product}/supabase/migrations/**/*`]
   ],
   [

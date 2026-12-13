@@ -42,6 +42,10 @@ export class FakeOrderServer {
   offline = false;
   /** 下一次（或接下来几次）执行之后丢掉响应 */
   dropResponses = 0;
+  /** 丢掉响应之后连不上了（随后的自动重试都连不上，ADMIN-US-284 AC#19） */
+  unreachableAfterDrop = false;
+  /** 单行数量的上限（`admin_private.order_limits.max_quantity`，AC#23 的夹具调低它） */
+  maxQuantity = 999;
 
   constructor(readonly workspace = { teamId: 'team', appId: 'app' }) {}
 
@@ -78,6 +82,7 @@ export class FakeOrderServer {
     this.receipts.set(key, { user: this.caller, receipt });
     if (this.dropResponses > 0) {
       this.dropResponses--;
+      this.offline = this.unreachableAfterDrop;
       return { kind: 'no-response' };
     }
     return { kind: 'receipt', receipt };
@@ -131,6 +136,15 @@ export class FakeOrderServer {
     const fields = command['order'] as { id: string; number: string; amount: number };
     if (this.orders.has(fields.id)) return null;
     const items = (command['items'] as OrderItemInput[]).map(item => ({ ...item, orderId: fields.id }));
+    // 同迁移的订单项校验：一条超过上限，整张不生成，写明是哪一条
+    const over = items.findIndex(item => item.quantity > this.maxQuantity);
+    if (over !== -1)
+      return {
+        key,
+        status: 'rejected',
+        reason: 'invalid',
+        message: `第 ${over + 1} 条订单项（${items[over].name}）的数量要在 1～${this.maxQuantity} 之间`
+      };
     this.orders.set(fields.id, {
       id: fields.id,
       number: fields.number,
@@ -199,6 +213,7 @@ export class FakeOrderServer {
 export class MemoryOrderStore implements OrderStore {
   readonly #changes = new Set<() => void>();
   readonly #pullable = new Set<() => void>();
+  readonly #grants = new Set<() => void>();
   orders: OrderRecord[] = [];
   items: OrderItemRecord[] = [];
   operations: OrderOperationRecord[] = [];
@@ -241,9 +256,15 @@ export class MemoryOrderStore implements OrderStore {
   grantsStatus(): 'unknown' | 'known' {
     return this.status;
   }
+  onGrants(listener: () => void): () => void {
+    this.#grants.add(listener);
+    return () => void this.#grants.delete(listener);
+  }
   async refreshGrants(): Promise<void> {
     this.refreshedGrants++;
-    if (this.grantsAfterRefresh) this.granted = new Set(this.grantsAfterRefresh());
+    if (!this.grantsAfterRefresh) return;
+    this.granted = new Set(this.grantsAfterRefresh());
+    this.grantsChanged();
   }
   async pull(): Promise<void> {
     if (!this.server || this.server.offline) throw new Error('fetch failed');
@@ -269,6 +290,10 @@ export class MemoryOrderStore implements OrderStore {
   setPullable(count: number): void {
     this.pullableCount = count;
     for (const listener of [...this.#pullable]) listener();
+  }
+  /** 授权快照变了（重读到降权或恢复编辑权）。 */
+  grantsChanged(): void {
+    for (const listener of [...this.#grants]) listener();
   }
   /** 订单库被别处改了（拉取落库、另一个标签页）。 */
   changed(): void {

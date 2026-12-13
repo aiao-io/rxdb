@@ -2401,8 +2401,8 @@ export const collaborationEnglish: Record<string, string> = {
   '有 {v0} 条待拉取的订单变更：点「拉取订单」查看': '{v0} order changes to pull: choose “Pull orders” to see them',
   '有未推送的订单操作：点「推送订单」交给服务端':
     'There are unpushed order operations: choose “Push orders” to send them to the server',
-  '服务端拒绝了这些操作，本机已撤掉它们；拉取之后对照云端重新编辑':
-    'The server rejected these operations and they were removed from this device. Pull, compare with the cloud and edit again',
+  '服务端拒绝了这些操作，本机已撤掉它们；拉取之后对照云端重新编辑，或核对之后移出清单':
+    'The server rejected these operations and they were removed from this device. Pull, compare with the cloud and edit again, or mark them reviewed to clear them',
   服务端没有执行: 'The server did not apply it',
   '未推送的订单操作：{v0} 个': 'Unpushed order operations: {v0}',
   '未推送，只在此设备': 'Not pushed, only on this device',
@@ -2474,6 +2474,17 @@ export const collaborationEnglish: Record<string, string> = {
   '处理备注至多 500 个字': 'Handling notes can be at most 500 characters',
   不认识的订单操作: 'Unknown order operation',
   订单项格式不对: 'Invalid order items',
+  // 订单命令带值的被拒说明（order-messages.ts 按模式认出、取值翻译，ADMIN-US-284 AC#16、AC#23）
+  '第 {v0} 条订单项的标识不对': 'Item {v0} has an invalid ID',
+  '第 {v0} 条订单项缺少品名': 'Item {v0} has no name',
+  '第 {v0} 条订单项（{v1}）的单价不对': 'Item {v0} ({v1}) has an invalid unit price',
+  '第 {v0} 条订单项（{v1}）的数量要在 1～{v2} 之间': 'Item {v0} ({v1}) needs a quantity from 1 to {v2}',
+  '一张订单至多 {v0} 条订单项': 'An order can have at most {v0} items',
+  // 从被拒清单重新编辑，失去查看权时锁定（ADMIN-US-284 AC#9、AC#11、AC#20、AC#23）
+  重新编辑: 'Edit again',
+  这个被拒的操作不能重新编辑: "This rejected operation can't be edited again",
+  '订单库已与工作台副本一起锁定：你现在不能查看这个工作台的订单。重新加入并联网验证之后解锁，未推送的订单操作仍保留在此设备':
+    "The order database is locked together with the workbench copy: you can't view this workbench's orders now. It unlocks after you rejoin and are verified online; unpushed order operations stay on this device",
   // 退出确认与「此设备上的数据」里的订单库（ADMIN-US-284 AC#12）
   '未推送的订单操作 {v0} 个': '{v0} unpushed order operations',
   移除工作台副本时一起移除: 'Removed together with the workbench copy',
@@ -2481,6 +2492,9 @@ export const collaborationEnglish: Record<string, string> = {
   '订单库一起移除：将永久丢失 {v0} 个未推送的订单操作':
     'The order database is removed too: {v0} unpushed order operations will be lost for good',
   '订单库：将永久丢失 {v0} 个未推送的订单操作': 'Order database: {v0} unpushed order operations will be lost for good',
+  // 退出工作台的确认框里的订单操作（ADMIN-US-284 AC#11、契约 C14）
+  '此设备有 {v0} 个未推送的订单操作：退出后订单库与工作台副本一起锁定、保留在此设备，不会推送；重新加入并联网验证之后才能继续推送':
+    'This device has {v0} unpushed order operations: after you leave, the order database is locked together with the workbench copy and stays on this device without being pushed. You can push them again after you rejoin and are verified online',
   '订单：{v0} 个未推送的订单操作': 'Orders: {v0} unpushed order operations'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */

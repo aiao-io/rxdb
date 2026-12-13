@@ -262,7 +262,7 @@ describe('全部移除并退出（ADMIN-US-234 AC#7）', () => {
 
 describe('订单库（ADMIN-US-284 AC#12）', () => {
   /** alice 打开过订单页：订单库里有 2 个未推送的订单操作；bob 也有一份订单库记录。 */
-  function withOrders(orderDatabase = true) {
+  function withOrders(orderDatabase = true, prepare?: (ledger: TaskLedger) => void) {
     const dropOrders = vi.fn(async () => undefined);
     const orders = vi.fn(() => ({
       config: { sync: { local: { adapter: 'sqlite-wasm' } } },
@@ -273,6 +273,7 @@ describe('订单库（ADMIN-US-284 AC#12）', () => {
       storage => {
         recordOrderCopy(storage, { userId: 'alice', teamId: 'team', appId: 'app' }, 2);
         recordOrderCopy(storage, { userId: 'bob', teamId: 'team', appId: 'app' }, 4);
+        prepare?.(new TaskLedger(storage));
       }
     );
     return { ...view, dropOrders, orders };
@@ -287,6 +288,24 @@ describe('订单库（ADMIN-US-284 AC#12）', () => {
       ['orders', 'normal', '2']
     ]);
     expect(rows[1].textContent).toContain('未推送的订单操作 2 个');
+  });
+
+  it('被移出或退出账号之后（工作台副本已锁定）：订单库那一行同样写明已锁定、仍列出未推送条数，可以随工作台副本移除（AC#11）', async () => {
+    const { all, q, dropOrders } = withOrders(true, ledger => ledger.lock('alice'));
+    await settle();
+    const rows = all('device-data-row');
+    expect(rows.map(row => [row.dataset['rowKind'], row.dataset['state'], row.dataset['unpushed']])).toEqual([
+      ['workbench', 'locked', '3'],
+      ['orders', 'locked', '2']
+    ]);
+    expect(rows[1].textContent).toContain('已锁定');
+    q('device-data-remove')!.click();
+    await settle();
+    const confirm = q('device-data-remove-confirm')!;
+    expect(q('device-data-remove-orders', confirm)?.dataset['unpushed']).toBe('2');
+    q('device-data-confirm', confirm)!.click();
+    await vi.waitFor(() => expect(q('device-data-removed')).not.toBeNull());
+    expect(dropOrders).toHaveBeenCalledOnce();
   });
 
   it('移除工作台副本时两个库一起移除：确认框写明将丢失的订单操作条数；订单库先删，之后清订单库的记录', async () => {

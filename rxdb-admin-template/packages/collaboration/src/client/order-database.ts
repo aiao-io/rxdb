@@ -32,7 +32,7 @@ import { RxDBAdapterSupabase, SupabaseDataError } from '@aiao/rxdb-adapter-supab
 import type { VersionManager } from '@aiao/rxdb-plugin-history';
 import type { SyncManager } from '@aiao/rxdb-plugin-sync';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { firstValueFrom, type Subscription } from 'rxjs';
+import { firstValueFrom, skip, type Subscription } from 'rxjs';
 import { CollaborationError, demand, teamAccessScope } from '../model.js';
 import type {
   NewOrderOperation,
@@ -353,6 +353,11 @@ function rxdbOrderStore(
     },
     permits: permission => rxdb.grants.snapshot.has(accessScope, permission),
     grantsStatus: () => rxdb.grants.snapshot.status,
+    // 授权快照只在内容变化时发出；订阅时交出的当前值不算变化
+    onGrants(listener) {
+      const subscription = rxdb.grants.snapshot$.pipe(skip(1)).subscribe(() => listener());
+      return () => subscription.unsubscribe();
+    },
     async refreshGrants() {
       if (!session.online) return;
       const fresh = !connected;

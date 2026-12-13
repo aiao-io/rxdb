@@ -10,11 +10,15 @@
  * - `unconfirmed`：请求已发出、响应没回来（结果待确认，契约 C13「待确认请求」）：下一次推送或拉取之前先以同一个幂等键重发核对，
  *   以服务端的回执为准，不重复生效；
  * - `applied`：服务端已接受；页面照旧叠着它，直到下一次拉取让副本取代它；
- * - `rejected`：服务端拒绝（附原因）；不再叠到页面上、进被拒清单，成员核对后移出清单、重新编辑。
+ * - `rejected`：服务端拒绝（附原因）；不再叠到页面上、进被拒清单，成员核对后移出清单；建单与成员建的订单的改单可以从清单里重新
+ *   编辑（{@link OrderBook.revision}、{@link OrderBook.revise}），保存记下一个新操作、移出清单。
  *
  * 推送逐个发：一个被拒不影响后面的，但同一张订单上排在它后面的操作随它一起被拒（依赖它的结果，例如先建单再改单）。没有编辑权
- * （`forbidden`）的操作进被拒清单；发起人不是调用者（换了账号）时推送立即停下，操作原样留在本机（AC#5、AC#17）；没收到响应的那一个
- * 标为结果待确认，推送停下（离线了）。进出只由显式动作触发：联网恢复后不自动推送，实时通知只增加待拉取数（契约 C07「显式边界」）。
+ * （`forbidden`）的操作进被拒清单；发起人不是调用者（换了账号）时推送立即停下，操作原样留在本机（AC#5、AC#17）。没收到响应时以同一个
+ * 幂等键自动重试（间隔见 {@link OrderBookDependencies.retryDelays}）：重试收到回执就按回执落地；等重试期间换了账号，重试被服务端按
+ * 发起人拒绝，推送以身份不符结束，操作仍是未推送（AC#17）；重试都没回应（或离线了）才把那一个标为结果待确认，推送停下（AC#19）。
+ * 进出只由显式动作触发：联网恢复后不自动推送，实时通知只增加待拉取数（契约 C07「显式边界」）。授权快照变了（降权、恢复编辑权）
+ * 即重算写入口，不用拉取（AC#10、AC#20）。
  */
 import { CollaborationError, demand, type Permission } from '../model.js';
 import { snapshotGrants, spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
@@ -140,6 +144,8 @@ export interface OrderStore {
   permits(permission: Permission): boolean;
   /** 授权快照的状态。 */
   grantsStatus(): 'unknown' | 'known';
+  /** 订阅授权快照的变化（重读到降权或恢复编辑权）；返回取消订阅。 */
+  onGrants(listener: () => void): () => void;
   /** 联网时重读授权快照；离线或读不到时沿用。 */
   refreshGrants(): Promise<void>;
   /** 拉取：平台的日志同步把副本拉到最新。 */
@@ -200,6 +206,18 @@ export interface RejectedOperation {
   readonly type: OrderOperationType;
   readonly reason: OrderRejectReason;
   readonly message: string | null;
+  /** 可以从清单里重新编辑（{@link OrderBook.revision}）：建单，与页面上还在的成员建的订单的改单 */
+  readonly revisable: boolean;
+}
+
+/** 从被拒清单重新编辑：表单的初值与保存时记下什么。 */
+export interface OrderRevision {
+  /** 被拒的操作 */
+  readonly id: string;
+  /** 改单的订单；被拒的是建单时为 null（保存时新建一张） */
+  readonly orderId: string | null;
+  /** 表单的初值：建单是记下时的内容，改单是被拒的改法叠在页面上此刻的订单上 */
+  readonly draft: OrderDraft;
 }
 
 /** 一次推送的汇总（按操作）：已生效、被拒、结果待确认各几个，以及推送有没有中途停下、为什么。 */
@@ -257,7 +275,14 @@ export interface OrderBookDependencies {
   readonly uuid?: () => string;
   /** 此刻（单测替换），缺省 `Date.now` */
   readonly now?: () => number;
+  /** 没收到响应时自动重试前各等多久（毫秒），次数即重试次数；缺省 {@link defaultRetryDelays} */
+  readonly retryDelays?: readonly number[];
+  /** 等待（单测替换），缺省 `setTimeout` */
+  readonly sleep?: (ms: number) => Promise<void>;
 }
+
+/** 没收到响应时的自动重试：先等 1 秒、再等 3 秒，以同一个幂等键各重发一次。 */
+export const defaultRetryDelays: readonly number[] = [1000, 3000];
 
 /** 新建订单的输入（表单）。 */
 export interface OrderDraft {
@@ -409,8 +434,34 @@ function rejectedOf(snapshot: OrderSnapshot, orders: readonly OrderView[]): Reje
         operation.change.type === 'create' ? operation.change.order.number : (numbers.get(operation.orderId) ?? ''),
       type: operation.change.type,
       reason: operation.reason ?? 'error',
-      message: operation.message
+      message: operation.message,
+      revisable: !!revisionOf(operation, orders)
     }));
+}
+
+/**
+ * 一个被拒的操作重新编辑时的表单初值：建单取记下时的内容（订单项去掉标识，保存时另生成）；改单要那张订单还在页面上、是成员建的，
+ * 取被拒的改法叠在它此刻的样子上（拉取之后就是云端最新的）。状态动作、处理备注与删除没有表单，只能核对。
+ */
+function revisionOf(operation: OrderOperationRecord, orders: readonly OrderView[]): OrderRevision | null {
+  const { change, orderId } = operation;
+  if (change.type === 'create') {
+    const items = change.items.map(({ name, unitPrice, quantity }) => ({ name, unitPrice, quantity }));
+    return { id: operation.id, orderId: null, draft: { ...change.order, items } };
+  }
+  const view = orders.find(order => order.id === orderId);
+  if (change.type !== 'update' || !view || view.source !== 'member') return null;
+  const draft: OrderDraft = {
+    number: change.order?.number ?? view.number,
+    amount: change.order?.amount ?? view.amount,
+    items: mergedItems(view.items, orderId, change.items).map(({ id, name, unitPrice, quantity }) => ({
+      id,
+      name,
+      unitPrice,
+      quantity
+    }))
+  };
+  return { id: operation.id, orderId, draft };
 }
 
 /** 推送时发给服务端的命令：发起人、幂等键与工作台加上操作的内容。 */
@@ -469,6 +520,8 @@ export class OrderBook {
     this.#deps = deps;
     this.#unsubscribe.push(deps.store.onChange(() => void this.reload()));
     this.#unsubscribe.push(deps.store.onPullable(() => this.#publish({})));
+    // 降权与恢复编辑权：写入口不用拉取即随订单库的授权快照重算，已记下的操作不动（AC#10、AC#20）
+    this.#unsubscribe.push(deps.store.onGrants(() => this.#publish({})));
     if (deps.onOnline) this.#unsubscribe.push(deps.onOnline(() => this.#publish({})));
   }
 
@@ -483,11 +536,20 @@ export class OrderBook {
     return () => void this.#listeners.delete(listener);
   }
 
-  /** 停止订阅订单库（页面卸载时）；之后不再通知。 */
+  /** 停止订阅订单库（页面卸载、订单库锁定时）；之后不再通知，进行中的推送发完手上这一个就停。 */
   dispose(): void {
     this.#disposed = true;
     for (const unsubscribe of this.#unsubscribe.splice(0)) unsubscribe();
     this.#listeners.clear();
+  }
+
+  /**
+   * 手上的写入与推送都落地之后完成（关库之前等它：推送的回执要写进订单库）。
+   *
+   * @returns 队列空了时完成
+   */
+  idle(): Promise<void> {
+    return this.#queue.then(() => undefined);
   }
 
   /** 重读订单库。 */
@@ -503,8 +565,7 @@ export class OrderBook {
    */
   async create(draft: OrderDraft): Promise<string> {
     const orderId = this.#uuid();
-    const items = draft.items.map(item => ({ ...item, id: item.id ?? this.#uuid() }));
-    await this.#record(orderId, { type: 'create', order: { number: draft.number, amount: draft.amount }, items });
+    await this.#record(orderId, this.#createChange(draft));
     return orderId;
   }
 
@@ -515,25 +576,40 @@ export class OrderBook {
    * @param draft - 改完之后的订单号、金额与订单项
    */
   async update(orderId: string, draft: OrderDraft): Promise<void> {
-    const view = this.#view(orderId);
-    const kept = new Set(draft.items.flatMap(item => (item.id ? [item.id] : [])));
-    const before = new Map(view.items.map(item => [item.id, item]));
-    const upsert = draft.items
-      .map(item => ({ ...item, id: item.id ?? this.#uuid() }))
-      .filter(item => !sameItem(before.get(item.id), item));
-    const removed = view.items.filter(item => !kept.has(item.id)).map(item => item.id);
-    const order = {
-      ...(draft.number !== view.number && { number: draft.number }),
-      ...(draft.amount !== view.amount && { amount: draft.amount })
-    };
-    const items = { ...(upsert.length && { upsert }), ...(removed.length && { delete: removed }) };
-    // 什么都没改：不记操作（服务端照样会把修订号加一，白占一个操作）
-    if (!Object.keys(order).length && !Object.keys(items).length) return;
-    await this.#record(orderId, {
-      type: 'update',
-      baseRevision: view.revision,
-      ...(Object.keys(order).length && { order }),
-      ...(Object.keys(items).length && { items })
+    const change = this.#updateChange(orderId, draft);
+    if (change) await this.#record(orderId, change);
+  }
+
+  /**
+   * 被拒清单里一项重新编辑时的表单初值（见 {@link OrderRevision}）；状态动作、删除与订单已不在页面上的改单不能重新编辑，为 null。
+   *
+   * @param id - 被拒的操作
+   * @returns 表单初值
+   */
+  revision(id: string): OrderRevision | null {
+    const operation = this.#snapshot.operations.find(item => item.id === id && item.state === 'rejected');
+    return operation ? revisionOf(operation, this.#state.orders) : null;
+  }
+
+  /**
+   * 从被拒清单重新编辑之后保存：被拒的是建单时新建一张（新的订单标识），是改单时按页面上此刻的订单记下改单（带着此刻的修订号）；
+   * 记下之后把被拒的那一项移出清单。没有改动的改单不记操作，只移出清单。
+   *
+   * @param id - 被拒的操作
+   * @param draft - 改正之后的订单号、金额与订单项
+   * @returns 记下操作的订单
+   * @throws `invalid`：这一项不能重新编辑（{@link OrderBook.revision} 为 null）；`forbidden`：没有编辑权
+   */
+  revise(id: string, draft: OrderDraft): Promise<string> {
+    return this.#enqueue(async () => {
+      const revision = this.revision(id);
+      demand(revision, 'invalid', '这个被拒的操作不能重新编辑');
+      const orderId = revision.orderId ?? this.#uuid();
+      const change = revision.orderId ? this.#updateChange(orderId, draft) : this.#createChange(draft);
+      if (change) await this.#recordNow(orderId, change);
+      await this.#deps.store.removeOperations([id]);
+      await this.#load();
+      return orderId;
     });
   }
 
@@ -634,28 +710,63 @@ export class OrderBook {
     });
   }
 
-  /** 记下一个操作：丢弃重做栈，顺序接在最后。 */
+  /** 记下一个操作（排进队列）。 */
   #record(orderId: string, change: OrderChange): Promise<void> {
-    return this.#enqueue(async () => {
-      demand(orderFeature(this.#deps.store, 'orders-write'), 'forbidden', '没有编辑权，不能记下订单操作');
-      const operations = this.#snapshot.operations;
-      const undone = operations.filter(operation => operation.state === 'undone').map(operation => operation.id);
-      if (undone.length) await this.#deps.store.removeOperations(undone);
-      const seq = Math.max(0, ...operations.map(operation => operation.seq)) + 1;
-      await this.#deps.store.addOperation({
-        key: this.#uuid(),
-        initiator: this.#deps.userId,
-        seq,
-        orderId,
-        change,
-        state: 'pending',
-        reason: null,
-        message: null,
-        revision: null,
-        recordedAt: (this.#deps.now ?? Date.now)()
-      });
-      await this.#load();
+    return this.#enqueue(() => this.#recordNow(orderId, change));
+  }
+
+  /** 记下一个操作：丢弃重做栈，顺序接在最后。调用方已在队列里。 */
+  async #recordNow(orderId: string, change: OrderChange): Promise<void> {
+    demand(orderFeature(this.#deps.store, 'orders-write'), 'forbidden', '没有编辑权，不能记下订单操作');
+    const operations = this.#snapshot.operations;
+    const undone = operations.filter(operation => operation.state === 'undone').map(operation => operation.id);
+    if (undone.length) await this.#deps.store.removeOperations(undone);
+    const seq = Math.max(0, ...operations.map(operation => operation.seq)) + 1;
+    await this.#deps.store.addOperation({
+      key: this.#uuid(),
+      initiator: this.#deps.userId,
+      seq,
+      orderId,
+      change,
+      state: 'pending',
+      reason: null,
+      message: null,
+      revision: null,
+      recordedAt: (this.#deps.now ?? Date.now)()
     });
+    await this.#load();
+  }
+
+  /** 建单：订单号、金额与订单项，新的订单项生成标识。 */
+  #createChange(draft: OrderDraft): OrderChange {
+    const items = draft.items.map(item => ({ ...item, id: item.id ?? this.#uuid() }));
+    return { type: 'create', order: { number: draft.number, amount: draft.amount }, items };
+  }
+
+  /**
+   * 改单：与页面上此刻的订单比对出改了什么（给出的订单项是改完之后的全部：新增、修改与删除），带着此刻的修订号；什么都没改时为 null
+   * （不记操作：服务端照样会把修订号加一，白占一个操作）。
+   */
+  #updateChange(orderId: string, draft: OrderDraft): OrderChange | null {
+    const view = this.#view(orderId);
+    const kept = new Set(draft.items.flatMap(item => (item.id ? [item.id] : [])));
+    const before = new Map(view.items.map(item => [item.id, item]));
+    const upsert = draft.items
+      .map(item => ({ ...item, id: item.id ?? this.#uuid() }))
+      .filter(item => !sameItem(before.get(item.id), item));
+    const removed = view.items.filter(item => !kept.has(item.id)).map(item => item.id);
+    const order = {
+      ...(draft.number !== view.number && { number: draft.number }),
+      ...(draft.amount !== view.amount && { amount: draft.amount })
+    };
+    const items = { ...(upsert.length && { upsert }), ...(removed.length && { delete: removed }) };
+    if (!Object.keys(order).length && !Object.keys(items).length) return null;
+    return {
+      type: 'update',
+      baseRevision: view.revision,
+      ...(Object.keys(order).length && { order }),
+      ...(Object.keys(items).length && { items })
+    };
   }
 
   /**
@@ -669,14 +780,13 @@ export class OrderBook {
     const tally = { applied: 0, rejected: 0, unconfirmed: 0, stopped: null as OrderPushSummary['stopped'] };
     let rejectedForbidden = false;
     for (const operation of queue) {
+      if (this.#disposed) break;
       if (failedOrders.has(operation.orderId)) {
         await this.#reject(operation, 'dependency', null);
         tally.rejected++;
         continue;
       }
-      const reply = await this.#deps
-        .send(commandOf(operation, this.#deps.workspace))
-        .catch((): OrderReply => ({ kind: 'no-response' }));
+      const reply = await this.#deliver(commandOf(operation, this.#deps.workspace));
       const outcome = await this.#land(operation, reply);
       // 没有编辑权的被拒不连带后面的：它们各自发出、各自由服务端拒绝（AC#20）
       if (outcome === 'rejected' && reply.kind !== 'forbidden') failedOrders.add(operation.orderId);
@@ -688,6 +798,22 @@ export class OrderBook {
     }
     await this.#load();
     return { ...tally, rejectedForbidden };
+  }
+
+  /**
+   * 发一个命令：没收到响应时按 {@link OrderBookDependencies.retryDelays} 等一会儿，以同一个幂等键重发；离线了、页面卸载了或重试用完
+   * 才交回没收到响应。等重试的期间换了账号，重试收到的就是发起人不是调用者（AC#17）。
+   */
+  async #deliver(command: OrderCommand): Promise<OrderReply> {
+    const attempt = () => this.#deps.send(command).catch((): OrderReply => ({ kind: 'no-response' }));
+    const sleep = this.#deps.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)));
+    let reply = await attempt();
+    for (const delay of this.#deps.retryDelays ?? defaultRetryDelays) {
+      if (reply.kind !== 'no-response' || this.#disposed || !this.#deps.online()) break;
+      await sleep(delay);
+      reply = await attempt();
+    }
+    return reply;
   }
 
   /** 一个操作的回执落地：返回它的结果，或推送要停下的原因。 */

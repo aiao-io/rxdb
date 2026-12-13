@@ -22,17 +22,22 @@ function setup(
   if (!server.permissions.has(user)) server.permissions.set(user, ['read', 'edit']);
   const store = options.store ?? new MemoryOrderStore(server);
   const unpushed: number[] = [];
+  const waits: number[] = [];
   const book = new OrderBook({
     store,
-    send: server.send,
+    // 经包装转发：单测可以在建好订单簿之后替换服务端的发送
+    send: command => server.send(command),
     userId: user,
     workspace,
     online: options.online ?? (() => true),
     onUnpushed: count => unpushed.push(count),
     uuid: testUuid,
-    now: () => Date.parse('2026-12-13T08:00:00Z')
+    now: () => Date.parse('2026-12-13T08:00:00Z'),
+    // 自动重试不真的等：间隔照常记下，单测核对
+    sleep: async ms => void waits.push(ms),
+    ...(options.retryDelays && { retryDelays: options.retryDelays })
   });
-  return { server, store, book, unpushed };
+  return { server, store, book, unpushed, waits };
 }
 
 const draft = (number: string, amount = 30) => ({
@@ -246,22 +251,28 @@ describe('推送的结果按操作汇总（AC#9、AC#18、AC#19、AC#20）', () 
 
   it('响应没回来时标为结果待确认、推送停下；再次推送以同一个幂等键核对，服务端只生效一次', async () => {
     const server = new FakeOrderServer();
-    const { book } = setup({ server });
+    const { book, waits } = setup({ server });
     await book.reload();
     const first = await book.create(draft('E-1'));
     await book.create(draft('E-2'));
+    // 夹具：这一次在服务端提交之后丢掉响应，随后的自动重试都连不上（AC#19）
     server.dropResponses = 1;
+    server.unreachableAfterDrop = true;
     const summary = await book.push();
     expect(summary).toEqual({ applied: 0, rejected: 0, unconfirmed: 1, stopped: 'network' });
+    // 自动重试以同一个幂等键重发，间隔逐次拉长
+    expect(waits).toEqual([1000, 3000]);
+    expect(new Set(server.commands.map(command => command['key'])).size).toBe(1);
     expect(book.state).toMatchObject({ unconfirmed: 1, unpushed: 1 });
     expect(book.state.orders.find(order => order.id === first)).toMatchObject({ marker: 'unconfirmed' });
     expect(book.state.failure).toContain('结果待确认');
     // 服务端其实已经生效：另一名成员已经拉得到
     expect(server.orders.has(first)).toBe(true);
 
+    server.offline = false;
     const again = await book.push();
     expect(again).toEqual({ applied: 2, rejected: 0, unconfirmed: 0, stopped: null });
-    expect(server.commands[0]['key']).toBe(server.commands[1]['key']);
+    expect(server.commands[3]['key']).toBe(server.commands[0]['key']);
     expect([...server.orders.values()].filter(order => order.number === 'E-1')).toHaveLength(1);
     expect(book.state.orders.every(order => order.marker === 'applied')).toBe(true);
   });
@@ -272,8 +283,8 @@ describe('推送的结果按操作汇总（AC#9、AC#18、AC#19、AC#20）', () 
     await book.reload();
     await book.create(draft('F-1'));
     server.dropResponses = 1;
+    server.unreachableAfterDrop = true;
     await book.push();
-    server.offline = true;
     await expect(book.pull()).rejects.toMatchObject({ code: 'uncertain' });
     expect(book.state.unconfirmed).toBe(1);
     server.offline = false;
@@ -321,6 +332,63 @@ describe('推送的结果按操作汇总（AC#9、AC#18、AC#19、AC#20）', () 
     expect(await book.push()).toMatchObject({ applied: 2 });
   });
 
+  it('没收到响应时以同一个幂等键自动重试：重试收到回执就按回执落地，不标为结果待确认', async () => {
+    const server = new FakeOrderServer();
+    const { book, waits } = setup({ server });
+    await book.reload();
+    await book.create(draft('K-1'));
+    server.dropResponses = 1;
+    expect(await book.push()).toEqual({ applied: 1, rejected: 0, unconfirmed: 0, stopped: null });
+    expect(waits).toEqual([1000]);
+    expect(server.commands).toHaveLength(2);
+    expect(server.commands[1]['key']).toBe(server.commands[0]['key']);
+    expect([...server.orders.values()]).toHaveLength(1);
+  });
+
+  it('等自动重试期间换了账号（AC#17）：重试被服务端按发起人拒绝，推送以身份不符结束、不再重试，操作仍标为未推送；原账号回来之后照常推送', async () => {
+    const server = new FakeOrderServer();
+    server.permissions.set('admin', ['read', 'edit']);
+    const order = server.seed({ id: testUuid(), number: 'L-1', amount: 1 });
+    const { book, store } = setup({ server });
+    await store.pull();
+    await book.reload();
+    await book.create(draft('L-2'));
+    await book.remove(order.id);
+    // 请求因网络失败没到服务端；等重试的这段时间里另一个标签页退出并以管理员登录
+    server.offline = true;
+    const swapped = vi.spyOn(server, 'send').mockImplementationOnce(async command => {
+      server.commands.push(command);
+      server.offline = false;
+      server.caller = 'admin';
+      return { kind: 'no-response' };
+    });
+    const summary = await book.push();
+    expect(summary).toEqual({ applied: 0, rejected: 0, unconfirmed: 0, stopped: 'identity' });
+    expect(swapped).toHaveBeenCalledTimes(2);
+    expect(store.operations.map(operation => operation.state)).toEqual(['pending', 'pending']);
+    expect(book.state.orders.find(item => item.number === 'L-2')).toMatchObject({ marker: 'unpushed', local: true });
+    expect(book.state.failure).toContain('账号已切换');
+    expect(server.orders.size).toBe(1);
+    server.caller = 'editor';
+    expect(await book.push()).toMatchObject({ applied: 2, stopped: null });
+    expect(server.orders.has(order.id)).toBe(false);
+  });
+
+  it('离线了就不再自动重试：这一个标为结果待确认', async () => {
+    let online = true;
+    const server = new FakeOrderServer();
+    const { book, waits } = setup({ server, online: () => online });
+    await book.reload();
+    await book.create(draft('M-1'));
+    server.offline = true;
+    vi.spyOn(server, 'send').mockImplementationOnce(async () => {
+      online = false;
+      return { kind: 'no-response' };
+    });
+    expect(await book.push()).toMatchObject({ unconfirmed: 1, stopped: 'network' });
+    expect(waits).toEqual([]);
+  });
+
   it('离线时照常记下，推送与拉取停用并写明需要联网；联网后不自动推送', async () => {
     let online = false;
     const server = new FakeOrderServer();
@@ -338,6 +406,33 @@ describe('推送的结果按操作汇总（AC#9、AC#18、AC#19、AC#20）', () 
     expect(await book.push()).toMatchObject({ applied: 1 });
   });
 
+  it('推送进行中卸载（订单库锁定）：发完手上这一个就停，等它的回执写进订单库之后才空闲，之后才能关库', async () => {
+    const server = new FakeOrderServer();
+    const { book, store } = setup({ server });
+    await book.reload();
+    await book.create(draft('O-1'));
+    await book.create(draft('O-2'));
+    let open!: () => void;
+    const gate = new Promise<void>(resolve => (open = resolve));
+    const original = server.send;
+    vi.spyOn(server, 'send').mockImplementationOnce(async command => {
+      await gate;
+      return original(command);
+    });
+    const pushing = book.push();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    book.dispose();
+    let idle = false;
+    const waiting = book.idle().then(() => (idle = true));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(idle).toBe(false);
+    open();
+    await waiting;
+    expect(store.operations.map(operation => operation.state)).toEqual(['applied', 'pending']);
+    expect(server.commands).toHaveLength(1);
+    await expect(pushing).resolves.toMatchObject({ applied: 1 });
+  });
+
   it('推送与拉取互斥', async () => {
     const server = new FakeOrderServer();
     const { book } = setup({ server });
@@ -346,6 +441,141 @@ describe('推送的结果按操作汇总（AC#9、AC#18、AC#19、AC#20）', () 
     const pushing = book.push();
     await expect(book.pull()).rejects.toMatchObject({ code: 'running' });
     await pushing;
+  });
+});
+
+describe('授权快照变了时不用拉取即重算（AC#10、AC#20）', () => {
+  it('降权：写入口随订单库的授权快照停用，降权之前记下的操作原样保留、仍标为未推送；恢复编辑权之后不拉取即可推送', async () => {
+    const server = new FakeOrderServer();
+    const { book, store } = setup({ server });
+    await book.reload();
+    await book.create(draft('N-1'));
+    const seen: boolean[] = [];
+    book.subscribe(() => seen.push(book.state.canEdit));
+    store.granted = new Set(['read']);
+    store.grantsChanged();
+    expect(book.state).toMatchObject({ canEdit: false, unpushed: 1 });
+    expect(book.state.orders).toMatchObject([{ number: 'N-1', marker: 'unpushed' }]);
+    expect(seen.at(-1)).toBe(false);
+    await expect(book.push()).rejects.toMatchObject({ code: 'forbidden' });
+    expect(server.commands).toHaveLength(0);
+    store.granted = new Set(['read', 'edit']);
+    store.grantsChanged();
+    expect(book.state.canEdit).toBe(true);
+    expect(await book.push()).toMatchObject({ applied: 1 });
+  });
+
+  it('卸载之后授权再变不再通知', async () => {
+    const { book, store } = setup();
+    await book.reload();
+    const listener = vi.fn();
+    book.subscribe(listener);
+    book.dispose();
+    store.grantsChanged();
+    expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('从被拒清单重新编辑（AC#9、AC#20、AC#23）', () => {
+  it('被拒的建单：表单里是记下时的订单号、金额与订单项；改正那一条之后保存，记下新的建单、移出被拒清单，再推送订单与三条订单项一起落库', async () => {
+    const server = new FakeOrderServer();
+    server.maxQuantity = 5;
+    const { book, store } = setup({ server });
+    await book.reload();
+    const items = [
+      { name: '甲', unitPrice: 1, quantity: 1 },
+      { name: '乙', unitPrice: 2, quantity: 9 },
+      { name: '丙', unitPrice: 3, quantity: 1 }
+    ];
+    await book.create({ number: 'P-1', amount: 24, items });
+    expect(await book.push()).toMatchObject({ rejected: 1 });
+    const [rejected] = book.state.rejected;
+    expect(rejected).toMatchObject({ type: 'create', reason: 'invalid', revisable: true });
+    expect(rejected.message).toBe('第 2 条订单项（乙）的数量要在 1～5 之间');
+    expect(server.orders.size).toBe(0);
+    expect(book.state.orders).toEqual([]);
+
+    const revision = book.revision(rejected.id)!;
+    expect(revision).toEqual({ id: rejected.id, orderId: null, draft: { number: 'P-1', amount: 24, items } });
+    const fixed = {
+      ...revision.draft,
+      items: items.map(item => (item.name === '乙' ? { ...item, quantity: 4 } : item))
+    };
+    const orderId = await book.revise(rejected.id, fixed);
+    expect(book.state.rejected).toEqual([]);
+    expect(book.state.orders).toMatchObject([{ id: orderId, number: 'P-1', marker: 'unpushed', local: true }]);
+    expect(store.operations.map(operation => operation.state)).toEqual(['pending']);
+    expect(await book.push()).toMatchObject({ applied: 1, rejected: 0 });
+    expect(server.orders.get(orderId)!.items.map(item => [item.name, item.quantity])).toEqual([
+      ['甲', 1],
+      ['乙', 4],
+      ['丙', 1]
+    ]);
+  });
+
+  it('被拒的改单（已被他人修改）：拉取之后表单里是我的改法叠在云端最新的订单上；保存记下基于新版本的改单，推送生效', async () => {
+    const server = new FakeOrderServer();
+    const id = testUuid();
+    server.seed({
+      id,
+      number: 'Q-1',
+      amount: 10,
+      items: [{ id: 'q1', orderId: id, name: '甲', unitPrice: 10, quantity: 1 }]
+    });
+    const { book, store } = setup({ server });
+    await store.pull();
+    await book.reload();
+    await book.update(id, {
+      number: 'Q-1',
+      amount: 30,
+      items: [
+        { id: 'q1', name: '甲', unitPrice: 10, quantity: 3 },
+        { name: '乙', unitPrice: 5, quantity: 1 }
+      ]
+    });
+    server.orders.set(id, { ...server.orders.get(id)!, number: 'Q-1a', revision: 2 });
+    await book.push();
+    const [rejected] = book.state.rejected;
+    expect(rejected).toMatchObject({ type: 'update', reason: 'stale', revisable: true });
+    await book.pull();
+    const revision = book.revision(rejected.id)!;
+    expect(revision.orderId).toBe(id);
+    expect(revision.draft).toMatchObject({ number: 'Q-1a', amount: 30 });
+    expect(revision.draft.items.map(item => [item.name, item.quantity])).toEqual([
+      ['甲', 3],
+      ['乙', 1]
+    ]);
+    await book.revise(rejected.id, revision.draft);
+    expect(book.state.rejected).toEqual([]);
+    expect(store.operations.filter(operation => operation.state === 'pending')[0].change).toMatchObject({
+      type: 'update',
+      baseRevision: 2
+    });
+    expect(await book.push()).toMatchObject({ applied: 1 });
+    expect(server.orders.get(id)).toMatchObject({ number: 'Q-1a', amount: 30, revision: 3 });
+  });
+
+  it('状态动作、删除、云端已不存在的订单与用户订单的改单被拒：只能核对，不能重新编辑', async () => {
+    const server = new FakeOrderServer();
+    const gone = server.seed({ id: testUuid(), number: 'R-1' });
+    const done = server.seed({ id: testUuid(), number: 'R-2', status: 'completed' });
+    const customer = server.seed({ id: testUuid(), number: 'R-3', source: 'customer' });
+    const { book, store } = setup({ server });
+    await store.pull();
+    await book.reload();
+    await book.update(gone.id, { number: 'R-1', amount: 5, items: [] });
+    await book.transition(done.id, 'cancel');
+    await book.update(customer.id, { number: 'R-3', amount: 5, items: [] });
+    server.orders.delete(gone.id);
+    await book.push();
+    await book.pull();
+    expect(book.state.rejected.map(item => [item.reason, item.revisable])).toEqual([
+      ['not_found', false],
+      ['state', false],
+      ['invalid', false]
+    ]);
+    for (const item of book.state.rejected) expect(book.revision(item.id)).toBeNull();
+    await expect(book.revise(book.state.rejected[0].id, draft('X'))).rejects.toMatchObject({ code: 'invalid' });
   });
 });
 
