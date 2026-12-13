@@ -3,9 +3,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Identity } from '../model.js';
+import { teamAccessScope, type Command, type Identity } from '../model.js';
+import { rolePresets } from '../roles.js';
+import { assetSchema } from '../schema.testing.js';
 import { rerunProductMigrations } from './install.js';
 import { readMigrations } from './migrate.js';
+import { CollaborationRepository } from './repository.js';
 import { registerUsers, startTestDatabase, type TestDatabase } from './test-database.testing.js';
 
 /**
@@ -13,7 +16,8 @@ import { registerUsers, startTestDatabase, type TestDatabase } from './test-data
  * `RxDBAdapterSupabase` 相同），以调用者身份执行，行级安全与触发器照常生效。
  * - 上限的拒绝（AC#7、AC#18）：超出的改动按记录拒绝，同一批其余的改动照常生效；被拒记录的消息原文能被用户端
  *   （`apps/storefront/src/app/model/notices.ts`）认出是哪一种上限。推送写下的删除同样按记录拒绝，不让整批推送失败。
- * - 探不出别人的购物车（AC#17）：按平台关联行的公式与别的公开规则算出的标识，探针与经推送入口改写的结果都与一条不存在的行相同。
+ * - 探不出别人的购物车（AC#17）：按平台关联行的公式与别的公开规则算出的标识，探针与经推送入口改写的结果都与一条不存在的行相同，
+ *   工作台的编辑者（授权函数另交出工作台的 edit）与普通用户 B 都一样。
  * - 重跑产品迁移（AC#14、AC#15）：在定义授权函数与分区函数的每个文件之后暂停，个人分区一直在；连续两次重跑不产生任何变更。
  */
 let db: TestDatabase;
@@ -186,6 +190,27 @@ const recognised = (patterns: Map<string, RegExp>, message: string) => {
   }
   return null;
 };
+
+/** 一个工作台：初始管理员建起，`editor` 经邀请以编辑者加入；返回工作台的作用域键。 */
+async function workbenchWithEditor(admin: Identity, editor: Identity): Promise<string> {
+  const workspace = { teamId: randomUUID(), appId: 'assets' };
+  const repository = new CollaborationRepository(db.pool);
+  await repository.initialize({ ...workspace, name: 'probe', bootstrapKey: randomUUID(), admin, schema: assetSchema });
+  const op = (actor: Identity, data: Record<string, unknown>) =>
+    repository.operation(actor, workspace.teamId, workspace.appId, { operationId: randomUUID(), ...data } as Command);
+  const id = randomUUID();
+  await op(admin, {
+    type: 'invite',
+    id,
+    email: editor.email,
+    permissions: rolePresets.editor,
+    tokenHash: `t-${id}`,
+    expiresAt: Date.now() + 3600000,
+    expectedVersion: 0
+  });
+  await op(editor, { type: 'accept_invite', id, tokenHash: `t-${id}` });
+  return teamAccessScope(workspace);
+}
 
 beforeAll(async () => {
   db = await startTestDatabase({ name: 'admin-storefront-cart', poolSize: 6 });
@@ -373,7 +398,14 @@ describe('经平台的推送入口写购物车：上限按记录拒绝（AC#7、
 describe('探不出别人的购物车（AC#17）', () => {
   it('成员与 B 由 A 的用户标识与公开商品按平台关联行的公式与别的公开规则算出标识：探针回答不存在，经推送入口改写与改写一条不存在的行结果相同，A 的购物车不变', async () => {
     const [alice, bob] = [person('probe-alice'), person('probe-bob')];
-    await registerUsers(db, [alice, bob]);
+    const [admin, editor] = [person('probe-admin'), person('probe-editor')];
+    await registerUsers(db, [alice, bob, admin, editor]);
+    // 成员：工作台的编辑者，授权函数交出工作台的 edit（另有自己的个人分区）
+    const workbench = await workbenchWithEditor(admin, editor);
+    expect(rows(await as(editor, 'SELECT scope, permissions FROM public.rxdb_caller_grants()'))).toEqual([
+      { scope: workbench, permissions: [...rolePresets.editor] },
+      { scope: `user:${editor.id}`, permissions: ['read', 'edit'] }
+    ]);
     const aliceKey = await keyOf(alice);
     await push(alice, {
       inserts: [products.lamp, products.bulb].map(product => ({
@@ -398,17 +430,19 @@ describe('探不出别人的购物车（AC#17）', () => {
     const guesses = Object.values(products).flatMap(formulas);
     const probe = async (who: Identity, ids: string[]) =>
       rows(await as(who, "SELECT public.rxdb_existing_ids($1, 'public', $2::text[]) AS ids", [table, ids]))[0]?.['ids'];
-    expect(await probe(bob, guesses)).toEqual([]);
     // 对照：探针本身看得到 A 的行，只是按公开规则算出的标识都不是 A 的行
     const real = cartRowId(aliceKey, products.lamp);
-    expect(await probe(bob, [real])).toEqual([real]);
     const nowhere = randomUUID();
     const shape = (outcome: Awaited<ReturnType<typeof push>>, entityId: string) =>
       JSON.stringify(outcome).replaceAll(entityId, '<id>');
-    for (const guess of guesses) {
-      expect(shape(await push(bob, { updates: [{ id: guess, quantity: 9 }] }), guess)).toBe(
-        shape(await push(bob, { updates: [{ id: nowhere, quantity: 9 }] }), nowhere)
-      );
+    for (const who of [editor, bob]) {
+      expect(await probe(who, guesses)).toEqual([]);
+      expect(await probe(who, [real])).toEqual([real]);
+      // 经推送入口（带逐实体回执）改写：每个猜出的标识与一条不存在的行逐字相同，都按记录被拒
+      const missing = await push(who, { updates: [{ id: nowhere, quantity: 9 }] });
+      expect(missing).toMatchObject({ receipts: { [nowhere]: { code: expect.any(String) } } });
+      for (const guess of guesses)
+        expect(shape(await push(who, { updates: [{ id: guess, quantity: 9 }] }), guess)).toBe(shape(missing, nowhere));
     }
     expect(await cartOf(alice)).toEqual(before);
   });
