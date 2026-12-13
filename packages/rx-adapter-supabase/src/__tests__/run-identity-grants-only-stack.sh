@@ -4,7 +4,7 @@
 # 起一个与本 checkout 共享测试栈互不相干的隔离栈（另一个 SUPABASE_CI_ID，见 docker/supabase-ci-identity.sh），
 # 不装参考 SQL（SUPABASE_CI_INIT=none），只装：
 #   - 这套 compose 栈自己的基础设施：Realtime 服务的 _realtime schema（00），以及 PostgREST 配置里暴露、
-#     却由参考 SQL 建的 shop / p2p 两个空 schema（缺了 PostgREST 加载不了 schema 缓存）。它们都不属于 RxDB：
+#     却由参考 SQL 建的 shop / p2p 两个空 schema（缺了 PostgREST 加载不了 schema 缓存）。它们都不属于 AiaoRx：
 #     真实的空 Supabase 项目本来就有能用的 Realtime 与 PostgREST；
 #   - 文档列出的最小安装集 docker/sql/production/rx-identity-grants-only.sql。
 # 核对库里确实只有这两个授权函数、没有日志同步的对象，再对它跑 identity-grants-only-stack.spec.ts，最后整栈 down -v。
@@ -47,7 +47,7 @@ psql_as postgres -c 'CREATE SCHEMA IF NOT EXISTS shop; CREATE SCHEMA IF NOT EXIS
 echo "📦 最小安装集：docker/sql/production/rx-identity-grants-only.sql"
 psql_as postgres --single-transaction < "$DOCKER_DIR/sql/production/rx-identity-grants-only.sql" > /dev/null
 
-echo "🔎 核对：public 里的 RxDB 对象只有两个授权函数"
+echo "🔎 核对：public 里的 AiaoRx 对象只有两个授权函数"
 functions="$(psql_as postgres -tA -c "
   SELECT COALESCE(pg_catalog.string_agg(proname, ',' ORDER BY proname), '')
   FROM pg_catalog.pg_proc

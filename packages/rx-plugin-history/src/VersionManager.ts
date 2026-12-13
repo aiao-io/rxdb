@@ -231,7 +231,7 @@ export class VersionManager {
     // 当用户在 undo 后执行新操作时，所有可重做的历史项将被标记为失效
     //
     // 契约：本处**有意不过滤** `data.origin === 'cross-tab'`。
-    // 网关会给跨 tab 转发的实体打 `origin: 'cross-tab'`（见 `gateway/RxDBTabsGateway.ts`），
+    // 网关会给跨 tab 转发的实体打 `origin: 'cross-tab'`（见 `gateway/AiaoRxTabsGateway.ts`），
     // `rx-plugin-workspace` 在 NEW 事件上读它来防广播成环；但 version 子系统**不读**。
     // 理由：多 tab 共享同一份本地存储（同 dbName / OPFS），他 tab 的新写入对本 tab 而言
     // 同样让 redo 栈失效、同样可能恢复 undo 边界——按本地写入处理才是正确语义。

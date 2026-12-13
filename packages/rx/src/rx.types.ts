@@ -25,7 +25,7 @@ export type AiaoRxConfig = AiaoRxOptions;
  * - `entityStorage`：构造函数已深快照并冻结声明数据，实体类仍需正常绑定，不能顺着 `entity` 冻结。
  *
  * 其余字段（`sync` / `context` 等）是声明式数据，仍然深冻结；新增声明式字段自动受保护。
- * 契约由 `__tests__/RxDB.config-freeze.spec.ts` 锁定。
+ * 契约由 `__tests__/AiaoRx.config-freeze.spec.ts` 锁定。
  */
 export const LIVE_BEHAVIOUR_CONFIG_KEYS: ReadonlySet<string> = new Set([
   'entities',

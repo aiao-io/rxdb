@@ -3,7 +3,7 @@
  *
  * AiaoRx 用 BroadcastChannel 在多个浏览器 tab 之间转发实体事件、握手与首连时间。
  * 本文件定义经线缆传输的**载荷形状**；实际序列化、leader election、hello 协议
- * 见 `./RxDBTabsGateway.ts`。
+ * 见 `./AiaoRxTabsGateway.ts`。
  *
  * 全部消息都带 `messageId`（`clientId:timestamp` 形式）—— BroadcastChannel
  * 在某些浏览器里对同一 tab 内的消息也会再投递一次，去重靠它。

@@ -27,7 +27,7 @@ import type { HttpHandlers } from '../http.interface.js';
  * US-212 AC#2 / #3 / #17 / #18 / #22（含 AC#20 的 inject 契约那一句）：把**真的**
  * `AiaoRxAdapterHttp` 挂进**真的** `AiaoRx`，与一个独立注册的本地适配器配对。
  *
- * 与 [AiaoRxAdapterHttp.spec.ts](./RxDBAdapterHttp.spec.ts) 的分工：那份在类边界上证
+ * 与 [AiaoRxAdapterHttp.spec.ts](./AiaoRxAdapterHttp.spec.ts) 的分工：那份在类边界上证
  * 「本包没有实现 `upsertMany` / `rawQuery`」，这份证**接线之后依然是那样跑的**——
  * 一个类干净、生产路径却把两个槽位接反了的库，前者一条用例都不会红。所以这里的断言
  * 主体全部是「谁被调用了」与「网线上出去的是什么」，而不是某个纯函数的返回值。

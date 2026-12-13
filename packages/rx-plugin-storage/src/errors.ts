@@ -180,7 +180,7 @@ export type StorageBackendErrorCode =
   | 'disk_full'
   /** 写入在提交前被中止，目标保持写入前的内容。 */
   | 'write_aborted'
-  /** 当前 RxDB local adapter 与本后端要求的桌面 adapter 不匹配。 */
+  /** 当前 AiaoRX local adapter 与本后端要求的桌面 adapter 不匹配。 */
   | 'adapter_mismatch'
   /** 宿主内部错误，细节见 {@link StorageBackendError.detail}。 */
   | 'backend_internal_error';

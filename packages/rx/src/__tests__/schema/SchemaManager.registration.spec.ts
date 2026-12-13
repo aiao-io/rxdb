@@ -105,7 +105,7 @@ const probePlugin: Plugin = () => ({
  * @remarks
  * 这里只钉住它**在不在**那一批水位线里。它和贡献自身迁移的相对次序在新库与既有库两条路上
  * 并不相同（`createMigrationWatermarks()` 按序 map，`runMigrations()` 先 `localeCompare` 排序），
- * 那件事归 `__tests__/RxDB.migration-watermark.spec.ts`。
+ * 那件事归 `__tests__/AiaoRx.migration-watermark.spec.ts`。
  */
 const PROBE_CLAIM_ROW = capabilityWatermarkName(probeContribution);
 
@@ -277,7 +277,7 @@ describe('SchemaManager 建表与实体注册冲突检测', () => {
     expect(adapter.createTablesCalls[0].entityTypes).toEqual(database.config.entities);
     // 首装随建表一次写入的初始行：主分支 + 贡献方初始行 + 两条系统迁移水位线。
     // 这里只钉住「一次写完、该在的都在」，次序与各行字段归
-    // `__tests__/RxDB.migration-watermark.spec.ts`。
+    // `__tests__/AiaoRx.migration-watermark.spec.ts`。
     const [firstEntity] = adapter.createTablesCalls[0].entities;
     expect(firstEntity).toBeInstanceOf(AiaoRxBranch);
     expect(firstEntity).toMatchObject({ activated: true, id: 'main' });

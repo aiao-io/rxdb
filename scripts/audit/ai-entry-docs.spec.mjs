@@ -47,7 +47,7 @@ test('实际声明按文件拆分时，入口 re-export 仍能关联各声明的
     'interface TransactionExecutor {',
     'declare class EntityBase {'
   ];
-  const files = { 'fixture/index.d.ts': 'export * from "./RxDB.js";' };
+  const files = { 'fixture/index.d.ts': 'export * from "./AiaoRx.js";' };
   for (const [index, marker] of markers.entries()) {
     const start = source.indexOf(marker);
     const end = index + 1 < markers.length ? source.indexOf(markers[index + 1]) : source.length;

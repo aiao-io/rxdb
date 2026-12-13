@@ -188,7 +188,7 @@ test(
     await presetPreferences(page, footerPreferences);
     await editorInWorkbench(page);
     const footer = page.getByTestId('admin-footer');
-    await expect(footer.getByRole('link', { name: /RxDB/ })).toBeVisible();
+    await expect(footer.getByRole('link', { name: /AiaoRx/ })).toBeVisible();
     await expect(footer.getByRole('link', { name: 'ICP 0000' })).toBeVisible();
     const mainBox = (await page.getByRole('main').boundingBox())!;
     const footerBox = (await footer.boundingBox())!;
@@ -236,7 +236,7 @@ test(
     await lastAction.focus();
     await expect(lastAction).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(footer.getByRole('link', { name: /RxDB/ })).toBeFocused();
+    await expect(footer.getByRole('link', { name: /AiaoRx/ })).toBeFocused();
     await page.keyboard.press('Tab');
     const icp = footer.getByRole('link', { name: 'ICP 0000' });
     await expect(icp).toBeFocused();

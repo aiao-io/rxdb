@@ -1098,7 +1098,7 @@ describe('库上没装工作树插件时，建入口这一步就抛', () => {
     // 包括那些从没 `use(aiaoRxPluginWorkingTree)` 过的库。编译期一声不吭，运行时给 `undefined`。
     const database = { versionManager: {} } as unknown as AiaoRx;
 
-    expect(() => createWorkingTreeCommands(database, () => undefined)).toThrow(/rxDBPluginWorkingTree/);
+    expect(() => createWorkingTreeCommands(database, () => undefined)).toThrow(/aiaoRxPluginWorkingTree/);
   });
 
   it('装了插件时照常建出十六个命令', () => {

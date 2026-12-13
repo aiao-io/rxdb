@@ -8,7 +8,7 @@
 #   - PostgREST 配置里暴露、由平台参考 SQL 建的 shop / p2p 两个空 schema（缺了 PostgREST 加载不了 schema 缓存）；
 #   - 等 Realtime 服务建好 realtime.messages 与 realtime.send（产品迁移的频道授权建在它们上面）。
 # 真实的空 Supabase 项目本来就有这些。产品迁移由 scripts/browser-server.mjs 在启动时执行：团队的 Supabase 项目只部署产品迁移
-# （ADMIN-US-224 AC#6）。跑完核对库里 RxDB 的对象只有产品迁移的授权函数，最后整栈 down -v。
+# （ADMIN-US-224 AC#6）。跑完核对库里 AiaoRx 的对象只有产品迁移的授权函数，最后整栈 down -v。
 #
 # 三端全栈用例入口（ADMIN-US-225）：外壳用例（e2e/shell/）与协作用例三端各跑一遍，跑完按 JSON 报告比对三端的用例文件、
 # 标题与结果（scripts/framework-parity.mjs），某端缺用例、独有用例、按端跳过或结果不一致都算失败。
@@ -93,7 +93,7 @@ else
   status=1
 fi
 
-echo "🔎 核对：public 里 RxDB 的对象只有产品迁移的授权函数（ADMIN-US-224 AC#6）"
+echo "🔎 核对：public 里 AiaoRx 的对象只有产品迁移的授权函数（ADMIN-US-224 AC#6）"
 functions="$(psql_as postgres -tA -c "
   SELECT COALESCE(pg_catalog.string_agg(proname, ',' ORDER BY proname), '')
   FROM pg_catalog.pg_proc

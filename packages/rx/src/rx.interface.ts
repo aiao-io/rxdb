@@ -9,7 +9,7 @@ import type { TransactionExecutor } from './transaction/transaction-executor.int
  * @fileoverview AiaoRx 配置层公共契约
  *
  * 本文件只放**类型层**的形状 —— 实现细节（连接、迁移、插件等）由对应
- * 子模块负责。`AiaoRx` 单例（见 `./RxDB.ts`）在 `init()` 时消费这些类型；
+ * 子模块负责。`AiaoRx` 单例（见 `./AiaoRx.ts`）在 `init()` 时消费这些类型；
  * 业务方修改 `context` 也会沿用同样的字段语义。
  */
 

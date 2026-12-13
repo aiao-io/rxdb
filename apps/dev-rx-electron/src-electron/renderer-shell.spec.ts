@@ -166,7 +166,7 @@ describe('ELEC-10 file: 协议下的生产外壳', () => {
   it('AiaoRX 由 provideAiaoRx 在 bootstrap 阶段接管', () => {
     const source = read('src/app/app.config.ts');
     // US-207 E11 起 source 是个异步工厂（候选的 create 走动态 import），不再是裸函数引用。
-    expect(source).toMatch(/provideRxDB\(\(\)\s*=>\s*\{/);
+    expect(source).toMatch(/provideAiaoRx\(\(\)\s*=>\s*\{/);
     expect(source).toContain('return localDatabase();');
     expect(source).not.toMatch(/provideAppInitializer\(\(\)\s*=>\s*\{\s*\n\s*inject\(AiaoRx\);/);
   });

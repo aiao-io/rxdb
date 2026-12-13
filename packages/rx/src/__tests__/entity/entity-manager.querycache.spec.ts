@@ -372,7 +372,7 @@ describe('US-021：QueryCache 缺库级适配器在 init() fail-fast', () => {
   // D3：不写这句，读者会回去反复确认他已经写对了的实体装饰器。
   // 这里给的是「sync 在、但两侧都没配」——实体级 adapter 名齐全也不顶用。
   it('AC#3 消息点破实体级 adapter 名不参与注册', () => {
-    expect(initWith('QueryCacheNoSides', { type: SyncType.None })).toThrow(/RxDB\.init\(\)[\s\S]*库级/);
+    expect(initWith('QueryCacheNoSides', { type: SyncType.None })).toThrow(/AiaoRx\.init\(\)[\s\S]*库级/);
   });
 
   // 整个 sync 缺席不再被静默当成 `{}`：那样要么在 isLocalAdapter 里炸个看不懂的

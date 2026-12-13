@@ -147,7 +147,7 @@ export class AiaoRx {
    * 与 `#shutting_down` 是两回事。停机窗口是可逆的——`#shutdown()` 把实例复位成
    * 「可重新 `init()`」，重连拿到的是一个新纪元。而 `destroy()` 释放的是**跟随实例**的
    * 那部分资源（{@link AiaoRx.reachability} 的退避定时器与状态流、
-   * {@link RxDB.syncState} 的上游订阅），它们没有第二次装配的入口，复位就等于交出空壳。
+   * {@link AiaoRx.syncState} 的上游订阅），它们没有第二次装配的入口，复位就等于交出空壳。
    */
   #destroyed = false;
 

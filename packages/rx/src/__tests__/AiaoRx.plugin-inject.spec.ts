@@ -1,7 +1,7 @@
 /**
  * `inject` 依赖声明在宿主侧的运行时行为（US-015 AC#1～#5、#7、#9～#11）。
  *
- * 这里守的是「装载时机」这一半，与 [AiaoRx.plugin-scope.spec.ts](./RxDB.plugin-scope.spec.ts)
+ * 这里守的是「装载时机」这一半，与 [AiaoRx.plugin-scope.spec.ts](./AiaoRx.plugin-scope.spec.ts)
  * 守的「拆卸」互补：
  * 1. 依赖未满足的插件**不装、不产生作用域、也不被 `connect()` 等待**——INV-4，
  *    在它之前搜索插件只能靠「`adapterConnected$` 必须早于插件安装置位」这条时序约定绕开死锁；

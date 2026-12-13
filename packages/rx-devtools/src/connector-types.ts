@@ -39,7 +39,7 @@ export type DevToolsAiaoRx = Pick<
  * DevTools 实际调用的分支写操作子集。
  *
  * @remarks
- * 这里**只能**手写而不能像 {@link DevToolsRxDB} 那样从上游 `Pick`：
+ * 这里**只能**手写而不能像 {@link DevToolsAiaoRx} 那样从上游 `Pick`：
  * `VersionManager` 住在 `@aiao/rx-plugin-history` 里，而本包对它连 peerDependency
  * 都不该有 —— 装不装历史插件是宿主的自由，devtools 不能替宿主决定安装拓扑。
  *

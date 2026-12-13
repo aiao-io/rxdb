@@ -127,13 +127,13 @@ test('绝对化包内和跨包链接并保留标题锚点', () => {
     '见 [构造函数](AiaoRxError.md#constructor) 与 [合并变更](../../rx-plugin-sync/functions/push.md#returns)。';
 
   assert.equal(
-    rewriteRelativeApiLinks(content, 'rx/classes/RxDBIdentityMismatchError.md'),
-    '见 [构造函数](/api/rx/classes/RxDBError.md#constructor) 与 [合并变更](/api/rx-plugin-sync/functions/push.md#returns)。'
+    rewriteRelativeApiLinks(content, 'rx/classes/AiaoRxIdentityMismatchError.md'),
+    '见 [构造函数](/api/rx/classes/AiaoRxError.md#constructor) 与 [合并变更](/api/rx-plugin-sync/functions/push.md#returns)。'
   );
 });
 
 test('已是绝对路径或外链的链接原样保留', () => {
-  const content = '见 [绝对链接](/api/rx/classes/RxDB.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
+  const content = '见 [绝对链接](/api/rx/classes/AiaoRx.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
 
   assert.equal(rewriteRelativeApiLinks(content, 'rx/functions/foo.md'), content);
 });

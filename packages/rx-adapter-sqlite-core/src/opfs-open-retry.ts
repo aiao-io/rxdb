@@ -149,7 +149,7 @@ const partsOf = (vfs: object): CoopSyncVfsParts => {
  * 再放开临时目录的锁（US-221）。
  *
  * @param vfs - 不再使用的 `OPFSCoopSyncVFS` 实例（wa-sqlite 与 `@subframe7536/sqlite-wasm` 是同一份实现）
- * @throws {@link RxDBAdapterSqliteError} 实例上缺上游的 `persistentFiles` / `unboundAccessHandles` / `releaser`（上游实现变了）
+ * @throws {@link AiaoRxAdapterSqliteError} 实例上缺上游的 `persistentFiles` / `unboundAccessHandles` / `releaser`（上游实现变了）
  *
  * @remarks
  * 上游 `#requestAccessHandle()` 用 `Promise.all` 并行开库文件与 `-journal` / `-wal` 的句柄：库文件先失败时另外两个还在开，

@@ -128,5 +128,5 @@ describe('RxDBBranch', () => {
     });
   });
 
-  // 注意：实例创建测试需要 RxDB 初始化，在 integration 测试中覆盖
+  // 注意：实例创建测试需要 AiaoRx 初始化，在 integration 测试中覆盖
 });

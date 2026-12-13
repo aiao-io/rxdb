@@ -154,7 +154,7 @@ test('桌面实现被摇进首屏 chunk 时失败，并点名是哪个标记哪�
   await assert.rejects(
     () => auditDemo({ project: 'fixture', dist }),
     error => {
-      assert.match(error.message, /RxDBAdapterDesktopError：出现在首屏 chunk chunk-leaked\.js 里/);
+      assert.match(error.message, /AiaoRxAdapterDesktopError：出现在首屏 chunk chunk-leaked\.js 里/);
       assert.match(error.message, /首屏图（3 个 chunk）/);
       // 报错要指得到修法，否则下一个人只知道"红了"。
       assert.match(error.message, /barrel/);
@@ -212,7 +212,7 @@ test('首屏另有无关的动态路由、后端标记只在没人引用的孤�
     () => auditDemo({ project: 'fixture', dist }),
     error => {
       assert.match(error.message, /fixture 的本地后端分支不可达/);
-      assert.match(error.message, /RxDBAdapterDesktopError：只出现在没有入口能加载到的 chunk orphan-backend\.js 里/);
+      assert.match(error.message, /AiaoRxAdapterDesktopError：只出现在没有入口能加载到的 chunk orphan-backend\.js 里/);
       return true;
     }
   );

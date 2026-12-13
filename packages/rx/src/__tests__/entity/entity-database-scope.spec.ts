@@ -375,7 +375,7 @@ describe('US-039 AC#4 配置期报错', () => {
     const [violation] = accessViolationsOf({ access: { scope: 'database' } }, { access: undefined });
 
     expect(violation).toMatchObject({ entity: 'Shelf', field: 'access.scope', rule: 'invalidAccess' });
-    expect(violation.message).toMatch(/RxDBOptions\.access\.scope/);
+    expect(violation.message).toMatch(/AiaoRxOptions\.access\.scope/);
   });
 
   it('打开库时同样报出：AiaoRx.init() 列出实体与缺的配置，一个实体都不绑定', () => {

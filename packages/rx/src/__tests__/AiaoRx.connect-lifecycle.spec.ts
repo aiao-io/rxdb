@@ -470,7 +470,7 @@ describe('AiaoRX 连接、迁移与插件生命周期', () => {
 
     it('断开 syncState 的上游订阅', async () => {
       // 「断开之后上游再发值也不再更新」由 sync-state.spec.ts 在单元层面盯着；
-      // 这里只钉组合点——RxDB 得真的调它。放在 RxDB 侧观察不了：syncState 的两路上游
+      // 这里只钉组合点——AiaoRx 得真的调它。放在 AiaoRx 侧观察不了：syncState 的两路上游
       // 一路是 reachability.online$（销毁时一并 complete，看不出是谁停的），
       // 一路是 connected$ 派生的 pushableCount$（销毁后没有公开入口再推它）
       const destroySpy = vi.spyOn(SyncStateHub.prototype, 'destroy');

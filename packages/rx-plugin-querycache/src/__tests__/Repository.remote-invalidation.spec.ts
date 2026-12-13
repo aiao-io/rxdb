@@ -5,7 +5,7 @@
  * 本故事要证的正是「清记忆」与「重跑活查询」发生在同一条路径上且顺序固定（D2），
  * 换成直通替身就把被测的那件事替换掉了。
  *
- * 覆盖 AC#1–#8、#10、#26–#30；AC#9 在 `gateway/RxDBTabsGateway.spec.ts`，
+ * 覆盖 AC#1–#8、#10、#26–#30；AC#9 在 `gateway/AiaoRxTabsGateway.spec.ts`，
  * AC#31 在 `@aiao/rx-devtools` 的 `connector-events.spec.ts`。
  */
 import type {

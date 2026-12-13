@@ -155,7 +155,7 @@ export default (): AiaoRx => {
       return new AiaoRxAdapterWaSqlite(db, options);
     })
     // QueryCache 的读引擎不在核心包里（US-025 阶段 B），随这个插件装：`Recipe` 声明了
-    // `SyncType.QueryCache`，漏装的话 `connect()` 会当场抛 `RxDBMissingPluginError`，
+    // `SyncType.QueryCache`，漏装的话 `connect()` 会当场抛 `AiaoRxMissingPluginError`，
     // 而不是静默退化成本地查询。
     .use(aiaoRxPluginQueryCache)
     // 读引擎只是一半。对账要拿「哪些 id 还被离线写占着」把「远端没返回」和「本地写过」

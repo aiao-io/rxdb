@@ -11,7 +11,7 @@ import type { AiaoRxEvent, AiaoRxEventMap } from '@aiao/rx';
  *
  * 一处有意排除，必须留在这里而不是"忘了写"：
  *
- * - `REMOTE_CHANGES_PENDING`：上游有这个常量但**不在 `RxDBEventMap` 里**，
+ * - `REMOTE_CHANGES_PENDING`：上游有这个常量但**不在 `AiaoRxEventMap` 里**，
  *   因此是结构性排除 —— 想加也加不进来，加了就编译不过。
  */
 export const RX_EVENT_SUBSCRIPTIONS = {

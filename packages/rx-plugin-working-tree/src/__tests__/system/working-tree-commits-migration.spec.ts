@@ -28,7 +28,7 @@
  *    `createTables()` 一次写入。于是「既有库升上来的库」与「新建出来的库」走的是两条**不同的
  *    代码路径**，只测其中一条，另一条缺行时没有任何东西会红：缺行的表与正常的空表在形态上
  *    完全一样。宿主侧那半条接缝（这批行有没有挤进同一次 `createTables()`）由
- *    `packages/rx/src/__tests__/RxDB.migration-watermark.spec.ts` 用一个**假贡献方**守，
+ *    `packages/rx/src/__tests__/AiaoRx.migration-watermark.spec.ts` 用一个**假贡献方**守，
  *    那边不认识本包的类；载荷长什么样只有这里知道。
  */
 

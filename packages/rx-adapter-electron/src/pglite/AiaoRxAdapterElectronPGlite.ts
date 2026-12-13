@@ -1,7 +1,7 @@
 /**
  * Electron PGlite 适配器（renderer 侧）。
  *
- * @module pglite/RxDBAdapterElectronPGlite
+ * @module pglite/AiaoRxAdapterElectronPGlite
  */
 
 import type { AiaoRx, AiaoRxBackupOptions, AiaoRxBackupResult } from '@aiao/rx';

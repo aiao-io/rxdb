@@ -34,7 +34,7 @@ export function AppServiceProvider({ children }: { children: ReactNode }) {
   };
 
   const openAiaoRxDevtools = (theme: 'light' | 'dark') => {
-    // TODO: 实现 RxDB devtools 打开逻辑
+    // TODO: 实现 AiaoRX devtools 打开逻辑
   };
 
   return (

@@ -120,7 +120,7 @@ const ensureAdditionalColumns = async (
  * 去建，它走的是能连带写全的那条路。空表本身不违反「至多一个」，索引照建不误。
  *
  * **另一个后端有一份形状相同的 `ensureBranchActiveKey`**
- * （`packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts`）。两份没有合一，而
+ * （`packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts`）。两份没有合一，而
  * 「抽出来」能省的比看上去少：两端的**客户端协议**不同——这一端是 `IPGliteClient.query`，
  * 回 `{ rows }`、绑 `$1::text`、探 `information_schema.columns`；sqlite 侧是
  * `SqliteClientLike.execute`，回 `{ results: [{ rows }] }`（要 `flatMap` 摊平）、绑 `?`、
