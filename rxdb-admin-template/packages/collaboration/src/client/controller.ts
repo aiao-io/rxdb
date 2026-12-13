@@ -334,6 +334,21 @@ const pick = (space: SpaceKey): SpaceKey => ({ teamId: space.teamId, appId: spac
 /** 成员显示名：今天只有邮箱，取 @ 之前的部分（ADMIN-US-249 默认分支名）。 */
 const displayNameOf = (user: Identity): string => user.email.split('@')[0] ?? user.email;
 
+/** 一次团队页读取（{@link CollaborationController.loadTeamRequest}）：同一上下文与取数窗口的调用共用在途的这一次。 */
+interface TeamLoad {
+  readonly epoch: number;
+  readonly workspace: WorkspaceEntry;
+  /** 取数窗口（三个窗口、要带上的任务与 PR）的比较键 */
+  readonly key: string;
+  readonly force: boolean;
+  readonly promise: Promise<WorkspaceSummary>;
+  /**
+   * 发出这次读取之前此设备上当前账号的锁定戳（{@link TaskLedger.lockStamp}），没有登录时为 null：读到之后据它解锁，期间锁过
+   * （另一个标签页退出工作台、被告知已被移出、退出账号）时不解锁（契约 C01 修订第 ⑥ 项）
+   */
+  readonly lockStamp: number | null;
+}
+
 /**
  * 协作界面的状态与动作中枢：持有认证会话、团队页、团队库（团队任务落在平台 working-tree 上）与实时频道，界面监听 `change` 事件重绘。
  * 读取全部经 Supabase 的只读投影（{@link CollaborationReader}，PostgREST + RLS）：团队页只含成员、策略、引用与 PR 列表元数据
@@ -363,13 +378,7 @@ export class CollaborationController extends EventTarget {
    * 同一上下文与取数窗口只保留一个团队页请求，避免命令刷新与实时通知重复并发读取；`key` 是取数窗口
    * （三个窗口、要带上的任务与 PR）的比较键，任一变化都另发请求。
    */
-  private teamLoad?: {
-    epoch: number;
-    workspace: WorkspaceEntry;
-    key: string;
-    force: boolean;
-    promise: Promise<WorkspaceSummary>;
-  };
+  private teamLoad?: TeamLoad;
   /** 正在跟随的全局身份变化（{@link CollaborationController.adoptIdentity}）：重连、登录之后等它落定。 */
   private identity: Promise<void> = Promise.resolve();
   /** 部署级的配额设置（ADMIN-US-248，命令入口公开配置里的 `quota`），见 {@link CollaborationController.quotaSettings} */
@@ -876,9 +885,10 @@ export class CollaborationController extends EventTarget {
       await this.openCachedWorkspace(workspace, user, epoch);
       return;
     }
-    const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
+    const request = this.loadTeamRequest(workspace, epoch);
+    const data = await this.current(request.promise, epoch);
     if (epoch !== this.generation) return;
-    this.unlockConfirmed(user.id, workspace);
+    this.unlockConfirmed(user.id, workspace, request);
     this.workspace = workspace;
     this.tasks.ledger.rememberWorkbench(user.id, workspace);
     this.resetContents();
@@ -1017,10 +1027,12 @@ export class CollaborationController extends EventTarget {
     if (!this.workspace) return;
     const workspace = this.workspace;
     const epoch = this.generation;
-    const data = await this.current(this.loadTeamRequest(workspace, epoch, force), epoch);
+    const request = this.loadTeamRequest(workspace, epoch, force);
+    const data = await this.current(request.promise, epoch);
     if (epoch !== this.generation || workspace !== this.workspace) return;
-    if (this.user) this.unlockConfirmed(this.user.id, workspace);
+    // 比手上的旧、被丢弃的团队页不算确认仍有权限
     if (this.snapshot && data.revision < this.snapshot.revision) return;
+    if (this.user) this.unlockConfirmed(this.user.id, workspace, request);
     this.details.invalidate();
     this.adopt(data);
     this.online = true;
@@ -2685,19 +2697,19 @@ export class CollaborationController extends EventTarget {
       throw error;
     }
   }
-  /** 读取团队页：取数窗口见 {@link CollaborationController.teamWindow}；同一上下文与取数窗口共享在途的那一次。 */
-  private loadTeamRequest(
-    workspace: WorkspaceEntry,
-    epoch = this.generation,
-    force = false
-  ): Promise<WorkspaceSummary> {
+  /**
+   * 读取团队页：取数窗口见 {@link CollaborationController.teamWindow}；同一上下文与取数窗口共享在途的那一次。发出之前记下当前账号的锁定戳，
+   * 共用在途读取的调用拿到的是那一次发出时的戳。
+   */
+  private loadTeamRequest(workspace: WorkspaceEntry, epoch = this.generation, force = false): TeamLoad {
     const window = this.teamWindow();
     const key = JSON.stringify(window);
     const current = this.teamLoad;
     if (current?.epoch === epoch && current.workspace === workspace && current.key === key && (!force || current.force))
-      return current.promise;
+      return current;
+    const lockStamp = this.user ? this.tasks.ledger.lockStamp(this.user.id) : null;
     const promise = this.loadTeam(workspace, window);
-    const request = { epoch, workspace, key, force, promise };
+    const request: TeamLoad = { epoch, workspace, key, force, promise, lockStamp };
     this.teamLoad = request;
     void promise.then(
       () => {
@@ -2707,7 +2719,7 @@ export class CollaborationController extends EventTarget {
         if (this.teamLoad === request) this.teamLoad = undefined;
       }
     );
-    return promise;
+    return request;
   }
   /**
    * 团队页的取数窗口：PR、本人任务与通知的窗口，加上窗口之外也要带上的打开着的任务（免得编辑权限校验看不到它）、
@@ -2816,10 +2828,14 @@ export class CollaborationController extends EventTarget {
   /**
    * 联网读到了这个工作台的团队页：会话有效、同一账号仍有查看权（契约 C01「在线刷新会话或重新认证、确认同一用户仍有权限后解锁」）。
    * 解锁此设备上这个账号在这个工作台的全部分支记录（{@link TaskLedger.unlock}）：退出、会话失效或被移出时锁上的一起解锁，不只是随后
-   * 落脚的那一条，「此设备上的数据」里的副本随之恢复正常。读不到（被拒、离线）时不调用，锁着的仍锁着。
+   * 落脚的那一条，「此设备上的数据」里的副本随之恢复正常。读不到（被拒、离线）或读到的被丢弃时不调用，锁着的仍锁着；这次读取发出之后
+   * 又锁过（另一个标签页退出工作台、被告知已被移出、退出账号）时同样不解锁，那份读取早于这次锁定。
+   *
+   * @param request - 读到团队页的那次读取（带着发出之前的锁定戳）
    */
-  private unlockConfirmed(userId: string, workspace: WorkspaceEntry): void {
-    this.tasks.ledger.unlock({ userId, ...pick(workspace) });
+  private unlockConfirmed(userId: string, workspace: WorkspaceEntry, request: TeamLoad): void {
+    if (request.lockStamp === null) return;
+    this.tasks.ledger.unlock({ userId, ...pick(workspace) }, request.lockStamp);
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
   private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {
@@ -2906,7 +2922,7 @@ export class CollaborationController extends EventTarget {
     const teamChanged = teamKinds.some(kind => kinds.has(kind));
     const [shared, version, notices] = await this.current(
       Promise.all([
-        teamChanged ? this.loadTeamRequest(workspace, epoch) : undefined,
+        teamChanged ? this.loadTeamRequest(workspace, epoch).promise : undefined,
         teamChanged ? undefined : this.reader.version(workspace),
         !teamChanged && noticed ? this.reader.notices(workspace, user.id, this.windows.notices) : undefined
       ]),

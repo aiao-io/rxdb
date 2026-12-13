@@ -532,6 +532,59 @@ describe('session verification and access recovery', () => {
     await controller.refresh();
     expect(ledger.read(aliceTask)?.locked).toBe(false);
   });
+  it('重读到的团队页比手上的旧、被丢弃：不算确认仍有权限，锁着的分支记录仍锁着（契约 C01 修订第 ⑥ 项）', async () => {
+    const { controller, ledger } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    await controller.createBranch('盘点', 'stay', 0);
+    const snapshot = controller.snapshot!;
+    vi.mocked(controller.reader.team).mockResolvedValueOnce(
+      teamPageOf({ ...snapshot, revision: snapshot.revision - 1 })
+    );
+    ledger.lock('alice');
+    await controller.refresh();
+    expect(controller.snapshot?.revision).toBe(snapshot.revision);
+    expect(ledger.list('alice').map(entry => entry.locked)).toEqual([true, true]);
+  });
+  it('重读团队页在途期间另一个标签页锁上了副本（退出工作台、被移出、退出账号）：迟到的读取不解锁，在途时再刷新共用的那一次同样不解锁；之后再发出的读取照常解锁（契约 C01 修订第 ⑥ 项）', async () => {
+    const { controller, ledger, storage } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    await controller.createBranch('盘点', 'stay', 0);
+    const locks = () => ledger.list('alice').map(entry => entry.locked);
+    const page = teamPageOf(controller.snapshot!);
+    const gate = Promise.withResolvers<void>();
+    vi.mocked(controller.reader.team).mockImplementationOnce(async () => {
+      await gate.promise;
+      return page;
+    });
+    const reads = vi.mocked(controller.reader.team).mock.calls.length;
+    const first = controller.refresh();
+    new TaskLedger(storage).lock('alice');
+    const joined = controller.refresh();
+    gate.resolve();
+    await Promise.all([first, joined]);
+    expect(vi.mocked(controller.reader.team).mock.calls.length - reads).toBe(1);
+    expect(locks()).toEqual([true, true]);
+    await controller.refresh();
+    expect(locks()).toEqual([false, false]);
+  });
+  it('进入工作台时团队页的读取在途期间另一个标签页锁上了副本：读到之后不按它解锁整个工作台，没落脚的分支记录仍锁着（契约 C01 修订第 ⑥ 项）', async () => {
+    const { controller, ledger, storage } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    await controller.createBranch('盘点', 'stay', 0);
+    const page = teamPageOf(controller.snapshot!);
+    const gate = Promise.withResolvers<void>();
+    vi.mocked(controller.reader.team).mockImplementationOnce(async () => {
+      await gate.promise;
+      return page;
+    });
+    const entering = controller.selectWorkspace(controller.workbench()!);
+    new TaskLedger(storage).lock('alice');
+    gate.resolve();
+    await entering;
+    // 落脚的那一条由进入之后的定位置另行处理；这里核对的是整个工作台的解锁（unlockConfirmed）没有按这份读取发生
+    const others = ledger.list('alice').filter(entry => entry.branchId !== controller.task?.branchId);
+    expect(others.map(entry => entry.locked)).toEqual([true]);
+  });
 
   it('离线进入载入过的工作台：不发请求打开团队库、回到库里当前的分支，工作台名取在线进入时记下的；没载入过的要求联网（ADMIN-US-237 AC#5）', async () => {
     const { controller, storage, databases, database, ledger } = await initialized();

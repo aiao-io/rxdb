@@ -65,6 +65,22 @@ const markPage = (page: Page) => page.evaluate(() => void Object.assign(window, 
 /** 这一页还带着 {@link markPage} 的记号（没有重新载入过）。 */
 const pageMarked = (page: Page) =>
   page.evaluate(() => (window as unknown as { __ordersPageMark?: boolean }).__ordersPageMark === true);
+/**
+ * 从现在起盯住订单库有没有关过：锁定说明（`orders-locked`）或载入中（`orders-loading`）只要出现过一次就记下。订单库一直开着时两者都不会
+ * 出现；关掉再重开（哪怕很快）必定先经过其中一个，事后只查一次最终状态看不出来。
+ */
+const watchBookClosing = (page: Page) =>
+  page.evaluate(() => {
+    const flag = window as unknown as { __ordersBookClosed?: boolean };
+    const closing = '[data-testid="orders-locked"],[data-testid="orders-loading"]';
+    flag.__ordersBookClosed = document.querySelector(closing) !== null;
+    new MutationObserver(() => {
+      if (document.querySelector(closing)) flag.__ordersBookClosed = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+/** {@link watchBookClosing} 之后锁定说明或载入中出现过（订单库关过）。 */
+const bookClosed = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __ordersBookClosed?: boolean }).__ordersBookClosed === true);
 
 test(
   '新建带两条订单项的订单：推送之前标为未推送、只在此设备，顶栏的 ↑N 与 ↓N、「我的修改」页与分支芯片不计订单，推送入口旁写明直接生效；推送之后由建单命令写入、记在发起人名下（ADMIN-US-284 AC#1、AC#13）',
@@ -781,6 +797,7 @@ test(
         authorizations.push(sent.allHeaders().then(headers => headers['authorization']));
     });
     await markPage(page);
+    await watchBookClosing(page);
     const refreshed = await refreshSessionInPage(page, fixture);
     expect(refreshed.after).not.toBe(refreshed.before);
     await expect.poll(() => identityExpiry(page)).toBe(refreshed.expiresAt * 1000);
@@ -788,6 +805,8 @@ test(
     expect(await count(page, 'orders-unpushed')).toBe('3');
     expect(await pushOrders(page)).toEqual({ applied: 3, rejected: 0, unconfirmed: 0 });
     expect(await pageMarked(page)).toBe(true);
+    // 订单库从刷新之前到推送完成一直开着：期间没出现过锁定说明或载入中（关掉再重开过的会出现其中一个）
+    expect(await bookClosed(page)).toBe(false);
     expect(await Promise.all(authorizations)).toEqual(Array(3).fill(`Bearer ${refreshed.after}`));
     expect(await serverOrders(page, fixture, added)).toHaveLength(1);
     expect((await serverOrders(page, fixture, kept))[0]).toMatchObject({ amount: 99, updatedBy: editor.id });
