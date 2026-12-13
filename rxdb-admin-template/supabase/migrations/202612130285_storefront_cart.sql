@@ -86,6 +86,25 @@ BEGIN
   END IF;
 END $$;
 
+-- 数一次写入：按账号取事务级咨询锁，在当前时间窗（按分钟）里加一，返回窗里已有的次数。时间窗只向前走：并发的事务里先开始、
+-- 后提交的一方不会把已经进入下一分钟的窗拨回去（拨回去会让下一分钟重新从 1 数起）
+CREATE OR REPLACE FUNCTION admin_private.tally_cart_write(p_user uuid)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_writes integer;
+BEGIN
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('admin-cart:' || p_user::text, 0));
+  INSERT INTO admin_private.cart_writes AS w (user_id, window_start, writes)
+  VALUES (p_user, pg_catalog.date_trunc('minute', pg_catalog.now()), 1)
+  ON CONFLICT (user_id) DO UPDATE SET
+    writes = CASE WHEN w.window_start >= EXCLUDED.window_start THEN w.writes + 1 ELSE 1 END,
+    window_start = GREATEST(w.window_start, EXCLUDED.window_start)
+  RETURNING w.writes INTO v_writes;
+  RETURN v_writes;
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.tally_cart_write(uuid) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION admin_private.check_cart_quantity()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -119,12 +138,7 @@ BEGIN
   ) > v_limits.max_rows THEN
     RAISE EXCEPTION 'cart can hold at most % items', v_limits.max_rows USING ERRCODE = '42501', DETAIL = 'cart-rows';
   END IF;
-  INSERT INTO admin_private.cart_writes AS w (user_id, window_start, writes)
-  VALUES (NEW."userId", pg_catalog.date_trunc('minute', pg_catalog.now()), 1)
-  ON CONFLICT (user_id) DO UPDATE SET
-    writes = CASE WHEN w.window_start = EXCLUDED.window_start THEN w.writes + 1 ELSE 1 END,
-    window_start = EXCLUDED.window_start
-  RETURNING w.writes INTO v_writes;
+  v_writes := admin_private.tally_cart_write(NEW."userId");
   IF v_writes > v_limits.max_writes_per_minute THEN
     RAISE EXCEPTION 'cart writes are limited to % per minute', v_limits.max_writes_per_minute
       USING ERRCODE = '42501', DETAIL = 'cart-rate';
@@ -133,12 +147,41 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION admin_private.count_cart_write() FROM PUBLIC, anon, authenticated;
+
+-- 推送写下的删除（经 rxdb_mutations，事务内设置了 rxdb.sync_enabled）同样计入写入次数，在删除那一行时数：平台的推送把每组、每条
+-- 业务写放在各自的子事务里，这里的权限错误随之变成这一条的被拒，同一批其余的改动照常生效。日志要到推送的最后一步才写，那一步的
+-- 错误会让整批推送失败，所以日志表上的守卫（202612130281 的 admin_guard_pushed_log）不再数这些删除：数过的行标识记在事务级设置
+-- admin.cart_counted_deletes 里（子事务回滚时随之撤销），守卫按它跳过。推送之外的删除（结算清掉购物车的行）不计数。
+CREATE OR REPLACE FUNCTION admin_private.count_cart_delete()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_limit integer;
+BEGIN
+  IF OLD."userId" IS DISTINCT FROM auth.uid()
+    OR COALESCE(pg_catalog.current_setting('rxdb.sync_enabled', true), '') NOT IN ('true', 'false') THEN
+    RETURN NULL;
+  END IF;
+  SELECT l.max_writes_per_minute INTO v_limit FROM admin_private.cart_limits l WHERE l.singleton;
+  IF admin_private.tally_cart_write(OLD."userId") > v_limit THEN
+    RAISE EXCEPTION 'cart writes are limited to % per minute', v_limit USING ERRCODE = '42501', DETAIL = 'cart-rate';
+  END IF;
+  PERFORM pg_catalog.set_config(
+    'admin.cart_counted_deletes',
+    COALESCE(NULLIF(pg_catalog.current_setting('admin.cart_counted_deletes', true), ''), ',') || OLD.id::text || ',',
+    true
+  );
+  RETURN NULL;
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.count_cart_delete() FROM PUBLIC, anon, authenticated;
 DROP TRIGGER IF EXISTS check_cart_write ON public.storefront_cart_items;
 DROP FUNCTION IF EXISTS admin_private.check_cart_write();
 CREATE OR REPLACE TRIGGER check_cart_quantity BEFORE INSERT OR UPDATE ON public.storefront_cart_items
   FOR EACH ROW EXECUTE FUNCTION admin_private.check_cart_quantity();
 CREATE OR REPLACE TRIGGER count_cart_write AFTER INSERT OR UPDATE ON public.storefront_cart_items
   FOR EACH ROW EXECUTE FUNCTION admin_private.count_cart_write();
+CREATE OR REPLACE TRIGGER count_cart_delete AFTER DELETE ON public.storefront_cart_items
+  FOR EACH ROW EXECUTE FUNCTION admin_private.count_cart_delete();
 
 -- 行级安全：只有本人读写，写后的行记在本人名下
 ALTER TABLE public.storefront_cart_items ENABLE ROW LEVEL SECURITY;

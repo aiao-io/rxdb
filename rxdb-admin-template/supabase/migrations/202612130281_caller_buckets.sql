@@ -133,8 +133,14 @@ CREATE OR REPLACE TRIGGER admin_reject_branch_log BEFORE INSERT OR UPDATE ON pub
 
 -- 推送入口写下的日志只收调用者自己的购物车（安全评审复核）：平台的推送对「删除一条不存在的行」照样记日志，实体与分区取自客户端，
 -- 任何登录账号都能借它往 public、别的工作台或别人的个人分区写一条删除，让拉取主干的客户端删掉还在的商品或订单。推送期间
--- （rxdb_mutations 在事务内设置 rxdb.sync_enabled）写下的日志，Admin 只认一种：public 命名空间的 CartItem、调用者自己的 user: 分区；
--- 推送写下的删除另计入购物车的写入次数（与增改共用每分钟的上限）。数据库自己的触发器与命令写下的日志不经推送，不受影响。
+-- （rxdb_mutations 在事务内设置 rxdb.sync_enabled）写下的日志，Admin 只认一种：public 命名空间的 CartItem、调用者自己的 user: 分区。
+-- 数据库自己的触发器与命令写下的日志不经推送，不受影响。
+-- 推送写下的删除计入购物车的写入次数（与增改共用每分钟的上限）：
+-- - 真的删掉了一行：购物车表上的删除触发器（202612130285 的 count_cart_delete）在业务写里数过、超限时按记录拒绝，这里按事务级设置
+--   admin.cart_counted_deletes 跳过，不再数一次；
+-- - 删的行已经不在（空删除）：不改任何数据，平台照样当成功并在推送的最后一步记日志，这一步已经没法按记录拒绝，只能整批失败。
+--   这里照样计数，但只有窗里的次数超过「每分钟上限加行数上限」才拒绝：合法的客户端一批里最多只有行数上限那么多条已经不在
+--   服务端的行，按记录计数的增删改又在每分钟上限处就被拒，碰不到这条线；只有反复推空删除刷日志才会走到。
 CREATE OR REPLACE FUNCTION admin_private.guard_pushed_log()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -149,17 +155,15 @@ BEGIN
     OR NEW.bucket IS DISTINCT FROM 'user:' || auth.uid()::text THEN
     RAISE EXCEPTION 'pushed changes may only touch the caller''s own cart' USING ERRCODE = '42501';
   END IF;
-  IF NEW.type = 'DELETE' AND pg_catalog.to_regclass('admin_private.cart_limits') IS NOT NULL THEN
-    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('admin-cart:' || auth.uid()::text, 0));
-    EXECUTE 'SELECT max_writes_per_minute FROM admin_private.cart_limits WHERE singleton' INTO v_limit;
-    EXECUTE 'INSERT INTO admin_private.cart_writes AS w (user_id, window_start, writes)
-      VALUES ($1, pg_catalog.date_trunc(''minute'', pg_catalog.now()), 1)
-      ON CONFLICT (user_id) DO UPDATE SET
-        writes = CASE WHEN w.window_start = EXCLUDED.window_start THEN w.writes + 1 ELSE 1 END,
-        window_start = EXCLUDED.window_start
-      RETURNING w.writes' INTO v_writes USING auth.uid();
+  IF NEW.type = 'DELETE' AND pg_catalog.to_regprocedure('admin_private.tally_cart_write(uuid)') IS NOT NULL
+    AND pg_catalog.strpos(
+      COALESCE(pg_catalog.current_setting('admin.cart_counted_deletes', true), ''), ',' || NEW."entityId" || ','
+    ) = 0 THEN
+    EXECUTE 'SELECT max_writes_per_minute + max_rows FROM admin_private.cart_limits WHERE singleton' INTO v_limit;
+    v_writes := admin_private.tally_cart_write(auth.uid());
     IF v_writes > v_limit THEN
-      RAISE EXCEPTION 'cart writes are limited to % per minute', v_limit USING ERRCODE = '42501', DETAIL = 'cart-rate';
+      RAISE EXCEPTION 'cart deletes of missing rows are limited to % per minute', v_limit
+        USING ERRCODE = '42501', DETAIL = 'cart-rate';
     END IF;
   END IF;
   RETURN NEW;

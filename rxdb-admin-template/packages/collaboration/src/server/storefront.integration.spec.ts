@@ -1,3 +1,4 @@
+import { junctionEntityId } from '@aiao/rxdb';
 import { createHash, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -218,6 +219,12 @@ describe('购物车（ADMIN-US-285）', () => {
     try {
       const shopper = person('shop-limits');
       await registerUsers(db, [shopper]);
+      // 把写入计数钉在一个时间窗里（窗口起点放在一小时之后）：下面数到的几次写入跨过整分钟也不会重新计数
+      await db.pool.query(
+        `INSERT INTO admin_private.cart_writes (user_id, window_start, writes)
+         VALUES ($1, date_trunc('minute', now()) + interval '1 hour', 0)`,
+        [shopper.id]
+      );
       expect(await addToCart(shopper, products.lamp, 1)).toHaveProperty('rows');
       expect(await addToCart(shopper, products.bulb, 1)).toHaveProperty('rows');
       expect(await addToCart(shopper, products.hidden, 1)).toMatchObject({ code: '42501', detail: 'cart-rows' });
@@ -232,7 +239,7 @@ describe('购物车（ADMIN-US-285）', () => {
       );
       // 时间窗过去之后照常
       await db.pool.query(
-        "UPDATE admin_private.cart_writes SET window_start = window_start - interval '1 minute' WHERE user_id = $1",
+        "UPDATE admin_private.cart_writes SET window_start = date_trunc('minute', now()) - interval '1 minute' WHERE user_id = $1",
         [shopper.id]
       );
       expect(await addToCart(shopper, products.lamp, 3)).toHaveProperty('rows');
@@ -244,19 +251,29 @@ describe('购物车（ADMIN-US-285）', () => {
   });
 
   it('知道 A 的用户标识与公开商品的成员与 B：按平台关联行的公式算出的标识，存在性探针都回答不存在（AC#17）', async () => {
-    const guesses = Object.values(products).map(productId =>
+    // 平台关联行的公式（junctionEntityId：uuid v5，名字是 rxdb-junction:v1:<命名空间>.<中间表>|<外键>=<主键>|…），中间表名取实体名
+    // 与表名两种；另加一种公开的规则（用户标识与商品标识拼起来取 SHA-256）
+    const guesses = Object.values(products).flatMap(productId => [
+      ...['CartItem', 'storefront_cart_items'].map(name =>
+        junctionEntityId({ namespace: 'public', name }, [
+          { foreignKey: 'userId', id: alice.id, uuid: true },
+          { foreignKey: 'productId', id: productId, uuid: true }
+        ])
+      ),
       createHash('sha256')
         .update(`${alice.id}:${productId}`)
         .digest('hex')
         .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5')
-    );
-    for (const who of [reader, bob]) {
-      const probe = await as(
-        who,
-        "SELECT public.rxdb_existing_ids('storefront_cart_items', 'public', $1::text[]) AS ids",
-        [guesses]
+    ]);
+    const probe = async (who: Identity, ids: string[]) =>
+      rows(
+        await as(who, "SELECT public.rxdb_existing_ids('storefront_cart_items', 'public', $1::text[]) AS ids", [ids])
       );
-      expect(rows(probe)).toEqual([{ ids: [] }]);
+    // 对照：A 的购物车里有甲，探针看得到它真实的行标识，所以下面的「不存在」不是探针看不见这张表
+    const real = cartRowId(await keyOf(alice), products.lamp);
+    for (const who of [reader, bob]) {
+      expect(await probe(who, guesses)).toEqual([{ ids: [] }]);
+      expect(await probe(who, [real])).toEqual([{ ids: [real] }]);
     }
   });
 });
