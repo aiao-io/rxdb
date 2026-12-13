@@ -20,7 +20,7 @@
  */
 import type { RxDBIdentity } from '@aiao/rxdb';
 import { orderWords } from '../glossary.js';
-import { CollaborationError } from '../model.js';
+import { CollaborationError, permissions } from '../model.js';
 import { alert, button, element } from './elements.js';
 import { dateTime } from './format.js';
 import {
@@ -136,18 +136,15 @@ const transitionButtons: readonly { type: OrderTransition; label: string; testid
 const money = (value: number): string => value.toFixed(2);
 const all = 'all';
 
-/** 订单页用到的权限：两份授权快照在这几项上对不上时重读订单库的。 */
-const orderPermissions = ['read', 'edit', 'manage'] as const;
-
 /** 工作台副本的授权快照的指纹：变了才算授权变了。 */
 const accessKey = (access: OrderPageWorkbench['access']): string =>
   `${access.status}:${[...access.permissions].sort().join(',')}`;
 
-/** 工作台副本与订单库的授权快照（都已取到）在订单页用到的权限上对不上。 */
+/** 工作台副本与订单库的授权快照（都已取到，来自同一个授权函数）在任何一项权限上对不上。 */
 const disagrees = (access: OrderPageWorkbench['access'], store: Pick<OrderStore, 'grantsStatus' | 'permits'>) =>
   access.status === 'known' &&
   store.grantsStatus() === 'known' &&
-  orderPermissions.some(permission => access.permissions.includes(permission) !== store.permits(permission));
+  permissions.some(permission => access.permissions.includes(permission) !== store.permits(permission));
 
 /** 同一个「身份 × 工作台」。 */
 const sameScope = (a: SpaceScope | null, b: SpaceScope | null): boolean =>
