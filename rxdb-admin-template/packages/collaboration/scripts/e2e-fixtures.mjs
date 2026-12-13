@@ -58,6 +58,10 @@ export const workspaceTables = [
  *   调整订单命令的上限（`admin_private.order_limits`，ADMIN-US-284 AC#23 的夹具：整个栈共用一份，只有本机隔离栈提供）
  * @param {(workspace: { teamId: string, appId: string }, events: object[]) => Promise<void>} [options.legacyAudit]
  *   以服务端身份向热表写入升级前形状的审计行并执行迁移的存量清除（ADMIN-US-259 AC#1、AC#4、AC#9 的旧行，同样只有本机隔离栈提供）
+ * @param {import('pg').Pool} [options.deployedTakeover] 接管栈上部署的那一个工作台（`/__roles?deployed=1`）用的迁移所有者连接池：
+ *   只有本机隔离栈提供；已部署目标不提供，`?deployed=1` 被拒，用例不接管真实部署的工作台
+ * @param {() => Promise<string>} [options.teamId] 新团队的标识；不给时是随机 UUID。已部署目标给出排在部署的工作台之后的标识
+ *   （{@link teamAfterDeployed}）
  */
 /**
  * 用户端用例的数据夹具（本机隔离栈以迁移所有者连接实现，见 `browser-server.mjs`）：
@@ -78,9 +82,100 @@ export const storefrontDefaultLimits = { cartRows: 50, cartQuantity: 999, cartRa
 /** 订单命令的默认上限（迁移 202612130284 里 `admin_private.order_limits` 的默认值）：一张订单至多几条订单项、单行数量的上限。 */
 export const orderDefaultLimits = { items: 20, quantity: 999 };
 
+/**
+ * 公开投影（ADMIN-US-282）按差集回到「部署的那一个工作台主干上可见范围为公开的商品」：与迁移 202612130282 末尾的安装即修复是同一组语句
+ * （`tests/e2e-fixtures.spec.ts` 逐字核对），本来一致时不写任何东西。接管部署的工作台之后与清理之后各执行一次：发布触发器只跟着
+ * 当时排第一的工作台，换了部署的那一个时没有谁让投影跟上。
+ */
+export const publishedCatalogRepair = [
+  `DELETE FROM public.published_catalog_items p
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.shared_records s, admin_private.deployed_workspace() d
+  WHERE s.entity = 'CatalogItem' AND s.team_id = d.team_id AND s.app_id = d.app_id
+    AND admin_private.canonical_uuid(s.record_id) AND s.record_id::uuid = p.id
+    AND COALESCE(s.fields ->> 'visibility', '') = 'public'
+)`,
+  `INSERT INTO public.published_catalog_items AS p (id, name, category, price)
+SELECT s.record_id::uuid, s.fields ->> 'name', s.fields ->> 'category', (s.fields ->> 'price')::numeric(12, 2)
+FROM public.shared_records s, admin_private.deployed_workspace() d
+WHERE s.entity = 'CatalogItem' AND s.team_id = d.team_id AND s.app_id = d.app_id
+  AND admin_private.canonical_uuid(s.record_id) AND COALESCE(s.fields ->> 'visibility', '') = 'public'
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, price = EXCLUDED.price
+  WHERE (p.name, p.category, p.price) IS DISTINCT FROM (EXCLUDED.name, EXCLUDED.category, EXCLUDED.price)`
+];
+/** 本轮团队主干上的商品从公开投影撤下（清理时先于删主干记录，见 `removeRows`）。 */
+const unpublishTeams = `DELETE FROM public.published_catalog_items p USING public.shared_records s
+WHERE s.team_id = ANY($1::text[]) AND s.entity = 'CatalogItem'
+  AND admin_private.canonical_uuid(s.record_id) AND s.record_id::uuid = p.id`;
+/** 一个栈上同时只有一轮用例接管部署的工作台：会话级咨询锁的键。 */
+const takeoverLock = 'admin-e2e-deployed-workbench';
+
+/**
+ * 已部署目标新建团队的标识：以栈上部署的那一个工作台（按团队标识与应用标识排序的第一个工作区，契约 C12）的团队标识开头，按码点排在
+ * 它之后。用例的工作台因此不会变成部署的那一个（商品只发布它的、用户下的订单落进它，ADMIN-US-282、ADMIN-US-286）。库里还没有工作区时
+ * 是随机 UUID。直接按工作区表排序（与 `admin_private.deployed_workspace()` 同一个次序），不依赖 202612130282 之后才有的函数。
+ * @param {import('pg').Pool} pool 迁移所有者的连接池
+ * @returns {Promise<string>}
+ */
+export async function teamAfterDeployed(pool) {
+  const { rows } = await pool.query(
+    'SELECT team_id FROM admin_private.workspaces ORDER BY team_id COLLATE "C", app_id COLLATE "C" LIMIT 1'
+  );
+  return rows.length ? `${rows[0].team_id}-e2e-${randomUUID()}` : randomUUID();
+}
+
+/**
+ * 把一个账号的邮箱改成未验证或已验证（ADMIN-US-280 AC#6、AC#9）：GoTrue 的管理接口不能撤销确认，经迁移所有者直接改认证服务的用户表。
+ * 夹具只对本轮建的账号调用它（见 `fixtureService` 的 `emailConfirmed`）。
+ * @param {import('pg').Pool} pool 迁移所有者的连接池
+ * @returns {(userId: string, confirmed: boolean) => Promise<void>}
+ */
+export function emailConfirmation(pool) {
+  return async (userId, confirmed) => {
+    await pool.query('UPDATE auth.users SET email_confirmed_at = CASE WHEN $2 THEN now() END WHERE id = $1', [
+      userId,
+      confirmed
+    ]);
+  };
+}
+
 export function fixtureService(options) {
   const users = [];
   const teams = [];
+  /** 持有接管锁的连接（第一次 `?deployed=1` 时取得，清理时释放）；没有接管过时为 undefined。 */
+  let takeover;
+  /** 新团队的标识（见 `options.teamId`）。 */
+  const newTeamId = () => (options.teamId ? options.teamId() : Promise.resolve(randomUUID()));
+  /**
+   * 接管栈上部署的那一个工作台之前（`?deployed=1`）：只有本机隔离栈给出接管用的连接，已部署目标拒绝；一个栈上同时只有一轮用例能接管
+   * （会话级咨询锁，夹具服务的整个生命周期都持有）。同一轮里的用例由单个 worker 串行（`e2e/fixtures.ts` 的 `roleFixture` 核对）。
+   */
+  async function takeOver() {
+    if (!options.deployedTakeover) throw new Error('Deployed workbench fixture is not available on this stack');
+    if (takeover) return takeover;
+    const client = await options.deployedTakeover.connect();
+    client.on('error', error => console.error(`Deployed workbench lock connection closed: ${error.message}`));
+    const { rows } = await client.query('SELECT pg_catalog.pg_try_advisory_lock(pg_catalog.hashtext($1)) AS locked', [
+      takeoverLock
+    ]);
+    if (!rows[0].locked) {
+      client.release();
+      throw new Error('Another e2e run on this stack holds the deployed workbench');
+    }
+    takeover = client;
+    return client;
+  }
+  /** 公开投影对齐到当前部署的那一个工作台（{@link publishedCatalogRepair}），一个事务。 */
+  async function alignPublished(client) {
+    await client.query('BEGIN');
+    try {
+      for (const sql of publishedCatalogRepair) await client.query(sql);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    }
+  }
   /**
    * 数据模式夹具（ADMIN-US-246 AC#6、AC#7）：`current` 是产品清单本身；`older` 去掉 planning 两个实体、编号减一（新应用已发布、工作台还没
    * 登记）；`newer` 多一个 planning 实体、编号加一（工作台已登记新数据模式、页面还是旧应用）。浏览器里换不了应用内置的编号，只能让工作台
@@ -136,7 +231,7 @@ export function fixtureService(options) {
       accounts.push({ id: created.data.user.id, email, verified: true, otp: '' });
     }
     const [admin, reviewer, secondReviewer] = accounts;
-    const teamId = randomUUID();
+    const teamId = await newTeamId();
     teams.push(teamId);
     const appId = 'assets';
     const name = `团队-${suffix.slice(0, 8)}`;
@@ -225,6 +320,9 @@ export function fixtureService(options) {
     if (!['review', 'none'].includes(protection))
       throw new Error(`Fixture protection must be review or none, got ${protection}`);
     const schema = schemaOf(params.get('schema'));
+    const deployed = params.get('deployed') === '1';
+    // 先确认能接管（本机隔离栈、没有另一轮用例持有），再建账号与工作台
+    const lock = deployed ? await takeOver() : undefined;
     const suffix = randomUUID();
     const accounts = {};
     for (const role of Object.keys(rolePresets)) accounts[role] = await createAccount(`${role}-${suffix}@example.test`);
@@ -234,8 +332,7 @@ export function fixtureService(options) {
     const label = protection === 'none' ? '无需审核' : '需要审核';
     // `?deployed=1`：这个工作台成为栈上「部署的那一个」（按团队标识与应用标识排序的第一个，契约 C12，ADMIN-US-282）。商品只发布它的、
     // 用户下的订单也落进它：团队标识以 `0000-` 开头（排在任何 UUID 之前），后面是递减的计数，越晚建的越靠前
-    const teamId =
-      params.get('deployed') === '1' ? `0000-deployed-${String(1e13 - Date.now()).padStart(13, '0')}` : randomUUID();
+    const teamId = deployed ? `0000-deployed-${String(1e13 - Date.now()).padStart(13, '0')}` : await newTeamId();
     const workbench = { teamId, appId: 'assets', name: `${label}-${suffix.slice(0, 8)}` };
     teams.push(workbench.teamId);
     await options.repository.initialize({
@@ -245,6 +342,8 @@ export function fixtureService(options) {
       schema,
       protection
     });
+    // 换了部署的那一个：上一个测试工作台的公开商品撤下，投影只剩这个工作台的（它还没有商品）
+    if (lock) await alignPublished(lock);
     for (const role of Object.keys(rolePresets).filter(item => item !== 'admin')) {
       const id = randomUUID();
       const token = randomUUID();
@@ -485,17 +584,7 @@ export function fixtureService(options) {
     if (owner && teams.length) {
       const client = await owner.connect().catch(() => undefined);
       try {
-        if (client) {
-          await client.query('BEGIN');
-          for (const table of workspaceTables)
-            await client.query(`DELETE FROM ${table} WHERE team_id = ANY($1::text[])`, [teams]);
-          // Realtime 只按天分区定期清理，测试数据随团队一起删掉
-          await client.query(
-            "DELETE FROM realtime.messages WHERE topic LIKE 'collab:%' AND split_part(topic, ':', 2) = ANY($1::text[])",
-            [teams]
-          );
-          await client.query('COMMIT');
-        }
+        if (client) await removeTeams(client);
       } catch (error) {
         console.error(`Fixture cleanup failed: ${error.message}`);
         await client?.query('ROLLBACK').catch(() => undefined);
@@ -503,6 +592,40 @@ export function fixtureService(options) {
         client?.release();
       }
     }
+    await releaseTakeover();
+  }
+  /**
+   * 一个事务里删本轮团队的全部行。公开投影（ADMIN-US-282）先撤本轮团队的商品：删主干记录时发布触发器只撤当时部署的那一个工作台的，
+   * 几个测试团队一起删时其余团队的公开商品会留在投影里。删完再让投影对齐到之后部署的那一个（或者没有）：测试团队排第一期间（接管过、
+   * 或随机标识恰好排在前面），原来部署的那一个的公开商品已撤下，没有谁让它们回来。本来一致时对齐不写任何东西。
+   * 库里还没有公开投影（202612130282 之前的版本）时只删团队的行。
+   */
+  async function removeTeams(client) {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      "SELECT pg_catalog.to_regclass('public.published_catalog_items') IS NOT NULL AS present"
+    );
+    const catalog = rows[0].present;
+    if (catalog) await client.query(unpublishTeams, [teams]);
+    for (const table of workspaceTables)
+      await client.query(`DELETE FROM ${table} WHERE team_id = ANY($1::text[])`, [teams]);
+    // Realtime 只按天分区定期清理，测试数据随团队一起删掉
+    await client.query(
+      "DELETE FROM realtime.messages WHERE topic LIKE 'collab:%' AND split_part(topic, ':', 2) = ANY($1::text[])",
+      [teams]
+    );
+    if (catalog) for (const sql of publishedCatalogRepair) await client.query(sql);
+    await client.query('COMMIT');
+  }
+  /** 释放接管锁（没有接管过时什么都不做）：清理的最后一步，调用方随后关闭连接池。 */
+  async function releaseTakeover() {
+    const client = takeover;
+    takeover = undefined;
+    if (!client) return;
+    await client
+      .query('SELECT pg_catalog.pg_advisory_unlock(pg_catalog.hashtext($1))', [takeoverLock])
+      .catch(error => console.error(`Deployed workbench lock release failed: ${error.message}`));
+    client.release();
   }
   /**
    * 删除本轮建的测试账号（Auth 管理接口逐个删除，一轮上百个，耗时较长）：调用方先停掉容器等快的资源再删账号，

@@ -139,7 +139,7 @@ async function command(
   return JSON.parse(text) as Record<string, unknown>;
 }
 
-/** 把商品从 `before` 改成 `after`：在任务分支上提交、送审、生成候选并合并（工作台无需审核）。 */
+/** 把商品从 `before` 改成 `after`：在任务分支上提交、送审、生成候选并合并（工作台无需审核）。返回任务与变更请求的标识。 */
 async function mergeCatalog(
   request: APIRequestContext,
   gateway: Gateway,
@@ -191,6 +191,7 @@ async function mergeCatalog(
     expectedSource: commit.commitId,
     expectedTarget: head
   });
+  return id;
 }
 
 /**
@@ -312,10 +313,19 @@ const pullChanges = (gateway: Gateway, who: Caller, entity: string, bucket: stri
   });
 const pullSnapshot = (gateway: Gateway, who: Caller, entity: string, bucket: string) =>
   gateway.rpc(who, 'rxdb_pull_bucket_snapshot', { p_namespace: 'public', p_entity: entity, p_bucket: bucket });
-/** 请求一个分区的日志与快照都被拒（分区不在调用者的分区函数里）。 */
+/** 平台的分区日志与快照拒绝未授权分区时的原因（docker/sql 02 的 rxdb_pull_bucket_changes / rxdb_pull_bucket_snapshot）。 */
+const bucketNotAuthorized = 'rxdb: bucket is not authorized for the current caller';
+/**
+ * 请求一个分区的日志与快照都被拒，原因是分区未授权（分区不在调用者的分区函数里，ADMIN-US-281 AC#4）：不返回任何行。
+ */
 async function expectBucketDenied(gateway: Gateway, who: Caller, entity: string, bucket: string, label: string) {
-  expectDenied(await pullChanges(gateway, who, entity, bucket), who, `${label}：${entity} 日志 ${bucket}`);
-  expectDenied(await pullSnapshot(gateway, who, entity, bucket), who, `${label}：${entity} 快照 ${bucket}`);
+  for (const [kind, reply] of [
+    ['日志', await pullChanges(gateway, who, entity, bucket)],
+    ['快照', await pullSnapshot(gateway, who, entity, bucket)]
+  ] as const) {
+    expectDenied(reply, who, `${label}：${entity} ${kind} ${bucket}`);
+    expect(errorOf(reply).message, `${label}：${entity} ${kind} ${bucket} 的原因`).toBe(bucketNotAuthorized);
+  }
 }
 /** 一个分区里某条记录的日志类型（按主干拉取，调用者读得到这个分区）。 */
 async function logTypes(gateway: Gateway, who: Caller, entity: string, bucket: string, entityId: string) {
@@ -533,7 +543,7 @@ test(
 );
 
 test(
-  '只读成员读得到全部订单，订单命令与经 REST 直写订单表都被拒；登录的非成员、邮箱未验证的成员与访客读不到订单与订单项，命令、工作台分区的日志与快照被拒；以管理员的会话提交发起人是编辑者的建单与删除被拒；非成员用存在性探针至多得知标识是否存在（ADMIN-US-284 AC#3、AC#4、AC#5、AC#15 的绕过界面部分）',
+  '只读成员读得到全部订单，订单命令与经 REST 直写订单表都被拒；登录的非成员、邮箱未验证的成员与访客读不到订单与订单项，命令被拒，工作台分区的日志与快照按分区未授权被拒；以管理员的会话提交发起人是编辑者的建单与删除被拒；非成员用存在性探针至多得知标识是否存在（ADMIN-US-284 AC#3、AC#4、AC#5、AC#15 的绕过界面部分；ADMIN-US-281 AC#4）',
   local,
   async ({ request }) => {
     test.setTimeout(150_000);
@@ -948,6 +958,477 @@ test(
       'initiator'
     );
     expectDenied(await cancelOrder(gateway, bob, aliceId, alice.id), bob, '以 A 为发起人取消', 'initiator');
+
+    expect(await snapshot()).toEqual(before);
+    await shop.retire();
+  }
+);
+
+/**
+ * 以 p_team_id、p_app_id 开头、登录角色可执行的读取函数，与它们其余的参数（与 `src/server/read-policy.integration.spec.ts` 在数据库层逐个
+ * 调用的同一组：其余参数取空值，翻页的取 50 条）。迁移新增这类函数时补进这里。
+ */
+const readFunctions: readonly (readonly [string, Record<string, unknown>])[] = [
+  [
+    'admin_audit_page',
+    { p_before: null, p_limit: 50, p_pr_id: null, p_thread_id: null, p_actions: null, p_actor_id: null }
+  ],
+  ['admin_branch_overview', { p_task_ids: null }],
+  ['admin_commit_change_counts', { p_commit_ids: null }],
+  ['admin_commit_changes', { p_commit_ids: null, p_record_ids: null }],
+  ['admin_commit_exchange', { p_ref: null, p_known: null, p_limit: 50 }],
+  ['admin_commit_history', { p_from: null, p_until: null, p_limit: 50 }],
+  ['admin_commit_lineage', { p_id: null }],
+  ['admin_commit_path_page', { p_from: null, p_until: null, p_limit: 50 }],
+  ['admin_invitation_preview', { p_invitation_id: null, p_token_hash: null }],
+  ['admin_notice_page', { p_before: null, p_limit: 50 }],
+  ['admin_pr_page', { p_before: null, p_limit: 50, p_author_id: null }],
+  ['admin_review_inbox', {}],
+  ['admin_shared_records', { p_record_ids: null }],
+  ['admin_task_page', { p_owner_id: null, p_before: null, p_limit: 50 }]
+];
+/** 一个人对工作台的整套读面：主干记录、每个 admin_* 投影与每个读取函数，各取状态码与正文。 */
+async function readSurface(gateway: Gateway, who: Session, workbench: RoleSpace) {
+  const surface: Record<string, Reply> = {};
+  for (const relation of [...workbenchRelations, 'admin_orders', 'admin_order_items'])
+    surface[`view ${relation}`] = await gateway.rest(who, `${relation}?select=*&limit=50`);
+  for (const [fn, args] of readFunctions)
+    surface[`function ${fn}`] = await gateway.rpc(who, fn, {
+      p_team_id: workbench.teamId,
+      p_app_id: workbench.appId,
+      ...args
+    });
+  return surface;
+}
+const outcomes = (surface: Record<string, Reply>) =>
+  Object.fromEntries(
+    Object.entries(surface).map(([name, reply]) => [name, { status: reply.status, body: reply.body }])
+  );
+
+/** 以一个会话加入 Realtime 的私有频道（与平台适配器同样的 `private: true`），返回加入的结局：成功是 SUBSCRIBED，被拒是 CHANNEL_ERROR。 */
+async function joinChannel(fixture: RoleFixture, token: string, topic: string): Promise<string> {
+  const client = createClient(fixture.supabaseUrl, fixture.supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  await client.realtime.setAuth(token);
+  const channel = client.channel(topic, { config: { private: true } });
+  try {
+    return await new Promise<string>(resolve => {
+      const timer = setTimeout(() => resolve('TIMED_OUT'), 15_000);
+      channel.subscribe(status => {
+        if (status !== 'SUBSCRIBED' && status !== 'CHANNEL_ERROR' && status !== 'TIMED_OUT') return;
+        clearTimeout(timer);
+        resolve(status);
+      });
+    });
+  } finally {
+    await client.removeAllChannels();
+  }
+}
+
+/** `public` 分区的一条变更通知（只有日志行的元数据）。 */
+interface Notice {
+  namespace: string;
+  entity: string;
+  entityId: string;
+  type: string;
+  branchId: string | null;
+  clientId: string | null;
+  createdAt: string;
+  bucket: string;
+}
+/**
+ * 以一个会话订阅 `public` 分区的变更通知（频道 `rxdb:changes:bucket:public`，与平台适配器同一个私有频道与事件），等加入成功。
+ * 收到的每条通知与整条广播的原文都记下。
+ */
+async function subscribePublic(fixture: RoleFixture, token: string) {
+  const client = createClient(fixture.supabaseUrl, fixture.supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  await client.realtime.setAuth(token);
+  const notices: Notice[] = [];
+  const raw: string[] = [];
+  const channel = client
+    .channel('rxdb:changes:bucket:public', { config: { private: true } })
+    .on('broadcast', { event: 'changes' }, message => {
+      raw.push(JSON.stringify(message));
+      notices.push(...((message['payload'] as { changes?: Notice[] } | undefined)?.changes ?? []));
+    });
+  const status = await new Promise<string>(resolve => {
+    const timer = setTimeout(() => resolve('TIMED_OUT'), 15_000);
+    channel.subscribe(state => {
+      if (state !== 'SUBSCRIBED' && state !== 'CHANNEL_ERROR' && state !== 'TIMED_OUT') return;
+      clearTimeout(timer);
+      resolve(state);
+    });
+  });
+  return { status, notices, raw, close: () => client.removeAllChannels() };
+}
+/** 去掉一条日志或通知里本来就各不相同的标识与时间（日志行号、记录标识、事务、时间戳），剩下的应当逐项相同。 */
+function withoutIdentifiers(row: Record<string, unknown>) {
+  const rest = { ...row };
+  for (const key of ['id', 'entityId', 'transactionId', 'localId', 'createdAt', 'updatedAt']) delete rest[key];
+  return rest;
+}
+
+test(
+  '邮箱未验证、持有 manage 的成员与登录的非成员经网关逐项相同：主干记录、每个 admin_* 投影与每个读取函数都得到空或被拒，订阅工作台的私有频道被拒，读邀请记录得到空；管理员、编辑者与只读成员读得到主干记录、订阅成功，管理员读得到邀请记录（ADMIN-US-280 AC#1、AC#2、AC#5 的网关一侧）',
+  local,
+  async ({ request }) => {
+    test.setTimeout(150_000);
+    const fixture = await roleFixture(request, 1, 'none');
+    const gateway = gatewayOf(request, fixture);
+    const { workbench } = fixture;
+    const admin = await signIn(fixture, fixture.accounts.admin);
+    const editor = await signIn(fixture, fixture.accounts.editor);
+    const viewer = await signIn(fixture, fixture.accounts.viewer);
+    const holder = await signIn(fixture, fixture.accounts.merger);
+    const outsider = await signIn(fixture, fixture.extra[0]);
+    // 主干上有一条记录（经合并写入）；合并者另得到全部权限，含 manage
+    const record = randomUUID();
+    const prId = await mergeCatalog(
+      request,
+      gateway,
+      fixture,
+      admin,
+      {},
+      {
+        [record]: {
+          entity: 'CatalogItem',
+          fields: { name: `样品-${record.slice(0, 8)}`, category: '家居', price: 1, cost: 1, visibility: 'internal' }
+        }
+      }
+    );
+    const where = `team_id=eq.${workbench.teamId}&app_id=eq.${workbench.appId}`;
+    const [membership] = await gateway.rows<{ generation: number }>(
+      admin,
+      `admin_members?${where}&user_id=eq.${holder.id}&select=generation`
+    );
+    await command(request, admin, workbench, {
+      type: 'member',
+      userId: holder.id,
+      permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'],
+      active: true,
+      expectedGeneration: membership.generation
+    });
+    const invitations = `admin_invitations?${where}&select=id,state&order=id`;
+    const issued = await gateway.rows(admin, invitations);
+    expect(issued.length, '角色夹具的四份邀请').toBeGreaterThan(0);
+    // 正例：邮箱还已验证时，持有 manage 的成员读得到邀请记录，请求的形状没错
+    expect(await gateway.rows(holder, invitations)).toEqual(issued);
+    await unverify(request, fixture.accounts.merger);
+
+    // AC#1：读面逐项相同，每一项都得到空或被拒
+    const unverified = await readSurface(gateway, holder, workbench);
+    const stranger = await readSurface(gateway, outsider, workbench);
+    expect(outcomes(unverified)).toEqual(outcomes(stranger));
+    for (const [name, reply] of Object.entries(unverified))
+      if (name.startsWith('view ')) expectNone(reply, holder, `邮箱未验证的成员读 ${name}`);
+    expect(JSON.stringify(outcomes(unverified))).not.toContain(record);
+    // AC#5：读邀请记录得到空，与登录的非成员相同
+    for (const who of [holder, outsider]) {
+      const reply = await gateway.rest(who, invitations);
+      expect([reply.status, reply.body], reply.text).toEqual([200, []]);
+    }
+    // 订阅工作台的私有频道：两人都被拒
+    const topic = `collab:${workbench.teamId}:${workbench.appId}`;
+    expect(await joinChannel(fixture, holder.token, topic), '邮箱未验证的成员订阅').toBe('CHANNEL_ERROR');
+    expect(await joinChannel(fixture, outsider.token, topic), '登录的非成员订阅').toBe('CHANNEL_ERROR');
+
+    // AC#2：管理员、编辑者与只读成员读得到主干记录与工作区、读取函数交出主干记录，订阅成功
+    for (const [label, member] of [
+      ['管理员', admin],
+      ['编辑者', editor],
+      ['只读成员', viewer]
+    ] as const) {
+      const shared = await gateway.rows<{ record_id: string }>(member, `shared_records?${where}&select=record_id`);
+      expect(
+        shared.map(row => row.record_id),
+        label
+      ).toEqual([record]);
+      expect(await gateway.rows(member, `admin_workspaces?${where}&select=team_id`), label).toHaveLength(1);
+      const reply = await gateway.rpc(member, 'admin_shared_records', {
+        p_team_id: workbench.teamId,
+        p_app_id: workbench.appId,
+        p_record_ids: null
+      });
+      expect(reply.status, reply.text).toBe(200);
+      expect(reply.text, `${label}经读取函数读主干记录`).toContain(record);
+      expect(await joinChannel(fixture, member.token, topic), `${label}订阅`).toBe('SUBSCRIBED');
+    }
+    const prs = await gateway.rows<{ id: string }>(admin, `admin_prs?${where}&select=id`);
+    expect(prs.map(row => row.id)).toContain(prId);
+    expect(await gateway.rows(admin, invitations)).toEqual(issued);
+    for (const member of [editor, viewer])
+      expectNone(await gateway.rest(member, invitations), member, '没有 manage 的成员读邀请');
+  }
+);
+
+test(
+  '公开投影写不进：管理员、只读成员、登录的非成员与访客经 REST 插入、更新、删除，经平台的推送入口（p_upserts、p_updates、p_deletes）与批量写入口（rxdb_batch_upsert、rxdb_batch_update、rxdb_batch_delete）指向公开投影，全部被拒或命中 0 行；投影不变（ADMIN-US-282 AC#11）',
+  local,
+  async ({ request }) => {
+    test.setTimeout(150_000);
+    const fixture = await roleFixture(request, 1, 'none', 'current', true);
+    const gateway = gatewayOf(request, fixture);
+    const admin = await signIn(fixture, fixture.accounts.admin);
+    const viewer = await signIn(fixture, fixture.accounts.viewer);
+    const outsider = await signIn(fixture, fixture.extra[0]);
+    const shop = await openShop(request, gateway, fixture, admin);
+    const projection = () =>
+      gateway.rows(
+        visitor,
+        `published_catalog_items?id=in.(${shop.lamp.id},${shop.bulb.id})&select=id,name,category,price,updatedAt&order=id`
+      );
+    const before = await projection();
+    expect(before).toHaveLength(2);
+    const table = { table: 'published_catalog_items', schema: 'public' };
+    const forged = { id: randomUUID(), name: `伪造-${shop.lamp.name}`, category: '家居', price: 1 };
+    const writes: readonly (readonly [string, Record<string, unknown>])[] = [
+      ['rxdb_mutations', { p_upserts: [{ ...table, data: [forged] }] }],
+      ['rxdb_mutations', { p_updates: [{ ...table, data: [{ id: shop.lamp.id, price: 0 }] }] }],
+      ['rxdb_mutations', { p_deletes: [{ ...table, ids: [shop.lamp.id] }] }],
+      ['rxdb_batch_upsert', { p_table: table.table, p_schema: table.schema, p_data: [forged] }],
+      ['rxdb_batch_update', { p_table: table.table, p_schema: table.schema, p_data: [{ id: shop.lamp.id, price: 0 }] }],
+      ['rxdb_batch_delete', { p_table: table.table, p_schema: table.schema, p_ids: [shop.lamp.id] }]
+    ];
+    for (const [label, who] of [
+      ['管理员', admin],
+      ['只读成员', viewer],
+      ['登录的非成员', outsider],
+      ['访客', visitor]
+    ] as const) {
+      expectDenied(
+        await gateway.rest(who, 'published_catalog_items', { method: 'POST', data: forged }),
+        who,
+        `${label}插入公开投影`
+      );
+      expectNone(
+        await gateway.rest(who, `published_catalog_items?id=eq.${shop.lamp.id}`, {
+          method: 'PATCH',
+          data: { price: 0 }
+        }),
+        who,
+        `${label}改公开投影`
+      );
+      expectNone(
+        await gateway.rest(who, `published_catalog_items?id=eq.${shop.lamp.id}`, { method: 'DELETE' }),
+        who,
+        `${label}删公开投影`
+      );
+      for (const [fn, args] of writes)
+        expectDenied(await gateway.rpc(who, fn, args), who, `${label}经 ${fn}（${Object.keys(args).join('、')}）`);
+    }
+    expect(await projection()).toEqual(before);
+    expect(await gateway.rows(visitor, `published_catalog_items?id=eq.${forged.id}`)).toEqual([]);
+    await shop.retire();
+  }
+);
+
+test(
+  '公开分区对外只有类型、分区、实体名与记录标识：甲从未公开、乙公开过后改为内部、丙公开过后被删除；登录的非成员与访客读投影与成本价、拉 public 分区的日志与快照，登录的非成员另订阅 public 分区的通知、用存在性探针探三条，访客的探针被拒（ADMIN-US-282 AC#12）',
+  local,
+  async ({ request }) => {
+    test.setTimeout(180_000);
+    const fixture = await roleFixture(request, 1, 'none', 'current', true);
+    const gateway = gatewayOf(request, fixture);
+    const { workbench } = fixture;
+    const admin = await signIn(fixture, fixture.accounts.admin);
+    const outsider = await signIn(fixture, fixture.extra[0]);
+    const tag = randomUUID().slice(0, 8);
+    const [never, hidden, removed] = ['甲', '乙', '丙'].map(name => ({
+      id: randomUUID(),
+      name: `${name}-${tag}`,
+      price: 7
+    }));
+    const item = (product: Product, visibility: 'public' | 'internal') => ({
+      entity: 'CatalogItem',
+      fields: { name: product.name, category: `分类-${tag}`, price: product.price, cost: 3, visibility }
+    });
+    const ids: string[] = [never.id, hidden.id, removed.id];
+    // 登录的非成员先订阅 public 分区的通知
+    const subscription = await subscribePublic(fixture, outsider.token);
+    try {
+      expect(subscription.status).toBe('SUBSCRIBED');
+      const shelf: Records = {
+        [never.id]: item(never, 'internal'),
+        [hidden.id]: item(hidden, 'public'),
+        [removed.id]: item(removed, 'public')
+      };
+      await mergeCatalog(request, gateway, fixture, admin, {}, shelf);
+      const after: Records = { [never.id]: shelf[never.id], [hidden.id]: item(hidden, 'internal') };
+      await mergeCatalog(request, gateway, fixture, admin, shelf, after);
+
+      // 不该出现的内容：工作台标识、品名、分类与成本价
+      const secrets = [workbench.teamId, never.name, hidden.name, removed.name, `分类-${tag}`];
+      for (const [label, who] of [
+        ['登录的非成员', outsider],
+        ['访客', visitor]
+      ] as const) {
+        const cost = await gateway.rest(who, 'published_catalog_items?select=cost');
+        expect(cost.status, `${label}请求成本价：${cost.text}`).toBe(400);
+        expect(await gateway.rows(who, `published_catalog_items?id=in.(${ids.join(',')})&select=id`), label).toEqual(
+          []
+        );
+        const snapshot = await pullSnapshot(gateway, who, 'PublishedCatalogItem', 'public');
+        expect(snapshot.status, snapshot.text).toBe(200);
+        expect(
+          (snapshot.body as { id: string }[]).map(row => row.id).filter(id => ids.includes(id)),
+          label
+        ).toEqual([]);
+        const changes = await pullChanges(gateway, who, 'PublishedCatalogItem', 'public');
+        expect(changes.status, changes.text).toBe(200);
+        const logs = (changes.body as Record<string, unknown>[]).filter(row => ids.includes(String(row['entityId'])));
+        for (const secret of secrets) {
+          expect(JSON.stringify(logs), `${label}的日志不含 ${secret}`).not.toContain(secret);
+          expect(snapshot.text, `${label}的快照不含 ${secret}`).not.toContain(secret);
+        }
+        const of = (id: string) => logs.filter(row => row['entityId'] === id);
+        expect(of(never.id), `${label}：甲不在日志里`).toEqual([]);
+        for (const product of [hidden, removed]) {
+          const trace = of(product.id);
+          expect(trace.length, `${label}：${product.name} 公开期间的事件与一条移除事件`).toBeGreaterThanOrEqual(2);
+          expect(trace.at(-1), `${label}：${product.name} 最后是移除`).toMatchObject({
+            type: 'DELETE',
+            namespace: 'public',
+            entity: 'PublishedCatalogItem',
+            bucket: 'public',
+            patch: null,
+            inversePatch: null,
+            beforeData: null,
+            afterData: null
+          });
+        }
+        // 两条移除事件除标识之外没有差别：看不出是改为内部还是被删除
+        expect(withoutIdentifiers(of(hidden.id).at(-1)!), label).toEqual(withoutIdentifiers(of(removed.id).at(-1)!));
+      }
+
+      // 登录的非成员收到的通知：甲没有；乙与丙各有一条移除，只有元数据，除标识之外没有差别
+      const noticesOf = (id: string) => subscription.notices.filter(notice => notice.entityId === id);
+      await expect
+        .poll(() => [hidden.id, removed.id].map(id => noticesOf(id).some(notice => notice.type === 'DELETE')), {
+          timeout: 20_000
+        })
+        .toEqual([true, true]);
+      expect(noticesOf(never.id)).toEqual([]);
+      const relevant = subscription.notices.filter(notice => ids.includes(notice.entityId));
+      for (const notice of relevant) {
+        expect(Object.keys(notice).sort(), '通知只有日志行的元数据').toEqual([
+          'branchId',
+          'bucket',
+          'clientId',
+          'createdAt',
+          'entity',
+          'entityId',
+          'namespace',
+          'type'
+        ]);
+        expect(notice).toMatchObject({ namespace: 'public', entity: 'PublishedCatalogItem', bucket: 'public' });
+      }
+      for (const secret of secrets) expect(subscription.raw.join('\n'), `通知不含 ${secret}`).not.toContain(secret);
+      const removal = (id: string) =>
+        withoutIdentifiers({ ...noticesOf(id).find(notice => notice.type === 'DELETE')! });
+      expect(removal(hidden.id)).toEqual(removal(removed.id));
+
+      // 存在性探针：对登录的非成员三条都回答不存在，对访客拒绝执行
+      const probe = (who: Caller) =>
+        gateway.rpc(who, 'rxdb_existing_ids', { p_table: 'published_catalog_items', p_schema: 'public', p_ids: ids });
+      const answered = await probe(outsider);
+      expect([answered.status, answered.body], answered.text).toEqual([200, []]);
+      expectDenied(await probe(visitor), visitor, '访客的存在性探针');
+      await mergeCatalog(request, gateway, fixture, admin, after, {});
+    } finally {
+      await subscription.close();
+    }
+  }
+);
+
+test(
+  '编辑者经网关直接写订单表与订单项表：插入一张声称来源是用户、下单人是 U 的订单，改 U 的订单的来源、下单人、订单号与下单时间，给它加、删、改订单项，删掉它，全部被拒或命中 0 行；服务端的订单、订单项与日志不变，U 的订单副本不变、没有多出订单（ADMIN-US-287 AC#14 的 REST 部分）',
+  local,
+  async ({ request }) => {
+    test.setTimeout(150_000);
+    const fixture = await roleFixture(request, 1, 'none', 'current', true);
+    const gateway = gatewayOf(request, fixture);
+    const { workbench } = fixture;
+    const admin = await signIn(fixture, fixture.accounts.admin);
+    const editor = await signIn(fixture, fixture.accounts.editor);
+    const customer = await signIn(fixture, fixture.extra[0]);
+    const shop = await openShop(request, gateway, fixture, admin);
+    const orderId = await checkout(gateway, customer, [line(shop.lamp, 1), line(shop.bulb, 2)]);
+    const snapshot = async () => ({
+      ...(await ordersOf(gateway, admin, workbench)),
+      logs: await Promise.all(
+        ['AdminOrder', 'AdminOrderItem'].map(
+          async entity => (await pullChanges(gateway, admin, entity, teamBucket(workbench))).body
+        )
+      ),
+      copies: await myOrdersOf(gateway, customer)
+    });
+    const before = await snapshot();
+    expect(before.orders.map(order => [order['id'], order['source'], order['customerId']])).toEqual([
+      [orderId, 'customer', customer.id]
+    ]);
+    expect(before.items).toHaveLength(2);
+    expect(before.copies.map(order => order['id'])).toEqual([orderId]);
+    const ours = { teamId: workbench.teamId, appId: workbench.appId };
+
+    // 插入：声称来源是用户、下单人是 U 的订单，以及挂在 U 的订单上的订单项
+    expectDenied(
+      await gateway.rest(editor, 'admin_orders', {
+        method: 'POST',
+        data: {
+          id: randomUUID(),
+          ...ours,
+          number: '直写',
+          amount: 1,
+          source: 'customer',
+          customerId: customer.id,
+          customerEmail: 'u***@example.test'
+        }
+      }),
+      editor,
+      '编辑者直写一张用户订单'
+    );
+    expectDenied(
+      await gateway.rest(editor, 'admin_order_items', {
+        method: 'POST',
+        data: { id: randomUUID(), ...ours, orderId, name: '直写', unitPrice: 1, quantity: 1 }
+      }),
+      editor,
+      '编辑者给 U 的订单直写一条订单项'
+    );
+    // 改：来源、下单人、订单号与下单时间；订单项的数量
+    for (const data of [
+      { source: 'member', customerId: null },
+      { customerId: editor.id },
+      { number: '改过的订单号' },
+      { placedAt: new Date(0).toISOString() }
+    ])
+      expectNone(
+        await gateway.rest(editor, `admin_orders?id=eq.${orderId}`, { method: 'PATCH', data }),
+        editor,
+        `编辑者直改 U 的订单 ${Object.keys(data).join('、')}`
+      );
+    expectNone(
+      await gateway.rest(editor, `admin_order_items?orderId=eq.${orderId}`, {
+        method: 'PATCH',
+        data: { quantity: 99 }
+      }),
+      editor,
+      '编辑者直改订单项'
+    );
+    // 删：订单项与订单本身
+    expectNone(
+      await gateway.rest(editor, `admin_order_items?orderId=eq.${orderId}`, { method: 'DELETE' }),
+      editor,
+      '编辑者直删订单项'
+    );
+    expectNone(
+      await gateway.rest(editor, `admin_orders?id=eq.${orderId}`, { method: 'DELETE' }),
+      editor,
+      '编辑者直删 U 的订单'
+    );
 
     expect(await snapshot()).toEqual(before);
     await shop.retire();

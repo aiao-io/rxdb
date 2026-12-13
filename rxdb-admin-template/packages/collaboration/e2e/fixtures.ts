@@ -1,3 +1,5 @@
+import { test } from '@playwright/test';
+
 /**
  * 夹具服务的地址：由 `playwright.config.ts` 按测试目标设好——本机拓扑是 `browser-server.mjs` 的 8309，
  * 已部署目标（ADMIN-US-217 AC#5）是 `deployed-fixtures.mjs` 监听的 `ADMIN_E2E_FIXTURES_PORT`。不经那份配置运行时直接报错。
@@ -44,9 +46,15 @@ export async function roleFixture(
   extra = 0,
   protection: Protection = 'review',
   schema: 'current' | 'older' = 'current',
-  /** 这个工作台成为栈上部署的那一个（商品只发布它的，用户下的订单落进它，ADMIN-US-282、ADMIN-US-286）。 */
+  /**
+   * 这个工作台成为栈上部署的那一个（商品只发布它的，用户下的订单落进它，ADMIN-US-282、ADMIN-US-286）。只有本机一次性栈提供：
+   * 已部署目标上夹具拒绝，不接管真实部署的工作台，三端用例里用到它的带 `@local-fixture`（用户端的项目本来只在本机拓扑）。整个栈只有
+   * 一个部署的工作台，同一轮里的用例必须串行（单个 worker），否则后建的会抢走先建的；夹具服务另以咨询锁挡住同一个栈上的另一轮用例。
+   */
   deployed = false
 ): Promise<RoleFixture> {
+  if (deployed && test.info().config.workers !== 1)
+    throw new Error('Specs that take over the deployed workbench must run with a single worker (workers: 1)');
   // 五个账号、一个工作台与四次邀请和接受是一串串行的命令，整轮负载下会超过请求的默认时限
   const response = await request.get(
     `${fixtures}/__roles?extra=${extra}&protection=${protection}&schema=${schema}${deployed ? '&deployed=1' : ''}`,

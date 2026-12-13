@@ -262,6 +262,8 @@ try {
     supabaseUrl,
     supabaseKey,
     accessToken: async account => accessToken(account),
+    // ADMIN-US-282、ADMIN-US-286：一次性栈允许用例接管部署的那一个工作台（`/__roles?deployed=1`），夹具随之对齐公开投影
+    deployedTakeover: owner,
     // ADMIN-US-280：登录之后把邮箱改成未验证（GoTrue 的管理接口不能撤销确认，直接改认证服务的用户表）
     emailConfirmed: async (userId, confirmed) =>
       void (await owner.query('UPDATE auth.users SET email_confirmed_at = CASE WHEN $2 THEN now() END WHERE id = $1', [
