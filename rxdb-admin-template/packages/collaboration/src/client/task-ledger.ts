@@ -563,6 +563,19 @@ export class TaskLedger {
     for (const entry of this.list(userId)) this.write(entry.context, current => ({ ...current!, locked: true }));
   }
   /**
+   * 解锁一个用户在一个工作台的全部条目（契约 C01「在线刷新会话或重新认证、确认同一用户仍有权限后解锁」）：联网读到这个工作台之后调用，
+   * 退出、会话失效或被移出时锁上的分支一起解锁，不只是落脚的那一条。只清锁定，验证时间不动（从没联网验证过的离线照旧打不开）；
+   * 别的工作台、别的账号不动。
+   *
+   * @param scope - 用户 × 团队 × 应用
+   */
+  unlock(scope: SpaceScope): void {
+    const locked = this.list(scope.userId).filter(
+      entry => entry.locked && entry.context.teamId === scope.teamId && entry.context.appId === scope.appId
+    );
+    for (const entry of locked) this.write(entry.context, current => ({ ...current!, locked: false }));
+  }
+  /**
    * 这个工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；每条单独成键（按幂等键），多个标签页交错写不互相覆盖。
    * 存储里损坏的记录按没有处理并清掉。
    */

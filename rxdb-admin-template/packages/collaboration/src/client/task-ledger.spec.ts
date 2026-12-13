@@ -105,6 +105,23 @@ describe('本机分支记录：只记同步与解锁需要的元数据，记录�
     expect(ledger.list('bob').map(item => item.locked)).toEqual([false]);
   });
 
+  it('解锁一个工作台：联网确认同一账号仍有权限之后，这个账号在这个工作台的全部条目一起解锁，验证时间不动；别的工作台、别的账号仍锁着（契约 C01）', () => {
+    const ledger = new TaskLedger(memoryStorage());
+    ledger.write(context('a'), () => entry('a'));
+    ledger.write(context('b'), () => ({ ...entry('b'), verifiedAt: 0 }));
+    ledger.write(context('c', 'alice', 'other'), () => entry('c', 'alice', 'other', 3));
+    ledger.write(context('d', 'bob'), () => entry('d', 'bob'));
+    ledger.lock('alice');
+    ledger.lock('bob');
+    ledger.unlock({ userId: 'alice', teamId: 'team', appId: 'app' });
+    expect(ledger.list('alice').map(item => [item.context.taskId, item.locked, item.verifiedAt])).toEqual([
+      ['a', false, 1],
+      ['b', false, 0],
+      ['c', true, 1]
+    ]);
+    expect(ledger.list('bob').map(item => item.locked)).toEqual([true]);
+  });
+
   it('存储里的一条损坏（不是 JSON、不是对象）时按没有这条处理：离线冷启动与退出不再报错，下一次写入覆盖坏值', () => {
     for (const broken of ['[{"context"', '[1]', 'null', '"text"']) {
       const storage = memoryStorage();

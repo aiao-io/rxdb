@@ -705,7 +705,14 @@ export class CollaborationController extends EventTarget {
   ) {
     super();
     this.ownsSession = !session;
-    this.session = session ?? new AuthSession(base, () => this.api.config());
+    // 自建的会话冷启动没有确认出本机记下的账号时，锁这个控制器的账本（与应用共用的会话锁的是同一份 localStorage）
+    this.session =
+      session ??
+      new AuthSession(
+        base,
+        () => this.api.config(),
+        userId => ledger.lock(userId)
+      );
     this.tasks = new TeamTasks(ledger, open, coordinate, repairs);
     this.spaceLocksMissing = coordinate === browserSpaceLock && !spaceLocksSupported();
     this.tasks.onSpace(event => void this.onSpaceEvent(event).catch(error => this.failure(error)));
@@ -871,6 +878,7 @@ export class CollaborationController extends EventTarget {
     }
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
+    this.unlockConfirmed(user.id, workspace);
     this.workspace = workspace;
     this.tasks.ledger.rememberWorkbench(user.id, workspace);
     this.resetContents();
@@ -1011,6 +1019,7 @@ export class CollaborationController extends EventTarget {
     const epoch = this.generation;
     const data = await this.current(this.loadTeamRequest(workspace, epoch, force), epoch);
     if (epoch !== this.generation || workspace !== this.workspace) return;
+    if (this.user) this.unlockConfirmed(this.user.id, workspace);
     if (this.snapshot && data.revision < this.snapshot.revision) return;
     this.details.invalidate();
     this.adopt(data);
@@ -2803,6 +2812,14 @@ export class CollaborationController extends EventTarget {
       // 我名下的云端分支（ADMIN-US-252 AC#2）：离线时芯片下拉照此列出
       this.tasks.ledger.rememberRemoteBranches(scope, this.remoteBranches(this.user.id, data));
     }
+  }
+  /**
+   * 联网读到了这个工作台的团队页：会话有效、同一账号仍有查看权（契约 C01「在线刷新会话或重新认证、确认同一用户仍有权限后解锁」）。
+   * 解锁此设备上这个账号在这个工作台的全部分支记录（{@link TaskLedger.unlock}）：退出、会话失效或被移出时锁上的一起解锁，不只是随后
+   * 落脚的那一条，「此设备上的数据」里的副本随之恢复正常。读不到（被拒、离线）时不调用，锁着的仍锁着。
+   */
+  private unlockConfirmed(userId: string, workspace: WorkspaceEntry): void {
+    this.tasks.ledger.unlock({ userId, ...pick(workspace) });
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
   private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {

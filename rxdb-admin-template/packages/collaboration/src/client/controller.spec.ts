@@ -25,7 +25,7 @@ import type { UpdatePlan } from './branch-update.js';
 import { carryRefusal } from './carry.js';
 import { draftKey } from './conflict-plan.js';
 import { CollaborationController } from './controller.js';
-import { registerWorkbenchDropper } from './device-copy.js';
+import { registerWorkbenchDropper, workbenchCopy } from './device-copy.js';
 import { tokenDigest } from './invitation-link.js';
 import { mergedItems } from './merged-branch.js';
 import { uncertainItem } from './pending-requests.js';
@@ -482,6 +482,55 @@ describe('session verification and access recovery', () => {
     expect(local.cachedWorkbench()).toBeNull();
     expect(local.teamDatabase()).toBeUndefined();
     expect(local.snapshot).toBeNull();
+  });
+
+  it('冷启动时 Auth 拒绝了本机会话（邮箱已改成未验证）：没有身份、不读工作台，此设备上这个账号的分支记录全部锁定，「此设备上的数据」里的副本为已锁定（契约 C01，ADMIN-US-280 AC#6）', async () => {
+    const { controller, storage, databases, ledger, auth } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    expect(ledger.list('alice').map(entry => entry.locked)).toEqual([false]);
+    controller.dispose();
+    auth.getUser.mockResolvedValue({
+      data: { user: { id: 'alice', email: 'alice@example.test', email_confirmed_at: null } },
+      error: null
+    } as never);
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    vi.spyOn(cold.api, 'config').mockImplementation(() => controller.api.config());
+    const workspaces = vi.spyOn(cold.reader, 'workspaces');
+    await cold.initialize();
+    expect(cold.user).toBeNull();
+    expect(workspaces).not.toHaveBeenCalled();
+    expect(ledger.list('alice').map(entry => entry.locked)).toEqual([true]);
+    expect(workbenchCopy(storage, 'alice')?.locked).toBe(true);
+  });
+  it('会话失效时锁上的分支记录：同一账号用验证码重新登录之后仍锁着，联网读到工作台的团队页（确认仍有权限）才全部解锁、不只是落脚的那一条，「此设备上的数据」里的副本恢复正常（契约 C01，ADMIN-US-280 AC#6）', async () => {
+    const { controller, ledger, storage } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    await controller.createBranch('盘点', 'stay', 0);
+    const locks = () => ledger.list('alice').map(entry => entry.locked);
+    expect(locks()).toEqual([false, false]);
+    await controller.failure(new CollaborationError('unauthenticated', '会话已失效，请重新登录'));
+    expect(controller.user).toBeNull();
+    expect(locks()).toEqual([true, true]);
+    await controller.verify('alice@example.test', '123456');
+    expect(controller.user?.id).toBe('alice');
+    expect(locks()).toEqual([true, true]);
+    expect(workbenchCopy(storage, 'alice')?.locked).toBe(true);
+    await controller.selectWorkspace(controller.workbench()!);
+    expect(locks()).toEqual([false, false]);
+    expect(workbenchCopy(storage, 'alice')?.locked).toBe(false);
+  });
+  it('工作台开着时联网重读到团队页：此前锁着、还没联网重新验证的分支记录一起解锁；离线时不重读，锁着的仍锁着（契约 C01）', async () => {
+    const { controller, ledger } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    await controller.createBranch('盘点', 'stay', 0);
+    ledger.write(aliceTask, entry => ({ ...entry!, locked: true }));
+    vi.stubGlobal('navigator', { onLine: false });
+    await controller.refresh();
+    expect(ledger.read(aliceTask)?.locked).toBe(true);
+    vi.stubGlobal('navigator', { onLine: true });
+    await controller.refresh();
+    expect(ledger.read(aliceTask)?.locked).toBe(false);
   });
 
   it('离线进入载入过的工作台：不发请求打开团队库、回到库里当前的分支，工作台名取在线进入时记下的；没载入过的要求联网（ADMIN-US-237 AC#5）', async () => {
@@ -4975,7 +5024,7 @@ describe('离线开工（ADMIN-US-252）', () => {
     const { controller, ledger } = await setup();
     await controller.createBranch('盘点', 'stay', 0);
     const created = controller.task!.context.taskId;
-    // 退出再登录之后只有落脚的分支解锁：Task 仍是退出时锁上的
+    // Task 是退出时锁上、还没联网重新验证的分支（联网读到团队页之前；读到之后整个工作台一起解锁，见「会话失效时锁上的分支记录」）
     ledger.write(aliceTask, entry => ({ ...entry!, locked: true }));
     vi.stubGlobal('navigator', { onLine: false });
     controller.online = false;
