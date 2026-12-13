@@ -21,7 +21,7 @@ npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 
 ### Change tracking
 
-All data changes are recorded in a single `RxDBChange` table (rather than per entity); each record contains:
+All data changes are recorded in a single `AiaoRxChange` table (rather than per entity); each record contains:
 
 - `namespace` / `entity` / `entityId` — identify the changed entity
 - `type` — `INSERT` / `UPDATE` / `DELETE`
@@ -32,7 +32,7 @@ All data changes are recorded in a single `RxDBChange` table (rather than per en
 
 ### Sync cursor
 
-Uses the auto-incrementing `id` of the `RxDBChange` table as the sync cursor (rather than timestamps), avoiding duplicates when several changes land in the same millisecond.
+Uses the auto-incrementing `id` of the `AiaoRxChange` table as the sync cursor (rather than timestamps), avoiding duplicates when several changes land in the same millisecond.
 
 The auto-increment `id` is assigned at write time and only visible to other sessions at commit. So that the cursor never skips rows, the reference SQL attaches a statement-level trigger
 `rxdb_change_serialize_append` to `rxdb_change`: every log-writing transaction first takes the same transaction-level advisory lock and holds it until commit, so a later-committed change is guaranteed a larger `id`.
@@ -54,7 +54,7 @@ The sync plugin `@aiao/rx-plugin-sync` stores it together with the cursor, and o
 `fetchMetadata` only pulls `{id, updatedAt}` for freshness comparison, and dirty data is then pulled in full through `findByIds` — cutting data transfer by 90%+.
 
 Under this strategy Supabase is the single source of truth: writes go through `create` / `update` / `delete` straight to the remote, and only on success is the local cache updated;
-the local side **records no `RxDBChange`**, so there is no push phase and no undo/redo or conflict resolution. Rows deleted on the remote are cleared locally on the next
+the local side **records no `AiaoRxChange`**, so there is no push phase and no undo/redo or conflict resolution. Rows deleted on the remote are cleared locally on the next
 sync of that `where`. Configuration and call surface: [Sync strategy · QueryCache quick start](../collaboration/sync.md#querycache-quick-start).
 
 ## Basic usage
@@ -62,10 +62,10 @@ sync of that `where`. Configuration and call surface: [Sync strategy · QueryCac
 ### Option 1: pass URL + key
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo, User, Order],
   sync: {
@@ -74,8 +74,8 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('supabase', db => {
-  return new RxDBAdapterSupabase(db, {
+rx.adapter('supabase', db => {
+  return new AiaoRxAdapterSupabase(db, {
     supabaseUrl: 'https://your-project.supabase.co',
     supabaseKey: 'your-anon-key'
   });
@@ -89,8 +89,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient('https://your-project.supabase.co', 'your-anon-key');
 
-rxdb.adapter('supabase', db => {
-  return new RxDBAdapterSupabase(db, { client: supabase });
+rx.adapter('supabase', db => {
+  return new AiaoRxAdapterSupabase(db, { client: supabase });
 });
 ```
 
@@ -101,7 +101,7 @@ When `client` is passed, `supabaseUrl` and `supabaseKey` are ignored. Recommende
 ## Configuration options
 
 ```typescript
-interface SupabaseAdapterOptions extends IRxDBAdapterOptions {
+interface SupabaseAdapterOptions extends IAiaoRxAdapterOptions {
   /** Supabase project URL */
   supabaseUrl?: string;
 
@@ -139,7 +139,7 @@ The SQL install scripts in the repository already include `rxdb_check_rls(jsonb)
 
 ## Realtime sync
 
-Through Supabase Realtime the adapter subscribes to `INSERT` events on the `RxDBChange` table, providing cross-client realtime sync:
+Through Supabase Realtime the adapter subscribes to `INSERT` events on the `AiaoRxChange` table, providing cross-client realtime sync:
 
 - When no entity of the instance syncs through Supabase, the adapter subscribes to nothing: connecting, sign-in events and token changes create no channel and never call `rxdb_caller_buckets()`; see [Identity and grants only](#identity-and-grants-only).
 - When the subscription state becomes `CHANNEL_ERROR`, `TIMED_OUT`, or `CLOSED`, the adapter reconnects automatically with exponential backoff.
@@ -150,7 +150,7 @@ Through Supabase Realtime the adapter subscribes to `INSERT` events on the `RxDB
 Client A modifies data
     │
     ▼
-Write entity tables + RxDBChange table (via the rxdb_mutations RPC)
+Write entity tables + AiaoRxChange table (via the rxdb_mutations RPC)
     │
     ▼
 Supabase Realtime broadcasts the INSERT event
@@ -170,10 +170,10 @@ Client B receives the change
 
 ```typescript
 // Start the realtime subscription
-await rxdb.connect('supabase');
+await rx.connect('supabase');
 
 // Tear down the subscription
-await rxdb.disconnect('supabase');
+await rx.disconnect('supabase');
 ```
 
 ## RPC functions
@@ -190,7 +190,7 @@ const { data } = await client.rpc('rxdb_mutations', {
   p_upserts: [{ table: 'todos', schema: 'public', data: [...] }],
   p_updates: [{ table: 'todos', schema: 'public', data: [{ id, completed: true }] }],
   p_deletes: [{ table: 'todos', schema: 'public', ids: [...] }],
-  p_changes: [...],        // RxDBChange records
+  p_changes: [...],        // AiaoRxChange records
   p_skip_sync: true         // triggers capture actual deletes; the RPC writes implicit DELETEs after the source logs in one go
 });
 ```
@@ -200,7 +200,7 @@ const { data } = await client.rpc('rxdb_mutations', {
 | `p_upserts`   | `json[]`  | new entities grouped by table (all columns), `INSERT … ON CONFLICT DO UPDATE`                                                                  |
 | `p_updates`   | `json[]`  | modified entities grouped by table (`id` + modified columns), plain `UPDATE`                                                                   |
 | `p_deletes`   | `json[]`  | ids to delete, grouped by table                                                                                                                |
-| `p_changes`   | `json[]`  | change records (written into the RxDBChange table)                                                                                             |
+| `p_changes`   | `json[]`  | change records (written into the AiaoRxChange table)                                                                                           |
 | `p_skip_sync` | `boolean` | whether explicit changes use `p_changes`; triggers capture actual deletes, and the RPC writes implicit DELETEs after the source logs in one go |
 
 Entity tables execute in the order `p_upserts` → `p_updates` → `p_deletes`. The returned object's `upserted` array contains the inserted rows; direct-write transactions (`p_skip_sync = false`) additionally contain the modified server rows, while push does not return modified rows. `updated` / `deleted` are counts; push also returns the change-id mapping, and with push receipts enabled additionally per-entity results.
@@ -266,7 +266,7 @@ Both are `SECURITY INVOKER` and granted to `anon` and `authenticated`: the count
 const changes = await adapter.pullChanges(sinceId, limit);
 ```
 
-- Uses `RxDBChange.id` (auto-increment) as the cursor
+- Uses `AiaoRxChange.id` (auto-increment) as the cursor
 - Supports `repositoryFilter` to filter by entity
 - Supports `filter` (RuleGroup) for row-level filtering
 - Returns `RemoteChange[]`, ordered by `id ASC`
@@ -274,7 +274,7 @@ const changes = await adapter.pullChanges(sinceId, limit);
 ### Merging changes
 
 ```typescript
-// Transactional double write: entity tables + RxDBChange table
+// Transactional double write: entity tables + AiaoRxChange table
 const maxChangeId = await adapter.mergeChanges(actions);
 ```
 
@@ -329,7 +329,7 @@ import {
 } from '@aiao/rx-adapter-supabase';
 
 try {
-  await rxdb.connect('supabase');
+  await rx.connect('supabase');
 } catch (error) {
   if (error instanceof SupabaseConfigError) {
     // configuration error: invalid URL or key
@@ -492,12 +492,12 @@ Status queries or pulls report `Could not find the function public.rxdb_entity_s
 ### Sync reports RemoteBackendMismatchError
 
 The local cursor belongs to another remote: the remote was torn down and rebuilt, `rxdb_change` was `TRUNCATE`d, or `supabaseUrl` was changed to another project. Sync stops in place; local data is untouched.
-After confirming the new remote is the one to sync with, call `rxdb.syncManager.rebindRemoteBackend()` then `pull({ fetchAll: true })`; when the address was misconfigured, change it back instead of rebinding.
+After confirming the new remote is the one to sync with, call `rx.syncManager.rebindRemoteBackend()` then `pull({ fetchAll: true })`; when the address was misconfigured, change it back instead of rebinding.
 
 ### Realtime receives no changes
 
 1. Confirm the Supabase project has Realtime enabled
-2. Confirm the `RxDBChange` table was added to the Realtime Publication
+2. Confirm the `AiaoRxChange` table was added to the Realtime Publication
 3. Check whether the RLS (Row Level Security) policies allow reading
 
 If the startup log says `RLS self-check skipped because RPC "rxdb_check_rls" is not installed`, the database has not applied the latest `04-rx-utils-functions.sql` yet.

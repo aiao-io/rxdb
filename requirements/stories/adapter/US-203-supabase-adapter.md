@@ -31,7 +31,7 @@ tags: [adapter, supabase, sync]
 
 ## 技术笔记
 
-- 基类：`RxDBAdapterRemoteBase`
+- 基类：`AiaoRxAdapterRemoteBase`
 - RPC 推送：`rxdb_mutations` 函数批量推送，一次调用内每个实体组在子事务里落库并返回逐实体回执（被 RLS 拒绝的实体标 rejected，其余照常生效，见 [US-218](US-218-supabase-rls-push-integrity.md)）；本地 UPDATE 按普通 UPDATE 落库，只改载荷里的列（见 [US-220](US-220-supabase-update-push-semantics.md)）
 - PostgREST 查询：Filter builder 将 `RuleGroup` 转换为 PostgREST 查询参数
 - Realtime 订阅：通过 Supabase Realtime channel 订阅变更通知

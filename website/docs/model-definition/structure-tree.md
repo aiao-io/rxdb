@@ -6,7 +6,7 @@
 npm install @aiao/rx-plugin-tree
 ```
 
-库侧必须在 `init()` / `connect()` 之前 `rxdb.use(rxDBPluginTree)`，否则声明了 `@TreeEntity` 的实体在初始化时会因为找不到 `TreeRepository` 报错。从核心包迁移见[树结构拆包](../migration/tree-split.md)。
+库侧必须在 `init()` / `connect()` 之前 `rx.use(aiaoRxPluginTree)`，否则声明了 `@TreeEntity` 的实体在初始化时会因为找不到 `TreeRepository` 报错。从核心包迁移见[树结构拆包](../migration/tree-split.md)。
 
 ## 区分两个角色
 
@@ -118,7 +118,7 @@ const descendantCount = await firstValueFrom(
 
 - **不传即不限制深度**：整棵子树 / 整条祖先链
 - 从当前节点算起：当前节点为 `0`、直接子节点（或父节点）为 `1`
-- 必须是非负安全整数，**不设上界**；越界值同步抛 `RxDBError`，不裁剪
+- 必须是非负安全整数，**不设上界**；越界值同步抛 `AiaoRxError`，不裁剪
 
 ### 返回语义
 

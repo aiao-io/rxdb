@@ -33,7 +33,7 @@ INVEST 检查清单:
 ### In Scope
 
 - 一个**零第三方依赖**的参考后端（conformance server），用 `node:http` 内置模块实现 `http-protocol.md` 全部七个端点，监听 `listen(0)` 分配的随机端口
-- 一条「真实网线」测试路径：`RxDBAdapterHttp` 的 transport 用**全局 undici fetch** 走本地 socket 打参考后端，**不 stub fetch**、不走 `MockAgent`
+- 一条「真实网线」测试路径：`AiaoRxAdapterHttp` 的 transport 用**全局 undici fetch** 走本地 socket 打参考后端，**不 stub fetch**、不走 `MockAgent`
 - 覆盖 wire 级协议不变量：`Content-Type: application/json`、`RuleGroup` 的**求值结果**、翻页两种形态（offset / token）、分块 `findByIds`、写回执由服务端定型 `id`/`updatedAt`、`HEAD` 探测、auth hook 的自定义 header、错误状态码、超时、主动断开、ETag/`If-None-Match` 304
 - 参考后端自身的**协议一致性**断言（它必须能证明「协议是可实现的」：短页只出现在真末页、token 逐页推进、快照一致、稳定排序）
 - 把 `tests/` 目录纳入本包的 tsconfig / typecheck target / eslint / coverage 四处管辖（见[「`tests/` 目录的四处纳管」](#tests-目录的四处纳管)）
@@ -59,14 +59,14 @@ INVEST 检查清单:
 ## 验收标准
 
 前置条件列的「后端已起」统一指：`beforeAll` 已启动参考后端于 `listen(0)` 的随机端口，并把 `baseUrl`
-传给 `RxDBAdapterHttp`。
+传给 `AiaoRxAdapterHttp`。
 
 **两类驱动方式**（AC 的预期落在哪一层由此决定，实现时别混）：
 
-| 驱动方式         | 组成                                                                                            | 覆盖的 AC                                |
-| :--------------- | :---------------------------------------------------------------------------------------------- | :--------------------------------------- |
-| ① **适配器直调** | 只 `new RxDBAdapterHttp(db, { baseUrl, … })`，直接调 handler / `version()` / `isTableExisted()` | #1~#7、#9~#17（除 #8）：transport 级断言 |
-| ② **core 全栈**  | `RxDB` + `SyncType.QueryCache` + `tests/local-adapter.fixture.ts` 注册为本地行缓存适配器        | #8：增量 pull 按 `idChunkSize` 分块      |
+| 驱动方式         | 组成                                                                                              | 覆盖的 AC                                |
+| :--------------- | :------------------------------------------------------------------------------------------------ | :--------------------------------------- |
+| ① **适配器直调** | 只 `new AiaoRxAdapterHttp(db, { baseUrl, … })`，直接调 handler / `version()` / `isTableExisted()` | #1~#7、#9~#17（除 #8）：transport 级断言 |
+| ② **core 全栈**  | `AiaoRx` + `SyncType.QueryCache` + `tests/local-adapter.fixture.ts` 注册为本地行缓存适配器        | #8：增量 pull 按 `idChunkSize` 分块      |
 
 方式 ② 只为 AC#8 存在：「增量 pull 按 `idChunkSize` 分块」要走 core 的同步流程才会发生，纯适配器直调
 拿不到分块行为。

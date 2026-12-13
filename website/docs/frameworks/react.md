@@ -10,16 +10,16 @@ npm install @aiao/rx @aiao/rx-react
 
 ## 核心概念
 
-### RxDBProvider
+### AiaoRxProvider
 
-使用 `RxDBProvider` 将 AiaoRX 实例注入到 React 组件树中：
+使用 `AiaoRxProvider` 将 AiaoRX 实例注入到 React 组件树中：
 
 ```tsx
-import { RxDBProvider } from '@aiao/rx-react';
-import { RxDB } from '@aiao/rx';
+import { AiaoRxProvider } from '@aiao/rx-react';
+import { AiaoRx } from '@aiao/rx';
 
-// 创建 RxDB 实例
-const rxdb = new RxDB({
+// 创建 AiaoRx 实例
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
@@ -27,16 +27,16 @@ const rxdb = new RxDB({
 
 function App() {
   return (
-    <RxDBProvider db={rxdb}>
+    <AiaoRxProvider db={rx}>
       <TodoList />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 ```
 
 ### 异步 source
 
-`db` 收的是 `RxDBSource`：实例、`Promise`，或返回二者之一的工厂（Angular / Vue 侧是同一个联合类型）。桌面/浏览器分流常用异步形态 —— 静态 `import` 会把桌面分支打进 web bundle，`await import()` 才不会。
+`db` 收的是 `AiaoRxSource`：实例、`Promise`，或返回二者之一的工厂（Angular / Vue 侧是同一个联合类型）。桌面/浏览器分流常用异步形态 —— 静态 `import` 会把桌面分支打进 web bundle，`await import()` 才不会。
 
 ```tsx
 import { useMemo } from 'react';
@@ -47,9 +47,9 @@ function App() {
   const source = useMemo(() => async () => (await import('./setup-desktop')).setupDesktop(), []);
 
   return (
-    <RxDBProvider db={source}>
+    <AiaoRxProvider db={source}>
       <TodoList />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 ```
@@ -59,15 +59,15 @@ function App() {
 读取分两条，区别只有「没就绪该怎么办」：
 
 ```tsx
-const database = useRxDB(); // 未就绪抛错，创建失败原样抛出创建异常
-const maybe = useRxDBOptional(); // 无 Provider 或未就绪时返回 undefined，用于渲染 loading 态
+const database = useAiaoRx(); // 未就绪抛错，创建失败原样抛出创建异常
+const maybe = useAiaoRxOptional(); // 无 Provider 或未就绪时返回 undefined，用于渲染 loading 态
 ```
 
 ### 生命周期所有权
 
 **Provider 只销毁自己造的东西。** 传工厂或 `Promise`，实例由 Provider 等来，卸载时它负责 `destroy()`；传已就绪的实例，它归调用方所有，Provider 不碰 —— 否则 `StrictMode` 的双挂载（挂载 → 卸载 → 挂载）会断掉调用方的模块级单例，留下一个没人会去重连的死库。这条规则在 Angular / Vue 侧逐字相同。
 
-**`<Activity>` 隐藏等同于一次断开。** 隐藏与卸载一样会执行 effect 清理，Provider 在清理时分不出两者，只能照上面的所有权规则销毁自己持有的库（`destroy()` 是终态，销毁后不能再连接）。重新显示时，工厂会被重新调用、建出一个新库；`Promise` 不能重新求值，只会再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useRxDB()` 抛出说明原因的错误（`useRxDBOptional()` 返回 `undefined`）。所以会被 `<Activity>` 隐藏的 Provider 请传工厂（每次调用都新建数据库）或你自己持有的实例；工厂交回一个已被 Provider 销毁过的实例，同样按错误处理。
+**`<Activity>` 隐藏等同于一次断开。** 隐藏与卸载一样会执行 effect 清理，Provider 在清理时分不出两者，只能照上面的所有权规则销毁自己持有的库（`destroy()` 是终态，销毁后不能再连接）。重新显示时，工厂会被重新调用、建出一个新库；`Promise` 不能重新求值，只会再解析出那个已销毁的实例 —— Provider 不会把它交出去，而是让 `useAiaoRx()` 抛出说明原因的错误（`useAiaoRxOptional()` 返回 `undefined`）。所以会被 `<Activity>` 隐藏的 Provider 请传工厂（每次调用都新建数据库）或你自己持有的实例；工厂交回一个已被 Provider 销毁过的实例，同样按错误处理。
 
 换 `db` 时，从新 source 的首个提交起子树拿到的就只属于新 source：异步 source 解析完成之前读到的是未就绪，不会先读到旧库或旧 source 的创建异常。
 
@@ -76,25 +76,25 @@ const maybe = useRxDBOptional(); // 无 Provider 或未就绪时返回 undefined
 如果需要更强的类型安全性，可以创建自定义的 Provider：
 
 ```tsx
-import { makeRxDBProvider } from '@aiao/rx-react';
-import { RxDB } from '@aiao/rx';
+import { makeAiaoRxProvider } from '@aiao/rx-react';
+import { AiaoRx } from '@aiao/rx';
 
 // 创建类型安全的 Provider 和 Hook
-const { RxDBProvider, useRxDB } = makeRxDBProvider<RxDB>();
+const { AiaoRxProvider, useAiaoRx } = makeAiaoRxProvider<AiaoRx>();
 
-export { RxDBProvider, useRxDB };
+export { AiaoRxProvider, useAiaoRx };
 ```
 
 ## Hooks API
 
 `@aiao/rx-react` 提供了一系列响应式 Hooks，自动管理订阅生命周期。
 
-### RxDBResource 接口
+### AiaoRxResource 接口
 
-所有 Hooks 返回一个 `RxDBResource` 对象，包含以下属性：
+所有 Hooks 返回一个 `AiaoRxResource` 对象，包含以下属性：
 
 ```typescript
-interface RxDBResource<T> {
+interface AiaoRxResource<T> {
   value: T; // 查询结果值
   error: Error | undefined; // 错误信息
   isLoading: boolean; // 加载状态
@@ -329,7 +329,7 @@ function TodoList() {
 
 用于查询树形结构的实体（使用 `@TreeEntity` 定义）。
 
-> 这四个来自独立包 `@aiao/rx-plugin-tree-react`，不在 `@aiao/rx-react` 里。库侧还需 `rxdb.use(rxDBPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
+> 这四个来自独立包 `@aiao/rx-plugin-tree-react`，不在 `@aiao/rx-react` 里。库侧还需 `rx.use(aiaoRxPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
 
 #### useFindDescendants
 
@@ -563,12 +563,12 @@ function LiveTodoList() {
 
 ```tsx
 import React, { useState } from 'react';
-import { RxDBProvider, useFind, useCount } from '@aiao/rx-react';
-import { RxDB, SyncType } from '@aiao/rx';
+import { AiaoRxProvider, useFind, useCount } from '@aiao/rx-react';
+import { AiaoRx, SyncType } from '@aiao/rx';
 import { Todo } from './entities/Todo';
 
 // 初始化数据库
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'todo-app',
   entities: [Todo],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
@@ -637,9 +637,9 @@ function TodoApp() {
 
 function App() {
   return (
-    <RxDBProvider db={rxdb}>
+    <AiaoRxProvider db={rx}>
       <TodoApp />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 

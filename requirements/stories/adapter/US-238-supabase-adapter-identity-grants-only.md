@@ -33,8 +33,8 @@ INVEST 检查清单:
 
 ## 现状
 
-1. **授权快照不要求日志同步。** [`RxDBGrants`](../../../packages/rx/src/grants/grants.ts) 的远端来源是实例配置的 `sync.remote.adapter`，只要它实现 `callerGrants()`；连接时由 `refreshOnConnect()` 读一次。身份核对只要 `callerIdentity()`，后者不发 RPC。
-2. **连接却总按日志同步的需要来。** [`RxDBAdapterSupabase.connect()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 先做 RLS 自检，再建实时频道：
+1. **授权快照不要求日志同步。** [`AiaoRxGrants`](../../../packages/rx/src/grants/grants.ts) 的远端来源是实例配置的 `sync.remote.adapter`，只要它实现 `callerGrants()`；连接时由 `refreshOnConnect()` 读一次。身份核对只要 `callerIdentity()`，后者不发 RPC。
+2. **连接却总按日志同步的需要来。** [`AiaoRxAdapterSupabase.connect()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 先做 RLS 自检，再建实时频道：
    - 自检的默认表固定含两张日志表（[`resolveRlsCheckTables()`](../../../packages/rx-adapter-supabase/src/supabase.rls.ts)）：
 
      ```ts
@@ -63,14 +63,14 @@ INVEST 检查清单:
 
 ## 验收标准
 
-| #   | 前置条件                                                 | 操作                                    | 预期结果                                                                                      | 状态 |
-| --- | -------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------- | ---- |
-| 1   | 实例实体全部 `SyncType.None`，有实体声明 `access` 作用域 | 登录后 `connect()`                      | 只调用 `rxdb_caller_grants()`；不订阅任何变更频道、不调 `rxdb_caller_buckets()`、不检查日志表 | ✅   |
-| 2   | 同上，服务端只部署了最小安装集                           | 连接、离线重开、`rxdb.grants.refresh()` | 授权快照来源为 `remote`，离线重开沿用上次快照；控制台没有自检或频道告警                       | ✅   |
-| 3   | 同上，会话换了另一个用户                                 | 下一次碰远端                            | 身份核对照常报 `RxDBIdentityMismatchError`，一个请求都不发（US-035 行为不变）                 | ✅   |
-| 4   | 实例里有走日志同步的实体                                 | 连接、推拉、实时通知                    | 与现状一致：订阅变更与分区频道、自检含日志表；现有真栈用例原样通过                            | ✅   |
-| 5   | 不同步的实例误调同步入口                                 | 调 `pull()` / `push()`                  | 报明确的配置错误，说明实例没有经该远端同步的实体                                              | ✅   |
-| 6   | 按文档在空项目里只部署最小安装集                         | 跑 AC#1～#3 的真栈用例                  | 全部通过；文档列出的对象与用例实际调用的一致                                                  | ✅   |
+| #   | 前置条件                                                 | 操作                                  | 预期结果                                                                                      | 状态 |
+| --- | -------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------- | ---- |
+| 1   | 实例实体全部 `SyncType.None`，有实体声明 `access` 作用域 | 登录后 `connect()`                    | 只调用 `rxdb_caller_grants()`；不订阅任何变更频道、不调 `rxdb_caller_buckets()`、不检查日志表 | ✅   |
+| 2   | 同上，服务端只部署了最小安装集                           | 连接、离线重开、`rx.grants.refresh()` | 授权快照来源为 `remote`，离线重开沿用上次快照；控制台没有自检或频道告警                       | ✅   |
+| 3   | 同上，会话换了另一个用户                                 | 下一次碰远端                          | 身份核对照常报 `AiaoRxIdentityMismatchError`，一个请求都不发（US-035 行为不变）               | ✅   |
+| 4   | 实例里有走日志同步的实体                                 | 连接、推拉、实时通知                  | 与现状一致：订阅变更与分区频道、自检含日志表；现有真栈用例原样通过                            | ✅   |
+| 5   | 不同步的实例误调同步入口                                 | 调 `pull()` / `push()`                | 报明确的配置错误，说明实例没有经该远端同步的实体                                              | ✅   |
+| 6   | 按文档在空项目里只部署最小安装集                         | 跑 AC#1～#3 的真栈用例                | 全部通过；文档列出的对象与用例实际调用的一致                                                  | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -78,9 +78,9 @@ INVEST 检查清单:
 
 - AC#1：替身「AC#1 连接时只调授权函数……」：实例连上本地库与 Supabase 之后，请求记录只有 `rpc:rxdb_caller_grants`，没有频道，快照来源 `remote`，控制台没有适配器的输出；「两侧都声明却 SyncType.None 的实体同样不算」。真栈「AC#1 连接时只调 rxdb_caller_grants()……」同样只有这一个请求，本机写按这份授权当场放行或报 `PermissionDeniedError`。
 - AC#2：替身「AC#2 之后的刷新、登录事件与令牌换人……」：刷新只再调一次授权函数，登录事件与令牌换人都不补订阅。真栈「AC#2 刷新只再调授权函数；离线重开沿用上次的快照……」：IndexedDB 持久化的库离线重开（同一地址、请求发不出去），读回的快照来源 `remote`、授权与上次相同，连远端失败不算连接失败、快照不被换掉，本机写照样按它判定；全程没有自检或频道告警。
-- AC#3：替身与真栈的「AC#3 会话换成另一个用户……」：`rxdb.grants.refresh()` 报 `RxDBIdentityMismatchError`，请求记录不增加，快照不变。改动之前的替身运行里，令牌换人会让适配器按新身份重建频道、多问一次分区；现在不同步的实例没有频道，一个请求都不发。
+- AC#3：替身与真栈的「AC#3 会话换成另一个用户……」：`rx.grants.refresh()` 报 `AiaoRxIdentityMismatchError`，请求记录不增加，快照不变。改动之前的替身运行里，令牌换人会让适配器按新身份重建频道、多问一次分区；现在不同步的实例没有频道，一个请求都不发。
 - AC#4：替身「有实体经 Supabase 同步：与现状一致」：`Full`、`QueryCache` 与实体上远端名只是占位的 `Full` 实体，各自与只存本地的实体同在时，连接照旧自检（含日志表、分支表与它的表）、问分区、订阅变更频道，同步方法照常放行；[`rls-check-tables.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/rls-check-tables.spec.ts) 钉住默认清单。现有替身用例全部通过（连接、频道、分支与推送回执的替身改成带一个经 Supabase 同步的实体，见 [`synced-instance.ts`](../../../packages/rx-adapter-supabase/src/__tests__/synced-instance.ts)）。真栈上实时通知、推拉、推送回执、身份守卫、成员权限与授权快照来源等只清理自己数据的用例原样通过；其中 `push-receipts.spec.ts` 的实体把远端名写成占位的 `'remote'`，抓出了初版按远端名判定的错误（日志同步一律经实例的 `sync.remote` 走），已改成不比远端名。
-- AC#5：替身「AC#5 误调同步入口 pull() / push()……」：装上同步插件后两个入口都报 `SupabaseConfigError`（`no entity of this RxDB instance syncs through the Supabase remote …`），请求记录里只有连接时的授权函数；「直接调适配器的同步方法 %s」逐个覆盖 `backendId`、`syncIdentity`、日志的拉取与推送、分区的读取、分支的推送与拉取，全部报同一个配置错误、一个请求都不发。「本地照常建分支」：history 插件建分支前问远端 `branchExists()`，不发请求、答 `false`，分支照常建出来（见技术笔记的 ADMIN-US-224 补充）。
+- AC#5：替身「AC#5 误调同步入口 pull() / push()……」：装上同步插件后两个入口都报 `SupabaseConfigError`（`no entity of this AiaoRX instance syncs through the Supabase remote …`），请求记录里只有连接时的授权函数；「直接调适配器的同步方法 %s」逐个覆盖 `backendId`、`syncIdentity`、日志的拉取与推送、分区的读取、分支的推送与拉取，全部报同一个配置错误、一个请求都不发。「本地照常建分支」：history 插件建分支前问远端 `branchExists()`，不发请求、答 `false`，分支照常建出来（见技术笔记的 ADMIN-US-224 补充）。
 - AC#6：`pnpm nx run rx-adapter-supabase:test-identity-grants-only-stack` 起一个只装 [`rx-identity-grants-only.sql`](../../../docker/sql/production/rx-identity-grants-only.sql) 的一次性栈（另一个 `SUPABASE_CI_ID`，不碰共享测试栈），核对 `public` 里的 AiaoRX 对象只有 `rxdb_caller_grants` 与 `rxdb_caller_scopes`、没有任何 `rxdb_` 表，再跑真栈用例 AC#1～#3，全部通过（不是跳过），最后 `down -v`。替身「最小安装集的 SQL」钉住两个函数与 04 的平台默认逐字一致、文件里不建别的对象。[迁移说明](../../../website/docs/migration/supabase-member-permissions.md#只接身份与授权最小安装)里从成员表给出授权的示例，在共享栈上的一个回滚事务里实测过：成员只读得到自己的行，授权与 `rxdb_caller_scopes('edit')` 符合预期。
 
 复验：`pnpm nx run rx-adapter-supabase:test --excludeTaskDependencies -- src/__tests__/identity-grants-only.spec.ts src/__tests__/rls-check-tables.spec.ts`（替身）、`pnpm nx run rx-adapter-supabase:test --excludeTaskDependencies -- src/__tests__/identity-grants-only-stack.spec.ts`（共享栈，只读授权、不写远端）、`pnpm nx run rx-adapter-supabase:test-identity-grants-only-stack`（一次性的最小安装栈）。不要跑整套 `rx-adapter-supabase:test`：有的用例会清共享栈上的演示数据。

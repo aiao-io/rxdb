@@ -17,7 +17,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 **作为** 配置管理员和后台服务
 
-**我想要** 通过 RxDB 分支、working-tree 和提交逻辑同步配置内容及其变更记录
+**我想要** 通过 AiaoRX 分支、working-tree 和提交逻辑同步配置内容及其变更记录
 
 **以便** 后台可以校验提交的父节点、内容指纹和 revision，再原子应用、发布或回滚配置
 
@@ -35,8 +35,8 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 ### Out of Scope
 
-- 直接同步 RxDB 内部 `Commit`、`CommitChangeSet`、`WorkingTreeEntry` 等系统表。
-- 第一阶段还原所有设备上的完整 RxDB commit graph。
+- 直接同步 AiaoRX 内部 `Commit`、`CommitChangeSet`、`WorkingTreeEntry` 等系统表。
+- 第一阶段还原所有设备上的完整 AiaoRX commit graph。
 - 没有完整投影时把配置标记为已应用或已发布。
 - 绕过 RLS 直接写配置或提交状态。
 
@@ -59,8 +59,8 @@ tags: [rxdb, branch, commit, sync, config, audit]
 ## 当前实现证据
 
 - 2026-11-21 九条 AC 通过本地验证。2026-12-06 在隔离 Supabase 和真实浏览器中补验了从分支草稿到访客读取发布版的全流程，故事进入 In Review，等待评审合入。见[配置同步交付记录](../../plans/config-sync-delivery-20261116.md#2026-12-06-分支发布与回滚验收)。
-- 真实 RxDB 工作树集成：编辑被捕获，`commit()` 只发一次事件；进程在投影前退出后，补偿扫描补齐且不重复；父提交跳过系统基线（AC1、AC2）。
-- 投影写入 RxDB 形状的新表：客户端只能写 prepared，变更到齐才能标记 synced；后台节点经查询缓存读取完整 envelope 并复核指纹，变更未到齐或仍为 prepared 时等待补偿（AC3、AC4、AC9）。
+- 真实 AiaoRX 工作树集成：编辑被捕获，`commit()` 只发一次事件；进程在投影前退出后，补偿扫描补齐且不重复；父提交跳过系统基线（AC1、AC2）。
+- 投影写入 AiaoRX 形状的新表：客户端只能写 prepared，变更到齐才能标记 synced；后台节点经查询缓存读取完整 envelope 并复核指纹，变更未到齐或仍为 prepared 时等待补偿（AC3、AC4、AC9）。
 - 应用 RPC 在一个事务内写配置、审计与提交状态；同一 operationId 重放复用首次回执（AC5、AC6，真实本地 Supabase 集成与 SQL 包测试）。
 - 应用后提交详情显示状态、操作者、分支、父提交与应用时间，刷新后保持（AC8，真实浏览器 e2e）。
 - AC7：配置页现在能读取本地分支、创建并切换 feature 分支、预览合并并列出同字段覆盖冲突；工作树有未提交修改、恢复中或冲突时禁止切换和合并，有冲突时合并按钮保持禁用。原始双方提交继续保留在各自历史中，服务端以 revision CAS 拒绝冲突应用。
@@ -78,7 +78,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 ## 技术笔记
 
-现有 [working-tree 插件](../../../../packages/rx-plugin-working-tree/README.md) 已提供 `status()`、`diff()`、`commit()`、`discard()`、`restore()`、`listCommits()`、`commitChanges()`、分支切换和合并能力；Supabase 同步已有 `syncBranches()`。但 RxDB 内部系统表不是普通业务同步范围，因此本故事采用领域级投影，而不是把内部提交图直接暴露给 Supabase。
+现有 [working-tree 插件](../../../../packages/rx-plugin-working-tree/README.md) 已提供 `status()`、`diff()`、`commit()`、`discard()`、`restore()`、`listCommits()`、`commitChanges()`、分支切换和合并能力；Supabase 同步已有 `syncBranches()`。但 AiaoRX 内部系统表不是普通业务同步范围，因此本故事采用领域级投影，而不是把内部提交图直接暴露给 Supabase。
 
 推荐领域表：
 
@@ -97,7 +97,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 ## References
 
-- [架构评审](../../plans/supabase-first-architecture-review-20261115.md#72-rxdb-分支提交和后台同步)
-- [MEDIA-US-306 后台服务 RxDB 双向同步](MEDIA-US-306-backend-rxdb-sync.md)
+- [架构评审](../../plans/supabase-first-architecture-review-20261115.md#72-aiaorx-分支提交和后台同步)
+- [MEDIA-US-306 后台服务 AiaoRX 双向同步](MEDIA-US-306-backend-rxdb-sync.md)
 - [MEDIA-US-307 rx-model 驱动后台配置编辑](MEDIA-US-307-admin-rxdb-model.md)
 - [需求约定](../../CONVENTIONS.md)

@@ -76,7 +76,7 @@ options?: Readonly<Record<string, {
 
 `transitionMetadata` 已经在 `@Entity` 装饰器里跑完（[entity.decorator.ts](../../../packages/rx/src/entity/entity.decorator.ts)），`EntityManager.init()` 拿到的就是合并好的 `EntityMetadata`（[entity-manager.ts](../../../packages/rx/src/entity/entity-manager.ts) 的 `getEntityMetadata(EntityType)`）。因此校验点是「读到 metadata 之后、注册 manager 之前」，不需要也不应该再跑一次 transition。
 
-**聚合粒度跨实体**：`init()` 是对 `config.entities` 的 forEach，若逐实体抛错，第一个坏实体会掩盖后面所有实体的问题。`validateEntityMetadata(metadata)` 必须是纯函数，返回按 `namespace/entity/field/rule` 排序的 `EntityMetadataValidationError[]`，不得在首个错误处抛出。`EntityManager.init()` 先对全部实体收集违规，再把**所有实体的所有字段错误**汇总成一个 `RxDBError` 抛出；每条消息包含实体名、字段名和规则标识。`init()` 既有的 `boundTypes` 回滚 try/catch 保持不变。
+**聚合粒度跨实体**：`init()` 是对 `config.entities` 的 forEach，若逐实体抛错，第一个坏实体会掩盖后面所有实体的问题。`validateEntityMetadata(metadata)` 必须是纯函数，返回按 `namespace/entity/field/rule` 排序的 `EntityMetadataValidationError[]`，不得在首个错误处抛出。`EntityManager.init()` 先对全部实体收集违规，再把**所有实体的所有字段错误**汇总成一个 `AiaoRxError` 抛出；每条消息包含实体名、字段名和规则标识。`init()` 既有的 `boundTypes` 回滚 try/catch 保持不变。
 
 ```ts
 /** 注册期规则：13 项，全部由 `validateEntityMetadata()` 产出 */
@@ -240,7 +240,7 @@ export interface EntityRelationResolutionErrorDetails extends Omit<EntityMetadat
   targetNamespace: string;
 }
 
-export class EntityRelationResolutionError extends RxDBError {
+export class EntityRelationResolutionError extends AiaoRxError {
   constructor(readonly details: EntityRelationResolutionErrorDetails) {
     super(details.message);
     this.name = 'EntityRelationResolutionError';
@@ -253,8 +253,8 @@ export function describeEntityFields(metadata: EntityMetadata, resolve: EntityMe
 **`resolve` 是必填参数。** 类型系统必须拒绝缺少解析器的调用，避免有关系的实体到运行时才失败。调用方拿到 `EntityMetadata` 的地方总有
 `SchemaManager`，传一个 `getEntityMetadata` 的引用没有成本；无关系实体传进去也不会被调用。
 
-- `resolve` 返回 `undefined`：抛 `RxDBError`，消息含关系名与目标实体名。**不得**回退成 `uuid`、不得省略 `valueType`（INV-4：`valueType` 缺位或与 `cardinality` 分歧即是 bug，不是降级路径）。
-- 目标实体缺少唯一主键或主键类型不在允许集合时，抛 `EntityRelationResolutionError`；它本身 `extends RxDBError`，结构化信息放在只读 `details`，不得只把 `rule`、关系字段和目标实体拼进 message。
+- `resolve` 返回 `undefined`：抛 `AiaoRxError`，消息含关系名与目标实体名。**不得**回退成 `uuid`、不得省略 `valueType`（INV-4：`valueType` 缺位或与 `cardinality` 分歧即是 bug，不是降级路径）。
+- 目标实体缺少唯一主键或主键类型不在允许集合时，抛 `EntityRelationResolutionError`；它本身 `extends AiaoRxError`，结构化信息放在只读 `details`，不得只把 `rule`、关系字段和目标实体拼进 message。
 
 ### D8 — `columnName` 不进入 DTO
 

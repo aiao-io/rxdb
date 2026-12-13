@@ -73,7 +73,7 @@ capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
 - 应用自定义顶栏部件（`createAdminShell` 的 `widgets`，平台 US-533 的补充）：同步组、在线成员与通知铃铛登记为 `sync` / `presence` / `bell`，与平台部件一起在偏好「顶栏部件」列表里拖动或用方向键排序、不可隐藏（D-26 修订 2026-12-10）。
 - 底部状态栏插槽：平台没有，属改动清单的平台缺口，交付之前状态标识留在顶栏。
 - working-tree 的 `status()`、`diff()`（平台 US-306）与 `exportCommits()`（平台 US-319）：已有。团队库交给协作包的子集 `TeamWorkingTree` 今天不含 `diff()`，本故事补进子集；`exportCommits()` 已在子集里。
-- 授权快照 `rxdb.grants.snapshot` / `snapshot$`，状态分「未知 / 已知」（平台 US-029）：已有，ADMIN-US-224 已接入团队库。
+- 授权快照 `rx.grants.snapshot` / `snapshot$`，状态分「未知 / 已知」（平台 US-029）：已有，ADMIN-US-224 已接入团队库。
 - 平台会话层（US-237）与协作包的全局会话 `authSession()`：已有。
 - 平台没有的能力见技术笔记「平台缺口与平台交付前的做法」。
 
@@ -149,7 +149,7 @@ capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
 **角色常量与授权（C08）**
 
 - 新增 `src/roles.ts`（服务端也要引用，不放 `client/`）：管理员 = 六项；合并者 = read + edit + comment + review + merge；编辑者 = read + edit + comment；审核者 = read + comment + review；只读成员 = read。每个角色带显示名（中文原文，进词条目录），另有「自定义」。`roleOf(permissions)` 精确匹配，否则返回「自定义」。本故事只交付常量、`roleOf` 与 `useSpaceAccess()` 里的 `role`；成员管理界面、服务端初始管理员与命令校验、开发种子与 E2E 角色夹具改为引用它属 ADMIN-US-241（`.mjs` 从协作包的服务端构建产物取常量）。在那之前，种子里的角色名与职责说明由 ADMIN-US-228 对照这份常量的源码文本核对。
-- `useSpaceAccess()`（名称沿用）只读工作台本机库的授权快照（`rxdb.grants.snapshot` / `snapshot$`），状态为未知时所有权限为否。键清单 `spaceAccessKeys`：`space`、`status`、`permissions`、`role`、`can`；ADMIN-US-242 追加按功能判定的键 `feature`（入参是功能键，返回可用、停用及原因码或隐藏），工作台内的入口一律经它判定，追加时同批进对称性测试。不沿用 `CollaborationController.permits()` 里「团队库没打开时读在线成员列表」的分支。`TeamDatabase` 今天只暴露 `permits()` 与 `refreshGrants()`，补一个读快照状态并订阅变化的出口。
+- `useSpaceAccess()`（名称沿用）只读工作台本机库的授权快照（`rx.grants.snapshot` / `snapshot$`），状态为未知时所有权限为否。键清单 `spaceAccessKeys`：`space`、`status`、`permissions`、`role`、`can`；ADMIN-US-242 追加按功能判定的键 `feature`（入参是功能键，返回可用、停用及原因码或隐藏），工作台内的入口一律经它判定，追加时同批进对称性测试。不沿用 `CollaborationController.permits()` 里「团队库没打开时读在线成员列表」的分支。`TeamDatabase` 今天只暴露 `permits()` 与 `refreshGrants()`，补一个读快照状态并订阅变化的出口。
 - 「未知」有两种来源：工作台本机库还没打开（本故事交付时，成员还没打开过自己的分支；ADMIN-US-237 起进入即开库，这种情形消失），以及库已打开但从未取到授权。两种情形下所有权限都为否，停用原因的区别见下表。
 
 **停用原因表**
@@ -353,6 +353,6 @@ capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
 - 边界相邻：[ADMIN-US-228 术语一次切换](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-234 只在此设备的内容](ADMIN-US-234-device-only-content-protection.md)（本机记录的汇总）、[ADMIN-US-238 实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)
 - 平台能力：[US-237 Supabase 会话层：一个客户端负责登录、会话恢复、离线身份与按身份换库，应用不再各写一套](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md)
-- 平台能力：[US-029 按作用域的成员写权限](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)（授权快照 `rxdb.grants`，`useSpaceAccess` 的平台来源）
+- 平台能力：[US-029 按作用域的成员写权限](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)（授权快照 `rx.grants`，`useSpaceAccess` 的平台来源）
 - 相关平台能力：[US-319 远端提交导入](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)（`exportCommits()`，↑N 读未上传版本的变更）
 - 交互形态参照：[平台 US-230 dev-rx-supabase 顶栏统一推送与拉取](../../../../requirements/stories/adapter/US-230-supabase-header-sync.md)（D-26 之后只沿用容器、轮次与徽标；单按钮的判定顺序参照 GitHub Desktop）

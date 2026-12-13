@@ -63,7 +63,7 @@ function App() {
 import { I18n, i18nEntities } from '@aiao/rx-i18n';
 
 // 创建数据库时：entities: [...applicationEntities, ...i18nEntities()]
-const runtime = new I18n({ rxdb, defaultLocale: 'zh-Hans', catalogs });
+const runtime = new I18n({ rx, defaultLocale: 'zh-Hans', catalogs });
 await runtime.init();
 await runtime.setLocale('en');
 await runtime.setMessages({ locale: 'en', namespace: 'app', messages: { greeting: 'Welcome, {name}' } });

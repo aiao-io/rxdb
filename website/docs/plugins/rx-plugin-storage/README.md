@@ -13,35 +13,35 @@ npm install @aiao/rx @aiao/rx-plugin-storage
 ### 文件存储层
 
 - **OPFS**: 存储文件二进制内容，高性能本地读写，完全私有，不暴露给用户
-- **AiaoRX (`StorageFileMeta`)**: 存储文件元数据，可以查询，变化经 `rxdb.storage.watch()` 监听；不写变更日志，不随版本走（见[与分支、提交和恢复的关系](#与分支提交和恢复的关系)）
+- **AiaoRX (`StorageFileMeta`)**: 存储文件元数据，可以查询，变化经 `rx.storage.watch()` 监听；不写变更日志，不随版本走（见[与分支、提交和恢复的关系](#与分支提交和恢复的关系)）
 
 ### 插件接口
 
-Storage 插件实现 `IRxDBPlugin` 接口，通过 `rxdb.use()` 注册，安装后 `rxdb.storage` 即可用。
+Storage 插件实现 `IAiaoRxPlugin` 接口，通过 `rx.use()` 注册，安装后 `rx.storage` 即可用。
 
 ## 基础使用
 
 ### 注册插件
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { rxStorage } from '@aiao/rx-plugin-storage';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
 
-rxdb.use(rxdbStorage);
-await rxdb.connect('wa-sqlite');
-await rxdb.storage.init();
+rx.use(rxStorage);
+await rx.connect('wa-sqlite');
+await rx.storage.init();
 ```
 
 ### 配置选项
 
 ```typescript
-rxdb.use(rxdbStorage, {
+rx.use(rxStorage, {
   rootDir: 'uploads', // OPFS 根目录，默认 'files'
   previewLimitBytes: 10 * 1024 * 1024 // 预览文件大小限制，默认 50MB
 });
@@ -56,10 +56,10 @@ rxdb.use(rxdbStorage, {
 从 `@aiao/rx-plugin-storage/desktop` 子路径导入工厂，经插件选项 `filesystem` 注入：
 
 ```typescript
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
+import { rxStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
-rxdb.use(rxdbStorage, {
+rx.use(rxStorage, {
   rootDir: 'uploads',
   filesystem: createDesktopStorageFilesystem()
 });
@@ -80,7 +80,7 @@ rxdb.use(rxdbStorage, {
 | 路径     | 逻辑名直接可用      | 逻辑名→物理名确定性编码（NTFS 保留名 / 非法字符），路径逃逸由 host 二次校验                  |
 | MIME     | 浏览器按扩展名推断  | 原生文件无 MIME 概念；`read()` 以 metadata 的 `mimeType` 为权威重新贴 type                   |
 
-API 面不变：`RxdbFileStorage` 的**全部**公开方法（`upload` / `read` / `download` / `preview` / `list` / `listEntries` / `createDirectory` / `rename` / `renameDirectory` / `delete` / `clear` / `getMeta` / `watch` 等）在桌面后端可直接使用，行为与 OPFS 后端一致。
+API 面不变：`AiaoRxFileStorage` 的**全部**公开方法（`upload` / `read` / `download` / `preview` / `list` / `listEntries` / `createDirectory` / `rename` / `renameDirectory` / `delete` / `clear` / `getMeta` / `watch` 等）在桌面后端可直接使用，行为与 OPFS 后端一致。
 
 ## API
 
@@ -90,37 +90,37 @@ API 面不变：`RxdbFileStorage` 的**全部**公开方法（`upload` / `read` 
 const file = new File(['Hello World'], 'hello.txt', { type: 'text/plain' });
 
 // 上传到根目录
-const meta = await rxdb.storage.upload(file);
+const meta = await rx.storage.upload(file);
 
 // 上传到指定目录
-const meta = await rxdb.storage.upload(file, { path: 'documents' });
+const meta = await rx.storage.upload(file, { path: 'documents' });
 
 // 覆盖已存在的文件
-const meta = await rxdb.storage.upload(file, { overwrite: true });
+const meta = await rx.storage.upload(file, { overwrite: true });
 ```
 
 ### 读取文件
 
 ```typescript
 // 返回 Blob
-const blob = await rxdb.storage.read(meta.id);
+const blob = await rx.storage.read(meta.id);
 ```
 
 ### 下载文件
 
 ```typescript
 // 触发浏览器下载（优先使用 showSaveFilePicker，回退到 <a> 标签）
-await rxdb.storage.download(meta.id);
+await rx.storage.download(meta.id);
 
 // 指定下载文件名
-await rxdb.storage.download(meta.id, { suggestedName: 'custom-name.txt' });
+await rx.storage.download(meta.id, { suggestedName: 'custom-name.txt' });
 ```
 
 ### 预览文件
 
 ```typescript
 // 创建预览（返回临时 Object URL，含 dispose 方法）
-const preview = await rxdb.storage.preview(meta.id);
+const preview = await rx.storage.preview(meta.id);
 console.log(preview.url); // blob:http://...
 console.log(preview.type); // 'text/plain'
 
@@ -132,27 +132,27 @@ preview.dispose();
 
 ```typescript
 // 手动创建 Object URL
-const url = await rxdb.storage.createObjectUrl(meta.id);
+const url = await rx.storage.createObjectUrl(meta.id);
 
 // 使用后手动释放
-rxdb.storage.revokeObjectUrl(url);
+rx.storage.revokeObjectUrl(url);
 ```
 
 ### 列出文件
 
 ```typescript
 // 获取所有文件元数据
-const files = await rxdb.storage.list();
+const files = await rx.storage.list();
 
 // 列出指定目录下的文件（不含子目录）
-const files = await rxdb.storage.list({ path: '/documents' });
+const files = await rx.storage.list({ path: '/documents' });
 ```
 
 ### 浏览目录条目
 
 ```typescript
 // 列出目录内的文件和子目录（树状浏览）
-const entries = await rxdb.storage.listEntries({ path: '/' });
+const entries = await rx.storage.listEntries({ path: '/' });
 
 for (const entry of entries) {
   if (entry.kind === 'directory') {
@@ -166,40 +166,40 @@ for (const entry of entries) {
 ### 创建目录
 
 ```typescript
-const dirPath = await rxdb.storage.createDirectory('images');
-const nested = await rxdb.storage.createDirectory('2024', { path: '/images' });
+const dirPath = await rx.storage.createDirectory('images');
+const nested = await rx.storage.createDirectory('2024', { path: '/images' });
 ```
 
 ### 重命名
 
 ```typescript
 // 重命名文件
-const updated = await rxdb.storage.rename(meta.id, 'new-name.txt');
+const updated = await rx.storage.rename(meta.id, 'new-name.txt');
 
 // 重命名目录
-const newPath = await rxdb.storage.renameDirectory('/images', 'photos');
+const newPath = await rx.storage.renameDirectory('/images', 'photos');
 ```
 
 ### 删除文件
 
 ```typescript
-await rxdb.storage.delete(meta.id);
+await rx.storage.delete(meta.id);
 ```
 
 ### 清空存储
 
 ```typescript
 // 清空所有文件
-await rxdb.storage.clear();
+await rx.storage.clear();
 
 // 清空指定目录下的所有文件
-await rxdb.storage.clear('/documents');
+await rx.storage.clear('/documents');
 ```
 
 ### 获取元数据
 
 ```typescript
-const meta = await rxdb.storage.getMeta(fileId);
+const meta = await rx.storage.getMeta(fileId);
 console.log(meta?.name, meta?.size, meta?.mimeType, meta?.opfsPath);
 ```
 
@@ -208,7 +208,7 @@ console.log(meta?.name, meta?.size, meta?.mimeType, meta?.opfsPath);
 ```typescript
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-rxdb.storage
+rx.storage
   .watch(fileId)
   .pipe(takeUntilDestroyed())
   .subscribe(meta => {
@@ -258,7 +258,7 @@ rxdb.storage
 ### Angular
 
 ```typescript
-import { useRxDB } from '@aiao/rx-angular';
+import { useAiaoRx } from '@aiao/rx-angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -268,13 +268,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
   `
 })
 export class FileUploadComponent {
-  private rxdb = useRxDB();
-  meta = toSignal(this.rxdb.storage.watch(this.fileId));
+  private rx = useAiaoRx();
+  meta = toSignal(this.rx.storage.watch(this.fileId));
 
   async upload(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
-      await this.rxdb.storage.upload(file, { path: 'uploads' });
+      await this.rx.storage.upload(file, { path: 'uploads' });
     }
   }
 }
@@ -283,17 +283,17 @@ export class FileUploadComponent {
 ### React
 
 ```tsx
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useState } from 'react';
 
 function FileUpload() {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const [meta, setMeta] = useState(null);
 
   const upload = async event => {
     const file = event.target.files?.[0];
     if (file) {
-      const result = await rxdb.storage.upload(file, { path: 'uploads' });
+      const result = await rx.storage.upload(file, { path: 'uploads' });
       setMeta(result);
     }
   };
@@ -311,16 +311,16 @@ function FileUpload() {
 
 ```vue
 <script setup>
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { ref } from 'vue';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const meta = ref(null);
 
 const upload = async event => {
   const file = event.target.files?.[0];
   if (file) {
-    meta.value = await rxdb.storage.upload(file, { path: 'uploads' });
+    meta.value = await rx.storage.upload(file, { path: 'uploads' });
   }
 };
 </script>
@@ -333,8 +333,8 @@ const upload = async event => {
 
 ## 注意事项
 
-- **必须先连接本地适配器**：Storage 插件依赖 `rxdb.config.sync.local` 适配器（SQLite 或 PGlite），确保先调用 `rxdb.connect('<本地适配器名>')`
-- **必须调用 `init()`**：插件注册后需显式调用 `rxdb.storage.init()`，`install()` 方法不可 `await`
+- **必须先连接本地适配器**：Storage 插件依赖 `rx.config.sync.local` 适配器（SQLite 或 PGlite），确保先调用 `rx.connect('<本地适配器名>')`
+- **必须调用 `init()`**：插件注册后需显式调用 `rx.storage.init()`，`install()` 方法不可 `await`
 - **OPFS 浏览器兼容性**：Chrome 86+、Safari 15.2+、Firefox 111+ 支持 OPFS；OPFS 数据仅在同源下可访问
 - **Object URL 需要手动释放**：`createObjectUrl()` 返回的 URL 使用后需调用 `revokeObjectUrl()` 释放内存；`preview()` 返回的对象提供 `dispose()` 方法
 - **预览大小限制**：默认 50MB，超出会抛出错误，可通过 `previewLimitBytes` 选项调整

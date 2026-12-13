@@ -40,7 +40,7 @@ C 关闭 AC#4 / #12～#14 与 AC#6 / #10 的区间排他部分；D 关闭 AC#5�
 - 已有表与声明的约束不一致时 `init()` fail-fast，指向用户迁移（AC#10 / #11）
 - 每项能力在 SQLite family 与 PGlite 上**要么都支持、要么显式声明不支持**，不做静默降级
 - 无原生能力的后端（SQLite 的 `EXCLUDE`）用触发器补齐，且两侧抛同一个错误码
-- 违约错误进 `RxDBError` 体系，携带冲突列与冲突值
+- 违约错误进 `AiaoRxError` 体系，携带冲突列与冲突值
 - **SQLite 宿主版本门槛 ≥ 3.47.0**：触发器错误要携带冲突值，需要 `RAISE()` 接受表达式；低于门槛的宿主在 `init()` 即 fail-fast（AC#7）。
   门槛只对声明了存储约束（`checks` / 条件唯一 `where` / `exclusions` 任一项）的应用生效，一项都不用的应用不受影响
 
@@ -57,25 +57,25 @@ C 关闭 AC#4 / #12～#14 与 AC#6 / #10 的区间排他部分；D 关闭 AC#5�
 
 ## 验收标准
 
-| #   | 前置条件                                                                                                          | 操作                                                      | 预期结果                                                                                          | 状态 |
-| --- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 属性声明 CHECK                                                                                                    | 写入越界值                                                | 两个后端均拒绝，错误码与消息骨架一致                                                              | ✅   |
-| 2   | 实体级 CHECK「两字段二选一」                                                                                      | 两字段同时给值                                            | 拒绝                                                                                              | ✅   |
-| 3   | 索引声明 `where`                                                                                                  | 写入不满足条件的重复行                                    | 不被唯一约束误拒                                                                                  | ✅   |
-| 4   | 区间排他约束                                                                                                      | 插入重叠区间                                              | 两个后端均拒绝，错误指出冲突区间                                                                  | ✅   |
-| 5   | 声明生成列 + GIN                                                                                                  | 按该列过滤                                                | 走索引；原字段的读写方式不变                                                                      | ✅   |
-| 6   | 后端不支持某项声明                                                                                                | `init()`                                                  | 建元数据期抛错，不静默降级为应用层校验                                                            | ✅   |
-| 7   | SQLite 宿主版本 < 3.47.0                                                                                          | `init()`                                                  | 抛错并点名实际版本与门槛，不退化为常量错误消息                                                    | ✅   |
-| 8   | 实体级 CHECK `unit_from <= unit_to`（字段对字段）                                                                 | 写入 `unit_from > unit_to`；另写一行 `unit_from` 为 NULL  | 前者两后端均拒绝；后者两后端均放行（SQL 三值逻辑，要拒 NULL 须另加 `notNull`）                    | ✅   |
-| 9   | CHECK 用了单行子集外的规则（`exists`、`contains`、`startsWith`、关系路径、JSON / 键值 / 二进制字段）              | `init()`                                                  | 建元数据期抛错，点名规则与原因                                                                    | ✅   |
-| 10  | 库里已有该实体的表，实体新增一条 CHECK（或条件唯一索引、区间排他）                                                | `init()`                                                  | 抛 `RxDBConstraintDriftError`，列出缺失与多余的约束名，不自动补建；用户迁移补上后再 `init()` 通过 | ✅   |
-| 11  | 已有约束只改表达式、不改 `name`                                                                                   | `init()`                                                  | 同 #10：约束名含表达式哈希，改表达式即判为漂移                                                    | ✅   |
-| 12  | 区间排他已生效；行 X 经 UPDATE 扩成与行 Y 重叠；另一行只在自身范围内扩区间、不碰他行                              | 保存                                                      | 前者两后端均拒绝（SQLite 的 UPDATE 路径同样设防）；后者两后端均放行（不与自身旧值比）             | ✅   |
-| 13  | 排他声明一个相等列 + 日期 `[)` 与整数 `[]` 两个区间维，端点可为 NULL                                              | 写入两维同时相交的一行；再写整数维相邻（136 / 137）的一行 | 前者两后端均拒绝，错误给出双方区间；后者放行；NULL 端点按无界比较                                 | ✅   |
-| 14  | 同一相等键「截止旧行 `to` + 新开一行 `from`」两步写入后                                                           | undo 再 redo；或经分支切换重放同一组变更                  | 两后端均不被排他误拒，最终态与直接写入一致                                                        | ✅   |
-| 15  | CHECK 字面量超出列类型值域（如 `integer` 列写 `3000000000`）；或 `name` 含 `[a-z0-9_]` 外字符、或约束名超 63 字节 | `init()`                                                  | 建元数据期抛错，点名约束与原因                                                                    | ✅   |
-| 16  | 既有库的实体未声明任何新约束，但表上已有外键、`idx_` 普通索引、系统 CRUD 触发器、FTS 触发器                       | `init()`                                                  | 不报漂移：这些对象不在比对范围                                                                    | ✅   |
-| 17  | 父实体与子实体（`extends`）各声明 CHECK，其中一条同名                                                             | 子实体 `init()` 后写入                                    | 同名项按子实体的生效、父实体的被覆盖；异名项全部生效                                              | ✅   |
+| #   | 前置条件                                                                                                          | 操作                                                      | 预期结果                                                                                            | 状态 |
+| --- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 属性声明 CHECK                                                                                                    | 写入越界值                                                | 两个后端均拒绝，错误码与消息骨架一致                                                                | ✅   |
+| 2   | 实体级 CHECK「两字段二选一」                                                                                      | 两字段同时给值                                            | 拒绝                                                                                                | ✅   |
+| 3   | 索引声明 `where`                                                                                                  | 写入不满足条件的重复行                                    | 不被唯一约束误拒                                                                                    | ✅   |
+| 4   | 区间排他约束                                                                                                      | 插入重叠区间                                              | 两个后端均拒绝，错误指出冲突区间                                                                    | ✅   |
+| 5   | 声明生成列 + GIN                                                                                                  | 按该列过滤                                                | 走索引；原字段的读写方式不变                                                                        | ✅   |
+| 6   | 后端不支持某项声明                                                                                                | `init()`                                                  | 建元数据期抛错，不静默降级为应用层校验                                                              | ✅   |
+| 7   | SQLite 宿主版本 < 3.47.0                                                                                          | `init()`                                                  | 抛错并点名实际版本与门槛，不退化为常量错误消息                                                      | ✅   |
+| 8   | 实体级 CHECK `unit_from <= unit_to`（字段对字段）                                                                 | 写入 `unit_from > unit_to`；另写一行 `unit_from` 为 NULL  | 前者两后端均拒绝；后者两后端均放行（SQL 三值逻辑，要拒 NULL 须另加 `notNull`）                      | ✅   |
+| 9   | CHECK 用了单行子集外的规则（`exists`、`contains`、`startsWith`、关系路径、JSON / 键值 / 二进制字段）              | `init()`                                                  | 建元数据期抛错，点名规则与原因                                                                      | ✅   |
+| 10  | 库里已有该实体的表，实体新增一条 CHECK（或条件唯一索引、区间排他）                                                | `init()`                                                  | 抛 `AiaoRxConstraintDriftError`，列出缺失与多余的约束名，不自动补建；用户迁移补上后再 `init()` 通过 | ✅   |
+| 11  | 已有约束只改表达式、不改 `name`                                                                                   | `init()`                                                  | 同 #10：约束名含表达式哈希，改表达式即判为漂移                                                      | ✅   |
+| 12  | 区间排他已生效；行 X 经 UPDATE 扩成与行 Y 重叠；另一行只在自身范围内扩区间、不碰他行                              | 保存                                                      | 前者两后端均拒绝（SQLite 的 UPDATE 路径同样设防）；后者两后端均放行（不与自身旧值比）               | ✅   |
+| 13  | 排他声明一个相等列 + 日期 `[)` 与整数 `[]` 两个区间维，端点可为 NULL                                              | 写入两维同时相交的一行；再写整数维相邻（136 / 137）的一行 | 前者两后端均拒绝，错误给出双方区间；后者放行；NULL 端点按无界比较                                   | ✅   |
+| 14  | 同一相等键「截止旧行 `to` + 新开一行 `from`」两步写入后                                                           | undo 再 redo；或经分支切换重放同一组变更                  | 两后端均不被排他误拒，最终态与直接写入一致                                                          | ✅   |
+| 15  | CHECK 字面量超出列类型值域（如 `integer` 列写 `3000000000`）；或 `name` 含 `[a-z0-9_]` 外字符、或约束名超 63 字节 | `init()`                                                  | 建元数据期抛错，点名约束与原因                                                                      | ✅   |
+| 16  | 既有库的实体未声明任何新约束，但表上已有外键、`idx_` 普通索引、系统 CRUD 触发器、FTS 触发器                       | `init()`                                                  | 不报漂移：这些对象不在比对范围                                                                      | ✅   |
+| 17  | 父实体与子实体（`extends`）各声明 CHECK，其中一条同名                                                             | 子实体 `init()` 后写入                                    | 同名项按子实体的生效、父实体的被覆盖；异名项全部生效                                                | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -96,7 +96,7 @@ C 关闭 AC#4 / #12～#14 与 AC#6 / #10 的区间排他部分；D 关闭 AC#5�
 触发器拼不出「冲突区间」「环路径」「位号数与 `qty`」这类动态消息——AC#4、[US-509](../domain/US-509-bom-dag-cycle-detection.md) AC#1、
 [US-507](../domain/US-507-bom-graph-skeleton.md) AC#5 都依赖它。
 门槛由 [`SQLITE_MIN_HOST_VERSION` / `assertSqliteHostVersion()`](../../../packages/rx-adapter-sqlite-core/src/system/sqlite-version.ts)
-定义，`RxDBAdapterSqliteBase` 每次连接读取一次 `SELECT sqlite_version()`，按实际宿主版本判定，不从包版本猜测。
+定义，`AiaoRxAdapterSqliteBase` 每次连接读取一次 `SELECT sqlite_version()`，按实际宿主版本判定，不从包版本猜测。
 Tauri 的 [`rust/Cargo.toml`](../../../packages/rx-adapter-tauri/rust/Cargo.toml) 使用 **rusqlite 0.33**，
 [`Cargo.lock`](../../../packages/rx-adapter-tauri/rust/Cargo.lock) 锁定 rusqlite 0.33.0 / libsqlite3-sys 0.31.0；
 它不再是待升级的前置。其他宿主同样以运行时检查为准，低于门槛时按 AC#7 显式失败。
@@ -104,12 +104,12 @@ Tauri 的 [`rust/Cargo.toml`](../../../packages/rx-adapter-tauri/rust/Cargo.toml
 **违约错误的判别。** 按 [`RxDBError.ts`](../../../packages/rx/src/RxDBError.ts) 的约定「新错误按类名主判别」，
 各 AC 说的「同一错误码」指适配器归一后的**同一个错误类**，不另立码表：
 
-| 违约                                  | 错误类（核心，`RxDBError` 子类）                                                                                  | PG 识别                           | SQLite 识别                                                        |
+| 违约                                  | 错误类（核心，`AiaoRxError` 子类）                                                                                | PG 识别                           | SQLite 识别                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
-| CHECK（阶段 A）                       | `RxDBCheckViolationError`                                                                                         | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
+| CHECK（阶段 A）                       | `AiaoRxCheckViolationError`                                                                                       | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
 | 条件唯一（阶段 B）                    | 不新增类，与现有唯一冲突同一口径（[`isUniqueConstraintViolation`](../../../packages/rx/src/system/migration.ts)） | SQLSTATE `23505`                  | 原生 `UNIQUE constraint failed`                                    |
-| 区间排他（阶段 C）                    | `RxDBExclusionViolationError`                                                                                     | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
-| 已有表约束漂移（`init()`，阶段 A 起） | `RxDBConstraintDriftError`                                                                                        | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
+| 区间排他（阶段 C）                    | `AiaoRxExclusionViolationError`                                                                                   | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
+| 已有表约束漂移（`init()`，阶段 A 起） | `AiaoRxConstraintDriftError`                                                                                      | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
 
 约束名由元数据确定性生成，适配器凭它反查实体与列；冲突值取自适配器自己发出的那一行（原生 CHECK 消息不带值），
 已有冲突区间取自 PG 的 `DETAIL` 或触发器消息。直连 SQL 拿不到错误类，只拿到原生消息或 `rxdb:` 前缀消息。
@@ -216,7 +216,7 @@ indexes: [
   用 `AFTER` 而不是 `BEFORE`：`BEFORE` 先于 NOT NULL / CHECK 求值，同一行同时违反 CHECK 与排他时 SQLite 会报排他、PG 报 CHECK（PG 先做行约束、插索引时才查排他），
   两后端的错误类就分叉了；`RAISE(ABORT)` 回滚整条语句，效果与 `BEFORE` 一致。判定按相等列查找同组行，SQLite 不为此自动建索引，大表请为相等列另行声明普通索引。
 - **空区间与倒置区间不与任何行冲突**，两后端一致：`[)` 的 `from = to` 天然是空区间，`from > to` 两侧都当空区间。要拒绝倒置须另加 CHECK `from <= to`，与「要拒 NULL 须显式 `notNull`」同口径。
-- **违约错误** `RxDBExclusionViolationError` 携带实体、约束名与逐维的双方区间（`incoming` / `existing`，端点 `null` 即无界；时间维为 `Date`、整数维为 `number`、bigint 维为 `bigint`）。
+- **违约错误** `AiaoRxExclusionViolationError` 携带实体、约束名与逐维的双方区间（`incoming` / `existing`，端点 `null` 即无界；时间维为 `Date`、整数维为 `number`、bigint 维为 `bigint`）。
   PG 的整数范围按 `[a,b)` 规范化输出，`[]` 维换回闭区间后再上报，两后端给出同一组值；PGlite worker 模式只回传消息文本、没有 `DETAIL`，此时 `ranges` 为空、约束名仍准确。
 - **按行即时检查，两后端一致**：PG 不用 `DEFERRABLE`，SQLite 触发器逐行触发；本故事不提供延迟检查。代价落在批量重放路径——
   两类适配器的 `execute_switch_actions`（[PGlite](../../../packages/rx-adapter-pglite/src/version/execute_switch_actions.ts) /
@@ -240,7 +240,7 @@ indexes: [
 哈希让「改表达式不改名」也成为可检出的漂移（AC#11）。`uq_` / `ex_` 的规范化定义含 namespace：它们在 SQLite 上是库级对象（索引、触发器），
 两个 namespace 下同名表、同名约束、同一定义不会撞成同一个名字。
 
-今天的已有表处理：[`RxDB.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 只给**缺失**的表建表；
+今天的已有表处理：[`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 只给**缺失**的表建表；
 已有表上只有 PGlite 实现了可选的 `reconcileEntityIndexes`（以 `IF NOT EXISTS` 补建索引），SQLite family 没有实现。
 照这个现状直接加 `checks`，老库会静默没有约束——正是本故事要消灭的「不变量只活在声明里」。
 
@@ -249,7 +249,7 @@ SQLite family 与 PGlite 都要实现——SQLite family 今天没有 `reconcile
 本地适配器未实现它而实体声明了约束，按 AC#6 在 `init()` 报不支持。远端适配器（supabase / http）永远不实现它，但只拒**主存储在该远端上**的实体（remote-only）：
 「本地 + 远端同步」的实体由本地适配器承担约束，远端只是同步对端，按「声明了就拒」处理会让整个同步应用连不上远端。PG 查 `pg_constraint` / `pg_indexes`，
 SQLite 查 `sqlite_master`（表 `sql` 文本里的约束名、索引名与触发器名），与元数据生成的名字集合比对，
-不一致即抛 `RxDBConstraintDriftError`，列出缺失与多余的名字（AC#10）。
+不一致即抛 `AiaoRxConstraintDriftError`，列出缺失与多余的名字（AC#10）。
 
 比对**只纳入** `ck_` / `uq_` / `ex_` 起头的对象，每类对象只认自己的前缀：SQLite 上 `ck_` 读建表 SQL 文本里紧跟 `CHECK` 的命名约束（外键 / 唯一约束的名字也可能以 `ck_` 起头）、`uq_` 读 `type = 'index'`、`ex_` 读 `type = 'trigger'`（每条约束两个）；
 PG 上 `ck_` 读 `pg_constraint`（`contype = 'c'`）、`ex_` 读 `pg_constraint`（`contype = 'x'`）、`uq_` 读 `pg_indexes`（`EXCLUDE` 的同名支撑索引也在那里，按前缀分开）。外键约束（作者原名，见 `create_table_sql.ts`）、普通索引（`idx_` 前缀）、

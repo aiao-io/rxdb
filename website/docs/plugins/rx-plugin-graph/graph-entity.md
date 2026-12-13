@@ -20,7 +20,7 @@ import { PropertyType } from '@aiao/rx';
 import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
 ```
 
-如果你要真的跑图查询，还需要把图插件接入到 `RxDB` 运行时。
+如果你要真的跑图查询，还需要把图插件接入到 `AiaoRx` 运行时。
 
 ## 定义图实体
 

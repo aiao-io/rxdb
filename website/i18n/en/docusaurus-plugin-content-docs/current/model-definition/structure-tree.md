@@ -6,7 +6,7 @@ Tree structure is provided by the `@aiao/rx-plugin-tree` plugin package and foll
 npm install @aiao/rx-plugin-tree
 ```
 
-Register `rxdb.use(rxDBPluginTree)` before `init()` / `connect()`. Otherwise, entities declared with `@TreeEntity` fail during initialization because `TreeRepository` cannot be found. For migration from the core package, see [Tree split](/migration/tree-split.md) (in Chinese).
+Register `rx.use(aiaoRxPluginTree)` before `init()` / `connect()`. Otherwise, entities declared with `@TreeEntity` fail during initialization because `TreeRepository` cannot be found. For migration from the core package, see [Tree split](/migration/tree-split.md) (in Chinese).
 
 ## Two roles
 
@@ -118,7 +118,7 @@ The current `level` rules:
 
 - **Omit it to leave the depth unlimited**: the entire subtree / the entire ancestor chain
 - Counted from the current node: the current node is `0`, a direct child (or parent) is `1`
-- Must be a non-negative safe integer **with no upper bound**; out-of-range values throw `RxDBError` synchronously instead of being clamped
+- Must be a non-negative safe integer **with no upper bound**; out-of-range values throw `AiaoRxError` synchronously instead of being clamped
 
 ### Return semantics
 

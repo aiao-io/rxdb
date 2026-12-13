@@ -20,24 +20,24 @@
 把五个实体加入同一 AiaoRX，在连接前安装历史、搜索插件并注册本地适配器。完整 `BoardShell` 的首轮支持组合是 **sqlite-wasm 主线程 `vfs: 'idb'`**；实例工厂返回未连接的数据库，库名由外壳分配：
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-export function createRxdb(dbName: string): RxDB {
-  const db = new RxDB({
+export function createAiaoRx(dbName: string): AiaoRx {
+  const db = new AiaoRx({
     dbName,
     entities: [Board, Column, Task, BoardLabel, TaskLabel],
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
   });
-  db.use(rxDBPluginHistory);
-  db.use(rxDBPluginSearch);
+  db.use(aiaoRxPluginHistory);
+  db.use(aiaoRxPluginSearch);
   db.adapter(
     'sqlite-wasm',
     () =>
-      new RxDBAdapterSqlite(db, {
+      new AiaoRxAdapterSqlite(db, {
         vfs: 'idb',
         wasmUrl: '/sqlite-wasm/wa-sqlite-async.wasm'
       })
@@ -56,9 +56,9 @@ React 示例，`options` 在组件外保持稳定引用：
 import type { BoardShellOptions } from '@aiao/rx-plugin-board';
 import { BoardShell } from '@aiao/rx-plugin-board-react';
 import '@aiao/rx-plugin-board-react/board-view.css';
-import { createRxdb } from './board-rx';
+import { createAiaoRx } from './board-rx';
 
-const options: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm' };
+const options: BoardShellOptions = { createAiaoRx, adapterName: 'sqlite-wasm' };
 
 export function BoardPage() {
   return <BoardShell options={options} />;

@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-vue
 ```
 
-组件自己经 `@aiao/rx-vue` 读取数据库，祖先组件须先用 `provideRxDB()` 提供实例（见 [Vue 集成](/frameworks/vue.md)）。页面本身不需要再调 `injectRxDB()`：它只读取已注入的实例，不做任何初始化。
+组件自己经 `@aiao/rx-vue` 读取数据库，祖先组件须先用 `provideAiaoRx()` 提供实例（见 [Vue 集成](/frameworks/vue.md)）。页面本身不需要再调 `injectAiaoRx()`：它只读取已注入的实例，不做任何初始化。
 
 ## 实体列表
 
@@ -134,13 +134,13 @@ props：`fields`（`FormFieldConfig[]`）、`data`（`EntityFormData`）、`mode
 
 ```vue
 <script lang="ts" setup>
-import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rx-model-vue';
+import { QueryBuilder, type FieldMetadata, type AiaoRxQueryOutput, type ValidationResult } from '@aiao/rx-model-vue';
 import { ref } from 'vue';
 
 const fields = ref<FieldMetadata[]>([]);
 const initialQuery = ref({ combinator: 'and' as const, rules: [] });
 
-function onQueryChange(query: RxDBQueryOutput<Record<string, unknown>>): void {
+function onQueryChange(query: AiaoRxQueryOutput<Record<string, unknown>>): void {
   console.log(query);
 }
 
@@ -162,7 +162,7 @@ function onValidationChange(result: ValidationResult): void {
 
 主要 props：`fields`（字段列表，优先于 `schema`）、`schema`（Schema 信息）、`initial-query`（可回填既有查询）、`max-depth`（最大嵌套层级，缺省 `5`）、`height`（内容区最大高度，缺省 `'80vh'`）、`enable-drag` / `enable-collapse`；事件 `query-change` / `validation-change`。
 
-`RxDBQueryOutput<T>` 的类型参数必填：`T` 是被查询的实体类型，约束规则里的 `field`；Vue 组件的事件固定按 `Record<string, unknown>` 发出。
+`AiaoRxQueryOutput<T>` 的类型参数必填：`T` 是被查询的实体类型，约束规则里的 `field`；Vue 组件的事件固定按 `Record<string, unknown>` 发出。
 
 挂载时 `queryChange` / `validationChange` 各发一次当前值（载入的 `initialQuery` 及其校验结果，没传时是空查询），之后随编辑再发。
 

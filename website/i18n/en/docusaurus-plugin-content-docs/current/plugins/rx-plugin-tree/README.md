@@ -38,9 +38,9 @@ npm install @aiao/rx @aiao/rx-plugin-tree
 ## Usage
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { TreeAdjacencyListEntityBase, TreeEntity, aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
 @TreeEntity({
   name: 'Category',
@@ -51,17 +51,17 @@ class Category extends TreeAdjacencyListEntityBase {
   name!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'catalog',
   entities: [Category],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } }
 });
 
 // Must use() before init(): repository registration happens inside init(), earlier than entity metadata validation.
-rxdb.use(rxDBPluginTree).adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
+rx.use(aiaoRxPluginTree).adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
 
-await rxdb.connect('wa-sqlite');
-rxdb.init();
+await rx.connect('wa-sqlite');
+rx.init();
 
 Category.findDescendants({ entityId: rootId, level: 2 }).subscribe(nodes => {
   console.log(nodes.length);
@@ -72,7 +72,7 @@ Without the plugin, an entity declaring `repository: 'TreeRepository'` (which `@
 
 ## Query semantics
 
-`level` includes the current node itself: `level: 0` is only the current node, `level: 1` is the current node + its direct children. Non-number values (strings, decimals, NaN) throw `RxDBError` at the adapter layer — no fallback.
+`level` includes the current node itself: `level: 0` is only the current node, `level: 1` is the current node + its direct children. Non-number values (strings, decimals, NaN) throw `AiaoRxError` at the adapter layer — no fallback.
 
 - `findDescendants` / `findAncestors`: with `entityId`, return "the current node + its descendants / ancestors".
 - `countDescendants` / `countAncestors`: with `entityId`, **exclude** the current node and count only descendants / ancestors.
@@ -103,7 +103,7 @@ The four tree query hooks live in their framework packages, with the same names 
 | React     | `@aiao/rx-plugin-tree-react`   | Same as above                                                                           |
 | Vue       | `@aiao/rx-plugin-tree-vue`     | Same as above                                                                           |
 
-Plugin installation still happens on the database side (`rxdb.use(rxDBPluginTree)`); the binding packages only handle subscriptions and state containers.
+Plugin installation still happens on the database side (`rx.use(aiaoRxPluginTree)`); the binding packages only handle subscriptions and state containers.
 
 ## Adapters
 

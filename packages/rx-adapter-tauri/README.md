@@ -97,26 +97,26 @@ tauri::Builder::default()
 ### 2. WebView 侧：像用别的适配器一样用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { createTauriHostTransport, AiaoRxAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 
 const transport = createTauriHostTransport({ invoke, listen, target: getCurrentWebviewWindow().label });
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: TAURI_ADAPTER_NAME } }
 });
 
-rxdb.adapter(TAURI_ADAPTER_NAME, async database => new RxDBAdapterTauri(database, { transport }));
-rxdb.init();
-await rxdb.connect(TAURI_ADAPTER_NAME);
+rx.adapter(TAURI_ADAPTER_NAME, async database => new AiaoRxAdapterTauri(database, { transport }));
+rx.init();
+await rx.connect(TAURI_ADAPTER_NAME);
 
 // 组件/窗口销毁时把连接交还给宿主，否则会话要等到进程退出才回收。
-await rxdb.disconnectAll();
+await rx.disconnectAll();
 ```
 
 `invoke` / `listen` 由调用方注入而不是本包直接 import `@tauri-apps/api`：那样会把一个只在 Tauri 里存在的运行时依赖钉进包的依赖图，本包在浏览器测试环境里就再也加载不起来。
@@ -127,7 +127,7 @@ await rxdb.disconnectAll();
 
 `databaseName` 是**应用作用域内的逻辑名**。WebView 无从得知、也不需要得知物理根目录。
 
-省略时按 `${rxdb.config.dbName}.sqlite3` 推导；只有接管一个已存在的库、或多个 AiaoRX 实例共用同一个文件时才需要显式指定。
+省略时按 `${rx.config.dbName}.sqlite3` 推导；只有接管一个已存在的库、或多个 AiaoRX 实例共用同一个文件时才需要显式指定。
 
 允许集是白名单 `/^[A-Za-z0-9][A-Za-z0-9._@-]*$/`（≤ 128 字符）而非黑名单：字符集里没有 `/`、`\`、`:`，也不允许以 `.` 开头，于是 `..`、绝对路径、盘符、`~` 展开、URL scheme 全部落在集合外，不需要逐一枚举攻击形态。违反时抛 `invalid_database_name`。
 
@@ -157,7 +157,7 @@ Electron 那侧的 IPC 是结构化克隆，搬得动非有限数，因此同样
 
 ## 错误码
 
-程序分支请读 `error.code`，不要匹配消息文本（消息以 `[code]` 加一个空格作前缀，仅便于日志检索）。错误码与 Electron 侧**完全共用同一套**，定义在 `@aiao/rx-adapter-sqlite-core/desktop-host` 的 `RxDBAdapterDesktopErrorCode`：
+程序分支请读 `error.code`，不要匹配消息文本（消息以 `[code]` 加一个空格作前缀，仅便于日志检索）。错误码与 Electron 侧**完全共用同一套**，定义在 `@aiao/rx-adapter-sqlite-core/desktop-host` 的 `AiaoRxAdapterDesktopErrorCode`：
 
 | code                         | 含义                                                            |
 | ---------------------------- | --------------------------------------------------------------- |
@@ -181,11 +181,11 @@ Electron 那侧的 IPC 是结构化克隆，搬得动非有限数，因此同样
 
 后六个只出现在文件存储（`@aiao/rx-plugin-storage` 的桌面后端）与事务这两条路径上。
 
-`RxDBAdapterDesktopErrorCode` 里另有五个码——`restore_in_progress` / `restore_incomplete` / `target_not_empty` / `cleanup_pending` / `unsupported_operation`——只属于 Electron 的 PGlite host（US-217），Rust 宿主从不发出。Tauri 这边备份与恢复的失败一律是 `RxDBBackupError`，见「备份与恢复」。
+`AiaoRxAdapterDesktopErrorCode` 里另有五个码——`restore_in_progress` / `restore_incomplete` / `target_not_empty` / `cleanup_pending` / `unsupported_operation`——只属于 Electron 的 PGlite host（US-217），Rust 宿主从不发出。Tauri 这边备份与恢复的失败一律是 `AiaoRxBackupError`，见「备份与恢复」。
 
 错误码是**契约的一部分**：新增只能追加，不得复用或改写既有含义。
 
-`RxDBAdapterDesktopError` 这个类跨不过 `invoke` 的序列化，宿主侧的错误以 `{ kind: 'error', code, message }` 回到 WebView，由适配器按契约重新抛成 `RxDBAdapterDesktopError`——调用方写的仍是普通 `try/catch`。不在契约内的 `code` 一律按 `protocol_violation` 处理，不会被当成错误码原样上抛。
+`AiaoRxAdapterDesktopError` 这个类跨不过 `invoke` 的序列化，宿主侧的错误以 `{ kind: 'error', code, message }` 回到 WebView，由适配器按契约重新抛成 `AiaoRxAdapterDesktopError`——调用方写的仍是普通 `try/catch`。不在契约内的 `code` 一律按 `protocol_violation` 处理，不会被当成错误码原样上抛。
 
 ## 协议版本
 
@@ -197,7 +197,7 @@ renderer 在 `open` 之前先发一次无副作用的 `handshake` 协商版本�
 
 ## 备份与恢复
 
-`sqlite-tauri` 能把整个库写成一份 `.rx-backup` 归档流，再恢复进一个**空的、未连接的**目标。实现与浏览器端的 SQLite 适配器、Electron 的 `sqlite-electron` 共用，归档格式、兼容性判定、中断与清理语义见 [`@aiao/rx-adapter-sqlite-core` 的「备份与恢复」](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-sqlite-core#备份与恢复)。两端都逐块流式处理，失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支），不会报告成功。
+`sqlite-tauri` 能把整个库写成一份 `.rx-backup` 归档流，再恢复进一个**空的、未连接的**目标。实现与浏览器端的 SQLite 适配器、Electron 的 `sqlite-electron` 共用，归档格式、兼容性判定、中断与清理语义见 [`@aiao/rx-adapter-sqlite-core` 的「备份与恢复」](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-sqlite-core#备份与恢复)。两端都逐块流式处理，失败一律抛可判别的 `AiaoRxBackupError`（按 `error.code` 分支），不会报告成功。
 
 > **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rx-plugin-storage` 桌面后端放在文件宿主根目录里的文件须另行备份与恢复。
 
@@ -205,7 +205,7 @@ renderer 在 `open` 之前先发一次无副作用的 `handshake` 协商版本�
 
 ```typescript
 // 备份：sink 由宿主应用提供
-const adapter = await rxdb.getAdapter(TAURI_ADAPTER_NAME);
+const adapter = await rx.getAdapter(TAURI_ADAPTER_NAME);
 const result = await adapter.backup(sink);
 
 // 恢复：target 已注册 adapter，但尚未 connect

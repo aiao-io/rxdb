@@ -19,13 +19,13 @@ capabilities: [rxdb:US-911]
 **我想要** 桌面界面跟随系统语言显示（中文系统显示中文，其他语言回退英文），并能在「系统设置 → 语言与地区」里选择界面语言、即时生效并持久保存
 **以便** 像 macOS 一样用自己的母语使用桌面，切换语言无需刷新页面。
 
-实现使用仓库已交付的 `@aiao/rx-i18n` 与 `@aiao/rx-i18n-angular`（rxdb:US-911），语言偏好存库内非版本化实体 `I18nSettings`（不进撤销/分支历史，跨标签页经 RxDBTabsGateway 跟随）。方案见 [plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)。
+实现使用仓库已交付的 `@aiao/rx-i18n` 与 `@aiao/rx-i18n-angular`（rxdb:US-911），语言偏好存库内非版本化实体 `I18nSettings`（不进撤销/分支历史，跨标签页经 AiaoRxTabsGateway 跟随）。方案见 [plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)。
 
 ## 设计决策
 
 1. **中英双语，英文为回退基线**：目录注册 zh / zh-Hans / en 三份（zh 与 zh-Hans 是同一份中文消息的双注册——BCP 47 父链 zh-CN→zh 推不出 zh-Hans，只注册 zh-Hans 会让中文系统首启显示英文）；`defaultLocale:'en'`，中文系统自动中文、其他语言系统回退英文（macOS「开发语言」语义）。
 2. **跟随系统用 macOS 传统语义**：首次建行冻结 `deviceLocale`（navigator.language），之后系统语言变化不自动改（重登录生效）；应用内覆盖 `devicePreferredLocale` 即时生效并持久化。v1 不做 languagechange 热跟随与「跟随系统」重置（库无 reset API）。
-3. **初始化串行**：`i18nEntities()` 与桌面实体一起在 RxDB.init 前注册；`I18n.init()` 在 `DesktopData.ready` 之后执行——i18n 的 connect 引导不持 STARTUP_LOCK，过早 init 会静默补建表、掩盖 `probeSchema` 的损坏探测，并与其他标签页的升级交错。
+3. **初始化串行**：`i18nEntities()` 与桌面实体一起在 AiaoRx.init 前注册；`I18n.init()` 在 `DesktopData.ready` 之后执行——i18n 的 connect 引导不持 STARTUP_LOCK，过早 init 会静默补建表、掩盖 `probeSchema` 的损坏探测，并与其他标签页的升级交错。
 4. **设置分区名目录化后搜索按本地化名称匹配**：分区 `name` 改为目录 key，`filterSettingsGroups` 用当前语言的翻译结果匹配，zh 界面搜「网络」命中 Network 分区。
 5. **aria-label 走同一翻译管线**（衔接 ADESK-US-108：读屏语言与界面语言一致）。
 
@@ -67,7 +67,7 @@ capabilities: [rxdb:US-911]
 | 2   | 桌面装配完成                           | 打开系统设置                                                                                  | 分区名与搜索占位为英文原文案（与改动前逐字一致）；切到 zh 后分区名为 Apple 简体中文术语（通用/外观/墙纸…），搜索「网络」命中 Network 分区        | ✅   |
 | 3   | 系统设置打开                           | 进入「语言与地区」分区，点「简体中文」                                                        | 设置界面即时变为中文，标题为「语言与地区」，简体中文行标记「首选」，`<html lang>` 变为 zh-Hans；语言列表只有 English 与简体中文两项（'zh' 归并） | ✅   |
 | 4   | AC3 完成                               | 刷新页面后打开系统设置                                                                        | 界面仍为中文（devicePreferredLocale 落库，刷新保持）                                                                                             | ✅   |
-| 5   | AC3 完成                               | 同一来源新开第二个标签页并打开系统设置                                                        | 第二标签页界面为中文（RxDBTabsGateway 跟随）                                                                                                     | ✅   |
+| 5   | AC3 完成                               | 同一来源新开第二个标签页并打开系统设置                                                        | 第二标签页界面为中文（AiaoRxTabsGateway 跟随）                                                                                                   | ✅   |
 | 6   | e2e 以 `locale:'zh-CN'` 上下文打开桌面 | 首启（全新库）后打开系统设置                                                                  | 界面为中文（deviceLocale 经 zh 目录命中，首启即中文）                                                                                            | ✅   |
 | 7   | e2e 会话统一钉 `locale:'en-US'`        | 跑既有 Chromium 冒烟                                                                          | 全部既有英文断言照常通过（语言接入不改变默认英文界面）                                                                                           | ✅   |
 | 8   | 桌面装配完成                           | 查看开机/锁屏/数据问题三屏与窗口按钮 aria                                                     | 文案走目录（zh 下为中文），data-problem 含参数消息（版本/原因插值）                                                                              | ✅   |

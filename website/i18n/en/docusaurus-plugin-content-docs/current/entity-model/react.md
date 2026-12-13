@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-react
 ```
 
-Components read the database through `@aiao/rx-react`; the app must provide the instance with `RxDBProvider` first (see [React integration](/frameworks/react.md)). Pages themselves do not need to call `useRxDB()`: it only reads the nearest Provider and performs no initialization.
+Components read the database through `@aiao/rx-react`; the app must provide the instance with `AiaoRxProvider` first (see [React integration](/frameworks/react.md)). Pages themselves do not need to call `useAiaoRx()`: it only reads the nearest Provider and performs no initialization.
 
 ## Entity list
 
@@ -69,7 +69,7 @@ export default function EntityDetailPage(): React.JSX.Element {
 
 Main props: `namespace` / `name` / `entityId` (route input channel, alternative to `metadata`), `metadata` / `formFields` / `formData` / `formMode` (pass metadata and form data directly), `onFormSubmitted` / `onFormCancelled` / `onFieldChanged` / `onValidationErrors`.
 
-Without an `RxDBProvider` in the component tree, the form runs standalone: both create and edit hand the form data to the caller through `onFormSubmitted`. With a Provider whose database has not arrived yet (including a failed async source creation), create's save is disabled, and inputs made while waiting are merged into the draft once the database arrives. While the edit target is not ready (database not arrived, loading by `entityId`, or failed to load), the form's internal actions are hidden, only "Cancel" remains under the tabs, and submission is blocked; once ready the form resets from the loaded instance, and inputs made while not ready are not kept. `fixedFormData` is merged only into create drafts and passthrough forms without an instance; in edit mode with a loaded instance, the corresponding fields are made read-only and show the instance's own values. Both points match Angular and differ from Vue (see the "Entity detail" section of the Vue page).
+Without an `AiaoRxProvider` in the component tree, the form runs standalone: both create and edit hand the form data to the caller through `onFormSubmitted`. With a Provider whose database has not arrived yet (including a failed async source creation), create's save is disabled, and inputs made while waiting are merged into the draft once the database arrives. While the edit target is not ready (database not arrived, loading by `entityId`, or failed to load), the form's internal actions are hidden, only "Cancel" remains under the tabs, and submission is blocked; once ready the form resets from the loaded instance, and inputs made while not ready are not kept. `fixedFormData` is merged only into create drafts and passthrough forms without an instance; in edit mode with a loaded instance, the corresponding fields are made read-only and show the instance's own values. Both points match Angular and differ from Vue (see the "Entity detail" section of the Vue page).
 
 ## Entity form
 
@@ -114,14 +114,14 @@ import { EntityDialog } from '@aiao/rx-model-react';
 `QueryBuilder`: AND/OR groups, rule add/remove, drag reorder, field/operator/value pickers, sub-queries, nesting depth limit. The `EntityList` filter popover embeds the query builder already — just use the list; standalone usage:
 
 ```tsx
-import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rx-model-react';
+import { QueryBuilder, type FieldMetadata, type AiaoRxQueryOutput, type ValidationResult } from '@aiao/rx-model-react';
 
 function FilterPanel({ fields }: { fields: FieldMetadata[] }): React.JSX.Element {
   return (
     <QueryBuilder
       fields={fields}
       initialQuery={{ combinator: 'and', rules: [] }}
-      onQueryChange={(query: RxDBQueryOutput<Record<string, unknown>>) => console.log(query)}
+      onQueryChange={(query: AiaoRxQueryOutput<Record<string, unknown>>) => console.log(query)}
       onValidationChange={(result: ValidationResult) => console.log(result)}
     />
   );
@@ -130,7 +130,7 @@ function FilterPanel({ fields }: { fields: FieldMetadata[] }): React.JSX.Element
 
 Main props: `fields` (field list, takes precedence over `schema`), `schema` (schema information), `initialQuery` (can refill an existing query), `maxDepth` (maximum nesting depth, defaults to `5`), `height` (maximum content height, defaults to `'80vh'`), `enableDrag` / `enableCollapse`, `onQueryChange` / `onValidationChange`.
 
-The type parameter of `RxDBQueryOutput<T>` is required: `T` is the queried entity type and constrains the `field` in rules; when no concrete entity is bound, write `Record<string, unknown>` (the component's default generic).
+The type parameter of `AiaoRxQueryOutput<T>` is required: `T` is the queried entity type and constrains the `field` in rules; when no concrete entity is bound, write `Record<string, unknown>` (the component's default generic).
 
 On mount, `onQueryChange` / `onValidationChange` each call the current value once (the loaded `initialQuery` and its validation result, or an empty query when none was passed), then again on edits.
 

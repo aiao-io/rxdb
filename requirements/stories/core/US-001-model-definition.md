@@ -35,7 +35,7 @@ tags: [core, model, entity, decorator]
 - 装饰器体系：`@Entity()` 在核心；`@TreeEntity()` 由 `@aiao/rx-plugin-tree`、`@GraphEntity()` 由 `@aiao/rx-plugin-graph` 提供，均包装 `@Entity()`
 - 基类：`EntityBase` 提供 5 个标准字段（id, createdAt, updatedAt, createdBy, updatedBy）
 - 元数据选项：`metadata-options.interface.ts` 定义完整的属性/关系/索引配置
-- Schema 初始化链：`RxDB.init()` → `SchemaManager.init()` → 解析元数据 + 生成 M:N 中间表 → 适配器 `createTables()`
+- Schema 初始化链：`AiaoRx.init()` → `SchemaManager.init()` → 解析元数据 + 生成 M:N 中间表 → 适配器 `createTables()`
 
 ## 实现文件
 

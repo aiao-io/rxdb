@@ -37,10 +37,10 @@ import { runCrudSuite, runLifecycleSuite, runTamperSuite } from '@aiao/rx-test/e
 - `cleanupSqliteTestAdapter`（清库回到「新库形态」，见 `src/testing/sqlite.ts`）；
 - `registerQueryCount` / `queryCountOf`（加密套件的查询计数登记表，见 `src/encrypted/query-count.ts`）。
 
-**刻意不下沉**——六个适配器工厂那段「造 `RxDB` → `adapter()` → `use()` 插件 → `connect()`」骨架。这不是漏做，理由两条：
+**刻意不下沉**——六个适配器工厂那段「造 `AiaoRx` → `adapter()` → `use()` 插件 → `connect()`」骨架。这不是漏做，理由两条：
 
 1. **形状本来就不一致，上提后参数表比被消掉的重复还长。** 适配器类、选项形状、以及连不上时怎么收场三件事各不相同：`sqlite` / `sqliteai` 要用 `try/catch` 兜住失败路径再 `terminateWorker()`；两个 PGlite 工厂要把成品再套一层查询形状代理，于是交给套件的对象不是内层那个实例；`electron-pglite` 压根不收 `plugins`。把这些差异全用参数表达出来，得到的是一个谁都要读两遍的开关集合。
-2. **剩下的重复是同一条规则的六份解释，不是六份可能漂移的实现。** 那段骨架唯一的顺序约束是「贡献系统能力的插件必须在 `connect()` 之前 `use()`」，而它由核心 `RxDB.use()` → `#register_system_contribution` 当场抛错守着（错误消息直接说出成因）。规则本身只有一处实现，六处注释漂移了也改变不了行为。
+2. **剩下的重复是同一条规则的六份解释，不是六份可能漂移的实现。** 那段骨架唯一的顺序约束是「贡献系统能力的插件必须在 `connect()` 之前 `use()`」，而它由核心 `AiaoRx.use()` → `#register_system_contribution` 当场抛错守着（错误消息直接说出成因）。规则本身只有一处实现，六处注释漂移了也改变不了行为。
 
 真正与某个后端方言绑死的部分（具体的 trigger SQL、switch 分支语句、schema 迁移）仍留在对应 adapter 包内，由上面的 `SqliteCleanupOptions` 这类选项传进来——留在那里的判据是「它认识方言」，不是「它复杂」。
 

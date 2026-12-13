@@ -35,27 +35,27 @@ INVEST 检查清单:
 
 ## 现状
 
-1. **平台只到身份为止。** [`RxDBAdapterSupabase.callerIdentity()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 按会话令牌报告 `{ scope, subject }`；[`getRxDBIdentityDatabaseName()`](../../../packages/rx/src/system/identity-binding.ts) 按身份算库名，库与身份的绑定与核对由 US-035 交付。登录、会话恢复、换号、跨标签页都不在任何包里。
+1. **平台只到身份为止。** [`AiaoRxAdapterSupabase.callerIdentity()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 按会话令牌报告 `{ scope, subject }`；[`getAiaoRxIdentityDatabaseName()`](../../../packages/rx/src/system/identity-binding.ts) 按身份算库名，库与身份的绑定与核对由 US-035 交付。登录、会话恢复、换号、跨标签页都不在任何包里。
 2. **dev-rx-supabase 手写了一套。** [`prepareSupabaseSession()`](../../../apps/dev-rx-supabase/src/app/setup_rx_wa-sqlite.ts) 启动时自己建客户端、读会话、拼身份与库名：
 
    ```ts
-   const identity: RxDBIdentity = { scope: config.scope, subject: session.subject };
-   const databaseName = getRxDBIdentityDatabaseName(resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME), identity);
+   const identity: AiaoRxIdentity = { scope: config.scope, subject: session.subject };
+   const databaseName = getAiaoRxIdentityDatabaseName(resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME), identity);
    ```
 
    登录方式在 [`supabase-session.ts`](../../../apps/dev-rx-supabase/src/app/supabase-session.ts)（访客、匿名登录、前端写死密码的演示账号）；换号由 [`switchIdentity()`](../../../apps/dev-rx-supabase/src/app/identity-switch.ts) 断开远端、登录或退出之后**整页刷新**，靠刷新打开另一个库。
 
 3. **Admin 协作包另写了一套。** [`AuthSession`](../../../rx-admin-template/packages/collaboration/src/client/session.ts) 做邮箱验证码登录、要求邮箱已验证、离线时只信上次在线确认过且未过期的本机缓存身份（`restoreGrant()`）、经 `BroadcastChannel` 把退出广播给其他标签页、`guardLogout()` 让未保存的输入拦住退出。它不碰 AiaoRX：团队库名由协作包自己散列（[`teamDatabaseName()`](../../../rx-admin-template/packages/collaboration/src/client/team-database.ts)），本机工作台库干脆不按账号分（Admin D-10 第 4 条）。
-4. **口径容易对错。** `RxDBIdentity.scope` 必须与适配器报告的值逐字相同（`new URL(supabaseUrl).origin`），尾斜杠、路径段不同都算另一个后端。库名上限随本地后端而变：`getRxDBIdentityDatabaseName()` 的说明只按 wa-sqlite 的 49 字节要求基础名留在 28 字节以内，sqlite-wasm 的 idb VFS 更紧，超限时 `sqlite3_open_v2` 报不透明的失败（[roadmap](../../roadmap.md)「零散收尾项」第 6 条）。
+4. **口径容易对错。** `AiaoRxIdentity.scope` 必须与适配器报告的值逐字相同（`new URL(supabaseUrl).origin`），尾斜杠、路径段不同都算另一个后端。库名上限随本地后端而变：`getAiaoRxIdentityDatabaseName()` 的说明只按 wa-sqlite 的 49 字节要求基础名留在 28 字节以内，sqlite-wasm 的 idb VFS 更紧，超限时 `sqlite3_open_v2` 报不透明的失败（[roadmap](../../roadmap.md)「零散收尾项」第 6 条）。
 
 ## 范围边界
 
 ### In Scope
 
-- **一页一个客户端**：会话层持有唯一的 supabase-js 客户端（可延迟加载），同一个实例交给 `RxDBAdapterSupabase`（`client` 选项）与应用自己的 REST / RPC 调用。
+- **一页一个客户端**：会话层持有唯一的 supabase-js 客户端（可延迟加载），同一个实例交给 `AiaoRxAdapterSupabase`（`client` 选项）与应用自己的 REST / RPC 调用。
 - **登录方式按需启用**：邮箱验证码（可要求邮箱已验证才算登录）、邮箱密码、匿名登录、访客（不登录，以 anon 身份访问公开数据）；应用声明启用哪几种。
 - **会话恢复与离线身份**：启动时恢复已保存的会话；在线时以服务端确认过的用户为准，并在本机记下带到期时间的身份；离线冷启动只沿用未过期的那份，到期或缺失时报「未登录」。连不上 Auth（请求被中断、断网、网关 5xx）不算会话失效，按离线处理、不清本机记录——Admin 的 `AuthSession` 曾把它当失效，页面在确认身份时被刷新就丢了本机身份（ADMIN-US-222 验收时修正）。会话层只报告身份与在线状态，解锁哪些本机数据由应用按自己的规则决定（例如 Admin 的 C01 矩阵）。
-- **按身份给库名**：由当前身份与应用的基础名算出库名（复用 `getRxDBIdentityDatabaseName()`，`scope` 取与适配器相同的口径），并按应用声明的本地后端校验库名上限，超限在打开库之前明确报错。
+- **按身份给库名**：由当前身份与应用的基础名算出库名（复用 `getAiaoRxIdentityDatabaseName()`，`scope` 取与适配器相同的口径），并按应用声明的本地后端校验库名上限，超限在打开库之前明确报错。
 - **换号按代次**：身份变化时发出带代次的事件，旧代次的迟到回调按代次丢弃；应用换号后整页重新载入，按新身份打开它自己的库（2026-11-29 owner 定，见下）。在途响应不落进新库由 US-035 的身份绑定保证。
 - **跨标签页**：一个标签页退出或换号，其他标签页在可感知的时间内收到同一个身份变化事件；各标签页的旧库原样保留。
 - **退出前的拦截**：应用可登记拦截（如有未保存的输入），拦截成立时退出不发生。
@@ -65,7 +65,7 @@ INVEST 检查清单:
 
 - OAuth、企业 SSO、账号合并与找回；登录页等界面组件（会话层是无界面的状态与动作）。
 - 「从此设备移除此账户数据」与退出后旧库保留多久（epic-015 待冻结的决策 2）。
-- 授权快照：仍由 `rxdb.grants` 按远端或应用设入（US-029）；会话层不缓存权限。
+- 授权快照：仍由 `rx.grants` 按远端或应用设入（US-029）；会话层不缓存权限。
 - Admin 的接入与 C01 矩阵的回归：由 [ADMIN-US-223](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 验收。
 - 换号不整页刷新（三端绑定替换注入的 AiaoRX 实例）：2026-11-29 owner 定保持整页重新载入，热切换登记为 [US-240](../framework/US-240-swap-rx-instance-on-identity-change.md)，在立项池、价值待证。
 
@@ -111,12 +111,12 @@ INVEST 检查清单:
 - 包位置放在 `@aiao/rx-adapter-supabase` 的子路径导出 `./session`：它已经依赖 supabase-js，也最清楚 `scope` 的口径；放独立包要多一条发布边。supabase-js 由会话层延迟加载。
 - 跨标签页：主动退出走会话层自己的通道（离线也要随之退出，supabase-js 的 `SIGNED_OUT` 在离线时按会话自然过期处理、不退出）；登录与换号沿用 supabase-js 自己在同一个 storage key 的标签页之间的广播。
 - Admin 接入（ADMIN-US-223）时补了两处：快照带会话到期时刻 `expiresAt`（Admin 的 C01 离线冷启动按它判定能解锁多久），`invalidate()` 在应用的后端拒绝会话时不跑退出拦截直接结束会话。单测在同一份 spec 的「身份的到期时刻」「后端拒绝了会话（invalidate）」。
-- 库名上限交给核心 `getRxDBIdentityDatabaseName(base, identity, { maxBytes })`（核心知道 `@0_1` 后缀）；sqlite-wasm idb VFS 的上限 46 字节是在真实浏览器里量出来的（SQLite 的 pager 要求主路径加 8 字节的 `-journal` 不超过 VFS 的 64 字节），旧说法「约 41 字节」「约 63 字节」都偏保守。
+- 库名上限交给核心 `getAiaoRxIdentityDatabaseName(base, identity, { maxBytes })`（核心知道 `@0_1` 后缀）；sqlite-wasm idb VFS 的上限 46 字节是在真实浏览器里量出来的（SQLite 的 pager 要求主路径加 8 字节的 `-journal` 不超过 VFS 的 64 字节），旧说法「约 41 字节」「约 63 字节」都偏保守。
 
 ## 实现文件
 
 - `packages/rx-adapter-supabase/src/session/` — 会话对象、本机身份记录、错误；`src/session.ts` — 子路径入口；`src/supabase-scope.ts` — 与适配器共用的 scope 口径
-- `packages/rx/src/system/identity-binding.ts` — `getRxDBIdentityDatabaseName` 的 `maxBytes`
+- `packages/rx/src/system/identity-binding.ts` — `getAiaoRxIdentityDatabaseName` 的 `maxBytes`
 - `packages/rx-adapter-sqlite-wasm/src/database-name.ts` — idb VFS 的库名上限与连接时的校验
 - `apps/dev-rx-supabase/src/app/` — `setup_rx_wa-sqlite.ts`、`supabase-session.ts`、`demo-session.ts` 改用会话层
 - `website/docs/adapters/supabase.md`「会话层」、`sqlite-wasm.md`、`collaboration/sync.md` — 用法、离线口径与库名上限

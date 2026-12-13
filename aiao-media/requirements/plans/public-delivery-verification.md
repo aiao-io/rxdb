@@ -32,7 +32,7 @@
 | proxy / landscape |      1 | 200        | 1536 × 1024 | 2,656,705 | `928fc8d9ab4f97b1ad52cf143a5e3fc12e1720a936134bc5386d51537430dcc3` |
 | proxy / portrait  |      1 | 200        | 1024 × 1536 | 2,511,935 | `0ed5f88ffb974f23be3e52afa577f38317c673cc4d376d3547b9742e3be6b41c` |
 
-三个 proxy 结果均为真实供应商返回的 base64 PNG；实际尺寸精确匹配请求，通过生产界面保存到 RxDB/OPFS、打开作品、刷新回读和下载，原响应解码字节与下载文件逐字节一致。每项仅发送一次生成请求，日志状态为 `verified`。
+三个 proxy 结果均为真实供应商返回的 base64 PNG；实际尺寸精确匹配请求，通过生产界面保存到 AiaoRX/OPFS、打开作品、刷新回读和下载，原响应解码字节与下载文件逐字节一致。每项仅发送一次生成请求，日志状态为 `verified`。
 
 direct / square 的日志为 `requires-review`，阶段 `generation-response`，错误码 `BROWSER_TIMEOUT`，记录一次浏览器生成请求意图，没有 HTTP 回执。结合 OPTIONS 403 记录该组合的预检限制与结果未知；请求计数不证明上游是否处理，不能宣称明确拒绝、零计费或直连可用。该项未重发，direct 横向/纵向未尝试。proxy 三项是显式另选的独立验收，不是直连失败后的自动切换。
 
@@ -86,7 +86,7 @@ MEDIA-US-004 AC1–4 因真实发布、实际 allowlist 1 项/代理三画幅、
 
 ## 本地 Supabase 复验
 
-同日仅运行 `aiao-media:product-test` 及其 `supabase-up`、`supabase-migrate` 依赖，28.0 秒通过；4 组真实本地 API 断言覆盖绑定/A-B 隔离、DTO/CAS/tombstone、模板/显式任务上报/用量来源、管理员/封禁/审计。本应用 6 个服务 healthy，保持运行供后续本地浏览器使用，其它 RxDB 栈未改动。
+同日仅运行 `aiao-media:product-test` 及其 `supabase-up`、`supabase-migrate` 依赖，28.0 秒通过；4 组真实本地 API 断言覆盖绑定/A-B 隔离、DTO/CAS/tombstone、模板/显式任务上报/用量来源、管理员/封禁/审计。本应用 6 个服务 healthy，保持运行供后续本地浏览器使用，其它 AiaoRX 栈未改动。
 
 命令均使用 `NX_NO_CLOUD=true NX_LOAD_DOT_ENV_FILES=false`，`localEnvironment()` 只从 infra 私有 `.env` 构造回环地址，未修改用户 `.env`。API 日志位于本机 `/tmp/aiao-media-final-local-product-api.log`。
 

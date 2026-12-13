@@ -33,18 +33,18 @@ npm install @aiao/rx-plugin-replay-vue
 插件只有一个必填选项：录制库工厂 `createRecordingDb`。它收到录制实体，返回**另一个 AiaoRX**（是否已 `init()` 都可以）。不要返回被录的应用库。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginReplay } from '@aiao/rx-plugin-replay';
 
-db.use(rxDBPluginReplay, {
+db.use(aiaoRxPluginReplay, {
   createRecordingDb: entities =>
-    new RxDB({
+    new AiaoRx({
       dbName: 'my-app-replay',
       entities: [...entities],
       multiInstance: false,
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).adapter('sqlite-wasm', async recordingDb => new RxDBAdapterSqlite(recordingDb, sqliteOptions)),
+    }).adapter('sqlite-wasm', async recordingDb => new AiaoRxAdapterSqlite(recordingDb, sqliteOptions)),
   limits: { sessionBytes: 16 * 1024 * 1024, storeBytes: 128 * 1024 * 1024 },
   flush: { intervalMs: 1000, maxEvents: 200 },
   record: { maskTextSelector: '.secret' }
@@ -161,7 +161,7 @@ import { ReplayerComponent } from '@aiao/rx-plugin-replay-angular';
   `
 })
 export class SessionPlayer {
-  readonly replay = inject(RxDB).replay;
+  readonly replay = inject(AiaoRx).replay;
   readonly sessionId = 'session-id';
   readonly time = signal(0);
 }
@@ -201,7 +201,7 @@ const player = useTemplateRef<ReplayerRef>('player');
 
 ## 错误
 
-业务错误统一抛 `RxDBReplayError`，请按 `code` 分支，不要匹配 `message`：
+业务错误统一抛 `AiaoRxReplayError`，请按 `code` 分支，不要匹配 `message`：
 
 | `code`                     | 何时                                          |
 | -------------------------- | --------------------------------------------- |

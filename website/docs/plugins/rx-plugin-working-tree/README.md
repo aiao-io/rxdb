@@ -157,11 +157,11 @@ npm install @aiao/rx-plugin-history
 ## 注册插件
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← 必须在 connect() 之前
 await db.connect('sqlite-wasm');
 
 await db.workingTree.enable(); // 既有库上是一次迁移，新库上是一次幂等确认
@@ -170,14 +170,14 @@ await db.workingTree.enable(); // 既有库上是一次迁移，新库上是一�
 要用 `switchBranch()` 的两道前置，再把历史插件一起 `use()` 上——`db.versionManager` 由它挂载，本包只往上加前置：
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 
-db.use(rxDBPluginWorkingTree);
-db.use(rxDBPluginHistory);
+db.use(aiaoRxPluginWorkingTree);
+db.use(aiaoRxPluginHistory);
 ```
 
 :::warning
-**`use()` 必须排在 `connect()` 之前。** 本插件声明 `system`（`RxDBSystemContribution`），
+**`use()` 必须排在 `connect()` 之前。** 本插件声明 `system`（`AiaoRxSystemContribution`），
 宿主要在建表之前读走它的实体、初始行与迁移；`connect()` 之后再 `use()` 已经赶不上建表，
 核心会当场抛错而不是静默跳过。
 :::
@@ -193,7 +193,7 @@ await db.workingTree.enable();
 console.log(await db.workingTree.isEnabled()); // true
 ```
 
-未启用时调用其余成员会抛 `WorkingTreeCapabilityDisabledError`（`code: 'commit_capability_disabled'`）——这是「还没启用」，出路是 `enable()`；与「启用了但版本对不上」（`UnsupportedRxDBSystemVersionError`，出路是升客户端或跑迁移）是两件事。
+未启用时调用其余成员会抛 `WorkingTreeCapabilityDisabledError`（`code: 'commit_capability_disabled'`）——这是「还没启用」，出路是 `enable()`；与「启用了但版本对不上」（`UnsupportedAiaoRxSystemVersionError`，出路是升客户端或跑迁移）是两件事。
 
 ## 状态与改动
 
@@ -436,7 +436,7 @@ const session = await db.workingTree.restoreSession();
 
 切分支挂在 `db.versionManager` 上，不在 `db.workingTree` 上——分支属于 `@aiao/rx-plugin-history`，工作树只是给它**加了两道可选前置**。
 
-因此本小节的每一行都以「装了历史插件」为前提：没 `use(rxDBPluginHistory)` 时 `db.versionManager` 是 `undefined`，报错报在读槽位那一行，与前置条件无关。
+因此本小节的每一行都以「装了历史插件」为前提：没 `use(aiaoRxPluginHistory)` 时 `db.versionManager` 是 `undefined`，报错报在读槽位那一行，与前置条件无关。
 
 ```typescript
 // 无条件切换：与没装本插件时逐字节一致
@@ -721,15 +721,15 @@ s6:normalp1:s2:p1s4:新建任务s5:aliceu1:f64:613a8d5cca23db9957f32007b498b1f86
 快照库与主库是**同一种后端**、各用各的库名。插件选项 `worktrees.adapter` 给出快照实例的适配器工厂，存储位置按快照实例自己的 `db.config.dbName` 定（`wt-` 加一串散列，每个检出位一个）：
 
 ```typescript
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
-db.use(rxDBPluginWorkingTree, {
+db.use(aiaoRxPluginWorkingTree, {
   worktrees: {
     // 主线程 IndexedDB：每个检出位一个独立的 IndexedDB 库，关闭时删得掉
-    adapter: snapshot => new RxDBAdapterSqlite(snapshot, { vfs: 'idb' }),
+    adapter: snapshot => new AiaoRxAdapterSqlite(snapshot, { vfs: 'idb' }),
     // 快照实例只装读侧要的插件：实体用到 TreeRepository 就要装树插件
-    plugins: [rxDBPluginTree]
+    plugins: [aiaoRxPluginTree]
   }
 });
 ```
@@ -747,7 +747,7 @@ const view = await db.workingTree.checkouts.open({ branchId: 'feature/x' }); // 
 
 const FeatureTodo = view.entityOf(Todo); // 主实例的实体类 → 快照实例上的对应类
 const todos = await firstValueFrom(
-  view.rxdb.entityManager.getRepository(FeatureTodo).findAll({ where: { combinator: 'and', rules: [] } })
+  view.rx.entityManager.getRepository(FeatureTodo).findAll({ where: { combinator: 'and', rules: [] } })
 );
 
 await view.close(); // 断开只读实例，删快照库与登记
@@ -755,7 +755,7 @@ await view.close(); // 断开只读实例，删快照库与登记
 
 | 成员              | 说明                                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | 只读的第二个实例；交给各端的 Provider，现有查询 hook 与 rx-model 的实体列表照用              |
+| `view.rx`         | 只读的第二个实例；交给各端的 Provider，现有查询 hook 与 rx-model 的实体列表照用              |
 | `view.entityOf()` | 主实例的实体类在快照实例上的对应类（同命名空间、同名）；快照里没有时抛 `incomplete_entities` |
 | `view.refresh()`  | 按同一个目标重建快照，交回新视图，旧的随之关闭                                               |
 | `view.close()`    | 断开、删快照库、撤销登记                                                                     |
@@ -765,8 +765,8 @@ await view.close(); // 断开只读实例，删快照库与登记
 
 ### 只读，且不污染主实例
 
-- **三层只读**：核心的 `readOnly` 让公开写入口抛 `RxDBReadOnlyError`；只读捕获钩子拦适配器层的批量写与 raw 写；引擎封印（SQLite `PRAGMA query_only`、PGlite 只读事务）兜住直接打到适配器的写。快照库与主库都不变。
-- **实体类是克隆**：同一个实体类不能注册到两个实例，快照实例用 `cloneEntityClasses()` 克隆出来的类，主实例的实体缓存、NEW 事件、草稿缓存都碰不到它们。核心系统实体两个实例共用同一个类，`RxDBBranch.find()` 这类静态调用落到可写的主实例。
+- **三层只读**：核心的 `readOnly` 让公开写入口抛 `AiaoRxReadOnlyError`；只读捕获钩子拦适配器层的批量写与 raw 写；引擎封印（SQLite `PRAGMA query_only`、PGlite 只读事务）兜住直接打到适配器的写。快照库与主库都不变。
+- **实体类是克隆**：同一个实体类不能注册到两个实例，快照实例用 `cloneEntityClasses()` 克隆出来的类，主实例的实体缓存、NEW 事件、草稿缓存都碰不到它们。核心系统实体两个实例共用同一个类，`AiaoRxBranch.find()` 这类静态调用落到可写的主实例。
 - **加密照旧**：加密字段按信封原样复制、不解密，建快照不调用密钥环。快照实例与主实例共用同一个密钥环（信封的 AAD 绑定库名），在快照实例上 `lock()` 也会锁住主库。
 
 ### 快照里有什么
@@ -845,7 +845,7 @@ await checkouts.remove(worktree.id); // 删那套表、放开分支、删登记�
 - 自动重建叠不上新结构的增量：列改了名、新加了没默认值的必填列，重建整笔失败（`schema_rebuild_failed`），检出位原样留着、挂不上。新加密的列在旧变更里是明文，重建照搬；主检出位上不记日志的写（拉取回填这类）会混进重建出来的副本。
 - 实体用整数自增主键时，两套表各自递增，跨套可能分出相同的 id（播种时已对齐序列）。
 - 远端分支要先在主检出位上切过去一次、把数据物化到本地，才能开检出位或在检出位里切过去。
-- 检出位是本地概念，不保证降级：带持有键的库已迁到系统 schema 8，更旧的客户端在建连时就被拒绝（`UnsupportedRxDBSystemVersionError`）。
+- 检出位是本地概念，不保证降级：带持有键的库已迁到系统 schema 8，更旧的客户端在建连时就被拒绝（`UnsupportedAiaoRxSystemVersionError`）。
 
 PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron）都支持，一致性套件同一份。适配器没有建删表集的槽位（`createWorktreeTableSet` / `dropWorktreeTableSet`）时 `add()` 报 `unsupported_adapter`。
 
@@ -854,7 +854,7 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
 `enable()` 过的库会在 `rxdb_migration` 里留下一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
 
 ```
-这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
+这个数据库启用了当前进程未认领的 AiaoRX 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
   - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
 ```
 
@@ -918,7 +918,7 @@ export class CommitBar {
 }
 ```
 
-`useWorkingTree()` **必须在 Angular 注入上下文中调用**——它经 `useRxDB()` 取库，因此上游要有 `provideRxDB()`。十六格状态各自装进 `Signal`：模板只读了 `statusState` 时，一次 `diff()` 的相位变化不会让它重新求值。
+`useWorkingTree()` **必须在 Angular 注入上下文中调用**——它经 `useAiaoRx()` 取库，因此上游要有 `provideAiaoRx()`。十六格状态各自装进 `Signal`：模板只读了 `statusState` 时，一次 `diff()` 的相位变化不会让它重新求值。
 
 ### React
 
@@ -955,7 +955,7 @@ export function CommitBar() {
 }
 ```
 
-`useWorkingTree()` 经 `useRxDB()` 取库，因此组件树里必须有 `RxDBProvider`。十六个状态字段是**普通只读值**（`Readonly<WorkingTreeAsyncStates>`），可以直接解构；十六个方法**引用稳定**，可以安全放进 `useEffect` / `useMemo` 的依赖数组。
+`useWorkingTree()` 经 `useAiaoRx()` 取库，因此组件树里必须有 `AiaoRxProvider`。十六个状态字段是**普通只读值**（`Readonly<WorkingTreeAsyncStates>`），可以直接解构；十六个方法**引用稳定**，可以安全放进 `useEffect` / `useMemo` 的依赖数组。
 
 ### Vue
 
@@ -990,7 +990,7 @@ const save = async (): Promise<void> => {
 </template>
 ```
 
-`useWorkingTree()` 经 `useRxDB()` 取库，因此上游要有 `provideRxDB()`。十六格状态各自装进 `ComputedRef`：模板只读了 `statusState` 时，一次 `diff()` 的相位变化不会让它重新求值。
+`useWorkingTree()` 经 `useAiaoRx()` 取库，因此上游要有 `provideAiaoRx()`。十六格状态各自装进 `ComputedRef`：模板只读了 `statusState` 时，一次 `diff()` 的相位变化不会让它重新求值。
 
 ### 十六格异步状态
 
@@ -1031,7 +1031,7 @@ const save = async (): Promise<void> => {
 - `commit()` / `discard()` / `restore()` / `checkBranchFromCommit()` / `createBranchFromCommit()` / `importCommits()` 的被拒走返回值（`result.ok === false`），不是异常；`switchBranch()` 的被拒**走异常**。
 - `createBranchFromCommit()` 不切换，也不重读 `status()`：当前分支的工作树一格都没动，切过去那一步的 `switchBranch()` 会重读。
 - `enable()` / `discard()` / `restore()` / `switchBranch()` 成功之后自动重读一次 `status()`——`switchBranch()` 重读回来的那份摘要属于**另一条**分支；`importCommits()` 无论成败都重读（HEAD 快进过，或面板上的凭据已经过期），`exportCommits()` 只读、不重读。
-- `switchBranch()` 挂在历史插件（`@aiao/rx-plugin-history`）的 `versionManager` 上而不是 `workingTree` 上，因此三端入口取的是整个 `RxDB`，不是只取 `db.workingTree`。
+- `switchBranch()` 挂在历史插件（`@aiao/rx-plugin-history`）的 `versionManager` 上而不是 `workingTree` 上，因此三端入口取的是整个 `AiaoRx`，不是只取 `db.workingTree`。
 - 类型与错误类一律从 `@aiao/rx-plugin-working-tree` 直接 import，绑定包**不重定义、也不再导出**。
 
 ### 检出位：`useWorktrees()`
@@ -1056,28 +1056,28 @@ const save = async (): Promise<void> => {
 - 换挂之后 `useWorkingTree()` 的十六格**不会自己重读**（它没有变更流，见上）。要跟着换的组件订阅 `mounted` 再重读：React `useEffect(() => …, [worktrees.mounted])`、Angular `effect()` 读 `worktrees.mounted()`、Vue `watch(worktrees.mounted, …)`，跳过第一次的初值。
 - `mounted` 从流取初值，订阅时流没交出当前那一套就抛；Angular 在注入器销毁、Vue 在作用域销毁、React 在卸载时退订。Vue 的 `useWorktrees()` 要在 `setup()` 或 `effectScope` 里调。
 
-打开只读检出位得到的视图把 `view.rxdb` 交给各端现成的 Provider，里面的查询 hook 与 rx-model 的实体列表照用（只读实例上列表不出写控件）：
+打开只读检出位得到的视图把 `view.rx` 交给各端现成的 Provider，里面的查询 hook 与 rx-model 的实体列表照用（只读实例上列表不出写控件）：
 
-- React：`<RxDBProvider db={view.rxdb}>…</RxDBProvider>`
-- Vue：在子组件里 `provideRxDB(view.rxdb)`；视图放 `shallowRef`，AiaoRX 实例的私有字段过不了深层响应式代理
-- Angular：子组件注入器里 `{ provide: RxDB, useValue: view.rxdb }`，比如经 `NgComponentOutlet` 的 `injector`
+- React：`<AiaoRxProvider db={view.rx}>…</AiaoRxProvider>`
+- Vue：在子组件里 `provideAiaoRx(view.rx)`；视图放 `shallowRef`，AiaoRX 实例的私有字段过不了深层响应式代理
+- Angular：子组件注入器里 `{ provide: AiaoRx, useValue: view.rx }`，比如经 `NgComponentOutlet` 的 `injector`
 
 `useWorktrees()` 本身要在嵌套的 Provider **之外**调用：快照实例没装工作树插件。可写检出位挂在主实例上，没有这层嵌套。
 
 ## 错误类型
 
-| 错误                                 | 出现时机                                                                                                                 | 出路                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| `WorkingTreeCapabilityDisabledError` | 库还没启用提交能力就调用受管成员（`code: 'commit_capability_disabled'`）                                                 | 先 `db.workingTree.enable()`                          |
-| `UnsupportedRxDBSystemVersionError`  | 库启用了能力，但能力版本三元组与本进程不符                                                                               | 升客户端或跑迁移                                      |
-| `CommitValidationError`              | 提交消息为空、或工作树是干净的（`empty_commit`）                                                                         | 检查入参与 `status()`                                 |
-| `CommitGraphCorruptedError`          | 当前分支的提交图已损坏（FR-051）                                                                                         | 诊断数据现场                                          |
-| `WorkingTreeEntryCountMismatchError` | 冗余列与实际条目行数对不上——库里两份真相对不上                                                                           | 诊断数据现场                                          |
-| `WorkingTreeDirtyError`              | `switchBranch(..., { requireClean: true })` 撞上非空工作树（`code: 'working_tree_dirty'`，带 `branchId` / `entryCount`） | 先 `commit()` 或 `discard()`，或不传 `requireClean`   |
-| `StaleActiveBranchError`             | `expectedActivationRevision` 与库里的激活代际对不上（`code: 'stale_active_branch'`，带 `expected` / `actual` 两个令牌）  | 重读 `status()` 再切                                  |
-| `WorktreeUnavailableError`           | 检出位打不开（`reason`：没配快照库、后端不支持、分支不存在、提交不可达或只在侧枝上、有进行中的恢复、`in_use` 等十七种）  | 按 `reason` 处理；提交视图的拒绝与 `restore()` 同口径 |
-| `WorktreeBranchHeldError`（核心）    | 开可写检出位或主检出位切分支时，分支已被另一个检出位持有（`code: 'worktree_branch_held'`，带 `branchId` / `holderKey`）  | 换一条分支，或先删掉持有它的检出位                    |
-| `RxDBReadOnlyError`（核心）          | 在只读检出位的实例上写                                                                                                   | 回主实例写                                            |
+| 错误                                  | 出现时机                                                                                                                 | 出路                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `WorkingTreeCapabilityDisabledError`  | 库还没启用提交能力就调用受管成员（`code: 'commit_capability_disabled'`）                                                 | 先 `db.workingTree.enable()`                          |
+| `UnsupportedAiaoRxSystemVersionError` | 库启用了能力，但能力版本三元组与本进程不符                                                                               | 升客户端或跑迁移                                      |
+| `CommitValidationError`               | 提交消息为空、或工作树是干净的（`empty_commit`）                                                                         | 检查入参与 `status()`                                 |
+| `CommitGraphCorruptedError`           | 当前分支的提交图已损坏（FR-051）                                                                                         | 诊断数据现场                                          |
+| `WorkingTreeEntryCountMismatchError`  | 冗余列与实际条目行数对不上——库里两份真相对不上                                                                           | 诊断数据现场                                          |
+| `WorkingTreeDirtyError`               | `switchBranch(..., { requireClean: true })` 撞上非空工作树（`code: 'working_tree_dirty'`，带 `branchId` / `entryCount`） | 先 `commit()` 或 `discard()`，或不传 `requireClean`   |
+| `StaleActiveBranchError`              | `expectedActivationRevision` 与库里的激活代际对不上（`code: 'stale_active_branch'`，带 `expected` / `actual` 两个令牌）  | 重读 `status()` 再切                                  |
+| `WorktreeUnavailableError`            | 检出位打不开（`reason`：没配快照库、后端不支持、分支不存在、提交不可达或只在侧枝上、有进行中的恢复、`in_use` 等十七种）  | 按 `reason` 处理；提交视图的拒绝与 `restore()` 同口径 |
+| `WorktreeBranchHeldError`（核心）     | 开可写检出位或主检出位切分支时，分支已被另一个检出位持有（`code: 'worktree_branch_held'`，带 `branchId` / `holderKey`）  | 换一条分支，或先删掉持有它的检出位                    |
+| `AiaoRxReadOnlyError`（核心）         | 在只读检出位的实例上写                                                                                                   | 回主实例写                                            |
 
 ## 一致性套件
 

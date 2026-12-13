@@ -4,7 +4,7 @@
 
 ## 两族适配器与选择
 
-本包提供两个并列的适配器，可以在同一个 `RxDB` 实例上**同时注册**（名字不同，协议也不同）：
+本包提供两个并列的适配器，可以在同一个 `AiaoRx` 实例上**同时注册**（名字不同，协议也不同）：
 
 | 适配器名          | 落盘形态                   | 特权侧引擎                     | 入口                                            |
 | ----------------- | -------------------------- | ------------------------------ | ----------------------------------------------- |
@@ -119,22 +119,22 @@ contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
 ### 3. renderer：像用别的适配器一样用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { ELECTRON_ADAPTER_NAME, AiaoRxAdapterElectron } from '@aiao/rx-adapter-electron';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: ELECTRON_ADAPTER_NAME } }
 });
 
 // 不传 transport：适配器自己去全局键上找 preload 暴露的桥接。
-rxdb.adapter(ELECTRON_ADAPTER_NAME, async database => new RxDBAdapterElectron(database));
-rxdb.init();
-await rxdb.connect(ELECTRON_ADAPTER_NAME);
+rx.adapter(ELECTRON_ADAPTER_NAME, async database => new AiaoRxAdapterElectron(database));
+rx.init();
+await rx.connect(ELECTRON_ADAPTER_NAME);
 
 // 组件/窗口销毁时把连接交还给 host，否则会话要等到窗口 'destroyed' 才回收。
-await rxdb.disconnectAll();
+await rx.disconnectAll();
 ```
 
 ### 换成 PGlite
@@ -142,11 +142,11 @@ await rxdb.disconnectAll();
 renderer 侧只换两个名字，其余逐字相同——传输层、preload、错误契约三者两族共用：
 
 ```typescript
-import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
+import { ELECTRON_PGLITE_ADAPTER_NAME, AiaoRxAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
 
-rxdb.adapter(
+rx.adapter(
   ELECTRON_PGLITE_ADAPTER_NAME,
-  async database => new RxDBAdapterElectronPGlite(database, { dataDirectoryName: 'demo-pgdata' })
+  async database => new AiaoRxAdapterElectronPGlite(database, { dataDirectoryName: 'demo-pgdata' })
 );
 ```
 
@@ -197,10 +197,10 @@ SQLite 侧的事务用 `BEGIN IMMEDIATE` 而非裸 `BEGIN`：写锁在事务起�
 桌面文件存储与桌面库同属一个备份域，走的是**同一条 host 通道**：文件宿主是 `/host` 入口导出的 `createElectronFileHost`，不新增 preload 方法。使用方式见 [rx-plugin-storage 文档](/plugins/rx-plugin-storage/README.md)：
 
 ```typescript
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
-rxdb.use(rxDBPluginStorage, {
+rx.use(aiaoRxPluginStorage, {
   rootDir: 'files',
   filesystem: createDesktopStorageFilesystem()
 });

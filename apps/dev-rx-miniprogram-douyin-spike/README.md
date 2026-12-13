@@ -46,7 +46,7 @@
 - **iOS 没有原生 `TextDecoder`**：`sourcesBeforePrepare.textDecoder` 是 `polyfill`。adapter 的 polyfill 只认 utf-8 / utf-16le；`rx-adapter-sqlite-core` 已不在模块顶层构造 latin1 解码器，核心包加载不再依赖它。`dist-smoke.spec.ts` 的无 `TextDecoder` 用例（含遮蔽 + 无编码全局的 iOS 形态）覆盖这条路径
 - **iOS 没有 `atob` / `btoa`**：adapter VFS 自带 Base64 解码，不受影响
 - **`statSync(目录, true)` 返回的 `path` 相对于被查询的目录**（`/rxdb-persistence.sqlite`），不是完整路径；Node 替身返回完整路径，两边对不上
-- **配额失败的错误形态**：adapter 把平台配额错误映射成 `SQLITE_FULL`（13），平台原文经 cause 链透传（`RxDBAdapterSqliteError` → `SQLiteError` → VFS 错误 → 平台原始错误）；模拟器与 iOS 的 v9 都确认，iOS 原文 `writeFileSync:fail user dir saved file size limit exceeded`（errNo 21103 / errorCode 108403）
+- **配额失败的错误形态**：adapter 把平台配额错误映射成 `SQLITE_FULL`（13），平台原文经 cause 链透传（`AiaoRxAdapterSqliteError` → `SQLiteError` → VFS 错误 → 平台原始错误）；模拟器与 iOS 的 v9 都确认，iOS 原文 `writeFileSync:fail user dir saved file size limit exceeded`（errNo 21103 / errorCode 108403）
 - **`getRandomValues` 单次上限 1 MiB**：1048577 字节报 errNo 21401（`The value of 'length' is out of range`），adapter 随机池 64 KiB 不受影响
 
 尚待确认的：

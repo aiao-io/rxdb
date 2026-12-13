@@ -121,7 +121,7 @@ interface WorkbenchLayout extends SerializedDockview {
 
 8.8.3 的 Paneview JSON 在折叠时保存 `expanded: false` 和标题高度，例如 `size: 28`，没有序列化内部 `_expandedSize`。实现会在折叠前捕获展开高度，重展开时通过 `panel.api.setSize({ size })` 应用，并受当前容器约束。
 
-两层布局变化合并到现有 300ms 防抖保存流程；迁移和恢复期间不保存中间状态。RxDB 的 `layout` 属性仍为 JSON，无需修改存储 schema。没有布局记录的新项目恢复默认视图归属，切回原项目恢复其独立布局。
+两层布局变化合并到现有 300ms 防抖保存流程；迁移和恢复期间不保存中间状态。AiaoRX 的 `layout` 属性仍为 JSON，无需修改存储 schema。没有布局记录的新项目恢复默认视图归属，切回原项目恢复其独立布局。
 
 ## 现有代码需要改哪里
 
@@ -133,7 +133,7 @@ interface WorkbenchLayout extends SerializedDockview {
 | [workbench-dockview.ts](../src/workbench/workbench-dockview.ts)                            | `hosts` 目前只有整个 `sidebar` 和固定工具；加入视图注册与迁移。沿用 `program()` 抑制中间移除事件，避免 `onDidRemovePanel` 的异步 `stash()` 把刚移回侧栏的内容又搬走 |
 | 同上：`createGroupActions()`、`toggleTools()`                                              | `isToolGroup()` 要求组内全部是固定四种工具；混入大纲后会失去底部样式和组按钮。整体开合也只处理四种工具，需要明确容器成员和可移动视图的显隐规则                      |
 | [workbench-layout-state.ts](../src/workbench/workbench-layout-state.ts)                    | 保留侧栏壳只待在左侧的规则，增加已注册视图 ID、嵌套 Paneview 及跨容器唯一性校验；不要把可移动视图当作整个 `sidebar` 过滤掉                                          |
-| [catalog.ts](../src/workbench/catalog.ts)、[rx-catalog.ts](../src/workbench/rx-catalog.ts) | 当前写入接口只接受 `SerializedDockview`；扩展布局类型与迁移，覆盖普通目录和 RxDB 目录实现                                                                           |
+| [catalog.ts](../src/workbench/catalog.ts)、[rx-catalog.ts](../src/workbench/rx-catalog.ts) | 当前写入接口只接受 `SerializedDockview`；扩展布局类型与迁移，覆盖普通目录和 AiaoRX 目录实现                                                                         |
 
 这里研究的是承载交互。大纲的数据生成、时间线的数据来源属于独立业务能力；本次验证使用带输入框的内容视图，没有实现这两项业务。
 

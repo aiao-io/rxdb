@@ -11,7 +11,7 @@ tags: [adapter, supabase, rls, mutations]
 
 <!--
 INVEST 检查清单:
-- [x] Independent (独立): 只改 `RxDBAdapterSupabase.mutations()` 的修改半边；推送路径已由 US-220 改完
+- [x] Independent (独立): 只改 `AiaoRxAdapterSupabase.mutations()` 的修改半边；推送路径已由 US-220 改完
 - [x] Negotiable (可协商): 复用 US-220 的 `p_updates`，直写按序列化整实体更新，不新增逐列脏追踪
 - [x] Valuable (有价值): 启用行级安全的 Supabase 上，直写路径改行今天被 42501 误拒（真实 Supabase 复现）
 - [x] Estimable (可估算): 适配器拆分载荷，SQL 的 UPDATE 返回最终行并保留原有计数函数
@@ -30,7 +30,7 @@ INVEST 检查清单:
 ## 修复前症状（`7bb16a90`）
 
 [US-220](US-220-supabase-update-push-semantics.md) 只改了推送路径（`mergeChanges`）。直写路径
-[`RxDBAdapterSupabase.mutations()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)（直接批量调用，或 `save()` 需要批量图变更时使用）
+[`AiaoRxAdapterSupabase.mutations()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)（直接批量调用，或 `save()` 需要批量图变更时使用）
 仍把修改并进 upsert：
 
 ```ts

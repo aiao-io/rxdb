@@ -29,7 +29,7 @@ Admin 今天踩不到失败：V8 通过，ADMIN-US-247 不因它阻塞。唯一�
 
 ## Admin 的实测（V8）
 
-sqlite-wasm 主线程 + IndexedDB，1 万条记录的空间库装 `rxDBPluginSearch` 与 Admin 三端相同的活动索引插件（应用自带，`apps/*/src/app/rx/workbench-activity-index.ts`）：
+sqlite-wasm 主线程 + IndexedDB，1 万条记录的空间库装 `aiaoRxPluginSearch` 与 Admin 三端相同的活动索引插件（应用自带，`apps/*/src/app/rx/workbench-activity-index.ts`）：
 
 - 切分支、导入、放弃修改、恢复历史版本之后共 12 次搜索，都与当前分支的数据逐条一致。
 - 活动索引建得上，按分支查询的最近活动都只属于当前分支（ADMIN-US-226 把这一半记为另记结论，不计入判定）。
@@ -41,7 +41,7 @@ sqlite-wasm 主线程 + IndexedDB，1 万条记录的空间库装 `rxDBPluginSea
 ## 现状
 
 1. **平台的搜索与检出位用例只覆盖表集路由。** [`worktree-search.suite.ts`](../../../packages/rx-plugin-search/src/__tests__/worktree-search.suite.ts) 验的是可写检出位的影子表建索引、换挂之后只搜得到那套表（[US-314](US-314-writable-worktrees.md)），没有主检出位上切分支、导入、放弃、恢复之后的一致性。
-2. **回填在安装里。** 搜索插件在 `install()` 阶段安装 FTS5 并回填（[`plugin.ts`](../../../packages/rx-plugin-search/src/plugin.ts)），`RxDB.connect()` 等全部插件装完才返回。
+2. **回填在安装里。** 搜索插件在 `install()` 阶段安装 FTS5 并回填（[`plugin.ts`](../../../packages/rx-plugin-search/src/plugin.ts)），`AiaoRx.connect()` 等全部插件装完才返回。
 3. **派生索引插件没有平台契约。** 应用的派生索引靠实体事件自建，平台没有用例证明切分支、导入、放弃、恢复这几类批量重写带来的事件足以让它按分支归属维护索引。
 
 ## 范围边界

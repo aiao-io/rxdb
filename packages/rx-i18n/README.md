@@ -35,13 +35,13 @@ await i18n.setLocale('en');
 
 Use `registerCatalog()` for bundled messages. Use `setMessages()` for application overrides and `setRemoteMessages()` for a separately managed remote catalog. Catalogs are resolved by locale, namespace, and key, with the most specific locale first.
 
-For persistence, add `i18nEntities()` to the database entity list before `RxDB.init()` or the first connection, then pass the database to `I18n` and await `i18n.init()` before rendering locale-dependent UI.
+For persistence, add `i18nEntities()` to the database entity list before `AiaoRx.init()` or the first connection, then pass the database to `I18n` and await `i18n.init()` before rendering locale-dependent UI.
 
 ```ts
 import { I18n } from '@aiao/rx-i18n';
 
 const i18n = new I18n({
-  rxdb: database,
+  rx: database,
   defaultLocale: 'zh-Hans',
   deviceLocale: navigator.language,
   catalogs

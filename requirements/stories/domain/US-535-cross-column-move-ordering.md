@@ -33,7 +33,7 @@ tags: [domain, board, ordering, drag]
   三端只采集指针事件；邻居换算复用 `@aiao/rx` 的 `reorderTargetForDrop`
 - **失败恢复**：落库失败（含 `staleTarget` / `notFound` / `PermissionDeniedError`）时，移动服务状态机发布
   失败原因并要求重查已提交数据；UI 据此恢复显示，不复活已删除邻居，不静默重试（US-028 阶段 B 先例）
-- **撤销重做**：移动与本列排序经 `RxDBChange` 记录，一次 `undo()` 反转整个事务（[US-302](../collaboration/US-302-undo-redo.md)
+- **撤销重做**：移动与本列排序经 `AiaoRxChange` 记录，一次 `undo()` 反转整个事务（[US-302](../collaboration/US-302-undo-redo.md)
   已交付，范围是本次会话；接线见 [US-536](US-536-task-detail-editing.md)）
 
 ### Out of Scope
@@ -98,7 +98,7 @@ US-534 的恢复中写门禁，然后取本地主端调用一次 `adapter.transa
    最大键按码点比较，不用 `localeCompare`。新键严格大于全部旧键；引擎对（分组, `sortOrder`）没有唯一约束，
    同键按 `id` 定序。
 4. 经同一个 `executor.getRepository(Task).update(task, { sortOrder })` 写回，绝不保存其它草稿字段。
-   全部变更保留默认事务日志与 `RxDBChange`，任一写入抛错则整批回滚；提交后再发布成功状态，
+   全部变更保留默认事务日志与 `AiaoRxChange`，任一写入抛错则整批回滚；提交后再发布成功状态，
    一次 undo 按 `transactionId` 撤销整列。
 
 以上依赖的 [`TransactionExecutor`](../../../packages/rx/src/transaction/transaction-executor.interface.ts)、

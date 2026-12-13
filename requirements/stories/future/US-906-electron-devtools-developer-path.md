@@ -93,7 +93,7 @@ AC#1～#6 为当前交付范围，AC#2 的真实链路证据见下。候选 AC#7
 面板正文是：
 
 ```text
-DevTools 未连接 … Waiting for AiaoRX connection... Make sure the page has RxDB DevTools plugin enabled.
+DevTools 未连接 … Waiting for AiaoRX connection... Make sure the page has AiaoRX DevTools plugin enabled.
 ```
 
 两件事同时得证：① 面板 tab **登记成功**（`attachPanel` 通过），说明失败不在加载环节；

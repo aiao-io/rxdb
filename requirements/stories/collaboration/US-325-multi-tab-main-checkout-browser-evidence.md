@@ -33,8 +33,8 @@ tags: [collaboration, working-tree, multi-tab, sqlite-wasm, admin]
 
 ## 现状
 
-1. **激活分支是库级状态，平台不广播它的变化。** [`RxDBTabsGateway`](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 跨标签页只转发实体变更事件与首次连接时间（`firstConnectedAt`），另一个标签页的实体缓存与活查询不会因为切分支自己重读。
-2. **主线程传输下两条连接不串行。** sqlite-wasm 只在 SharedWorker 传输下给出跨标签页串行的锁名（[`RxDBAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)），主线程 + IndexedDB 时每个标签页各开一条连接；争写锁的失败归 [US-241](../adapter/US-241-sqlite-wasm-cross-connection-write-wait.md)。
+1. **激活分支是库级状态，平台不广播它的变化。** [`AiaoRxTabsGateway`](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 跨标签页只转发实体变更事件与首次连接时间（`firstConnectedAt`），另一个标签页的实体缓存与活查询不会因为切分支自己重读。
+2. **主线程传输下两条连接不串行。** sqlite-wasm 只在 SharedWorker 传输下给出跨标签页串行的锁名（[`AiaoRxAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)），主线程 + IndexedDB 时每个标签页各开一条连接；争写锁的失败归 [US-241](../adapter/US-241-sqlite-wasm-cross-connection-write-wait.md)。
 3. **现有跨连接证据不在这个组合上。** [US-314](US-314-writable-worktrees.md) 的跨连接用例在 wa-sqlite 上（`packages/rx-adapter-wa-sqlite/src/__tests__/worktree-cross-connection.spec.ts`）。epic-006 非目标写明另一个标签页在 status 与 commit 之间保存会让这次 commit 返回 `CommitConflict`，这是已接受的代价。
 
 ## 范围边界

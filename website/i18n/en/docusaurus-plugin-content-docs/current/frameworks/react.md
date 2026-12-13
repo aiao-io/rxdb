@@ -11,14 +11,14 @@ npm install @aiao/rx @aiao/rx-react
 ## Provide the database
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
-import { RxDBProvider } from '@aiao/rx-react';
+import type { AiaoRx } from '@aiao/rx';
+import { AiaoRxProvider } from '@aiao/rx-react';
 
-export function AppRoot({ rxdb }: { rxdb: RxDB }) {
+export function AppRoot({ rx }: { rx: AiaoRx }) {
   return (
-    <RxDBProvider db={rxdb}>
+    <AiaoRxProvider db={rx}>
       <App />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 ```

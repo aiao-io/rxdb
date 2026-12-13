@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-angular
 ```
 
-组件自己经依赖注入读取 `RxDB`，应用须先用 `provideRxDB` 提供实例（见 [Angular 集成](/frameworks/angular.md)）；`provideRxDB` 在应用初始化阶段就解析好数据库，页面本身不需要再注入 `RxDB`。
+组件自己经依赖注入读取 `AiaoRx`，应用须先用 `provideAiaoRx` 提供实例（见 [Angular 集成](/frameworks/angular.md)）；`provideAiaoRx` 在应用初始化阶段就解析好数据库，页面本身不需要再注入 `AiaoRx`。
 
 ## 实体列表
 

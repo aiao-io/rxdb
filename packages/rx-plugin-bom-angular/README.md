@@ -3,7 +3,7 @@
 Angular 的 BOM signal 绑定与可复用 `BomTree`、`BomLineEditor`。领域查询、路径折叠、数量计算、候选投影、完整性校验和保存规则由 `@aiao/rx-plugin-bom` 的共享控制器处理。
 
 ```ts
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { BomLineEditor, BomTree, useBomView, type BomViewInput } from '@aiao/rx-plugin-bom-angular';
 import { Component, input } from '@angular/core';
 
@@ -16,7 +16,7 @@ import { Component, input } from '@angular/core';
   `
 })
 export class BomPage {
-  readonly db = input.required<RxDB>();
+  readonly db = input.required<AiaoRx>();
   readonly query = input.required<BomViewInput>();
   readonly view = useBomView(this.db, this.query);
 }

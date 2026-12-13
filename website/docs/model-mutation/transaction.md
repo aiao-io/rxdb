@@ -36,7 +36,7 @@ flowchart TD
 
 ## 当前核心逻辑
 
-`RxDB.dispatchEvent()` 的判断是：
+`AiaoRx.dispatchEvent()` 的判断是：
 
 ```ts
 if (this.#transaction_event_pending && isTransactionEvent(event) === false) {
@@ -84,7 +84,7 @@ import type { TransactionExecutor } from '@aiao/rx';
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const repo = executor.getRepository(Todo);
   // 仓库只收实体实例，不收普通对象
-  await repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }));
+  await repo.create(rx.entityManager.instantiate(Todo, { title: 'inside tx' }));
 
   // 嵌套内层工作 —— 复用当前 executor
   await executor.run(async inner => inner.getRepository(Todo).count());

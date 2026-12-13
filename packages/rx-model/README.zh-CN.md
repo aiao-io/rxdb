@@ -41,7 +41,7 @@ const qb = createQueryBuilderService<MyEntity>({ fields: createSchemaFromEntity(
 qb.state$.subscribe(state => console.log(state));
 // 第一个参数是目标分组 ID，null 表示根组
 qb.addRule(null, { field: 'title', operator: 'contains', value: 'a' });
-const rxdbQuery = qb.toRxDBQuery();
+const rxQuery = qb.toAiaoRxQuery();
 ```
 
 ## 国际化

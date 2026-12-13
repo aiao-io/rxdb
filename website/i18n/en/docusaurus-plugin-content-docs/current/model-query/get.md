@@ -19,7 +19,7 @@ console.log(todo.title);
 
 ## What happens when the record is missing
 
-`get()` does not return `null` when the record is not found; it throws an `RxDBError`.
+`get()` does not return `null` when the record is not found; it throws an `AiaoRxError`.
 
 The current error text is:
 

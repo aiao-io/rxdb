@@ -28,13 +28,13 @@ tags: [p2p, clone, backup, restore, sync]
 
 ### In Scope
 
-- **克隆流程**：源端用本地适配器的一致性备份（[`RxDBAdapterSqliteBase.backup`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)，即 [US-217](../adapter/US-217-local-database-backup-restore.md)）生成归档，经 P2P 会话传给目标端；目标端用 `restore` 恢复后再连接。
+- **克隆流程**：源端用本地适配器的一致性备份（[`AiaoRxAdapterSqliteBase.backup`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)，即 [US-217](../adapter/US-217-local-database-backup-restore.md)）生成归档，经 P2P 会话传给目标端；目标端用 `restore` 恢复后再连接。
 - **源端检查**：
   - 源端没有待推送的本地变更；
   - 请求方与源端属于同一认证主体（epic-012 规则 R3）。
 - **目标端检查**：
   - 目标存储为空且未连接；
-  - 归档与目标的兼容键一致，由 [`assertRxDBBackupCompatible`](../../../packages/rx/src/backup/backup-manifest.ts) 判定。兼容键包括：adapter 名、引擎、引擎兼容键、系统表版本、变更编码版本、schema 指纹、加密认证域。
+  - 归档与目标的兼容键一致，由 [`assertAiaoRxBackupCompatible`](../../../packages/rx/src/backup/backup-manifest.ts) 判定。兼容键包括：adapter 名、引擎、引擎兼容键、系统表版本、变更编码版本、schema 指纹、加密认证域。
 - **校验**：传输层逐块校验之外，再核对归档自带的 SHA-256 尾标。任何一项不符，都不连接、不留半成品。
 - **克隆后同步**：目标实例用自己的新 `clientId`，从归档带来的水位线继续向服务器增量拉取，不重复应用已有的变更。
 - **进度**：只进本地事件，不写同步实体（同 epic-013）。

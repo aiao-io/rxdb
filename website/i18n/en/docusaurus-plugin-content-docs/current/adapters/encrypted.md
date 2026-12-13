@@ -41,13 +41,13 @@ class User extends EntityBase {
 
 ### 2. Initialize the database and unlock the keyring
 
-Create the `RxDB` instance, register the adapter factory, and call `adapter.encryption.unlock()` after connecting — only then can encrypted fields be read and written:
+Create the `AiaoRx` instance, register the adapter factory, and call `adapter.encryption.unlock()` after connecting — only then can encrypted fields be read and written:
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app.db',
   context: { userId: 'current-user' },
   entities: [User],
@@ -57,18 +57,18 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('wa-sqlite', async db => new RxDBAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
+rx.adapter('wa-sqlite', async db => new AiaoRxAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
-const adapter = await rxdb.getAdapter('wa-sqlite');
+const adapter = await rx.getAdapter('wa-sqlite');
 
 await adapter.encryption.unlock({
   passphrase: 'correct horse battery staple'
 });
 
 // encrypted fields can now be read and written normally
-await rxdb.entityManager.getRepository(User).create(
+await rx.entityManager.getRepository(User).create(
   new User({
     displayName: 'Ada',
     email: 'ada@example.com' // encrypted automatically on write

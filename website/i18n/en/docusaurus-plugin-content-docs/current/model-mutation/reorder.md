@@ -80,7 +80,7 @@ Batch appending (`appendToGroupTails`) has an optimization: when a batch creates
 ## Repository.reorder()
 
 ```ts
-const repository = rxdb.entityManager.getRepository(Category);
+const repository = rx.entityManager.getRepository(Category);
 
 // Move within a group: insert between row a and row b (one side is null at the group edges)
 await repository.reorder(movedId, { prevId: a.id, nextId: b.id });

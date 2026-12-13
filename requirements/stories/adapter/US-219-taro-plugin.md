@@ -172,7 +172,7 @@ AC#1～3、AC#5 在 demo 产物上由 `dev-rx-miniprogram:verify-dist` 断言（
 ### 包名与入口
 
 - 叫 `@aiao/rx-taro`，对齐 `rx-angular` / `rx-react` / `rx-vue` 的「rxdb-<宿主框架>」命名；**不叫** `rx-plugin-taro`——
-  `rx-plugin-*` 在本仓库专指实现 `IRxDBPlugin` 的 AiaoRX 插件，混用会让读者以为它能 `rxdb.use()`。
+  `rx-plugin-*` 在本仓库专指实现 `IAiaoRxPlugin` 的 AiaoRX 插件，混用会让读者以为它能 `rx.use()`。
 - 三个入口运行环境不同：`.` 与 `./vite`（Node，加载方式见「可行性结论」）与 `./runtime`（小程序逻辑层，阶段 B）。
   `./runtime` 不得引入 Node 内置模块；`.` / `./vite` 不得引入 adapter 的任何运行时入口（会拖进 sqlite-core / comlink），
   构建产物把 `node:` 内建全部外置。
@@ -222,7 +222,7 @@ AC#1～3、AC#5 在 demo 产物上由 `dev-rx-miniprogram:verify-dist` 断言（
   交互式选择在 expect 下不稳，改为直接调 CLI 的 `Project.write()` 传同样的参数。pnpm 安装，只装 `@aiao/rx`、adapter、`@aiao/rx-taro`。
   接入只有三处：`plugins` 加 `'@aiao/rx-taro'`；tt 产物单独目录；页面里经 `@aiao/rx-taro/runtime` 取宿主后建库、写一条、读回。
 - **构建目标**：`buildTargetVitePlugin()` 将 Taro 默认的 `es6` 调整为微信 / 抖音实测的 `es2020`（AC#4）；两个项目只加一行插件即可构建 weapp / tt。
-- **模板依赖限制（与本包无关）**：React 模板在 pnpm 下找不到 `@babel/plugin-proposal-decorators`。纯模板、不装任何 rxdb 包时同样失败，
+- **模板依赖限制（与本包无关）**：React 模板在 pnpm 下找不到 `@babel/plugin-proposal-decorators`。纯模板、不装任何 AiaoRX 包时同样失败，
   是 Taro 模板 + pnpm 严格隔离的问题；补装 `@babel/plugin-proposal-decorators@^7` 即可（装成 8.x 会报 `version` 选项缺失）。
 - **不需要私有成员转换**：带着 Taro 的 babel、es2020 目标构建，产物在微信开发者工具里正常运行，插件不另做转换。
 - **产物断言**：`VERIFY_DIST_APP_ROOT` 指向两个项目跑 `verify-dist` 同一套 11 条断言，全绿。

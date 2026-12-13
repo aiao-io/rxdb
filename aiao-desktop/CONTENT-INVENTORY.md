@@ -35,7 +35,7 @@ aiao-desktop/
 │   │           ├── components/ # 外壳、窗口、菜单栏、Dock、浮层和小组件
 │   │           ├── apps/       # app-manifests.ts、registry.ts、应用与远程窗口容器
 │   │           ├── services/   # 窗口、应用生命周期、系统状态、Orbit、文件与跨页协调
-│   │           ├── data/       # RxDB 装配、实体/种子汇总、迁移、备份恢复与偏好
+│   │           ├── data/       # AiaoRX 装配、实体/种子汇总、迁移、备份恢复与偏好
 │   │           ├── disk/       # 虚拟文件系统、Applications 投影、出厂样例与文件格式
 │   │           ├── vm/         # Vivari 虚拟机、终端运行资源与磁盘桥接
 │   │           ├── shared/     # 图标、焦点、外部来源清单等共用代码

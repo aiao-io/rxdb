@@ -102,7 +102,7 @@ GitHub 数据源在 [`remoteSourceProvider.ts`](https://github.com/microsoft/vsc
   the code by invoking the services' APIs directly from your browser」；文件读取走 Contents API（base64），
   「your work is saved in the browser's local storage until you commit it」——编辑缓冲存 IndexedDB，提交才落 GitHub
 
-对 aiao-vscode 意味着：本地项目（OPFS）与远端仓库是两种「项目」，目录（RxDB catalog）里加一类
+对 aiao-vscode 意味着：本地项目（OPFS）与远端仓库是两种「项目」，目录（AiaoRX catalog）里加一类
 GitHub 条目；打开即拉树（`GET /repos/{o}/{r}/git/trees/{branch}?recursive=1`，注意 truncated 分页与 >100k 文件仓库走
 Contents API 按需读）。
 

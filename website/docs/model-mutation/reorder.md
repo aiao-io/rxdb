@@ -80,7 +80,7 @@ class Task extends EntityBase implements ISortableEntity {
 ## Repository.reorder()
 
 ```ts
-const repository = rxdb.entityManager.getRepository(Category);
+const repository = rx.entityManager.getRepository(Category);
 
 // 组内移动：插到 a 行与 b 行之间（组首 / 组尾时一侧为 null）
 await repository.reorder(movedId, { prevId: a.id, nextId: b.id });

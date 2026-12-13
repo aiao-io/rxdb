@@ -25,10 +25,10 @@ pnpm add @aiao/rx-plugin-workspace @aiao/rx
 ## 使用
 
 ```ts
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 
 // db 已按所选 adapter 的文档完成配置。
-db.use(rxDBPluginWorkspace, { autoSave: true });
+db.use(aiaoRxPluginWorkspace, { autoSave: true });
 db.init();
 await db.workspace.ready;
 
@@ -51,10 +51,10 @@ await db.workspace.flush();
 
 ## 生命周期与单实例
 
-一个 `RxDB` 实例在整个生命周期内只允许一个 workspace 实例：
+一个 `AiaoRx` 实例在整个生命周期内只允许一个 workspace 实例：
 
-- 对同一数据库重复调用 `rxDBPluginWorkspace(db)` 会返回已安装实例，不会增加监听器。
-- 直接重复调用内部构造函数（`new RxDBPluginWorkspace(db)`，未从包入口导出）会在注册监听器前抛错。
+- 对同一数据库重复调用 `aiaoRxPluginWorkspace(db)` 会返回已安装实例，不会增加监听器。
+- 直接重复调用内部构造函数（`new AiaoRxPluginWorkspace(db)`，未从包入口导出）会在注册监听器前抛错。
 - 第一次安装时传入的 options 在该数据库生命周期内有效，后续重复 factory 调用不会替换配置。
 
 ### 连接纪元
@@ -67,7 +67,7 @@ await db.workspace.flush();
 - 拆卸不隐式 `flush()`，未落盘变更会被丢弃，已挂起的 `flush()` 随之 reject。
 - `destroy()` 已废弃，仅作为释放同一作用域的手动入口保留；宿主不会调用它。
 
-正常使用应通过 `db.use(rxDBPluginWorkspace, options)` 让 AiaoRX 管理安装与拆卸。
+正常使用应通过 `db.use(aiaoRxPluginWorkspace, options)` 让 AiaoRX 管理安装与拆卸。
 
 ## 浏览器、SSR 与持久化边界
 

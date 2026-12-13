@@ -11,17 +11,17 @@ pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-plugin-search-react react rxjs
 ## 用法
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import type { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { useSearch, type UseSearchReturn } from '@aiao/rx-plugin-search-react';
 
-export async function startSearch(database: RxDB): Promise<void> {
-  database.use(rxDBPluginSearch, { debounce: 200, pageSize: 20 });
+export async function startSearch(database: AiaoRx): Promise<void> {
+  database.use(aiaoRxPluginSearch, { debounce: 200, pageSize: 20 });
   await database.connect('sqlite-wasm');
   await database.searchPlugin.ready;
 }
 
-export function SearchPage({ database }: { readonly database: RxDB }) {
+export function SearchPage({ database }: { readonly database: AiaoRx }) {
   const search: UseSearchReturn = useSearch(database, {
     collections: ['Article'],
     initialQuery: ''

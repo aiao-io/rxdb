@@ -67,26 +67,26 @@ Queries, writes, and type inference use this model as their shared boundary.
 ## Initialize a database
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
 
-rxdb.adapter(
+rx.adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'IDBBatchAtomicVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
     })
 );
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 ```
 
 The example uses the supported `IDBBatchAtomicVFS` with IndexedDB persistence. Follow [installation and initialization](/getting-started/install.md) to place the matching WASM file.
@@ -97,7 +97,7 @@ The example uses the supported `IDBBatchAtomicVFS` with IndexedDB persistence. F
 import { firstValueFrom } from 'rxjs';
 
 const todo = new Todo();
-todo.title = 'Finish the RxDB guide';
+todo.title = 'Finish the AiaoRX guide';
 await todo.save();
 
 const todos = await firstValueFrom(
@@ -116,4 +116,4 @@ await todo.save();
 await todo.remove();
 ```
 
-The browser console should list `Finish the RxDB guide`. The final two writes mark the Todo complete and remove it. `Todo.find()` returns a reactive `Observable` that can also deliver later changes. [Reactive queries](/model-query/query-realtime.md)
+The browser console should list `Finish the AiaoRX guide`. The final two writes mark the Todo complete and remove it. `Todo.find()` returns a reactive `Observable` that can also deliver later changes. [Reactive queries](/model-query/query-realtime.md)

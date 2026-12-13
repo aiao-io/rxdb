@@ -30,7 +30,7 @@ aiao-rx-tauri = { path = "../../../packages/rx-adapter-tauri/rust" }
 **要为此付的代价，一条都不隐瞒：**
 
 - **依赖本 crate 的 crate 自己也发不了 crates.io**。cargo 拒绝发布带 git/path 依赖的包——这条会传染，
-  凡是想把「集成了 rxdb 的 Tauri 应用库」发上去的人都会撞墙。写应用（binary）不受影响。
+  凡是想把「集成了 AiaoRX 的 Tauri 应用库」发上去的人都会撞墙。写应用（binary）不受影响。
 - **没有语义化版本解析**。git 依赖锁的是 tag 或 commit，`cargo update` 不会帮你升到兼容的新版本；
   升级是手工改 tag。
 - **构建要能访问 GitHub**。离线或内网 CI 需要自己 vendor（`cargo vendor`）或做仓库镜像。

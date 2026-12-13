@@ -41,7 +41,7 @@ Example (a real export from `@aiao/rx`):
 
 ```typescript
 /**
- * @deprecated Kept only to avoid breaking the export surface: it is not in {@link RxDBEventMap},
+ * @deprecated Kept only to avoid breaking the export surface: it is not in {@link AiaoRxEventMap},
  * and nothing in the repository dispatches it, so subscribing never receives anything.
  * Use {@link REMOTE_ENTITY_INVALIDATED_EVENT} to observe remote changes.
  */

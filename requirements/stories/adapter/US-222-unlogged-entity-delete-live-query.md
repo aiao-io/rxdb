@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 症状
 
-在 PGlite 上实测（`store: 'memory'`，装历史插件），订阅 `rxdb.entityManager.getRepository(RxDBBranch).findAll()` 两条：
+在 PGlite 上实测（`store: 'memory'`，装历史插件），订阅 `rx.entityManager.getRepository(AiaoRxBranch).findAll()` 两条：
 一条按 `parentId = 'main'` 过滤，一条不过滤。
 
 | 步骤                      | 子分支查询发出 | 全部分支查询发出  |
@@ -38,12 +38,12 @@ INVEST 检查清单:
 | `createBranch('feature')` | `[feature]`    | `[main, feature]` |
 | `removeBranch('feature')` | **不再发出**   | **不再发出**      |
 
-三端 demo 的分支列表（工作树页的分支下拉、`branch-manager`）都是 `useFindAll(RxDBBranch, …)`。三端 e2e 只验证了分支右键菜单里有
+三端 demo 的分支列表（工作树页的分支下拉、`branch-manager`）都是 `useFindAll(AiaoRxBranch, …)`。三端 e2e 只验证了分支右键菜单里有
 `Delete…`，没有真去删，所以没有用例抓到这一处。
 
 ## 根因
 
-- `RxDBBranch` 声明 `log: false`（`packages/rx/src/system/branch.ts`），没有变更日志触发器。
+- `AiaoRxBranch` 声明 `log: false`（`packages/rx/src/system/branch.ts`），没有变更日志触发器。
 - 写变更日志的实体，本地事件（`EntityLocalCreatedEvent` / `EntityLocalUpdatedEvent` / `EntityLocalRemovedEvent`）由变更日志行推导，
   删除带着 `inversePatch`。不写变更日志的表里，只有分支表与迁移表走另一条路：SQLite 系的 `update_hook`、PGlite 的 `NOTIFY`
   只盯变更日志、分支、迁移三张表，拿到被改的行号，`handle_rx_change.ts` 再按行号回查行、据此派事件
@@ -83,11 +83,11 @@ owner 2026-10-20 定，随 PR #122 交付（原 #140，2026-10-21 并入 #122）
   （物化随后的切分支也按切换的行派事件）。要省掉，可以把插件登记的系统表排除在外。
 - **删除通知随事务提交才发出（AC#6）**：两个适配器的口径不同。sqlite-core 在事务里派的事件排进核心的本事务队列；
   PGlite 不派核心的事务事件，删行路径经 `dispatchAfterCommit` 挂到所属事务（`PGliteTransactionExecutor.dispatchAfterCommit`，
-  事务外落到 `RxDBAdapterPGlite.dispatchAfterCommit`），提交之后才发出。回滚、COMMIT 报延迟外键违约时一条都不发。
+  事务外落到 `AiaoRxAdapterPGlite.dispatchAfterCommit`），提交之后才发出。回滚、COMMIT 报延迟外键违约时一条都不发。
 - **行号回查跳过这些表的删除**：它查不到被删的行，只会撞上实体缓存里的旧实体，或复用了这个行号（PGlite 是同一个 id）的新行。
   测试清库裸删 main 又补回，这样一条迟到的删除会把补回的 main 从活查询里抹掉：wa-sqlite 按完整顺序跑共享套件时，
   本故事的用例第一步就读到 `[]`。跳过之后，删除事件只有删行路径一个来源，也就不再重复。变更日志表的删除原先就不派事件，跳过与否结果相同。
-- **变更日志表除外**：`RxDBChange` 也是 `log: false`，但它的删除来自压缩与删分支，影响历史视图，不在本故事。
+- **变更日志表除外**：`AiaoRxChange` 也是 `log: false`，但它的删除来自压缩与删分支，影响历史视图，不在本故事。
 - **没选 B（分支拓扑单独通知）**：只修分支表，其余关掉变更日志的实体（`StorageFileMeta`、插件系统表）照旧。
 - **裸 SQL 删行看不见**：只有测试清库，以及系统表升级时给重名的迁移记录去重这么删，两处都没有活查询。
 

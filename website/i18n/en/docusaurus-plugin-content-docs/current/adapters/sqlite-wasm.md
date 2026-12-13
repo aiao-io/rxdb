@@ -25,26 +25,26 @@ The Vite example below imports the underlying WASM asset directly, so the instal
 ## Basic usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm-async?url';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
 });
 
-rxdb.adapter(
+rx.adapter(
   'sqlite-wasm',
   async db =>
-    new RxDBAdapterSqlite(db, {
+    new AiaoRxAdapterSqlite(db, {
       vfs: 'idb',
       wasmUrl
     })
 );
 
-await rxdb.connect('sqlite-wasm');
+await rx.connect('sqlite-wasm');
 ```
 
 ## WASM assets
@@ -68,10 +68,10 @@ expose(new SqliteClient());
 ```typescript
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm?url';
 
-rxdb.adapter(
+rx.adapter(
   'sqlite-wasm',
   async db =>
-    new RxDBAdapterSqlite(db, {
+    new AiaoRxAdapterSqlite(db, {
       vfs: 'opfs',
       wasmUrl,
       worker: true,
@@ -99,10 +99,10 @@ self.onconnect = (event: MessageEvent) => expose(client, event.ports[0]);
 ```typescript
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm-async?url';
 
-rxdb.adapter(
+rx.adapter(
   'sqlite-wasm',
   async db =>
-    new RxDBAdapterSqlite(db, {
+    new AiaoRxAdapterSqlite(db, {
       vfs: 'idb',
       wasmUrl,
       sharedWorker: true,
@@ -123,27 +123,27 @@ rxdb.adapter(
 `@aiao/rx-plugin-search` supports two backends, FTS5 and pg-tsvector: the SQLite family allowlists sqlite-wasm / sqlite / sqliteai, PGlite uses pg-tsvector; wa-sqlite and the mini-program adapter are not yet allowlisted. This adapter (FTS5 backend) is used like this:
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
 });
 
-rxdb.adapter(
+rx.adapter(
   'sqlite-wasm',
   async db =>
-    new RxDBAdapterSqlite(db, {
+    new AiaoRxAdapterSqlite(db, {
       vfs: 'idb',
       wasmUrl
     })
 );
 
-rxdb.use(rxDBPluginSearch);
-await rxdb.connect('sqlite-wasm');
+rx.use(aiaoRxPluginSearch);
+await rx.connect('sqlite-wasm');
 ```
 
 ## Vite configuration

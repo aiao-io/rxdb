@@ -110,9 +110,9 @@ const rootGroupId = service.getState().rootGroup.id;
 service.updateGroupCombinator(rootGroupId, 'or');
 service.moveItem(titleRuleId, rootGroupId, 1);
 
-// Two-way conversion with the repository query format (toRxDBQuery → repository query; fromRxDBQuery ← refill state from an existing query)
-const repositoryQuery = service.toRxDBQuery();
-service.fromRxDBQuery(repositoryQuery);
+// Two-way conversion with the repository query format (toAiaoRxQuery → repository query; fromAiaoRxQuery ← refill state from an existing query)
+const repositoryQuery = service.toAiaoRxQuery();
+service.fromAiaoRxQuery(repositoryQuery);
 
 // Per-rule validation: missing field (fieldExists), operator/field type mismatch (operatorTypeMatch),
 // value type mismatch (valueType) each produce structured errors
@@ -122,7 +122,7 @@ if (!result.valid) {
 }
 ```
 
-Use without a state container: `QueryConverter` (`toRxDBQuery(state)` / `fromRxDBQuery(query)`, where `state` is `QueryBuilderState` in `{ rootGroup }` shape), `ValidationService` (`validateRule` / `validateGroup`), `createOperatorRegistry` / `getDefaultOperatorRegistry`, `createSchemaParser`. The core models (`UIRule`, `QueryBuilderRuleGroup`, `FieldMetadata`, `ValidationResult`) and the full exports are in the [API reference](../api).
+Use without a state container: `QueryConverter` (`toAiaoRxQuery(state)` / `fromAiaoRxQuery(query)`, where `state` is `QueryBuilderState` in `{ rootGroup }` shape), `ValidationService` (`validateRule` / `validateGroup`), `createOperatorRegistry` / `getDefaultOperatorRegistry`, `createSchemaParser`. The core models (`UIRule`, `QueryBuilderRuleGroup`, `FieldMetadata`, `ValidationResult`) and the full exports are in the [API reference](../api).
 
 ## Manual ordering entities (US-028)
 
@@ -132,4 +132,4 @@ Entities that declare an ordering domain are sorted by "grouping field combinati
 
 `deriveEntityCapabilities(metadata)` projects an entity's write permissions (create / update / delete, each `both` or `system`) to UI capabilities `{ canCreate, canEdit, canDelete }`: `EntityList` uses them to hide the "+ New" button, degrade rows to read-only (details open in view mode), or hide the delete entry in the action column. Permission declarations and runtime semantics are in [Entity operation permissions](/model-definition/permissions.md).
 
-Operations declared with a rule (`{ requires }`, US-029) also look at the grant snapshot: pass `grants: rxdb.grants.snapshot` in the context, use `deriveRowCapabilities(metadata, record, context)` per row and `deriveWriteBlockedReason(metadata, context)` for why every write entry point is closed; `buildEditableColumns` takes `grants` too, and the columns are rebuilt when the snapshot changes. See [Per-row UI derivation](/model-definition/permissions.md#per-row-ui-derivation).
+Operations declared with a rule (`{ requires }`, US-029) also look at the grant snapshot: pass `grants: rx.grants.snapshot` in the context, use `deriveRowCapabilities(metadata, record, context)` per row and `deriveWriteBlockedReason(metadata, context)` for why every write entry point is closed; `buildEditableColumns` takes `grants` too, and the columns are rebuilt when the snapshot changes. See [Per-row UI derivation](/model-definition/permissions.md#per-row-ui-derivation).

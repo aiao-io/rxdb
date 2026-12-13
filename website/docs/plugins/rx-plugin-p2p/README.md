@@ -9,10 +9,10 @@
 应用负责设备发现、信令、认证与字节存储，并把通道接到 `P2PByteTransport`。插件不提供托管信令服务，也不会在 `use()` 或 `connect()` 时自动联网。
 
 ```ts
-import { rxDBPluginP2PFiles } from '@aiao/rx-plugin-p2p';
+import { aiaoRxPluginP2PFiles } from '@aiao/rx-plugin-p2p';
 
-rxdb.use(rxDBPluginP2PFiles);
-await rxdb.connect('local');
+rx.use(aiaoRxPluginP2PFiles);
+await rx.connect('local');
 ```
 
 `local` 为应用已注册的适配器名。插件登记 `P2PFileManifestEntity`，必须在数据库初始化与连接之前安装，晚安装会报错。只有认证宿主确认过的 `P2PPrincipal` 才能用于创建持有声明。

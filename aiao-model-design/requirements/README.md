@@ -12,7 +12,7 @@
 - 用户在两轮之间手动做的修改会回读给智能体。
 - 智能体的产出只写进 AI 分支，由用户审阅后合并。
 
-浏览器本地 RxDB 仍是模型真相源，见 [D-03](decisions.md#d-03本地模型是真相源)。
+浏览器本地 AiaoRX 仍是模型真相源，见 [D-03](decisions.md#d-03本地模型是真相源)。
 
 本目录是产品根 `aiao-model-design/` 的产品级需求唯一真相源，覆盖三个 Nx 应用（`apps/web`、`apps/api`、`apps/agent`）、浏览器 E2E 项目 `apps/web-e2e` 与私有包 `packages/model-ops`，见 [D-09](decisions.md#d-09产品根目录与按运行时拆分) 与 [MODEL-US-003](stories/platform/MODEL-US-003-product-root.md)。范围依据见 [decisions](decisions.md)，调研结论见 [rendi 与 Trigger.dev 调研](plans/agent-harness-research.md)。
 
@@ -49,5 +49,5 @@
 | 快照     | 浏览器每轮随消息发送的当前模型（实体、属性、关系、索引），智能体据此建立草稿       |
 | 草稿     | 智能体在服务端对快照做工具修改后的模型，只活在当前轮                               |
 | 操作日志 | 工具输出里的 `ops`，浏览器按 `toolCallId` 幂等写入 AI 分支                         |
-| AI 分支  | 智能体写入的 RxDB 分支（平台版本控制能力），由用户合并或丢弃                       |
+| AI 分支  | 智能体写入的 AiaoRX 分支（平台版本控制能力），由用户合并或丢弃                     |
 | 回读     | 上一轮结束后用户手动做的修改，在下一轮注入给智能体                                 |

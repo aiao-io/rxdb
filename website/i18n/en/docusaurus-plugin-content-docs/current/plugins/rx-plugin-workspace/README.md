@@ -29,10 +29,10 @@ npm install @aiao/rx @aiao/rx-plugin-workspace
 ## Usage
 
 ```ts
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 
 // db is already configured per the chosen adapter's documentation.
-db.use(rxDBPluginWorkspace, { autoSave: true });
+db.use(aiaoRxPluginWorkspace, { autoSave: true });
 db.init();
 await db.workspace.ready;
 

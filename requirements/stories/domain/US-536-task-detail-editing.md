@@ -40,7 +40,7 @@ tags: [domain, board, detail, label]
 - **详情保存边界**：打开后只编辑内存草稿，选择已有标签也不立即写库；一次显式保存将标题、
   描述、截止日与标签关联差集放入同一个事务。取消、Esc、关闭或未改变内容的保存均零写，
   不新增历史；标签定义管理使用单独入口，不隐式夹在任务草稿中保存
-- **撤销重做**：任务的全部编辑（含标签引用增删、截止日）经 `RxDBChange` 记录；一次保存
+- **撤销重做**：任务的全部编辑（含标签引用增删、截止日）经 `AiaoRxChange` 记录；一次保存
   对应一个 `transactionId`，`undo()` 反转最近一次已提交事务、`redo()` 整体重放，
   语义沿用 [US-302](../collaboration/US-302-undo-redo.md) 已交付行为：撤销范围是本次会话（会话起点之后
   提交的事务），redo 栈在每个页面的内存里，新的成功写入清空 redo 栈。本故事只做入口接线
@@ -108,7 +108,7 @@ tags: [domain, board, detail, label]
 待引用标签。任务、列、标签必须存在且同板；对照草稿打开时的值复核待修改字段与标签引用，
 冲突则整体拒绝。只写草稿实际修改的字段，不带入列归属、排序键或其它入口的未修改字段。
 经 `executor.getRepository(Task).update()` 与关联实体的 executor 仓储执行关联差集，保留默认
-事务日志与 `RxDBChange`；不可在事务中等待普通门面保存，不使用原始 SQL 绕过变更捕获。
+事务日志与 `AiaoRxChange`；不可在事务中等待普通门面保存，不使用原始 SQL 绕过变更捕获。
 这些是 US-008 已公开的事务与仓储能力，不新增引擎保存接口。
 
 **标签同板是领域校验。** task 的 board 通过当前 column 推导，在关联写入的同一事务内比较
@@ -117,10 +117,10 @@ tags: [domain, board, detail, label]
 各自形成一次显式事务；删除复用 US-534 的事务外确认、事务内复核流程。任务、列、板的删除
 都先清 `task_label`，删板再清 `board_label`，与 US-534 共用一份删除路径。
 
-**撤销重做按事务，不按字段或 `RxDBChange` 条数。** US-302 的 undo 基于 `RxDBChange.inversePatch`，
+**撤销重做按事务，不按字段或 `AiaoRxChange` 条数。** US-302 的 undo 基于 `AiaoRxChange.inversePatch`，
 按 `transactionId` 分组；一次保存可能产生多条变更，必须共享一个 `transactionId`，一次 undo 同时反转任务字段
 与关联，三次显式保存才对应三次 undo。任务与 `task_label` 同属一个事务，只能用数据库级 history
-（`rxdb.versionManager.history()`）；仓储级范围会因拆开事务抛 `RxDBCrossScopeTransactionError`。
+（`rx.versionManager.history()`）；仓储级范围会因拆开事务抛 `AiaoRxCrossScopeTransactionError`。
 
 撤销范围是本次会话：候选只取 `createdAt` 不早于会话起点的变更（[`undo-redo-apply.ts`](../../../packages/rx-plugin-history/src/undo-redo-apply.ts)
 的 `getFirstConnectedAt()` 过滤，起点是仍打开的各标签页中最早的首次连接时刻），用例「不应撤销当前 session

@@ -1,6 +1,6 @@
 # 主创作区的本机草稿与活查询
 
-本机工作区启动后，主编辑器正文、模板节点、字段值、模板身份与画幅保存在 RxDB 的 `LocalStudioDraft`。无需登录；公共目录保持只读，套用后复制到当前工作区草稿。本机保存不触发生成、上传或 Supabase 同步。
+本机工作区启动后，主编辑器正文、模板节点、字段值、模板身份与画幅保存在 AiaoRX 的 `LocalStudioDraft`。无需登录；公共目录保持只读，套用后复制到当前工作区草稿。本机保存不触发生成、上传或 Supabase 同步。
 
 ## 本地模型与真相源
 
@@ -20,6 +20,6 @@
 
 ## 验证
 
-[codec 单测](../../../apps/web/src/local-data/studio-draft.spec.ts)与[草稿会话单测](../../../apps/web/src/app/prompts/studio-draft-session.spec.ts)覆盖结构校验、防抖、初始读取竞争、自身保存回执、外部变更、冲突和关闭。`aiao-media-e2e:local-first-e2e` 验证真实 RxDB/wa-sqlite/IndexedDB 的本机草稿刷新恢复；供应商为 fixture。
+[codec 单测](../../../apps/web/src/local-data/studio-draft.spec.ts)与[草稿会话单测](../../../apps/web/src/app/prompts/studio-draft-session.spec.ts)覆盖结构校验、防抖、初始读取竞争、自身保存回执、外部变更、冲突和关闭。`aiao-media-e2e:local-first-e2e` 验证真实 AiaoRX/wa-sqlite/IndexedDB 的本机草稿刷新恢复；供应商为 fixture。
 
 桌面真实操作系统中文输入法与迁移/回退仍按 [MEDIA-US-301](MEDIA-US-301-browser-persistence.md) 和[验收记录](../../verification-report.md)单独验收；移动设备暂缓，不阻断当前桌面工作。

@@ -64,7 +64,7 @@ INVEST 检查清单:
   防线主体是后者；逻辑名→物理名的编码方案见技术笔记
 - 大文件分帧流式传输，保持服务层现有「临时文件 → 提交 → 失败补偿」语义；host 侧写临时
   文件 + `rename` 原子替换
-- `RxdbFileStorage` 现有**全部**公开 API 在桌面后端可用，清单以 `RxdbFileStorage` 类的
+- `AiaoRxFileStorage` 现有**全部**公开 API 在桌面后端可用，清单以 `AiaoRxFileStorage` 类的
   公开方法面（TS 类型层）为准，**不手抄**（手抄极易漏掉 `createDirectory` /
   `getMeta` / `init` / `revokeObjectUrl` / `destroy`，其中前两个是功能性方法；
   `requirements/api-baseline/rx-plugin-storage.json` 只记录**模块级导出**、不追踪类
@@ -178,7 +178,7 @@ Windows 上非法或有陷阱。两条路：收窄逻辑名字符集（破坏与
 
 AC#4 / #6 / #9 的「稳定可判别错误码」由 `StorageBackendError { code: StorageBackendErrorCode; detail? }` 承担
 （`errors.ts`），与既有服务层错误类并列、原样不动。桌面 host 协议侧的 error 响应自带
-`code: RxDBAdapterDesktopErrorCode`（`ipcRenderer.invoke` 会把 rejection 压成字符串，code 放进返回值才能跨进程
+`code: AiaoRxAdapterDesktopErrorCode`（`ipcRenderer.invoke` 会把 rejection 压成字符串，code 放进返回值才能跨进程
 保持可判别），storage 侧把它映射为 `StorageBackendErrorCode`，未知码落 `backend_internal_error`。
 OPFS 目录句柄缺 `entries()` 时抛 `StorageUnavailableError`。US-505 的对应 AC（#4 / #8 / #11）使用同一载体。
 
@@ -213,7 +213,7 @@ OPFS 目录句柄缺 `entries()` 时抛 `StorageUnavailableError`。US-505 的�
 - [US-207](../adapter/US-207-desktop-local-database.md) 的 host / preload / 协议版本模式
   （写本条时随 `@aiao/rxdb-adapter-desktop@0.0.25` 发布；US-207 E2 之后 Electron 半边改由
   `@aiao/rx-adapter-electron` 承载）；不依赖其 AC#8 打包矩阵（该 AC 此后已关闭）
-- metadata 侧无新依赖：桌面场景下 `rxdb.config.sync.local` 应配置桌面 SQLite adapter
+- metadata 侧无新依赖：桌面场景下 `rx.config.sync.local` 应配置桌面 SQLite adapter
   （US-207 已交付）。注意 `ensureLocalReady` 实际只校验 `config.sync.local` 存在并
   `connect()` 成功（严格顺序为 `assertActive()` → `connect()` → 二次 `assertActive()` →
   `init()`——`init()` 在 connect **之后**而非前置；均与 adapter

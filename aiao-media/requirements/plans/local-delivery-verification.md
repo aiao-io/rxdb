@@ -17,7 +17,7 @@
 
 ## 单测与真实浏览器数据层
 
-`aiao-media:coverage` 将 244 项单测与 15 项真实 Chromium 数据层测试一起执行；[GitHub 应用专项](https://github.com/aiao-io/rxdb/actions/runs/40071897399)已复验通过。浏览器测试使用实际 RxDB、SQLite WASM、IndexedDB 和 OPFS，覆盖旧集合的事务迁移、CAS 回滚、全局注册表别名、提交日志/冲突重开、参考图在途保留、原图/WAV 幂等保存与精确回读、写入失败恢复、锁定撤销预览和 DTO 私有投影。
+`aiao-media:coverage` 将 244 项单测与 15 项真实 Chromium 数据层测试一起执行；[GitHub 应用专项](https://github.com/aiao-io/rxdb/actions/runs/40071897399)已复验通过。浏览器测试使用实际 AiaoRX、SQLite WASM、IndexedDB 和 OPFS，覆盖旧集合的事务迁移、CAS 回滚、全局注册表别名、提交日志/冲突重开、参考图在途保留、原图/WAV 幂等保存与精确回读、写入失败恢复、锁定撤销预览和 DTO 私有投影。
 
 当前 244+15 的四项合并数据：statements 75.26%、branches 68.06%、functions 79.82%、lines 85.25%。不把单一行指标称为四项覆盖率通过；应用不属于可发布包覆盖率门禁范围。界面与原生 Supabase 复制仍由独立的真实产品 e2e 验证，不把它们折算进这份 Vitest 数字。
 

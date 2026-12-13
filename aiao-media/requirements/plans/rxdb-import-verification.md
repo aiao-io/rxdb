@@ -1,8 +1,8 @@
-# RxDB 同仓迁入验收
+# AiaoRX 同仓迁入验收
 
 本记录保留该阶段实际执行的基线与证据；最新实现、测试数量和收尾边界见[本地产品交付验收](local-delivery-verification.md)与[收尾清单](release-completion-tasks.md)。
 
-Aiao Media 已导入 RxDB 的 `codex/aiao-media-incubation` 分支。当前产品目录位于 `aiao-media/`，主站、后台、API、e2e 和产品私有包分别位于 `apps/web`、`apps/admin`、`apps/api`、`apps/web-e2e` 与 `packages/*`。
+Aiao Media 已导入 AiaoRX 的 `codex/aiao-media-incubation` 分支。当前产品目录位于 `aiao-media/`，主站、后台、API、e2e 和产品私有包分别位于 `apps/web`、`apps/admin`、`apps/api`、`apps/web-e2e` 与 `packages/*`。
 
 ## 来源与结构
 
@@ -22,7 +22,7 @@ Aiao Media 已导入 RxDB 的 `codex/aiao-media-incubation` 分支。当前产�
 | `aiao-media:test`                | 193 项单测通过      | 16 个测试文件，包含原三个项目的业务单测                                                        |
 | `aiao-media:requirements-check`  | 16 项检查器测试通过 | 校验应用隔离、平台能力引用、故事状态与链接                                                     |
 | `aiao-media:script-test`         | 13 项通过           | 原图资源完整性、原故事状态、目录组织、代理与公开账号配置                                       |
-| `aiao-media-e2e:local-first-e2e` | 27 项通过           | 真实 Chrome、RxDB、WASM、IndexedDB、OPFS、Service Worker；供应商与该套件账号使用 fixture       |
+| `aiao-media-e2e:local-first-e2e` | 27 项通过           | 真实 Chrome、AiaoRX、WASM、IndexedDB、OPFS、Service Worker；供应商与该套件账号使用 fixture     |
 | `aiao-media-e2e:upgrade-e2e`     | 1 项通过            | 旧 0.0.26 构建在相同 origin 写入草稿、供应商、真实原图后切换新构建，回读、精确下载并导入旧备份 |
 | `aiao-media:supabase-test`       | 通过                | 真实本地 Auth、邮箱确认、RLS/Realtime 开发探针、刷新与退出                                     |
 | `aiao-media:supabase-e2e`        | 3 项通过            | 真实本地账号浏览器场景；不代表产品绑定与多设备同步                                             |

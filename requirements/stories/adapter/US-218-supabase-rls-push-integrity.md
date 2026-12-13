@@ -32,7 +32,7 @@ INVEST 检查清单:
 适配器的 RLS 自检（`rxdb_check_rls`，见 [website/docs/adapters/supabase.md](../../../website/docs/adapters/supabase.md) 「RLS 自检」）
 会提示部署方给业务表开 RLS，所以「业务表开 RLS」是推荐配置，不是边缘场景。推送经
 [`mergePushBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) →
-[`RxDBAdapterSupabase.mergeChanges()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) →
+[`AiaoRxAdapterSupabase.mergeChanges()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) →
 `rxdb_mutations(p_upserts, p_deletes, p_changes, p_skip_sync => true)`（现为 6 参，另含 `p_updates`、`p_receipts`）。该函数为 `SECURITY INVOKER`，业务表的 RLS 对它生效。
 
 以下症状与证据是**修复前**的状态（#99 之前）；修复后的行为以验收标准和技术笔记为准。
@@ -161,7 +161,7 @@ INVEST 检查清单:
   阶段 B 据此区分 RLS 拒绝与远端已删；DELETE 的「已不存在」按 AC#4 幂等成功，UPDATE 的「已不存在」按 US-220 AC#5 抛错。
 
 - **日志与业务写配对（AC#6）**：`p_changes` 每条都带 `schema` / `table` / `entityId`（`rxdb_mutations` 写日志前用 `op - 'schema' - 'table'` 剥掉前两者），
-  配对键直接取自载荷。唯一的 TypeScript 调用方 `RxDBAdapterSupabase.mergeChanges()` 总是传 `p_skip_sync: true`，
+  配对键直接取自载荷。唯一的 TypeScript 调用方 `AiaoRxAdapterSupabase.mergeChanges()` 总是传 `p_skip_sync: true`，
   但 RPC 对 `anon` / `authenticated` 开放，`false` 的分支同样要覆盖。客户端发出的载荷天然按实体键配对。
   [`buildCompactedPushEntries()`](../../../packages/rx-plugin-sync/src/push-repository.ts) 只为压缩后仍有效的实体收集源变更；
   被 INSERT → DELETE 抵消的实体不进 `p_changes`。所以配对校验只拦伪造或残缺的调用，不影响正常推送。
@@ -180,17 +180,17 @@ INVEST 检查清单:
   如果把 23503 当普通失败处理，就又回到毒批次。`PUSH_PHASES` 是先 DELETE 再 INSERT / UPDATE，依赖顺序由它决定；
   级联由远端以 23503 回执（`dependency`）报出，客户端按 `dependsOn` 反查父实体。参考 schema 只有 `shop.*` 与 `menu_large` 带外键，`todos` 没有，
   AC#12 的用例须落在这两组表上。
-- **阶段 B 的错误分类**：[`RxDBAdapterSupabase.executeRetryableWrite()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)
+- **阶段 B 的错误分类**：[`AiaoRxAdapterSupabase.executeRetryableWrite()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)
   只保留了 `error.message` 与 `status`，SQLSTATE 在这里丢掉。AC#13 要求把 SQLSTATE 带到客户端，并给出 rejected 与可重试错误的明确划分。
 - **阶段 B 的契约变更**：阶段 B 之前 [`RemoteMergeResult`](../../../packages/rx/src/rx-adapter.ts) 两个字段都是可选，
   推送仓库的 `getChangeIdMapping()` 对缺映射 `return []`（阶段 B 已删除，改由
   [`assertMergeResultCoversBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) 做覆盖检查）。
-  逐实体回执要求把它升级为强制的逐条结果（applied / rejected），影响所有 `RxDBAdapterRemoteBase` 实现。实际波及面很小：
-  - 真正实现推送的只有 `RxDBAdapterSupabase`；
-  - [`RxDBAdapterHttp.mergeChanges()`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
+  逐实体回执要求把它升级为强制的逐条结果（applied / rejected），影响所有 `AiaoRxAdapterRemoteBase` 实现。实际波及面很小：
+  - 真正实现推送的只有 `AiaoRxAdapterSupabase`；
+  - [`AiaoRxAdapterHttp.mergeChanges()`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
   - 测试夹具 [`sync-override.ts`](../../../packages/rx-test/src/cross-framework-fixtures/sync-override.ts) 是本地适配器，不受影响。
 
-  rejected 落在本地 `RxDBChange.rejectedAt` / `rejection` 两个可空列，由系统 schema 迁移补列（见 `RX_SYSTEM_SCHEMA_VERSION` 的 7 号说明）。
+  rejected 落在本地 `AiaoRxChange.rejectedAt` / `rejection` 两个可空列，由系统 schema 迁移补列（见 `RX_SYSTEM_SCHEMA_VERSION` 的 7 号说明）。
 
 - **SQL 回归不在 CI 里**：`run-supabase-sql-security-regressions.sh` 没有接入任何 nx target，需要手工对一个运行中的 Supabase 容器执行
   （默认容器名 `supabase-db`，用 `SUPABASE_DB_CONTAINER` 覆盖）。阶段 A 的门禁靠它，PR 描述里需要贴实跑输出；
@@ -211,12 +211,12 @@ INVEST 检查清单:
 | B    | `docker/sql/03-business-tables.sql`                                                                                           | 回归夹具 `rls_unique_probe` 等 RLS 演示表                                                                                                                                                            |
 | B    | `packages/rx/src/rx-adapter.ts`                                                                                               | `RemoteMergeResult.results`：`RemoteChangeResult` / `RemoteChangeRejection` / `RemoteEntityRef`                                                                                                      |
 | B    | `packages/rx/src/sync-state.ts`、`sync-contract/VersionManager.interface.ts`                                                  | `SyncState.lastRejections`、`SyncStateHub.reportRejections`、`SyncRejection` / `SyncRejectionReport`                                                                                                 |
-| B    | `packages/rx/src/system/change.ts`、`system/types.ts`、`system/migration.ts`                                                  | `RxDBChange.rejectedAt` / `rejection` 列与系统模式迁移                                                                                                                                               |
+| B    | `packages/rx/src/system/change.ts`、`system/types.ts`、`system/migration.ts`                                                  | `AiaoRxChange.rejectedAt` / `rejection` 列与系统模式迁移                                                                                                                                             |
 | B    | `packages/rx/src/trusted-write/trusted-write-intent.ts`                                                                       | 可信写入登记 #12 `alignRejectedEntities`（`remote_sync`）                                                                                                                                            |
 | B    | `packages/rx-adapter-{pglite,sqlite-core}/src/…`                                                                              | 系统模式迁移补列                                                                                                                                                                                     |
 | B    | `packages/rx-plugin-sync/src/push-repository.ts`                                                                              | 回执扇出到源变更、被拒标记、`rejected` 计数、被拒实体本地对齐、一次推送汇总上报一次                                                                                                                  |
 | B    | `packages/rx-plugin-sync/src/{pull-round,cleanup-expired,query-cache-outbox,get-repository-sync-status,…}.ts`                 | 待推查询排除 `rejectedAt` 非空的变更                                                                                                                                                                 |
-| B    | `packages/rx-adapter-supabase/src/{RxDBAdapterSupabase,supabase.helpers,errors,postgrest-error}.ts`                           | `p_receipts: true`、回执校验与 `dependsOn` 反查、`SupabaseDataError.code` 保留 SQLSTATE / `PGRST202`                                                                                                 |
+| B    | `packages/rx-adapter-supabase/src/{AiaoRxAdapterSupabase,supabase.helpers,errors,postgrest-error}.ts`                         | `p_receipts: true`、回执校验与 `dependsOn` 反查、`SupabaseDataError.code` 保留 SQLSTATE / `PGRST202`                                                                                                 |
 | B    | `packages/rx-{angular,react,vue}/src/use-sync-state.ts`                                                                       | 三端 `lastRejections`                                                                                                                                                                                |
 | B    | `packages/rx-test/src/cross-framework-fixtures/sync-rejections.ts`                                                            | 三框架共享被拒夹具                                                                                                                                                                                   |
 | B    | `apps/dev-rx-{supabase,react,vue}`                                                                                            | 被拒列表面板（`data-testid="sync-rejections-panel"`）与 e2e / a11y                                                                                                                                   |

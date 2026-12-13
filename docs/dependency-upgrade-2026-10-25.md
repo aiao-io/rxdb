@@ -59,7 +59,7 @@ Taro 的四处本地修复继续保留，补丁映射与文件名同步到 4.3.1
 - 升级前：`@aiao/source:test-scripts` 的 443 项测试通过。
 - 升级后：`@aiao/source:test-scripts` 的 443 项测试通过。
 - 依赖安装、wa-sqlite 供应链哈希门禁、冻结锁文件离线检查通过。
-- 核心 RxDB 测试通过：Lines 96.29%、Branches 92.30%、Functions 96.18%、Statements 95.58%。
+- 核心 AiaoRX 测试通过：Lines 96.29%、Branches 92.30%、Functions 96.18%、Statements 95.58%。
 - 常规门禁中的 74 个单元测试目标已分批通过；其中 Electron 使用独立串行命令，Supabase 在启动 Docker 后单独补跑。
 - PGlite 完整浏览器套件通过：176 个文件、1427 项通过，内置类型检查无错误。
 - Supabase 真实服务套件通过：612 项通过，Lines 97.41%、Branches 88.08%；测试后已清理当前 checkout 的隔离容器。本次临时启动的 Docker Desktop 在确认没有其他容器运行后停止。

@@ -2,9 +2,9 @@
 
 > Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
-Push-pull sync, conflict landing, and repository dependency ordering. Install it and `rxdb.syncManager` exists.
+Push-pull sync, conflict landing, and repository dependency ordering. Install it and `rx.syncManager` exists.
 
-Core `@aiao/rx` keeps the **primitives**: the `RxDBSync` watermark table, change encoding, the conflict model (`ConflictResolution` / `RxDBConflictError`), and sync eligibility checks. What moved into this package are the **consumers**: push / pull / sync at both whole-database and single-repository granularity, conflict landing, dependency topological ordering, expiry cleanup, and the QueryCache outbound queue.
+Core `@aiao/rx` keeps the **primitives**: the `AiaoRxSync` watermark table, change encoding, the conflict model (`ConflictResolution` / `AiaoRxConflictError`), and sync eligibility checks. What moved into this package are the **consumers**: push / pull / sync at both whole-database and single-repository granularity, conflict landing, dependency topological ordering, expiry cleanup, and the QueryCache outbound queue.
 
 ## Installation
 
@@ -17,28 +17,28 @@ npm install @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'notes',
   entities: [Note],
   sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
 });
 
 // Pass the factory functions themselves, do not call them; the order of the two use() calls is free — the host topologically sorts by inject
-rxdb.use(rxDBPluginHistory).use(rxDBPluginSync).adapter('wa-sqlite' /* … */);
+rx.use(aiaoRxPluginHistory).use(aiaoRxPluginSync).adapter('wa-sqlite' /* … */);
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
-await rxdb.syncManager.sync();
-await rxdb.syncManager.pushRepository('public', 'note');
+await rx.syncManager.sync();
+await rx.syncManager.pushRepository('public', 'note');
 ```
 
 `use()` must run before `connect()` — `connect()` calls `init()` internally.
 
-This package's `install()` is guaranteed to finish before `connect()` returns — worth noting even more than for plugins without `inject`: a plugin that declares dependencies is **not** installed during `init()`; it waits for the history plugin to finish installing and reach the `active` state, then the host runs another alignment pass. Reading `rxdb.syncManager` right after `rxdb.init()` can yield `undefined` — that is timing, not a defect — `connect()` is the resting point of this chain.
+This package's `install()` is guaranteed to finish before `connect()` returns — worth noting even more than for plugins without `inject`: a plugin that declares dependencies is **not** installed during `init()`; it waits for the history plugin to finish installing and reach the `active` state, then the host runs another alignment pass. Reading `rx.syncManager` right after `rx.init()` can yield `undefined` — that is timing, not a defect — `connect()` is the resting point of this chain.
 
 ## Main capabilities
 
@@ -51,7 +51,7 @@ This package's `install()` is guaranteed to finish before `connect()` returns �
 | Counts            | `refreshPullableCount()`                                                                      |
 | Cleanup           | `cleanupExpired()`                                                                            |
 
-The watermark is `RxDBSync.lastPushedChangeId`, shared by push and the QueryCache outbound queue — both send local changes to the remote, and two separate watermarks would give one table two answers to "how far have we pushed".
+The watermark is `AiaoRxSync.lastPushedChangeId`, shared by push and the QueryCache outbound queue — both send local changes to the remote, and two separate watermarks would give one table two answers to "how far have we pushed".
 
 ## Relationship with the history plugin
 
@@ -67,7 +67,7 @@ The QueryCache entity identifier `queryCacheEntityIdentifier(namespace, entity)`
 
 ## Without the plugin
 
-`rxdb.syncManager` **does not exist** (it reads `undefined`); core does not provide a do-nothing shell.
+`rx.syncManager` **does not exist** (it reads `undefined`); core does not provide a do-nothing shell.
 
 When only this package is installed and the history plugin is forgotten, this package stays in `waiting` and never installs — once the dependency source settles, the host names it once:
 
@@ -96,13 +96,13 @@ Two semantics:
 
 All three frameworks read it through `useSyncState().lastRejections` (Angular `Signal`, Vue `ComputedRef`, React snapshot field).
 
-`lastRejections` lives only in memory and is empty after a restart. To inspect rejected changes across restarts, query `RxDBChange` rows with a non-null `rejectedAt`:
+`lastRejections` lives only in memory and is empty after a restart. To inspect rejected changes across restarts, query `AiaoRxChange` rows with a non-null `rejectedAt`:
 
 ```ts
-import { RxDBChange } from '@aiao/rx';
+import { AiaoRxChange } from '@aiao/rx';
 
-rxdb.entityManager
-  .getRepository(RxDBChange)
+rx.entityManager
+  .getRepository(AiaoRxChange)
   .find({
     where: {
       combinator: 'and',
@@ -116,7 +116,7 @@ rxdb.entityManager
 
 ## Connection epochs
 
-The plugin declares `lifecycle: 'scoped'`; all three host mutations are registered on the scope received by `install(scope)` and released in reverse order on `disconnectAll()` — the host never calls `destroy()`: the `SyncManager` instance itself (its `destroy()` also tears down the `connected$` auto-push subscription and the remote event listeners), the `rxdb.syncManager` slot, and the `syncState.bindPullableRefresh()` trampoline. Release follows reverse topological order, so this package is revoked before the history plugin.
+The plugin declares `lifecycle: 'scoped'`; all three host mutations are registered on the scope received by `install(scope)` and released in reverse order on `disconnectAll()` — the host never calls `destroy()`: the `SyncManager` instance itself (its `destroy()` also tears down the `connected$` auto-push subscription and the remote event listeners), the `rx.syncManager` slot, and the `syncState.bindPullableRefresh()` trampoline. Release follows reverse topological order, so this package is revoked before the history plugin.
 
 A new `connect()` installs a brand-new manager instead of reviving the previous epoch's — the event bus the latter points to has been torn down.
 

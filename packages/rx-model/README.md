@@ -34,7 +34,7 @@ import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rx-mode
 
 const queryBuilder = createQueryBuilderService({ fields: createSchemaFromEntity(metadata) });
 queryBuilder.addRule(null, { field: 'title', operator: 'contains', value: 'draft' });
-const query = queryBuilder.toRxDBQuery();
+const query = queryBuilder.toAiaoRxQuery();
 ```
 
 ## Internationalization

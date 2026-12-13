@@ -30,18 +30,18 @@ await i18n.setLocale('zh-Hans');
 
 ## 持久化与跨 Tab
 
-在创建数据库时把 `i18nEntities()` 加入 `config.entities`，必须早于 `RxDB.init()` / 首次 `connect()`：
+在创建数据库时把 `i18nEntities()` 加入 `config.entities`，必须早于 `AiaoRx.init()` / 首次 `connect()`：
 
 ```ts
 import { i18nEntities, I18n } from '@aiao/rx-i18n';
 
-// 创建 RxDB 的 options：entities: [...applicationEntities, ...i18nEntities()]
-const i18n = new I18n({ rxdb, defaultLocale: 'zh-Hans', catalogs });
+// 创建 AiaoRx 的 options：entities: [...applicationEntities, ...i18nEntities()]
+const i18n = new I18n({ rx, defaultLocale: 'zh-Hans', catalogs });
 await i18n.init();
 await i18n.setLocale('en');
 ```
 
-持久化模式先 `await init()`，再展示依赖语言的首屏。`I18nSettings` 仅有 `singleton` 一行，显式声明 `SyncType.None`；语言选择保留在当前设备，同源多 Tab 通过已有 `RxDBTabsGateway` 跟随。`multiInstance: false` 实例不接收其他实例的写入。
+持久化模式先 `await init()`，再展示依赖语言的首屏。`I18nSettings` 仅有 `singleton` 一行，显式声明 `SyncType.None`；语言选择保留在当前设备，同源多 Tab 通过已有 `AiaoRxTabsGateway` 跟随。`multiInstance: false` 实例不接收其他实例的写入。
 
 `deviceLocale` 保存首次创建偏好行时的宿主探测值，重开沿用该值；运行时不会自动覆盖它。`updatedAt` 是偏好行内部的单调修订时间，确保同一毫秒内切换语言也会触发响应式查询。
 
@@ -62,7 +62,7 @@ await i18n.removeMessages('en', 'rx-model', ['common.save']);
 
 ## 远端目录
 
-`RemoteMessageEntry` 默认使用 `SyncType.None`，全本地应用无需远端或同步插件。需要分发目录时，在 `RxDB.init()` 前通过 `syncOverrides` 将该实体单独配置为 QueryCache；库级 `sync` 同时声明对应的本地和远端适配器，并安装 QueryCache 插件。本地 `MessageEntry` 与 `I18nSettings` 继续保持 `SyncType.None`。
+`RemoteMessageEntry` 默认使用 `SyncType.None`，全本地应用无需远端或同步插件。需要分发目录时，在 `AiaoRx.init()` 前通过 `syncOverrides` 将该实体单独配置为 QueryCache；库级 `sync` 同时声明对应的本地和远端适配器，并安装 QueryCache 插件。本地 `MessageEntry` 与 `I18nSettings` 继续保持 `SyncType.None`。
 
 ```ts
 syncOverrides: [
@@ -85,7 +85,7 @@ syncOverrides: [
 
 持久模式的缺失 key 写入 `MissingMessageEntry`；`flushDiagnostics()` 等待已排队写入，`clearMissingMessages()` 清空诊断。后台写入或外部目录校验异常经 `errors$` 提供。
 
-`await i18n.inspect()` 返回可序列化的 `I18nInspection`：当前语言、可用语言、全部目录层与缺失诊断。消息的 `active` 表示同一 `(locale, namespace, key)` 身份的最高优先级版本。`inspection$` 通知目录、语言及诊断变化；诊断清空仅通知检视者，避免应用重新翻译后立即重复记录缺失 key。DevTools 通过显式注入这一结构端口显示 I18n 面板：`getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n })`。只有连接允许变更时才显示诊断清空入口；清空定向到缺失文案表，保留其它设置和语言偏好。
+`await i18n.inspect()` 返回可序列化的 `I18nInspection`：当前语言、可用语言、全部目录层与缺失诊断。消息的 `active` 表示同一 `(locale, namespace, key)` 身份的最高优先级版本。`inspection$` 通知目录、语言及诊断变化；诊断清空仅通知检视者，避免应用重新翻译后立即重复记录缺失 key。DevTools 通过显式注入这一结构端口显示 I18n 面板：`getDevToolsConnector().init(rx, getEntityMetadata, { i18n })`。只有连接允许变更时才显示诊断清空入口；清空定向到缺失文案表，保留其它设置和语言偏好。
 
 本包要求宿主具备完整 `Intl.*`。小程序运行时明确不支持，真机 Intl 探针通过后才可独立解锁。
 

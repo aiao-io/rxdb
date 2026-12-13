@@ -21,7 +21,7 @@ tags: [collaboration, versioning]
 
 ### In Scope
 
-- 分支生命周期：`createBranch()` / `switchBranch()` / `removeBranch()` 与 `RxDBBranch` 树形结构管理
+- 分支生命周期：`createBranch()` / `switchBranch()` / `removeBranch()` 与 `AiaoRxBranch` 树形结构管理
 - 分支切换时按外键依赖的拓扑排序处理实体
 - 分支合并：按源分支分叉以来的有效变更单向应用到目标分支；覆盖预览契约见 [US-312](US-312-branch-compare-merge-preview.md)，不按时间戳裁决分支内容
 - 变更压缩：`compactChanges()` — INSERT→DELETE 丢弃，INSERT→UPDATE\* 合并
@@ -46,7 +46,7 @@ tags: [collaboration, versioning]
 | 5   | 执行 push 同步                    | 压缩变更                        | INSERT→DELETE 丢弃，INSERT→UPDATE\* 合并                                                     | ✅   |
 | 6   | 执行 pull 同步                    | 拉取远程变更                    | `pullChanges(sinceId)` 增量拉取并合并                                                        | ✅   |
 | 7   | 实体被删除                        | 调用 `restoreEntity(entityKey)` | 恢复到删除前状态                                                                             | ✅   |
-| 8   | `RxDBBranch` 树形结构             | 管理分支                        | 支持创建/切换/删除操作                                                                       | ✅   |
+| 8   | `AiaoRxBranch` 树形结构           | 管理分支                        | 支持创建/切换/删除操作                                                                       | ✅   |
 
 ## 技术笔记
 

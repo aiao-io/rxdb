@@ -77,7 +77,7 @@ DockLayoutStore
 - `remote-web` 仍只能加载登记表中的精确 HTTPS Origin；拖入 Dock 只能传递 appId，绝不能把任意 URL 变成桌面应用。
 - `bundled-html` 只接受构建产物里的相对入口；同源 iframe 可使用 pointer lock 等游戏能力，但不能被描述为安全沙箱。
 - Dock 布局只保存固定关系，不保存窗口实例；窗口跨刷新恢复仍是独立故事。
-- `DesktopAppContext` 必须实例绑定并做能力校验；不能把 `FileSystem`、RxDB repository、OPFS handle 或父页面 DOM 直接交给 remote-web。
+- `DesktopAppContext` 必须实例绑定并做能力校验；不能把 `FileSystem`、AiaoRX repository、OPFS handle 或父页面 DOM 直接交给 remote-web。
 - 所有用户偏好读取都要经过 schema 校验；缺失、重复、未知 appId 只能被清理，不能让 Dock 生成重复图标或阻止桌面启动。
 - 已有库里的 `/Applications` 是旧的手写种子：升级要补齐缺的预装包、补上 appId，不覆盖用户自己的文件；这是 D-07「已有的库不会被覆盖」对 `.app` 包的例外（D-17）。
 - 终端里的删除发生在 Vivari 虚拟机的文件系统副本里，终端侧保护要选定机制（只读挂载 / shell 补丁 / 回写时撤销），AC 只约束结果。

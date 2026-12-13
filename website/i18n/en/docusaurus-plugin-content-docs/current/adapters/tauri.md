@@ -4,7 +4,7 @@
 
 ## Positioning
 
-From npm, this package is **only the WebView side**: `createTauriHostTransport` is a pipe connecting `invoke` / `listen` to the protocol, plus `RxDBAdapterTauri` the adapter itself (with JSON tag codec). The `rusqlite` host that actually opens the database on the other end of the pipe is a Rust crate shipped with the app binary — npm cannot install it.
+From npm, this package is **only the WebView side**: `createTauriHostTransport` is a pipe connecting `invoke` / `listen` to the protocol, plus `AiaoRxAdapterTauri` the adapter itself (with JSON tag codec). The `rusqlite` host that actually opens the database on the other end of the pipe is a Rust crate shipped with the app binary — npm cannot install it.
 
 The protocol, renderer client, storage union, and error types **share one implementation with the Electron side** (in `@aiao/rx-adapter-sqlite-core/desktop-host`); the only difference is whether the privileged side is Rust or `node:sqlite`. Queries, transactions, and branch switching all come from `@aiao/rx-adapter-sqlite-core`, with the same semantics as wa-sqlite / sqlite-wasm.
 
@@ -75,31 +75,31 @@ Key points:
 ## WebView side: use it like any other adapter
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { createTauriHostTransport, AiaoRxAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 
 const transport = createTauriHostTransport({ invoke, listen, target: getCurrentWebviewWindow().label });
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: TAURI_ADAPTER_NAME } }
 });
 
-rxdb.adapter(TAURI_ADAPTER_NAME, async database => new RxDBAdapterTauri(database, { transport }));
-rxdb.init();
-await rxdb.connect(TAURI_ADAPTER_NAME);
+rx.adapter(TAURI_ADAPTER_NAME, async database => new AiaoRxAdapterTauri(database, { transport }));
+rx.init();
+await rx.connect(TAURI_ADAPTER_NAME);
 
 // Return the connection to the host when the component/window is destroyed, otherwise the session is only reclaimed at process exit.
-await rxdb.disconnectAll();
+await rx.disconnectAll();
 ```
 
 Key points:
 
-- `invoke` / `listen` are injected by the caller rather than imported from `@tauri-apps/api` by this package: doing that would pin a runtime dependency that only exists inside Tauri into the package's dependency graph, and this package could never load in a browser test environment again. Correspondingly, `RxDBAdapterTauri`'s `transport` is **required** — Tauri has no preload layer injecting a global bridge, so there is no "omit it and look it up on a global key" shape.
+- `invoke` / `listen` are injected by the caller rather than imported from `@tauri-apps/api` by this package: doing that would pin a runtime dependency that only exists inside Tauri into the package's dependency graph, and this package could never load in a browser test environment again. Correspondingly, `AiaoRxAdapterTauri`'s `transport` is **required** — Tauri has no preload layer injecting a global bridge, so there is no "omit it and look it up on a global key" shape.
 - `target` is **required**; it is the other half of directed delivery: the host uses `emit_to(owner)` to send change events only to the window that opened the session, but tauri matches unconditionally when the listener's target is `Any` — and `listen()`'s default is exactly `Any` — so a receiver registering without a target lets any webview that can call `listen` receive every window's sessionId, database name, and table name. Injecting `getCurrentWebviewWindow().listen` also works: that `listen` carries the window target itself and this field is ignored.
 
 :::tip A logical database name is not a path
@@ -115,7 +115,7 @@ Key points:
 | SQLite single file    | ✅ adapter name `sqlite-tauri`, Rust host ships itself                                  |
 | PGlite data directory | ❌ never supported: PGlite's synchronous file system contract needs a Node main process |
 
-Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. Full-text search is likewise unavailable: `sqlite-tauri` is not in `@aiao/rx-plugin-search`'s allowlist, and `createRxDatabase` throws `SearchUnsupportedAdapterError`. Error codes are **shared verbatim with the Electron side** (`RxDBAdapterDesktopErrorCode`, defined in `@aiao/rx-adapter-sqlite-core/desktop-host`); program branches should read `error.code`, never match message text.
+Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. Full-text search is likewise unavailable: `sqlite-tauri` is not in `@aiao/rx-plugin-search`'s allowlist, and `createRxDatabase` throws `SearchUnsupportedAdapterError`. Error codes are **shared verbatim with the Electron side** (`AiaoRxAdapterDesktopErrorCode`, defined in `@aiao/rx-adapter-sqlite-core/desktop-host`); program branches should read `error.code`, never match message text.
 
 ## DevTools debug window
 

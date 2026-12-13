@@ -124,11 +124,11 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 - 变更请求的地址是 `/changes` 与 `/changes/:id`。选中的变更请求与路由参数双向同步（`client/pr-view.ts` 的 `PullRequestView.selected`），详情里的页签不进地址。在线成员的「正在查看」（`controller.trackPresence()`）照旧，在线成员留在变更请求页的页眉（D-26）。
 - 工作台不进地址：服务端的工作区维度保留，部署里固定一个工作区（`admin_workspaces` 的一行，`team_id` × `app_id`），守卫取部署里唯一的那个工作区；离线时取此设备本机记录里该身份进入过的那一个。旧地址 `/s/〈空间标识〉/<段>` 只取段名、查询参数与片段，空间标识不再解析，`parseSpacePath()` 只为重定向保留。一个部署里多出的工作区不处理（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 6 项、[C13](../../collaboration-contract.md#多出的工作区)「多出的工作区」）：遗留的多余工作区由部署方自行清理，客户端照旧按团队标识与应用标识的顺序取第一个，旧地址里的工作台标识照旧忽略，不为此另做部署预检拒绝或「标识不符」的说明页。分支不进地址：恢复的是工作台库里当前激活的分支，它持久在库里、各标签页共用（C08）。
 - 守卫顺序：全站登录门禁（三端 `shell/auth-gate.ts` 的 `requireLogin`）之后是工作台守卫（由空间守卫改成，三端同名），只挂在工作台路由上，`/local/…` 不经过它。守卫判定能否进入（是否成员、离线时此设备是否完成首次载入、本机副本是否锁定），按结果放行或落到不可进入页；开库不在守卫里做，见下面「换库的先后」。React 用路由 `loader`，Angular 用 `canActivate`，Vue 用路由级 `beforeEnter`。
-- 库的提供：工作台布局把注入的库换成工作台的本机库，`/local/…` 的布局提供本机数据的库。React 嵌套 `RxDBProvider`；Angular 在路由级 `providers` 重新提供 `RxDB` 与 `Dialog`（原因见 `apps/angular/src/app/pages/space-database.ts` 的注释：不重新提供时对话框读到根注入器里的库）；Vue 在包裹组件里 `provideRxDB`。
+- 库的提供：工作台布局把注入的库换成工作台的本机库，`/local/…` 的布局提供本机数据的库。React 嵌套 `AiaoRxProvider`；Angular 在路由级 `providers` 重新提供 `AiaoRx` 与 `Dialog`（原因见 `apps/angular/src/app/pages/space-database.ts` 的注释：不重新提供时对话框读到根注入器里的库）；Vue 在包裹组件里 `provideAiaoRx`。
 - 换库的先后：在工作台与本机数据之间往返时，原页面先卸载，再关原库，然后开新库（现有约定「编辑界面先卸载，之后才切分支或关库」）。React 的 `loader` 早于旧页面卸载运行，所以守卫只做判定，开库放在布局挂载时。
 - 工作台布局以库实例为键重建页面出口：重新打开工作台的本机库（ADMIN-US-236 的重新载入）之后，出口里的页面整体卸载再挂上，不留旧库的引用。ADMIN-US-249 在键里加上当前平台分支，ADMIN-US-250 的跟随与 ADMIN-US-236 的修复都依赖这一点。
 - 工作台布局在挂载前把 `createTeamDatabase`、`importAnonymous`、`labels` 登记给 ADMIN-US-227 的内核，`signIn` 回到当前的工作台地址；外壳根组件不导入团队库工厂。首屏：工作台路由进入时动态加载内核；`/local/…` 与登录页不加载内核，ADMIN-US-227 的首屏约束改按 `/local/…` 判定。
-- 侧栏在布局的 Provider 之外渲染：工作台路由下按路由清单与内核的授权快照生成工作台菜单，不读 `useRxDB()`；`/local/…` 下是本机数据的菜单。命令面板的记录搜索来源（三端 `shell/record-search.ts`）查的是本机数据的库，只在 `/local/…` 下登记；工作台的搜索归 ADMIN-US-247。
+- 侧栏在布局的 Provider 之外渲染：工作台路由下按路由清单与内核的授权快照生成工作台菜单，不读 `useAiaoRx()`；`/local/…` 下是本机数据的菜单。命令面板的记录搜索来源（三端 `shell/record-search.ts`）查的是本机数据的库，只在 `/local/…` 下登记；工作台的搜索归 ADMIN-US-247。
 - 外壳页签按地址持久化（平台 `tabs-store.ts`，存储键是 `<前缀>.tabs`，不含用户标识；偏好可选会话级或本机）。页签标题由平台按地址取菜单项的名称（`layout/menu.ts` 的 `menuTitleOf()`），不含变更请求标题。
 - 页签随账号隔离：页签栏是设备共用的（前缀 `aiao.workbench` 按设备共用，ADMIN-US-222），工作台地址里可能有变更请求标识与记录筛选。三端外壳在会话层报告身份变化（退出账号，或登录为另一个用户）时，经外壳的关闭页签接口关掉工作台路由（站点根与路由清单里的段）的全部页签，`/local/…` 的页签不动（同一组地址、内容按账号隔离）；判定由 `closeSpaceTabs()` 改写。同一账号重新登录后不恢复这些页签，登录后到工作台的首页。
 

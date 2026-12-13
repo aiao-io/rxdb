@@ -34,7 +34,7 @@ INVEST 检查清单:
 1. [`getRepositoriesToSync`](../../../packages/rx-plugin-sync/src/bulk-sync.ts) 按 `config.entities` 的顺序列出仓库，`bulkSync` 默认顺序逐个推：
 
    ```ts
-   for (const EntityClass of rxdb.config.entities) {
+   for (const EntityClass of rx.config.entities) {
    ```
 
 2. 单个仓库推送默认 `includeRelated: true`，[`pushWithCascade`](../../../packages/rx-plugin-sync/src/push-repository.ts) 只沿 `requiredBy` 收子仓：
@@ -74,7 +74,7 @@ INVEST 检查清单:
 
    [`SchemaManager`](../../../packages/rx/src/schema/SchemaManager.ts) 生成中间表时就为此改读 `relationMap`：「关系声明在父类上时，子类的 relations 是空的」。关系声明在父类上、或只用 `foreignKeys` 声明的外键，都不会成为依赖边，排序照样出错（读代码得出，未实测）。
 
-7. 系统表也被当成推送目标。库级配置为 `SyncType.Full` 时，`getRepositoriesToSync` 不排除系统实体；下面 US-038 的复现里，`push()` 的 `failures` 列出了 `RxDBBranch`、`RxDBChange`、`RxDBSync` 等系统表。
+7. 系统表也被当成推送目标。库级配置为 `SyncType.Full` 时，`getRepositoriesToSync` 不排除系统实体；下面 US-038 的复现里，`push()` 的 `failures` 列出了 `AiaoRxBranch`、`AiaoRxChange`、`AiaoRxSync` 等系统表。
 
 复验方式（实测，用例未入库）：在本 checkout 的 Supabase 测试栈（`rx-adapter-supabase:test-env`）上声明两个映射到 shop 表的实体：`User`（`shop.user`）与 `Order`（`shop."order"`，`owner` 为 MANY_TO_ONE → `User`，远端有 `order_ownerId_fkey`）。本地先存一个 User，再存一条引用它的 Order，调 `syncManager.push()`：
 
@@ -103,19 +103,19 @@ INVEST 检查清单:
 
 ## 验收标准
 
-| #   | 前置条件                                                                                                         | 操作                                                    | 预期结果                                                                                 | 状态 |
-| --- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---- |
-| 1   | 实体声明为 `[Order, User]`（Order MANY_TO_ONE → User）；本地新建 User 与引用它的 Order，都未推送                 | `syncManager.push()`                                    | 远端两行都在；无被拒；本地 Order 保留，源变更拿到 `remoteId`                             | ✅   |
-| 2   | 三层模型声明为 `[OrderItem, Order, User]`；三层同批新建                                                          | `push()`                                                | 三行都到远端，无被拒                                                                     | ✅   |
-| 3   | 实体声明为 `[Order, User]`；远端已有 User1 与它的 Order1；本地删除 Order1、User1，并新建 User2 与引用它的 Order2 | `push()`                                                | 远端只剩 User2 与 Order2；四条变更都被接受，无 23503                                     | ✅   |
-| 4   | 本地新建 User 与引用它的 Order，都未推送                                                                         | `push()` 带 `repositoryFilter`，依次点名 Order、User    | 同 AC#1                                                                                  | ✅   |
-| 5   | 本地新建 User 与引用它的 Order，都未推送                                                                         | 只推子仓：`syncManager.pushRepository('shop', 'Order')` | User 与 Order 都被推上去，User 在前；Order 被接受，无被拒                                | ✅   |
-| 6   | 实体声明为 `[User, Order]`；本地新建 User 与引用它的 Order                                                       | `push()`                                                | 返回 `pushed: 2, rejected: 0`                                                            | ✅   |
-| 7   | 远端的父行已被别的客户端删除；本地新建引用它的子行                                                               | `push()`                                                | 子行仍以 `dependency` 被拒并对齐本地（US-218 语义不变）                                  | ✅   |
-| 8   | 外键关系声明在父类上，子类实体声明在被引用实体之前；同批新建                                                     | `push()`                                                | 被引用的行先到远端，无被拒                                                               | ✅   |
-| 9   | 实体 A 只用实体级 `foreignKeys` 引用实体 B，A 声明在前；同批新建                                                 | `push()`                                                | B 的行先到远端，无被拒                                                                   | ✅   |
-| 10  | 目标仓推送成功，同一次级联里的关联仓推送失败                                                                     | `push()`                                                | 关联仓出现在 `failures` 里；`failed` 与各计数满足 `originalCount` 等式                   | ✅   |
-| 11  | 库级 `SyncType.Full`，注册了业务实体                                                                             | `push()`                                                | 结果、`failures` 与仓库事件里都不出现系统表（`RxDBBranch`、`RxDBChange`、`RxDBSync` 等） | ✅   |
+| #   | 前置条件                                                                                                         | 操作                                                    | 预期结果                                                                                       | 状态 |
+| --- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---- |
+| 1   | 实体声明为 `[Order, User]`（Order MANY_TO_ONE → User）；本地新建 User 与引用它的 Order，都未推送                 | `syncManager.push()`                                    | 远端两行都在；无被拒；本地 Order 保留，源变更拿到 `remoteId`                                   | ✅   |
+| 2   | 三层模型声明为 `[OrderItem, Order, User]`；三层同批新建                                                          | `push()`                                                | 三行都到远端，无被拒                                                                           | ✅   |
+| 3   | 实体声明为 `[Order, User]`；远端已有 User1 与它的 Order1；本地删除 Order1、User1，并新建 User2 与引用它的 Order2 | `push()`                                                | 远端只剩 User2 与 Order2；四条变更都被接受，无 23503                                           | ✅   |
+| 4   | 本地新建 User 与引用它的 Order，都未推送                                                                         | `push()` 带 `repositoryFilter`，依次点名 Order、User    | 同 AC#1                                                                                        | ✅   |
+| 5   | 本地新建 User 与引用它的 Order，都未推送                                                                         | 只推子仓：`syncManager.pushRepository('shop', 'Order')` | User 与 Order 都被推上去，User 在前；Order 被接受，无被拒                                      | ✅   |
+| 6   | 实体声明为 `[User, Order]`；本地新建 User 与引用它的 Order                                                       | `push()`                                                | 返回 `pushed: 2, rejected: 0`                                                                  | ✅   |
+| 7   | 远端的父行已被别的客户端删除；本地新建引用它的子行                                                               | `push()`                                                | 子行仍以 `dependency` 被拒并对齐本地（US-218 语义不变）                                        | ✅   |
+| 8   | 外键关系声明在父类上，子类实体声明在被引用实体之前；同批新建                                                     | `push()`                                                | 被引用的行先到远端，无被拒                                                                     | ✅   |
+| 9   | 实体 A 只用实体级 `foreignKeys` 引用实体 B，A 声明在前；同批新建                                                 | `push()`                                                | B 的行先到远端，无被拒                                                                         | ✅   |
+| 10  | 目标仓推送成功，同一次级联里的关联仓推送失败                                                                     | `push()`                                                | 关联仓出现在 `failures` 里；`failed` 与各计数满足 `originalCount` 等式                         | ✅   |
+| 11  | 库级 `SyncType.Full`，注册了业务实体                                                                             | `push()`                                                | 结果、`failures` 与仓库事件里都不出现系统表（`AiaoRxBranch`、`AiaoRxChange`、`AiaoRxSync` 等） | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -136,7 +136,7 @@ INVEST 检查清单:
 - 只按父在前排序不够：`pushRepository(User)` 的级联 `{User, Post}` 不含 Post 的其他父仓（如 Category），Post 引用新建的 Category 行时照样会撞外键。
 - 单仓推送取连通分量，而不是只收父仓：提交会把每个仓库的水位线推过它的全部待推变更（`maxPlanChangeId`），带进来的父仓的待推 DELETE 又需要它的其他子仓先删。
 - `bulkSync`：`'push'` 先按逐仓老路的口径逐个过资格判定（实体不存在、`none`、开关关着记失败，没有推送能力的记推了 0 条的成功），有资格的交给一次 `runCascade`（`pushRepositories`），再映射回 `BulkSyncResult.results`，返回形状不变。点名的在前；`includeRelated` 带进来的关联仓各占一条排在后面，按同步类型或开关跳过的关联仓不列出。失败项也带 `result`，没推上去的条数照样进汇总。`concurrent` 对 `'push'` 不再生效。
-- `'sync'` 仍逐仓「先拉后推」：每个仓库的推送已经取连通分量，跨仓顺序同样正确。改成「全部拉完再统一推送」要重做拉取失败时跳过推送、两段进度合并成 `RxDBPartialSyncError` 与事件序列，不在本故事的验收里。
+- `'sync'` 仍逐仓「先拉后推」：每个仓库的推送已经取连通分量，跨仓顺序同样正确。改成「全部拉完再统一推送」要重做拉取失败时跳过推送、两段进度合并成 `AiaoRxPartialSyncError` 与事件序列，不在本故事的验收里。
 - 系统表的排除口径参照 `sync-listeners` 的 `consumerEntities`。
 - 事件：`'push'` 给每个点名的仓库开头发一次 `push` 方向的 begin，全部提交之后发一次 complete 或 error，历史插件靠 complete 重算待推数；不再套 `sync` 方向的那一层。带进来的关联仓不发事件，与单仓级联同口径。
 - `PushInFlightSession`：一次 `push()` 里同一仓库只规划、只认领一次（`runCascade` 的节点表按仓库键去重）。

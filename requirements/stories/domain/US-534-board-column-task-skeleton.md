@@ -121,7 +121,7 @@ Board / Column / 跨列移动产品，看板需要自己的三个实体；同一
 确认后通过 `adapter.transaction(executor => ...)` 重读目标及全部依赖行，比较已确认的 ID 集合；
 任何变化都退出并重新确认，不在事务里等待用户。集合不变才通过 `executor.getRepository()`
 依次删除关联、任务、列、标签定义、板；删列保留板级标签定义。任务删除同样先清 `task_label`。
-所有实体变更走 executor 仓储并保留 `RxDBChange`，权限在进入受信 executor 前用公开
+所有实体变更走 executor 仓储并保留 `AiaoRxChange`，权限在进入受信 executor 前用公开
 `assertEntityOperationAllowed` 检查各实体的删除操作；中途失败回滚整个删除动作。子先父后的删除顺序
 既满足非空外键的 `RESTRICT`，也让撤销能按原 ID 插回：撤销按变更 id 降序生成插入
 （[`get_switch_version_actions`](../../../packages/rx-plugin-history/src/switch-branch-actions.ts)），

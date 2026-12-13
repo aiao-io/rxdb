@@ -4,7 +4,7 @@
 
 ## Two adapter families and how to choose
 
-This package provides two sibling adapters that can be **registered on the same `RxDB` instance at the same time** (different names, different protocols):
+This package provides two sibling adapters that can be **registered on the same `AiaoRx` instance at the same time** (different names, different protocols):
 
 | adapter name      | on-disk shape            | privileged-side engine        | entry                                                   |
 | ----------------- | ------------------------ | ----------------------------- | ------------------------------------------------------- |
@@ -119,22 +119,22 @@ contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
 ### 3. Renderer: use it like any other adapter
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { ELECTRON_ADAPTER_NAME, AiaoRxAdapterElectron } from '@aiao/rx-adapter-electron';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: ELECTRON_ADAPTER_NAME } }
 });
 
 // No transport passed: the adapter looks up the preload-exposed bridge on the global key itself.
-rxdb.adapter(ELECTRON_ADAPTER_NAME, async database => new RxDBAdapterElectron(database));
-rxdb.init();
-await rxdb.connect(ELECTRON_ADAPTER_NAME);
+rx.adapter(ELECTRON_ADAPTER_NAME, async database => new AiaoRxAdapterElectron(database));
+rx.init();
+await rx.connect(ELECTRON_ADAPTER_NAME);
 
 // Return the connection to the host when the component/window is destroyed, otherwise the session is only reclaimed on window 'destroyed'.
-await rxdb.disconnectAll();
+await rx.disconnectAll();
 ```
 
 ### Switching to PGlite
@@ -142,11 +142,11 @@ await rxdb.disconnectAll();
 On the renderer side only two names change; everything else is verbatim — the transport, preload, and error contract are shared by both families:
 
 ```typescript
-import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
+import { ELECTRON_PGLITE_ADAPTER_NAME, AiaoRxAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
 
-rxdb.adapter(
+rx.adapter(
   ELECTRON_PGLITE_ADAPTER_NAME,
-  async database => new RxDBAdapterElectronPGlite(database, { dataDirectoryName: 'demo-pgdata' })
+  async database => new AiaoRxAdapterElectronPGlite(database, { dataDirectoryName: 'demo-pgdata' })
 );
 ```
 
@@ -197,10 +197,10 @@ Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` wit
 Desktop file storage and the desktop database belong to one backup domain and use **the same host channel**: the file host is `createElectronFileHost`, exported from the `/host` entry, with no new preload method. Usage is documented in [rx-plugin-storage docs](/plugins/rx-plugin-storage/README.md):
 
 ```typescript
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
-rxdb.use(rxDBPluginStorage, {
+rx.use(aiaoRxPluginStorage, {
   rootDir: 'files',
   filesystem: createDesktopStorageFilesystem()
 });

@@ -38,10 +38,10 @@ pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app',
   context: { userId: 'current-user' },
   entities: [],
@@ -51,17 +51,17 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter(
+rx.adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'IDBBatchAtomicVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
     })
 );
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 ```
 
 ## VFS 选项
@@ -91,7 +91,7 @@ Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下�
 ```typescript
 const worker = new Worker(new URL('./wa-sqlite.worker.js', import.meta.url), { type: 'module' });
 
-new RxDBAdapterWaSqlite(db, {
+new AiaoRxAdapterWaSqlite(db, {
   vfs: 'OPFSCoopSyncVFS',
   async: false,
   worker: true,

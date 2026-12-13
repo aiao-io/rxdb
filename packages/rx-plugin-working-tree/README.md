@@ -49,11 +49,11 @@ AiaoRX 本地工作树与提交历史插件：把「未提交的改动」与「�
 ## 使用方式
 
 ```ts
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← 必须在 connect() 之前
 await db.connect('sqlite-wasm');
 
 await db.workingTree.enable(); // 既有库上是一次迁移，新库上是一次幂等确认
@@ -75,7 +75,7 @@ if (!result.ok) {
 }
 ```
 
-**`use()` 必须排在 `connect()` 之前。** 本插件声明 `system`（`RxDBSystemContribution`），
+**`use()` 必须排在 `connect()` 之前。** 本插件声明 `system`（`AiaoRxSystemContribution`），
 宿主要在建表之前读走它的实体、初始行与迁移；`connect()` 之后再 `use()` 已经赶不上建表，
 核心会当场抛错而不是静默跳过。
 
@@ -85,10 +85,10 @@ if (!result.ok) {
 是 `undefined`——core 不做 fallback 兜底。
 
 ```ts
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 
-db.use(rxDBPluginWorkingTree);
-db.use(rxDBPluginHistory);
+db.use(aiaoRxPluginWorkingTree);
+db.use(aiaoRxPluginHistory);
 ```
 
 `db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来：装了本包才存在这个入口，
@@ -134,7 +134,7 @@ function acceptUpload(body: { readonly commits: readonly unknown[] }) {
 **没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
 
 ```
-这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
+这个数据库启用了当前进程未认领的 AiaoRX 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
   - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
 ```
 

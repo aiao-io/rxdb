@@ -45,8 +45,8 @@ PGlite 自带的 `dumpDataDir()` / `loadDataDir` 在仓内也没有调用方，�
 本故事只认领数据库快照与恢复。`rx-plugin-storage` 管理的外置文件内容不属于数据库归档；
 调用方必须能识别该限制，不能在外置文件未备份时报告“完整应用备份成功”。
 
-加密库的认证域由 [`RxDBAdapterPGlite.#initEncryption()`](../../../packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts)
-传入 `rxdb.config.dbName`，[`buildAAD()`](../../../packages/rx-adapter-encrypted/src/envelope.ts)
+加密库的认证域由 [`AiaoRxAdapterPGlite.#initEncryption()`](../../../packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts)
+传入 `rx.config.dbName`，[`buildAAD()`](../../../packages/rx-adapter-encrypted/src/envelope.ts)
 将数据库认证域纳入认证数据。因此，移动存储位置与更改加密身份是不同操作，首版只支持前者。
 
 ## 交付阶段
@@ -117,7 +117,7 @@ AC#1～14 是公共契约，从阶段 A 起执行，后续每个新增支持组�
 
 ### 加密与兼容性
 
-加密库允许更换设备或物理存储位置，但必须保留原数据库认证域（当前为 `rxdb.config.dbName`）及实体身份。
+加密库允许更换设备或物理存储位置，但必须保留原数据库认证域（当前为 `rx.config.dbName`）及实体身份。
 认证域写入归档元数据，并在恢复前匹配；不匹配时拒绝。保留 `rxdb_db_keyring` 的 salt、kid、KDF 标识、verifier 等非秘密元数据。
 备份和恢复不要求解锁，恢复库默认保持锁定；缺少或错误的密钥只导致解锁失败，不改变已恢复的密文。
 
@@ -179,7 +179,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 - AC#12：竞争实例以同页面的第二个 AiaoRX 实例代表。独占依赖 Web Locks 与 IndexedDB 标记，两者都按 origin 生效，与请求来自哪个
   标签页无关；浏览器里没有跨进程访问同一 IndexedDB 的路径。
 - AC#14（保留已由阶段 C 关闭）：`scope: { database: 'included', externalFiles: 'excluded' }` 是库级常量，写入结果与 manifest 并在往返测试中断言；
-  README 与 `RxDBBackupResult` 的 TSDoc 说明外置文件须另行备份。没有在启用 `rx-plugin-storage` 的库上实跑一遍。
+  README 与 `AiaoRxBackupResult` 的 TSDoc 说明外置文件须另行备份。没有在启用 `rx-plugin-storage` 的库上实跑一遍。
 
 阶段 B 的验收记录（公共契约写成 `packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-*.suite.ts` 五个共享套件，
 四个 adapter 各自的 `src/__tests__/backup/*-backup.spec.ts` 与 sqlite-core 自己的 memdb 后端逐一接入，Chromium 真浏览器）：
@@ -232,7 +232,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   不到库增量的一半。SQLite 两个 host 共用 `shared-backup-memory.suite.ts`；PGlite 见 `electron-pglite-backup-memory.spec.ts`。
   内存用例在 vitest 的独立 project 里文件串行、排在其余用例之后（`packages/rx-adapter-electron/vite.config.mts`）：
   与别的文件并行时系统内存压力会改变 RSS 的回收时机，读数不可复现。
-- AC#14：`packages/rx-plugin-storage/src/__tests__/database-backup-scope.spec.ts` 在真实的桌面组合上跑（`RxDBAdapterElectron` →
+- AC#14：`packages/rx-plugin-storage/src/__tests__/database-backup-scope.spec.ts` 在真实的桌面组合上跑（`AiaoRxAdapterElectron` →
   `node:sqlite` host，文件经桌面文件 host 落在同一工作区的 `rx-files/`）：备份结果与 manifest 的 `scope` 声明外置文件未包含，
   归档条目里没有文件内容，恢复到新位置后库里的引用还在、文件本体不在。三个 adapter 的 README 写明文件须另行备份。
 - AC#16：两个 SQLite host 都以 WAL 打开库文件，共享套件的「关掉自动 checkpoint、提交、备份、确认日志里仍有帧」在桌面上实跑，
@@ -313,7 +313,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 
 ### 阶段 C 冻结结论
 
-- **SQLite host 复用阶段 B 的逻辑转储**：renderer 侧的 `RxDBAdapterSqliteBase` 经桌面协议 v2 在 host 上执行同一套只读事务与分页 SQL，
+- **SQLite host 复用阶段 B 的逻辑转储**：renderer 侧的 `AiaoRxAdapterSqliteBase` 经桌面协议 v2 在 host 上执行同一套只读事务与分页 SQL，
   恢复前先由 `connectDesktopRestoreTarget` 让本连接取得 SQLite 的文件级独占锁，持有到恢复完成或失败清理结束。协议 v2 为恢复新增 `mute`；
   通道失败在恢复中归为 `io_error`，不与归档损坏混淆。Electron host 开着 defensive，含虚表的库备份与恢复都报 `unsupported_combination`；
   Tauri 的 Rust host 不开，FTS5 照常往返。
@@ -332,7 +332,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   PGlite 探针是一个完整的内存 PGlite 实例，关掉之后 WASM 堆何时还给操作系统取决于 GC 与内核，与操作是否叠在一起不确定，
   所以操作本身在探针被桩掉的 host 上量，探针单独量；最坏情况按两者之和计（备份 1536、恢复 1792）。
 
-- **支持矩阵（阶段 C）**：只承诺同一 adapter、同一 AiaoRX 版本线的组合：system schema / change-codec 版本取 `RX_SYSTEM_SCHEMA_VERSION` / `RX_CHANGE_CODEC_VERSION` 的当前值（manifest 按相等比较，低版本客户端产出的归档恢复时报 `incompatible_archive`，见 [`backup-manifest.ts`](../../../packages/rx/src/backup/backup-manifest.ts) 的 `assertRxDBBackupCompatible`），归档格式 1、桌面协议 2（`DESKTOP_HOST_PROTOCOL_VERSION`）。
+- **支持矩阵（阶段 C）**：只承诺同一 adapter、同一 AiaoRX 版本线的组合：system schema / change-codec 版本取 `RX_SYSTEM_SCHEMA_VERSION` / `RX_CHANGE_CODEC_VERSION` 的当前值（manifest 按相等比较，低版本客户端产出的归档恢复时报 `incompatible_archive`，见 [`backup-manifest.ts`](../../../packages/rx/src/backup/backup-manifest.ts) 的 `assertAiaoRxBackupCompatible`），归档格式 1、桌面协议 2（`DESKTOP_HOST_PROTOCOL_VERSION`）。
 
   | adapter           | 源 / 目标存储                | 运行环境                                   | 引擎 / 必需扩展                                          | 跨 OS                                     |
   | ----------------- | ---------------------------- | ------------------------------------------ | -------------------------------------------------------- | ----------------------------------------- |

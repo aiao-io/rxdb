@@ -15,20 +15,20 @@ pnpm add @aiao/rx-plugin-working-tree
 ## 用法
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginReplay } from '@aiao/rx-plugin-replay';
 
-// 录制库工厂：返回另一个 RxDB，不要返回被录的应用库
+// 录制库工厂：返回另一个 AiaoRx，不要返回被录的应用库
 const createRecordingDb = entities =>
-  new RxDB({
+  new AiaoRx({
     dbName: 'my-app-replay',
     entities: [...entities],
     multiInstance: false,
     sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-  }).adapter('sqlite-wasm', async db => new RxDBAdapterSqlite(db, sqliteOptions));
+  }).adapter('sqlite-wasm', async db => new AiaoRxAdapterSqlite(db, sqliteOptions));
 
-db.use(rxDBPluginReplay, {
+db.use(aiaoRxPluginReplay, {
   createRecordingDb,
   limits: { sessionBytes: 16 * 1024 * 1024, storeBytes: 128 * 1024 * 1024 },
   record: { maskTextSelector: '.secret' }
@@ -43,7 +43,7 @@ const sessions = await db.replay.listSessions(); // 状态 / 事件数 / 体积
 const events = await db.replay.readEvents(sessionId);
 ```
 
-录制库工厂在每个连接纪元里只调用一次，时机是第一次需要存储时。返回的库如果还没 `init()`，插件会先替它 `init()`，再 `connect()`，作用域释放时一并 `destroy()`。工厂抛错或返回的库连不上时，插件抛 `RxDBReplayError('recording_db_unavailable')`，下一次调用会重新调用工厂。
+录制库工厂在每个连接纪元里只调用一次，时机是第一次需要存储时。返回的库如果还没 `init()`，插件会先替它 `init()`，再 `connect()`，作用域释放时一并 `destroy()`。工厂抛错或返回的库连不上时，插件抛 `AiaoRxReplayError('recording_db_unavailable')`，下一次调用会重新调用工厂。
 
 `db.replay` 是 `ReplayManager`，成员如下：
 
@@ -61,7 +61,7 @@ const events = await db.replay.readEvents(sessionId);
 | 选项                  | 默认    | 超出时                                                                           |
 | --------------------- | ------- | -------------------------------------------------------------------------------- |
 | `limits.sessionBytes` | 16 MiB  | 该会话停录，写一条 `truncated` 标记（`session_limit`），会话状态变为 `truncated` |
-| `limits.storeBytes`   | 128 MiB | `start()` 抛 `RxDBReplayError('store_limit')`                                    |
+| `limits.storeBytes`   | 128 MiB | `start()` 抛 `AiaoRxReplayError('store_limit')`                                  |
 
 插件**绝不自动删除**旧录像，释放空间只能调用 `deleteSession()`。
 
@@ -102,7 +102,7 @@ const events = await db.replay.readEvents(sessionId);
 
 ## 错误
 
-插件的业务错误统一抛 `RxDBReplayError`，请按 `code` 分支处理，不要匹配 `message`。可能的 `code`：
+插件的业务错误统一抛 `AiaoRxReplayError`，请按 `code` 分支处理，不要匹配 `message`。可能的 `code`：
 
 - `no_dom`
 - `already_recording`

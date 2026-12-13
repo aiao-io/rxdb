@@ -61,7 +61,7 @@ tags: [library, local-first, search, pagination, preview, performance]
 
 ## 技术笔记
 
-原问题包括作品页缺少检索/分页、整页预览和冷启动恢复遍历所有 ready 原图。实现使用本仓 RxDB 原生 where/orderBy/limit/offset/count；全库 metadata、当前页和视口预览分别管理，不增加 schema 或 packages 改动。`WorkMetadataSession` 保留未知/成功/错误状态，避免把读取失败当作删除；同步捕获继续读取全库事实，失败时不能提交空快照。
+原问题包括作品页缺少检索/分页、整页预览和冷启动恢复遍历所有 ready 原图。实现使用本仓 AiaoRX 原生 where/orderBy/limit/offset/count；全库 metadata、当前页和视口预览分别管理，不增加 schema 或 packages 改动。`WorkMetadataSession` 保留未知/成功/错误状态，避免把读取失败当作删除；同步捕获继续读取全库事实，失败时不能提交空快照。
 
 查询契约 7 项、真实 SQLite/OPFS 浏览器 22 项（含 1,005 条 metadata 压力与 3 项冷启动/只读恢复用例）、会话/指令/metadata/实际根组件呈现测试，以及应用/e2e lint、typecheck 和生产构建均通过。最终生产构建的统一本机 Chrome E2E 为 31/31：原 28 项加新增 3 项，覆盖 50 张真实图片的 IO、末页删除/离线精确下载，以及同文档 50 张 Alice 库→Bob 空库→Alice 原库的切换。不是 1,000 张原图 UI 实测，不承诺毫秒指标。
 

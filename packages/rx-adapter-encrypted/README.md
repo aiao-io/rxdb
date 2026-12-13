@@ -23,8 +23,8 @@ Not needed for Supabase or remote-only adapters.
 ## Quickstart
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 @Entity({
   name: 'User',
@@ -39,17 +39,17 @@ class User extends EntityBase {
   email!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app.db',
   context: { userId: 'current-user' },
   entities: [User],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
 
-rxdb.adapter('wa-sqlite', async db => new RxDBAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
-await rxdb.connect('wa-sqlite');
+rx.adapter('wa-sqlite', async db => new AiaoRxAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
+await rx.connect('wa-sqlite');
 
-const adapter = await rxdb.getAdapter('wa-sqlite');
+const adapter = await rx.getAdapter('wa-sqlite');
 
 await adapter.encryption.unlock({
   passphrase: 'correct horse battery staple'
@@ -57,7 +57,7 @@ await adapter.encryption.unlock({
   // idleTimeoutMs: 0            // disable auto-lock
 });
 
-await rxdb.entityManager.getRepository(User).create(
+await rx.entityManager.getRepository(User).create(
   new User({
     displayName: 'Ada',
     email: 'ada@example.com' // encrypted at rest

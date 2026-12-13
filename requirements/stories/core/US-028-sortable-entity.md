@@ -34,7 +34,7 @@ tags: [core, sortable, grouping, model, rx-model, tree, demo]
   「新建追加到末尾」「拖放插到两邻之间」三端各写一遍，这部分迁移归 [US-031](US-031-tree-sortable-migration.md)；
   `rx-test` 的 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge` 声明可空的 `sortOrder`，
   后三者建 `(parentId, sortOrder)` 索引。
-- **排序独立于树。** 树实体在 `@aiao/rx-plugin-tree`，`RxDBBranch` 是普通实体；排序放在核心，
+- **排序独立于树。** 树实体在 `@aiao/rx-plugin-tree`，`AiaoRxBranch` 是普通实体；排序放在核心，
   依赖方向是树插件 → 排序模块（见技术笔记「排序模块归属与依赖方向」），扁平列表排序不需要装树插件。
 - 普通实体同样需要手动排序：商品分类的展示优先级、菜单顺序、清单拖拽。按某列分组排序（某分类下的商品、看板列内的卡片）
   与整表排序是同一能力的两种排序域。US-010 的 AC#2/#3 只覆盖树形节点排序，扁平列表由本故事覆盖。
@@ -83,7 +83,7 @@ tags: [core, sortable, grouping, model, rx-model, tree, demo]
   `generateKeyBetween` 对反向入参的自动交换来「修复」脏序列。被移动行自身的旧键不是锚点——把空串或非法键的行拖进两个合法邻居之间是合法写入。
   `@aiao/utils` 导出 `isValidOrderKey`（含小数部分的完整校验；内部 `validateOrderKey` 私有），「非法格式 / 异字母表」都按它判定。
 - **历史数据**：给已有实体启用时，既有表的列不会改成 `NOT NULL`——连接既有库只经
-  [`RxDB.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 补建缺失的表、不改列，SQLite 加 `NOT NULL` 要重建表，
+  [`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 补建缺失的表、不改列，SQLite 加 `NOT NULL` 要重建表，
   迁移的 `up(executor)` 做不到。存量行必须在迁移里由开发者显式回填（按组、按既定顺序 `generateKeysBetween(null, null, n)`）；
   旧表的 DDL 仍可空，同步拉取带入的 NULL 不会被当场拒绝，只在下一次以它为锚点的写入时按「按锚点校验」报错。
   要 DDL 层面的非空只能用新表：阶段 E 的 `Task` 与 [US-031](US-031-tree-sortable-migration.md) 的可排序树实体都另建实体。
@@ -132,11 +132,11 @@ tags: [core, sortable, grouping, model, rx-model, tree, demo]
 
 ### 写边界与并发
 
-- 读锚点 → 算键 → 写入在**同一个主适配器 transaction** 内完成（`RxDBAdapterLocalBase.transaction` 经 `TransactionExecutor`）。
+- 读锚点 → 算键 → 写入在**同一个主适配器 transaction** 内完成（`AiaoRxAdapterLocalBase.transaction` 经 `TransactionExecutor`）。
   同一排序域两次本地并发追加不得读到同一旧尾键；plan 须证明适配器事务对并发写者（含受支持的同库多实例）串行化，不能用组件私有锁代替。
-- `mutations` 本身在 transaction 内执行（`RxDBAdapterSqliteBase.mutations` / `RxDBAdapterPGlite.mutations`）。普通实体的门面
+- `mutations` 本身在 transaction 内执行（`AiaoRxAdapterSqliteBase.mutations` / `AiaoRxAdapterPGlite.mutations`）。普通实体的门面
   `Repository.create` / `update` 走适配器仓库，SQL 在事务外生成、再由 `writeQuery` 为单条语句开事务；`primary$` 只给出
-  `IRepository`，`transaction` 也不在 `IRxDBAdapter` 上。可排序实体的门面写入因此改走主适配器的事务，其余实体路径不变。
+  `IRepository`，`transaction` 也不在 `IAiaoRxAdapter` 上。可排序实体的门面写入因此改走主适配器的事务，其余实体路径不变。
   两个适配器各有一个并发度 1 的 `AsyncQueueExecutor`，单实例内串行；SQLite 同库多连接的冲突写以 BUSY 失败，不产生重复键（推断，未实测）。
 - 首版只支持主适配器能在单个事务内读写的本地后端（SQLite-core 系、PGlite）。remote-only 与 QueryCache 主端的缺键创建、
   重排明确报错，不拿本地缓存子集冒充完整序列。
@@ -348,9 +348,9 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
 - **只读行与移动意图**：`collectReorderedIds` 跳过 `_readonly` 与 `_isAddRow`，且只收 `typeof id === 'string'`。
   序列 `[A, R, B]`（R 只读）里「B 拖到 A 前」与「A 拖到 B 后」给出同一个载荷 `[B, A]`，只读锚点信息丢失；
   最终排列也推不出唯一的最小写集合。这就是首版改用 VTable `source` / `target` 移动意图、并对含只读行的列表整表关手柄的原因。
-- **事务**：`EntityManager.mutations` 路由到主适配器，`RxDBAdapterSqliteBase.mutations` 与
-  `RxDBAdapterPGlite.mutations` 在 transaction 内执行批量变更，core 在其外包一层「读尾键 → `executor.mutations`」；
-  门面 `Repository.create` / `update` 对可排序实体改走 `RxDBAdapterLocalBase.transaction`（见「写边界与并发」）。
+- **事务**：`EntityManager.mutations` 路由到主适配器，`AiaoRxAdapterSqliteBase.mutations` 与
+  `AiaoRxAdapterPGlite.mutations` 在 transaction 内执行批量变更，core 在其外包一层「读尾键 → `executor.mutations`」；
+  门面 `Repository.create` / `update` 对可排序实体改走 `AiaoRxAdapterLocalBase.transaction`（见「写边界与并发」）。
   三端 `EntityList` 的 `#flushPending`（React / Vue 同构）保存旧值并在失败时回滚内存。本故事复用适配器事务，不新建事务机制。
 - **为什么强制非空**：fractional-indexing 的键是字符串，NULL 不是合法键，以 NULL 行做锚点生成不出新键；
   `nullable: false` 让 DDL 直接挡住同步拉取的 NULL 键（场景 11），锚点校验不必再处理 NULL。`build_order_by` 两端都不补

@@ -133,7 +133,7 @@ B / C 的 GitHub 后端先写红测再实现（协议映射与提交三步 API �
 
 - `apps/aiao-vscode/src/workbench/git/github/` — `github-auth.ts`（PKCE / PAT / 会话存储）、`github-api.ts`（fetch 客户端、ETag 缓存、限额）、`github-backend.ts`（`createGitHubBackend` 协议实现）+ 对应 spec
 - `apps/aiao-vscode/deploy/` — `wrangler.toml` 与 Pages Functions：`/redirect` 302 中转、`/api/github-token` 交换（secret 注入）、`/api/github-token/delete` 服务端删 token；`.dev.vars` 为本地 secret，clientId 是公开常量（注册 OAuth App 后填入 `github-service.ts`）
-- `apps/aiao-vscode/src/app/` — 登录入口、「从 GitHub 打开」对话框、目录（RxDB catalog）GitHub 条目
+- `apps/aiao-vscode/src/app/` — 登录入口、「从 GitHub 打开」对话框、目录（AiaoRX catalog）GitHub 条目
 - `apps/aiao-vscode-e2e/` — GitHub 用例（打桩契约 + 公开测试仓库）
 
 ## References

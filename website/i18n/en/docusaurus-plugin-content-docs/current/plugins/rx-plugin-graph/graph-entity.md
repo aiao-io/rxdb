@@ -20,7 +20,7 @@ import { PropertyType } from '@aiao/rx';
 import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
 ```
 
-To actually run graph queries, you also need to register the graph plugin with the `RxDB` runtime.
+To actually run graph queries, you also need to register the graph plugin with the `AiaoRx` runtime.
 
 ## Define a graph entity
 

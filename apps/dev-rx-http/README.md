@@ -104,14 +104,14 @@ US-023 修的就是它。拨回来即当场收敛：重新接通本身就触发�
 2. 客户端给适配器配上 `changeFeed: { url: 'changes' }`，并在写入请求上带自己的 `clientId`。
 
 通知里**永远不带行数据**：广播是发给所有订阅者的，而「这一行该不该给这个人看」只有查询路径答得出来。
-适配器收到通知只调 `rxdb.invalidateRemoteEntity(entity, namespace)`，权威值一律由重跑时的拉取决定。
+适配器收到通知只调 `rx.invalidateRemoteEntity(entity, namespace)`，权威值一律由重跑时的拉取决定。
 
 ### 运行时启停
 
 `changeFeed` 配上就默认接通。要在运行时开关（本 demo 顶栏那个滑块就是这么做的）：
 
 ```ts
-const adapter = await rxdb.getAdapter('http');
+const adapter = await rx.getAdapter('http');
 
 adapter.stopChangeFeed(); // 断开 SSE，并取消待执行的退避重连
 adapter.startChangeFeed(); // 重新接通，`onopen` 即触发一次全量失效

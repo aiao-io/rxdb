@@ -41,7 +41,7 @@ pnpm nx run dev-rx-tauri:dev
 两条路径跑的是**同一份 Angular 代码**，只有本地后端不同：候选表在
 [setup_rx.ts](src/app/setup_rx.ts)，选择器在 [local-backend.ts](src/app/local-backend.ts)，
 按 `window.__TAURI_INTERNALS__` 是否存在判定——Tauri 窗口里用桌面适配器，浏览器预览里用 wa-sqlite。
-适配器名与建库工厂是打包返回的，避免 `provideRxDB` 注册的适配器和 initializer 要连的适配器漂移。
+适配器名与建库工厂是打包返回的，避免 `provideAiaoRx` 注册的适配器和 initializer 要连的适配器漂移。
 
 这两个文件都是**应用代码**，不是框架 API：判定只有二十来行，输入（候选、探针）本来就来自应用，
 上移到 `@aiao/rx` 换不到复用，只会多一个要长期兼容的公开导出。要在自己的应用里做同样的事，
@@ -114,7 +114,7 @@ demo 的完整路径：
 
 文件名三段各有出处，改任意一段都会挪动落点：
 
-- `desktop_demo` —— [setup_rx_desktop.ts](src/app/setup_rx_desktop.ts) 传给 `RxDB` 的 `dbName`
+- `desktop_demo` —— [setup_rx_desktop.ts](src/app/setup_rx_desktop.ts) 传给 `AiaoRx` 的 `dbName`
   （常量 `DESKTOP_DEMO_DB_NAME`）。浏览器预览那份叫 `test_6`，**两个后端刻意不同名**：
   它们写的是两份永不互通的数据，同名会让「现在连的是哪个库」无从回答（US-207 E9），
   这条已由 `selectLocalBackend` 的候选表校验强制
@@ -197,7 +197,7 @@ renderer 与宿主之间只有两个名字，跨语言且编译器帮不上忙�
 - **transport 由应用注入**：Tauri 没有 preload 层，`invoke` / `listen` 是 renderer 直接 import 的模块，
   所以在 [setup_rx_desktop.ts](src/app/setup_rx_desktop.ts) 里显式注入，`@aiao/rx-adapter-tauri` 本身保持运行时无关。
 - **不需要任何 `fs` 插件权限**：库文件在应用作用域内，`capabilities/default.json` 只声明了 `core:default` 与四个窗口权限。
-- **连接失败不中止 bootstrap**：`connectRxDB` 把失败降级成应用内状态（[rx-initializer.ts](src/app/rx-initializer.ts)），
+- **连接失败不中止 bootstrap**：`connectAiaoRx` 把失败降级成应用内状态（[rx-initializer.ts](src/app/rx-initializer.ts)），
   否则窗口全白，而首页那块 `@case ('error')` 诊断面板恰恰会被失败本身挡在门外。
 
 ## 项目结构

@@ -82,19 +82,19 @@ async function createDatabase() {
   const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rxPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
-  const database = new rxdbPackage.RxDB({
+  const database = new rxPackage.AiaoRx({
     dbName: 'todo',
     entities: [Todo],
     multiInstance: false,
-    sync: { local: { adapter: adapterPackage.ADAPTER_NAME }, type: rxdbPackage.SyncType.None }
+    sync: { local: { adapter: adapterPackage.ADAPTER_NAME }, type: rxPackage.SyncType.None }
   });
 
   database.adapter(
     adapterPackage.ADAPTER_NAME,
     db =>
-      new adapterPackage.RxDBAdapterWaSqliteMiniProgram(db, {
+      new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(db, {
         moduleFactory,
         wasmPath: adapterPackage.DEFAULT_WASM_PATH,
         wasmRuntime: WXWebAssembly,
@@ -124,14 +124,14 @@ async function createDatabase() {
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rxPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
-  const database = new rxdbPackage.RxDB({/* same as WeChat */});
+  const database = new rxPackage.AiaoRx({/* same as WeChat */});
 
   // Only the host and wasmRuntime change; wasmPath is omitted and comes from host.defaultWasmPath
   database.adapter(
     adapterPackage.ADAPTER_NAME,
-    db => new adapterPackage.RxDBAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime: TTWebAssembly })
+    db => new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime: TTWebAssembly })
   );
   return database;
 }
@@ -191,14 +191,14 @@ async function createDatabase() {
   // Checks WebAssembly, fills in BigInt and queueMicrotask, fetches random numbers through the Worker
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rxPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // When webAssembly is undefined, the bootstrap above already reported the missing logic-layer-webassembly; execution never gets here
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);
-  const database = new rxdbPackage.RxDB({/* same as WeChat */});
+  const database = new rxPackage.AiaoRx({/* same as WeChat */});
   database.adapter(
     adapterPackage.ADAPTER_NAME,
-    db => new adapterPackage.RxDBAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
+    db => new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
   );
   return database;
 }

@@ -69,26 +69,26 @@ export class Todo extends EntityBase {}
 ### 2. 初始化数据库
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
 
-rxdb.adapter(
+rx.adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'IDBBatchAtomicVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
     })
 );
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 ```
 
 最小示例使用受支持的 `IDBBatchAtomicVFS`，在主线程通过 IndexedDB 持久化。先按[安装与初始化](./install.md)放置匹配的 WASM 文件；需要多标签页共享连接时，再显式接入 SharedWorker。wa-sqlite 的 OPFS VFS 目前属于实验性，不能只按浏览器是否支持 OPFS 自动选为生产默认。
@@ -100,7 +100,7 @@ import { firstValueFrom } from 'rxjs';
 
 // 创建
 const todo = new Todo();
-todo.title = '完成 RxDB 文档';
+todo.title = '完成 AiaoRX 文档';
 todo.createdAt = new Date();
 await todo.save();
 
@@ -125,12 +125,12 @@ await todo.remove();
 
 ### 4. 订阅数据变化
 
-`Todo.find()` 返回的是响应式 `Observable`：数据一变，查询结果就可能跟着变（详见[响应式查询](../model-query/query-realtime.md)）。连接状态则由 `rxdb.connected$` 提供——它是全实例聚合信号，任意一个适配器连上即为 `true`。等待数据库连上后再订阅查询，是典型的最小响应式链路：
+`Todo.find()` 返回的是响应式 `Observable`：数据一变，查询结果就可能跟着变（详见[响应式查询](../model-query/query-realtime.md)）。连接状态则由 `rx.connected$` 提供——它是全实例聚合信号，任意一个适配器连上即为 `true`。等待数据库连上后再订阅查询，是典型的最小响应式链路：
 
 ```typescript
 import { Subscription, filter, first, switchMap } from 'rxjs';
 
-const subscription: Subscription = rxdb.connected$
+const subscription: Subscription = rx.connected$
   .pipe(
     filter(Boolean),
     first(),
@@ -152,7 +152,7 @@ const subscription: Subscription = rxdb.connected$
 subscription.unsubscribe();
 ```
 
-除了 `connected$`，`rxdb.localAdapter$` 与 `rxdb.remoteAdapter$` 分别发射当前生效的本地 / 远端适配器实例，可供需要感知适配器生命周期的代码订阅。
+除了 `connected$`，`rx.localAdapter$` 与 `rx.remoteAdapter$` 分别发射当前生效的本地 / 远端适配器实例，可供需要感知适配器生命周期的代码订阅。
 
 至此，本地读写与响应式查询链路已经完成。下一步是把 Observable 接入界面。
 
@@ -163,13 +163,13 @@ subscription.unsubscribe();
 ### React
 
 ```tsx
-import { RxDBProvider, useFind } from '@aiao/rx-react';
+import { AiaoRxProvider, useFind } from '@aiao/rx-react';
 
 function App() {
   return (
-    <RxDBProvider db={rxdb}>
+    <AiaoRxProvider db={rx}>
       <TodoList />
-    </RxDBProvider>
+    </AiaoRxProvider>
   );
 }
 
@@ -235,7 +235,7 @@ const {
 
 ```typescript
 import { Component } from '@angular/core';
-import { provideRxDB, useFind } from '@aiao/rx-angular';
+import { provideAiaoRx, useFind } from '@aiao/rx-angular';
 
 @Component({
   selector: 'app-todo-list',

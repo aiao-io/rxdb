@@ -33,22 +33,22 @@ PGlite 支持多种存储方式：
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 
-rxdb.adapter('pglite', async db => {
+rx.adapter('pglite', async db => {
   const pg = await PGlite.create({ dataDir: `idb://rxdb-${db.dbName}` });
-  return new RxDBAdapterPGlite(db, pg);
+  return new AiaoRxAdapterPGlite(db, pg);
 });
 
-await rxdb.connect('pglite');
+await rx.connect('pglite');
 ```
 
 ### 内存模式
@@ -122,7 +122,7 @@ const settings = await firstValueFrom(
 
 ### 3. 全文搜索
 
-PGlite 原生支持 PostgreSQL 的 `tsvector` / GIN 索引；当前 rxdb 元数据 API 暂未直接暴露这些扩展字段，需要通过 raw SQL 自行创建索引。结构化字段的全文搜索请优先使用 [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md)：本适配器已支持（pg-tsvector 后端）；SQLite 家族里兼容 sqlite-wasm / sqlite / sqliteai（FTS5 后端），wa-sqlite 与小程序适配器尚未放行。
+PGlite 原生支持 PostgreSQL 的 `tsvector` / GIN 索引；当前 AiaoRX 元数据 API 暂未直接暴露这些扩展字段，需要通过 raw SQL 自行创建索引。结构化字段的全文搜索请优先使用 [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md)：本适配器已支持（pg-tsvector 后端）；SQLite 家族里兼容 sqlite-wasm / sqlite / sqliteai（FTS5 后端），wa-sqlite 与小程序适配器尚未放行。
 
 ### 4. 数组类型
 
@@ -156,14 +156,14 @@ PGlite 支持完整的 ACID 事务（正确入口是适配器的 `transaction()`
 ```typescript
 import type { TransactionExecutor } from '@aiao/rx';
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   // 持有 executor 才算「在本事务内」
   const todoRepo = executor.getRepository(Todo);
   // 仓库只收实体实例，不收普通对象
-  await todoRepo.create(rxdb.entityManager.instantiate(Todo, { title: '任务 1' }));
-  await todoRepo.create(rxdb.entityManager.instantiate(Todo, { title: '任务 2' }));
+  await todoRepo.create(rx.entityManager.instantiate(Todo, { title: '任务 1' }));
+  await todoRepo.create(rx.entityManager.instantiate(Todo, { title: '任务 2' }));
 
   // await new Todo().save(); // ❌ 落回适配器队列并永久挂起
 });
@@ -197,9 +197,9 @@ export class Todo extends EntityBase {
 
 ```typescript
 // 在适配器初始化后执行
-await rxdb.connect('pglite');
+await rx.connect('pglite');
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 // 创建视图
 await adapter.writeQuery(`
@@ -236,7 +236,7 @@ export class Todo extends EntityBase {
 使用 EXPLAIN 分析查询（经适配器公开的 `query()` 下发）：
 
 ```typescript
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 const result = await adapter.query(`
   EXPLAIN ANALYZE
@@ -256,12 +256,12 @@ console.log('查询计划:', result);
 ```typescript
 import type { TransactionExecutor } from '@aiao/rx';
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const todoRepo = executor.getRepository(Todo);
   for (const item of largeDataSet) {
-    await todoRepo.create(rxdb.entityManager.instantiate(Todo, { title: item.title }));
+    await todoRepo.create(rx.entityManager.instantiate(Todo, { title: item.title }));
   }
 });
 ```
@@ -274,13 +274,13 @@ PGlite 在浏览器中运行，不需要传统的连接池，但可以复用实�
 // 单例模式
 let pgliteInstance: PGlite;
 
-rxdb.adapter('pglite', async db => {
+rx.adapter('pglite', async db => {
   if (!pgliteInstance) {
     pgliteInstance = await PGlite.create({
       dataDir: `idb://rxdb-${db.dbName}`
     });
   }
-  return new RxDBAdapterPGlite(db, pgliteInstance);
+  return new AiaoRxAdapterPGlite(db, pgliteInstance);
 });
 ```
 
@@ -370,11 +370,11 @@ AiaoRX 没有整库导出/导入 API。保留数据的迁移方式是：保持�
 import { firstValueFrom } from 'rxjs';
 
 // 1. 保持 SQLite 旧库连接，读出全部数据
-const sqliteRxdb = /* 现有的 SQLite RxDB 实例 */;
+const sqliteAiaoRx = /* 现有的 SQLite AiaoRx 实例 */;
 const todos = await firstValueFrom(Todo.find({}));
 
 // 2. 创建 PGlite 实例（新 dbName，避免与旧库的底层存储互相覆盖）
-const pgliteRxdb = new RxDB({
+const pgliteAiaoRx = new AiaoRx({
   dbName: 'myapp-pglite',
   entities: [Todo],
   sync: {
@@ -383,14 +383,14 @@ const pgliteRxdb = new RxDB({
   }
 });
 
-pgliteRxdb.adapter('pglite', async db => {
+pgliteAiaoRx.adapter('pglite', async db => {
   const pg = await PGlite.create({
     dataDir: `idb://rxdb-${db.dbName}`
   });
-  return new RxDBAdapterPGlite(db, pg);
+  return new AiaoRxAdapterPGlite(db, pg);
 });
 
-await pgliteRxdb.connect('pglite');
+await pgliteAiaoRx.connect('pglite');
 
 // 3. 写入目标库
 for (const todo of todos) {
@@ -400,14 +400,14 @@ for (const todo of todos) {
 }
 
 // 4. 校验数量一致后，断开旧库
-await sqliteRxdb.disconnect('wa-sqlite');
+await sqliteAiaoRx.disconnect('wa-sqlite');
 ```
 
 ## 完整示例
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 // 定义实体
@@ -429,7 +429,7 @@ export class Todo extends EntityBase {}
 
 // 初始化数据库
 async function initDatabase() {
-  const rxdb = new RxDB({
+  const rx = new AiaoRx({
     dbName: 'todo-app',
     entities: [Todo],
     sync: {
@@ -439,24 +439,24 @@ async function initDatabase() {
   });
 
   // 注册 PGlite 适配器
-  rxdb.adapter('pglite', async db => {
+  rx.adapter('pglite', async db => {
     const pg = await PGlite.create({
       dataDir: `idb://rxdb-${db.dbName}`,
       debug: process.env.NODE_ENV === 'development'
     });
 
-    return new RxDBAdapterPGlite(db, pg);
+    return new AiaoRxAdapterPGlite(db, pg);
   });
 
   // 连接数据库
-  await rxdb.connect('pglite');
+  await rx.connect('pglite');
 
-  return rxdb;
+  return rx;
 }
 
 // 使用数据库
 async function main() {
-  const rxdb = await initDatabase();
+  const rx = await initDatabase();
 
   // 创建待办
   const todo = new Todo();

@@ -199,7 +199,7 @@ docker/
 ├── update.sh                      # 上游升级脚本
 ├── versions.md                    # 上游镜像版本清单
 ├── upgrades.json                  # 上游升级路径配置
-├── start.sh                       # rxdb 测试环境启动
+├── start.sh                       # AiaoRX 测试环境启动
 ├── stop.sh
 ├── reset.sh
 ├── init-db.sh

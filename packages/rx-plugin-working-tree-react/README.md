@@ -11,12 +11,12 @@ pnpm add @aiao/rx @aiao/rx-plugin-working-tree @aiao/rx-react @aiao/rx-plugin-wo
 ## 用法
 
 ```tsx
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { useWorkingTree } from '@aiao/rx-plugin-working-tree-react';
-import { RxDBProvider } from '@aiao/rx-react';
+import { AiaoRxProvider } from '@aiao/rx-react';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← 必须在 connect() 之前
 await db.connect('sqlite-wasm');
 
 export function CommitBar() {
@@ -49,7 +49,7 @@ export function CommitBar() {
 }
 ```
 
-`useWorkingTree()` 经 `useRxDB()` 取库，因此组件树里必须有 `RxDBProvider`。十六个状态字段是**普通只读值**
+`useWorkingTree()` 经 `useAiaoRx()` 取库，因此组件树里必须有 `AiaoRxProvider`。十六个状态字段是**普通只读值**
 （`Readonly<WorkingTreeAsyncStates>`），可以直接解构；十六个方法**引用稳定**，可以安全放进
 `useEffect` / `useMemo` 的依赖数组。
 
@@ -74,12 +74,12 @@ const row = await worktrees.add('feature');
 await worktrees.mount(row.id);
 ```
 
-打开只读检出位得到的视图把 `view.rxdb` 交给嵌套的 `RxDBProvider`，里面的查询 hook 与 rx-model 的实体列表照用：
+打开只读检出位得到的视图把 `view.rx` 交给嵌套的 `AiaoRxProvider`，里面的查询 hook 与 rx-model 的实体列表照用：
 
 ```tsx
 const worktrees = useWorktrees();
 const view = await worktrees.open({ branchId: 'feature' });
-return <RxDBProvider db={view.rxdb}>{children}</RxDBProvider>;
+return <AiaoRxProvider db={view.rx}>{children}</AiaoRxProvider>;
 ```
 
 用完 `view.close()`：断开只读实例、删快照库与登记。
@@ -92,9 +92,9 @@ Vue [`@aiao/rx-plugin-working-tree-vue`](../rx-plugin-working-tree-vue) 的
 `useWorkingTree()` 与 `useWorktrees()` **同名、同字段、同方法签名**，只有状态容器形态不同（`Signal` / 渲染快照 / `ComputedRef`）。
 三个包各自的 spec 结尾都带一段 `tri-framework-api.md §3 清单守卫`，任一端加减成员都会红。
 
-唯一随框架而异的是**换库**：React 每次 render 重新取库，`RxDBProvider` 换了 `db` 时两个 hook 都回到初态、
+唯一随框架而异的是**换库**：React 每次 render 重新取库，`AiaoRxProvider` 换了 `db` 时两个 hook 都回到初态、
 旧库迟到的结果丢弃；Angular 注入器里的库不会换，换库就是重建组件；Vue 在 `setup()` 里取一次库，
-`provideRxDB()` 的源换了库时入口仍指着旧库，要跟着换就给用它的组件加 `:key`，让它随库重建。
+`provideAiaoRx()` 的源换了库时入口仍指着旧库，要跟着换就给用它的组件加 `:key`，让它随库重建。
 
 ## 行为约定（三端一致）
 
@@ -112,7 +112,7 @@ Vue [`@aiao/rx-plugin-working-tree-vue`](../rx-plugin-working-tree-vue) 的
   **根本没切**，没有任何结果可交给调用方。不传第二参与无条件切换逐字节一致（核心那条「一个条件都没提
   就一条语句都不发」的快路径因此仍然成立）。成功之后自动重读一次 status：那份摘要属于**另一条**分支。
   它挂在核心的 `VersionManager` 而不是 `WorkingTreeManager` 上（contracts/core-api.md §6），三端入口
-  因此取整个 `RxDB`，而不是只取 `db.workingTree`。
+  因此取整个 `AiaoRx`，而不是只取 `db.workingTree`。
 
 类型与错误类一律从 [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree) 直接 import，
 本包**不重定义、也不再导出**（tri-framework-api.md §1）。

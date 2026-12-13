@@ -1,6 +1,6 @@
 # @aiao/rx-plugin-search
 
-`@aiao/rx-plugin-search` provides a **unified global full-text search entry** for `@aiao/rx`, built on SQLite FTS5 external content tables and sync triggers: fields marked `searchable: true` stay index-consistent after any INSERT/UPDATE/DELETE, and a single `rxDB.search(query)` / `collection.search(query)` API exposes a reactive result stream.
+`@aiao/rx-plugin-search` provides a **unified global full-text search entry** for `@aiao/rx`, built on SQLite FTS5 external content tables and sync triggers: fields marked `searchable: true` stay index-consistent after any INSERT/UPDATE/DELETE, and a single `aiaoRx.search(query)` / `collection.search(query)` API exposes a reactive result stream.
 
 > The adapter allowlist is the registry in [backend-registry.ts](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts): `sqlite-wasm` / `sqlite` / `sqliteai` use the SQLite FTS5 backend, `pglite` uses the `pg-tsvector` backend; `wa-sqlite` and `wa-sqlite-miniprogram` are registered as `unverified` (not cleared by real testing). Other adapters have no local SQL connection, and unallowed adapters fail fast with `SearchUnsupportedAdapterError` at plugin registration.
 
@@ -57,28 +57,28 @@ An entity needs at least one `searchable` field for an FTS5 table to be created;
 ## Register the plugin
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Article],
   sync: { type: SyncType.None, local: { adapter: 'sqlite-wasm' } }
 });
-rxdb.use(rxDBPluginSearch, {
+rx.use(aiaoRxPluginSearch, {
   debounce: 300, // default 300ms; 0 disables
   pageSize: 50,
   snippetLength: 120,
   excludedCollections: [] // globally exclude some collections
 });
-await rxdb.connect('sqlite-wasm');
+await rx.connect('sqlite-wasm');
 ```
 
 ## Angular integration
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { RxDB } from '@aiao/rx';
+import { AiaoRx } from '@aiao/rx';
 import { useSearch } from '@aiao/rx-plugin-search-angular';
 
 @Component({
@@ -111,7 +111,7 @@ import { useSearch } from '@aiao/rx-plugin-search-angular';
   `
 })
 export class SearchComponent {
-  private readonly db = inject(RxDB);
+  private readonly db = inject(AiaoRx);
   private readonly handle = useSearch(this.db);
 
   readonly query = this.handle.query;
@@ -133,10 +133,10 @@ export class SearchComponent {
 ```tsx
 'use client';
 import { useSearch } from '@aiao/rx-plugin-search-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 
 export function SearchPage() {
-  const db = useRxDB();
+  const db = useAiaoRx();
   const { query, setQuery, results, state, error, retry } = useSearch(db);
   return (
     <div>
@@ -166,10 +166,10 @@ export function SearchPage() {
 
 ```vue
 <script lang="ts" setup>
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { useSearch } from '@aiao/rx-plugin-search-vue';
 
-const db = useRxDB();
+const db = useAiaoRx();
 const { query, results, state, error, retry } = useSearch(db);
 </script>
 
@@ -189,7 +189,7 @@ const { query, results, state, error, retry } = useSearch(db);
 
 ## API reference
 
-### `rxDBPluginSearch(options?)`
+### `aiaoRxPluginSearch(options?)`
 
 | Option                | Type                | Default | Description                        |
 | --------------------- | ------------------- | ------- | ---------------------------------- |
@@ -198,7 +198,7 @@ const { query, results, state, error, retry } = useSearch(db);
 | `snippetLength`       | `number`            | `120`   | Max characters of the hit snippet  |
 | `excludedCollections` | `readonly string[]` | `[]`    | Globally excluded collection names |
 
-### `rxDB.search(query, options?)` / `collection.search(query, options?)`
+### `aiaoRx.search(query, options?)` / `collection.search(query, options?)`
 
 Returns a `SearchHandle`:
 
@@ -292,7 +292,7 @@ Other fields (such as `IntegerProperty` or an unmarked `string`) **do not partic
 
 ## Collection scope control
 
-`rxDB.search(query, options)` computes the intersection in this order when aggregating:
+`aiaoRx.search(query, options)` computes the intersection in this order when aggregating:
 
 1. **Candidates**: all collections with at least one `searchable` field
 2. **Plugin-level exclusion**: minus `excludedCollections` (a hard exclusion, regardless of what the caller asks)

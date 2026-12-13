@@ -63,7 +63,7 @@ tags: [domain, board, search]
 ## 技术笔记
 
 **现有 scope 只到实体，不到行。** [`SearchOptions.collections`](../../../packages/rx-plugin-search/src/types.ts)
-是实体名 / 表名 allowlist；[`RxDBPluginSearch.search()`](../../../packages/rx-plugin-search/src/plugin.ts)
+是实体名 / 表名 allowlist；[`AiaoRxPluginSearch.search()`](../../../packages/rx-plugin-search/src/plugin.ts)
 在选定表上检索并分页。直接传 task 字段配置无法完成板内搜索，也不能先过滤第一页就判空。
 [`SearchResult`](../../../packages/rx-plugin-search/src/types.ts) 只有 `entity` / `collection` / `id` / `rank` /
 `matchedField` / `snippet`，没有板或列字段，`snippet` 已去掉高亮标记、是纯文本。
@@ -88,7 +88,7 @@ tags: [domain, board, search]
 4. 对完整的板内结果分页，板级 `hasMore` 由剩余板内结果计算；只有本次请求仍有效时才发布结果。
 5. 任务 / 列的数据变更使本次请求失效并重查；切板、换词、清空、恢复切库与关闭页面同样使旧请求失效并释放资源。
 
-数据事件用公开的 `RxDB.addEventListener` 订阅 task 与 column 的本地创建 / 更新 / 删除事件（事务内的事件在 COMMIT
+数据事件用公开的 `AiaoRx.addEventListener` 订阅 task 与 column 的本地创建 / 更新 / 删除事件（事务内的事件在 COMMIT
 后派发）；插件内部的 `#bindEntityEvents()` 只认可搜索实体，监听不到 column，所以领域源自己订阅两者。重新查询时可
 保留同板上次结果并标记「更新中」，此时禁止点击旧结果；切板必须直接清空。
 

@@ -12,15 +12,15 @@
 pnpm add @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
-QueryCache 的**写**路径靠 `@aiao/rx-plugin-sync` 提供的出站队列，而 sync 插件 `inject: ['plugin:history']`。三个插件包缺任何一个，`connect()` 都会抛 `RxDBMissingPluginError`。
+QueryCache 的**写**路径靠 `@aiao/rx-plugin-sync` 提供的出站队列，而 sync 插件 `inject: ['plugin:history']`。三个插件包缺任何一个，`connect()` 都会抛 `AiaoRxMissingPluginError`。
 
 ## 使用
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
 @Entity({
   name: 'CachedProduct',
@@ -35,19 +35,19 @@ class CachedProduct extends EntityBase {
   title!: string;
 }
 
-const rxdb = new RxDB({ dbName: 'shop', entities: [CachedProduct] });
-rxdb.adapter('sqlite' /* … */).adapter('supabase' /* … */);
+const rx = new AiaoRx({ dbName: 'shop', entities: [CachedProduct] });
+rx.adapter('sqlite' /* … */).adapter('supabase' /* … */);
 
 // 传工厂函数本身，不要调用它。注册顺序随意，宿主按 `inject` 保证 history 先于 sync
-rxdb.use(rxDBPluginHistory);
-rxdb.use(rxDBPluginSync);
-rxdb.use(rxDBPluginQueryCache);
+rx.use(aiaoRxPluginHistory);
+rx.use(aiaoRxPluginSync);
+rx.use(aiaoRxPluginQueryCache);
 
-await rxdb.connect('sqlite');
-rxdb.init();
+await rx.connect('sqlite');
+rx.init();
 ```
 
-漏掉任何一个 `use()` 时 `connect()` 抛 `RxDBMissingPluginError`，消息点名是哪个实体声明了 `SyncType.QueryCache`、要装哪个包。`connect()` 连查两个槽——读引擎（本包）与出站队列（sync 插件），所以只装本包同样过不去。它**不会**降级成本地读——降级之后调用方看到的是「远端没有这行数据」，比直接失败难查得多。
+漏掉任何一个 `use()` 时 `connect()` 抛 `AiaoRxMissingPluginError`，消息点名是哪个实体声明了 `SyncType.QueryCache`、要装哪个包。`connect()` 连查两个槽——读引擎（本包）与出站队列（sync 插件），所以只装本包同样过不去。它**不会**降级成本地读——降级之后调用方看到的是「远端没有这行数据」，比直接失败难查得多。
 
 ## 缓存语义
 
@@ -57,11 +57,11 @@ rxdb.init();
 - **离线**：远端不可达时读回落到本地缓存，写落本地并进出站队列，由 `@aiao/rx-plugin-sync` 的写回路径在恢复后重放。
 - **实体标识**：远端资源与本地缓存表按 `@aiao/rx-plugin-sync` 的 `queryCacheEntityIdentifier` 定位（`public` 用裸实体名，其余命名空间写成 `namespace:entity`），在线读写与离线重放用的是同一个。
 - **写回执次序**：同一行先后几次写的回执可能反序到达。落缓存按发出顺序判定——更晚发出的写（含离线写）已经落过缓存时，迟到的回执照常返回给调用方，但不再写本地。本地以最后发出的那次写为准；服务端实际执行顺序与发出顺序不一致造成的偏差，由下一次读同步按远端元数据收敛。
-- **缓存是可丢弃投影**：写缓存与孤儿清理都不进 changelog，与 `SyncType.Full` 的版本化写路径互不相通。同一批 `saveMany()` 里混入两类实体会被拒绝（`RxDBMixedVersionedCacheTransactionError`），请分批。
+- **缓存是可丢弃投影**：写缓存与孤儿清理都不进 changelog，与 `SyncType.Full` 的版本化写路径互不相通。同一批 `saveMany()` 里混入两类实体会被拒绝（`AiaoRxMixedVersionedCacheTransactionError`），请分批。
 
 ## 连接纪元
 
-插件声明 `lifecycle: 'scoped'`，唯一的宿主改动——把引擎工厂填进 `rxdb.queryCacheEngine()` 的槽位——登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时随作用域一起撤销，宿主不会调用 `destroy()`。重新 `connect()` 会装回一个全新的工厂，而不是复活上一纪元那个。
+插件声明 `lifecycle: 'scoped'`，唯一的宿主改动——把引擎工厂填进 `rx.queryCacheEngine()` 的槽位——登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时随作用域一起撤销，宿主不会调用 `destroy()`。重新 `connect()` 会装回一个全新的工厂，而不是复活上一纪元那个。
 
 ## 迁移
 

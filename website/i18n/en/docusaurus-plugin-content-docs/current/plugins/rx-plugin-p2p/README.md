@@ -9,10 +9,10 @@ This package family is not yet part of the npm release set; verify it from the r
 The application owns device discovery, signaling, authentication, and byte storage, and connects its channel to `P2PByteTransport`. The plugin provides no hosted signaling service and never contacts the network on its own during `use()` or `connect()`.
 
 ```ts
-import { rxDBPluginP2PFiles } from '@aiao/rx-plugin-p2p';
+import { aiaoRxPluginP2PFiles } from '@aiao/rx-plugin-p2p';
 
-rxdb.use(rxDBPluginP2PFiles);
-await rxdb.connect('local');
+rx.use(aiaoRxPluginP2PFiles);
+await rx.connect('local');
 ```
 
 `local` is the name of an adapter your application registered. The plugin registers `P2PFileManifestEntity`, so it must be installed before database initialization and connection — installing it later throws. Only a `P2PPrincipal` confirmed by the authenticating host may be used to create holding declarations.

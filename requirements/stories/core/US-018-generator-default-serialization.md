@@ -101,7 +101,7 @@ G4.2 把 `undefined` 列进了"改写后守卫的实际落点"，这里是对该
 
 ### G3 — 关系的 `default` 走同一张表
 
-1:1 / m:1 关系可以声明 `default?: RxDBEntityId | (() => RxDBEntityId)`
+1:1 / m:1 关系可以声明 `default?: AiaoRxEntityId | (() => AiaoRxEntityId)`
 （[relation-types.interface.ts:296](../../../packages/rx/src/entity/relation-types.interface.ts#L296) /
 [L386](../../../packages/rx/src/entity/relation-types.interface.ts#L386)）。G2 的规则**逐条适用于 `relations` 数组**，
 不是只管属性：关系上的函数 default 同样抛 `unsupportedDefaultFactory`。错误 message 用关系名作为字段名。

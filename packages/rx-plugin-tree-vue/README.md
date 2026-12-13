@@ -31,16 +31,16 @@ const total = useCountDescendants(Category, () => ({ entityId: props.rootId }));
 </template>
 ```
 
-四个 composable 依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)` 再 `init()`。选项传 getter 时依赖会被追踪，变化即重查。
+四个 composable 依赖插件注册的 `TreeRepository`，应用必须先 `rx.use(aiaoRxPluginTree)` 再 `init()`。选项传 getter 时依赖会被追踪，变化即重查。
 
 ## API
 
-| Composable            | 仓储方法           | 结果类型                          | 默认值 |
-| --------------------- | ------------------ | --------------------------------- | ------ |
-| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`   |
-| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`    |
-| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
-| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
+| Composable            | 仓储方法           | 结果类型                            | 默认值 |
+| --------------------- | ------------------ | ----------------------------------- | ------ |
+| `useFindDescendants`  | `findDescendants`  | `AiaoRxResource<InstanceType<T>[]>` | `[]`   |
+| `useCountDescendants` | `countDescendants` | `AiaoRxResource<number>`            | `0`    |
+| `useFindAncestors`    | `findAncestors`    | `AiaoRxResource<InstanceType<T>[]>` | `[]`   |
+| `useCountAncestors`   | `countAncestors`   | `AiaoRxResource<number>`            | `0`    |
 
 都是 [`useRepositoryQuery`](../rx-vue) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与生命周期全部由 `@aiao/rx-vue` 的 effect scope 负责。
 

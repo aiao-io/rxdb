@@ -8,7 +8,7 @@
 npm install @aiao/rx @aiao/rx-model @aiao/rx-model-react
 ```
 
-组件自己经 `@aiao/rx-react` 读取数据库，应用须先用 `RxDBProvider` 提供实例（见 [React 集成](/frameworks/react.md)）。页面本身不需要再调 `useRxDB()`：它只读取最近的 Provider，不做任何初始化。
+组件自己经 `@aiao/rx-react` 读取数据库，应用须先用 `AiaoRxProvider` 提供实例（见 [React 集成](/frameworks/react.md)）。页面本身不需要再调 `useAiaoRx()`：它只读取最近的 Provider，不做任何初始化。
 
 ## 实体列表
 
@@ -83,7 +83,7 @@ export default function EntityDetailPage(): React.JSX.Element {
 
 主要 props：`namespace` / `name` / `entityId`（路由输入通道，与 `metadata` 二选一）、`metadata` / `formFields` / `formData` / `formMode`（直接传入元数据与表单数据）、`onFormSubmitted` / `onFormCancelled` / `onFieldChanged` / `onValidationErrors`、`onDirtyChange`（是否有未保存输入；保存成功、把输入交给宿主、取消或换了编辑目标都回到 `false`）。
 
-组件树里没有 `RxDBProvider` 时按独立表单运行，create 与 edit 都把表单数据经 `onFormSubmitted` 交给调用方。有 Provider 但数据库还没到（含异步 source 创建失败）时，create 的保存禁用，等待期间的输入在库到了之后并进草稿。编辑目标未就绪（数据库未到、按 `entityId` 加载中或加载失败）时，表单内部动作隐藏、tabs 下方只留「取消」，提交被拦截；就绪后表单按加载到的实例重置，未就绪期间的输入不保留。`fixedFormData` 只合入 create 草稿与无实例的透传表单；已加载实例的 edit 模式下只把对应字段设为只读、显示实例自身的值。这两点与 Angular 一致，Vue 不同（见 Vue 页的「实体详情」）。
+组件树里没有 `AiaoRxProvider` 时按独立表单运行，create 与 edit 都把表单数据经 `onFormSubmitted` 交给调用方。有 Provider 但数据库还没到（含异步 source 创建失败）时，create 的保存禁用，等待期间的输入在库到了之后并进草稿。编辑目标未就绪（数据库未到、按 `entityId` 加载中或加载失败）时，表单内部动作隐藏、tabs 下方只留「取消」，提交被拦截；就绪后表单按加载到的实例重置，未就绪期间的输入不保留。`fixedFormData` 只合入 create 草稿与无实例的透传表单；已加载实例的 edit 模式下只把对应字段设为只读、显示实例自身的值。这两点与 Angular 一致，Vue 不同（见 Vue 页的「实体详情」）。
 
 ## 实体表单
 
@@ -128,14 +128,14 @@ import { EntityDialog } from '@aiao/rx-model-react';
 `QueryBuilder`：AND/OR 分组、规则增删、拖拽重排、字段/操作符/值选择器、子查询、嵌套深度限制。`EntityList` 的筛选弹层已内嵌查询构建器，直接使用列表即可；独立使用时：
 
 ```tsx
-import { QueryBuilder, type FieldMetadata, type RxDBQueryOutput, type ValidationResult } from '@aiao/rx-model-react';
+import { QueryBuilder, type FieldMetadata, type AiaoRxQueryOutput, type ValidationResult } from '@aiao/rx-model-react';
 
 function FilterPanel({ fields }: { fields: FieldMetadata[] }): React.JSX.Element {
   return (
     <QueryBuilder
       fields={fields}
       initialQuery={{ combinator: 'and', rules: [] }}
-      onQueryChange={(query: RxDBQueryOutput<Record<string, unknown>>) => console.log(query)}
+      onQueryChange={(query: AiaoRxQueryOutput<Record<string, unknown>>) => console.log(query)}
       onValidationChange={(result: ValidationResult) => console.log(result)}
     />
   );
@@ -144,7 +144,7 @@ function FilterPanel({ fields }: { fields: FieldMetadata[] }): React.JSX.Element
 
 主要 props：`fields`（字段列表，优先于 `schema`）、`schema`（Schema 信息）、`initialQuery`（可回填既有查询）、`maxDepth`（最大嵌套层级，缺省 `5`）、`height`（内容区最大高度，缺省 `'80vh'`）、`enableDrag` / `enableCollapse`、`onQueryChange` / `onValidationChange`。
 
-`RxDBQueryOutput<T>` 的类型参数必填：`T` 是被查询的实体类型，约束规则里的 `field`；不绑定具体实体时写 `Record<string, unknown>`（组件的缺省泛型）。
+`AiaoRxQueryOutput<T>` 的类型参数必填：`T` 是被查询的实体类型，约束规则里的 `field`；不绑定具体实体时写 `Record<string, unknown>`（组件的缺省泛型）。
 
 挂载时 `onQueryChange` / `onValidationChange` 各调一次当前值（载入的 `initialQuery` 及其校验结果，没传时是空查询），之后随编辑再调。
 

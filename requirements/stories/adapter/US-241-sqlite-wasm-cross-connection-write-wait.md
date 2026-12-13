@@ -35,7 +35,7 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 1. **主线程传输下每个标签页各开一条连接，平台不串行。** 跨标签页串行事务的锁名只在 SharedWorker 传输下给出：
 
-   [`RxDBAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)
+   [`AiaoRxAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)
 
    ```ts
    return this.#transport.sharedWorker ? `rxdb-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
@@ -43,7 +43,7 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
    返回 `undefined` 时 sqlite-core 的 `#withSharedClientLock()` 直接跑任务，不拿锁。
 
-2. **sqlite-wasm 撞锁不重试。** [`executeHelper`](../../../packages/rx-adapter-sqlite-wasm/src/execute_helper.ts) 把执行错误原样包成 `RxDBAdapterSqliteError` 抛出；wa-sqlite 有有限次数的 `SQLITE_BUSY` 重试（[`stepWithBusyRetry()`](../../../packages/rx-adapter-wa-sqlite/src/execute_helper.ts)，上限 `MAX_BUSY_RETRIES`），sqlite-wasm 没有对应实现。
+2. **sqlite-wasm 撞锁不重试。** [`executeHelper`](../../../packages/rx-adapter-sqlite-wasm/src/execute_helper.ts) 把执行错误原样包成 `AiaoRxAdapterSqliteError` 抛出；wa-sqlite 有有限次数的 `SQLITE_BUSY` 重试（[`stepWithBusyRetry()`](../../../packages/rx-adapter-wa-sqlite/src/execute_helper.ts)，上限 `MAX_BUSY_RETRIES`），sqlite-wasm 没有对应实现。
 3. **US-314 的跨连接证据不在这个组合上。** 它的跨连接用例在 wa-sqlite（`packages/rx-adapter-wa-sqlite/src/__tests__/worktree-cross-connection.spec.ts`）与 SharedWorker 共用连接（两个包的 `shared-client.spec.ts`）上。
 
 ## 范围边界
@@ -78,7 +78,7 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 ## 技术笔记
 
-主线程 IndexedDB 用 VFS 每次等待控制底层锁请求，默认 250 毫秒。事务序幕遇到 `SQLITE_BUSY` 时复用 SQLite Core 的 7 次退避，总退避 2775 毫秒。耗尽后在业务回调开始前交回 `RxDBAdapterSqliteError` 的 `lock_timeout`。适配器保留显式的 `idbLockTimeout`。用例在 Chromium 内真实打开 `vfs: 'idb'` 的独立连接。
+主线程 IndexedDB 用 VFS 每次等待控制底层锁请求，默认 250 毫秒。事务序幕遇到 `SQLITE_BUSY` 时复用 SQLite Core 的 7 次退避，总退避 2775 毫秒。耗尽后在业务回调开始前交回 `AiaoRxAdapterSqliteError` 的 `lock_timeout`。适配器保留显式的 `idbLockTimeout`。用例在 Chromium 内真实打开 `vfs: 'idb'` 的独立连接。
 
 ## 实现文件
 

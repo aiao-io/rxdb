@@ -26,7 +26,7 @@ capabilities: []
 ### In Scope
 
 - **应用入口与视觉**：GitHub 作为 Aiao Desktop 预装内置应用登记，能够从 Applications、启动台和聚焦搜索打开，使用独立窗口和统一应用生命周期。工作区的布局、密度、颜色、选中行、分支工具栏、Changes / History 标签页、文件列表、提交框、差异面板、历史详情、可拖动分栏和键盘等效操作，以 `dev-rx-angular` 中现有 GitHub Desktop 形态为视觉参考。
-- **本地 OPFS Git**：每个仓库拥有独立的 OPFS 根，工作区文件、`.git`、objects、refs、HEAD、index 和仓库状态都由 Git 文件系统层管理。RxDB 只保存仓库目录、远端坐标、当前分支和界面所需索引等元数据，不与桌面虚拟磁盘共享同一路径。
+- **本地 OPFS Git**：每个仓库拥有独立的 OPFS 根，工作区文件、`.git`、objects、refs、HEAD、index 和仓库状态都由 Git 文件系统层管理。AiaoRX 只保存仓库目录、远端坐标、当前分支和界面所需索引等元数据，不与桌面虚拟磁盘共享同一路径。
 - **本地工作流**：新建、导入、打开和导出仓库；读取状态；查看工作区和暂存区差异；暂存、取消暂存、丢弃单文件改动；创建和切换分支；在有未提交改动时明确处理切换冲突；提交、查看历史和恢复可达提交。文本和二进制文件保留原始字节，路径冲突、超限和不支持的文件语义明确失败。
 - **持久化与并发**：Git 操作在独立 Worker 中执行，并用仓库级 Web Locks 串行化同仓库写入。刷新、关闭后重新打开、Worker 中断、配额不足、OPFS 写入失败或重复提交不能伪报成功，也不能覆盖最后一个可恢复版本。
 - **GitHub 认证**：支持 GitHub OAuth PKCE 登录和显式标注的 PAT 回退路径。OAuth 授权码交换经过受控的同源服务或桌面授权桥接，校验 state、nonce 和 code verifier；OAuth 与 PAT 都使用与应用来源匹配的受保护存储。界面支持登录、查看当前账户、退出、登录过期和其他标签页完成登录后的刷新。
@@ -58,7 +58,7 @@ capabilities: []
 | 1   | Aiao Desktop 正式构建                                    | 从 Applications、启动台或聚焦搜索打开 GitHub                                                                 | GitHub 应用作为预装内置应用出现，窗口可以打开、聚焦、最小化、还原和关闭，应用失败不影响其他桌面窗口                                     | ✅   |
 | 2   | GitHub 应用窗口已打开                                    | 查看空态、仓库工作区和仓库有变更的状态                                                                       | 页面具有 GitHub Desktop 形态的仓库工具栏、分支选择、Changes / History、文件列表、提交框、差异或历史详情，并能在亮色和暗色主题下保持可读 | ✅   |
 | 3   | GitHub 应用窗口已打开                                    | 只用键盘完成打开仓库、切换 Changes / History、选择文件、打开差异、提交和关闭对话框                           | 每个动作都有可聚焦的控件、可理解的名称和等效按钮，焦点不会被异步刷新或失败提示吞掉                                                      | ✅   |
-| 4   | 浏览器处于安全上下文且支持 OPFS、Web Locks 和 Git Worker | 创建或导入仓库并检查其持久内容                                                                               | 工作区文件和 `.git` 元数据写入 GitHub 应用的独立 OPFS 根，RxDB 只保留仓库元数据，Finder 虚拟磁盘中不会出现同一份隐式副本                | ✅   |
+| 4   | 浏览器处于安全上下文且支持 OPFS、Web Locks 和 Git Worker | 创建或导入仓库并检查其持久内容                                                                               | 工作区文件和 `.git` 元数据写入 GitHub 应用的独立 OPFS 根，AiaoRX 只保留仓库元数据，Finder 虚拟磁盘中不会出现同一份隐式副本              | ✅   |
 | 5   | OPFS 中存在一个仓库                                      | 刷新页面、关闭窗口后重新打开应用，再查看分支、HEAD、工作区、暂存区和历史                                     | 所有状态与最后一次成功操作一致，文本、UTF-8、CRLF、点文件、嵌套路径和二进制字节保持不变                                                 | ✅   |
 | 6   | 仓库包含新增、修改、删除和重命名文件                     | 依次执行 status、选择差异、stage、unstage、discard、commit、history、restore、create branch 和 switch branch | 状态、暂存内容、差异、提交图和分支结果与 Git 语义一致，带未提交改动切换分支时先明确提示并按用户选择处理                                 | ✅   |
 | 7   | 同一仓库被两个标签页打开，或 Git Worker 在写入中途失败   | 并发执行写操作，或模拟 Worker 中断、配额不足和 OPFS 写失败后重新打开仓库                                     | 同一仓库写入按仓库级锁串行化，失败不会显示成功、不会丢失最后一个成功版本，残留状态可以被诊断和恢复                                      | ✅   |
@@ -83,11 +83,11 @@ capabilities: []
 
 ## 技术笔记
 
-- 视觉参考使用 [`working-tree.page.ts`](../../../../apps/dev-rx-angular/src/app/pages/working-tree/working-tree.page.ts)、其拆分组件和 [`styles.scss`](../../../../apps/dev-rx-angular/src/styles.scss) 中的 `.gd-*` 规则。复制视觉语言和交互信息架构，不复制 RxDB working-tree 的业务模型。
+- 视觉参考使用 [`working-tree.page.ts`](../../../../apps/dev-rx-angular/src/app/pages/working-tree/working-tree.page.ts)、其拆分组件和 [`styles.scss`](../../../../apps/dev-rx-angular/src/styles.scss) 中的 `.gd-*` 规则。复制视觉语言和交互信息架构，不复制 AiaoRX working-tree 的业务模型。
 - Git 核心优先复用 [`session.ts`](../../../../apps/aiao-vscode/src/workbench/session.ts) 的 `WorkbenchBackend` 契约、[`git-worker.ts`](../../../../apps/aiao-vscode/src/workbench/git/git-worker.ts) 的 Worker 调度、[`git-runtime.ts`](../../../../apps/aiao-vscode/src/workbench/git/git-runtime.ts) 的 OPFS 持久化与仓库锁，以及 [`git-archive.ts`](../../../../apps/aiao-vscode/src/workbench/git/git-archive.ts) 的导入导出约束。
 - GitHub 连接参考 [`github-api.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-api.ts)、[`github-auth.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-auth.ts)、[`github-backend.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-backend.ts)、[`github-login.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-login.ts) 和 [`github-session-store.ts`](../../../../apps/aiao-vscode/src/workbench/git/github/github-session-store.ts)。远端操作通过 GitHub API 完成，不把 Git Smart HTTP 当作浏览器直连能力。
 - 现有 [`github-oauth.ts`](../../../../aiao-desktop/apps/web/src/app/services/github-oauth.ts) 只允许预装的 Aiao Code 发起授权。GitHub 应用接入时要扩展应用来源校验和授权桥接，并保持 state、nonce、code verifier、用户手势、前台窗口和取消语义。
-- 仓库目录、工作区文件和 Git 对象的存储边界必须与 Aiao Desktop 的虚拟磁盘保持独立。OPFS 根清除、配额失败和安全上下文缺失必须成为可见的错误状态，不能静默回退到内存或 RxDB 文件体。
+- 仓库目录、工作区文件和 Git 对象的存储边界必须与 Aiao Desktop 的虚拟磁盘保持独立。OPFS 根清除、配额失败和安全上下文缺失必须成为可见的错误状态，不能静默回退到内存或 AiaoRX 文件体。
 - 首版不承诺完整 Git 客户端兼容性。实现前先用同一份小仓库 fixture 固定 `init → edit → status → stage → commit → log → branch / checkout` 与刷新重开，再接入 GitHub API 的打开、拉取和推送。
 
 ## 实现文件

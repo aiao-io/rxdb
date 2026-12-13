@@ -34,7 +34,7 @@ tags: [domain, admin-framework, rx-model, entity-detail, write-conflict, tri-fra
 
 ## 现状
 
-1. **保存失败只显示原文。** React [`EntityDetail`](../../../packages/rx-model-react/src/entity-detail/entity-detail.tsx) 的 `handleFormSubmitted()` 调 `inst.save()`，被拒时 `setSaveError({ cause })`：对话框不关闭、输入保留，错误行（`data-testid='entity-detail-errors'`）显示 [`formatEntitySaveError()`](../../../packages/rx-model/src/entity-detail/save-error.ts) 的结果。它只把 `RxDBUniqueViolationError` 译成表单字段的显示名，其余错误照原文。Angular（`rx-model-angular/src/entity-detail/entity-detail.ts`）、Vue（`rx-model-vue/src/entity-detail/EntityDetail.vue`）同构。
+1. **保存失败只显示原文。** React [`EntityDetail`](../../../packages/rx-model-react/src/entity-detail/entity-detail.tsx) 的 `handleFormSubmitted()` 调 `inst.save()`，被拒时 `setSaveError({ cause })`：对话框不关闭、输入保留，错误行（`data-testid='entity-detail-errors'`）显示 [`formatEntitySaveError()`](../../../packages/rx-model/src/entity-detail/save-error.ts) 的结果。它只把 `AiaoRxUniqueViolationError` 译成表单字段的显示名，其余错误照原文。Angular（`rx-model-angular/src/entity-detail/entity-detail.ts`）、Vue（`rx-model-vue/src/entity-detail/EntityDetail.vue`）同构。
 2. **没有冲突的呈现。** 表单没有并排显示原值、当前值与我的修改的位置，也没有逐项选定后带新基线重新保存的路径。
 3. **同字段后保存的覆盖来自实体的基线合并。** [`EntityStatus.mergeExternal()`](../../../packages/rx/src/entity/entity-status.ts) 把外部更新并进基线，同时保留仍有本地编辑的字段的本地值；保存时库里不核对基线（见 US-333 的现状）。
 
@@ -92,7 +92,7 @@ tags: [domain, admin-framework, rx-model, entity-detail, write-conflict, tri-fra
 
 ## 公开面
 
-- `@aiao/rx-model`：`EntityWriteGuard(rxdb, entity, mode: 'create' | 'edit')`（`save(): Promise<EntityWriteOutcome>`、`choose(field, choice)`、`view(formFields, i18n?): EntityWriteConflictView | null`、`hasConflict`、`canSave`）；类型 `EntityWriteOutcome`（`saved` / `conflict` / `rejected`）、`EntityWriteConflictView`、`EntityWriteConflictField`、`EntityWriteConflictChoice`（`'current' | 'mine'`）；判别 `isRecordBaselineChangedError(error)`、`isStaleActiveBranchError(error)`；`formatEntitySaveError()` 增加分支不符与记录已删除的译文。库没启用提交能力时守卫同步调实体自带的 `save()`，与没有本功能时一致。
+- `@aiao/rx-model`：`EntityWriteGuard(rx, entity, mode: 'create' | 'edit')`（`save(): Promise<EntityWriteOutcome>`、`choose(field, choice)`、`view(formFields, i18n?): EntityWriteConflictView | null`、`hasConflict`、`canSave`）；类型 `EntityWriteOutcome`（`saved` / `conflict` / `rejected`）、`EntityWriteConflictView`、`EntityWriteConflictField`、`EntityWriteConflictChoice`（`'current' | 'mine'`）；判别 `isRecordBaselineChangedError(error)`、`isStaleActiveBranchError(error)`；`formatEntitySaveError()` 增加分支不符与记录已删除的译文。库没启用提交能力时守卫同步调实体自带的 `save()`，与没有本功能时一致。
 - 三端 `EntityForm` 多一个输入 `submitDisabled`（冲突还有字段待选时保存不可用，回车也不提交），字段组带 `data-field`；`EntityDetail` 的外部 API 不变。
 - 词条（中英文）：`detail.conflict.*`、`detail.branchChanged`、`detail.branchSwitched`、`detail.recordMissing`。
 

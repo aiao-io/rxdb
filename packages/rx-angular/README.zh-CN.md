@@ -7,8 +7,8 @@ Angular 框架集成库，为 Angular 应用提供 AiaoRX 支持。基于 Angula
 - **Angular Signals 集成**: 查询结果以 Signal 暴露，天然融入 Angular 响应式渲染
 - **响应式查询 Hooks**: `useGet` / `useFind` / `useFindByCursor` 等，覆盖基础/树/图仓库查询
 - **无限滚动**: `useInfiniteScroll` 返回 signal 资源（与 React/Vue 同名同形），底层类 `InfiniteScrollingList` 亦可直接使用
-- **变更检测指令**: `RxDBEntityChangeDirective` 在 OnPush 下实时反映实体编辑
-- **依赖注入**: 通过 `provideRxDB` 完全接入 Angular 依赖注入系统
+- **变更检测指令**: `AiaoRxEntityChangeDirective` 在 OnPush 下实时反映实体编辑
+- **依赖注入**: 通过 `provideAiaoRx` 完全接入 Angular 依赖注入系统
 - **类型安全**: 完整的 TypeScript 类型支持
 
 ## 何时使用
@@ -29,15 +29,15 @@ pnpm add @aiao/rx @aiao/rx-angular
 
 ### 注册 AiaoRX
 
-`provideRxDB` 接受 `RxDBSource`：实例、`Promise`，或返回二者之一的工厂。三个框架包收的是同一个联合类型。
+`provideAiaoRx` 接受 `AiaoRxSource`：实例、`Promise`，或返回二者之一的工厂。三个框架包收的是同一个联合类型。
 
 ```typescript
-import { provideRxDB } from '@aiao/rx-angular';
+import { provideAiaoRx } from '@aiao/rx-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     // 工厂 / 实例 / Promise / 异步工厂都可以
-    provideRxDB(() => rxdb)
+    provideAiaoRx(() => rx)
   ]
 };
 ```
@@ -45,21 +45,21 @@ export const appConfig: ApplicationConfig = {
 异步形态用于「后端按运行环境动态选择」这类场景 —— 静态 import 会把桌面分支打进 web bundle：
 
 ```typescript
-provideRxDB(async () => {
+provideAiaoRx(async () => {
   const { setupDesktop } = await import('./setup-desktop');
   return setupDesktop();
 });
 ```
 
-`provideRxDB` 自带 app initializer，会在 bootstrap 阶段建好数据库再放行首帧，因此组件里 `inject(RxDB)` 始终同步可用。**初始化器不会 reject** —— 创建失败时 bootstrap 照常完成（否则窗口全白，为这种失败准备的诊断界面反而被失败本身挡在门外），原始异常留到读取时抛出。
+`provideAiaoRx` 自带 app initializer，会在 bootstrap 阶段建好数据库再放行首帧，因此组件里 `inject(AiaoRx)` 始终同步可用。**初始化器不会 reject** —— 创建失败时 bootstrap 照常完成（否则窗口全白，为这种失败准备的诊断界面反而被失败本身挡在门外），原始异常留到读取时抛出。
 
 在初始化器之外（比如 bootstrap 途中）读取时，用哪个入口取决于「没就绪该怎么办」：
 
 ```typescript
-import { useRxDB, useRxDBOptional } from '@aiao/rx-angular';
+import { useAiaoRx, useAiaoRxOptional } from '@aiao/rx-angular';
 
-const database = useRxDB(); // 等价于 inject(RxDB)：未就绪抛错，创建失败原样抛出创建异常
-const maybe = useRxDBOptional(); // 无 provider 或未就绪时返回 undefined，用于渲染 loading 态
+const database = useAiaoRx(); // 等价于 inject(AiaoRx)：未就绪抛错，创建失败原样抛出创建异常
+const maybe = useAiaoRxOptional(); // 无 provider 或未就绪时返回 undefined，用于渲染 loading 态
 ```
 
 **生命周期所有权：provider 只销毁自己造的东西。** 传工厂或 `Promise`，实例由 provider 等来，注入器销毁时它负责 `destroy()`；传已就绪的实例，它归调用方所有，provider 不碰 —— 否则一个模块级单例会被某个子注入器的销毁顺手断掉，而没有人会去重连。这条规则三端逐字相同。
@@ -117,7 +117,7 @@ export class TodoListComponent {
 export class TodoListComponent {
   // 必须在注入上下文中构造：类内部经 inject(DestroyRef) 注册销毁钩子，
   // 并在构造器里建立 effect —— 在普通函数或 service 方法里裸 new 会抛 NG0203。
-  readonly list = new InfiniteScrollingList(inject(RxDB), Todo, { limit: 50 });
+  readonly list = new InfiniteScrollingList(inject(AiaoRx), Todo, { limit: 50 });
 }
 
 list.loadMore(); // 加载下一页
@@ -192,7 +192,7 @@ React 的 hooks 规则不允许「从返回对象的方法里再调 hook」，�
 | 无限滚动     | `useInfiniteScroll`                                    | `useInfiniteScroll`                  | `useInfiniteScroll`                     |
 | 异步操作     | `useAction` → `Signal<boolean>`                        | `useAction` → `ComputedRef<boolean>` | `useAction` → 渲染快照                  |
 | 持久化状态   | `usePersistedState` / `useState` → `WritableSignal<T>` | `usePersistedState` → `Ref<T>`       | `usePersistedState` → 快照 + `setValue` |
-| 实体实时变更 | `RxDBEntityChangeDirective`（`markForCheck`）          | `useEntityChange`                    | `useEntityChange`                       |
+| 实体实时变更 | `AiaoRxEntityChangeDirective`（`markForCheck`）        | `useEntityChange`                    | `useEntityChange`                       |
 
 时间窗判定（`withTimeWindows`）放在 `@aiao/utils` 里由三端共用。Vue / React 的持久化内核是
 `@aiao/utils` 的 `PersistedStateRegistry`，与 Angular 的 root 服务 `StateRegistry`

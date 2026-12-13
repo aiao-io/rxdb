@@ -31,7 +31,7 @@ AiaoRX 的同步冲突方向已经确定：依托现有的分支与工作树，�
 | ---------- | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-10 | 同步冲突方向 | 用户决定 | 依托分支与工作树，冲突处理与 git 一致，由用户裁决；CRDT 类数据暂不支持。与[愿景](vision.md)阶段 3 的「冲突中心、字段级差异、人工解决」一致                |
 | 2026-11-11 | 冲突时间语义 | 用户决定 | P0 双客户端用例证实推断后，选「推送时保留原始 `createdAt`」：Supabase 推送不再把日志的 `createdAt` 改写成推送时刻，推送时刻记在 `updatedAt`；LWW 规则不动 |
-| 2026-11-11 | 远端重置     | 用户决定 | 远端身份与游标存在同一条 `RxDBSync` 记录（系统 schema 9）；对不上就停止同步、错误进 `SyncState.lastError`，由应用显式改绑，不自动改绑                     |
+| 2026-11-11 | 远端重置     | 用户决定 | 远端身份与游标存在同一条 `AiaoRxSync` 记录（系统 schema 9）；对不上就停止同步、错误进 `SyncState.lastError`，由应用显式改绑，不自动改绑                   |
 
 在这个方向下，最值得学的不是事件溯源本身，而是四件能直接落在现有实体模型与同步插件上的事：
 
@@ -49,7 +49,7 @@ AiaoRX 的同步冲突方向已经确定：依托现有的分支与工作树，�
 
 | 维度                   | LiveStore 当前能力                                                                                                                                             | AiaoRX 当前能力                                                                                                                                                                                                    | 判断                                                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 事实源                 | 不可变、按顺序排列的事件日志；SQLite 是可随时重建的投影                                                                                                        | 实体数据是主模型；`RxDBChange` 是带 `transactionId` 的行级变更日志                                                                                                                                                 | LiveStore 的审计、重放和故障重现更自然                                                                      |
+| 事实源                 | 不可变、按顺序排列的事件日志；SQLite 是可随时重建的投影                                                                                                        | 实体数据是主模型；`AiaoRxChange` 是带 `transactionId` 的行级变更日志                                                                                                                                               | LiveStore 的审计、重放和故障重现更自然                                                                      |
 | 写模型 / 读模型        | 事件定义与 SQLite 表、materializer、查询分开声明；服务端客户端可以用不同的 state schema                                                                        | `@Entity` 统一生成表、类型、Repository、关系和查询入口                                                                                                                                                             | AiaoRX 更适合传统业务与复杂关系                                                                             |
 | 事务                   | materializer 总在事务里执行，`store.commit` 一次提交的多个事件同一事务物化；store 之间、客户端之间都没有事务，「online transactions」要由应用自行建模          | `saveMany` / `removeMany` 的跨实体写入在适配器的一个本地事务里提交，事件缓冲到 COMMIT 后才派发；推送到 Supabase 按逐实体回执，一条被拒不拖垮同批其它变更，本地事务到远端不整体生效                                 | 两边都只有本地事务，没有跨端事务；跨端的业务不变量按 P1 在合并时由约束校验                                  |
 | 读取路径               | 每个会话在主线程持有一份内存 SQLite，查询同步返回、没有加载态；持久库归 leader 线程                                                                            | 查询经适配器异步执行，hook 返回带 `isLoading` 的资源                                                                                                                                                               | LiveStore 首帧不闪烁；代价是每个标签页一份内存副本，数据要装得进内存                                        |
@@ -67,14 +67,14 @@ AiaoRX 的同步冲突方向已经确定：依托现有的分支与工作树，�
 | 框架                   | 主仓只有 React；Solid、Svelte 在 livestore-contrib；Vue 是社区包 `vue-livestore`（beta）；另有 Custom Elements 文档；没有 Angular                              | Angular / React / Vue 三端 API 与插件绑定，对称性有门禁                                                                                                                                                            | AiaoRX 的三框架对称是差异化优势                                                                             |
 | 平台                   | 主仓：Web、Cloudflare Durable Objects；contrib：Node（含 Bun / Deno）、Expo（不含 Expo Web）；Electron / Tauri 走 Web 适配器，原生适配器仍在 issue 跟踪        | Web、Electron、Tauri、PWA、小程序；Node 侧有以 AiaoRX 引擎实现的参考后端（US-216）                                                                                                                                 | AiaoRX 的宿主矩阵更完整；LiveStore 多了 React Native 与边缘运行时                                           |
 | 同步后端               | Cloudflare（主仓；DO SQLite 或 D1，WebSocket / HTTP / DO RPC，可在 celld 上自托管）；ElectricSQL、S2（contrib）；可自定义 provider；官方不提供托管后端         | Supabase（RLS 与逐实体回执）、HTTP（只支持 `QueryCache`）                                                                                                                                                          | LiveStore 的 Cloudflare 参考实现更完整；AiaoRX 能对接已有 Postgres                                          |
-| 鉴权                   | 不内建；客户端经 `syncPayload` 按连接传凭证，后端在 `validatePayload` 里校验，官方建议 Durable Object 内再校验一次                                             | 不内建用户体系：`userId` 由应用经 `rxdb.context` 提供，Supabase 侧靠应用传入的客户端会话与 RLS，被拒的变更逐实体回执进 `lastRejections`；P2P 的认证与授权由应用实现                                                | 两边都把鉴权交给后端或应用；AiaoRX 借 RLS 做到行级，被拒能逐条回到客户端                                    |
+| 鉴权                   | 不内建；客户端经 `syncPayload` 按连接传凭证，后端在 `validatePayload` 里校验，官方建议 Durable Object 内再校验一次                                             | 不内建用户体系：`userId` 由应用经 `rx.context` 提供，Supabase 侧靠应用传入的客户端会话与 RLS，被拒的变更逐实体回执进 `lastRejections`；P2P 的认证与授权由应用实现                                                  | 两边都把鉴权交给后端或应用；AiaoRX 借 RLS 做到行级，被拒能逐条回到客户端                                    |
 | 产品边界               | 文档列明不适合：已有数据库作事实源、高连接度社交业务、完全去中心化 P2P、数据装不进内存                                                                         | 支持已有远端数据、QueryCache 海量数据、树、图、P2P、复杂关系                                                                                                                                                       | 两者应保持不同定位                                                                                          |
 
 ### 工程与工具
 
 | 维度          | LiveStore 当前能力                                                                                                                                                                     | AiaoRX 当前能力                                                                                                                                           | 判断                                                              |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| 同步状态      | `store.syncStatus()` 给出 localHead / upstreamHead / pendingCount / isSynced，另有 `useSyncStatus`、`networkStatus`                                                                    | 三端 `useSyncState()` 给出 online / pendingCount / syncing / lastError / lastConflict / lastRejections；`RepositorySyncStatus` 带推拉游标与可推、可拉计数 | 基本对等；RxDB 多了错误与拒绝信息，LiveStore 多了 head 位置       |
+| 同步状态      | `store.syncStatus()` 给出 localHead / upstreamHead / pendingCount / isSynced，另有 `useSyncStatus`、`networkStatus`                                                                    | 三端 `useSyncState()` 给出 online / pendingCount / syncing / lastError / lastConflict / lastRejections；`RepositorySyncStatus` 带推拉游标与可推、可拉计数 | 基本对等；AiaoRX 多了错误与拒绝信息，LiveStore 多了 head 位置     |
 | DevTools 内容 | 数据浏览（可编辑）、活查询检视、事件日志、同步头、导入导出、响应式图、SQLite playground、模拟离线的同步开关                                                                            | Events、Database 查询、分支、OPFS、Storage、I18n、Settings                                                                                                | AiaoRX 缺查询检视、同步诊断、SQL playground 与模拟离线            |
 | DevTools 协议 | 版本化消息协议，会话广播发现，版本不匹配时显式回复；面板单独发布                                                                                                                       | v2 协议有版本协商、能力档位（`none` / `readonly` / `full`）、授权与分块传输，并有 control / data plane 一致性套件；只支持一个 AiaoRX 实例                 | 协议层对等，AiaoRX 的权限控制更细；LiveStore 支持多会话发现       |
 | 调试入口      | `__debugLiveStore.<storeId>._dev` 可下载状态库与事件日志、硬重置、查看同步状态；源码另有 `overrideNetworkStatus`，从控制台切换模拟离线                                                 | 备份恢复（US-217）是应用侧 API；没有开发态控制台入口                                                                                                      | 可补开发态入口                                                    |
@@ -89,9 +89,9 @@ AiaoRX 侧的复验入口：
 [`ConflictResolution`](../packages/rx/src/sync-contract/conflict.ts)、
 [`SyncState`](../packages/rx/src/sync-state.ts)、
 [`RepositorySyncStatus`](../packages/rx-plugin-sync/src/get-repository-sync-status.ts)、
-[`RxDBTabsGateway`](../packages/rx/src/gateway/RxDBTabsGateway.ts)、
+[`AiaoRxTabsGateway`](../packages/rx/src/gateway/RxDBTabsGateway.ts)、
 [`LeaderElection`](../packages/utils/src/@browser/leader-election.ts)、
-[`RxDBResource`](../packages/rx-react/src/hooks.ts)、
+[`AiaoRxResource`](../packages/rx-react/src/hooks.ts)、
 [`MigrationType`](../packages/rx/src/rx.interface.ts)、
 [`createConnectorNegotiation`](../packages/rx-devtools/src/v2/negotiation-connector.ts)、
 [`DEVTOOLS_CAPABILITIES`](../packages/rx-devtools/src/v2/capability.ts)、
@@ -111,7 +111,7 @@ LiveStore 的事件包含事件名、参数、全局序号、父序号、客户�
 - 调试时可以看到“谁在什么时候提交了什么”；
 - 同步冲突可以先处理事件顺序，再重放状态。
 
-AiaoRX 的 `RxDBChange` 已经保存了变更和反向补丁，但它表达的是行变化，不一定表达业务意图。例如“把任务移动到下一列”与“更新 `columnId`”在行日志里相同，在事件日志里可以是不同的领域事件。
+AiaoRX 的 `AiaoRxChange` 已经保存了变更和反向补丁，但它表达的是行变化，不一定表达业务意图。例如“把任务移动到下一列”与“更新 `columnId`”在行日志里相同，在事件日志里可以是不同的领域事件。
 
 ### 2. 全局总序和 rebase 规则容易解释
 
@@ -214,7 +214,7 @@ B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项
 **结果**：推断成立。旧客户端的游标越过远端全部 id 后，拉取返回 `pulled: 0`、推送照常执行，没有任何错误。按 owner 的选择实现：
 
 - 远端：单行表 `rxdb_backend` 与 `rxdb_backend_id()`；库重建时随表重建换新值，`TRUNCATE rxdb_change` 时由触发器换新值；生产权限收回客户端写权限；
-- 本地：`RxDBSync.remoteBackendId`，系统 schema 8 → 9；交换数据的入口先比对，旧记录就地绑定，新记录创建时带上已核实的身份；
+- 本地：`AiaoRxSync.remoteBackendId`，系统 schema 8 → 9；交换数据的入口先比对，旧记录就地绑定，新记录创建时带上已核实的身份；
   拉回的每一轮与推送回执落库之前再比对一次，分支物化把身份与截止 id 一起冻进意图（首次物化时本地还没有同步记录）；
 - 不匹配：停止同步，抛 `RemoteBackendMismatchError` 并写进 `SyncState.lastError`，本地数据不动；应用显式调 `syncManager.rebindRemoteBackend()`，
   清空不属于新远端的拉取游标后全量拉取，推送水位不动。不自动改绑，远端地址配错到另一个项目时同样停下。
@@ -293,7 +293,7 @@ LiveStore 的做法相当于每次都自动 rebase、从不停下来。它的 [c
 
 ### P2：先加领域意图，再评估事件原生模式（价值待证）
 
-第一步只给事务附加可选的领域意图：版本化事件名与参数（如 `v1.TaskMovedToColumn`），与 [`RxDBChange`](../packages/rx/src/system/change.ts) 的 `transactionId` 关联。
+第一步只给事务附加可选的领域意图：版本化事件名与参数（如 `v1.TaskMovedToColumn`），与 [`AiaoRxChange`](../packages/rx/src/system/change.ts) 的 `transactionId` 关联。
 它让「把任务移到下一列」与「更新 `columnId`」在日志里可以区分，可用于审计、活动流和 AI agent 的工具调用记录，事实源不变。
 
 出现具名的审计、可重放或协作场景后，再评估候选包 `@aiao/rx-plugin-eventlog`，暂不替换实体模型。最小 API 可以围绕以下概念设计：

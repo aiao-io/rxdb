@@ -13,35 +13,35 @@ npm install @aiao/rx @aiao/rx-plugin-storage
 ### The file storage layer
 
 - **OPFS**: stores file binary content — high-performance local reads and writes, fully private, never exposed to the user
-- **AiaoRX (`StorageFileMeta`)**: stores file metadata — queryable, and changes are observable through `rxdb.storage.watch()`; it writes no change log and does not follow versions (see [Relationship with branches, commits, and restore](#relationship-with-branches-commits-and-restore))
+- **AiaoRX (`StorageFileMeta`)**: stores file metadata — queryable, and changes are observable through `rx.storage.watch()`; it writes no change log and does not follow versions (see [Relationship with branches, commits, and restore](#relationship-with-branches-commits-and-restore))
 
 ### Plugin interface
 
-The Storage plugin implements the `IRxDBPlugin` interface and registers through `rxdb.use()`; after installation, `rxdb.storage` is available.
+The Storage plugin implements the `IAiaoRxPlugin` interface and registers through `rx.use()`; after installation, `rx.storage` is available.
 
 ## Basic usage
 
 ### Register the plugin
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { rxStorage } from '@aiao/rx-plugin-storage';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
 
-rxdb.use(rxdbStorage);
-await rxdb.connect('wa-sqlite');
-await rxdb.storage.init();
+rx.use(rxStorage);
+await rx.connect('wa-sqlite');
+await rx.storage.init();
 ```
 
 ### Configuration options
 
 ```typescript
-rxdb.use(rxdbStorage, {
+rx.use(rxStorage, {
   rootDir: 'uploads', // OPFS root directory, default 'files'
   previewLimitBytes: 10 * 1024 * 1024 // preview size limit, default 50MB
 });
@@ -56,10 +56,10 @@ In desktop scenarios (US-504 Electron / US-505 Tauri), the plugin can write file
 Import the factory from the `@aiao/rx-plugin-storage/desktop` subpath and inject it through the plugin option `filesystem`:
 
 ```typescript
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
+import { rxStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
-rxdb.use(rxdbStorage, {
+rx.use(rxStorage, {
   rootDir: 'uploads',
   filesystem: createDesktopStorageFilesystem()
 });
@@ -80,7 +80,7 @@ rxdb.use(rxdbStorage, {
 | Paths            | Logical names usable directly | Deterministic logical→physical name encoding (NTFS reserved names / illegal characters); path escape is double-checked by the host |
 | MIME             | Browser infers from extension | Native files have no MIME concept; `read()` re-attaches the type using the metadata's `mimeType` as authoritative                  |
 
-The API surface is unchanged: **all** public methods of `RxdbFileStorage` (`upload` / `read` / `download` / `preview` / `list` / `listEntries` / `createDirectory` / `rename` / `renameDirectory` / `delete` / `clear` / `getMeta` / `watch`, and so on) work directly on the desktop backend with behavior identical to the OPFS backend.
+The API surface is unchanged: **all** public methods of `AiaoRxFileStorage` (`upload` / `read` / `download` / `preview` / `list` / `listEntries` / `createDirectory` / `rename` / `renameDirectory` / `delete` / `clear` / `getMeta` / `watch`, and so on) work directly on the desktop backend with behavior identical to the OPFS backend.
 
 ## API
 
@@ -90,37 +90,37 @@ The API surface is unchanged: **all** public methods of `RxdbFileStorage` (`uplo
 const file = new File(['Hello World'], 'hello.txt', { type: 'text/plain' });
 
 // Upload to the root directory
-const meta = await rxdb.storage.upload(file);
+const meta = await rx.storage.upload(file);
 
 // Upload into a directory
-const meta = await rxdb.storage.upload(file, { path: 'documents' });
+const meta = await rx.storage.upload(file, { path: 'documents' });
 
 // Overwrite an existing file
-const meta = await rxdb.storage.upload(file, { overwrite: true });
+const meta = await rx.storage.upload(file, { overwrite: true });
 ```
 
 ### Read a file
 
 ```typescript
 // Returns a Blob
-const blob = await rxdb.storage.read(meta.id);
+const blob = await rx.storage.read(meta.id);
 ```
 
 ### Download a file
 
 ```typescript
 // Trigger a browser download (prefers showSaveFilePicker, falls back to an <a> tag)
-await rxdb.storage.download(meta.id);
+await rx.storage.download(meta.id);
 
 // Set the downloaded file name
-await rxdb.storage.download(meta.id, { suggestedName: 'custom-name.txt' });
+await rx.storage.download(meta.id, { suggestedName: 'custom-name.txt' });
 ```
 
 ### Preview a file
 
 ```typescript
 // Create a preview (returns a temporary Object URL with a dispose method)
-const preview = await rxdb.storage.preview(meta.id);
+const preview = await rx.storage.preview(meta.id);
 console.log(preview.url); // blob:http://...
 console.log(preview.type); // 'text/plain'
 
@@ -132,27 +132,27 @@ preview.dispose();
 
 ```typescript
 // Create an Object URL manually
-const url = await rxdb.storage.createObjectUrl(meta.id);
+const url = await rx.storage.createObjectUrl(meta.id);
 
 // Release it manually when done
-rxdb.storage.revokeObjectUrl(url);
+rx.storage.revokeObjectUrl(url);
 ```
 
 ### List files
 
 ```typescript
 // Get all file metadata
-const files = await rxdb.storage.list();
+const files = await rx.storage.list();
 
 // List files directly under a directory (no subdirectories)
-const files = await rxdb.storage.list({ path: '/documents' });
+const files = await rx.storage.list({ path: '/documents' });
 ```
 
 ### Browse directory entries
 
 ```typescript
 // List files and subdirectories inside a directory (tree browsing)
-const entries = await rxdb.storage.listEntries({ path: '/' });
+const entries = await rx.storage.listEntries({ path: '/' });
 
 for (const entry of entries) {
   if (entry.kind === 'directory') {
@@ -166,40 +166,40 @@ for (const entry of entries) {
 ### Create a directory
 
 ```typescript
-const dirPath = await rxdb.storage.createDirectory('images');
-const nested = await rxdb.storage.createDirectory('2024', { path: '/images' });
+const dirPath = await rx.storage.createDirectory('images');
+const nested = await rx.storage.createDirectory('2024', { path: '/images' });
 ```
 
 ### Rename
 
 ```typescript
 // Rename a file
-const updated = await rxdb.storage.rename(meta.id, 'new-name.txt');
+const updated = await rx.storage.rename(meta.id, 'new-name.txt');
 
 // Rename a directory
-const newPath = await rxdb.storage.renameDirectory('/images', 'photos');
+const newPath = await rx.storage.renameDirectory('/images', 'photos');
 ```
 
 ### Delete a file
 
 ```typescript
-await rxdb.storage.delete(meta.id);
+await rx.storage.delete(meta.id);
 ```
 
 ### Clear storage
 
 ```typescript
 // Clear all files
-await rxdb.storage.clear();
+await rx.storage.clear();
 
 // Clear all files under a directory
-await rxdb.storage.clear('/documents');
+await rx.storage.clear('/documents');
 ```
 
 ### Get metadata
 
 ```typescript
-const meta = await rxdb.storage.getMeta(fileId);
+const meta = await rx.storage.getMeta(fileId);
 console.log(meta?.name, meta?.size, meta?.mimeType, meta?.opfsPath);
 ```
 
@@ -208,7 +208,7 @@ console.log(meta?.name, meta?.size, meta?.mimeType, meta?.opfsPath);
 ```typescript
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-rxdb.storage
+rx.storage
   .watch(fileId)
   .pipe(takeUntilDestroyed())
   .subscribe(meta => {
@@ -258,7 +258,7 @@ That way, rows in historical commits and other branches keep referencing the con
 ### Angular
 
 ```typescript
-import { useRxDB } from '@aiao/rx-angular';
+import { useAiaoRx } from '@aiao/rx-angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -268,13 +268,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
   `
 })
 export class FileUploadComponent {
-  private rxdb = useRxDB();
-  meta = toSignal(this.rxdb.storage.watch(this.fileId));
+  private rx = useAiaoRx();
+  meta = toSignal(this.rx.storage.watch(this.fileId));
 
   async upload(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
-      await this.rxdb.storage.upload(file, { path: 'uploads' });
+      await this.rx.storage.upload(file, { path: 'uploads' });
     }
   }
 }
@@ -283,17 +283,17 @@ export class FileUploadComponent {
 ### React
 
 ```tsx
-import { useRxDB } from '@aiao/rx-react';
+import { useAiaoRx } from '@aiao/rx-react';
 import { useState } from 'react';
 
 function FileUpload() {
-  const rxdb = useRxDB();
+  const rx = useAiaoRx();
   const [meta, setMeta] = useState(null);
 
   const upload = async event => {
     const file = event.target.files?.[0];
     if (file) {
-      const result = await rxdb.storage.upload(file, { path: 'uploads' });
+      const result = await rx.storage.upload(file, { path: 'uploads' });
       setMeta(result);
     }
   };
@@ -311,16 +311,16 @@ function FileUpload() {
 
 ```vue
 <script setup>
-import { useRxDB } from '@aiao/rx-vue';
+import { useAiaoRx } from '@aiao/rx-vue';
 import { ref } from 'vue';
 
-const rxdb = useRxDB();
+const rx = useAiaoRx();
 const meta = ref(null);
 
 const upload = async event => {
   const file = event.target.files?.[0];
   if (file) {
-    meta.value = await rxdb.storage.upload(file, { path: 'uploads' });
+    meta.value = await rx.storage.upload(file, { path: 'uploads' });
   }
 };
 </script>
@@ -333,8 +333,8 @@ const upload = async event => {
 
 ## Notes
 
-- **Connect the local adapter first**: the Storage plugin depends on the `rxdb.config.sync.local` adapter (SQLite or PGlite); make sure to call `rxdb.connect('<local adapter name>')` first
-- **Must call `init()`**: after registering the plugin, explicitly call `rxdb.storage.init()`; the `install()` method cannot be awaited
+- **Connect the local adapter first**: the Storage plugin depends on the `rx.config.sync.local` adapter (SQLite or PGlite); make sure to call `rx.connect('<local adapter name>')` first
+- **Must call `init()`**: after registering the plugin, explicitly call `rx.storage.init()`; the `install()` method cannot be awaited
 - **OPFS browser compatibility**: Chrome 86+, Safari 15.2+, Firefox 111+ support OPFS; OPFS data is only accessible on the same origin
 - **Object URLs need manual release**: the URL returned by `createObjectUrl()` should be released with `revokeObjectUrl()` after use; the object returned by `preview()` provides a `dispose()` method
 - **Preview size limit**: 50MB by default; larger previews throw, adjustable through the `previewLimitBytes` option

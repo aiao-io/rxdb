@@ -33,7 +33,7 @@ INVEST 检查清单:
 US-207 → US-210 相同：Electron 侧前置已齐备、可即刻排期；Tauri 侧被两个前置卡住，
 绑在一条故事里等于让能交付的一半陪跑。
 
-1. **meta 落在 Tauri 桌面 SQLite adapter 上**：storage 插件要求 `rxdb.config.sync.local` 配置一个可连接的
+1. **meta 落在 Tauri 桌面 SQLite adapter 上**：storage 插件要求 `rx.config.sync.local` 配置一个可连接的
    adapter（`ensureLocalReady` 只校验其存在并 `connect()` 成功，**无**「本地/桌面」类型
    判别，见 US-504 技术笔记）；「同域备份」要成立，meta 必须落在
    [US-210](../adapter/US-210-tauri-sqlite-local-database.md)（已 Done）的 Tauri 桌面

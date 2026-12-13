@@ -124,14 +124,14 @@ const operators = getDefaultOperatorRegistry().getForField(fields[0]);
 const kind = getInputType(field.type, rule.operator, field.enum); // 'string' | 'number' | 'enum' | 'none' …
 ```
 
-规则的 `value` 按控件传入的值原样记录，数值字段请把输入框文本转成 number 再写入。能力约束同样来自这里的 `deriveEntityCapabilities(metadata, { readOnly, grants })`（`grants` 取 `rxdb.grants.snapshot`，快照变化时重新传），传给列表的 `capabilities`；声明了规则形式的实体按行能不能改、能不能删用 `deriveRowCapabilities()`，见[界面按行派生](../model-definition/permissions.md#界面按行派生)。
+规则的 `value` 按控件传入的值原样记录，数值字段请把输入框文本转成 number 再写入。能力约束同样来自这里的 `deriveEntityCapabilities(metadata, { readOnly, grants })`（`grants` 取 `rx.grants.snapshot`，快照变化时重新传），传给列表的 `capabilities`；声明了规则形式的实体按行能不能改、能不能删用 `deriveRowCapabilities()`，见[界面按行派生](../model-definition/permissions.md#界面按行派生)。
 
 ### 新建表单的基线
 
 默认组件创建实体时先用 `entityManager.instantiate(Entity)` 建草稿，保留实体构造函数里的默认值。控制器缺省的基线 `createDefaultFormData` 把未填字段置 `null`，整份 `data` 拿去建实体会覆盖这些默认值；遇到带默认值且 NOT NULL 的列（示例里 `Article.viewCount`）写入直接失败。新建时用实例化的草稿作基线：
 
 ```ts
-const blank = entityToFormData(rxdb.entityManager.instantiate(Article), fields);
+const blank = entityToFormData(rx.entityManager.instantiate(Article), fields);
 const form = createEntityFormController({ fields, data: blank, mode: 'create' });
 ```
 

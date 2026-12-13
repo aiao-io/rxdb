@@ -84,8 +84,8 @@ AiaoRX 把这些能力统一到一份模型声明里：同一份实体定义，�
 核心代码如下（Vite 的 WASM 资源导入写法）——同一份声明同时生成表、类型与 Repository：
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import waSqliteAsync from 'wa-sqlite/dist/wa-sqlite-async.wasm?url';
 
 @Entity({
@@ -100,13 +100,13 @@ class Todo extends EntityBase {
   completed!: boolean;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { wasmPath: waSqliteAsync }));
-await rxdb.connect('wa-sqlite');
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { wasmPath: waSqliteAsync }));
+await rx.connect('wa-sqlite');
 await new Todo({ title: '读完 README' }).save();
 ```
 

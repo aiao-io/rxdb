@@ -39,7 +39,7 @@ INVEST 检查清单:
 #### 统一 change codec
 
 - INSERT/UPDATE/DELETE trigger 生成的 patch / inversePatch 对 bigint、binary 无损
-- entityId 使用 `RxDBEntityId`，change 存储保留 string、number、bigint 原始类型
+- entityId 使用 `AiaoRxEntityId`，change 存储保留 string、number、bigint 原始类型
 - 使用带版本、无歧义、JSON-safe 的统一 codec；旧普通 JSON patch 保持可读
 - codec 按实体元数据编码字段，普通 JSON 中形似 envelope 的对象不得被误解码
 - 未知 codec/schema 版本 fail-fast，不猜测、不降级
@@ -49,7 +49,7 @@ INVEST 检查清单:
 
 #### 系统 schema 迁移
 
-- SQLite family 与 PGlite 的旧 RxDBChange 数据库自动升级到可承载异构 entityId 的表示
+- SQLite family 与 PGlite 的旧 AiaoRxChange 数据库自动升级到可承载异构 entityId 的表示
 - 内建系统迁移在业务 trigger 和 Repository 启用前执行，不要求应用手写 migration
 - 迁移和 watermark 在同一事务提交；失败不得留下半迁移 schema
 - 迁移可安全重试；重复启动不得二次改写已迁移 change
@@ -114,7 +114,7 @@ INVEST 检查清单:
 ### AC13 说明
 
 AC13 由后端排他锁本身满足：迁移在 `BEGIN EXCLUSIVE`（SQLite）/ 表锁（PGlite）失败时抛
-`RxDBSystemMigrationLockError` 并中止，业务 trigger 不启动。
+`AiaoRxSystemMigrationLockError` 并中止，业务 trigger 不启动。
 
 本 story 的锁契约只有这一把后端排他锁；不引入跨 realm writer lease / drain barrier / epoch fencing。
 
@@ -129,7 +129,7 @@ AC13 由后端排他锁本身满足：迁移在 `BEGIN EXCLUSIVE`（SQLite）/ �
 
 ## 实现文件
 
-- `packages/rx/src/system/` — RxDBChange entityId、schema/codec 版本与生成类型
+- `packages/rx/src/system/` — AiaoRxChange entityId、schema/codec 版本与生成类型
 - `packages/rx-plugin-history/src/` — history、undo/redo 与 branch（identity key 在核心 `system/change-codec.ts`）
 - `packages/rx/src/gateway/` — 跨 Tab codec 边界
 - `packages/rx/src/RxDB.ts` — 内建迁移顺序、锁与 watermark

@@ -1,4 +1,4 @@
-# 三框架 API 对称检查：RxDB Model 与 Working Tree
+# 三框架 API 对称检查：AiaoRX Model 与 Working Tree
 
 **日期**：2026-11-15
 
@@ -35,4 +35,4 @@ Aiao Media 的 `apps/admin` 是独立 Angular 产品，因此 `AdminConfigModelC
 
 - Admin Entity List 内部的详情、表单、表格编辑和字段校验的浏览器验证；
 - working-tree branch/merge/commit 的真实集成验证；
-- 后台 RxDB 与本地 Supabase 的 Realtime、游标恢复、tombstone 和 revision 冲突验证。
+- 后台 AiaoRX 与本地 Supabase 的 Realtime、游标恢复、tombstone 和 revision 冲突验证。

@@ -8,23 +8,23 @@
 
 **连接层可以标准化，数据层不能、也不该。**
 
-- **连接层**（会话、身份与按身份分库、授权快照与三端按权限显隐）：适配器与平台核心已经覆盖大半——复用应用传入的客户端（`SupabaseAdapterOptions.client`）、`callerIdentity()`（US-035）、`callerGrants()` → `rxdb.grants` → `deriveRowCapabilities` 与三端 `EntityList`（US-029，六项权限就是 Admin 的定义）。缺的三块已在平台立项：会话层 US-237、整库一个作用域 US-039、只接身份与授权 US-238。Admin 改用之后，协作包不再维护平行实现。
+- **连接层**（会话、身份与按身份分库、授权快照与三端按权限显隐）：适配器与平台核心已经覆盖大半——复用应用传入的客户端（`SupabaseAdapterOptions.client`）、`callerIdentity()`（US-035）、`callerGrants()` → `rx.grants` → `deriveRowCapabilities` 与三端 `EntityList`（US-029，六项权限就是 Admin 的定义）。缺的三块已在平台立项：会话层 US-237、整库一个作用域 US-039、只接身份与授权 US-238。Admin 改用之后，协作包不再维护平行实现。
 - **数据层**（团队共享数据仅经 PR 合并）：适配器的日志同步加 RLS 直写满足不了 D-06 与协作契约 C02～C06。日志同步按行传最终状态，不保留提交 ID、父链与原作者，拉取方把变化落成自己的本地写入；直写模式下有 `edit` 就能改共享数据，与「管理员也不能直写」冲突。平台 epic-015 也把「改写 Admin 的 PR 链路、对团队数据双写」列为非目标。Admin 独有的这部分登记为平台 epic-017（价值待证）；协作包按 D-14 继续演进，不等平台交付。
 - **本次合并有一处回归**：三端 app e2e 各有 1 条失败，根因在平台 US-318 的删除判据，已在平台修复，见第 3 节。
 
 ## 2. 对照：Admin 需求 × 平台标准做法
 
-| Admin 需求                                                                | Admin 现状                                                                                                | 平台标准做法（适配器与 dev-rx-supabase）                                                                          | 结论                                                     |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| 一页一个客户端、邮箱验证码、会话恢复、离线身份、跨标签页退出（D-10、C01） | 协作包 `AuthSession` 自写                                                                                 | 适配器只收 `client`；会话与登录写在 demo 里（访客、匿名、前端写死密码的账号），换号靠整页刷新                     | 平台缺 → US-237；Admin 由 ADMIN-US-223 接入              |
-| 本机库按账号隔离（D-10 第 4 条）                                          | 工作台按设备共用，库名经 `@aiao/rx-test` 的 `getE2eDbName()` 取；团队库按 cyrb128 散列分库，没有身份绑定  | US-035：`getRxDBIdentityDatabaseName()` 加 `RxDBOptions.identity`，打开时核对                                     | 平台已有 → ADMIN-US-222 直接改用                         |
-| 六项权限，界面与服务端同一权限结果（ADMIN-US-203）                        | 引擎 `authorize()` 裁决；界面按内存成员列表 `hasPermission()`；团队编辑的 `EntityList` 不判权限           | `rxdb_caller_grants()` → `callerGrants()` → `rxdb.grants`（落库、离线沿用）→ 三端 `EntityList` 按行显隐（US-029） | 缺库级作用域 US-039 与只接身份授权 US-238 → ADMIN-US-224 |
-| PostgREST 读取不被 `max-rows` 截断                                        | 每页 500 行（`readPageSize`），提交图走返回 JSON 的读取函数                                               | 适配器按主键 keyset 分页                                                                                          | 已满足，不改                                             |
-| 实时通知只给团队成员                                                      | 私有频道 `collab:<team>:<app>`，`realtime.messages` 按成员授权，服务端只经 `admin_private.broadcast()` 发 | 私有频道 `rxdb:changes` 与各分区主题；未分区主题对全部 authenticated 开放（PR #226 评审遗留，owner 另定）         | Admin 更严，不改；可作平台收口的参照（US-239）           |
-| 在线成员（ADMIN-US-215）                                                  | Realtime Presence                                                                                         | 没有                                                                                                              | 平台缺 → US-239（价值待证）                              |
-| 跨设备续作保留提交身份、分叉另存（C02、C03）                              | 提交交换协议加 working-tree 导入（平台 US-319）                                                           | 日志同步按行拉取，不保留提交身份                                                                                  | 不满足 → US-321（价值待证）                              |
-| 共享数据只经 PR、候选绑定审核、三方字段合并、原子合并（C04～C06）         | 领域引擎加 Edge Function / Node 命令入口                                                                  | `rxdb_mutations` 按 RLS 直写；没有 PR、没有三方合并                                                               | 不满足 → US-322（价值待证）                              |
-| 邀请绑定已验证邮箱、撤权即时生效（C01、ADMIN-US-202）                     | 引擎的成员命令与撤权广播                                                                                  | 演示 SQL：自助加入只得 `read`，`demo_set_member_permissions` 改权限，没有邀请                                     | 平台缺 → US-239（价值待证）                              |
+| Admin 需求                                                                | Admin 现状                                                                                                | 平台标准做法（适配器与 dev-rx-supabase）                                                                        | 结论                                                     |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 一页一个客户端、邮箱验证码、会话恢复、离线身份、跨标签页退出（D-10、C01） | 协作包 `AuthSession` 自写                                                                                 | 适配器只收 `client`；会话与登录写在 demo 里（访客、匿名、前端写死密码的账号），换号靠整页刷新                   | 平台缺 → US-237；Admin 由 ADMIN-US-223 接入              |
+| 本机库按账号隔离（D-10 第 4 条）                                          | 工作台按设备共用，库名经 `@aiao/rx-test` 的 `getE2eDbName()` 取；团队库按 cyrb128 散列分库，没有身份绑定  | US-035：`getAiaoRxIdentityDatabaseName()` 加 `AiaoRxOptions.identity`，打开时核对                               | 平台已有 → ADMIN-US-222 直接改用                         |
+| 六项权限，界面与服务端同一权限结果（ADMIN-US-203）                        | 引擎 `authorize()` 裁决；界面按内存成员列表 `hasPermission()`；团队编辑的 `EntityList` 不判权限           | `rxdb_caller_grants()` → `callerGrants()` → `rx.grants`（落库、离线沿用）→ 三端 `EntityList` 按行显隐（US-029） | 缺库级作用域 US-039 与只接身份授权 US-238 → ADMIN-US-224 |
+| PostgREST 读取不被 `max-rows` 截断                                        | 每页 500 行（`readPageSize`），提交图走返回 JSON 的读取函数                                               | 适配器按主键 keyset 分页                                                                                        | 已满足，不改                                             |
+| 实时通知只给团队成员                                                      | 私有频道 `collab:<team>:<app>`，`realtime.messages` 按成员授权，服务端只经 `admin_private.broadcast()` 发 | 私有频道 `rxdb:changes` 与各分区主题；未分区主题对全部 authenticated 开放（PR #226 评审遗留，owner 另定）       | Admin 更严，不改；可作平台收口的参照（US-239）           |
+| 在线成员（ADMIN-US-215）                                                  | Realtime Presence                                                                                         | 没有                                                                                                            | 平台缺 → US-239（价值待证）                              |
+| 跨设备续作保留提交身份、分叉另存（C02、C03）                              | 提交交换协议加 working-tree 导入（平台 US-319）                                                           | 日志同步按行拉取，不保留提交身份                                                                                | 不满足 → US-321（价值待证）                              |
+| 共享数据只经 PR、候选绑定审核、三方字段合并、原子合并（C04～C06）         | 领域引擎加 Edge Function / Node 命令入口                                                                  | `rxdb_mutations` 按 RLS 直写；没有 PR、没有三方合并                                                             | 不满足 → US-322（价值待证）                              |
+| 邀请绑定已验证邮箱、撤权即时生效（C01、ADMIN-US-202）                     | 引擎的成员命令与撤权广播                                                                                  | 演示 SQL：自助加入只得 `read`，`demo_set_member_permissions` 改权限，没有邀请                                   | 平台缺 → US-239（价值待证）                              |
 
 ## 3. 本次合并对 Admin 的影响（`23107f5ac`）
 
@@ -37,14 +37,14 @@
 | 三端 app e2e                    | `pnpm nx run-many -t e2e -p rx-admin-template-react-e2e rx-admin-template-angular-e2e rx-admin-template-vue-e2e --parallel=1`                              | 每端 1 条失败，其余通过                   |
 | 协作 e2e 与 PostgreSQL 集成用例 | 需要本地 Supabase 栈（`pnpm nx dev rx-admin-template`），本次未跑                                                                                          | —                                         |
 
-**回归**：`apps/react-e2e/src/dashboard.spec.ts`「最近活动按增删改时间倒序展示五条，刷新后保留」。删除一个资产分类之后，第一条活动应是「删除资产分类」，实际是 `TRANSACTION`「批量变更 1 条记录」。原因：US-318 让 `EntityManager.remove()` 对 `schemaManager.isReferenced()` 为真的实体一律改走带事务号的批量写；`AssetCategory` 被 `Asset` 以 `RESTRICT` 外键引用，根本不会级联，删一行也成了「一条变更的事务」；三端 `dashboard-model.ts` 与 `dashboard-activity-query.ts` 见到事务号就按批量变更显示。US-318 的范围只承诺「会级联（`CASCADE`）或置空（`SET NULL`）子记录时」记成一个事务，判据比故事范围宽。**已修（2026-11-28，owner 选平台）**：判据换成 `SchemaManager.cascadesOnDelete()`——有指向它的外键带 `CASCADE`、`SET NULL` 或 `SET DEFAULT` 时才开事务，关系外键按解析后的 `onDelete`、实体级外键（`foreignKeys`）按声明的 `onDelete` 判，首版漏算的实体级外键一并补上。先写的红测试：核心 `SchemaManager.spec.ts`、SQLite 共享级联套件与 PGlite 的 US-318 用例里「只被 RESTRICT 外键引用的删除不记事务号」。复验：三端 app e2e 全部通过；`rxdb`、`rx-plugin-history`、`rx-adapter-pglite` 与 US-318 证据里的六个 SQLite 包回归通过；`dev-rx-angular` 构建通过。US-318 的范围与技术笔记已同步。
+**回归**：`apps/react-e2e/src/dashboard.spec.ts`「最近活动按增删改时间倒序展示五条，刷新后保留」。删除一个资产分类之后，第一条活动应是「删除资产分类」，实际是 `TRANSACTION`「批量变更 1 条记录」。原因：US-318 让 `EntityManager.remove()` 对 `schemaManager.isReferenced()` 为真的实体一律改走带事务号的批量写；`AssetCategory` 被 `Asset` 以 `RESTRICT` 外键引用，根本不会级联，删一行也成了「一条变更的事务」；三端 `dashboard-model.ts` 与 `dashboard-activity-query.ts` 见到事务号就按批量变更显示。US-318 的范围只承诺「会级联（`CASCADE`）或置空（`SET NULL`）子记录时」记成一个事务，判据比故事范围宽。**已修（2026-11-28，owner 选平台）**：判据换成 `SchemaManager.cascadesOnDelete()`——有指向它的外键带 `CASCADE`、`SET NULL` 或 `SET DEFAULT` 时才开事务，关系外键按解析后的 `onDelete`、实体级外键（`foreignKeys`）按声明的 `onDelete` 判，首版漏算的实体级外键一并补上。先写的红测试：核心 `SchemaManager.spec.ts`、SQLite 共享级联套件与 PGlite 的 US-318 用例里「只被 RESTRICT 外键引用的删除不记事务号」。复验：三端 app e2e 全部通过；`rx`、`rx-plugin-history`、`rx-adapter-pglite` 与 US-318 证据里的六个 SQLite 包回归通过；`dev-rx-angular` 构建通过。US-318 的范围与技术笔记已同步。
 
 这条不属于 ADMIN-US-102 的三条 AC（页面、导航与偏好），影响的是能力矩阵里「真实数据 Dashboard 与最近活动」的本地验证。
 
 **其他变化：**
 
 - 新核心系统表 `rxdb_grant_state`：已有的本机库（工作台与团队库）第一次打开时走一次完整升级路径，不升 schema 版本；三端 e2e 里的刷新重开与备份恢复用例通过。
-- 三端 `EntityList` 订阅了 `rxdb.grants.snapshot$`：Admin 的实体没有声明规则形式的权限，行为不变。
+- 三端 `EntityList` 订阅了 `rx.grants.snapshot$`：Admin 的实体没有声明规则形式的权限，行为不变。
 - 附带发现：三端 `setup_rxdb.ts` 在生产代码里从测试包 `@aiao/rx-test` 引 `getE2eDbName()` 取库名；ADMIN-US-222 改用平台库名工具时一并去掉。
 
 ## 4. 平台故事（根 requirements）

@@ -36,11 +36,11 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 `inject: ['adapter:local']` 的插件（搜索、图查询等）因此绑到你的 SQLite，不会绑到本包。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterHttp } from '@aiao/rx-adapter-http';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterHttp } from '@aiao/rx-adapter-http';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'catalog',
   entities: [Product],
   sync: {
@@ -50,8 +50,8 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db));
-rxdb.adapter('http', db => new RxDBAdapterHttp(db, { baseUrl: 'https://api.example.com', handlers }));
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db));
+rx.adapter('http', db => new AiaoRxAdapterHttp(db, { baseUrl: 'https://api.example.com', handlers }));
 ```
 
 ## handlers：只做协议映射，不发请求
@@ -103,12 +103,12 @@ const handlers: HttpHandlers = {
 适配器一行没改，翻页、分块、单次发射、错误分类全部照旧。
 
 ```typescript
-import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
+import { createRestHandlers, AiaoRxAdapterHttp } from '@aiao/rx-adapter-http';
 
-rxdb.adapter(
+rx.adapter(
   'http',
   db =>
-    new RxDBAdapterHttp(db, {
+    new AiaoRxAdapterHttp(db, {
       baseUrl: 'https://api.example.com/v1',
       handlers: createRestHandlers({
         resources: { Recipe: 'recipes' }, // 未列出的实体直接用实体名作路径片段
@@ -199,7 +199,7 @@ offset 形态编 `ctx.offset`，token 形态编 `ctx.pageToken`。适配器只�
 ## 配置项
 
 ```typescript
-new RxDBAdapterHttp(db, {
+new AiaoRxAdapterHttp(db, {
   baseUrl: 'https://api.example.com',
   handlers,
   auth: () => ({ Authorization: `Bearer ${getToken()}` }),
@@ -234,7 +234,7 @@ new RxDBAdapterHttp(db, {
 下次同一请求带 `If-None-Match` 去问；远端回 `304` 就直接复用那份结果。
 
 ```typescript
-new RxDBAdapterHttp(db, { baseUrl, handlers, conditionalRequests: true });
+new AiaoRxAdapterHttp(db, { baseUrl, handlers, conditionalRequests: true });
 ```
 
 **为什么要显式开。** 它只在远端真的发 `ETag` 并认 `If-None-Match` 时才有收益，而适配器无从探测这一点。
@@ -262,7 +262,7 @@ auth header **不进**请求指纹——否则每次 token 轮换都会让整份
 **实体名**，适配器就调 core 的失效上报口，让挂在该实体上的查询按各自的策略重取。
 
 ```typescript
-new RxDBAdapterHttp(db, {
+new AiaoRxAdapterHttp(db, {
   baseUrl,
   handlers,
   changeFeed: {
@@ -302,9 +302,9 @@ new RxDBAdapterHttp(db, {
 实体各上报一次失效。这不是保守起见，是必需：断线期间的变更没有任何人补发给你，连上那一刻你
 对这段窗口一无所知。代价是每次重连引来一轮重取。
 
-**自己改的不会绕回来。** 事件里带 `clientId` 且等于本机 `rxdb.context.clientId` 时直接丢弃。
+**自己改的不会绕回来。** 事件里带 `clientId` 且等于本机 `rx.context.clientId` 时直接丢弃。
 两边都没有 `clientId` 时**不**算自回声——那是「服务端没报」，不是「就是我」。要让它生效，需要
-你把 `rxdb.context.clientId` 通过 `auth` 注入写请求，并由后端回显进广播。
+你把 `rx.context.clientId` 通过 `auth` 注入写请求，并由后端回显进广播。
 
 **「抑制了几条」只有 `onNotification` 数得出来。** 抑制发生在包内：被丢弃的通知不会往 core 上报
 失效，从外面的事件流上看，它和「压根没收到」一模一样。想用「后端广播了几条 − core 失效了几条」
@@ -349,7 +349,7 @@ interface HttpChangeFeedNotificationReport {
 配了 `changeFeed` 就默认接通，无需再调一次启动。要在运行期开关（例如给用户一个「实时同步」勾选框）：
 
 ```typescript
-const adapter = await rxdb.getAdapter('http');
+const adapter = await rx.getAdapter('http');
 
 adapter.stopChangeFeed(); // 关闭连接，并取消待执行的退避重连
 adapter.startChangeFeed(); // 重新接通；连上即触发一轮全量失效

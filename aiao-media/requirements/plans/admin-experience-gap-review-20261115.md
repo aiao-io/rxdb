@@ -28,7 +28,7 @@
 | [MEDIA-US-208](../stories/account/MEDIA-US-208-supabase-admin-boundary.md)       | In Progress | Supabase Auth、普通数据直连、Auth 管理走 Edge Function       | 登录和接口分流存在；直连迁移后的查询、游标和字段契约不完整，积分查询与调整仍走 Edge Function                                       |
 | [MEDIA-US-307](../stories/local-first/MEDIA-US-307-admin-rxdb-model.md)          | In Progress | 模型驱动配置列表、详情、表单、校验、离线编辑与状态恢复       | 接入了 Entity List，但已有记录对应的表格画布高度为 0；业务表单不完整、模型文案目录缺失、平台模型没有页面入口、离线恢复缺少真实证据 |
 | [MEDIA-US-308](../stories/local-first/MEDIA-US-308-config-branch-commit-sync.md) | In Progress | 修改、提交、投影、应用、发布、冲突与恢复                     | 有投影监听和部分应用/回滚代码，但当前页面没有创建提交、差异审阅、完整发布或撤回操作                                                |
-| [MEDIA-US-306](../stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)         | In Progress | 后台 RxDB 双向同步和崩溃恢复                                 | 是配置链路的依赖；不能凭页面存在分支状态文字，就宣称真实同步、恢复或发布已完成                                                     |
+| [MEDIA-US-306](../stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)         | In Progress | 后台 AiaoRX 双向同步和崩溃恢复                               | 是配置链路的依赖；不能凭页面存在分支状态文字，就宣称真实同步、恢复或发布已完成                                                     |
 
 [MEDIA-US-108](../stories/generation/MEDIA-US-108-platform-generation.md) 定义当前平台积分生成与扣费语义。[MEDIA-US-205](../stories/account/MEDIA-US-205-platform-billing.md) 仍是 Backlog，支付、充值与退款不纳入本方案。
 
@@ -49,7 +49,7 @@
 | G10  | P1     | `/account` 未注册，顶栏无身份菜单，资料需求完全未接线                                                                                                                         | 按 MEDIA-US-207 完成自己的资料与名称，复用 MEDIA-US-208 当前授权边界                                               |
 | G11  | P1     | 源码风险：`hydrate()` 先等网络、工作区与远端草稿，随后才连接本地数据库；`hydrateTemplates()`/`hydratePolicies()` 对已有记录直接 update，未见脏数据保护                        | 本地已有数据先恢复；远端同步走明确 revision/冲突策略。必须用真实离线刷新和未提交变更复验，当前不宣称已发生数据丢失 |
 | G12  | P1     | 源码风险：`permissionDenied()` 只显示提示，Entity List 仍渲染；未准备好 workspace 时 fixedQuery 为 undefined                                                                  | 权限和当前工作区未准备好时不开放编辑；账号切换隔离本地缓存与在途结果，真实撤权和切换测试后关闭风险                 |
-| G13  | P1     | 配置页突出 RxDB、working-tree、projection 等实现术语；用户页和配置页不在同一内容布局中，主题样式也不一致                                                                      | 共用内容容器、标题和状态组件；主界面使用草稿、待同步、待发布、已发布、冲突等业务状态，技术详情放折叠区             |
+| G13  | P1     | 配置页突出 AiaoRX、working-tree、projection 等实现术语；用户页和配置页不在同一内容布局中，主题样式也不一致                                                                    | 共用内容容器、标题和状态组件；主界面使用草稿、待同步、待发布、已发布、冲突等业务状态，技术详情放折叠区             |
 
 主要源码证据：
 
@@ -158,7 +158,7 @@ flowchart LR
 | 两客户端编辑和投影缺失                       | 冲突/拒绝可恢复，不发布部分配置                                      | 307、308      |
 | 一次积分或模板操作的审计回查                 | 能识别谁、对谁、改了什么、前后版本、时间和结果                       | 203、206、308 |
 
-先写能够覆盖这些已知失败的测试，再实现并重构。当前 [配置组件测试](../../apps/admin/src/app/admin-config-model.spec.ts) 把真实模板和 imports 替换为空；[working-tree 契约测试](../../apps/admin/src/app/admin-working-tree.integration.spec.ts) 使用模拟事件源。它们有单元价值，但不能代替真实 RxDB、真实 Supabase 和当前 Admin 页面端到端验收。保持核心包 90%+、其他包 80%+ 的覆盖率门禁；公共组件若改变行为需验证 Angular/React/Vue 对称。
+先写能够覆盖这些已知失败的测试，再实现并重构。当前 [配置组件测试](../../apps/admin/src/app/admin-config-model.spec.ts) 把真实模板和 imports 替换为空；[working-tree 契约测试](../../apps/admin/src/app/admin-working-tree.integration.spec.ts) 使用模拟事件源。它们有单元价值，但不能代替真实 AiaoRX、真实 Supabase 和当前 Admin 页面端到端验收。保持核心包 90%+、其他包 80%+ 的覆盖率门禁；公共组件若改变行为需验证 Angular/React/Vue 对称。
 
 ## 第一阶段实施结果（2026-11-15）
 
@@ -197,7 +197,7 @@ MEDIA-US-207 已接入顶栏身份下拉与独立 `/account` 页面：名称可�
 
 ## 2026-11-16 配置工作流实施结果
 
-配置页改为当前账号独立的本地 RxDB。页面先显示本机内容，再经 RxDB 同步；旧草稿只作一次性导入，不覆盖本机修改。页面提供未提交修改数、提交入口、提交详情、应用和带页内确认的安全回滚。各项进展：
+配置页改为当前账号独立的本地 AiaoRX。页面先显示本机内容，再经 AiaoRX 同步；旧草稿只作一次性导入，不覆盖本机修改。页面提供未提交修改数、提交入口、提交详情、应用和带页内确认的安全回滚。各项进展：
 
 - G06（提交入口缺失）：已关闭。
 - G11（远端旧草稿覆盖本机修改）：已关闭。

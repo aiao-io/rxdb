@@ -34,14 +34,14 @@ import { TransactionExecutor, MigrationType } from '@aiao/rx';
 // 1. 事务 —— 持有 executor 才算「在本事务内」；仓库只收实体实例，不收普通对象
 await adapter.transaction(async executor => {
   const repo = executor.getRepository(Todo);
-  await repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }));
+  await repo.create(rx.entityManager.instantiate(Todo, { title: 'inside tx' }));
   // await todo.save()  // ❌ 实体方法永远是外部调用：落回队列并永久挂起
 });
 
 // 2. 嵌套内层工作 —— 复用当前 executor，不开新事务
 await adapter.transaction(async executor => {
   await executor.run(async inner => {
-    await inner.getRepository(Todo).create(rxdb.entityManager.instantiate(Todo, { title: 'nested' }));
+    await inner.getRepository(Todo).create(rx.entityManager.instantiate(Todo, { title: 'nested' }));
   });
 });
 
@@ -69,7 +69,7 @@ const migration: MigrationType = {
 `title!: string` 这样的声明推导出持久化属性 —— 只写类字段的实体可以正常赋值，但不会落库。
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',
@@ -91,18 +91,18 @@ export class Todo extends EntityBase {
 ```typescript
 import { firstValueFrom } from 'rxjs';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Todo],
   sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
 });
 
-rxdb.adapter('sqlite', db => createYourSqliteAdapter(db));
-await rxdb.connect('sqlite');
+rx.adapter('sqlite', db => createYourSqliteAdapter(db));
+await rx.connect('sqlite');
 
-const repository = rxdb.entityManager.getRepository(Todo);
+const repository = rx.entityManager.getRepository(Todo);
 // 仓库只收实体实例：先按本实例建实体，再交给仓库。普通对象没有实体元数据，会在写入前被拒绝
-await repository.create(rxdb.entityManager.instantiate(Todo, { title: 'write docs', done: false }));
+await repository.create(rx.entityManager.instantiate(Todo, { title: 'write docs', done: false }));
 
 // find() 返回活查询 Observable，数据变更会自动重新发射
 const todos = await firstValueFrom(repository.find({ where: { combinator: 'and', rules: [] } }));
@@ -117,11 +117,11 @@ const todos = await firstValueFrom(repository.find({ where: { combinator: 'and',
 **未装这个插件的库零成本**——十张系统表、写捕获、提交图编解码全部随包走，核心侧只留装卸口与两道转交门。
 
 ```typescript
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-rxdb.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
-await rxdb.connect('sqlite');
-await rxdb.workingTree.enable();
+rx.use(aiaoRxPluginWorkingTree); // ← 必须在 connect() 之前
+await rx.connect('sqlite');
+await rx.workingTree.enable();
 ```
 
 启用之后核心会在 `rxdb_migration` 里留下一行能力水位，**没装对应插件的客户端再打开这个库时，核心拒绝连接**，并把该装的包名原样报出来。这道守卫对第三方插件同样有效：包名是插件自己写进水位行的，核心不需要认识它。

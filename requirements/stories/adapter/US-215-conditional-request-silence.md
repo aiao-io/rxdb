@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 给 `RxDBAdapterHttp` 开了 `conditionalRequests: true` 的开发者
+**作为** 给 `AiaoRxAdapterHttp` 开了 `conditionalRequests: true` 的开发者
 **我想要** 在它实际上一次都没生效时收到一个信号
 **以便** 不必靠对比服务端日志才发现自己开了一个全程空转的开关
 
@@ -170,7 +170,7 @@ AC#9 的门禁：`lint test build` 全绿，`tsc -p tsconfig.lib.json --noEmit` 
   TSDoc 里明写「线索而非判据」。判断留给拿得到部署拓扑的调用方。
 - **AC#4 由结构保证，不靠运行期再判一次开关**。`onEtagUnreadable` 挂在
   `HttpTransportOptions.conditional` **里面**而不是与它并列：`conditionalRequests` 关掉时
-  整个 `conditional` 对象就不存在（`RxDBAdapterHttp.#createTransport` 早已如此），
+  整个 `conditional` 对象就不存在（`AiaoRxAdapterHttp.#createTransport` 早已如此），
   回调因此根本不可达。「关着的开关不产生噪音」于是不是一条需要维护的判断。
 - **`entityName` 做成可选，且刻意不参与任何判定**。`sendJson` 对所有操作共用一个签名，
   而 `version` 这类操作没有实体。两条本可以避免这个可选的路子都被否掉：

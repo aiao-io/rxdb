@@ -25,17 +25,17 @@ INVEST 检查清单:
 
 **作为** 用 AiaoRX 做 local-first 应用的开发者
 **我想要** 一条和 `pushableCount$` 同一口径的流，列出现在推送会推哪些本机修改——一个事务一项，带每条变更的改前改后
-**以便** 推送之前给用户看清单和 diff（像 git 的「领先 N 个提交」），而不用自己拼 `RxDBChange` 查询、和待推数对不上
+**以便** 推送之前给用户看清单和 diff（像 git 的「领先 N 个提交」），而不用自己拼 `AiaoRxChange` 查询、和待推数对不上
 
 ## 背景（改动之前）
 
 1. 只有数字：`versionManager.pushableCount$`。口径的唯一实现是 [`updatePushableCount`](../../../packages/rx-plugin-history/src/undo-redo-apply.ts)：当前分支上没撤销、没推上去的变更，再按仓库的推送资格与水位线裁剪——
 
    ```ts
-   const repoRules = buildPushableRepositoryRules(host.rxdb.config.entities, host.rxdb.entitySync, repoSyncs);
+   const repoRules = buildPushableRepositoryRules(host.rx.config.entities, host.rx.entitySync, repoSyncs);
    ```
 
-   ——最后经 [`countRxDBChangeRecords`](../../../packages/rx/src/sync-contract/change-records.ts) 计数：不在事务里的变更各算一条，一个事务算一条。挂在可写检出位上时直接给 0（只有主检出位同步）。
+   ——最后经 [`countAiaoRxChangeRecords`](../../../packages/rx/src/sync-contract/change-records.ts) 计数：不在事务里的变更各算一条，一个事务算一条。挂在可写检出位上时直接给 0（只有主检出位同步）。
 
 2. 核心把这套口径当契约导出，注释写明它不能各算各的（[`index.ts`](../../../packages/rx/src/index.ts)）：
 
@@ -86,7 +86,7 @@ INVEST 检查清单:
 
 ## 技术笔记
 
-- 只抽条件，不改计数算法：计数继续走 `countRxDBChangeRecords`（两次 `count`，不取行）；清单是同一条件的 `findAll` 加分组。两边各自刷新，AC#2 断言的是每次操作稳定之后相等，不是每一帧相等。
+- 只抽条件，不改计数算法：计数继续走 `countAiaoRxChangeRecords`（两次 `count`，不取行）；清单是同一条件的 `findAll` 加分组。两边各自刷新，AC#2 断言的是每次操作稳定之后相等，不是每一帧相等。
 - 大事务：演示里「批量添加」一次 `saveMany` 能写上万条，清单里就是一项带上万条变更。界面按事务折叠，展开再虚拟滚动；流本身不截断，截断会让「清单长度等于计数」失去意义。
 - 放在 `@aiao/rx-plugin-history` 的 `VersionManager` 上，与 `pushableCount$` 并列；`HistoryItem` 是核心已有的类型，不新增类型。
 - 新增成员按 [versioning-policy](../../versioning-policy.md) 属于基线漂移（只新增符号），跑 `pnpm audit:api-surface:update`。

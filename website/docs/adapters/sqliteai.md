@@ -11,25 +11,25 @@ npm install @aiao/rx @aiao/rx-adapter-sqliteai
 ## 基础使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [Article],
   sync: { local: { adapter: 'sqliteai' }, type: SyncType.None }
 });
 
-rxdb.adapter(
+rx.adapter(
   'sqliteai',
   async db =>
-    new RxDBAdapterSqliteai(db, {
+    new AiaoRxAdapterSqliteai(db, {
       wasmPath: '/sqliteai/sqliteai.wasm',
       opfs: true // 使用 OPFS 持久化
     })
 );
 
-await rxdb.connect('sqliteai');
+await rx.connect('sqliteai');
 ```
 
 ## 配置选项
@@ -64,10 +64,10 @@ interface SqliteaiOptions {
 ## OPFS 持久化
 
 ```typescript
-rxdb.adapter(
+rx.adapter(
   'sqliteai',
   async db =>
-    new RxDBAdapterSqliteai(db, {
+    new AiaoRxAdapterSqliteai(db, {
       opfs: true,
       // OPFS 不可用时回退到内存库（数据不持久）；默认 'throw' 直接失败
       opfsFallback: 'memory',
@@ -87,10 +87,10 @@ expose(new SqliteaiClient());
 ```
 
 ```typescript
-rxdb.adapter(
+rx.adapter(
   'sqliteai',
   async db =>
-    new RxDBAdapterSqliteai(db, {
+    new AiaoRxAdapterSqliteai(db, {
       worker: true,
       workerInstance: new Worker(new URL('./sqliteai.worker', import.meta.url), { type: 'module' }),
       wasmPath: '/sqliteai/sqliteai.wasm'
@@ -101,19 +101,19 @@ rxdb.adapter(
 ## 与加密适配器配合
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqliteai } from '@aiao/rx-adapter-sqliteai';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app',
   entities: [Document],
   sync: { local: { adapter: 'sqliteai' }, type: SyncType.None }
 });
 
-rxdb.adapter('sqliteai', async db => new RxDBAdapterSqliteai(db, { opfs: true }));
-rxdb.init();
+rx.adapter('sqliteai', async db => new AiaoRxAdapterSqliteai(db, { opfs: true }));
+rx.init();
 
-const adapter = await rxdb.connect('sqliteai');
+const adapter = await rx.connect('sqliteai');
 await adapter.encryption.unlock({ passphrase: 'my-passphrase' });
 ```
 

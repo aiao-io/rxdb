@@ -53,11 +53,11 @@ refetch(): void {
 
 ### 断在三层，且每一层都是结构性的
 
-| 层         | 现状                                                                                                                                                                                                              | 证据                                                                                            |
-| :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| 适配器契约 | `RxDBAdapterRemoteBase` 的抽象成员是 `pullChanges` / `getChangeCount` / `mergeChanges` / `fetchMetadata` / `findByIds`——**清一色由客户端发起的拉取**                                                              | [rx-adapter.ts](../../../packages/rx/src/rx-adapter.ts)                                         |
-| 失效状态   | `QueryCacheSyncMemo` 的失效路径有窗口到期 / 本仓储写 / 换适配器实例 / 远端失效上报四条；前三条由 core 内部触发，第四条经 `RxDB.invalidateRemoteEntity()` 对外开放，记忆由 `Repository` 的 QueryCache 会话私有持有 | [query-cache-sync-memo.ts](../../../packages/rx-plugin-querycache/src/query-cache-sync-memo.ts) |
-| 查询重跑   | `QueryManager` 只 `addEventListener` 了 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个**本地**事件；远端失效由 `Repository` 的单一监听器接，不在 `QueryManager`（D2）                                               | [QueryManager.ts](../../../packages/rx/src/repository/QueryManager.ts) `#init_db_changes`       |
+| 层         | 现状                                                                                                                                                                                                                | 证据                                                                                            |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------- |
+| 适配器契约 | `AiaoRxAdapterRemoteBase` 的抽象成员是 `pullChanges` / `getChangeCount` / `mergeChanges` / `fetchMetadata` / `findByIds`——**清一色由客户端发起的拉取**                                                              | [rx-adapter.ts](../../../packages/rx/src/rx-adapter.ts)                                         |
+| 失效状态   | `QueryCacheSyncMemo` 的失效路径有窗口到期 / 本仓储写 / 换适配器实例 / 远端失效上报四条；前三条由 core 内部触发，第四条经 `AiaoRx.invalidateRemoteEntity()` 对外开放，记忆由 `Repository` 的 QueryCache 会话私有持有 | [query-cache-sync-memo.ts](../../../packages/rx-plugin-querycache/src/query-cache-sync-memo.ts) |
+| 查询重跑   | `QueryManager` 只 `addEventListener` 了 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个**本地**事件；远端失效由 `Repository` 的单一监听器接，不在 `QueryManager`（D2）                                                 | [QueryManager.ts](../../../packages/rx/src/repository/QueryManager.ts) `#init_db_changes`       |
 
 三层各自独立成立，所以**补任何一层都不够**：给适配器加订阅口而不给 core 失效入口，收到的通知无处可去；
 给 core 加失效入口而不清记忆，重跑会在窗口内命中 memo、跳过同步、读回同一份陈旧本地行。
@@ -71,14 +71,14 @@ refetch(): void {
 一个**给 UI 看的角标**，不触发任何查询。
 
 这条链在 supabase 上是通的：`handle_supabase_change` 收到 `postgres_changes` 后
-`rxdb.dispatchEvent(new EntityRemoteUpdatedEvent(...))`。所以本仓库已经有一条完整的实时通道，
+`rx.dispatchEvent(new EntityRemoteUpdatedEvent(...))`。所以本仓库已经有一条完整的实时通道，
 **它的终点却是一个计数器**。QueryCache 侧另走 `REMOTE_ENTITY_INVALIDATED_EVENT`（D3），不复用这条通道。
 
 ### 「派发一个本地事件」不是出路
 
 [US-212 的 owner 判定](../adapter/US-212-http-adapter.md)已经把这条路堵死，判词照抄：
 
-> `RxDB.dispatchEvent()` 是公开方法，所以适配器**在物理上**能派发那三个事件——但那是错的两次：
+> `AiaoRx.dispatchEvent()` 是公开方法，所以适配器**在物理上**能派发那三个事件——但那是错的两次：
 > 一是拿「本地写发生了」冒充「远端变了」，二是它清不掉 `syncMemo`。
 
 本故事要补的正是那句「真正需要的是一个 core 新抽象」。
@@ -226,22 +226,22 @@ X 是否落在我的 `where` 里、以及**有没有别的行因为这次变更�
    一个与 QueryCache 毫无关系的 changelog 角标就会凭空 +1。
 
 `REMOTE_CHANGES_PENDING_EVENT` 这个常量确实躺在 [rx-events.ts](../../../packages/rx/src/rx-events.ts) 里、
-且不在 `RxDBEventMap` 中（[rx-devtools 的注释](../../../packages/rx-devtools/src/connector-events.ts)专门记过这件事），
+且不在 `AiaoRxEventMap` 中（[rx-devtools 的注释](../../../packages/rx-devtools/src/connector-events.ts)专门记过这件事），
 看起来正好可以认领——**不认领**。它的名字承诺的是「远端有变更**待拉取**」，那是 changelog 语义；
 QueryCache 没有 changelog，拉取的是 metadata 不是 changes。顺手填进 map 会把两条同步路径的状态搅在一起。
 
-**进 `RxDBEventMap` 会连带打断 `rx-devtools` 的编译，这是设计意图不是意外。**
+**进 `AiaoRxEventMap` 会连带打断 `rx-devtools` 的编译，这是设计意图不是意外。**
 [connector-events.ts](../../../packages/rx-devtools/src/connector-events.ts) 的订阅清单以
-`satisfies Record<keyof RxDBEventMap, boolean>` 收尾，注释写明这条编译期契约就是为了让上游新增事件时
+`satisfies Record<keyof AiaoRxEventMap, boolean>` 收尾，注释写明这条编译期契约就是为了让上游新增事件时
 「直接编译失败，而不是静默漏掉」。所以本故事**必须**同改 `rx-devtools`，且取值为 `true`——
 AC#24 要的面板计数本来就是这份可观测性，把新事件排除在 DevTools 之外与它自相矛盾。
 这一条进「实现文件」表（阶段 A），不是留给实现者撞上编译错误时现场决定。
 
 ### D4 — 适配器契约不加成员，照 supabase 先例自持通道
 
-不给 `RxDBAdapterRemoteBase` 加 `subscribe?()` 之类的抽象成员。理由是本仓库已有先例且它是对的：
-`RxDBAdapterSupabase` 的 realtime 通道完全长在包内——`connect()` 里建 channel，收到消息自己
-`adapter.rxdb.dispatchEvent(...)`。适配器手上本来就有 `rxdb`，通知能力是**实现细节**不是契约。
+不给 `AiaoRxAdapterRemoteBase` 加 `subscribe?()` 之类的抽象成员。理由是本仓库已有先例且它是对的：
+`AiaoRxAdapterSupabase` 的 realtime 通道完全长在包内——`connect()` 里建 channel，收到消息自己
+`adapter.rx.dispatchEvent(...)`。适配器手上本来就有 `rx`，通知能力是**实现细节**不是契约。
 
 这条同时守住抽象数：新抽象只有 core 那一个入口（见「解锁条件核对」的账）。
 也守住 [US-212 AC#19 的结构隔离](../adapter/US-212-http-adapter.md)——调一个 core 的失效入口，
@@ -264,7 +264,7 @@ WebSocket 是双向通道，用在单向信号上是 overkill，还要另一套�
 ### D6 — 自回声抑制复用 `context.clientId`
 
 服务端广播给所有订阅者，包含刚写完的那个客户端。写入方的 remote-then-local 已经在本地清过 memo，
-回声只会白搭一次 metadata 往返。`RxDB.init()` 生成的 `clientId` 自述就是
+回声只会白搭一次 metadata 往返。`AiaoRx.init()` 生成的 `clientId` 自述就是
 「供 pull/push/realtime 自消息过滤动态读取的托管字段」（[rx.interface.ts](../../../packages/rx/src/rx.interface.ts)），
 supabase 侧已经在这么用。复用现成字段，不新增概念。
 
@@ -298,7 +298,7 @@ supabase 侧已经在这么用。复用现成字段，不新增概念。
 
 ### D10 — 新事件不跨 tab 广播
 
-[RxDBTabsGateway](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 转发的是一张显式白名单：
+[AiaoRxTabsGateway](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 转发的是一张显式白名单：
 只有 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个。新事件不在其中，于是**默认就不跨 tab**——
 这是结构保证，不是需要维护的判断。
 
@@ -397,7 +397,7 @@ AC#8 对非 QueryCache 仓储要求零重跑、零请求、`pullableCount$` 不�
 | 12  | B    | `changeFeed` 缺省（关）                                                                       | 完整跑一遍现有包内用例              | 行为与本故事之前**逐字相同**：零新增请求、零连接                                                                                                                                      | ✅   |
 | 13  | B    | `changeFeed` 开启                                                                             | `connect()` → `disconnect()`        | 连接建立并在断开时关闭；重复连断不泄漏连接                                                                                                                                            | ✅   |
 | 14  | B    | 连接已建立                                                                                    | 服务端推一条变更通知                | 对应实体的失效上报口被调用一次                                                                                                                                                        | ✅   |
-| 15  | B    | 通知里的 `clientId` 等于本机 `rxdb.context.clientId`                                          | 服务端推该通知                      | **不**上报失效（自回声抑制，D6）                                                                                                                                                      | ✅   |
+| 15  | B    | 通知里的 `clientId` 等于本机 `rx.context.clientId`                                            | 服务端推该通知                      | **不**上报失效（自回声抑制，D6）                                                                                                                                                      | ✅   |
 | 16  | B    | 连接断开后重连成功                                                                            | 观察重连瞬间                        | 立刻对已订阅实体各上报一次失效（D7）；首次连接同样处理                                                                                                                                | ✅   |
 | 17  | B    | 服务端不支持该端点 / 连接被拒                                                                 | 开着开关启动                        | 按退避重连；查询路径完全不受影响、不抛错；给出诊断信号（US-215 先例）                                                                                                                 | ✅   |
 | 18  | B    | US-212 AC#19 的结构隔离契约测试                                                               | 把新代码纳入扫描                    | 仍不实现/不调用 `upsertMany` / `deleteByIds` / `getMetadataByIds`，仍不持有本地存储                                                                                                   | ✅   |
@@ -413,7 +413,7 @@ AC#8 对非 QueryCache 仓储要求零重跑、零请求、`pullableCount$` 不�
 | 28  | A    | 某实体上有 N 个活查询                                                                         | 同一合流窗口内连续上报 K 次         | 每个任务只重跑一次，`fetchMetadata` 共 N 次而非 N×K 次（D14）                                                                                                                         | ✅   |
 | 29  | A    | `Repository.destroy()` 已调用                                                                 | 再上报失效                          | 零重跑、零请求；事件监听器已注销，无残留引用（D2）                                                                                                                                    | ✅   |
 | 30  | A    | 远端 metadata 与本地完全一致（AC#4 同款前置）                                                 | 上报失效，观察订阅者收到几次        | **锁定「不重复发射」分支**：`QueryTask.#next` 按结果指纹去重（[QueryTask.ts](../../../packages/rx/src/repository/QueryTask.ts)），结果未变化时跳过通知——无需在 TSDoc 另写等值重发声明 | ✅   |
-| 31  | A    | 新事件已进 `RxDBEventMap`                                                                     | 构建 `@aiao/rx-devtools`            | 编译通过（`satisfies Record<keyof RxDBEventMap, boolean>` 契约已补齐），且该事件转发值为 `true`（D3）                                                                                 | ✅   |
+| 31  | A    | 新事件已进 `AiaoRxEventMap`                                                                   | 构建 `@aiao/rx-devtools`            | 编译通过（`satisfies Record<keyof AiaoRxEventMap, boolean>` 契约已补齐），且该事件转发值为 `true`（D3）                                                                               | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -455,7 +455,7 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 
 | 文件 / 动作                                                                                                                       | 阶段  | 说明                                                                                                    |
 | :-------------------------------------------------------------------------------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
-| [packages/rx/src/rx-events.ts](../../../packages/rx/src/rx-events.ts)                                                             | A     | 新事件常量 + 事件类 + 进 `RxDBEventMap`（D3）                                                           |
+| [packages/rx/src/rx-events.ts](../../../packages/rx/src/rx-events.ts)                                                             | A     | 新事件常量 + 事件类 + 进 `AiaoRxEventMap`（D3）                                                         |
 | [packages/rx/src/RxDB.ts](../../../packages/rx/src/RxDB.ts)                                                                       | A     | 公开失效上报口（名字可议，语义不可议）                                                                  |
 | [packages/rx/src/repository/Repository.ts](../../../packages/rx/src/repository/Repository.ts)                                     | A     | QueryCache 会话持有记忆 + 单一监听器/注销 + 「同步清、合流跑」（D2 / D14）                              |
 | [packages/rx/src/repository/QueryManager.ts](../../../packages/rx/src/repository/QueryManager.ts)                                 | A     | 新增两个内部公开方法：查 `depEntityTypeMap` 是否含该实体；按依赖选中受影响任务并 `refresh()`（D1 / D2） |

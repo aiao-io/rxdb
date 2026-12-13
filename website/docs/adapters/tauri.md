@@ -4,7 +4,7 @@
 
 ## 定位
 
-本 npm 包**只有 WebView 这一侧**：`createTauriHostTransport` 是一根把 `invoke` / `listen` 接上协议的管子，加上 `RxDBAdapterTauri` 这个适配器本体（含 JSON 标签编解码）。管子那头真正开库的 `rusqlite` 宿主是一个 Rust crate，随应用二进制走，npm 装不来。
+本 npm 包**只有 WebView 这一侧**：`createTauriHostTransport` 是一根把 `invoke` / `listen` 接上协议的管子，加上 `AiaoRxAdapterTauri` 这个适配器本体（含 JSON 标签编解码）。管子那头真正开库的 `rusqlite` 宿主是一个 Rust crate，随应用二进制走，npm 装不来。
 
 协议、renderer client、存储联合与错误类型与 Electron 侧**共用同一份实现**（在 `@aiao/rx-adapter-sqlite-core/desktop-host`），差别只在特权侧是 Rust 还是 `node:sqlite`。查询、事务、分支切换全部来自 `@aiao/rx-adapter-sqlite-core`，与 wa-sqlite / sqlite-wasm 同语义。
 
@@ -75,31 +75,31 @@ tauri::Builder::default()
 ## WebView 侧：像用别的适配器一样用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { createTauriHostTransport, AiaoRxAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 
 const transport = createTauriHostTransport({ invoke, listen, target: getCurrentWebviewWindow().label });
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: { type: SyncType.None, local: { adapter: TAURI_ADAPTER_NAME } }
 });
 
-rxdb.adapter(TAURI_ADAPTER_NAME, async database => new RxDBAdapterTauri(database, { transport }));
-rxdb.init();
-await rxdb.connect(TAURI_ADAPTER_NAME);
+rx.adapter(TAURI_ADAPTER_NAME, async database => new AiaoRxAdapterTauri(database, { transport }));
+rx.init();
+await rx.connect(TAURI_ADAPTER_NAME);
 
 // 组件/窗口销毁时把连接交还给宿主，否则会话要等到进程退出才回收。
-await rxdb.disconnectAll();
+await rx.disconnectAll();
 ```
 
 要点：
 
-- `invoke` / `listen` 由调用方注入而不是本包直接 import `@tauri-apps/api`：那样会把一个只在 Tauri 里存在的运行时依赖钉进包的依赖图，本包在浏览器测试环境里就再也加载不起来。相应地 `RxDBAdapterTauri` 的 `transport` 是**必填**的——Tauri 没有 preload 注入全局桥接那一层，不存在「省略后自己去全局键上找」的形态。
+- `invoke` / `listen` 由调用方注入而不是本包直接 import `@tauri-apps/api`：那样会把一个只在 Tauri 里存在的运行时依赖钉进包的依赖图，本包在浏览器测试环境里就再也加载不起来。相应地 `AiaoRxAdapterTauri` 的 `transport` 是**必填**的——Tauri 没有 preload 注入全局桥接那一层，不存在「省略后自己去全局键上找」的形态。
 - `target` 是**必填**的，它是定向投递的另一半：宿主用 `emit_to(owner)` 只把变更事件发给开出该会话的窗口，但 tauri 在监听者的 target 为 `Any` 时无条件匹配，而 `listen()` 的默认恰恰是 `Any`——收件侧不带 target 注册，任何能调 `listen` 的 webview 都会收到所有窗口的 sessionId、库名与表名。注入 `getCurrentWebviewWindow().listen` 也可以，那份 `listen` 自带窗口 target，会忽略本字段。
 
 :::tip 逻辑库名不是路径
@@ -115,7 +115,7 @@ await rxdb.disconnectAll();
 | SQLite 单文件         | ✅ 适配器名 `sqlite-tauri`，Rust 宿主自备            |
 | PGlite data directory | ❌ 永不支持：PGlite 的同步文件系统契约要 Node 主进程 |
 
-不在矩阵内的组合会被 `assertDesktopSqliteStorage` 以 `unsupported_runtime_engine` 拒绝——不静默退化。全文搜索同样不可用：`@aiao/rx-plugin-search` 的放行名单里没有 `sqlite-tauri`，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`。错误码与 Electron 侧**完全共用同一套**（`RxDBAdapterDesktopErrorCode`，定义在 `@aiao/rx-adapter-sqlite-core/desktop-host`），程序分支请读 `error.code`，不要匹配消息文本。
+不在矩阵内的组合会被 `assertDesktopSqliteStorage` 以 `unsupported_runtime_engine` 拒绝——不静默退化。全文搜索同样不可用：`@aiao/rx-plugin-search` 的放行名单里没有 `sqlite-tauri`，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`。错误码与 Electron 侧**完全共用同一套**（`AiaoRxAdapterDesktopErrorCode`，定义在 `@aiao/rx-adapter-sqlite-core/desktop-host`），程序分支请读 `error.code`，不要匹配消息文本。
 
 ## DevTools 调试窗口
 

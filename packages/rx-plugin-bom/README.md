@@ -34,16 +34,16 @@ BOM（物料清单）领域插件，提供修订、生效域、数量展开、�
 宿主在连接前注册对应适配器，并把适配器侧的 `BomRepository` 映射到 SQLite 的 `SqliteRepository` 或 PGlite 的 `PGliteRepository`（适配器 `options.repositories`）。漏注册时插件在 `connect()` 的安装期即报 `BomBackendCapabilityError` 并给出应注册的写法，不拖到首次读写。下列配置与宿主装配配合使用；完整装配见 [Angular 消费页](https://github.com/aiao-io/rx/blob/a71c7682714ba63224e30019d6ac06592bc9368e/apps/dev-rx-angular/src/app/pages/bom-view.ts)。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { BOM_ENTITIES, rxDBPluginBom } from '@aiao/rx-plugin-bom';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { BOM_ENTITIES, aiaoRxPluginBom } from '@aiao/rx-plugin-bom';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'bom-app',
   entities: [...BOM_ENTITIES],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
-rxdb.use(rxDBPluginBom);
-await rxdb.connect('wa-sqlite');
+rx.use(aiaoRxPluginBom);
+await rx.connect('wa-sqlite');
 
 const context = {
   bomType: 'ebom' as const,
@@ -52,13 +52,13 @@ const context = {
   unit: 137,
   configSelection: { color: ['red'] }
 };
-const payload = await rxdb.bom.exportBom(context, { parentItemId: rootItemId });
-const imported = await rxdb.bom.importBomDraft(records);
+const payload = await rx.bom.exportBom(context, { parentItemId: rootItemId });
+const imported = await rx.bom.importBomDraft(records);
 
-const actual = await rxdb.bom.expandInstance(rootInstanceId, {
+const actual = await rx.bom.expandInstance(rootInstanceId, {
   asOfDate: new Date('2026-10-17T00:00:00.000Z')
 });
-const trace = await rxdb.bom.whereUsedInstance({ lotCode: 'PACK-LOT-A' });
+const trace = await rx.bom.whereUsedInstance({ lotCode: 'PACK-LOT-A' });
 ```
 
 实例查询省略 `asOfDate` 时返回历史；指定时点按半开装拆区间筛选，根可无来源，子节点必须有来源。
@@ -83,7 +83,7 @@ produce行必须精确引用已发布的非phantom输出修订，数量大于0�
 下游使用联产品成本时，必须显式设置 `jointCostSources[输出修订ID] = 生产头ID`，即使只有一个候选也不自动选择；不会回退到该物料单价或回写物料价格。来源缺失、组织/类型不匹配、派生生产头成本环均明确拒绝。实际选择进入 `jointManifest.sources`。
 
 ```typescript
-const cost = await rxdb.bom.rollupCost(
+const cost = await rx.bom.rollupCost(
   {
     bomType: 'ebom',
     orgId: 'factory-a',
@@ -119,7 +119,7 @@ const cost = await rxdb.bom.rollupCost(
 ```typescript
 import { createBomView } from '@aiao/rx-plugin-bom';
 
-const view = createBomView(rxdb, {
+const view = createBomView(rx, {
   context: { bomType: 'ebom', orgId: 'factory-a', asOfDate: new Date('2099-01-01T00:00:00Z') },
   target: { parentItemId: rootItemId },
   plannedQty: { value: '1', uom: 'pcs' }
@@ -163,8 +163,8 @@ try {
 `ext` 继续保存 JSON 文本，业务仍调用 `db.bom.filterByAttr(scope, filters)`。应用按库选择热字段，声明在构造时深快照；同一个 `BomItem` 类可供不同数据库选择不同热键。声明不修改类的全局元数据，也不增加可写属性或日志字段。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { BOM_ENTITIES, createBomExtStorage, createBomExtStorageMigration, rxDBPluginBom } from '@aiao/rx-plugin-bom';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { BOM_ENTITIES, createBomExtStorage, createBomExtStorageMigration, aiaoRxPluginBom } from '@aiao/rx-plugin-bom';
 
 const entityStorage = createBomExtStorage({
   hotFields: [
@@ -175,14 +175,14 @@ const entityStorage = createBomExtStorage({
   gin: true
 });
 const backend = 'wa-sqlite';
-const db = new RxDB({
+const db = new AiaoRx({
   dbName: 'manufacturing',
   entities: [...BOM_ENTITIES],
   sync: { type: SyncType.None, local: { adapter: backend } },
   entityStorage,
   migrations: [createBomExtStorageMigration('023-hot-fields', 'sqlite', entityStorage)]
 });
-db.use(rxDBPluginBom);
+db.use(aiaoRxPluginBom);
 ```
 
 适配器照常注册并连接。PGlite 使用 `'postgres'` 迁移方言；`gin: true` 仅声明 PostgreSQL 的 `jsonb_ops` 文档表达式索引，SQLite 不安装 GIN。默认不启用 GIN。热字段必须与对应作用域的 `attr_def.dataType` 一致；不兼容的字典改型拒绝保存。

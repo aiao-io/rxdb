@@ -59,7 +59,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 - 已有，直接使用：全文搜索插件与三端同名的 `useSearch`（[US-702](../../../../requirements/stories/future/US-702-full-text-search.md)），装到已有库时对存量数据回填；后台外壳的命令面板来源注册 `palette.registerSource()` 与菜单来源；工作树与版本操作（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）。
 - 已验证：启用了版本能力的库同时装搜索，切分支、导入、放弃修改之后索引与查询跟随当前分支（ADMIN-US-226 的 V8，平台缺口「working-tree 库与搜索、活动索引的组合验收」）。
-- 与 AC#6 有出入：搜索插件的安装与存量回填在 `connect()` 之内完成（`RxDB.connect()` 等待 `#await_plugin_installs()`），回填期间工作台副本连不上，安装失败时这次连接回滚。AC#6 要求的「建立失败时实体页照常可用」平台不提供，做法见技术笔记；这条做法的前提已由 V8 的补充观测验证通过。
+- 与 AC#6 有出入：搜索插件的安装与存量回填在 `connect()` 之内完成（`AiaoRx.connect()` 等待 `#await_plugin_installs()`），回填期间工作台副本连不上，安装失败时这次连接回滚。AC#6 要求的「建立失败时实体页照常可用」平台不提供，做法见技术笔记；这条做法的前提已由 V8 的补充观测验证通过。
 
 ## 验收标准
 
@@ -84,7 +84,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 - 待我审核的来源：概览的「待我审核」已改读 ADMIN-US-265 的待我审核收件箱（控制器的 `reviewInbox`，`client/workbench-overview.ts` 的 `pendingReviewCount()`，与铃铛的「待我审核」筛选同一口径）；点开进入 `/changes?group=review`：变更请求页按地址的 `group` 参数停在 ADMIN-US-265 交付的「待我审核」分组（`client/change-request-path.ts` 的 `changeRequestsPath()`、`changeRequestGroupOf()`，`client/mount.ts` 按地址取分组；不写分组的地址不改动列表当前的分组），刷新后仍停在这一组。
 - 搜索暂不可用时的「重试」重新载入页面，带搜索插件重开工作台副本（不另加不刷新的重开入口）。
 - 路由与侧栏：`client/space-directory.ts` 加 `dashboard`、`search` 两段（顶层菜单 `space-dashboard`、`space-search`，功能键 `browse`），`workbenchHome` 为 `/dashboard`；`space-features.ts` 的 `browse` 行登记这两个入口。React `router.tsx` 的站点根与未知地址落到 `/dashboard`；Angular、Vue 的路由表同步改了站点根（D-30 第 2 项）。
-- 工作台副本装搜索：`client/team-database.ts` 的 `openTeamDatabase()` 在带搜索打开时搜索的安装失败后不带搜索重开（`TeamDatabaseOpenOptions.search: false`），副本的 `search` 写明暂不可用与原因；带搜索连接期间 `teamSearchIndexing` 为真。浏览器用例经测试注入点 `search-install`（`client/test-points.ts`）停住以观察建立索引、抛错以注入索引建立失败。三端 `rx/team-database.ts` 的工厂默认装 `rxDBPluginSearch`，选项为 `search: false` 时不装。
+- 工作台副本装搜索：`client/team-database.ts` 的 `openTeamDatabase()` 在带搜索打开时搜索的安装失败后不带搜索重开（`TeamDatabaseOpenOptions.search: false`），副本的 `search` 写明暂不可用与原因；带搜索连接期间 `teamSearchIndexing` 为真。浏览器用例经测试注入点 `search-install`（`client/test-points.ts`）停住以观察建立索引、抛错以注入索引建立失败。三端 `rx/team-database.ts` 的工厂默认装 `aiaoRxPluginSearch`，选项为 `search: false` 时不装。
 - 命令面板：`client/workbench-palette.ts` 的 `workbenchRecordSource()`（来源 `records`）由 React 的工作台布局 `pages/space-page.tsx` 在工作台副本装了搜索之后登记，当前分支变了注销再登记，离开工作台布局时注销；本机库子树里的来源随 ADMIN-US-267 删去。
 - 单测（在 `rx-admin-template/packages/collaboration` 下 `npx vitest run --maxWorkers=2 <文件>`）：`src/client/workbench-search.spec.ts`（含每页条数随偏好重查）、`src/client/workbench-dashboard.spec.ts`（含连接状态、记录总数与空态；并断言不再显示快捷操作）、`src/client/workbench-palette.spec.ts`、`src/client/workbench-overview.spec.ts`、`src/client/workbench-pages.spec.ts`（含宿主设置）、`src/client/team-database-search.spec.ts`（PGlite，含注入点 `search-install`），`src/client/mount.spec.ts` 里带「ADMIN-US-247」的两条，`src/client/space-directory.spec.ts`；React（在 `rx-admin-template/apps/react` 下）：`src/app/router.spec.tsx`、`src/app/pages/space-page.spec.tsx`、`src/app/shell/workbench-menu.spec.tsx`、`src/app/shell/workbench-page-settings.spec.ts`、`src/app/rx/team-database.spec.ts`。
 - 复验：`gh workflow run "Admin React e2e" --ref <分支> -f specs="e2e/shell/search-dashboard.spec.ts"`，或本机 `pnpm nx run rx-admin-template-fullstack-e2e:e2e:react -- search-dashboard.spec`。
@@ -108,16 +108,16 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 **工作台副本装搜索**
 
-- 三端 `rx/team-database.ts` 的 `createTeamDatabase()` 今天是 `new RxDB(teamDatabaseOptions(...)).use(rxDBPluginHistory).adapter(...)`。加上 `.use(rxDBPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rxdb.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
+- 三端 `rx/team-database.ts` 的 `createTeamDatabase()` 今天是 `new AiaoRx(teamDatabaseOptions(...)).use(aiaoRxPluginHistory).adapter(...)`。加上 `.use(aiaoRxPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rxdb.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
 - 同步改两处约定：`packages/collaboration/src/client/team-database.ts` 里 `TeamDatabaseFactory` 的注释（现写「工厂自己要装上 history」），与三端 `team-database.spec.ts`。
-- 已有本机副本：平台的能力守卫（`packages/rx/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `RxDB.connect()` 要等全部插件装完（`packages/rx/src/RxDB.ts` 的 `#await_plugin_installs()`）：回填期间工作台副本连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`RxDBPluginSearch.ready` 只是可选的等待点，不改变这一点。
+- 已有本机副本：平台的能力守卫（`packages/rx/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `AiaoRx.connect()` 要等全部插件装完（`packages/rx/src/RxDB.ts` 的 `#await_plugin_installs()`）：回填期间工作台副本连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`AiaoRxPluginSearch.ready` 只是可选的等待点，不改变这一点。
 - 因此 AC#6 分两半落：建立期间由工作台的进入页（ADMIN-US-237 的载入状态）写明正在为搜索建立索引，不出现空白页；建立失败时，产品捕获这次由搜索安装引起的连接失败，改为不装搜索插件重新打开工作台副本，实体页、概览与同步照常，搜索页写明搜索暂不可用并给出重试（重试即带搜索插件重开）。这条做法的前提（部分实体已建好全文索引时，不装插件打开、再带插件重开都不报错）已由 V8 的补充观测证明；1 万条记录的回填 788 毫秒，在连接时完成，计划缺口表的「搜索存量回填阻塞连接」（ADMIN-US-226 立项表的第 22 行）因此不立项。
 - 存储组合不变：sqlite-wasm 主线程加 IndexedDB（`vfs: 'idb'`），与本机库相同，FTS5 可用（D-03）。
 - 插件集合变了，两处要跟上：可写检出位的表集指纹并入了各插件建表集钩子的指纹（`packages/rx/src/RxDB.ts` 的 `worktreeTableSetFingerprint()`，搜索插件有这个钩子），已有工作树在升级后下次挂上时按新结构整套重建并补建索引，分支上的修改从变更日志重放回来；[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 的恢复目标要装同一组插件（V9 的补充项：恢复目标多装搜索插件可用、数据一致）。本故事的集成用例覆盖第一处：升级前已有一个带未推送修改的工作树，升级后挂上成功、修改不丢、可搜到。
 
 **搜索页**
 
-- 复用三端现有的 `pages/search-page.*`。它经 `useRxDB()` 取库、经 `visibleEntityEntries(rxdb.config.entities)` 取实体标签，挂在工作台的业务路由下读到的就是工作台副本，`/local/search` 的同一组件读本机库。换库的做法由 ADMIN-US-237、ADMIN-US-238 定（ADMIN-US-226 的 V1 已通过）。
+- 复用三端现有的 `pages/search-page.*`。它经 `useAiaoRx()` 取库、经 `visibleEntityEntries(rx.config.entities)` 取实体标签，挂在工作台的业务路由下读到的就是工作台副本，`/local/search` 的同一组件读本机库。换库的做法由 ADMIN-US-237、ADMIN-US-238 定（ADMIN-US-226 的 V1 已通过）。
 - React 的搜索路由 `loader`（`router.tsx`）写死连接 `setup_rxdb()`；工作台的 `/search` 要连接工作台副本，`/local/search` 照旧连本机库。每页条数偏好 `SEARCH_PAGE_SIZE_KEY` 沿用。
 - 跟随当前数据：搜索句柄在本地实体事件（`ENTITY_LOCAL_*`）与表集变化时静默重查（`packages/rx-plugin-search/src/plugin.ts`）。V8 实测切分支、导入、放弃修改、恢复历史版本之后的搜索都与当前分支一致；页面另订阅内核状态（ADMIN-US-227 的 `branch` 与 `round`），变化后销毁并重建句柄、重发同一关键词；句柄没有公开的刷新方法。
 - 另一个标签页靠 [ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 的跨标签页通知触发同一段重查。
@@ -125,7 +125,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 **概览页**
 
 - 复用三端 `pages/dashboard-page.*` 的统计卡，改四处：
-  1. 计数今天直接导入原实体类（`Asset`、`Project` 等）。工作台副本里是克隆类，改为按（命名空间, 实体名）从 `rxdb.config.entities` 查类；外壳的计数徽标已经这样做（React `app.tsx` 的 `CountValue` 用 `findWorkbenchEntity()`）。
+  1. 计数今天直接导入原实体类（`Asset`、`Project` 等）。工作台副本里是克隆类，改为按（命名空间, 实体名）从 `rx.config.entities` 查类；外壳的计数徽标已经这样做（React `app.tsx` 的 `CountValue` 用 `findWorkbenchEntity()`）。
   2. `DASHBOARD_METRICS` 的 `route` 与快捷入口写死 `/entities/...`、`/search`，改为由当前路由前缀拼出（工作台在站点根，本机库子树是 `/local`）。
   3. 工作台概览只列工作台副本注册的实体：今天五张卡含 planning 两张，planning 在 ADMIN-US-246 接入工作台之前不显示。
   4. 「最近活动」一栏在工作台的概览不渲染，`observeDashboardActivities()` 不订阅；本机库子树下不变。
@@ -135,14 +135,14 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 **工作树子树**
 
-- ADMIN-US-260 的工作树子树（路由前缀以 237 改写后的路由清单为准）由同一份路由清单生成同一组段，概览与搜索随之出现，不另写页面。工作树标签页里，搜索与统计卡读所挂分支的检出位：搜索插件按当前表集取影子表建索引与查询（`packages/rx-plugin-search/src/plugin.ts` 读 `rxdb.worktreeTableSet`，平台用例 `worktree-search.suite.ts`）。
+- ADMIN-US-260 的工作树子树（路由前缀以 237 改写后的路由清单为准）由同一份路由清单生成同一组段，概览与搜索随之出现，不另写页面。工作树标签页里，搜索与统计卡读所挂分支的检出位：搜索插件按当前表集取影子表建索引与查询（`packages/rx-plugin-search/src/plugin.ts` 读 `rx.worktreeTableSet`，平台用例 `worktree-search.suite.ts`）。
 - 同步状态区取该标签页内核的同一组值，与它的同步按钮和分支芯片一致；待拉取一项附上停用原因表里 `worktree` 的同一句（ADMIN-US-227 的表，ADMIN-US-260 登记），不另写提示。
 
 **命令面板**
 
 - 来源标识不能重复：`PaletteController.registerSource()` 对已注册的 `id` 抛错。数据记录来源 `records` 今天在外壳根部用本机库注册；ADMIN-US-237 起工作台的业务路由下不登记它。本故事在工作台布局里登记工作台的来源，切换分支后与进入本机库子树时注销（切换分支后重新登记）；注销会中止进行中的查询并清掉它的结果，AC#5 依赖这一点。
-- 外壳根部与侧栏在工作台布局的 Provider 之外，`useRxDB()` 在那里取到的不是工作台副本（ADMIN-US-238 的记录数徽标因此在工作台里停用）。工作台的来源必须在工作台布局之内登记，或从内核取工作台副本，不能在外壳根部用 `useRxDB()`。
-- `createRecordSearchSource(rxdb, navigate, translate)`（三端 `shell/record-search.ts`）的跳转写死 `/entities/...`，改用 ADMIN-US-238 抽出的「实体页基地址」。
+- 外壳根部与侧栏在工作台布局的 Provider 之外，`useAiaoRx()` 在那里取到的不是工作台副本（ADMIN-US-238 的记录数徽标因此在工作台里停用）。工作台的来源必须在工作台布局之内登记，或从内核取工作台副本，不能在外壳根部用 `useAiaoRx()`。
+- `createRecordSearchSource(rx, navigate, translate)`（三端 `shell/record-search.ts`）的跳转写死 `/entities/...`，改用 ADMIN-US-238 抽出的「实体页基地址」。
 - 菜单来源 `menuSource(shell)` 读外壳当前菜单。侧栏由 ADMIN-US-237 换成工作台菜单后，它自动只含工作台的条目，本故事不改它。
 - 路由与侧栏：ADMIN-US-237 的工作台路由由协作包导出的一份路由清单生成（文件名以 237 为准），每项有段名、所属菜单分组，ADMIN-US-242 再加上功能键。本故事往清单里加 `dashboard` 与 `search` 两段，三端路由表把 `/dashboard`、`/search` 从重定向到 `/local/…` 改为挂工作台的页面组件，`/` 改为落到 `/dashboard`（AC#10）。两段所需权限是 read（契约 C08 功能权限表的「浏览概览、实体页、搜索」一行）；交付时在 ADMIN-US-242 的功能权限表（`space-features.ts`）登记这两项，契约测试随之覆盖。
 

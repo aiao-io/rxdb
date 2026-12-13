@@ -29,10 +29,10 @@ npm install @aiao/rx @aiao/rx-plugin-workspace
 ## 使用
 
 ```ts
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { aiaoRxPluginWorkspace } from '@aiao/rx-plugin-workspace';
 
 // db 已按所选 adapter 的文档完成配置。
-db.use(rxDBPluginWorkspace, { autoSave: true });
+db.use(aiaoRxPluginWorkspace, { autoSave: true });
 db.init();
 await db.workspace.ready;
 

@@ -23,7 +23,7 @@ tags: [core, backup, identity, sqlite, pglite]
 
 ## 现状
 
-1. **恢复在提交前核对兼容性，但不看身份。** SQLite 一族：[`RxDBAdapterSqliteBase.restore()`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 只写入空目标，结构与行在同一个事务里重放，`writeTarget()`（[`restore-sqlite-database.ts`](../../../packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts)）在提交前核对系统表 / 变更编码版本与结构，失败时 `discardTarget()` 把目标清回空库：
+1. **恢复在提交前核对兼容性，但不看身份。** SQLite 一族：[`AiaoRxAdapterSqliteBase.restore()`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 只写入空目标，结构与行在同一个事务里重放，`writeTarget()`（[`restore-sqlite-database.ts`](../../../packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts)）在提交前核对系统表 / 变更编码版本与结构，失败时 `discardTarget()` 把目标清回空库：
 
    ```ts
    await assertVersions(client, session.manifest);
@@ -34,14 +34,14 @@ tags: [core, backup, identity, sqlite, pglite]
 
    三条路径上，身份绑定（`rxdb_migration` 里 `__rxdb_identity__:` 前缀的水位行）都随普通行一起被恢复进来，没有核对。
 
-2. **核对原语在核心里，但不公开。** [`assertIdentityBinding()`](../../../packages/rx/src/system/identity-binding.ts)、`getRxDBIdentityKey()` 与水位行前缀都是 `@internal`，适配器只用得到 `@aiao/rx` 的公开面。
+2. **核对原语在核心里，但不公开。** [`assertIdentityBinding()`](../../../packages/rx/src/system/identity-binding.ts)、`getAiaoRxIdentityKey()` 与水位行前缀都是 `@internal`，适配器只用得到 `@aiao/rx` 的公开面。
 3. **实现了恢复的后端**：SQLite 一族的 `restore()` 在 `rx-adapter-sqlite-core`，wa-sqlite、sqlite-wasm、node SQLite、sqliteai、electron、tauri 共用；PGlite 的恢复是 `rx-adapter-pglite` 的自由函数；桌面端的 PGlite 由 `rx-adapter-electron` 在 host 上恢复。远端适配器（HTTP、Supabase）不提供恢复。
 
 ## 范围边界
 
 ### In Scope
 
-- 核心提供恢复用的身份核对：给定目标实例与恢复出来的库里迁移表的全部行名，目标声明了 `identity` 而库里绑定的是别的身份时报 `RxDBBackupError('incompatible_archive')`，`details.field` 为 `identity`；库里的首次绑定残缺时报 `corrupt_archive`；目标没声明身份、或库没有绑定、或绑定的就是目标的身份时放行。
+- 核心提供恢复用的身份核对：给定目标实例与恢复出来的库里迁移表的全部行名，目标声明了 `identity` 而库里绑定的是别的身份时报 `AiaoRxBackupError('incompatible_archive')`，`details.field` 为 `identity`；库里的首次绑定残缺时报 `corrupt_archive`；目标没声明身份、或库没有绑定、或绑定的就是目标的身份时放行。
 - SQLite 一族的恢复在提交之前调用它：拒绝时事务回滚、目标清回空库，之后照常以本身份连接。
 - PGlite 与桌面 host 上的 PGlite 在校验恢复出来的库时调用它：拒绝时目标退回从未恢复过的状态（不留未完成标记），之后照常以本身份连接。
 - 没有绑定的归档恢复进声明了身份的目标后，第一次连接按 US-035 就地绑定到目标的身份。
@@ -69,7 +69,7 @@ tags: [core, backup, identity, sqlite, pglite]
 
 验收证据：
 
-- 核心：[`backup-target.spec.ts`](../../../packages/rx/src/__tests__/backup/backup-target.spec.ts) 的 `assertRxDBRestoreIdentity（US-040）`：目标没声明身份、库没有绑定、绑定的就是目标的身份时放行；别的身份报 `incompatible_archive`，首次绑定残缺报 `corrupt_archive`，`details.field` 都是 `identity`。
+- 核心：[`backup-target.spec.ts`](../../../packages/rx/src/__tests__/backup/backup-target.spec.ts) 的 `assertAiaoRxRestoreIdentity（US-040）`：目标没声明身份、库没有绑定、绑定的就是目标的身份时放行；别的身份报 `incompatible_archive`，首次绑定残缺报 `corrupt_archive`，`details.field` 都是 `identity`。
 - AC#1、#5：[`shared-backup-failure.suite.ts`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-failure.suite.ts) 的 `rejects an archive bound to another identity (US-040)`，六个 SQLite 系后端都跑。
 - AC#2～#5：[`shared-backup-roundtrip.suite.ts`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-roundtrip.suite.ts) 的 `identity binding (US-040)`。
 - AC#6：PGlite 的 [`backup-identity.spec.ts`](../../../packages/rx-adapter-pglite/src/__tests__/backup/backup-identity.spec.ts) 覆盖 AC#1～#4；桌面 host 的 [`electron-pglite-restore.spec.ts`](../../../packages/rx-adapter-electron/src/__tests__/backup/electron-pglite-restore.spec.ts) 的 `restoreElectronPGliteDatabase identity binding (US-040)` 覆盖 AC#1、#2。
@@ -85,7 +85,7 @@ tags: [core, backup, identity, sqlite, pglite]
 
 ## 实现文件
 
-- `packages/rx/src/backup/backup-target.ts` — `assertRxDBRestoreIdentity()`（新导出）
+- `packages/rx/src/backup/backup-target.ts` — `assertAiaoRxRestoreIdentity()`（新导出）
 - `packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts`、`sqlite-backup-schema.ts` — 提交前调用，读迁移表行名
 - `packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts`、`pglite-backup-compat.ts` — 校验时调用，读迁移表行名
 - `packages/rx-adapter-electron/src/pglite/restore-electron-pglite-database.ts` — host 上的校验带上目标实例

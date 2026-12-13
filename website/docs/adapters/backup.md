@@ -57,7 +57,7 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 ### manifest
 
-归档最前面是 manifest（`RxDBBackupManifest`），恢复时在写入目标**之前**完成兼容性校验。字段与比较规则：
+归档最前面是 manifest（`AiaoRxBackupManifest`），恢复时在写入目标**之前**完成兼容性校验。字段与比较规则：
 
 | 字段                                                   | 内容                                                                        | 恢复时                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------- |
@@ -74,30 +74,30 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 ### schema 指纹
 
-`computeRxDBSchemaFingerprint(entities)` 把用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引 / 外键 / 特性等存储相关字段，经规范化 JSON（键按码点排序、丢弃 `displayName` / `description` 等展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256。与实体声明顺序无关；系统实体不参与（系统表结构由 `rxdb.systemSchemaVersion` 单独把关）。
+`computeAiaoRxSchemaFingerprint(entities)` 把用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引 / 外键 / 特性等存储相关字段，经规范化 JSON（键按码点排序、丢弃 `displayName` / `description` 等展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256。与实体声明顺序无关；系统实体不参与（系统表结构由 `rxdb.systemSchemaVersion` 单独把关）。
 
 备份与恢复两端都自动计算指纹并比较，**正常流程不需要调用它**。它从 `@aiao/rx` 导出，供工具链或测试使用：
 
 ```typescript
-import { computeRxDBSchemaFingerprint } from '@aiao/rx';
+import { computeAiaoRxSchemaFingerprint } from '@aiao/rx';
 
-const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
+const fingerprint = computeAiaoRxSchemaFingerprint([Todo, Tag]);
 ```
 
-加密认证域（`getRxDBBackupAuthDomain`）同理：有实体声明加密列时为库名，否则 `null`。两端用核心包里的同一份算法，保证可比。
+加密认证域（`getAiaoRxBackupAuthDomain`）同理：有实体声明加密列时为库名，否则 `null`。两端用核心包里的同一份算法，保证可比。
 
 ### 锁
 
 恢复与正常连接之间需要跨上下文互斥，由两层结构保证：
 
-- **Web Locks**（`tryAcquireRxDBBackupLock`）：恢复拿 `exclusive` 锁、正常连接拿 `shared` 锁，锁名 `rxdb-sqlite-storage:<storageKey>`（SQLite）或 `rxdb-pglite-storage:<storageKey>`（PGlite）。拿不到就**立即**报 `target_busy`，不排队——排队意味着恢复要等一个可能永远不断开的连接。环境不提供 Web Locks 时报 `unsupported_combination`。
+- **Web Locks**（`tryAcquireAiaoRxBackupLock`）：恢复拿 `exclusive` 锁、正常连接拿 `shared` 锁，锁名 `rxdb-sqlite-storage:<storageKey>`（SQLite）或 `rxdb-pglite-storage:<storageKey>`（PGlite）。拿不到就**立即**报 `target_busy`，不排队——排队意味着恢复要等一个可能永远不断开的连接。环境不提供 Web Locks 时报 `unsupported_combination`。
 - **库内标记**：SQLite 持久化目标先单独提交标记表 `rxdb$restore_in_progress`，写完并核对后再删；PGlite IndexedDB 目标先落 `rxdb-pglite-restore` 标记，验证与持久化完成后删除。标记存在时，普通连接与恢复都报 `restore_incomplete`，必须先清理。
 
 备份等待一致性锁的上限由 `lockTimeoutMs` 控制，默认 30 秒（`PGLITE_BACKUP_LOCK_TIMEOUT_MS` / `SQLITE_BACKUP_LOCK_TIMEOUT_MS` 均为 `30_000`），超时报 `lock_timeout`。在同一 adapter 的事务回调里调用备份会等待自己，只能靠这个上限脱困。
 
 ### 队列
 
-每个 adapter 有自己的串行队列（`AsyncQueueExecutor`），备份任务经 `runRxDBBackupWhenQueued` 入队执行。**只有「还在排队」这一段受超时与取消控制**：任务一旦开始执行就交给它自己的取消逻辑（归档写入器在每次写之前检查信号），否则超时回调会在快照写到一半时把调用方放走，而任务仍占着数据库。
+每个 adapter 有自己的串行队列（`AsyncQueueExecutor`），备份任务经 `runAiaoRxBackupWhenQueued` 入队执行。**只有「还在排队」这一段受超时与取消控制**：任务一旦开始执行就交给它自己的取消逻辑（归档写入器在每次写之前检查信号），否则超时回调会在快照写到一半时把调用方放走，而任务仍占着数据库。
 
 ## 安装
 
@@ -112,7 +112,7 @@ npm install @aiao/rx @aiao/rx-adapter-wa-sqlite
 备份入口是已连接 adapter 上的 `backup()`：
 
 ```typescript
-adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): Promise<RxDBBackupResult>
+adapter.backup(sink: WritableStream<Uint8Array>, options?: AiaoRxBackupOptions): Promise<AiaoRxBackupResult>
 ```
 
 - 输出流成功时被 `close()`，失败时被 `abort()`；只有输出端 `close()` resolve 之后备份才返回——**close 之后的持久化（写盘、上传）由调用方提供的流负责**。
@@ -122,18 +122,18 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 ### SQLite 适配器
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
-rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtomicVFS' }));
-await rxdb.connect('wa-sqlite');
+rx.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'IDBBatchAtomicVFS' }));
+await rx.connect('wa-sqlite');
 
-const adapter = await rxdb.getAdapter('wa-sqlite');
+const adapter = await rx.getAdapter('wa-sqlite');
 const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
@@ -151,9 +151,9 @@ SQLite 的备份是**逻辑转储**：在 adapter 串行队列里开一个读事
 调用方式完全相同：
 
 ```typescript
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
-const adapter = await rxdb.getAdapter('pglite');
+const adapter = await rx.getAdapter('pglite');
 const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 ```
@@ -184,18 +184,18 @@ await adapter.backup(sink, {
 
 ### SQLite 适配器
 
-`restore()` 必须在 `rxdb.connect()` **之前**调用，目标实例本身不能已经连接：
+`restore()` 必须在 `rx.connect()` **之前**调用，目标实例本身不能已经连接：
 
 ```typescript
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // 目标实例：只注册 adapter，不 connect
-const target = new RxDB({
+const target = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'wa-sqlite' }, type: SyncType.None }
 });
-target.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtomicVFS' }));
+target.adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'IDBBatchAtomicVFS' }));
 const adapter = await target.getAdapter('wa-sqlite');
 
 const [handle] = await showOpenFilePicker();
@@ -212,22 +212,22 @@ await target.connect('wa-sqlite'); // 持久化目标：恢复完成后正常连
 
 ### PGlite
 
-PGlite 的恢复是**自由函数**（目标还没连接、没有 adapter 可调）。目标实例会被 `init()`（计算实体集合），但不会被连接；`options` 必须和之后 `new RxDBAdapterPGlite(rxdb, options)` 传入的是**同一份选项**：
+PGlite 的恢复是**自由函数**（目标还没连接、没有 adapter 可调）。目标实例会被 `init()`（计算实体集合），但不会被连接；`options` 必须和之后 `new AiaoRxAdapterPGlite(rx, options)` 传入的是**同一份选项**：
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'idb' };
-const target = new RxDB({
+const target = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 
-await restorePGliteDatabase(archiveStream, { rxdb: target, options });
+await restorePGliteDatabase(archiveStream, { rx: target, options });
 
-target.adapter('pglite', db => new RxDBAdapterPGlite(db, options));
+target.adapter('pglite', db => new AiaoRxAdapterPGlite(db, options));
 await target.connect('pglite');
 ```
 
@@ -236,18 +236,18 @@ IndexedDB 目标：验证通过之前不落盘，提交点是一次性刷入 Ind
 **内存目标**：内存库没有「之后再打开同一个位置」这回事，恢复结果经 `PGliteRestoredDatabase` 句柄交给 adapter 领取。句柄只能被领取一次，且只能被恢复时校验过的那个 AiaoRX 实例、以同一组扩展领取：
 
 ```typescript
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
+import { AiaoRxAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'memory' };
-const target = new RxDB({
+const target = new AiaoRx({
   dbName: 'myapp',
   entities: [Todo],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
 
-const { database } = await restorePGliteDatabase(archiveStream, { rxdb: target, options });
+const { database } = await restorePGliteDatabase(archiveStream, { rx: target, options });
 
-target.adapter('pglite', db => new RxDBAdapterPGlite(db, { ...options, restoredDatabase: database }));
+target.adapter('pglite', db => new AiaoRxAdapterPGlite(db, { ...options, restoredDatabase: database }));
 await target.connect('pglite');
 ```
 
@@ -270,14 +270,14 @@ await target.connect('pglite');
 页面在恢复中途关闭、或恢复失败后清理本身也失败时，目标留有未完成标记，之后的连接报 `restore_incomplete`。清理必须先于连接调用；没有标记时什么都不做，内存存储没有残留可言：
 
 ```typescript
-import { isRxDBBackupError } from '@aiao/rx';
+import { isAiaoRxBackupError } from '@aiao/rx';
 import { cleanupIncompletePGliteRestore } from '@aiao/rx-adapter-pglite';
 
 try {
-  await restorePGliteDatabase(archiveStream, { rxdb: target, options });
+  await restorePGliteDatabase(archiveStream, { rx: target, options });
 } catch (error) {
-  if (isRxDBBackupError(error, 'restore_incomplete')) {
-    await cleanupIncompletePGliteRestore({ rxdb: target, options });
+  if (isAiaoRxBackupError(error, 'restore_incomplete')) {
+    await cleanupIncompletePGliteRestore({ rx: target, options });
     // 清理后可以重新恢复
   }
   throw error;
@@ -318,7 +318,7 @@ await adapter.restore(archiveStream, {
 
 | 导出                                 | 签名                                                                                                                              |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `writeSqliteBackup`                  | `(input: SqliteBackupInput, sink: WritableStream<Uint8Array>, options: RxDBBackupOptions) => Promise<RxDBBackupResult>`           |
+| `writeSqliteBackup`                  | `(input: SqliteBackupInput, sink: WritableStream<Uint8Array>, options: AiaoRxBackupOptions) => Promise<AiaoRxBackupResult>`       |
 | `restoreSqliteDatabase`              | `(source: ReadableStream<Uint8Array>, input: SqliteRestoreInput, options: SqliteRestoreOptions) => Promise<SqliteRestoreOutcome>` |
 | `cleanupIncompleteSqliteRestore`     | `(input: SqliteRestoreInput) => Promise<boolean>`                                                                                 |
 | `describeSqliteDatabase`             | `(executor: SqliteBackupExecutor) => Promise<SqliteBlankDatabase>`                                                                |
@@ -335,7 +335,7 @@ await adapter.restore(archiveStream, {
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `restorePGliteDatabase`          | `(source: ReadableStream<Uint8Array>, target: PGliteRestoreTarget, options?: PGliteRestoreOptions) => Promise<PGliteRestoreResult>` |
 | `cleanupIncompletePGliteRestore` | `(target: PGliteRestoreTarget) => Promise<boolean>`                                                                                 |
-| `verifyPGliteRestored`           | `(db: PGliteQueryable, manifest: RxDBBackupManifest, target: RxDB) => Promise<void>`                                                |
+| `verifyPGliteRestored`           | `(db: PGliteQueryable, manifest: AiaoRxBackupManifest, target: AiaoRx) => Promise<void>`                                            |
 | `PGliteRestoredDatabase`         | 内存目标的一次性句柄（`consumed` / `close()`）                                                                                      |
 | `PGLITE_BACKUP_LOCK_TIMEOUT_MS`  | `30_000`                                                                                                                            |
 | `PGLITE_EXCLUDED_FILES`          | 不入档的运行态文件集合                                                                                                              |
@@ -343,15 +343,15 @@ await adapter.restore(archiveStream, {
 
 来自 `@aiao/rx`（归档容器与错误分类，两端共用）：
 
-| 导出                                                                          | 说明                                                                                    |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | 稳定错误分类；只按 `code` 分支，`message` 仅供人读                                      |
-| `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | 流式归档写入 / 读取器；调用顺序 `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                             |
-| `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest 校验与兼容性判定                                                               |
-| `assertRxDBRestoreIdentity`                                                   | `(rxdb: RxDB, migrationNames: readonly string[]) => void`：恢复时按目标声明的身份核对   |
-| `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                           |
-| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rx-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`             |
+| 导出                                                                                | 说明                                                                                    |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `AiaoRxBackupError` / `isAiaoRxBackupError(error, code?)` / `AiaoRxBackupErrorCode` | 稳定错误分类；只按 `code` 分支，`message` 仅供人读                                      |
+| `AiaoRxBackupArchiveWriter` / `AiaoRxBackupArchiveReader`                           | 流式归档写入 / 读取器；调用顺序 `writeManifest` → `beginEntry` / `writeData` → `finish` |
+| `RX_BACKUP_CHUNK_SIZE`                                                              | `64 * 1024`                                                                             |
+| `parseAiaoRxBackupManifest` / `assertAiaoRxBackupCompatible`                        | manifest 校验与兼容性判定                                                               |
+| `assertAiaoRxRestoreIdentity`                                                       | `(rx: AiaoRx, migrationNames: readonly string[]) => void`：恢复时按目标声明的身份核对   |
+| `computeAiaoRxSchemaFingerprint`                                                    | `(entities: readonly EntityType[]) => string`                                           |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`                 | `'rx-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`             |
 
 ## 边界与承诺
 
@@ -375,7 +375,7 @@ await adapter.restore(archiveStream, {
 
 ## 错误码
 
-备份与恢复的失败统一抛 `RxDBBackupError`，按 `code` 分支（`message` 仅供人读）。`details.field` / `expected` / `actual` 给出结构化细节：
+备份与恢复的失败统一抛 `AiaoRxBackupError`，按 `code` 分支（`message` 仅供人读）。`details.field` / `expected` / `actual` 给出结构化细节：
 
 | code                      | 含义                                                           |
 | ------------------------- | -------------------------------------------------------------- |

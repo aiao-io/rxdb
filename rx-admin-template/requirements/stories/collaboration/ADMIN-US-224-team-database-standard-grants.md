@@ -21,7 +21,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 ## 背景
 
-- 平台标准：`rxdb_caller_grants()` → 适配器 `callerGrants()` → `rxdb.grants`（存进本地库、离线沿用）→ `deriveRowCapabilities` 等 → 三端 `EntityList` 随 `snapshot$` 重算（平台 US-029；六项权限沿用 Admin 的定义）。团队库整库属于一个团队，需要平台 US-039 的库级作用域；团队库不走日志同步，需要平台 US-238 的「只接身份与授权」。
+- 平台标准：`rxdb_caller_grants()` → 适配器 `callerGrants()` → `rx.grants`（存进本地库、离线沿用）→ `deriveRowCapabilities` 等 → 三端 `EntityList` 随 `snapshot$` 重算（平台 US-029；六项权限沿用 Admin 的定义）。团队库整库属于一个团队，需要平台 US-039 的库级作用域；团队库不走日志同步，需要平台 US-238 的「只接身份与授权」。
 - 服务端：成员权限在 `admin_private.memberships`（六项权限、`can_read` 生成列），由领域引擎的 `authorize()` 裁决（协作包 `server/access.ts`）。方向见 [D-11](../../decisions.md#d-11supabase-接入走平台标准层) 第 1 条。
 
 ## 范围边界
@@ -29,7 +29,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 ### In Scope
 
 - 产品迁移新增 `public.rxdb_caller_grants()`：按当前会话返回调用者在各团队应用作用域上的权限（作用域键的口径随平台 US-039 定，如 `team:<teamId>:app:<appId>`），与引擎 `authorize()` 读同一份成员数据（启用、已验证、权限）；按平台 US-238 的最小安装集部署，不引入日志同步表与直写 RPC。
-- 团队库以会话层的同一个客户端连接 `RxDBAdapterSupabase`（只接身份与授权），开启库级作用域；团队实体的增删改声明所需权限 `edit`。
+- 团队库以会话层的同一个客户端连接 `AiaoRxAdapterSupabase`（只接身份与授权），开启库级作用域；团队实体的增删改声明所需权限 `edit`。
 - 三端团队任务编辑的 `EntityList` 随授权快照显隐：没有 `edit` 时新增入口隐藏、行只读、删除入口消失；降权后不刷新页面即生效，随后按现行规则锁定任务（打开或保留任务要求有 `edit`，失去它即锁定团队上下文；降权但仍有查看权时留在空间、不锁定，由 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md) AC#1 修订）。
 - 本地判定只是快速失败：服务端校验与锁定规则不变。
 
@@ -56,7 +56,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 验收证据：
 
-- 实现：产品迁移 [`202611290001_rxdb_caller_grants.sql`](../../../supabase/migrations/202611290001_rxdb_caller_grants.sql) 定义 `public.rxdb_caller_grants()`：作用域键 `team:<团队 ID>:app:<应用 ID>`（协作包 `teamAccessScope()`），成员启用、带 `read`（`can_read`）、邮箱已验证才交出这一行，权限原样交出，只授给 `authenticated`。协作包 [`team-database.ts`](../../../packages/collaboration/src/client/team-database.ts) 的 `teamDatabaseOptions()` 生成团队库配置（库级作用域、克隆实体取 `access: { scope: 'database' }` 且增删改要 `edit`、实体经 `syncOverrides` 显式只存本地、远端是授权来源），三端工厂 `apps/{react,angular,vue}/src/app/rx/team-database.ts` 改用它；`openTeamDatabase()` 校验工厂交回的库合约定，以全局会话的同一个客户端登记 `RxDBAdapterSupabase`，身份经过联网确认时连上它，`TeamDatabase.permits()` / `refreshGrants()` 读与重读快照。控制器在成员有变化的通知与整页重读之后先重读快照、再检查编辑权限；`controller.permits()` 在当前团队的团队库已打开时读快照，否则按在线读到的成员列表，协作界面的「我的任务」、无任务提示、建 PR 与从历史版本恢复改用它（`controller.spec.ts`「界面判定：当前团队的团队库已打开时读它的快照（离线一致），否则按在线读到的成员列表」；这一项不单列 AC，由 [ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 的功能权限表接替并验收）。平台为此给 `cloneEntityClasses()` 加了 `access` / `permissions` 选项，US-238 的只接身份与授权实例对 `branchExists()` 不发请求、答 `false`（见技术笔记）。
+- 实现：产品迁移 [`202611290001_rxdb_caller_grants.sql`](../../../supabase/migrations/202611290001_rxdb_caller_grants.sql) 定义 `public.rxdb_caller_grants()`：作用域键 `team:<团队 ID>:app:<应用 ID>`（协作包 `teamAccessScope()`），成员启用、带 `read`（`can_read`）、邮箱已验证才交出这一行，权限原样交出，只授给 `authenticated`。协作包 [`team-database.ts`](../../../packages/collaboration/src/client/team-database.ts) 的 `teamDatabaseOptions()` 生成团队库配置（库级作用域、克隆实体取 `access: { scope: 'database' }` 且增删改要 `edit`、实体经 `syncOverrides` 显式只存本地、远端是授权来源），三端工厂 `apps/{react,angular,vue}/src/app/rx/team-database.ts` 改用它；`openTeamDatabase()` 校验工厂交回的库合约定，以全局会话的同一个客户端登记 `AiaoRxAdapterSupabase`，身份经过联网确认时连上它，`TeamDatabase.permits()` / `refreshGrants()` 读与重读快照。控制器在成员有变化的通知与整页重读之后先重读快照、再检查编辑权限；`controller.permits()` 在当前团队的团队库已打开时读快照，否则按在线读到的成员列表，协作界面的「我的任务」、无任务提示、建 PR 与从历史版本恢复改用它（`controller.spec.ts`「界面判定：当前团队的团队库已打开时读它的快照（离线一致），否则按在线读到的成员列表」；这一项不单列 AC，由 [ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 的功能权限表接替并验收）。平台为此给 `cloneEntityClasses()` 加了 `access` / `permissions` 选项，US-238 的只接身份与授权实例对 `branchExists()` 不发请求、答 `false`（见技术笔记）。
 - AC#1：协作 e2e [`collaboration.spec.ts`](../../../packages/collaboration/e2e/collaboration.spec.ts)「团队库经标准适配器读授权快照……（AC#1、AC#2、AC#6）」：成员被授予 `edit` 后建任务，实体列表没有「授权未知」的提示，经「+ 新增」录入的记录进入任务工作树（已保存未提交 1 项），行可编辑、删除入口在；协作包单测 [`team-database.spec.ts`](../../../packages/collaboration/src/client/team-database.spec.ts)「AC#1 有 edit」：门面写入与按记录写入（本机数据导入用）都进入工作树。
 - AC#2：同一 e2e 用例：管理员把成员降为只读，成员页面不刷新即提示「任务编辑权限已撤销」、编辑界面与「+ 新增」一并消失，降权之后又调过授权函数。快照先于锁定：[`controller.spec.ts`](../../../packages/collaboration/src/client/controller.spec.ts)「AC#2 任务打开期间被降为只读」断言锁定那一刻团队库的快照已没有 `edit`；`team-database.spec.ts`「AC#2」断言 `refreshGrants()` 之后快照流依次发出可写、只读，写入被拒。只读状态与锁定在同一次通知处理里先后发生，界面上来不及显示只读就进入锁定，e2e 断言的是锁定之后的终态；三端 `EntityList` 随 `snapshot$` 即时显隐由平台 US-039 的组件用例覆盖。所以前半句「新增隐藏、行只读、删除消失」在 Admin 三端浏览器里没有可观察的中间状态，它的证据是平台 US-039 的组件用例与上述顺序单测，不是三端浏览器用例；降权后留在空间、入口随快照收起在产品里可观察，由 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md) AC#1 验收。
 - AC#3：e2e「授权快照还没取到时写入口全关……（AC#3、AC#4）」：授权函数的请求在浏览器网络层被挡下时团队库照常打开，实体列表提示「还没取到授权：暂时不能新增、编辑或删除」、没有「+ 新增」；从没取到过快照就离线冷启动打开这个任务，提示与入口照旧；联网之后不刷新页面，补齐团队状态时团队库连上授权来源，提示消失、入口放开。单测「AC#3 从未在线取到快照」：一个请求都不发，快照未知，写入以 `grants-unknown` 被拒。
