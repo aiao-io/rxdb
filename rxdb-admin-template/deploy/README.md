@@ -385,7 +385,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，评估 Realtime「只允许私有频道」。
 2. 把本手册的 8 步接进真实的发布流水线（CI 里执行同样的 Nx 命令，静态托管用预览部署 + promote 实现第 6～8 步），发布记录写到 CI 的制品或发布系统里。
-3. 在干净的 staging 项目上按发布顺序安装两次（第一次首次安装，第二次走升级）并比对结构导出；ADMIN-US-281 之后 `public` 里有平台的表与函数，结构快照要取装了整个安装集之后的新快照。按迁移文件及其 SHA-256 核对所用基线。`2a4a88781` 上的 CI 预演在干净的预演栈上按安装清单装好整个安装集（平台 SQL：`docker/sql` 的 01、02、04 与生产权限脚本，再装 36 个产品迁移，到 `202612130286`），二次执行、注入失败、升级做了一半与恢复的演练全部通过，三端站点与 `/shop/` 下的用户端都经发布前后的核对。[产品结构快照](evidence/local-preview-2026-12-13/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-13/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/49099762379)。之前的基线（`6d0adf143`，30 个迁移，没有平台 SQL）留在 [`local-preview-2026-12-12/`](evidence/local-preview-2026-12-12/)。
+3. 在干净的 staging 项目上按发布顺序安装两次（第一次首次安装，第二次走升级）并比对结构导出；ADMIN-US-281 之后 `public` 里有平台的表与函数，结构快照要取装了整个安装集之后的新快照。按迁移文件及其 SHA-256 核对所用基线。`8458ed322` 上的 CI 预演在干净的预演栈上按安装清单装好整个安装集（平台 SQL：`docker/sql` 的 01、02、04 与生产权限脚本，再装 36 个产品迁移，到 `202612130286`），二次执行、注入失败、升级做了一半与恢复的演练全部通过，三端站点与 `/shop/` 下的用户端都经发布前后的核对。[产品结构快照](evidence/local-preview-2026-12-13/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-13/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/49111420981)。之前的基线（`6d0adf143`，30 个迁移，没有平台 SQL）留在 [`local-preview-2026-12-12/`](evidence/local-preview-2026-12-12/)。
 
    将 `ADMIN_OWNER_DATABASE_URL` 和 `pg_dump` 的连接参数都指向该 staging 项目。使用结构快照头部所列版本的 `pg_dump`，从仓库根执行下列比对。输出字段 `secondMatchesFirst` 和 `firstMatchesBaseline` 分别对应二次迁移与仓库基线的结构一致性。
 

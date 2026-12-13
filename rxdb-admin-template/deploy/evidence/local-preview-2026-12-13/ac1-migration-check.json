@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-13T10:46:57.253Z",
+  "at": "2026-12-13T12:53:23.037Z",
   "catalog": {
     "productTables": 34,
     "productViews": 15,
@@ -80,7 +80,7 @@
     },
     "admin_private.commits": {
       "rows": 1,
-      "md5": "4a43277553b769e84caebabd4cf83e9f"
+      "md5": "2a49a193215c848b89c8c1253881289d"
     },
     "admin_private.invitations": {
       "rows": 0,
@@ -88,7 +88,7 @@
     },
     "admin_private.memberships": {
       "rows": 1,
-      "md5": "3aaa1e834df4a2c9cf442aa9c19b5d4d"
+      "md5": "209c959b7862baf3813519ad15f47981"
     },
     "admin_private.notifications": {
       "rows": 0,
@@ -104,7 +104,7 @@
     },
     "admin_private.order_receipts": {
       "rows": 1,
-      "md5": "328910f7b8c270c5ab3008979f39e2a3"
+      "md5": "28c6144f4e9633338b81f2dbdc50625f"
     },
     "admin_private.policies": {
       "rows": 1,
@@ -120,7 +120,7 @@
     },
     "admin_private.refs": {
       "rows": 1,
-      "md5": "72fc3320ed829232ee30d3eb93f4b9eb"
+      "md5": "3b0b38fe40daec30b820111906b85f5e"
     },
     "admin_private.reviews": {
       "rows": 0,
@@ -128,7 +128,7 @@
     },
     "admin_private.schemas": {
       "rows": 1,
-      "md5": "1451b3e00ce05eccc58fb0fe787923f9"
+      "md5": "f0eafa58832e090045f98e376a263e24"
     },
     "admin_private.task_comparisons": {
       "rows": 0,
@@ -148,11 +148,11 @@
     },
     "admin_private.workspaces": {
       "rows": 1,
-      "md5": "3b5494f5da552dee75b507ac71fe83aa"
+      "md5": "c1f8c086b22d135dea157bc1df7d5c8f"
     },
     "public.admin_audit": {
       "rows": 1,
-      "md5": "759821470611532eb8f335731afd1d43"
+      "md5": "39bd26fc0efa41e658857c05f3b28d84"
     },
     "public.admin_changes": {
       "rows": 0,
@@ -160,15 +160,15 @@
     },
     "public.admin_order_items": {
       "rows": 1,
-      "md5": "f53b1b64c34aeb003c450a59bb16029a"
+      "md5": "5862df92f419acc7b50b8c99cabe1aec"
     },
     "public.admin_orders": {
       "rows": 1,
-      "md5": "a91ca34467ff6fda2ab1c01bccedca40"
+      "md5": "7eed37d12d2b12db4569ec01a2356887"
     },
     "public.admin_shared": {
       "rows": 1,
-      "md5": "331288ed8de944468bb2be8843e240d0"
+      "md5": "2e3283c19c735b259d87de3c12ae7b14"
     },
     "public.admin_workspace_versions": {
       "rows": 1,
@@ -180,35 +180,35 @@
     },
     "public.rxdb_sync_entity": {
       "rows": 5,
-      "md5": "f054bcc90796140cd2af1348701cabdf"
+      "md5": "dda7919b25bf7080a21978fc2efdc147"
     },
     "public.rxdb_change": {
       "rows": 2,
-      "md5": "7bfb664dfae6ceee723de1286ebcc071"
+      "md5": "6274cf9db124182ed819f51d3c75ba8d"
     },
     "public.rxdb_change_history": {
       "rows": 2,
-      "md5": "601bc83684ec29da20eab5d9e8187535"
+      "md5": "9aa4161980874ceea0b0a9d2afdfbb99"
     },
     "public.rxdb_branch": {
       "rows": 1,
-      "md5": "0cc713d805e42ff7d4cf02df3fff899c"
+      "md5": "66d54032728b1b81cbeea2369c89a619"
     },
     "public.rxdb_backend": {
       "rows": 1,
-      "md5": "98fed47c5cb55ba8079a3017d37a2366"
+      "md5": "90329caa8fbaed0f59985308e943ee68"
     }
   },
-  "directory": "acceptance/migration-check-20261213T104559",
+  "directory": "acceptance/migration-check-20261213T125247",
   "dumps": {
     "full": {
-      "sha256": "175619bd20c818bc2ab96ad6c38ae4091946bf4b0b20248f9a2e5b127ee5b238",
-      "bytes": 543675,
-      "lines": 14866
+      "sha256": "d98d44ec46de941effbf76c81fb5f4785733514be897f6068c7bcd1cfa96b8fc",
+      "bytes": 543489,
+      "lines": 14860
     },
     "product": {
-      "sha256": "ecb7e1d522c786c4f6fa72887a185fa0905f8d5f77228854a84c9993b8e0ed01",
-      "bytes": 383207
+      "sha256": "890c76d79fc25424fc17f642f3ef3be6235dd1fb9a465712c33fe4d7e16e72c0",
+      "bytes": 383021
     }
   },
   "installDrills": {
@@ -432,7 +432,7 @@
     },
     {
       "name": "202612130284_orders.sql",
-      "sha256": "6594165434ad847da4368f43f00ac71742f72de7ed26756ca0f55233a8e23152"
+      "sha256": "6256d8ed02e3410fc57732998b2e2e124d55b6f2eefea9feeb95fc8773d263b3"
     },
     {
       "name": "202612130285_storefront_cart.sql",
