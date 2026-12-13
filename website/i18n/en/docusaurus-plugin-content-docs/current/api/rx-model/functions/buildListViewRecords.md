@@ -4,7 +4,7 @@
 function buildListViewRecords(records, state): EntityTableRecord[];
 ```
 
-Defined in: [rx-model/src/entity-list/list-view.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view.ts#L97)
+Defined in: [packages/rx-model/src/entity-list/list-view.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view.ts#L97)
 
 将未填写的分组字段规范为 null，避免 VTable 丢弃 undefined 分组记录。
 

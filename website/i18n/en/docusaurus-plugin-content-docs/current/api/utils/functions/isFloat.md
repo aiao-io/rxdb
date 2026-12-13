@@ -4,7 +4,7 @@
 function isFloat(value): value is number;
 ```
 
-Defined in: [utils/src/types/isFloat.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/isFloat.ts#L10)
+Defined in: [packages/utils/src/types/isFloat.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isFloat.ts#L10)
 
 判断是否为浮点数（有限且带小数部分）。
 

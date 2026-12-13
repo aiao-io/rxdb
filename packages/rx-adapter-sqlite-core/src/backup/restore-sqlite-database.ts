@@ -453,19 +453,19 @@ const assertIdentity = async (client: SqliteClientLike, target: AiaoRx): Promise
 
 const assertVersions = async (client: SqliteClientLike, manifest: AiaoRxBackupManifest): Promise<void> => {
   const state = await readSqliteSystemVersionState(client, 'corrupt_archive');
-  if (state.schemaVersion !== manifest.rxdb.systemSchemaVersion) {
+  if (state.schemaVersion !== manifest.rx.systemSchemaVersion) {
     throw corrupt(
       'Restored database has a different system schema version',
-      'rxdb.systemSchemaVersion',
-      manifest.rxdb.systemSchemaVersion,
+      'rx.systemSchemaVersion',
+      manifest.rx.systemSchemaVersion,
       state.schemaVersion
     );
   }
-  if (state.codecVersion !== manifest.rxdb.changeCodecVersion) {
+  if (state.codecVersion !== manifest.rx.changeCodecVersion) {
     throw corrupt(
       'Restored database has a different change codec version',
-      'rxdb.changeCodecVersion',
-      manifest.rxdb.changeCodecVersion,
+      'rx.changeCodecVersion',
+      manifest.rx.changeCodecVersion,
       state.codecVersion
     );
   }

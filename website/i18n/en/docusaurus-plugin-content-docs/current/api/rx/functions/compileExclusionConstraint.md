@@ -4,7 +4,7 @@
 function compileExclusionConstraint(metadata, exclusion): CompiledExclusionConstraint;
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L247)
+Defined in: [packages/rx/src/entity/exclusion-constraint.ts:247](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/exclusion-constraint.ts#L247)
 
 编译区间排他声明。
 
@@ -23,5 +23,5 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:247](https://github.com/aiao-
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 相等列 / 区间维为空、列不存在或类型不符、`bounds` 非法、
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 相等列 / 区间维为空、列不存在或类型不符、`bounds` 非法、
 同一列重复出现、`name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#15）

@@ -4,7 +4,7 @@
 function parseTime(startDate, endDate): ParseTime;
 ```
 
-Defined in: [utils/src/date/parseTime.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/parseTime.ts#L33)
+Defined in: [packages/utils/src/date/parseTime.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/date/parseTime.ts#L33)
 
 计算两个日期之间的时间差，并分解为年、月、日、时、分、秒
 

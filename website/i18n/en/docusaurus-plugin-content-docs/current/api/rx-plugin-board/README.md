@@ -52,7 +52,7 @@
 | [PopoverAnchor](/api/rx-plugin-board/interfaces/PopoverAnchor.md)                       | 触发器矩形（视口坐标）。                                                                                                              |
 | [PopoverOptions](/api/rx-plugin-board/interfaces/PopoverOptions.md)                     | 定位选项：`end` 与触发器右边对齐（默认），`start` 左边对齐。                                                                          |
 | [RestoreSnapshot](/api/rx-plugin-board/interfaces/RestoreSnapshot.md)                   | 状态机快照：状态 + 本次恢复的目标与失败去向。                                                                                         |
-| [SearchHandle](/api/rx-plugin-board/interfaces/SearchHandle.md)                         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                                         |
+| [SearchHandle](/api/rx-plugin-board/interfaces/SearchHandle.md)                         | 由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。                                                                       |
 | [SearchResult](/api/rx-plugin-board/interfaces/SearchResult.md)                         | 单条搜索命中。                                                                                                                        |
 | [TaskDeletePlan](/api/rx-plugin-board/interfaces/TaskDeletePlan.md)                     | 任务删除清单。                                                                                                                        |
 | [TaskDraft](/api/rx-plugin-board/interfaces/TaskDraft.md)                               | 详情草稿：打开后只编辑内存态。                                                                                                        |

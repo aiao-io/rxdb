@@ -6,7 +6,7 @@ type EntityInstance = object;
 
 Defined in: packages/rx-model/dist/entity-list/types.d.ts:12
 
-RxDB 实体实例（用于 CRUD 操作）。
+AiaoRx 实体实例（用于 CRUD 操作）。
 
 三端组件库（Angular / React / Vue）此前各自内联了同形副本，现收敛到核心包
 统一透传：Angular / Vue 经包根 `export *` 链、React 经 entity-list 模块显式再导出。

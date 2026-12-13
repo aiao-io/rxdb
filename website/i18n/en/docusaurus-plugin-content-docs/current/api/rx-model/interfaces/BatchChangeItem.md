@@ -1,6 +1,6 @@
 # BatchChangeItem
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L37)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L38)
 
 批量变更项
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:37](https://github.com/aiao
 changes: Record<string, unknown>;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L41)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L42)
 
 字段名到新值的映射
 
@@ -24,6 +24,6 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:41](https://github.com/aiao
 recordId: string;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L39)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L40)
 
 目标记录 ID

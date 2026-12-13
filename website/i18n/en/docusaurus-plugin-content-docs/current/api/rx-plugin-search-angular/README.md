@@ -12,12 +12,12 @@ pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-plugin-search-angular @angular
 
 ```typescript
 import { Component, input } from '@angular/core';
-import type { RxDB } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import type { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { useSearch, type UseSearchReturn } from '@aiao/rx-plugin-search-angular';
 
-export async function startSearch(database: RxDB): Promise<void> {
-  database.use(rxDBPluginSearch, { debounce: 200, pageSize: 20 });
+export async function startSearch(database: AiaoRx): Promise<void> {
+  database.use(aiaoRxPluginSearch, { debounce: 200, pageSize: 20 });
   await database.connect('sqlite-wasm');
   await database.searchPlugin.ready;
 }
@@ -45,7 +45,7 @@ export async function startSearch(database: RxDB): Promise<void> {
   `
 })
 export class SearchPage {
-  readonly database = input.required<RxDB>();
+  readonly database = input.required<AiaoRx>();
   readonly search: UseSearchReturn = useSearch(this.database, {
     collections: ['Article'],
     initialQuery: ''
@@ -101,10 +101,10 @@ rx-plugin-search-angular - Angular 集成层
 
 | Interface                                                                        | Description                                                                                                              |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [SearchHandle](/api/rx-plugin-search-angular/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchHandle](/api/rx-plugin-search-angular/interfaces/SearchHandle.md)         | 由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。                                                          |
 | [SearchOptions](/api/rx-plugin-search-angular/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
 | [SearchResult](/api/rx-plugin-search-angular/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
-| [SearchSourceLike](/api/rx-plugin-search-angular/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [SearchSourceLike](/api/rx-plugin-search-angular/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`AiaoRx` / `RxCollection`）。                                                      |
 | [UseSearchReturn](/api/rx-plugin-search-angular/interfaces/UseSearchReturn.md)   | [useSearch](/api/rx-plugin-search-angular/functions/useSearch.md) 返回值。                                               |
 
 ## Type Aliases

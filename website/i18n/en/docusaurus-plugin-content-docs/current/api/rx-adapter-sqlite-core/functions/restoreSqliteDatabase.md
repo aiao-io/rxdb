@@ -4,7 +4,7 @@
 function restoreSqliteDatabase(source, input, options): Promise<SqliteRestoreOutcome>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:737](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L737)
+Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:754](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L754)
 
 把 [writeSqliteBackup](/api/rx-adapter-sqlite-core/functions/writeSqliteBackup.md) 产出的归档恢复进一个空的 SQLite 库。
 
@@ -36,4 +36,4 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:737](h
 
 ## Throws
 
-RxDBBackupError 见 RxDBBackupErrorCode；`cleanup_pending` 表示失败后连清理也没做完
+AiaoRxBackupError 见 AiaoRxBackupErrorCode；`cleanup_pending` 表示失败后连清理也没做完

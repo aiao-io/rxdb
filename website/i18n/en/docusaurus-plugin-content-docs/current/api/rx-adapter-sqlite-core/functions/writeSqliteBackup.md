@@ -1,10 +1,10 @@
 # writeSqliteBackup()
 
 ```ts
-function writeSqliteBackup(input, sink, options): Promise<RxDBBackupResult>;
+function writeSqliteBackup(input, sink, options): Promise<AiaoRxBackupResult>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:254](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L254)
+Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:260](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.ts#L260)
 
 把已连接的 SQLite 库写成一份归档。
 
@@ -14,11 +14,11 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.ts:254](https://git
 | --------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
 | `input`   | [`SqliteBackupInput`](/api/rx-adapter-sqlite-core/interfaces/SqliteBackupInput.md) | adapter 上下文                         |
 | `sink`    | `WritableStream`&lt;`Uint8Array`&lt;`ArrayBufferLike`&gt;&gt;                      | 输出流；成功时被 close，失败时被 abort |
-| `options` | [`RxDBBackupOptions`](/api/rx/interfaces/RxDBBackupOptions.md)                     | 取消信号与排队时限                     |
+| `options` | [`AiaoRxBackupOptions`](/api/rx/interfaces/AiaoRxBackupOptions.md)                 | 取消信号与排队时限                     |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBackupResult`](/api/rx/interfaces/RxDBBackupResult.md)&gt;
+`Promise`&lt;[`AiaoRxBackupResult`](/api/rx/interfaces/AiaoRxBackupResult.md)&gt;
 
 结束标记与 manifest
 

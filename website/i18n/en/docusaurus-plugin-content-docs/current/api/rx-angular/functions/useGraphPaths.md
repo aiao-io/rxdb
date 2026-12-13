@@ -1,10 +1,10 @@
 # useGraphPaths()
 
 ```ts
-function useGraphPaths<T>(EntityType, options): RxDBResource<GraphQueryResult<GraphPath<T>>>;
+function useGraphPaths<T>(EntityType, options): AiaoRxResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L299)
+Defined in: [packages/rx-angular/src/hooks.ts:299](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/hooks.ts#L299)
 
 查找图结构中两个实体之间的路径
 
@@ -23,7 +23,7 @@ Defined in: [rx-angular/src/hooks.ts:299](https://github.com/aiao-io/rx/blob/3fc
 
 ## Returns
 
-[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-angular/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-angular/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
+[`AiaoRxResource`](/api/rx-angular/interfaces/AiaoRxResource.md)&lt;[`GraphQueryResult`](/api/rx-angular/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-angular/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
 
 返回包含路径的资源 signal
 

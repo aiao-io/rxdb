@@ -6,7 +6,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 ## Remarks
 
-它满足 `SqliteClientLike`，因此 `RxDBAdapterSqliteBase` 里的查询、事务、分支切换
+它满足 `SqliteClientLike`，因此 `AiaoRxAdapterSqliteBase` 里的查询、事务、分支切换
 与系统 schema 迁移全部原样复用——桌面路径不是另一套实现，
 只是同一份契约换了条传输通道。
 
@@ -184,7 +184,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) host 拒绝或未能关闭该会话时
+[AiaoRxAdapterDesktopError](/api/rx-adapter-electron/classes/AiaoRxAdapterDesktopError.md) host 拒绝或未能关闭该会话时
 
 #### Implementation of
 
@@ -217,7 +217,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 会话已断开，或 host 报告执行失败时
+[AiaoRxAdapterDesktopError](/api/rx-adapter-electron/classes/AiaoRxAdapterDesktopError.md) 会话已断开，或 host 报告执行失败时
 
 #### Implementation of
 
@@ -252,7 +252,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 会话已断开，或 host 拒绝请求时
+[AiaoRxAdapterDesktopError](/api/rx-adapter-electron/classes/AiaoRxAdapterDesktopError.md) 会话已断开，或 host 拒绝请求时
 
 #### Implementation of
 
@@ -312,7 +312,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 未注入传输层、配置非法或 host 打开失败时
+[AiaoRxAdapterDesktopError](/api/rx-adapter-electron/classes/AiaoRxAdapterDesktopError.md) 未注入传输层、配置非法或 host 打开失败时
 
 ---
 
@@ -346,4 +346,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d
 
 #### Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) 未注入传输层、配置非法、通道失败；host 上还有会话开着这个库时抛 `database_busy`
+[AiaoRxAdapterDesktopError](/api/rx-adapter-electron/classes/AiaoRxAdapterDesktopError.md) 未注入传输层、配置非法、通道失败；host 上还有会话开着这个库时抛 `database_busy`

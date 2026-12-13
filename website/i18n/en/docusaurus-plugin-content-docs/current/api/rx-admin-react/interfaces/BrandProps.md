@@ -1,6 +1,6 @@
 # BrandProps
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L18)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L19)
 
 [Brand](/api/rx-admin-react/functions/Brand.md) 的属性。
 
@@ -12,6 +12,6 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:18](https://github.com/aiao-i
 readonly icon?: ReactNode;
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L20)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L21)
 
 没有 Logo 图片时显示的图标。

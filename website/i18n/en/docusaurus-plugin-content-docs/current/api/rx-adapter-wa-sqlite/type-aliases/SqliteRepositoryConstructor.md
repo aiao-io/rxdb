@@ -8,7 +8,7 @@ sidebar_label: 'SqliteRepositoryConstructor⟨T⟩'
 type SqliteRepositoryConstructor<T> = new (adapter, EntityType) => T;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L71)
+Defined in: [packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L71)
 
 SQLite 仓库构造函数类型。
 
@@ -20,10 +20,10 @@ SQLite 仓库构造函数类型。
 
 ## Parameters
 
-| Parameter    | Type                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                       |
+| Parameter    | Type                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `adapter`    | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-wa-sqlite/interfaces/AiaoRxAdapterSqliteBase.md) |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                           |
 
 ## Returns
 

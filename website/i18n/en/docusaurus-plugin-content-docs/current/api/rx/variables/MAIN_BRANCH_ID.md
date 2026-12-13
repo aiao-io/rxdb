@@ -4,7 +4,7 @@
 const MAIN_BRANCH_ID: 'main' = 'main';
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L135)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L135)
 
 根分支（也是零 active 时的恢复目标）的分支 id。
 

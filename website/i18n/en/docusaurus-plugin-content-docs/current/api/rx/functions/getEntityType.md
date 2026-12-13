@@ -4,7 +4,7 @@
 function getEntityType(metadata): EntityType;
 ```
 
-Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L75)
+Defined in: [packages/rx/src/rx-utils.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-utils.ts#L75)
 
 从实体元数据取回实体类。
 
@@ -22,7 +22,7 @@ Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0
 
 ## Throws
 
-RxDBError 当元数据上没有实体类反向引用时
+AiaoRxError 当元数据上没有实体类反向引用时
 
 ## Remarks
 

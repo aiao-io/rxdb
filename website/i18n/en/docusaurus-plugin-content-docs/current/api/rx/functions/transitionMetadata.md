@@ -4,7 +4,7 @@
 function transitionMetadata(metadataOptions, options?): EntityMetadata;
 ```
 
-Defined in: [rx/src/entity/metadata-transition.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/metadata-transition.ts#L140)
+Defined in: [packages/rx/src/entity/metadata-transition.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/metadata-transition.ts#L140)
 
 将元数据选项(metadataOptions)转换为实体元数据(metadata)
 

@@ -4,7 +4,7 @@
 function withTimeWindows<T>(source, debounce, audit): Observable<T>;
 ```
 
-Defined in: [utils/src/async/withTimeWindows.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/async/withTimeWindows.ts#L43)
+Defined in: [packages/utils/src/async/withTimeWindows.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/async/withTimeWindows.ts#L43)
 
 按窗口配置给一条流挂上防抖 / 采样。
 
@@ -40,5 +40,5 @@ RAN-011：早先两个 operator 无条件串联，于是默认配置（`0` / `0`
 逐段 `pipe` 而不是收集 operator 数组后 `pipe(...operators)`：`pipe` 的重载按定长参数
 声明，展开一个数组拿不到元组类型（TS2556）。
 
-这份定义由 Angular 的 `RxDBEntityChangeDirective` 与 Vue/React 的 `useEntityChange`
+这份定义由 Angular 的 `AiaoRxEntityChangeDirective` 与 Vue/React 的 `useEntityChange`
 共用（RVU-010）：三端各抄一份必然漂移，而漂移的正是上面这些一字之差的判定。

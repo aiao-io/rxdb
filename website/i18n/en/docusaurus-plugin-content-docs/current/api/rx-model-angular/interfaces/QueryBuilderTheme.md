@@ -1,6 +1,6 @@
 # QueryBuilderTheme
 
-Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L13)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L13)
 
 QueryBuilder 主题接口
 
@@ -21,7 +21,7 @@ QueryBuilder 主题接口
 fieldSelector: Type<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L15)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L15)
 
 字段选择器组件
 
@@ -33,7 +33,7 @@ Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.
 operatorSelector: Type<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L17)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L17)
 
 操作符选择器组件
 
@@ -45,6 +45,6 @@ Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.
 valueInput: Type<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L19)
+Defined in: [packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/theme/query-builder-theme.token.ts#L19)
 
 值输入组件

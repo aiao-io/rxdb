@@ -4,7 +4,7 @@
 function decimalSub(a, b): Decimal;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/decimal.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/decimal.ts#L110)
+Defined in: [packages/rx-plugin-bom/src/quantity/decimal.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/decimal.ts#L110)
 
 减法（指数对齐后整数相减，收敛到 34 位）。
 

@@ -1,6 +1,6 @@
 # QueryBuilderThemeProviderProps
 
-Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L41)
+Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L41)
 
 [QueryBuilderThemeProvider](/api/rx-model-react/functions/QueryBuilderThemeProvider.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:41](
 children?: ReactNode;
 ```
 
-Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L45)
+Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L45)
 
 消费子树。
 
@@ -24,6 +24,6 @@ Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:45](
 theme: QueryBuilderTheme;
 ```
 
-Defined in: [rx-model-react/src/query-builder/theme/query-builder-theme.tsx:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L43)
+Defined in: [packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx#L43)
 
 主题对象。

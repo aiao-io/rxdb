@@ -4,7 +4,7 @@
 function createBomExtStorage(options): readonly EntityStorageOverride[];
 ```
 
-Defined in: [rx-plugin-bom/src/ext-storage.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/ext-storage.ts#L63)
+Defined in: [packages/rx-plugin-bom/src/ext-storage.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/ext-storage.ts#L63)
 
 构造独立、冻结的三作用域存储声明，不修改 BOM 实体类。
 

@@ -1,8 +1,14 @@
 # AdminHeaderWidgetsComponent
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L28)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L45)
 
-顶栏部件区：按偏好的顺序与显隐渲染搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口。
+顶栏部件区：按偏好的顺序与显隐渲染内置部件（搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口）
+与应用登记的自定义部件。
+
+## Remarks
+
+每个部件都包在 `span.admin-widget[data-widget]` 里；自定义部件的内容来自 `widgetSlot` 模板，
+没有提供模板时只保留空的包裹元素。
 
 ## Constructors
 
@@ -24,7 +30,7 @@ new AdminHeaderWidgetsComponent(): AdminHeaderWidgetsComponent;
 protected readonly fullscreen: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L35)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L52)
 
 ---
 
@@ -34,17 +40,48 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:35](https:
 protected readonly fullscreenUnsupported: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L36)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L53)
 
 ---
 
-### hasDiff \{#hasdiff\}
+### hidden \{#hidden\}
 
 ```ts
-protected readonly hasDiff: Signal<boolean>;
+readonly hidden: InputSignal<
+  | readonly WidgetKey[]
+  | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L37)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L88)
+
+已移到其他区域的部件（布局经顶栏传入）；在偏好的顺序与显隐之上再过滤掉。
+
+---
+
+### isBuiltin \{#isbuiltin\}
+
+```ts
+protected readonly isBuiltin: (key) => key is BuiltinWidgetKey = isBuiltinWidget;
+```
+
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L82)
+
+内置部件走各自的按钮，其余键交给 [widgetSlot](#widgetslot)。模板借它把键收窄为内置键，再以 `@default never;`
+做穷尽检查：核心新增内置部件而这里漏写分支时，严格模板类型检查直接报错。
+
+判断是否为内置顶栏部件。
+
+#### Parameters
+
+| Parameter | Type     | Description |
+| --------- | -------- | ----------- |
+| `key`     | `string` | 部件键。    |
+
+#### Returns
+
+`key is BuiltinWidgetKey`
+
+是内置部件。
 
 ---
 
@@ -54,7 +91,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:37](https:
 protected readonly isDark: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L34)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L51)
 
 ---
 
@@ -64,7 +101,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:34](https:
 protected readonly keys: Signal<WidgetKey[]>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L31)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L48)
 
 ---
 
@@ -74,7 +111,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:31](https:
 protected readonly LockKeyhole: typeof LucideLockKeyhole = LucideLockKeyhole;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L59)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L76)
 
 ---
 
@@ -84,7 +121,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:59](https:
 protected readonly Maximize2: typeof LucideMaximize2 = LucideMaximize2;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L56)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L73)
 
 ---
 
@@ -94,7 +131,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:56](https:
 protected readonly Minimize2: typeof LucideMinimize2 = LucideMinimize2;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L57)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L74)
 
 ---
 
@@ -104,7 +141,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:57](https:
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L33)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L50)
 
 ---
 
@@ -114,7 +151,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:33](https:
 protected readonly RotateCw: typeof LucideRotateCw = LucideRotateCw;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L58)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L75)
 
 ---
 
@@ -124,7 +161,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:58](https:
 protected readonly Search: typeof LucideSearch = LucideSearch;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L55)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L72)
 
 ---
 
@@ -134,7 +171,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:55](https:
 protected readonly searchKeys: Signal<string[]>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L39)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L56)
 
 搜索按钮上显示的键帽；快捷键被关闭时为空。
 
@@ -146,7 +183,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:39](https:
 protected readonly searchLabel: Signal<string>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L44)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L61)
 
 可访问名称必须包含按钮上可见的全部文字（含键帽），否则语音控制用户喊不出按钮名（WCAG 2.5.3）。
 
@@ -158,7 +195,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:44](https:
 protected readonly Settings2: typeof LucideSettings2 = LucideSettings2;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L60)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L77)
 
 ---
 
@@ -168,7 +205,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:60](https:
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L29)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L46)
 
 ---
 
@@ -178,7 +215,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:29](https:
 protected readonly shortcuts: Signal<readonly ShortcutInfo[]>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L32)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L49)
 
 ---
 
@@ -188,7 +225,7 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:32](https:
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L30)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L47)
 
 翻译外壳文案。
 
@@ -215,7 +252,7 @@ protected readonly themeIcon: Signal<
   | typeof LucidePalette>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L48)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L65)
 
 ---
 
@@ -225,4 +262,40 @@ Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:48](https:
 protected readonly themeLabel: Signal<string>;
 ```
 
-Defined in: [rx-admin-angular/src/widgets/header-widgets.component.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L45)
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L62)
+
+---
+
+### ui \{#ui\}
+
+```ts
+protected readonly ui: Signal<ShellUiState>;
+```
+
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L54)
+
+---
+
+### visibleKeys \{#visiblekeys\}
+
+```ts
+protected readonly visibleKeys: Signal<WidgetKey[]>;
+```
+
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L85)
+
+按偏好顺序渲染的可见部件键。
+
+---
+
+### widgetSlot \{#widgetslot\}
+
+```ts
+readonly widgetSlot: InputSignal<
+  | HeaderWidgetTemplate
+  | undefined>;
+```
+
+Defined in: [packages/rx-admin-angular/src/widgets/header-widgets.component.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/widgets/header-widgets.component.ts#L91)
+
+渲染应用登记的自定义部件（`AdminShellOptions.widgets`）的模板，上下文是部件键；不提供时自定义部件不显示内容。

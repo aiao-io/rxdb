@@ -4,7 +4,7 @@
 type WorktreeSnapshotCursor = string | number;
 ```
 
-Defined in: [rx/src/worktree-snapshot.interface.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/worktree-snapshot.interface.ts#L21)
+Defined in: [packages/rx/src/worktree-snapshot.interface.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/worktree-snapshot.interface.ts#L21)
 
 分页游标：上一页最后一行的位置。
 

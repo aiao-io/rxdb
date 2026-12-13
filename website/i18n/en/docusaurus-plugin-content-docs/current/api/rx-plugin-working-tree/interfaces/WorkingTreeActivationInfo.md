@@ -1,6 +1,6 @@
 # WorkingTreeActivationInfo
 
-Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L46)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L46)
 
 激活态单行的只读视图。
 
@@ -19,7 +19,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:46](htt
 readonly activationRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L48)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L48)
 
 激活态 revision；switch branch CAS 成功后 +1（递增归 US-308）
 
@@ -31,6 +31,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:48](htt
 readonly branchGenerationSeq: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/activation-state.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L50)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/activation-state.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/activation-state.ts#L50)
 
 分支代际单调源；create branch 时 +1 并取用，因此首个签发的代际是 1

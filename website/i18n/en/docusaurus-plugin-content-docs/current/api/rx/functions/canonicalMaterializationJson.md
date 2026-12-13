@@ -4,7 +4,7 @@
 function canonicalMaterializationJson(value): string;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L192)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:192](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L192)
 
 **`Internal`**
 

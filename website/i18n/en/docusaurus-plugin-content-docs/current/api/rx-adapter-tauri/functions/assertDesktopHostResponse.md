@@ -68,7 +68,7 @@ function assertDesktopHostResponse<TKind>(
     >
   | Extract<
       {
-        code: RxDBAdapterDesktopErrorCode;
+        code: AiaoRxAdapterDesktopErrorCode;
         kind: 'error';
         message: string;
       },
@@ -138,7 +138,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 `kind`: `TKind`;
 \}&gt;
 \| `Extract`&lt;\{
-`code`: [`RxDBAdapterDesktopErrorCode`](/api/rx-adapter-tauri/type-aliases/RxDBAdapterDesktopErrorCode.md);
+`code`: [`AiaoRxAdapterDesktopErrorCode`](/api/rx-adapter-tauri/type-aliases/AiaoRxAdapterDesktopErrorCode.md);
 `kind`: `"error"`;
 `message`: `string`;
 \}, \{
@@ -150,10 +150,10 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d
 ## Remarks
 
 这是与 [DesktopHostResponse](/api/rx-adapter-tauri/type-aliases/DesktopHostResponse.md) 配套的解包点：错误应答在这里重新变回
-[RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md) 抛出，因此调用方写的仍是普通的 `try/catch`，
-感觉不到中间隔着一条 IPC。错误码先经 isRxDBAdapterDesktopErrorCode 过一遍，
+[AiaoRxAdapterDesktopError](/api/rx-adapter-tauri/classes/AiaoRxAdapterDesktopError.md) 抛出，因此调用方写的仍是普通的 `try/catch`，
+感觉不到中间隔着一条 IPC。错误码先经 isAiaoRxAdapterDesktopErrorCode 过一遍，
 不在契约内的字符串一律按协议违规处理。
 
 ## Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md) host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`
+[AiaoRxAdapterDesktopError](/api/rx-adapter-tauri/classes/AiaoRxAdapterDesktopError.md) host 报错时按其原始错误码抛出；应答形状不符时抛 `protocol_violation`

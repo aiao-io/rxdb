@@ -1,10 +1,10 @@
 # useFindAll()
 
 ```ts
-function useFindAll<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
+function useFindAll<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:356](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L356)
+Defined in: [packages/rx-vue/src/hooks.ts:356](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L356)
 
 查找所有实体
 
@@ -23,6 +23,6 @@ Defined in: [rx-vue/src/hooks.ts:356](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 包含所有实体的响应式资源对象

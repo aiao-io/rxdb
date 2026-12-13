@@ -1,6 +1,6 @@
 # AdminShellProviderProps
 
-Defined in: [rx-admin-vue/src/types.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-vue/src/types.ts#L5)
+Defined in: [packages/rx-admin-vue/src/types.ts:5](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-vue/src/types.ts#L5)
 
 [AdminShellProvider](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性。
 
@@ -12,7 +12,7 @@ Defined in: [rx-admin-vue/src/types.ts:5](https://github.com/aiao-io/rx/blob/3fc
 readonly shell: AdminShell<Component>;
 ```
 
-Defined in: [rx-admin-vue/src/types.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-vue/src/types.ts#L11)
+Defined in: [packages/rx-admin-vue/src/types.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-vue/src/types.ts#L11)
 
 由 `createAdminShell` 创建的外壳，图标类型为 Vue 组件。
 挂载期间不可替换（需要替换时给 Provider 加 `key` 重建）；外壳内部是带 `#private` 字段的类实例，

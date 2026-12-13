@@ -4,7 +4,7 @@
 function deriveHolderId(principal): string;
 ```
 
-Defined in: [rx-plugin-p2p/src/manifest.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/manifest.ts#L44)
+Defined in: [packages/rx-plugin-p2p/src/manifest.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/manifest.ts#L44)
 
 由认证身份派生稳定的持有者 ID；不把凭据本身写入清单。
 

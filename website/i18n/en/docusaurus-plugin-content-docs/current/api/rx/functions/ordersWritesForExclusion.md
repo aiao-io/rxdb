@@ -4,7 +4,7 @@
 function ordersWritesForExclusion(metadata): boolean;
 ```
 
-Defined in: [rx/src/system/exclusion-write-order.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L32)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/exclusion-write-order.ts#L32)
 
 实体的写入是否按「删除 → 更新 → 插入」排（声明了区间排他即是）。
 

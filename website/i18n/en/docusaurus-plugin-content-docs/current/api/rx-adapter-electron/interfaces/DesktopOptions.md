@@ -6,7 +6,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 ## Extends
 
-- [`IRxDBAdapterOptions`](/api/rx/type-aliases/IRxDBAdapterOptions.md)
+- [`IAiaoRxAdapterOptions`](/api/rx/type-aliases/IAiaoRxAdapterOptions.md)
 - [`SqliteBaseOptions`](/api/rx-adapter-sqlite-core/interfaces/SqliteBaseOptions.md)
 
 ## Properties
@@ -40,16 +40,16 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 #### Remarks
 
-省略时按 `${rxdb.config.dbName}${DEFAULT_DATABASE_SUFFIX}` 推导。
+省略时按 `${rx.config.dbName}${DEFAULT_DATABASE_SUFFIX}` 推导。
 它是**应用作用域内的逻辑名**，不是路径；物理位置只有 host 知道（AC#3）。
-接管一个已存在的库、或多个 RxDB 实例要共用同一个文件时才需要显式指定。
+接管一个已存在的库、或多个 AiaoRx 实例要共用同一个文件时才需要显式指定。
 
 ---
 
 ### repositories? \{#repositories\}
 
 ```ts
-repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
+repositories?: Record<string, AdapterRepositoryConstructor<AiaoRxAdapterSqliteBase>>;
 ```
 
 Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92

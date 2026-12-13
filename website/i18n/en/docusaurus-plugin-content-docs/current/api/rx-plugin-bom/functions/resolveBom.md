@@ -4,7 +4,7 @@
 function resolveBom(adapter, context, target): Promise<ResolutionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/resolver.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/resolver.ts#L89)
+Defined in: [packages/rx-plugin-bom/src/resolve/resolver.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/resolver.ts#L89)
 
 按上下文解析父修订 / 头 / 行发生项，返回有效行集与 manifest。
 

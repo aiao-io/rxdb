@@ -1,6 +1,6 @@
 # WorktreeTableSetMismatchError
 
-Defined in: [rx/src/system/worktree-table-set.ts:268](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L268)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:268](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/worktree-table-set.ts#L268)
 
 要写的实体不是在本实例此刻挂的那套表上建出、读出的，写被拒（US-314 B2.4）。
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:268](https://github.com/aiao-io
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -26,7 +26,7 @@ new WorktreeTableSetMismatchError(
 ): WorktreeTableSetMismatchError;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L272)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:272](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/worktree-table-set.ts#L272)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:272](https://github.com/aiao-io
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "worktree_table_set_mismatch" = 'worktree_table_set_mismatch';
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L270)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:270](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/worktree-table-set.ts#L270)
 
 稳定错误码，恒为 `'worktree_table_set_mismatch'`
 
@@ -78,7 +78,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:270](https://github.com/aiao-io
 readonly entity: string;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L274)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:274](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/worktree-table-set.ts#L274)
 
 实体，`<namespace>.<name>`
 
@@ -90,7 +90,7 @@ Defined in: [rx/src/system/worktree-table-set.ts:274](https://github.com/aiao-io
 readonly entityTableSet: string | null;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:276](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L276)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:276](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/worktree-table-set.ts#L276)
 
 这个实体的写当初落在哪套表：影子表集的后缀，主表集为 `null`
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -116,7 +116,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly mountedTableSet: string | null;
 ```
 
-Defined in: [rx/src/system/worktree-table-set.ts:278](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/worktree-table-set.ts#L278)
+Defined in: [packages/rx/src/system/worktree-table-set.ts:278](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/worktree-table-set.ts#L278)
 
 本实例此刻挂的那套表上它的写落在哪套表：影子表集的后缀，主表集为 `null`
 
@@ -132,7 +132,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -146,7 +146,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -170,7 +170,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -239,7 +239,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -268,4 +268,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)

@@ -4,7 +4,7 @@
 function storageConstraintName(prefix, metadata, name, definition, kind): string;
 ```
 
-Defined in: [rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/constraint-name.ts#L50)
+Defined in: [packages/rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/constraint-name.ts#L50)
 
 生成确定性约束名：`<prefix><表名>_<作者 name>_<规范化定义 8 位哈希>`。
 
@@ -24,5 +24,5 @@ Defined in: [rx/src/entity/constraint-name.ts:50](https://github.com/aiao-io/rx/
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 作者 `name` 不合 `[a-z][a-z0-9_]*`、表名含字母 / 数字 / 下划线以外的字符、
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 作者 `name` 不合 `[a-z][a-z0-9_]*`、表名含字母 / 数字 / 下划线以外的字符、
 或整名超 63 UTF-8 字节时（AC#15）

@@ -1,6 +1,6 @@
 # ExpansionOptions
 
-Defined in: [rx-plugin-bom/src/resolve/expansion.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/expansion.ts#L50)
+Defined in: [packages/rx-plugin-bom/src/resolve/expansion.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/expansion.ts#L50)
 
 展开 / 反查选项。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:50](https://github.com/aiao-
 budgets?: ExpansionBudgets;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/expansion.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/expansion.ts#L51)
+Defined in: [packages/rx-plugin-bom/src/resolve/expansion.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/expansion.ts#L51)
 
 ---
 
@@ -22,6 +22,6 @@ Defined in: [rx-plugin-bom/src/resolve/expansion.ts:51](https://github.com/aiao-
 signal?: AbortSignal;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/expansion.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/expansion.ts#L53)
+Defined in: [packages/rx-plugin-bom/src/resolve/expansion.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/expansion.ts#L53)
 
 调用方取消：批次间与节点间检查，触顶原因 `cancelled`。

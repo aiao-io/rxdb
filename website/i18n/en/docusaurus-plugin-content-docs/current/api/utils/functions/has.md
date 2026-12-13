@@ -4,7 +4,7 @@
 function has(value, path): boolean;
 ```
 
-Defined in: [utils/src/object/has.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/has.ts#L10)
+Defined in: [packages/utils/src/object/has.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/has.ts#L10)
 
 检查对象是否包含指定的嵌套自有属性。
 

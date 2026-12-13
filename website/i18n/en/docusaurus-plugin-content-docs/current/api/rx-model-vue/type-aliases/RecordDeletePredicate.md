@@ -4,7 +4,7 @@
 type RecordDeletePredicate = (record) => boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:182
+Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:183
 
 判定某一行能否删除；`actionsColumn` 逐行调用
 

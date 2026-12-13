@@ -4,7 +4,7 @@
 const IS_BROWSER: boolean;
 ```
 
-Defined in: [utils/src/platform/is-browser.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/platform/is-browser.ts#L17)
+Defined in: [packages/utils/src/platform/is-browser.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/platform/is-browser.ts#L17)
 
 检测当前运行环境是否为浏览器环境
 通过检查全局 window 对象是否存在来判断

@@ -4,9 +4,9 @@
 function restorePGliteDatabase(source, target, options?): Promise<PGliteRestoreResult>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:418](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L418)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:428](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L428)
 
-把 [RxDBAdapterPGlite.backup](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md#backup) 产出的归档恢复成一个新的 PGlite 数据库。
+把 [AiaoRxAdapterPGlite.backup](/api/rx-adapter-pglite/classes/AiaoRxAdapterPGlite.md#backup) 产出的归档恢复成一个新的 PGlite 数据库。
 
 ## Parameters
 
@@ -34,17 +34,17 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:418](https:
 - 内存目标：没有可以「之后再打开」的位置，恢复出的实例经 [PGliteRestoreResult.database](/api/rx-adapter-pglite/interfaces/PGliteRestoreResult.md#database)
   交给目标 adapter 领取。
 
-目标 RxDB 实例会被 `init()`（计算实体集合），但不会被连接。输入流在失败时被取消，成功时只释放读锁。
+目标 AiaoRx 实例会被 `init()`（计算实体集合），但不会被连接。输入流在失败时被取消，成功时只释放读锁。
 
 ## Throws
 
-RxDBBackupError 见 RxDBBackupErrorCode；`cleanup_pending` 表示失败后连清理也没做完
+AiaoRxBackupError 见 AiaoRxBackupErrorCode；`cleanup_pending` 表示失败后连清理也没做完
 
 ## Example
 
 ```typescript
-const target = { rxdb, options: { store: 'idb' } };
+const target = { rx, options: { store: 'idb' } };
 await restorePGliteDatabase(file.stream(), target);
-rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, target.options));
-await rxdb.connect('pglite');
+rx.adapter('pglite', db => new AiaoRxAdapterPGlite(db, target.options));
+await rx.connect('pglite');
 ```

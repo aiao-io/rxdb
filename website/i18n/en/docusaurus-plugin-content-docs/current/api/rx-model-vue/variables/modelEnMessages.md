@@ -4,7 +4,7 @@
 const modelEnMessages: object;
 ```
 
-Defined in: packages/rx-model/dist/messages.d.ts:243
+Defined in: packages/rx-model/dist/messages.d.ts:275
 
 组件内置英文目录。
 
@@ -112,6 +112,78 @@ readonly "common.yes": "Yes";
 readonly "detail.basic": "Basic information";
 ```
 
+#### detail.branchChanged \{#detailbranchchanged\}
+
+```ts
+readonly "detail.branchChanged": "you started on branch {expected}, but the database is now on branch {actual}. Your input is kept";
+```
+
+#### detail.branchSwitched \{#detailbranchswitched\}
+
+```ts
+readonly "detail.branchSwitched": "branch {branch} was switched while you were editing, so it cannot be saved safely. Your input is kept";
+```
+
+#### detail.conflict.current \{#detailconflictcurrent\}
+
+```ts
+readonly "detail.conflict.current": "Current";
+```
+
+#### detail.conflict.empty \{#detailconflictempty\}
+
+```ts
+readonly "detail.conflict.empty": "(empty)";
+```
+
+#### detail.conflict.keepCurrent \{#detailconflictkeepcurrent\}
+
+```ts
+readonly "detail.conflict.keepCurrent": "Keep current value";
+```
+
+#### detail.conflict.mine \{#detailconflictmine\}
+
+```ts
+readonly "detail.conflict.mine": "Mine";
+```
+
+#### detail.conflict.original \{#detailconflictoriginal\}
+
+```ts
+readonly "detail.conflict.original": "Original";
+```
+
+#### detail.conflict.pending \{#detailconflictpending\}
+
+```ts
+readonly "detail.conflict.pending": "{count} field(s) still need a choice";
+```
+
+#### detail.conflict.title \{#detailconflicttitle\}
+
+```ts
+readonly "detail.conflict.title": "This record changed while you were editing. Choose a value for each field, then save.";
+```
+
+#### detail.conflict.useMine \{#detailconflictusemine\}
+
+```ts
+readonly "detail.conflict.useMine": "Use my change";
+```
+
+#### detail.recordMissing \{#detailrecordmissing\}
+
+```ts
+readonly "detail.recordMissing": "this record has been deleted";
+```
+
+#### detail.uniqueFieldConflict \{#detailuniquefieldconflict\}
+
+```ts
+readonly "detail.uniqueFieldConflict": "{field} is already in use. Change it and try again.";
+```
+
 #### editor.errors.more \{#editorerrorsmore\}
 
 ```ts
@@ -128,6 +200,132 @@ readonly "editor.key": "Key";
 
 ```ts
 readonly "editor.value": "Value";
+```
+
+#### filter.incomplete \{#filterincomplete\}
+
+```ts
+readonly "filter.incomplete": "{count} incomplete condition(s)";
+```
+
+#### filter.ruleCount \{#filterrulecount\}
+
+```ts
+readonly "filter.ruleCount": "{count} condition(s)";
+```
+
+#### form.color.open \{#formcoloropen\}
+
+```ts
+readonly "form.color.open": "Open color picker";
+```
+
+#### form.date.end \{#formdateend\}
+
+```ts
+readonly "form.date.end": "End date";
+```
+
+#### form.date.nextMonth \{#formdatenextmonth\}
+
+```ts
+readonly "form.date.nextMonth": "Next month";
+```
+
+#### form.date.open \{#formdateopen\}
+
+```ts
+readonly "form.date.open": "Open calendar";
+```
+
+#### form.date.previousMonth \{#formdatepreviousmonth\}
+
+```ts
+readonly "form.date.previousMonth": "Previous month";
+```
+
+#### form.date.start \{#formdatestart\}
+
+```ts
+readonly "form.date.start": "Start date";
+```
+
+#### form.date.time \{#formdatetime\}
+
+```ts
+readonly "form.date.time": "Time";
+```
+
+#### form.date.value \{#formdatevalue\}
+
+```ts
+readonly "form.date.value": "Date";
+```
+
+#### form.number.decrease \{#formnumberdecrease\}
+
+```ts
+readonly "form.number.decrease": "Decrease";
+```
+
+#### form.number.increase \{#formnumberincrease\}
+
+```ts
+readonly "form.number.increase": "Increase";
+```
+
+#### list.row.delete \{#listrowdelete\}
+
+```ts
+readonly "list.row.delete": "Delete row {p0}";
+```
+
+#### list.row.deleted \{#listrowdeleted\}
+
+```ts
+readonly "list.row.deleted": "Record deleted";
+```
+
+#### list.row.field \{#listrowfield\}
+
+```ts
+readonly "list.row.field": "{p0}: {p1}";
+```
+
+#### list.row.fieldSeparator \{#listrowfieldseparator\}
+
+```ts
+readonly "list.row.fieldSeparator": "; ";
+```
+
+#### list.row.hint \{#listrowhint\}
+
+```ts
+readonly "list.row.hint": "Up and down arrows move between records, Enter opens one, left and right arrows choose an action";
+```
+
+#### list.row.label \{#listrowlabel\}
+
+```ts
+readonly "list.row.label": "Row {p0} of {p1}: {p2}";
+```
+
+#### list.row.readonlyEdit \{#listrowreadonlyedit\}
+
+```ts
+readonly "list.row.readonlyEdit": "This record is read-only and cannot be edited.";
+```
+
+#### list.row.view \{#listrowview\}
+
+```ts
+readonly "list.row.view": "View row {p0}";
+```
+
+#### list.rows.label \{#listrowslabel\}
+
+```ts
+readonly "list.rows.label": "Records";
 ```
 
 #### list.writeBlocked.grantsUnknown \{#listwriteblockedgrantsunknown\}
@@ -1154,12 +1352,6 @@ readonly "text.ca715c0d8d": "Ascending";
 
 ```ts
 readonly "text.cb29450db8": "+ Add subcondition";
-```
-
-#### text.cb5d682bac \{#textcb5d682bac\}
-
-```ts
-readonly "text.cb5d682bac": "Reset";
 ```
 
 #### text.cc8c9bcf98 \{#textcc8c9bcf98\}

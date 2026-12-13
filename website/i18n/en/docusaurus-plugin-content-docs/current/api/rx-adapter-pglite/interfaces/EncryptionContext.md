@@ -1,6 +1,6 @@
 # EncryptionContext
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L62)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L62)
 
 加密上下文，贯穿所有可能接触加密列的 PGlite 辅助函数。
 当数据库没有加密列时 keyring 为 `null`，辅助函数走明文分支。
@@ -14,7 +14,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:62](https://github.com/aiao-i
 envelopePassthrough?: boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L70)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L70)
 
 加密列的值已是信封：原样写下、不加密，遇到不是信封的值直接抛（只读检出位建快照，US-313）。
 打开时不碰密钥环。
@@ -27,7 +27,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:70](https://github.com/aiao-i
 keyring: Keyring | null;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L63)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L63)
 
 ---
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:63](https://github.com/aiao-i
 namespace: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L64)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L64)
 
 ---
 
@@ -49,7 +49,7 @@ resolveEntityMetadata?: (entity, namespace) =>
   | undefined;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L65)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L65)
 
 #### Parameters
 

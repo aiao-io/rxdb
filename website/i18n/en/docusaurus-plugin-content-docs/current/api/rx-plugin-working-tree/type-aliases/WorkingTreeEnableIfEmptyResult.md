@@ -15,7 +15,7 @@ type WorkingTreeEnableIfEmptyResult =
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L106)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts#L144)
 
 [WorkingTreeManager.enableIfEmpty](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#enableifempty) 的三种结局。
 

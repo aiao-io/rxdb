@@ -1,6 +1,6 @@
 # HttpChangeFeedOpenReport
 
-Defined in: [rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L376)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L376)
 
 **`Experimental`**
 
@@ -9,7 +9,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-
 ## Remarks
 
 与 [HttpChangeFeedUnavailableReport](/api/rx-adapter-http/interfaces/HttpChangeFeedUnavailableReport.md) 配成一对：一个报「通道没了」，一个报「通道通了」。
-少了这一半，包外判断连接死活只剩启用意图（`RxDBAdapterHttp.changeFeedEnabled`，网线断了
+少了这一半，包外判断连接死活只剩启用意图（`AiaoRxAdapterHttp.changeFeedEnabled`，网线断了
 它照样是 `true`）与故障上报——而故障上报在重连成功之后没有任何后续，拿「报过故障」当
 「此刻断着」，恢复之后也会一直显示断开。
 
@@ -25,7 +25,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:376](https://github.com/aiao-
 url: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:378](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L378)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:378](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L378)
 
 **`Experimental`**
 

@@ -4,7 +4,7 @@
 const DEVTOOLS_PROVIDER_KINDS: object;
 ```
 
-Defined in: [rx-devtools/src/provider/descriptor.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L32)
+Defined in: [packages/rx-devtools/src/provider/descriptor.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/descriptor.ts#L32)
 
 每个领域允许的语义 kind。
 

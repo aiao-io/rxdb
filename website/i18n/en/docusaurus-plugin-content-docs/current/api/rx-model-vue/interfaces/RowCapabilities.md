@@ -1,6 +1,6 @@
 # RowCapabilities
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:40
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:47
 
 一行能不能编辑、能不能删除，不能时的原因
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:40
 readonly canDelete: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:44
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:51
 
 这一行可删除
 
@@ -24,7 +24,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:44
 readonly canEdit: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:42
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:49
 
 这一行可编辑；否则行只读、详情以查看模式打开
 
@@ -36,7 +36,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:42
 readonly deleteReason?: CapabilityDeniedReason;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:48
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:55
 
 不可删除的原因；可删除时没有
 
@@ -48,6 +48,6 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:48
 readonly editReason?: CapabilityDeniedReason;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:46
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:53
 
 不可编辑的原因；可编辑时没有

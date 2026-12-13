@@ -4,7 +4,7 @@
 function EntityForm(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-form/entity-form.tsx#L161)
+Defined in: [packages/rx-model-react/src/entity-form/entity-form.tsx:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-form/entity-form.tsx#L145)
 
 元数据驱动表单组件：按字段类型渲染对应输入控件，支持 create / edit / view 三模式。
 

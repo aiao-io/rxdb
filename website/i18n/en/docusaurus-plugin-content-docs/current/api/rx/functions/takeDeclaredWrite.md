@@ -4,7 +4,7 @@
 function takeDeclaredWrite(scope): ResolvedTrustedWrite | undefined;
 ```
 
-Defined in: [rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-scope.ts#L115)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:115](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/trusted-write/trusted-write-scope.ts#L115)
 
 取出并清除这个作用域上的声明
 

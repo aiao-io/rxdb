@@ -12,7 +12,7 @@ import {
   createWebRTCTransport,
   downloadP2PFile,
   openP2PSession,
-  rxDBPluginP2PFiles
+  aiaoRxPluginP2PFiles
 } from '@aiao/rx-plugin-p2p';
 ```
 
@@ -67,15 +67,15 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Classes
 
-| Class                                                                        | Description                                                             |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [P2PFileManifestEntity](/api/rx-plugin-p2p/classes/P2PFileManifestEntity.md) | 经同步复制的 P2P 持有声明；文件字节仍由 P2P 通道传输。                  |
-| [P2PManifestStore](/api/rx-plugin-p2p/classes/P2PManifestStore.md)           | 本地清单仓库；同步适配器可把 upsert/revoke 调用映射到 RxDB repository。 |
-| [P2PRequestError](/api/rx-plugin-p2p/classes/P2PRequestError.md)             | 对端拒绝了一次请求。                                                    |
-| [P2PSessionClosedError](/api/rx-plugin-p2p/classes/P2PSessionClosedError.md) | 会话已结束；`code` 说明原因，跨 realm 也能识别。                        |
-| [P2PSessionRegistry](/api/rx-plugin-p2p/classes/P2PSessionRegistry.md)       | 已就绪会话的登记处：一个对端（用户 + 设备 + 实例）只留一条会话。        |
-| [P2PTransferError](/api/rx-plugin-p2p/classes/P2PTransferError.md)           | P2P 传输失败。                                                          |
-| [RxDBPluginP2PFiles](/api/rx-plugin-p2p/classes/RxDBPluginP2PFiles.md)       | P2P 插件壳：在 `use()` 时把清单实体登记进本实例配置。                   |
+| Class                                                                        | Description                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [AiaoRxPluginP2PFiles](/api/rx-plugin-p2p/classes/AiaoRxPluginP2PFiles.md)   | P2P 插件壳：在 `use()` 时把清单实体登记进本实例配置。                     |
+| [P2PFileManifestEntity](/api/rx-plugin-p2p/classes/P2PFileManifestEntity.md) | 经同步复制的 P2P 持有声明；文件字节仍由 P2P 通道传输。                    |
+| [P2PManifestStore](/api/rx-plugin-p2p/classes/P2PManifestStore.md)           | 本地清单仓库；同步适配器可把 upsert/revoke 调用映射到 AiaoRx repository。 |
+| [P2PRequestError](/api/rx-plugin-p2p/classes/P2PRequestError.md)             | 对端拒绝了一次请求。                                                      |
+| [P2PSessionClosedError](/api/rx-plugin-p2p/classes/P2PSessionClosedError.md) | 会话已结束；`code` 说明原因，跨 realm 也能识别。                          |
+| [P2PSessionRegistry](/api/rx-plugin-p2p/classes/P2PSessionRegistry.md)       | 已就绪会话的登记处：一个对端（用户 + 设备 + 实例）只留一条会话。          |
+| [P2PTransferError](/api/rx-plugin-p2p/classes/P2PTransferError.md)           | P2P 传输失败。                                                            |
 
 ## Interfaces
 
@@ -114,29 +114,29 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 
 ## Type Aliases
 
-| Type Alias                                                                                | Description                                                          |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [P2PContentLookup](/api/rx-plugin-p2p/type-aliases/P2PContentLookup.md)                   | 按内容哈希查本端持有的文件；没有时返回 undefined。                   |
-| [P2PDataChannelEvent](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md)             | DataChannel 事件名。                                                 |
-| [P2PFrame](/api/rx-plugin-p2p/type-aliases/P2PFrame.md)                                   | 会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。              |
-| [P2PJsonValue](/api/rx-plugin-p2p/type-aliases/P2PJsonValue.md)                           | 帧元数据里可以携带的 JSON 值。                                       |
-| [P2PSessionCloseCode](/api/rx-plugin-p2p/type-aliases/P2PSessionCloseCode.md)             | 会话结束的原因。                                                     |
-| [P2PSessionRole](/api/rx-plugin-p2p/type-aliases/P2PSessionRole.md)                       | 本端在会话里的角色：发起连接的一方是 `initiator`，双向拨号去重时用。 |
-| [P2PSessionState](/api/rx-plugin-p2p/type-aliases/P2PSessionState.md)                     | 会话状态。                                                           |
-| [P2PSignalingMessage](/api/rx-plugin-p2p/type-aliases/P2PSignalingMessage.md)             | 经服务器专用信令路由转发的消息。                                     |
-| [RxDBPluginP2PFilesOptions](/api/rx-plugin-p2p/type-aliases/RxDBPluginP2PFilesOptions.md) | P2P 文件插件没有选项：它只登记清单实体，不建立任何网络连接。         |
+| Type Alias                                                                                    | Description                                                          |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [AiaoRxPluginP2PFilesOptions](/api/rx-plugin-p2p/type-aliases/AiaoRxPluginP2PFilesOptions.md) | P2P 文件插件没有选项：它只登记清单实体，不建立任何网络连接。         |
+| [P2PContentLookup](/api/rx-plugin-p2p/type-aliases/P2PContentLookup.md)                       | 按内容哈希查本端持有的文件；没有时返回 undefined。                   |
+| [P2PDataChannelEvent](/api/rx-plugin-p2p/type-aliases/P2PDataChannelEvent.md)                 | DataChannel 事件名。                                                 |
+| [P2PFrame](/api/rx-plugin-p2p/type-aliases/P2PFrame.md)                                       | 会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。              |
+| [P2PJsonValue](/api/rx-plugin-p2p/type-aliases/P2PJsonValue.md)                               | 帧元数据里可以携带的 JSON 值。                                       |
+| [P2PSessionCloseCode](/api/rx-plugin-p2p/type-aliases/P2PSessionCloseCode.md)                 | 会话结束的原因。                                                     |
+| [P2PSessionRole](/api/rx-plugin-p2p/type-aliases/P2PSessionRole.md)                           | 本端在会话里的角色：发起连接的一方是 `initiator`，双向拨号去重时用。 |
+| [P2PSessionState](/api/rx-plugin-p2p/type-aliases/P2PSessionState.md)                         | 会话状态。                                                           |
+| [P2PSignalingMessage](/api/rx-plugin-p2p/type-aliases/P2PSignalingMessage.md)                 | 经服务器专用信令路由转发的消息。                                     |
 
 ## Variables
 
 | Variable                                                                                    | Description                                                                                     |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [aiaoRxPluginP2PFiles](/api/rx-plugin-p2p/variables/aiaoRxPluginP2PFiles.md)                | 安装 P2P 文件插件；必须在 `connect()` 之前调用 `rx.use()`。                                     |
 | [DEFAULT\_P2P\_CHUNK\_SIZE](/api/rx-plugin-p2p/variables/DEFAULT_P2P_CHUNK_SIZE.md)         | 默认 48 KiB：一块加帧元数据放得进一条 64 KiB 的 DataChannel 消息，不必分片。                    |
 | [MAX\_P2P\_CHUNK\_SIZE](/api/rx-plugin-p2p/variables/MAX_P2P_CHUNK_SIZE.md)                 | 清单允许的最大块大小，等于会话帧的负载上限；超过 DataChannel 单条消息上限的块由传输层分片发送。 |
 | [P2P\_FILE\_MANIFEST\_ENTITY](/api/rx-plugin-p2p/variables/P2P_FILE_MANIFEST_ENTITY.md)     | 同步层使用的文件清单实体名。                                                                    |
 | [P2P\_FILES\_PROTOCOL](/api/rx-plugin-p2p/variables/P2P_FILES_PROTOCOL.md)                  | files 协议在 hello 里声明的名字。                                                               |
 | [P2P\_FILES\_PROTOCOL\_VERSION](/api/rx-plugin-p2p/variables/P2P_FILES_PROTOCOL_VERSION.md) | files 协议的版本。                                                                              |
 | [P2P\_SESSION\_VERSION](/api/rx-plugin-p2p/variables/P2P_SESSION_VERSION.md)                | 会话协议版本：hello 里两端不一致即判不兼容。                                                    |
-| [rxDBPluginP2PFiles](/api/rx-plugin-p2p/variables/rxDBPluginP2PFiles.md)                    | 安装 P2P 文件插件；必须在 `connect()` 之前调用 `rxdb.use()`。                                   |
 
 ## Functions
 
@@ -165,7 +165,7 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 | [manifestId](/api/rx-plugin-p2p/functions/manifestId.md)                                                 | 创建清单主键，保证同一内容和持有者的写入幂等。                                              |
 | [openP2PSession](/api/rx-plugin-p2p/functions/openP2PSession.md)                                         | 在已建立的字节通道上打开会话：双方先交换 hello 并认证对端，之后多个协议在同一条通道上复用。 |
 | [peerIdentityKey](/api/rx-plugin-p2p/functions/peerIdentityKey.md)                                       | 身份的稳定键，用于按对端登记与去重；用户、设备或实例任一不同，键就不同。                    |
-| [toRxDBManifestDocument](/api/rx-plugin-p2p/functions/toRxDBManifestDocument.md)                         | 将 wire 清单映射成 RxDB 实体行。                                                            |
+| [toAiaoRxManifestDocument](/api/rx-plugin-p2p/functions/toAiaoRxManifestDocument.md)                     | 将 wire 清单映射成 AiaoRx 实体行。                                                          |
 | [toSyncManifestDocument](/api/rx-plugin-p2p/functions/toSyncManifestDocument.md)                         | 把持有声明转成同步文档，明确声明它走同步而不是本地 storage。                                |
 | [transferP2PFile](/api/rx-plugin-p2p/functions/transferP2PFile.md)                                       | 从多个 peer 拉取清单块。                                                                    |
 | [verifyChunk](/api/rx-plugin-p2p/functions/verifyChunk.md)                                               | 校验一个块的长度与哈希。                                                                    |

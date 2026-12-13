@@ -8,7 +8,7 @@ sidebar_label: 'Result⟨T, ErrorDataType⟩'
 type Result<T, ErrorDataType> = XOR<SuccessResult<T>, ErrorResult<ErrorDataType>>;
 ```
 
-Defined in: [utils/src/type-definition/result-types.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/type-definition/result-types.ts#L14)
+Defined in: [packages/utils/src/type-definition/result-types.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/type-definition/result-types.ts#L14)
 
 成功数据与错误数据互斥的结果类型。
 

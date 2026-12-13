@@ -1,6 +1,6 @@
 # DevToolsI18nPort
 
-Defined in: [rx-devtools/src/i18n-port.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L52)
+Defined in: [packages/rx-devtools/src/i18n-port.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/i18n-port.ts#L52)
 
 应用显式注入的结构端口，DevTools 无需依赖任何国际化实现包。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:52](https://github.com/aiao-io/rx/blob
 clearMissingMessages?: () => Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L58)
+Defined in: [packages/rx-devtools/src/i18n-port.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/i18n-port.ts#L58)
 
 可选的诊断清空能力；省略即仅检视。
 
@@ -28,7 +28,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:58](https://github.com/aiao-io/rx/blob
 readonly inspection$: Subscribable<unknown>;
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L54)
+Defined in: [packages/rx-devtools/src/i18n-port.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/i18n-port.ts#L54)
 
 语言、目录或诊断变化。
 
@@ -40,7 +40,7 @@ Defined in: [rx-devtools/src/i18n-port.ts:54](https://github.com/aiao-io/rx/blob
 inspect(): Promise<Omit<DevToolsI18nSnapshot, "canClearMissing">>;
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L56)
+Defined in: [packages/rx-devtools/src/i18n-port.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/i18n-port.ts#L56)
 
 返回脱离运行时可变引用的快照。
 

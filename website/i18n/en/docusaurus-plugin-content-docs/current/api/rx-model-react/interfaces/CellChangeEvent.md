@@ -1,6 +1,6 @@
 # CellChangeEvent
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:21
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:22
 
 单元格变更事件
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:21
 col: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:24
 
 变更所在列索引
 
@@ -24,7 +24,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:23
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:27
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:28
 
 变更的字段名
 
@@ -36,7 +36,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:27
 record: EntityTableRecord;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:31
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:32
 
 变更所在行记录
 
@@ -48,7 +48,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:31
 row: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:25
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:26
 
 变更所在行索引
 
@@ -60,6 +60,6 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:25
 value: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:29
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:30
 
 变更后的值

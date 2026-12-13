@@ -25,10 +25,14 @@ type WorkingTreeRestoreResult =
   | {
       ok: false;
       reason: 'unreachable_target';
+    }
+  | {
+      ok: false;
+      reason: 'side_branch_target';
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L102)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L128)
 
 一次 `restore()` 的结果。
 
@@ -51,7 +55,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:102](htt
 readonly ok: true;
 ```
 
-本次恢复已落库；`restoredCount: 0` 时是一次什么都没写的 no-op
+本次恢复已落库：业务表是目标的数据；`restoredCount: 0` 时是一次什么都没写的 no-op
 
 #### restoredCount
 
@@ -59,7 +63,7 @@ readonly ok: true;
 readonly restoredCount: number;
 ```
 
-写进工作树的条目数
+写进工作树的条目数，即业务表上与 HEAD 不同的行数
 
 #### sessionId
 
@@ -199,6 +203,33 @@ readonly ok: false;
 
 ```ts
 readonly reason: "unreachable_target";
+```
+
+判别位
+
+---
+
+### Type Literal
+
+```ts
+{
+  ok: false;
+  reason: 'side_branch_target';
+}
+```
+
+#### ok
+
+```ts
+readonly ok: false;
+```
+
+目标只在合并提交带进来的侧枝上，沿第一父链退不到；持久状态零变化（US-319）
+
+#### reason
+
+```ts
+readonly reason: "side_branch_target";
 ```
 
 判别位

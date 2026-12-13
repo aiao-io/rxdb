@@ -4,7 +4,7 @@
 function gateBulkWrite<TResult>(request, run): TResult;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L110)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L110)
 
 判定一次批量写，放行时才调用写原语工厂
 

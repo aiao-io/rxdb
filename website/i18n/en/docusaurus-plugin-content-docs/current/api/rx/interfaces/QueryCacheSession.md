@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheSession⟨T⟩'
 
 # QueryCacheSession`<T>`
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
 
 一个 QueryCache 实体一份的引擎会话。
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://githu
 clear(): void;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
 
 清空记忆。
 
@@ -49,7 +49,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://githu
 createPrimary(localAdapter, remoteAdapter): QueryCachePrimary<T>;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
 
 建一个主仓储。
 
@@ -70,5 +70,5 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://githu
 语义在实现侧完成 —— 核心这边只负责按流重建，不知道记忆的存在。
 
 形参取 `object` 而不是两个 QueryCache 适配器契约：能力校验（五个 duck 齐不齐）
-是实现的责任，`RxDBQueryCacheCapabilityError` 要在**首次真正用到它的调用**上抛，
+是实现的责任，`AiaoRxQueryCacheCapabilityError` 要在**首次真正用到它的调用**上抛，
 而不是在核心的类型签名上把不合格的适配器提前挡掉。

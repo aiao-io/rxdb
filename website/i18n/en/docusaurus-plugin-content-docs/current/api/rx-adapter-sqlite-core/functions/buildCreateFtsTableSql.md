@@ -4,7 +4,7 @@
 function buildCreateFtsTableSql(table, fields): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts#L18)
+Defined in: [packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/create-fts-table.ts#L18)
 
 生成单个 collection 的 FTS5 外部内容虚拟表 DDL。
 

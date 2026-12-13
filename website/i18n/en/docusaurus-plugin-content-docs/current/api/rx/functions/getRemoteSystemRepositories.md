@@ -2,30 +2,30 @@
 
 ```ts
 function getRemoteSystemRepositories(
-  rxdb,
+  rx,
   until?
 ): Promise<{
-  adapter: RemoteRxDBAdapter;
-  branchRepository: RemoteRxDBBranchRepository;
-  changeRepository: RemoteRxDBChangeRepository;
+  adapter: RemoteAiaoRxAdapter;
+  branchRepository: RemoteAiaoRxBranchRepository;
+  changeRepository: RemoteAiaoRxChangeRepository;
 }>;
 ```
 
-Defined in: [rx/src/system/system-repositories.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system-repositories.ts#L127)
+Defined in: [packages/rx/src/system/system-repositories.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system-repositories.ts#L127)
 
 取远端适配器上的系统表仓库。
 
 ## Parameters
 
-| Parameter | Type                              | Description                                                                                        |
-| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md) | RxDB 实例                                                                                          |
-| `until?`  | `Observable`&lt;`unknown`&gt;     | 可选：发出时放弃等待并抛 [RxDBError](/api/rx/classes/RxDBError.md)（例如调用方的连接纪元已经结束） |
+| Parameter | Type                                  | Description                                                                                            |
+| --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `rx`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md) | AiaoRx 实例                                                                                            |
+| `until?`  | `Observable`&lt;`unknown`&gt;         | 可选：发出时放弃等待并抛 [AiaoRxError](/api/rx/classes/AiaoRxError.md)（例如调用方的连接纪元已经结束） |
 
 ## Returns
 
 `Promise`&lt;\{
-`adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
-`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
-`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteAiaoRxAdapter`](/api/rx/type-aliases/RemoteAiaoRxAdapter.md);
+`branchRepository`: [`RemoteAiaoRxBranchRepository`](/api/rx/interfaces/RemoteAiaoRxBranchRepository.md);
+`changeRepository`: [`RemoteAiaoRxChangeRepository`](/api/rx/interfaces/RemoteAiaoRxChangeRepository.md);
 \}&gt;

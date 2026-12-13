@@ -4,7 +4,7 @@ sidebar_label: 'BomRepository⟨T⟩'
 
 # BomRepository`<T>`
 
-Defined in: [rx-plugin-bom/src/repository.ts:329](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L329)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:329](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L329)
 
 执行 BOM 写入校验与领域查询的共享仓储。
 
@@ -23,17 +23,17 @@ Defined in: [rx-plugin-bom/src/repository.ts:329](https://github.com/aiao-io/rx/
 ### Constructor
 
 ```ts
-new BomRepository<T>(rxdb, EntityType): BomRepository<T>;
+new BomRepository<T>(rx, EntityType): BomRepository<T>;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:330](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L330)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:330](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L330)
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `T`                               |
+| Parameter    | Type                                  |
+| ------------ | ------------------------------------- |
+| `rx`         | [`AiaoRx`](/api/rx/classes/AiaoRx.md) |
+| `EntityType` | `T`                                   |
 
 #### Returns
 
@@ -51,7 +51,7 @@ Defined in: [rx-plugin-bom/src/repository.ts:330](https://github.com/aiao-io/rx/
 protected _setLocal: (entity) => void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:200
+Defined in: packages/rx/dist/repository/Repository.d.ts:212
 
 设置状态 local
 
@@ -77,7 +77,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:200
 protected _setLocals: (entities) => void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:201
+Defined in: packages/rx/dist/repository/Repository.d.ts:213
 
 #### Parameters
 
@@ -115,7 +115,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 protected readonly local$: Observable<IRepository<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:22
+Defined in: packages/rx/dist/repository/Repository.d.ts:23
 
 本地仓库
 
@@ -131,7 +131,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:22
 protected readonly primary$: Observable<IRepository<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:32
+Defined in: packages/rx/dist/repository/Repository.d.ts:33
 
 主仓库（根据 SyncOptions 选择 local 或 remote）
 
@@ -150,7 +150,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:32
 protected readonly queryManager: QueryManager<T>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:36
+Defined in: packages/rx/dist/repository/Repository.d.ts:37
 
 查询缓存管理器
 
@@ -166,7 +166,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:36
 protected readonly remote$: Observable<IRepository<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:26
+Defined in: packages/rx/dist/repository/Repository.d.ts:27
 
 远程仓库
 
@@ -176,17 +176,17 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:26
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-protected readonly rxdb: RxDB;
+protected readonly rx: AiaoRx;
 ```
 
 Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 #### Inherited from
 
-[`Repository`](/api/rx/classes/Repository.md).[`rxdb`](/api/rx/classes/Repository.md#rxdb)
+[`Repository`](/api/rx/classes/Repository.md).[`rx`](/api/rx/classes/Repository.md#rx)
 
 ---
 
@@ -196,9 +196,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 readonly sync: SyncOptions;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:44
+Defined in: packages/rx/dist/repository/Repository.d.ts:45
 
-本实例对该实体的生效同步配置（经 `rxdb.entitySync.resolve` 解析）
+本实例对该实体的生效同步配置（经 `rx.entitySync.resolve` 解析）
 
 #### Remarks
 
@@ -217,7 +217,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:44
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:18
+Defined in: packages/rx/dist/repository/Repository.d.ts:19
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
@@ -266,7 +266,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:37
 count(options): Observable<number>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:108
+Defined in: packages/rx/dist/repository/Repository.d.ts:109
 
 查询实体数量
 
@@ -292,7 +292,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:108
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:347](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L347)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:347](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L347)
 
 创建实体
 
@@ -308,7 +308,7 @@ Defined in: [rx-plugin-bom/src/repository.ts:347](https://github.com/aiao-io/rx/
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
@@ -318,6 +318,10 @@ Defined in: [rx-plugin-bom/src/repository.ts:347](https://github.com/aiao-io/rx/
 #### Throws
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上建出的（以 rejected Promise 给出）
+
+#### Throws
+
+带了前置条件时：预期分支对不上，由能力插件抛出（`StaleActiveBranchError`）；一条都不写（US-333）
 
 #### Overrides
 
@@ -350,7 +354,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 #### Remarks
 
 不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
-走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+走 `rx.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
 不同调用栈里拿到的是两个状态不同步的克隆。
 
 #### Inherited from
@@ -365,7 +369,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 destroy(): void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:62
+Defined in: packages/rx/dist/repository/Repository.d.ts:63
 
 #### Returns
 
@@ -383,7 +387,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:62
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:82
+Defined in: packages/rx/dist/repository/Repository.d.ts:83
 
 查询多个实体
 
@@ -409,7 +413,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:82
 findAll(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:88
+Defined in: packages/rx/dist/repository/Repository.d.ts:89
 
 查询所有实体
 
@@ -435,7 +439,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:88
 findByCursor(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:103
+Defined in: packages/rx/dist/repository/Repository.d.ts:104
 
 通过游标进行分页查询
 
@@ -472,7 +476,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:103
 findOne(options): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:72
+Defined in: packages/rx/dist/repository/Repository.d.ts:73
 
 查找一个实体
 
@@ -498,7 +502,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:72
 findOneOrFail(options): Observable<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:77
+Defined in: packages/rx/dist/repository/Repository.d.ts:78
 
 查找一个实体，查不到就抛出错误
 
@@ -524,7 +528,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:77
 get(id): Observable<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:67
+Defined in: packages/rx/dist/repository/Repository.d.ts:68
 
 根据 id 获取实体
 
@@ -614,7 +618,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 protected rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:196
+Defined in: packages/rx/dist/repository/Repository.d.ts:208
 
 执行原始 SQL 查询
 用于条件 UPDATE 等需要绕过 ORM 的场景
@@ -642,7 +646,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:196
 refreshAllQueries(): void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:61
+Defined in: packages/rx/dist/repository/Repository.d.ts:62
 
 **`Internal`**
 
@@ -664,7 +668,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:61
 refreshView(input): void;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:343](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L343)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:343](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L343)
 
 显式重读当前作用域，已有订阅共享同一轮查询。
 
@@ -686,7 +690,7 @@ Defined in: [rx-plugin-bom/src/repository.ts:343](https://github.com/aiao-io/rx/
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L358)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L358)
 
 删除实体
 
@@ -702,7 +706,7 @@ Defined in: [rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rx/
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
@@ -712,6 +716,10 @@ Defined in: [rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rx/
 #### Throws
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
+
+#### Throws
+
+带了前置条件时：预期分支对不上，或基线之后这条记录被改过、已不存在，由能力插件抛出；一条都不写（US-333）
 
 #### Overrides
 
@@ -725,7 +733,7 @@ Defined in: [rx-plugin-bom/src/repository.ts:358](https://github.com/aiao-io/rx/
 reorder(id, target): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:189
+Defined in: packages/rx/dist/repository/Repository.d.ts:201
 
 把一行移到目标位置（仅限启用了 `manualOrder` 的实体）
 
@@ -744,7 +752,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:189
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例，在开事务前抛出
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例，在开事务前抛出
 
 #### Throws
 
@@ -765,7 +773,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:189
 #### Example
 
 ```typescript
-const repository = rxdb.entityManager.getRepository(Category);
+const repository = rx.entityManager.getRepository(Category);
 await repository.reorder(movedId, { prevId: aboveId, nextId: belowId });
 await repository.reorder(movedId, { group: {} }); // 整表排序：移到末尾
 await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：移到「已完成」组末尾
@@ -783,7 +791,7 @@ await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：�
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:368](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L368)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L368)
 
 更新实体
 
@@ -800,7 +808,7 @@ Defined in: [rx-plugin-bom/src/repository.ts:368](https://github.com/aiao-io/rx/
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
@@ -815,10 +823,16 @@ Defined in: [rx-plugin-bom/src/repository.ts:368](https://github.com/aiao-io/rx/
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
 
+#### Throws
+
+带了前置条件时：预期分支对不上（`StaleActiveBranchError`），或要写的字段在基线之后被改成了别的值
+（`WorkingTreeRecordBaselineChangedError`），由能力插件抛出；一条都不写（US-333）
+
 #### Remarks
 
 分组手动排序实体改了分组字段而没给 `sortOrder` 时，在主适配器事务内追加到新组末尾（US-028 AC#16）。
 update 是规则形式时，读前像、判定与写入同在本地主适配器的一个事务里（US-029）。
+带前置条件时同样如此：核对排在规则判定与写入之前，三者同一个事务。
 
 门面在进主端之前先 `prepareUpdate(patch)` 占住编辑起点、结束时释放，自己不回填：回填由主端决定，
 `patch` 引用与回填语义的契约见 [IRepository.update](/api/rx/interfaces/IRepository.md#update)。
@@ -868,7 +882,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 watchView(input): Observable<BomViewSnapshot>;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:338](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L338)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:338](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L338)
 
 订阅完整输入对应的派生快照，保守跟踪 BOM 实体依赖。
 
@@ -894,7 +908,7 @@ writeMutations<M>(
 ): Promise<InstanceType<M>[]>;
 ```
 
-Defined in: [rx-plugin-bom/src/repository.ts:382](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/repository.ts#L382)
+Defined in: [packages/rx-plugin-bom/src/repository.ts:382](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/repository.ts#L382)
 
 批量写入（saveMany / mutations / 多实体 save()）与单条写入同一口径：写前规范化十进制列与 ext，
 写后、提交前按本批写入后的库状态逐行校验，违约整批回滚。
@@ -907,11 +921,11 @@ Defined in: [rx-plugin-bom/src/repository.ts:382](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter   | Type                                                                    |
-| ----------- | ----------------------------------------------------------------------- |
-| `executor`  | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)      |
-| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`M`&gt; |
-| `next`      | () => `Promise`&lt;`InstanceType`&lt;`M`&gt;[]&gt;                      |
+| Parameter   | Type                                                                        |
+| ----------- | --------------------------------------------------------------------------- |
+| `executor`  | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)          |
+| `mutations` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`M`&gt; |
+| `next`      | () => `Promise`&lt;`InstanceType`&lt;`M`&gt;[]&gt;                          |
 
 #### Returns
 

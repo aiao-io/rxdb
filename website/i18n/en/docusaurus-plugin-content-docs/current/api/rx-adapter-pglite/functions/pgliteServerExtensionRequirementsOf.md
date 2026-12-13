@@ -4,17 +4,17 @@
 function pgliteServerExtensionRequirementsOf(entities, resolveMetadata?): PGliteServerExtensionRequirements;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L42)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L42)
 
 一组实体要求适配器装载的 PGlite 服务端扩展（见 `pglite-server-extensions.ts`）：
 有实体声明了区间排他（`exclusions`）即要 `btree_gist`。
 
 ## Parameters
 
-| Parameter          | Type                                                                     | Default value       | Description                              |
-| ------------------ | ------------------------------------------------------------------------ | ------------------- | ---------------------------------------- |
-| `entities`         | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]            | `undefined`         | 参与建库的实体（`rxdb.config.entities`） |
-| `resolveMetadata?` | (`entity`) => [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `getEntityMetadata` | -                                        |
+| Parameter          | Type                                                                     | Default value       | Description                            |
+| ------------------ | ------------------------------------------------------------------------ | ------------------- | -------------------------------------- |
+| `entities`         | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]            | `undefined`         | 参与建库的实体（`rx.config.entities`） |
+| `resolveMetadata?` | (`entity`) => [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | `getEntityMetadata` | -                                      |
 
 ## Returns
 

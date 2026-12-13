@@ -4,7 +4,7 @@
 function getTableSetSchemaSuffix(tableSet): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table-name-resolver.ts#L80)
+Defined in: [packages/rx-adapter-pglite/src/table-name-resolver.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/table-name-resolver.ts#L80)
 
 一套影子表集的 schema 名后缀：`$<后缀>`。目录里名字以它结尾的 schema 都属于这套表。
 

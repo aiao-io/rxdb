@@ -4,7 +4,7 @@
 function isObject(value): value is object;
 ```
 
-Defined in: [utils/src/types/isObject.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/isObject.ts#L22)
+Defined in: [packages/utils/src/types/isObject.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isObject.ts#L22)
 
 检查值是否为纯对象（通过Object构造函数创建的对象）
 排除数组、null、日期、正则表达式等特殊对象

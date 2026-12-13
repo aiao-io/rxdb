@@ -1,6 +1,6 @@
 # ShellUiState
 
-Defined in: [rx-admin/src/layout/ui-state.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L4)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:5](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L5)
 
 外壳的瞬时界面状态，不持久化。
 
@@ -12,9 +12,33 @@ Defined in: [rx-admin/src/layout/ui-state.ts:4](https://github.com/aiao-io/rx/bl
 readonly drawerOpen: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/ui-state.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L6)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:7](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L7)
 
 移动端侧栏抽屉是否打开。
+
+---
+
+### hasStatusBar \{#hasstatusbar\}
+
+```ts
+readonly hasStatusBar: boolean;
+```
+
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L19)
+
+应用是否提供了状态栏内容：由状态栏组件按扩展位是否有内容同步。
+
+---
+
+### headerDensity \{#headerdensity\}
+
+```ts
+readonly headerDensity: HeaderDensity;
+```
+
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L21)
+
+顶栏的疏密档：由顶栏按自身宽度同步（侧栏与停靠的偏好面板都会挤窄它），渲染前默认完整。
 
 ---
 
@@ -24,7 +48,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:6](https://github.com/aiao-io/rx/bl
 readonly hoverExpanded: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/ui-state.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L8)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L9)
 
 折叠的侧栏是否因悬停而临时展开。
 
@@ -36,7 +60,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:8](https://github.com/aiao-io/rx/bl
 readonly maximized: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/ui-state.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L10)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L11)
 
 内容最大化。
 
@@ -48,7 +72,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:10](https://github.com/aiao-io/rx/b
 readonly navigating: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/ui-state.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L16)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L17)
 
 路由导航进行中（驱动顶部进度条与加载遮罩）。
 
@@ -60,7 +84,7 @@ Defined in: [rx-admin/src/layout/ui-state.ts:16](https://github.com/aiao-io/rx/b
 readonly preferencesOpen: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/ui-state.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L12)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L13)
 
 偏好抽屉是否打开。
 
@@ -72,6 +96,6 @@ Defined in: [rx-admin/src/layout/ui-state.ts:12](https://github.com/aiao-io/rx/b
 readonly refreshKey: number;
 ```
 
-Defined in: [rx-admin/src/layout/ui-state.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/ui-state.ts#L14)
+Defined in: [packages/rx-admin/src/layout/ui-state.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/ui-state.ts#L15)
 
 页面刷新计数：作为内容区的 key，变化即重建当前页面。

@@ -1,6 +1,6 @@
 # BomViewState
 
-Defined in: [rx-plugin-bom/src/view-types.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L69)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L69)
 
 三端使用同一状态；后台刷新保留原节点，避免销毁未变路径的 DOM。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:69](https://github.com/aiao-io/rx/b
 editor: BomLineEditorState;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L77)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L77)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:77](https://github.com/aiao-io/rx/b
 error: unknown;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L75)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L75)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:75](https://github.com/aiao-io/rx/b
 nodes: readonly BomViewNode[];
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L71)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L71)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:71](https://github.com/aiao-io/rx/b
 phase: 'error' | 'idle' | 'loading' | 'success' | 'empty';
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L70)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L70)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:70](https://github.com/aiao-io/rx/b
 quantityError: unknown;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L74)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L74)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-bom/src/view-types.ts:74](https://github.com/aiao-io/rx/b
 refreshing: boolean;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L76)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L76)
 
 ---
 
@@ -76,7 +76,7 @@ truncated:
   | null;
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L73)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L73)
 
 ---
 
@@ -86,4 +86,4 @@ Defined in: [rx-plugin-bom/src/view-types.ts:73](https://github.com/aiao-io/rx/b
 unresolved: readonly BomViewCandidate[];
 ```
 
-Defined in: [rx-plugin-bom/src/view-types.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-types.ts#L72)
+Defined in: [packages/rx-plugin-bom/src/view-types.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-types.ts#L72)

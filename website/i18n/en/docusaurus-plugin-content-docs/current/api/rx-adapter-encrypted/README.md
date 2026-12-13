@@ -23,8 +23,8 @@ Not needed for Supabase or remote-only adapters.
 ## Quickstart
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { Entity, EntityBase, PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 @Entity({
   name: 'User',
@@ -39,17 +39,17 @@ class User extends EntityBase {
   email!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app.db',
   context: { userId: 'current-user' },
   entities: [User],
   sync: `{ local: { adapter: 'wa-sqlite' }, type: SyncType.None }`
 });
 
-rxdb.adapter('wa-sqlite', async db => new RxDBAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
-await rxdb.connect('wa-sqlite');
+rx.adapter('wa-sqlite', async db => new AiaoRxAdapterWaSqlite(db, { vfs: 'OPFSAdaptiveVFS' }));
+await rx.connect('wa-sqlite');
 
-const adapter = await rxdb.getAdapter('wa-sqlite');
+const adapter = await rx.getAdapter('wa-sqlite');
 
 await adapter.encryption.unlock({
   passphrase: 'correct horse battery staple'
@@ -57,7 +57,7 @@ await adapter.encryption.unlock({
   // idleTimeoutMs: 0            // disable auto-lock
 });
 
-await rxdb.entityManager.getRepository(User).create(
+await rx.entityManager.getRepository(User).create(
   new User({
     displayName: 'Ada',
     email: 'ada@example.com' // encrypted at rest
@@ -238,6 +238,6 @@ MIT
 | [serializeForEnvelope](/api/rx-adapter-encrypted/functions/serializeForEnvelope.md)                                                     | 按属性类型把单个非空业务值编码为信封明文字节。                                                                                            |
 | [unenvelopePlaintextPatches](/api/rx-adapter-encrypted/functions/unenvelopePlaintextPatches.md)                                         | `envelopePlaintextPatches` 的逆操作：将顶层信封字符串解密回明文。 应用于 undo/redo 的 `inversePatch` 时使用。                             |
 | [validateEncryptedPropertyMetadata](/api/rx-adapter-encrypted/functions/validateEncryptedPropertyMetadata.md)                           | 校验加密属性不能参与主键、外键、索引、唯一、排序、计算列或 FTS。                                                                          |
-| [validateEncryptedQuery](/api/rx-adapter-encrypted/functions/validateEncryptedQuery.md)                                                 | 把 RxDB 查询参数映射到通用加密查询校验器。                                                                                                |
+| [validateEncryptedQuery](/api/rx-adapter-encrypted/functions/validateEncryptedQuery.md)                                                 | 把 AiaoRx 查询参数映射到通用加密查询校验器。                                                                                              |
 | [validateFTSRegistrationAgainstEncryptedColumns](/api/rx-adapter-encrypted/functions/validateFTSRegistrationAgainstEncryptedColumns.md) | 拒绝把加密列注册进 FTS 索引。                                                                                                             |
 | [validateQueryAgainstEncryptedColumns](/api/rx-adapter-encrypted/functions/validateQueryAgainstEncryptedColumns.md)                     | 拒绝在加密列上过滤、排序、分组或显式投影。                                                                                                |

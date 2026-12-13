@@ -19,7 +19,7 @@ import { useSearch } from '@aiao/rx-plugin-search-vue';
 - `useSearch`：返回响应式的 `SearchState`（结果、加载态与错误）
 - 类型：`UseSearchReturn`、`SearchSourceLike`
 
-挂载组件之前先装插件并连接：`database.use(rxDBPluginSearch, …)` → `await database.connect('sqlite-wasm')`。
+挂载组件之前先装插件并连接：`database.use(aiaoRxPluginSearch, …)` → `await database.connect('sqlite-wasm')`。
 插件声明 `inject: ['adapter:local']`，宿主在本地适配器就绪后才安装它，因此 `await connect()` 返回时
 FTS 已经装好；`database.searchPlugin.ready` 是「装上没有」的显式确认——安装成功 resolve，失败 reject
 原始错误，纪元被释放（断连 / 回滚）后 reject `destroyed`。它一个连接纪元一格，重连之后要重新读一次。
@@ -63,10 +63,10 @@ rx-plugin-search-vue - Vue 集成层
 
 | Interface                                                                    | Description                                                                                                              |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [SearchHandle](/api/rx-plugin-search-vue/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchHandle](/api/rx-plugin-search-vue/interfaces/SearchHandle.md)         | 由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。                                                          |
 | [SearchOptions](/api/rx-plugin-search-vue/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
 | [SearchResult](/api/rx-plugin-search-vue/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
-| [SearchSourceLike](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [SearchSourceLike](/api/rx-plugin-search-vue/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`AiaoRx` / `RxCollection`）。                                                      |
 | [UseSearchReturn](/api/rx-plugin-search-vue/interfaces/UseSearchReturn.md)   | [useSearch](/api/rx-plugin-search-vue/functions/useSearch.md) 返回值。                                                   |
 
 ## Type Aliases

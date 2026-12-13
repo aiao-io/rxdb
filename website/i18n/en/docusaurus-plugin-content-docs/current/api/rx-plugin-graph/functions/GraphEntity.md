@@ -4,7 +4,7 @@
 function GraphEntity(metadataOptions): <T>(target) => T;
 ```
 
-Defined in: [rx-plugin-graph/src/@GraphEntity.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/%40GraphEntity.ts#L12)
+Defined in: [packages/rx-plugin-graph/src/@GraphEntity.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/@GraphEntity.ts#L12)
 
 图实体装饰器
 用于将类标记为图结构实体，并处理图特定的元数据, 生成 edges 表等

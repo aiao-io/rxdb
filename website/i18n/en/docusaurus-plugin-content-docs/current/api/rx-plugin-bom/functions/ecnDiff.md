@@ -4,7 +4,7 @@
 function ecnDiff(adapter, ecnId): Promise<EcnDiffResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ecn-api.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ecn-api.ts#L21)
+Defined in: [packages/rx-plugin-bom/src/resolve/ecn-api.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ecn-api.ts#L21)
 
 按需读取ECN生效前后的发生项差异。
 

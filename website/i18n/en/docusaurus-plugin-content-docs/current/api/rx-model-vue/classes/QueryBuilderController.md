@@ -136,15 +136,15 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:64
 
 ---
 
-### fromRxDBQuery() \{#fromrxdbquery\}
+### fromAiaoRxQuery() \{#fromaiaorxquery\}
 
 ```ts
-fromRxDBQuery(query): void;
+fromAiaoRxQuery(query): void;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:58
 
-载入 RxDB 查询并由现有转换器分配规则 ID。
+载入 AiaoRx 查询并由现有转换器分配规则 ID。
 
 #### Parameters
 
@@ -252,15 +252,15 @@ Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:40
 
 ---
 
-### toRxDBQuery() \{#torxdbquery\}
+### toAiaoRxQuery() \{#toaiaorxquery\}
 
 ```ts
-toRxDBQuery(): RuleGroup<T>;
+toAiaoRxQuery(): RuleGroup<T>;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/headless.d.ts:60
 
-将当前状态转换为 RxDB 查询并返回隔离副本。
+将当前状态转换为 AiaoRx 查询并返回隔离副本。
 
 #### Returns
 

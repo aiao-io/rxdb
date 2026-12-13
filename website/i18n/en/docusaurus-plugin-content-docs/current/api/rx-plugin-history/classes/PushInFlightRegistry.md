@@ -1,13 +1,13 @@
 # PushInFlightRegistry
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L48)
+Defined in: [packages/rx-plugin-history/src/push-inflight.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/push-inflight.ts#L48)
 
 「哪些变更此刻正在飞往远端」的进程内登记处。
 
 ## Remarks
 
 存在的理由是一个时序缺口：撤销的判据是「还没推上去」，而这件事的数据源
-`RxDBSync.lastPushedChangeId` 只在 push **提交**时才写。push 的远端往返在事务之外，
+`AiaoRxSync.lastPushedChangeId` 只在 push **提交**时才写。push 的远端往返在事务之外，
 于是「已经发出去了、水位线还没推进」这段窗口里，`undo()` 会放行一条其实已经到达
 远端的变更。
 
@@ -39,7 +39,7 @@ new PushInFlightRegistry(): PushInFlightRegistry;
 session(): PushInFlightSession;
 ```
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L58)
+Defined in: [packages/rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/push-inflight.ts#L58)
 
 开一轮认领。
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-history/src/push-inflight.ts:58](https://github.com/aiao-
 snapshot(): ReadonlyMap<string, number>;
 ```
 
-Defined in: [rx-plugin-history/src/push-inflight.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/push-inflight.ts#L80)
+Defined in: [packages/rx-plugin-history/src/push-inflight.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/push-inflight.ts#L80)
 
 当前全部在飞认领，按仓库取最大值。
 

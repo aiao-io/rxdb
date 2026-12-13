@@ -1,14 +1,14 @@
 # QueryCacheEngineFactory
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L125)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L125)
 
-QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheEngine()` 登记。
+QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `AiaoRx.queryCacheEngine()` 登记。
 
 ## Remarks
 
 槽位为空时，声明了 `SyncType.QueryCache` 的实体在 `connect()` 阶段就被
-`RxDBMissingPluginError` 拦下，**不静默降级为本地读**（US-025 B3）——静默降级会把
-「插件没装」伪装成「远端没有数据」，与 `RxDBQueryCacheCapabilityError` 拒绝降级是同一条理由。
+`AiaoRxMissingPluginError` 拦下，**不静默降级为本地读**（US-025 B3）——静默降级会把
+「插件没装」伪装成「远端没有数据」，与 `AiaoRxQueryCacheCapabilityError` 拒绝降级是同一条理由。
 
 ## Methods
 
@@ -18,7 +18,7 @@ QueryCache 读引擎工厂 —— 插件在 `install(scope)` 里经 `RxDB.queryC
 createSession<T>(context): QueryCacheSession<T>;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache-engine.interface.ts#L131)
+Defined in: [packages/rx/src/repository/query-cache-engine.interface.ts:131](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache-engine.interface.ts#L131)
 
 为一个 QueryCache 实体建会话。
 

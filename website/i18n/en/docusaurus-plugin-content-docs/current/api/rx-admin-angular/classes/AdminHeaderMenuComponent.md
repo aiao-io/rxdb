@@ -1,6 +1,6 @@
 # AdminHeaderMenuComponent
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L20)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L20)
 
 顶部导航的水平菜单：分组悬停展开子项，当前页高亮。
 
@@ -24,7 +24,7 @@ new AdminHeaderMenuComponent(): AdminHeaderMenuComponent;
 protected readonly activeId: Signal<string | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L26)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L26)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:26](https://gi
 protected readonly ChevronDown: typeof LucideChevronDown = LucideChevronDown;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L25)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L25)
 
 ---
 
@@ -44,7 +44,7 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:25](https://gi
 readonly nodes: InputSignal<readonly Node[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L29)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L29)
 
 菜单树。
 
@@ -56,7 +56,7 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:29](https://gi
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L23)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L23)
 
 翻译外壳文案。
 
@@ -79,7 +79,7 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:23](https://gi
 protected readonly url: Signal<string>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L24)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L24)
 
 ## Methods
 
@@ -89,7 +89,7 @@ Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:24](https://gi
 protected go(event, node): void;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header-menu.component.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header-menu.component.ts#L31)
+Defined in: [packages/rx-admin-angular/src/layout/header-menu.component.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header-menu.component.ts#L31)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # BomError
 
-Defined in: [rx-plugin-bom/src/types.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L10)
+Defined in: [packages/rx-plugin-bom/src/types.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L10)
 
 BOM 插件错误基类。
 
@@ -33,7 +33,7 @@ BOM 插件错误基类。
 new BomError(message, name?): BomError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L11)
+Defined in: [packages/rx-plugin-bom/src/types.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L11)
 
 #### Parameters
 

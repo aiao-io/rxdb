@@ -4,7 +4,7 @@
 function performChunk<T>(array, consumer): PerformChunkHandle;
 ```
 
-Defined in: [utils/src/@browser/perform-chunk.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/perform-chunk.ts#L58)
+Defined in: [packages/utils/src/@browser/perform-chunk.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/@browser/perform-chunk.ts#L58)
 
 分片执行任务
 只能在浏览器环境中执行

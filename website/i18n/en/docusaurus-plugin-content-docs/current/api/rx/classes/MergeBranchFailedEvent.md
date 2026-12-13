@@ -1,6 +1,6 @@
 # MergeBranchFailedEvent
 
-Defined in: [rx/src/rx-events.ts:476](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L476)
+Defined in: [packages/rx/src/rx-events.ts:476](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L476)
 
 分支合并失败事件
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/rx-events.ts:476](https://github.com/aiao-io/rx/blob/3fcb13b
 new MergeBranchFailedEvent(sourceBranch, targetBranch): MergeBranchFailedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L452)
+Defined in: [packages/rx/src/rx-events.ts:452](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L452)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/rx-events.ts:452](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly sourceBranch: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L454)
+Defined in: [packages/rx/src/rx-events.ts:454](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L454)
 
 源分支名称
 
@@ -61,7 +61,7 @@ Defined in: [rx/src/rx-events.ts:454](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly targetBranch: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L456)
+Defined in: [packages/rx/src/rx-events.ts:456](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L456)
 
 目标分支名称
 
@@ -77,4 +77,4 @@ Defined in: [rx/src/rx-events.ts:456](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly type: "MERGE_BRANCH_FAILED" = MERGE_BRANCH_FAILED;
 ```
 
-Defined in: [rx/src/rx-events.ts:477](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L477)
+Defined in: [packages/rx/src/rx-events.ts:477](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L477)

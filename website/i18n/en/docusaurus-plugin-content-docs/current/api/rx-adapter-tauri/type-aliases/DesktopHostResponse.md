@@ -29,7 +29,7 @@ type DesktopHostResponse =
       result: DesktopHostDropResult;
     }
   | {
-      code: RxDBAdapterDesktopErrorCode;
+      code: AiaoRxAdapterDesktopErrorCode;
       kind: 'error';
       message: string;
     };

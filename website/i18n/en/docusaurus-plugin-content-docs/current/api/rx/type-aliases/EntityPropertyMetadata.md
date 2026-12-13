@@ -17,7 +17,7 @@ type EntityPropertyMetadata =
   | SetRequired<KeyValueProperty, 'columnName'>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:496](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/property-types.interface.ts#L496)
+Defined in: [packages/rx/src/entity/property-types.interface.ts:496](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/property-types.interface.ts#L496)
 
 归一化之后的字段元数据联合类型
 

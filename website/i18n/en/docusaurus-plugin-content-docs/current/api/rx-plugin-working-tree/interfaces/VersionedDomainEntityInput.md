@@ -1,6 +1,6 @@
 # VersionedDomainEntityInput
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L72)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L72)
 
 构造版本化域所需的单个实体登记
 
@@ -19,7 +19,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:72](htt
 readonly derivedIndexColumns?: readonly string[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L118)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L118)
 
 插件在**这张业务表上**静态声明的派生索引列（第三类 untracked）
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:118](ht
 readonly entityName: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L74)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L74)
 
 实体名（`@Entity({ name })`），大小写敏感
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:74](htt
 readonly log?: boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L109)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:109](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L109)
 
 该实体写不写变更日志（`@Entity({ log })`）；`false` 即第四类 untracked
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:109](ht
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L83)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L83)
 
 该实体的命名空间（`@Entity({ namespace })`）
 
@@ -82,13 +82,13 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:83](htt
 readonly physicalTableNames: readonly string[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L97)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L97)
 
 这张表在**本后端**发出的 SQL 里可能被写成的全部名字
 
 #### Remarks
 
-由 RxDBAdapterLocalBase.physicalTableNames 给出，域一个字都不猜。SQLite 家族没有
+由 AiaoRxAdapterLocalBase.physicalTableNames 给出，域一个字都不猜。SQLite 家族没有
 schema，命名空间被折进名字本身（`public$post`），而那是它们**唯一**能用的表名；PGlite 有真
 schema，`"public"."post"` 在 raw 判定的限定剥离一步里已经回到逻辑名。让域按 `'$'` 自己拼一份
 的话，规则就有了第二份——第二份不会因为原件改了而报错，只会开始认不出某张受版本控制的表，
@@ -104,6 +104,6 @@ schema，`"public"."post"` 在 raw 判定的限定剥离一步里已经回到逻
 readonly syncType: SyncType;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L100)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L100)
 
 该实体的同步策略；[SyncType.QueryCache](/api/rx/enumerations/SyncType.md#querycache) 即第一类 untracked

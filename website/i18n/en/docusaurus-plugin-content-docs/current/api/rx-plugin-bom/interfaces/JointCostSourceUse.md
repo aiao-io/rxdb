@@ -1,6 +1,6 @@
 # JointCostSourceUse
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L29)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L29)
 
 实际用于下游材料计价的联产来源依据。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:29](https://github.com/aiao-io/rx/bl
 outputLineId: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L32)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L32)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:32](https://github.com/aiao-io/rx/bl
 outputOccurrenceId: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L33)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L33)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:33](https://github.com/aiao-io/rx/bl
 outputRevisionId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L30)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L30)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:30](https://github.com/aiao-io/rx/bl
 producerHeaderId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L31)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L31)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:31](https://github.com/aiao-io/rx/bl
 qty: string;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L35)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L35)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:35](https://github.com/aiao-io/rx/bl
 share: string;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L34)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L34)
 
 ---
 
@@ -72,4 +72,4 @@ Defined in: [rx-plugin-bom/src/coproduct.ts:34](https://github.com/aiao-io/rx/bl
 uom: string;
 ```
 
-Defined in: [rx-plugin-bom/src/coproduct.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/coproduct.ts#L36)
+Defined in: [packages/rx-plugin-bom/src/coproduct.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/coproduct.ts#L36)

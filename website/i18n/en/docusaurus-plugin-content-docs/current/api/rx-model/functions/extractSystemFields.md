@@ -4,7 +4,7 @@
 function extractSystemFields(metadata, i18n?): EntityFieldConfig[];
 ```
 
-Defined in: [rx-model/src/entity-field.utils.ts:204](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-field.utils.ts#L204)
+Defined in: [packages/rx-model/src/entity-field.utils.ts:204](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-field.utils.ts#L204)
 
 从实体元数据中提取系统字段配置
 

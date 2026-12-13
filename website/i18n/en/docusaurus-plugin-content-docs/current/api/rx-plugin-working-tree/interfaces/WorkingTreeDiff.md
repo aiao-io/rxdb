@@ -1,6 +1,6 @@
 # WorkingTreeDiff
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L115)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:119](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L119)
 
 一次 `diff()` 的全部回答（contracts/core-api.md §3）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:115](https://github
 readonly baseHeadCommitId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:120](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L120)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L124)
 
 比较的左端：工作树基于的那个 commit；分支还没有任何提交时为 `null`
 
@@ -24,9 +24,21 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:120](https://github
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L117)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L121)
 
 摊开的是哪条分支
+
+---
+
+### commitBatchCount? \{#commitbatchcount\}
+
+```ts
+readonly commitBatchCount?: number;
+```
+
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:142](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L142)
+
+整棵工作树对应的提交批数，只在传入 `commitLimit` 时返回。
 
 ---
 
@@ -36,7 +48,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:117](https://github
 readonly entries: readonly WorkingTreeDiffEntry[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L129)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:133](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L133)
 
 实体粒度的行；事务粒度下恒为空数组
 
@@ -48,7 +60,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:129](https://github
 readonly granularity: WorkingTreeDiffGranularity;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L126)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L130)
 
 本次实际使用的粒度
 
@@ -60,7 +72,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:126](https://github
 readonly nextCursor: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L135)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L139)
 
 续读游标；本页已到末尾时为 `null`
 
@@ -72,7 +84,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:135](https://github
 readonly transactions: readonly WorkingTreeDiffTransaction[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L132)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L136)
 
 事务粒度的组；实体粒度下恒为空数组
 
@@ -84,6 +96,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:132](https://github
 readonly workingTreeRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L123)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/diff.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L127)
 
 比较的右端：当前工作树 revision

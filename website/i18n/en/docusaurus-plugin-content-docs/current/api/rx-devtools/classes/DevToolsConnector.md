@@ -1,10 +1,10 @@
 # DevToolsConnector
 
-Defined in: [rx-devtools/src/connector.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L131)
+Defined in: [packages/rx-devtools/src/connector.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L136)
 
 AiaoRX DevTools 连接器。
 
-当前协议只支持一个 RxDB 实例；同实例重复初始化是幂等操作。
+当前协议只支持一个 AiaoRx 实例；同实例重复初始化是幂等操作。
 
 ## Constructors
 
@@ -14,7 +14,7 @@ AiaoRX DevTools 连接器。
 new DevToolsConnector(options?): DevToolsConnector;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L201)
+Defined in: [packages/rx-devtools/src/connector.ts:206](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L206)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ RangeError 当 `options.maxBufferSize` 不是正安全整数时（由 `EventBuff
 get capabilities(): DevToolsCapability;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L193)
+Defined in: [packages/rx-devtools/src/connector.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L198)
 
 本页授予 DevTools 的命令能力档。
 
@@ -62,7 +62,7 @@ Defined in: [rx-devtools/src/connector.ts:193](https://github.com/aiao-io/rx/blo
 get connected(): boolean;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L172)
+Defined in: [packages/rx-devtools/src/connector.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L177)
 
 DevTools 是否已确认握手。
 
@@ -85,7 +85,7 @@ buffer 会一次性冲出。[disconnect](#disconnect) 与 `DISCONNECT` 命令都
 get enabled(): boolean;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L183)
+Defined in: [packages/rx-devtools/src/connector.ts:188](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L188)
 
 连接器是否启用。
 
@@ -106,7 +106,7 @@ Defined in: [rx-devtools/src/connector.ts:183](https://github.com/aiao-io/rx/blo
 disconnect(): void;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L270)
+Defined in: [packages/rx-devtools/src/connector.ts:275](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L275)
 
 断开 connector 通信并清理本地监听。
 
@@ -116,7 +116,7 @@ Defined in: [rx-devtools/src/connector.ts:270](https://github.com/aiao-io/rx/blo
 
 #### Remarks
 
-**不会**调用 `RxDB.disconnectAll()` —— 那是 `DISCONNECT_RXDB` 命令的职责。
+**不会**调用 `AiaoRx.disconnectAll()` —— 那是 `DISCONNECT_RXDB` 命令的职责。
 本方法只撤销 [init](#init) 的副作用：发一条 `DISCONNECT`、摘掉 message 监听与
 全部事件监听、取消在途查询订阅、删掉全局 helper、清空 buffer 并把 sequence 归零。
 调用后可以再次 [init](#init)（sequence 从 0 重新开始，属于新会话）。
@@ -130,21 +130,21 @@ Defined in: [rx-devtools/src/connector.ts:270](https://github.com/aiao-io/rx/blo
 
 ```ts
 init(
-   rxdb,
+   rx,
    getEntityMetadata?,
    options?
 ): void;
 ```
 
-Defined in: [rx-devtools/src/connector.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector.ts#L228)
+Defined in: [packages/rx-devtools/src/connector.ts:233](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector.ts#L233)
 
-初始化连接器并注册唯一的 RxDB 实例。
+初始化连接器并注册唯一的 AiaoRx 实例。
 
 #### Parameters
 
 | Parameter            | Type                                                                                                              | Description                                                                                                                                                                                            |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `rxdb`               | [`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md)                                                   | 要观测的 RxDB 实例；`@aiao/rx` 的 `RxDB` 可直接传入，无需断言                                                                                                                                          |
+| `rx`                 | [`DevToolsAiaoRx`](/api/rx-devtools/type-aliases/DevToolsAiaoRx.md)                                               | 要观测的 AiaoRx 实例；`@aiao/rx` 的 `AiaoRx` 可直接传入，无需断言                                                                                                                                      |
 | `getEntityMetadata?` | [`GetEntityMetadataFn`](/api/rx-devtools/type-aliases/GetEntityMetadataFn.md)                                     | 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。省略时连接器不知道任何实体，`INSPECT_DB` 回 `null`、 `QUERY_ENTITY` 回"实体不存在"，且**加密字段不会被遮罩**（无从得知哪些字段是密文） |
 | `options?`           | `Pick`&lt;[`DevToolsOptions`](/api/rx-devtools/interfaces/DevToolsOptions.md), `"i18n"` \| `"mutationPolicy"`&gt; | 可在运行时构造后补充国际化端口与写策略；改变时重建调试会话。                                                                                                                                           |
 
@@ -154,7 +154,7 @@ Defined in: [rx-devtools/src/connector.ts:228](https://github.com/aiao-io/rx/blo
 
 #### Throws
 
-Error 当已注册了另一个 RxDB 实例时；同实例重复调用是幂等的
+Error 当已注册了另一个 AiaoRx 实例时；同实例重复调用是幂等的
 
 #### Throws
 

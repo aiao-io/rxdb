@@ -4,7 +4,7 @@
 function decodeEnvelope(text): CryptoEnvelope;
 ```
 
-Defined in: [rx-adapter-encrypted/src/envelope.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/envelope.ts#L126)
+Defined in: [packages/rx-adapter-encrypted/src/envelope.ts:126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/envelope.ts#L126)
 
 从磁盘文本形态解析。
 

@@ -1,10 +1,10 @@
 # useGraphPaths()
 
 ```ts
-function useGraphPaths<T>(EntityType, options): RxDBResource<GraphQueryResult<GraphPath<T>>>;
+function useGraphPaths<T>(EntityType, options): AiaoRxResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:439](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L439)
+Defined in: [packages/rx-vue/src/hooks.ts:439](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L439)
 
 查找图中两个实体之间的路径
 
@@ -23,14 +23,14 @@ Defined in: [rx-vue/src/hooks.ts:439](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-vue/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-vue/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;[`GraphQueryResult`](/api/rx-vue/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-vue/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
 
 包含路径的响应式资源对象
 
 ## Example
 
 ```typescript
-// 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 RxDBResource）
+// 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 AiaoRxResource）
 const paths = useGraphPaths(User, {
   fromId: 'user-1',
   toId: 'user-2',

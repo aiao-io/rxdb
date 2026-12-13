@@ -4,7 +4,7 @@
 function transformValueJsToPGlite(value, property): unknown;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:368](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L368)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L368)
 
 ## Parameters
 

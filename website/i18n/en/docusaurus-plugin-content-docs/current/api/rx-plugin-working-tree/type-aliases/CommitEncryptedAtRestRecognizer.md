@@ -4,7 +4,7 @@
 type CommitEncryptedAtRestRecognizer = (value) => boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L85)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L85)
 
 判定一个值是否已处于「加密后的落库形态」。
 

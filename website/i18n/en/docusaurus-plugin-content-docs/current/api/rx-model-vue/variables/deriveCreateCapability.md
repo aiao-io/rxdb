@@ -4,7 +4,7 @@
 const deriveCreateCapability: (metadata, draft, context?) => CreateCapability;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:111
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:118
 
 一条待建的行能不能新建（US-029）
 
@@ -30,6 +30,6 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:111
 ## Example
 
 ```typescript
-const context = { readOnly: rxdb.readOnly, grants: rxdb.grants.snapshot };
+const context = { readOnly: rx.readOnly, grants: rx.grants.snapshot };
 const tenants = allTenants.filter(t => deriveCreateCapability(metadata, { tenantId: t.id }, context).canCreate);
 ```

@@ -4,7 +4,7 @@
 function closeOthers(state, key): TabsResult;
 ```
 
-Defined in: [rx-admin/src/tabs/tabs-ops.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/tabs/tabs-ops.ts#L138)
+Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L138)
 
 关闭其余页签（保留固定页签与指定页签）。
 

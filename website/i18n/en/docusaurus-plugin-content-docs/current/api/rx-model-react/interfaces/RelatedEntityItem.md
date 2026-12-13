@@ -1,6 +1,6 @@
 # RelatedEntityItem
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:106
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:113
 
 关联实体条目
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:106
 displayName: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:110
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:117
 
 显示名称
 
@@ -24,6 +24,6 @@ Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:110
 id: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:108
+Defined in: packages/rx-model/dist/entity-form/interfaces.d.ts:115
 
 实体 ID

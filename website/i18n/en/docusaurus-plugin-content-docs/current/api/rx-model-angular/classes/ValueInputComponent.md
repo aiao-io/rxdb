@@ -1,6 +1,6 @@
 # ValueInputComponent
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:223](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L223)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:311](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L311)
 
 值输入组件
 
@@ -31,7 +31,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 new ValueInputComponent(): ValueInputComponent;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:281](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L281)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:380](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L380)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly arrayInputValue: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L264)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:352](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L352)
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly currentDateStr: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:265](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L265)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:353](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L353)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly currentValue: WritableSignal<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:261](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L261)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:349](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L349)
 
 信号状态 —— 替代原先的可变类属性
 
@@ -77,7 +77,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly dateRangeEnd: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L267)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:355](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L355)
 
 ---
 
@@ -87,7 +87,19 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly dateRangeStart: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:266](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L266)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:354](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L354)
+
+---
+
+### dateRangeValue \{#daterangevalue\}
+
+```ts
+readonly dateRangeValue: Signal<[string, string] | null>;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:362](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L362)
+
+日期区间控件的值：两端齐全才是区间
 
 ---
 
@@ -97,7 +109,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly enumOptions: InputSignal<unknown[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L245)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:333](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L333)
 
 ---
 
@@ -107,7 +119,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly enumSelectOptions: Signal<object[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L270)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:369](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L369)
 
 ---
 
@@ -117,7 +129,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly errorMessage: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:252](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L252)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:340](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L340)
 
 ---
 
@@ -127,7 +139,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly fieldType: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:242](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L242)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:330](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L330)
 
 ---
 
@@ -137,7 +149,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly hasError: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:253](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L253)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:341](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L341)
 
 ---
 
@@ -147,7 +159,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly inputType: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L269)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L368)
 
 ---
 
@@ -157,7 +169,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly operator: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:243](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L243)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:331](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L331)
 
 ---
 
@@ -167,7 +179,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly rangeMax: WritableSignal<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L263)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:351](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L351)
 
 ---
 
@@ -177,7 +189,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly rangeMin: WritableSignal<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L262)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:350](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L350)
 
 ---
 
@@ -187,7 +199,19 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly relationFields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:246](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L246)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:334](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L334)
+
+---
+
+### selectedEnumValues \{#selectedenumvalues\}
+
+```ts
+readonly selectedEnumValues: Signal<string[]>;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:357](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L357)
+
+已选的枚举值（按字符串比较，与选项值同形）
 
 ---
 
@@ -197,7 +221,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 subqueryContainer?: ViewContainerRef;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L240)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:328](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L328)
 
 ---
 
@@ -207,7 +231,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly uuidError: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:233](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L233)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:321](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L321)
 
 UUID 格式校验错误（基于 currentValue 派生，inputType 不是 uuid 时自动为空）
 
@@ -219,7 +243,7 @@ UUID 格式校验错误（基于 currentValue 派生，inputType 不是 uuid 时
 readonly value: InputSignal<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L244)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:332](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L332)
 
 ---
 
@@ -229,7 +253,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly valueChange: OutputEmitterRef<unknown>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L249)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:337](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L337)
 
 ---
 
@@ -239,7 +263,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly valueChangeFn: InputSignal<((value) => void) | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:255](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L255)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:343](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L343)
 
 ---
 
@@ -251,7 +275,7 @@ readonly where: InputSignal<
   | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L247)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:335](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L335)
 
 ---
 
@@ -263,7 +287,7 @@ readonly whereChange: OutputEmitterRef<
   | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L250)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:338](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L338)
 
 ---
 
@@ -273,7 +297,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 readonly whereChangeFn: InputSignal<((where) => void) | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:256](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L256)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:344](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L344)
 
 ## Accessors
 
@@ -285,7 +309,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:277](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L277)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:376](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L376)
 
 ##### Returns
 
@@ -301,7 +325,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L274)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:373](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L373)
 
 ##### Returns
 
@@ -309,13 +333,79 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 
 ## Methods
 
+### asDate() \{#asdate\}
+
+```ts
+asDate(value): string | null;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:473](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L473)
+
+日期控件的单选值
+
+#### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `value`   | `DatePickerValue` |
+
+#### Returns
+
+`string` \| `null`
+
+---
+
+### asNumber() \{#asnumber\}
+
+```ts
+asNumber(raw): number | null;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:468](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L468)
+
+数字值（非数字归一为 null）
+
+#### Parameters
+
+| Parameter | Type      |
+| --------- | --------- |
+| `raw`     | `unknown` |
+
+#### Returns
+
+`number` \| `null`
+
+---
+
+### asRange() \{#asrange\}
+
+```ts
+asRange(value): [string, string] | null;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:478](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L478)
+
+日期控件的区间值
+
+#### Parameters
+
+| Parameter | Type              |
+| --------- | ----------------- |
+| `value`   | `DatePickerValue` |
+
+#### Returns
+
+\[`string`, `string`\] \| `null`
+
+---
+
 ### handleWhereChange() \{#handlewherechange\}
 
 ```ts
 handleWhereChange(where): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:447](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L447)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:547](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L547)
 
 #### Parameters
 
@@ -329,35 +419,13 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 
 ---
 
-### isEnumSelected() \{#isenumselected\}
-
-```ts
-isEnumSelected(opt): boolean;
-```
-
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:372](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L372)
-
-枚举选项是否选中
-
-#### Parameters
-
-| Parameter | Type      |
-| --------- | --------- |
-| `opt`     | `unknown` |
-
-#### Returns
-
-`boolean`
-
----
-
 ### ngOnDestroy() \{#ngondestroy\}
 
 ```ts
 ngOnDestroy(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:312](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L312)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:411](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L411)
 
 A callback method that performs custom clean-up, invoked immediately
 before a directive, pipe, or service instance is destroyed.
@@ -378,7 +446,7 @@ before a directive, pipe, or service instance is destroyed.
 ngOnInit(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:316](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L316)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:415](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L415)
 
 A callback method that is invoked immediately after the
 default change detector has checked the directive's
@@ -402,7 +470,7 @@ It is invoked only once when the directive is instantiated.
 onArrayInputChange(value): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:440](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L440)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:540](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L540)
 
 数组输入值变更（逗号分隔字符串）
 
@@ -418,21 +486,43 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 
 ---
 
-### onDateRangeEndChange() \{#ondaterangeendchange\}
+### onDateChange() \{#ondatechange\}
 
 ```ts
-onDateRangeEndChange(value): void;
+onDateChange(date): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:398](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L398)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:490](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L490)
 
-日期范围结束变更
+日期输入变更：清空 emit 空串
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type               |
+| --------- | ------------------ |
+| `date`    | `string` \| `null` |
+
+#### Returns
+
+`void`
+
+---
+
+### onDateRangeChange() \{#ondaterangechange\}
+
+```ts
+onDateRangeChange(range): void;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:497](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L497)
+
+日期区间变更：两端齐全才是区间，清空 emit 空数组
+
+#### Parameters
+
+| Parameter | Type                                      |
+| --------- | ----------------------------------------- |
+| `range`   | readonly \[`string`, `string`\] \| `null` |
 
 #### Returns
 
@@ -446,29 +536,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 onDateRangePartChange(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:403](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L403)
-
-#### Returns
-
-`void`
-
----
-
-### onDateRangeStartChange() \{#ondaterangestartchange\}
-
-```ts
-onDateRangeStartChange(value): void;
-```
-
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:392](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L392)
-
-日期范围起始变更
-
-#### Parameters
-
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:503](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L503)
 
 #### Returns
 
@@ -479,18 +547,18 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 ### onEnumArrayChange() \{#onenumarraychange\}
 
 ```ts
-onEnumArrayChange(event): void;
+onEnumArrayChange(selected): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:363](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L363)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:461](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L461)
 
 枚举多选变更
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter  | Type       |
+| ---------- | ---------- |
+| `selected` | `string`[] |
 
 #### Returns
 
@@ -504,31 +572,9 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 onEnumSelect(value): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:378](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L378)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:483](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L483)
 
 枚举值选中（来自 PopoverSelectComponent）
-
-#### Parameters
-
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
-
-#### Returns
-
-`void`
-
----
-
-### onNativeDateChange() \{#onnativedatechange\}
-
-```ts
-onNativeDateChange(value): void;
-```
-
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:385](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L385)
-
-原生日期输入变更
 
 #### Parameters
 
@@ -545,18 +591,18 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 ### onNumberInputChange() \{#onnumberinputchange\}
 
 ```ts
-onNumberInputChange(value): void;
+onNumberInputChange(num): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:355](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L355)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:454](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L454)
 
 数字输入变更
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type               |
+| --------- | ------------------ |
+| `num`     | `number` \| `null` |
 
 #### Returns
 
@@ -570,7 +616,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 onRangeChange(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:427](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L427)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:527](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L527)
 
 #### Returns
 
@@ -581,18 +627,18 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 ### onRangeMaxChange() \{#onrangemaxchange\}
 
 ```ts
-onRangeMaxChange(value): void;
+onRangeMaxChange(max): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:422](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L422)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:522](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L522)
 
 范围最大值变更
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type               |
+| --------- | ------------------ |
+| `max`     | `number` \| `null` |
 
 #### Returns
 
@@ -603,18 +649,18 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 ### onRangeMinChange() \{#onrangeminchange\}
 
 ```ts
-onRangeMinChange(value): void;
+onRangeMinChange(min): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:416](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L416)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:516](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L516)
 
 范围最小值变更
 
 #### Parameters
 
-| Parameter | Type     |
-| --------- | -------- |
-| `value`   | `string` |
+| Parameter | Type               |
+| --------- | ------------------ |
+| `min`     | `number` \| `null` |
 
 #### Returns
 
@@ -628,7 +674,7 @@ Defined in: [rx-model-angular/src/query-builder/value-input/value-input.componen
 onUuidChange(value): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:347](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L347)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:446](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L446)
 
 UUID 值变更（带格式校验）
 
@@ -650,7 +696,7 @@ UUID 值变更（带格式校验）
 onValueChange(value): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/value-input/value-input.component.ts:340](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L340)
+Defined in: [packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts:439](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/value-input/value-input.component.ts#L439)
 
 通用值变更（string / boolean…）
 

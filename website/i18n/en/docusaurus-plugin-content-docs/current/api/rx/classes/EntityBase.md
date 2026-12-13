@@ -4,7 +4,7 @@ sidebar_label: 'EntityBase⟨Id⟩'
 
 # EntityBase`<Id>`
 
-Defined in: [rx/src/entity/entity-base.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L100)
+Defined in: [packages/rx/src/entity/entity-base.ts:100](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L100)
 
 实体基类
 所有需要同步的实体都应该继承此类
@@ -72,9 +72,9 @@ class User extends EntityBase {}
 
 ## Type Parameters
 
-| Type Parameter                                                                                       | Default type                           |
-| ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
+| Type Parameter                                                                                           | Default type                           |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| <a id="type-parameter-id"></a> `Id` _extends_ [`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
 
 ## Implements
 
@@ -88,7 +88,7 @@ class User extends EntityBase {}
 new EntityBase<Id>(initData?): EntityBase<Id>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L222)
+Defined in: [packages/rx/src/entity/entity-base.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L222)
 
 实体基类构造函数
 子类会通过 Entity 装饰器增强此构造函数
@@ -111,7 +111,7 @@ Defined in: [rx/src/entity/entity-base.ts:222](https://github.com/aiao-io/rx/blo
 readonly createdAt: Date;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L111)
+Defined in: [packages/rx/src/entity/entity-base.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L111)
 
 创建时间
 实体创建时自动设置为当前时间
@@ -128,7 +128,7 @@ Defined in: [rx/src/entity/entity-base.ts:111](https://github.com/aiao-io/rx/blo
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L123)
+Defined in: [packages/rx/src/entity/entity-base.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L123)
 
 创建者ID
 记录创建此实体的用户ID
@@ -145,7 +145,7 @@ Defined in: [rx/src/entity/entity-base.ts:123](https://github.com/aiao-io/rx/blo
 readonly id: Id;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L105)
+Defined in: [packages/rx/src/entity/entity-base.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L105)
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -162,7 +162,7 @@ Defined in: [rx/src/entity/entity-base.ts:105](https://github.com/aiao-io/rx/blo
 remove: () => Promise<EntityBase<Id>>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L201)
+Defined in: [packages/rx/src/entity/entity-base.ts:201](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L201)
 
 删除
 
@@ -178,7 +178,7 @@ Defined in: [rx/src/entity/entity-base.ts:201](https://github.com/aiao-io/rx/blo
 reset: () => void;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L205)
+Defined in: [packages/rx/src/entity/entity-base.ts:205](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L205)
 
 重置数据
 
@@ -194,7 +194,7 @@ Defined in: [rx/src/entity/entity-base.ts:205](https://github.com/aiao-io/rx/blo
 save: () => Promise<EntityBase<Id>>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L214)
+Defined in: [packages/rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L214)
 
 保存实体。
 
@@ -206,7 +206,7 @@ Defined in: [rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rx/blo
 
 本入口不持有事务执行器，会重新进入适配器队列。
 事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
-完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
+完整正反例见 [AiaoRxAdapterLocalBase.transaction](/api/rx/classes/AiaoRxAdapterLocalBase.md#transaction)。
 
 ---
 
@@ -216,7 +216,7 @@ Defined in: [rx/src/entity/entity-base.ts:214](https://github.com/aiao-io/rx/blo
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L117)
+Defined in: [packages/rx/src/entity/entity-base.ts:117](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L117)
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -233,7 +233,7 @@ Defined in: [rx/src/entity/entity-base.ts:117](https://github.com/aiao-io/rx/blo
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L129)
+Defined in: [packages/rx/src/entity/entity-base.ts:129](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L129)
 
 更新者ID
 记录最后更新此实体的用户ID
@@ -250,15 +250,15 @@ Defined in: [rx/src/entity/entity-base.ts:129](https://github.com/aiao-io/rx/blo
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L193)
+Defined in: [packages/rx/src/entity/entity-base.ts:193](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L193)
 
 查询实体数量
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -281,15 +281,15 @@ Observable 包装的数量
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L163)
+Defined in: [packages/rx/src/entity/entity-base.ts:163](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L163)
 
 查询多个实体
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -312,15 +312,15 @@ Observable 包装的实体实例数组
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L173)
+Defined in: [packages/rx/src/entity/entity-base.ts:173](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L173)
 
 查询所有实体
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -343,15 +343,15 @@ Observable 包装的实体实例数组
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L183)
+Defined in: [packages/rx/src/entity/entity-base.ts:183](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L183)
 
 通过游标进行分页查询
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -374,15 +374,15 @@ Observable 包装的实体实例数组
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L143)
+Defined in: [packages/rx/src/entity/entity-base.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L143)
 
 查找一个实体
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -405,15 +405,15 @@ Observable 包装的实体实例或 null
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L153)
+Defined in: [packages/rx/src/entity/entity-base.ts:153](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L153)
 
 查找一个实体，查不到就抛出错误
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -436,15 +436,15 @@ Observable 包装的实体实例
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: [rx/src/entity/entity-base.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-base.ts#L136)
+Defined in: [packages/rx/src/entity/entity-base.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-base.ts#L136)
 
 根据 id 获取实体
 
 #### Type Parameters
 
-| Type Parameter                                                                           |
-| ---------------------------------------------------------------------------------------- |
-| `T` _extends_ `EntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                               |
+| -------------------------------------------------------------------------------------------- |
+| `T` _extends_ `EntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 

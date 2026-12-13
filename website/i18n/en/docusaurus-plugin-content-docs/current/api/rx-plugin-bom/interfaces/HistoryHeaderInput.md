@@ -1,6 +1,6 @@
 # HistoryHeaderInput
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L127)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L127)
 
 一张历史头的输入：挂本批修订（按 `revisionIndex` 引用），含逻辑行与发生项。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:127](https://github.com
 alternativeNo?: number;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L131)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:131](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L131)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:131](https://github.com
 assemblyScrap?: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L134)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L134)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:134](https://github.com
 assemblyScrapConvention?: "additive" | "yield";
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L135)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L135)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:135](https://github.com
 baseQty?: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L133)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:133](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L133)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:133](https://github.com
 baseUom?: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L132)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:132](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L132)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:132](https://github.com
 bomType: BomType;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L129)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:129](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L129)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:129](https://github.com
 costLotQty?: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L137)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:137](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L137)
 
 标准成本批量（US-514）：以头 base_uom 计；卷算必填。
 
@@ -84,7 +84,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:137](https://github.com
 createdAt?: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L144)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L144)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:144](https://github.com
 ext?: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L141)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:141](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L141)
 
 扩展属性（US-519）：JSON 文本，与仓储同按 attr_def 校验（字典声明了头的必填属性时必须给出）。
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:141](https://github.com
 id?: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L143)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L143)
 
 确定性装载的显式 id（US-525 种子）。
 
@@ -118,7 +118,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:143](https://github.com
 jointCostShare?: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L139)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L139)
 
 第一主产物的固定成本份额，旧单产留空。
 
@@ -130,7 +130,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:139](https://github.com
 lines: object[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L146)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L146)
 
 #### createdAt?
 
@@ -176,7 +176,7 @@ updatedAt?: Date;
 orgId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L130)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L130)
 
 ---
 
@@ -186,7 +186,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:130](https://github.com
 revisionIndex: number;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L128)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:128](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L128)
 
 ---
 
@@ -196,7 +196,7 @@ Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:128](https://github.com
 routing?: object;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L170)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:170](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L170)
 
 工艺路线（US-524/520，B 层种子）：工序与行的投料工序/分摊。
 
@@ -238,7 +238,7 @@ workCenterId?: string;
 substituteGroups?: object[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L155)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:155](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L155)
 
 替代组（US-512，B 层种子）：成员按 occurrence 序号引用本头的行。
 
@@ -286,4 +286,4 @@ strategy: 'priority' | 'proportional' | 'manual';
 updatedAt?: Date;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/history-loader.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/history-loader.ts#L145)
+Defined in: [packages/rx-plugin-bom/src/resolve/history-loader.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/history-loader.ts#L145)

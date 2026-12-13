@@ -1,6 +1,6 @@
 # MiniProgramUnsupportedPlatformError
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L46)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L46)
 
 传入的平台 id 被可行性矩阵判为 `unsupported`。
 
@@ -18,7 +18,7 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:46](https://github.com/aiao-io/r
 new MiniProgramUnsupportedPlatformError(platform, entry): MiniProgramUnsupportedPlatformError;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L50)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L50)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:50](https://github.com/aiao-io/r
 readonly blockers: readonly string[];
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L48)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L48)
 
 矩阵 YAML 里该平台的 `blockers`。
 
@@ -69,7 +69,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly knownPlatforms: readonly ("wechat" | "douyin" | "alipay")[] = MINI_PROGRAM_PLATFORM_IDS;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L24)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L24)
 
 当前已登记的平台 id。
 
@@ -113,7 +113,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly platform: string;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L22)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L22)
 
 调用方传入的平台 id。
 

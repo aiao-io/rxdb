@@ -1,6 +1,6 @@
 # UpdateClassification
 
-Defined in: [rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L191)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L191)
 
 更新分类结果
 
@@ -9,10 +9,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/
 ### matchBeforeIds \{#matchbeforeids\}
 
 ```ts
-matchBeforeIds: Set<RxDBEntityId>;
+matchBeforeIds: Set<AiaoRxEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L197)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L197)
 
 更新前匹配条件的实体 ID
 
@@ -21,10 +21,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/
 ### matchNowIds \{#matchnowids\}
 
 ```ts
-matchNowIds: Set<RxDBEntityId>;
+matchNowIds: Set<AiaoRxEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L195)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L195)
 
 当前匹配条件的实体 ID
 
@@ -33,10 +33,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/
 ### newlyMatchedIds \{#newlymatchedids\}
 
 ```ts
-newlyMatchedIds: Set<RxDBEntityId>;
+newlyMatchedIds: Set<AiaoRxEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L199)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L199)
 
 从 "不匹配" 变为 "匹配" 的实体
 
@@ -45,10 +45,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/
 ### newlyUnmatchedIds \{#newlyunmatchedids\}
 
 ```ts
-newlyUnmatchedIds: Set<RxDBEntityId>;
+newlyUnmatchedIds: Set<AiaoRxEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L201)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L201)
 
 从 "匹配" 变为 "不匹配" 的实体
 
@@ -57,10 +57,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/
 ### stillMatchedIds \{#stillmatchedids\}
 
 ```ts
-stillMatchedIds: Set<RxDBEntityId>;
+stillMatchedIds: Set<AiaoRxEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L203)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L203)
 
 更新前后都匹配的实体
 
@@ -69,9 +69,9 @@ Defined in: [rx/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/
 ### updatedIds \{#updatedids\}
 
 ```ts
-updatedIds: Set<RxDBEntityId>;
+updatedIds: Set<AiaoRxEntityId>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L193)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L193)
 
 更新的实体 ID 集合

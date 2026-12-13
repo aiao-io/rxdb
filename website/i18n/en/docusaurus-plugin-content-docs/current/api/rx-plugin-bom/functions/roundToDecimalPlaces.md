@@ -4,7 +4,7 @@
 function roundToDecimalPlaces(decimal, places): Decimal;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/decimal.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/decimal.ts#L61)
+Defined in: [packages/rx-plugin-bom/src/quantity/decimal.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/decimal.ts#L61)
 
 按指定小数位数做偶数舍入，保留有符号中间量的精确十进制语义。
 

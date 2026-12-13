@@ -3,10 +3,10 @@
 React 的 BOM 展开树与发生项编辑器。数量、解析、候选、刷新依赖和保存规则共用 `@aiao/rx-plugin-bom`，绑定层只管理 React 订阅。
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { BomLineEditor, BomTree, useBomView, type BomViewInput } from '@aiao/rx-plugin-bom-react';
 
-function BomView({ db, input }: { db: RxDB; input: BomViewInput }) {
+function BomView({ db, input }: { db: AiaoRx; input: BomViewInput }) {
   const { state, commands } = useBomView(db, input);
   return (
     <>

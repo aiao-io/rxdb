@@ -4,7 +4,7 @@
 function groupsToOpen<T>(nodes, url, known?): string[];
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L172)
+Defined in: [packages/rx-admin/src/layout/menu.ts:190](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/menu.ts#L190)
 
 菜单（首次出现或变化后）需要新增展开的分组：此前没见过的分组里，声明了 `expanded` 的，或者位于当前地址路径上的。
 已见过的分组不重复展开，因此用户收起过的分组不会被菜单更新重新打开；地址变化时展开当前页所在分组仍用 [activeGroupIds](/api/rx-admin/functions/activeGroupIds.md)。

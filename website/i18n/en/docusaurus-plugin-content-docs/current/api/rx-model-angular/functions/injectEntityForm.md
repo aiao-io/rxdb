@@ -4,7 +4,7 @@
 function injectEntityForm(options): InjectEntityFormReturn;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L76)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L76)
 
 注入响应式实体表单控制器，宿主销毁时自动释放订阅。
 

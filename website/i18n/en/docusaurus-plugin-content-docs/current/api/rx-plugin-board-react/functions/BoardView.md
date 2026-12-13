@@ -4,7 +4,7 @@
 function BoardView(__namedParameters): ReactNode;
 ```
 
-Defined in: [rx-plugin-board-react/src/board-view.tsx:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-react/src/board-view.tsx#L107)
+Defined in: [packages/rx-plugin-board-react/src/board-view.tsx:107](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-react/src/board-view.tsx#L107)
 
 看板视图组件（看板 v2，GitHub Projects 风格）：页头 + 筛选条 + 列 / 卡片 + 叠加详情侧栏 +
 根层菜单 / 选择器 + 模态对话框 + 带撤销的操作提示。

@@ -4,7 +4,7 @@
 function createSqliteClient(dbName, options, owner?): Promise<SqliteClientLike>;
 ```
 
-Defined in: [rx-adapter-sqlite-wasm/src/create\_sqlite\_client.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-wasm/src/create_sqlite_client.ts#L46)
+Defined in: [packages/rx-adapter-sqlite-wasm/src/create\_sqlite\_client.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-wasm/src/create_sqlite_client.ts#L48)
 
 创建并初始化 sqlite-wasm 客户端。
 
@@ -21,3 +21,7 @@ Defined in: [rx-adapter-sqlite-wasm/src/create\_sqlite\_client.ts:46](https://gi
 `Promise`&lt;[`SqliteClientLike`](/api/rx-adapter-sqlite-core/interfaces/SqliteClientLike.md)&gt;
 
 主线程客户端或 Worker / SharedWorker 上那个客户端的远端代理
+
+## Throws
+
+`AiaoRxAdapterSqliteError`：idb VFS 下库名超过 `SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES`

@@ -16,9 +16,9 @@ pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-adapter-sqlite-wasm rxjs
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 
-db.use(rxDBPluginSearch, {
+db.use(aiaoRxPluginSearch, {
   debounce: 300,
   pageSize: 50,
   snippetLength: 120
@@ -64,7 +64,7 @@ entity 事件监听与状态复位都登记在 `install(scope)` 收到的作用�
 
 [MIT](https://github.com/aiao-io/rx/blob/main/LICENSE)
 
-rx-plugin-search - RxDB 全局搜索插件
+rx-plugin-search - AiaoRx 全局搜索插件
 
 为标注 `searchable: true` 字段的 collection 提供响应式全文检索。
 
@@ -79,7 +79,7 @@ SQLite 家族（`sqlite-wasm` / `sqlite` / `sqliteai`）走 FTS5 外部内容虚
 
 | Class                                                                                           | Description                                                                                                                         |
 | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [RxDBPluginSearch](/api/rx-plugin-search/classes/RxDBPluginSearch.md)                           | `@aiao/rx-plugin-search` 主类。                                                                                                     |
+| [AiaoRxPluginSearch](/api/rx-plugin-search/classes/AiaoRxPluginSearch.md)                       | `@aiao/rx-plugin-search` 主类。                                                                                                     |
 | [SearchBackendCapabilityError](/api/rx-plugin-search/classes/SearchBackendCapabilityError.md)   | adapter 名解析出的后端正确，但**活连接**缺少该后端必需的存储能力。                                                                  |
 | [SearchEncryptedFieldError](/api/rx-plugin-search/classes/SearchEncryptedFieldError.md)         | 一个字段同时声明 `encrypted: true` 与 `searchable: true`。                                                                          |
 | [SearchError](/api/rx-plugin-search/classes/SearchError.md)                                     | `@aiao/rx-plugin-search` 错误基类。                                                                                                 |
@@ -96,20 +96,20 @@ SQLite 家族（`sqlite-wasm` / `sqlite` / `sqliteai`）走 FTS5 外部内容虚
 | [FtsInstallPlan](/api/rx-plugin-search/interfaces/FtsInstallPlan.md)                       | 单个 entity 的 FTS5 安装计划                                                                                             |
 | [InstallFtsResult](/api/rx-plugin-search/interfaces/InstallFtsResult.md)                   | 单个 entity 的安装结果。                                                                                                 |
 | [InvalidSearchableField](/api/rx-plugin-search/interfaces/InvalidSearchableField.md)       | Schema 校验失败详情。                                                                                                    |
-| [MigrationRecordStore](/api/rx-plugin-search/interfaces/MigrationRecordStore.md)           | 迁移记录访问抽象。插件不直接依赖 `RxDBMigration` entity，方便单测与复用。                                                |
+| [MigrationRecordStore](/api/rx-plugin-search/interfaces/MigrationRecordStore.md)           | 迁移记录访问抽象。插件不直接依赖 `AiaoRxMigration` entity，方便单测与复用。                                              |
 | [ResolveScopeInput](/api/rx-plugin-search/interfaces/ResolveScopeInput.md)                 | 解析参与聚合的 collection 范围。                                                                                         |
-| [RuntimeSqlExecutor](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md)               | 原子 SQL 执行接口。与 `@aiao/rx-adapter-sqlite-core` 的 `RxDBAdapterSqliteBase.rawQuery` 形状一致。                      |
+| [RuntimeSqlExecutor](/api/rx-plugin-search/interfaces/RuntimeSqlExecutor.md)               | 原子 SQL 执行接口。与 `@aiao/rx-adapter-sqlite-core` 的 `AiaoRxAdapterSqliteBase.rawQuery` 形状一致。                    |
 | [SearchBackend](/api/rx-plugin-search/interfaces/SearchBackend.md)                         | 一种全文搜索后端的完整实现。                                                                                             |
 | [SearchBackendCapabilities](/api/rx-plugin-search/interfaces/SearchBackendCapabilities.md) | 后端**自我声明**的能力集合。                                                                                             |
 | [SearchBackendDescriptor](/api/rx-plugin-search/interfaces/SearchBackendDescriptor.md)     | 单个 adapter 的登记项。                                                                                                  |
 | [SearchEngine](/api/rx-plugin-search/interfaces/SearchEngine.md)                           | 由 `createSearchEngine(...)` 返回的 engine 句柄。                                                                        |
 | [SearchEngineQuery](/api/rx-plugin-search/interfaces/SearchEngineQuery.md)                 | `createSearchEngine().search(...)` 入参。                                                                                |
-| [SearchHandle](/api/rx-plugin-search/interfaces/SearchHandle.md)                           | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchHandle](/api/rx-plugin-search/interfaces/SearchHandle.md)                           | 由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。                                                          |
 | [SearchOptions](/api/rx-plugin-search/interfaces/SearchOptions.md)                         | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
 | [SearchPage](/api/rx-plugin-search/interfaces/SearchPage.md)                               | 单页查询结果 + 是否还有下一页。                                                                                          |
-| [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md)             | `rxDBPluginSearch(options)` 的初始化选项。                                                                               |
+| [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md)             | `aiaoRxPluginSearch(options)` 的初始化选项。                                                                             |
 | [SearchResult](/api/rx-plugin-search/interfaces/SearchResult.md)                           | 单条搜索命中。                                                                                                           |
-| [SearchSourceLike](/api/rx-plugin-search/interfaces/SearchSourceLike.md)                   | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [SearchSourceLike](/api/rx-plugin-search/interfaces/SearchSourceLike.md)                   | 暴露 `search()` 方法的最小数据源形状（`AiaoRx` / `RxCollection`）。                                                      |
 | [SearchStateSnapshot](/api/rx-plugin-search/interfaces/SearchStateSnapshot.md)             | 状态机内部快照（包含所有可观察派生字段）。                                                                               |
 
 ## Type Aliases
@@ -128,12 +128,12 @@ SQLite 家族（`sqlite-wasm` / `sqlite` / `sqliteai`）走 FTS5 外部内容虚
 
 | Variable                                                                                       | Description                                                               |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [aiaoRxPluginSearch](/api/rx-plugin-search/variables/aiaoRxPluginSearch.md)                    | 插件工厂；与 `aiaoRxPluginTrigger` 等同形态。                             |
 | [FULL\_SEARCH\_CAPABILITIES](/api/rx-plugin-search/variables/FULL_SEARCH_CAPABILITIES.md)      | 两套后端当前均已实现全部能力；抽成常量避免各自重复字面量导致漂移。        |
 | [MAX\_CONTAINS\_FALLBACK\_ROWS](/api/rx-plugin-search/variables/MAX_CONTAINS_FALLBACK_ROWS.md) | 超过此源表行数时不执行无索引的 contains fallback。                        |
 | [MAX\_QUERY\_LENGTH](/api/rx-plugin-search/variables/MAX_QUERY_LENGTH.md)                      | 原始查询最大 UTF-16 code unit 数，限制编译和 FTS 表达式的内存增长。       |
 | [MAX\_QUERY\_TOKENS](/api/rx-plugin-search/variables/MAX_QUERY_TOKENS.md)                      | 单次查询最多保留的 token 数，远低于 SQLite bind / expression 硬上限。     |
 | [MAX\_TOKEN\_LENGTH](/api/rx-plugin-search/variables/MAX_TOKEN_LENGTH.md)                      | 单个 token 最大 UTF-16 code unit 数，避免超长 phrase 压垮 FTS tokenizer。 |
-| [rxDBPluginSearch](/api/rx-plugin-search/variables/rxDBPluginSearch.md)                        | 插件工厂；与 `rxDBPluginTrigger` 等同形态。                               |
 | [SEARCH\_BACKEND\_DESCRIPTORS](/api/rx-plugin-search/variables/SEARCH_BACKEND_DESCRIPTORS.md)  | 全部登记项。                                                              |
 | [SEARCHABLE\_PROPERTY\_TYPES](/api/rx-plugin-search/variables/SEARCHABLE_PROPERTY_TYPES.md)    | -                                                                         |
 

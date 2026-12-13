@@ -4,16 +4,16 @@
 function needsPush(metadata, globalSync?): boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L287)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:287](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/sync-type-utils.ts#L287)
 
 检查 repository 是否需要 push
 
 ## Parameters
 
-| Parameter     | Type                                                                                                                        | Description                                                                 |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | 实体元数据                                                                  |
-| `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选）；传实例解析器 `rxdb.entitySync` 时连同实例覆盖一起解析 |
+| Parameter     | Type                                                                                                                        | Description                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                                                  | 实体元数据                                                                |
+| `globalSync?` | \| [`SyncOptions`](/api/rx/type-aliases/SyncOptions.md) \| [`EntitySyncResolver`](/api/rx/interfaces/EntitySyncResolver.md) | 全局同步配置（可选）；传实例解析器 `rx.entitySync` 时连同实例覆盖一起解析 |
 
 ## Returns
 
@@ -37,4 +37,4 @@ needsPush(metadataNone); // false (none)
 公开契约写明「只在本地」。此前返回 `true` 会让私有本地数据进入推送队列（对外泄露），
 而且这类仓库连 remote adapter 都没有，推送本就无从执行。
 
-与 [needsPull](/api/rx/functions/needsPull.md) 一样只看 `syncType`，不看 `RxDBSync.enabled`。
+与 [needsPull](/api/rx/functions/needsPull.md) 一样只看 `syncType`，不看 `AiaoRxSync.enabled`。

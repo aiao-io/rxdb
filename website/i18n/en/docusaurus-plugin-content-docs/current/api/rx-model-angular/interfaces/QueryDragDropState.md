@@ -1,6 +1,6 @@
 # QueryDragDropState
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L18)
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L19)
 
 ## Properties
 
@@ -10,7 +10,19 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 depth?: number;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L23)
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L24)
+
+---
+
+### draggedItemHeight? \{#draggeditemheight\}
+
+```ts
+draggedItemHeight?: number;
+```
+
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L26)
+
+被拖项的高度，供落点占位使用。
 
 ---
 
@@ -20,7 +32,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 draggedItemId: string | null;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L19)
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L20)
 
 ---
 
@@ -30,7 +42,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 dropMode: QueryDropMode | null;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L21)
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L22)
 
 ---
 
@@ -40,7 +52,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 isValidTarget: boolean;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L22)
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L23)
 
 ---
 
@@ -50,4 +62,4 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 targetItemId: string | null;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L20)
+Defined in: [packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L21)

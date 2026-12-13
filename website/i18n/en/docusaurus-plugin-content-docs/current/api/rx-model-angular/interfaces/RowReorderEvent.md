@@ -1,6 +1,6 @@
 # RowReorderEvent
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:46
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:47
 
 行重排事件
 
@@ -12,6 +12,6 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:46
 orderedIds: string[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:48
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:49
 
 重排后的行 ID 顺序列表

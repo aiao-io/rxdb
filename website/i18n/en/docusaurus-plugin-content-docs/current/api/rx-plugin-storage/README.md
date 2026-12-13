@@ -47,7 +47,7 @@ interface StorageFileMeta {
 ## 公开 API
 
 ```ts
-interface RxDBStoragePluginOptions {
+interface AiaoRxStoragePluginOptions {
   rootDir?: string;
   previewLimitBytes?: number;
   /** 文件系统后端工厂；省略即 OPFS。 */
@@ -69,7 +69,7 @@ interface RenameOptions {
   overwrite?: boolean;
 }
 
-class RxdbFileStorage {
+class AiaoRxFileStorage {
   readonly activeObjectUrlCount: number;
 
   init(): Promise<void>;
@@ -154,21 +154,21 @@ type StorageBackendErrorCode =
 ## 使用方式
 
 ```ts
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 
-rxdb.use(rxDBPluginStorage, {
+rx.use(aiaoRxPluginStorage, {
   rootDir: 'files',
   previewLimitBytes: 50 * 1024 * 1024
 });
 
-await rxdb.storage.init();
+await rx.storage.init();
 
-const meta = await rxdb.storage.upload(file, {
+const meta = await rx.storage.upload(file, {
   path: '/avatars',
   overwrite: true
 });
 
-const preview = await rxdb.storage.preview(meta.id);
+const preview = await rx.storage.preview(meta.id);
 try {
   image.src = preview.url;
 } finally {
@@ -179,7 +179,7 @@ try {
 远程缓存：
 
 ```ts
-const blob = await rxdb.storage.fetch('images/avatar.png', {
+const blob = await rx.storage.fetch('images/avatar.png', {
   url: 'https://static.example.com/avatar.png',
   signal: abortController.signal
 });
@@ -188,10 +188,10 @@ const blob = await rxdb.storage.fetch('images/avatar.png', {
 ## 桌面后端（Electron）
 
 ```ts
-import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { aiaoRxPluginStorage } from '@aiao/rx-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
-rxdb.use(rxDBPluginStorage, {
+rx.use(aiaoRxPluginStorage, {
   rootDir: 'files',
   filesystem: createDesktopStorageFilesystem()
 });
@@ -211,7 +211,7 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 运行要求
 
-- `rxdb.config.sync.local.adapter` 必须存在，元数据必须落到本地适配器。
+- `rx.config.sync.local.adapter` 必须存在，元数据必须落到本地适配器。
 - 浏览器后端要求运行环境支持 `navigator.storage.getDirectory()`；桌面后端要求 preload 注入的 host 桥接可用。
 - `showSaveFilePicker` 可用时 `download()` 使用文件选择器；否则回退到临时 `<a download>`。
 - `watch()` 监听本插件触发的元数据变化，不监视其他代码绕过插件直接改动文件的行为。
@@ -261,7 +261,7 @@ pnpm  nx run rx-plugin-storage:build
 
 ## Fileoverview
 
-RxDB Storage 插件
+AiaoRx Storage 插件
 文件存储插件，基于 Origin Private File System (OPFS) 提供文件存储能力
 
 主要功能：
@@ -273,58 +273,58 @@ RxDB Storage 插件
 
 ## Classes
 
-| Class                                                                                          | Description                                                                                                                     |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [ObjectUrlRegistry](/api/rx-plugin-storage/classes/ObjectUrlRegistry.md)                       | 统一管理对象 URL 的创建与回收。                                                                                                 |
-| [OpfsStorageFilesystem](/api/rx-plugin-storage/classes/OpfsStorageFilesystem.md)               | 把文件内容写进浏览器 OPFS 的默认后端。                                                                                          |
-| [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md)                           | 用 [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md) 保存文件、用 RxDB 保存 metadata 的文件存储服务。 |
-| [RxDBPluginStorage](/api/rx-plugin-storage/classes/RxDBPluginStorage.md)                       | 把 [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md) 安装到单个 RxDB 实例的插件生命周期对象。                |
-| [StorageBackendError](/api/rx-plugin-storage/classes/StorageBackendError.md)                   | 文件后端或桌面 host 侧的失败。                                                                                                  |
-| [StorageConflictError](/api/rx-plugin-storage/classes/StorageConflictError.md)                 | 写操作命中已存在目标且未允许 overwrite 时抛出。                                                                                 |
-| [StorageDestroyedError](/api/rx-plugin-storage/classes/StorageDestroyedError.md)               | 在 storage service 已进入销毁流程后调用公开 API 时抛出。                                                                        |
-| [StorageFetchError](/api/rx-plugin-storage/classes/StorageFetchError.md)                       | 远程请求成功送达但返回非 2xx 时抛出。                                                                                           |
-| [StorageFetchUrlConflictError](/api/rx-plugin-storage/classes/StorageFetchUrlConflictError.md) | 同一 `opfsPath` 上已有一个**指向别的 URL** 的 fetch 正在进行。                                                                  |
-| [StorageFileMeta](/api/rx-plugin-storage/classes/StorageFileMeta.md)                           | OPFS 文件对应的持久化 metadata 实体。                                                                                           |
-| [StorageInvalidPathError](/api/rx-plugin-storage/classes/StorageInvalidPathError.md)           | 路径不是本次操作的合法目标时抛出。                                                                                              |
-| [StorageMimeTypeMissingError](/api/rx-plugin-storage/classes/StorageMimeTypeMissingError.md)   | HTTP 响应成功但既未传 `options.mimeType` 也无 `Content-Type` 响应头时抛出。                                                     |
-| [StorageOfflineError](/api/rx-plugin-storage/classes/StorageOfflineError.md)                   | 远程资源不可达时抛出。                                                                                                          |
-| [StoragePreviewLimitError](/api/rx-plugin-storage/classes/StoragePreviewLimitError.md)         | 文件超过预览字节上限时抛出。                                                                                                    |
-| [StorageUnavailableError](/api/rx-plugin-storage/classes/StorageUnavailableError.md)           | 当前环境或 RxDB 配置无法提供 storage 依赖时抛出。                                                                               |
+| Class                                                                                          | Description                                                                                                                       |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [AiaoRxFileStorage](/api/rx-plugin-storage/classes/AiaoRxFileStorage.md)                       | 用 [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md) 保存文件、用 AiaoRx 保存 metadata 的文件存储服务。 |
+| [AiaoRxPluginStorage](/api/rx-plugin-storage/classes/AiaoRxPluginStorage.md)                   | 把 [AiaoRxFileStorage](/api/rx-plugin-storage/classes/AiaoRxFileStorage.md) 安装到单个 AiaoRx 实例的插件生命周期对象。            |
+| [ObjectUrlRegistry](/api/rx-plugin-storage/classes/ObjectUrlRegistry.md)                       | 统一管理对象 URL 的创建与回收。                                                                                                   |
+| [OpfsStorageFilesystem](/api/rx-plugin-storage/classes/OpfsStorageFilesystem.md)               | 把文件内容写进浏览器 OPFS 的默认后端。                                                                                            |
+| [StorageBackendError](/api/rx-plugin-storage/classes/StorageBackendError.md)                   | 文件后端或桌面 host 侧的失败。                                                                                                    |
+| [StorageConflictError](/api/rx-plugin-storage/classes/StorageConflictError.md)                 | 写操作命中已存在目标且未允许 overwrite 时抛出。                                                                                   |
+| [StorageDestroyedError](/api/rx-plugin-storage/classes/StorageDestroyedError.md)               | 在 storage service 已进入销毁流程后调用公开 API 时抛出。                                                                          |
+| [StorageFetchError](/api/rx-plugin-storage/classes/StorageFetchError.md)                       | 远程请求成功送达但返回非 2xx 时抛出。                                                                                             |
+| [StorageFetchUrlConflictError](/api/rx-plugin-storage/classes/StorageFetchUrlConflictError.md) | 同一 `opfsPath` 上已有一个**指向别的 URL** 的 fetch 正在进行。                                                                    |
+| [StorageFileMeta](/api/rx-plugin-storage/classes/StorageFileMeta.md)                           | OPFS 文件对应的持久化 metadata 实体。                                                                                             |
+| [StorageInvalidPathError](/api/rx-plugin-storage/classes/StorageInvalidPathError.md)           | 路径不是本次操作的合法目标时抛出。                                                                                                |
+| [StorageMimeTypeMissingError](/api/rx-plugin-storage/classes/StorageMimeTypeMissingError.md)   | HTTP 响应成功但既未传 `options.mimeType` 也无 `Content-Type` 响应头时抛出。                                                       |
+| [StorageOfflineError](/api/rx-plugin-storage/classes/StorageOfflineError.md)                   | 远程资源不可达时抛出。                                                                                                            |
+| [StoragePreviewLimitError](/api/rx-plugin-storage/classes/StoragePreviewLimitError.md)         | 文件超过预览字节上限时抛出。                                                                                                      |
+| [StorageUnavailableError](/api/rx-plugin-storage/classes/StorageUnavailableError.md)           | 当前环境或 AiaoRx 配置无法提供 storage 依赖时抛出。                                                                               |
 
 ## Interfaces
 
-| Interface                                                                                 | Description                                                |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [CreateDirectoryOptions](/api/rx-plugin-storage/interfaces/CreateDirectoryOptions.md)     | 目录创建选项。                                             |
-| [DownloadOptions](/api/rx-plugin-storage/interfaces/DownloadOptions.md)                   | 文件下载选项。                                             |
-| [FetchRemoteOptions](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md)             | 远程拉取选项。                                             |
-| [ListOptions](/api/rx-plugin-storage/interfaces/ListOptions.md)                           | metadata 列表查询选项。                                    |
-| [RenameOptions](/api/rx-plugin-storage/interfaces/RenameOptions.md)                       | 文件或目录重命名选项。                                     |
-| [RxDBStoragePluginOptions](/api/rx-plugin-storage/interfaces/RxDBStoragePluginOptions.md) | Storage 插件安装选项。                                     |
-| [StorageDirectoryEntry](/api/rx-plugin-storage/interfaces/StorageDirectoryEntry.md)       | 浏览目录时返回的子目录条目。                               |
-| [StorageFileEntry](/api/rx-plugin-storage/interfaces/StorageFileEntry.md)                 | 浏览目录时返回的文件条目。                                 |
-| [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md)               | 存储插件依赖的最小文件系统能力集合。                       |
-| [StorageFilesystemContext](/api/rx-plugin-storage/interfaces/StorageFilesystemContext.md) | 创建后端实例时可见的宿主信息。                             |
-| [StorageFilesystemEntry](/api/rx-plugin-storage/interfaces/StorageFilesystemEntry.md)     | 目录条目：只暴露服务层用得到的名称与类型，不泄漏底层句柄。 |
-| [StorageFileWriter](/api/rx-plugin-storage/interfaces/StorageFileWriter.md)               | 单个文件的写入句柄。                                       |
-| [StoragePreviewResult](/api/rx-plugin-storage/interfaces/StoragePreviewResult.md)         | 可显式释放的文件预览结果。                                 |
-| [UploadOptions](/api/rx-plugin-storage/interfaces/UploadOptions.md)                       | 文件上传选项。                                             |
+| Interface                                                                                     | Description                                                |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [AiaoRxStoragePluginOptions](/api/rx-plugin-storage/interfaces/AiaoRxStoragePluginOptions.md) | Storage 插件安装选项。                                     |
+| [CreateDirectoryOptions](/api/rx-plugin-storage/interfaces/CreateDirectoryOptions.md)         | 目录创建选项。                                             |
+| [DownloadOptions](/api/rx-plugin-storage/interfaces/DownloadOptions.md)                       | 文件下载选项。                                             |
+| [FetchRemoteOptions](/api/rx-plugin-storage/interfaces/FetchRemoteOptions.md)                 | 远程拉取选项。                                             |
+| [ListOptions](/api/rx-plugin-storage/interfaces/ListOptions.md)                               | metadata 列表查询选项。                                    |
+| [RenameOptions](/api/rx-plugin-storage/interfaces/RenameOptions.md)                           | 文件或目录重命名选项。                                     |
+| [StorageDirectoryEntry](/api/rx-plugin-storage/interfaces/StorageDirectoryEntry.md)           | 浏览目录时返回的子目录条目。                               |
+| [StorageFileEntry](/api/rx-plugin-storage/interfaces/StorageFileEntry.md)                     | 浏览目录时返回的文件条目。                                 |
+| [StorageFilesystem](/api/rx-plugin-storage/interfaces/StorageFilesystem.md)                   | 存储插件依赖的最小文件系统能力集合。                       |
+| [StorageFilesystemContext](/api/rx-plugin-storage/interfaces/StorageFilesystemContext.md)     | 创建后端实例时可见的宿主信息。                             |
+| [StorageFilesystemEntry](/api/rx-plugin-storage/interfaces/StorageFilesystemEntry.md)         | 目录条目：只暴露服务层用得到的名称与类型，不泄漏底层句柄。 |
+| [StorageFileWriter](/api/rx-plugin-storage/interfaces/StorageFileWriter.md)                   | 单个文件的写入句柄。                                       |
+| [StoragePreviewResult](/api/rx-plugin-storage/interfaces/StoragePreviewResult.md)             | 可显式释放的文件预览结果。                                 |
+| [UploadOptions](/api/rx-plugin-storage/interfaces/UploadOptions.md)                           | 文件上传选项。                                             |
 
 ## Type Aliases
 
-| Type Alias                                                                                  | Description                                                                                                         |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [StorageBackendErrorCode](/api/rx-plugin-storage/type-aliases/StorageBackendErrorCode.md)   | 后端（含桌面 host）失败的稳定判别码。                                                                               |
-| [StorageBrowserEntry](/api/rx-plugin-storage/type-aliases/StorageBrowserEntry.md)           | [RxdbFileStorage.listEntries](/api/rx-plugin-storage/classes/RxdbFileStorage.md#listentries) 返回的目录或文件条目。 |
-| [StorageFilesystemFactory](/api/rx-plugin-storage/type-aliases/StorageFilesystemFactory.md) | 按存储根目录创建后端实例的工厂。                                                                                    |
+| Type Alias                                                                                  | Description                                                                                                             |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [StorageBackendErrorCode](/api/rx-plugin-storage/type-aliases/StorageBackendErrorCode.md)   | 后端（含桌面 host）失败的稳定判别码。                                                                                   |
+| [StorageBrowserEntry](/api/rx-plugin-storage/type-aliases/StorageBrowserEntry.md)           | [AiaoRxFileStorage.listEntries](/api/rx-plugin-storage/classes/AiaoRxFileStorage.md#listentries) 返回的目录或文件条目。 |
+| [StorageFilesystemFactory](/api/rx-plugin-storage/type-aliases/StorageFilesystemFactory.md) | 按存储根目录创建后端实例的工厂。                                                                                        |
 
 ## Variables
 
 | Variable                                                                                       | Description                                                                                                                           |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [aiaoRxPluginStorage](/api/rx-plugin-storage/variables/aiaoRxPluginStorage.md)                 | AiaoRx Storage 插件工厂。                                                                                                             |
 | [createOpfsStorageFilesystem](/api/rx-plugin-storage/variables/createOpfsStorageFilesystem.md) | 创建 OPFS 后端；这是 storage 插件的默认 [StorageFilesystemFactory](/api/rx-plugin-storage/type-aliases/StorageFilesystemFactory.md)。 |
-| [rxDBPluginStorage](/api/rx-plugin-storage/variables/rxDBPluginStorage.md)                     | RxDB Storage 插件工厂。                                                                                                               |
-| [rxdbStorage](/api/rx-plugin-storage/variables/rxdbStorage.md)                                 | [rxDBPluginStorage](/api/rx-plugin-storage/variables/rxDBPluginStorage.md) 的兼容别名。                                               |
+| [rxStorage](/api/rx-plugin-storage/variables/rxStorage.md)                                     | [aiaoRxPluginStorage](/api/rx-plugin-storage/variables/aiaoRxPluginStorage.md) 的兼容别名。                                           |
 
 ## Functions
 

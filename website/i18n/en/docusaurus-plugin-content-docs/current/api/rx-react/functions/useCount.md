@@ -1,10 +1,10 @@
 # useCount()
 
 ```ts
-function useCount<T>(EntityType, options): RxDBResource<number>;
+function useCount<T>(EntityType, options): AiaoRxResource<number>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:266](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L266)
+Defined in: [packages/rx-react/src/hooks.ts:266](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L266)
 
 统计匹配实体数量。
 
@@ -23,6 +23,6 @@ Defined in: [rx-react/src/hooks.ts:266](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`number`&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;`number`&gt;
 
 以 `0` 为初值的数量资源。

@@ -1,8 +1,8 @@
 # MiniProgramRuntimeCapability
 
-Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L12)
+Defined in: [packages/rx-adapter-miniprogram/src/runtime-capabilities.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L12)
 
-小程序运行 RxDB 所需的一项能力。
+小程序运行 AiaoRx 所需的一项能力。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:12](https://gith
 readonly available: boolean;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L14)
+Defined in: [packages/rx-adapter-miniprogram/src/runtime-capabilities.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L14)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:14](https://gith
 readonly name: string;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L13)
+Defined in: [packages/rx-adapter-miniprogram/src/runtime-capabilities.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L13)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:13](https://gith
 readonly source?: MiniProgramRuntimeSource;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L15)
+Defined in: [packages/rx-adapter-miniprogram/src/runtime-capabilities.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L15)

@@ -1,6 +1,6 @@
 # CompiledExclusionColumn
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L80)
+Defined in: [packages/rx/src/entity/exclusion-constraint.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/exclusion-constraint.ts#L80)
 
 编译后的一列：属性名与物理列名。
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:80](https://github.com/aiao-i
 column: string;
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L84)
+Defined in: [packages/rx/src/entity/exclusion-constraint.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/exclusion-constraint.ts#L84)
 
 物理列名。
 
@@ -24,6 +24,6 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:84](https://github.com/aiao-i
 field: string;
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/exclusion-constraint.ts#L82)
+Defined in: [packages/rx/src/entity/exclusion-constraint.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/exclusion-constraint.ts#L82)
 
 声明里的字段名（属性名或关系外键名）。

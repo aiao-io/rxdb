@@ -1,6 +1,6 @@
 # WorktreeOpenOptions
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L73)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L73)
 
 [WorktreeManager.open](/api/rx-plugin-working-tree/classes/WorktreeManager.md#open) 的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:73](https:/
 readonly owner?: WorktreeOwner;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L81)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L81)
 
 归属，缺省 `session`。
 

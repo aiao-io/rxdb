@@ -1,6 +1,6 @@
 # BoardMoveService
 
-Defined in: [rx-plugin-board/src/move-service.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/move-service.ts#L21)
+Defined in: [packages/rx-plugin-board/src/move-service.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/move-service.ts#L21)
 
 移动服务（US-535）：跨列移动 / 同列改序 / 拖列。
 
@@ -18,19 +18,19 @@ Defined in: [rx-plugin-board/src/move-service.ts:21](https://github.com/aiao-io/
 
 ```ts
 new BoardMoveService(
-   rxdb,
+   rx,
    ctx,
    notifier
 ): BoardMoveService;
 ```
 
-Defined in: [rx-plugin-board/src/move-service.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/move-service.ts#L22)
+Defined in: [packages/rx-plugin-board/src/move-service.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/move-service.ts#L22)
 
 #### Parameters
 
 | Parameter  | Type                                                                            |
 | ---------- | ------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `rx`       | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                           |
 | `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 | `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-board/src/move-service.ts:22](https://github.com/aiao-io/
 moveColumn(columnId, target): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/move-service.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/move-service.ts#L54)
+Defined in: [packages/rx-plugin-board/src/move-service.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/move-service.ts#L54)
 
 拖列：板内列序重排（`boardId` 分组排序域）。
 
@@ -71,7 +71,7 @@ Defined in: [rx-plugin-board/src/move-service.ts:54](https://github.com/aiao-io/
 moveTask(taskId, target): Promise<void>;
 ```
 
-Defined in: [rx-plugin-board/src/move-service.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/move-service.ts#L29)
+Defined in: [packages/rx-plugin-board/src/move-service.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/move-service.ts#L29)
 
 单卡移动：目标来自 [resolveCardDrop](/api/rx-plugin-board/functions/resolveCardDrop.md) 的同一份换算表。
 

@@ -4,7 +4,7 @@
 function isNil(value): value is null | undefined;
 ```
 
-Defined in: [utils/src/types/isNil.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/isNil.ts#L20)
+Defined in: [packages/utils/src/types/isNil.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isNil.ts#L20)
 
 检查值是否为null或undefined
 使用严格相等（===）进行比较

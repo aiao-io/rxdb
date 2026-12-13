@@ -5,13 +5,15 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function linkSourceLocations(content, blobBase, trackedPaths) {
-  return content.replace(/^Defined in: (.+):(\d+)$/gm, (location, path, line) => {
-    const repositoryPath = path.replaceAll('\\_', '_');
-    if (!trackedPaths.has(repositoryPath)) return location;
-    const display = path.replace(/^packages\//, '');
-    const urlPath = repositoryPath.split('/').map(encodeURIComponent).join('/');
-    return `Defined in: [${display}:${line}](${blobBase}${urlPath}#L${line})`;
-  });
+  return content
+    .replace(/^Defined in: (.+):(\d+)$/gm, (location, path, line) => {
+      const repositoryPath = path.replaceAll('\\_', '_');
+      if (!trackedPaths.has(repositoryPath)) return location;
+      const display = path.replace(/^packages\//, '');
+      const urlPath = repositoryPath.split('/').map(encodeURIComponent).join('/');
+      return `Defined in: [${display}:${line}](${blobBase}${urlPath}#L${line})`;
+    })
+    .replace(/[ \t]+$/gm, '');
 }
 
 function syncEnglishApiTree() {

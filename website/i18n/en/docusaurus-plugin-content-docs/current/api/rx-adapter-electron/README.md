@@ -142,22 +142,22 @@ contextBridge.exposeInMainWorld('__aiaoRxdbDesktopHost__', {
 ### 3. renderer：像用别的适配器一样用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { ELECTRON_ADAPTER_NAME, AiaoRxAdapterElectron } from '@aiao/rx-adapter-electron';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'demo',
   entities: [],
   sync: `{ type: SyncType.None, local: { adapter: ELECTRON_ADAPTER_NAME } }`
 });
 
 // 不传 transport：适配器自己去全局键上找 preload 暴露的桥接。
-rxdb.adapter(ELECTRON_ADAPTER_NAME, async database => new RxDBAdapterElectron(database));
-rxdb.init();
-await rxdb.connect(ELECTRON_ADAPTER_NAME);
+rx.adapter(ELECTRON_ADAPTER_NAME, async database => new AiaoRxAdapterElectron(database));
+rx.init();
+await rx.connect(ELECTRON_ADAPTER_NAME);
 
 // 组件/窗口销毁时把连接交还给 host，否则会话要等到窗口 'destroyed' 才回收。
-await rxdb.disconnectAll();
+await rx.disconnectAll();
 ```
 
 ### 换成 PGlite
@@ -165,15 +165,15 @@ await rxdb.disconnectAll();
 renderer 侧只换两个名字，其余逐字相同——传输层、preload、错误契约三者两族共用：
 
 ```typescript
-import { ELECTRON_PGLITE_ADAPTER_NAME, RxDBAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
+import { ELECTRON_PGLITE_ADAPTER_NAME, AiaoRxAdapterElectronPGlite } from '@aiao/rx-adapter-electron/pglite';
 
-rxdb.adapter(
+rx.adapter(
   ELECTRON_PGLITE_ADAPTER_NAME,
-  async database => new RxDBAdapterElectronPGlite(database, { dataDirectoryName: 'demo-pgdata' })
+  async database => new AiaoRxAdapterElectronPGlite(database, { dataDirectoryName: 'demo-pgdata' })
 );
 ```
 
-特权侧则换成 `createElectronPgliteHost`（来自 `/pglite-host`），并按上面「PGlite host 不要放在主线程」放进 worker。两个适配器可以在同一个 `RxDB` 实例上同时注册——名字不同，协议也不同。
+特权侧则换成 `createElectronPgliteHost`（来自 `/pglite-host`），并按上面「PGlite host 不要放在主线程」放进 worker。两个适配器可以在同一个 `AiaoRx` 实例上同时注册——名字不同，协议也不同。
 
 #### 共用一条 IPC 通道时的分派
 
@@ -201,7 +201,7 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 
 `databaseName` 是**应用作用域内的逻辑名**。renderer 无从得知、也不需要得知物理根目录。
 
-省略时按 `${rxdb.config.dbName}.sqlite3` 推导；PGlite 侧的对应项是 `dataDirectoryName`，省略时按 `${rxdb.config.dbName}-pgdata` 推导（落盘的是 initdb 生成的**目录树**而不是单个文件，用 `.db` 之类的文件后缀命名只会误导运维）。只有接管一个已存在的库、或多个 AiaoRX 实例共用同一个文件时才需要显式指定。
+省略时按 `${rx.config.dbName}.sqlite3` 推导；PGlite 侧的对应项是 `dataDirectoryName`，省略时按 `${rx.config.dbName}-pgdata` 推导（落盘的是 initdb 生成的**目录树**而不是单个文件，用 `.db` 之类的文件后缀命名只会误导运维）。只有接管一个已存在的库、或多个 AiaoRX 实例共用同一个文件时才需要显式指定。
 
 允许集是白名单 `/^[A-Za-z0-9][A-Za-z0-9._@-]*$/`（≤ 128 字符）而非黑名单：字符集里没有 `/`、`\`、`:`，也不允许以 `.` 开头，于是 `..`、绝对路径、盘符、`~` 展开、URL scheme 全部落在集合外，不需要逐一枚举攻击形态。违反时抛 `invalid_database_name`。
 
@@ -246,11 +246,11 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 
 `transaction_not_found` / `transaction_unavailable` 只出现在 PGlite 路径上：PGlite 的事务靠显式事务 ID 串联多次 IPC，SQLite 侧没有这个概念。`transaction_unavailable` 的超时预算由 `DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS` 给出，上限是 `DESKTOP_PGLITE_MAX_BEGIN_TIMEOUT_MS`。
 
-最后五个码来自 PGlite host 的备份与恢复（US-217），同样只出现在 PGlite 路径上；其中 `restore_in_progress` 也会落到恢复期间同一 host 上的连接尝试。备份、恢复与清理本身不会把它们原样抛给调用方，而是归一成 `RxDBBackupError`，对照见「备份与恢复 → PGlite」。
+最后五个码来自 PGlite host 的备份与恢复（US-217），同样只出现在 PGlite 路径上；其中 `restore_in_progress` 也会落到恢复期间同一 host 上的连接尝试。备份、恢复与清理本身不会把它们原样抛给调用方，而是归一成 `AiaoRxBackupError`，对照见「备份与恢复 → PGlite」。
 
 错误码是**契约的一部分**：新增只能追加，不得复用或改写既有含义。
 
-`RxDBAdapterDesktopError` 这个类跨不过结构化克隆，host 侧的错误以 `{ kind: 'error', code, message }` 回到 renderer，由适配器按契约重新抛成 `RxDBAdapterDesktopError`——调用方写的仍是普通 `try/catch`，感觉不到中间隔着一条 IPC。不在契约内的 `code` 一律按 `protocol_violation` 处理，不会被当成错误码原样上抛。
+`AiaoRxAdapterDesktopError` 这个类跨不过结构化克隆，host 侧的错误以 `{ kind: 'error', code, message }` 回到 renderer，由适配器按契约重新抛成 `AiaoRxAdapterDesktopError`——调用方写的仍是普通 `try/catch`，感觉不到中间隔着一条 IPC。不在契约内的 `code` 一律按 `protocol_violation` 处理，不会被当成错误码原样上抛。
 
 ## 多窗口与事务
 
@@ -292,7 +292,7 @@ PGlite 的 WASM 在**调用线程上同步**跑完整条查询：实测一条 2 
 
 ## 备份与恢复
 
-两族都能把整个库写成一份 `.rx-backup` 归档流，再恢复进一个**空的、未连接的**目标。两端都逐块流式处理，不会把整个库读进内存；兼容性在写入目标的第一个字节之前判定；失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支，`isRxDBBackupError()` 可做类型收窄），不会报告成功。
+两族都能把整个库写成一份 `.rx-backup` 归档流，再恢复进一个**空的、未连接的**目标。两端都逐块流式处理，不会把整个库读进内存；兼容性在写入目标的第一个字节之前判定；失败一律抛可判别的 `AiaoRxBackupError`（按 `error.code` 分支，`isAiaoRxBackupError()` 可做类型收窄），不会报告成功。
 
 > **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rx-plugin-storage/desktop` 放在文件宿主根目录里的文件须另行备份与恢复。
 
@@ -315,7 +315,7 @@ PGlite 的 WASM 在**调用线程上同步**跑完整条查询：实测一条 2 
 
 ```typescript
 // 备份：sink 由宿主应用提供
-const adapter = await rxdb.getAdapter(ELECTRON_ADAPTER_NAME);
+const adapter = await rx.getAdapter(ELECTRON_ADAPTER_NAME);
 const result = await adapter.backup(sink);
 
 // 恢复：target 已注册 adapter，但尚未 connect
@@ -356,7 +356,7 @@ renderer 侧的备份在 adapter 上；恢复目标还没连接，没有 adapter
 ```typescript
 import {
   ELECTRON_PGLITE_ADAPTER_NAME,
-  RxDBAdapterElectronPGlite,
+  AiaoRxAdapterElectronPGlite,
   restoreElectronPGliteDatabase
 } from '@aiao/rx-adapter-electron/pglite';
 
@@ -364,9 +364,9 @@ import {
 const result = await adapter.backup(sink);
 
 // 恢复：options 必须与之后连接时交给 adapter 的完全相同，数据目录名、传输层都按它判定
-const restoreTarget = { rxdb: target, options: { dataDirectoryName: 'restored-pgdata' } };
+const restoreTarget = { rx: target, options: { dataDirectoryName: 'restored-pgdata' } };
 await restoreElectronPGliteDatabase(source, restoreTarget);
-target.adapter(ELECTRON_PGLITE_ADAPTER_NAME, async db => new RxDBAdapterElectronPGlite(db, restoreTarget.options));
+target.adapter(ELECTRON_PGLITE_ADAPTER_NAME, async db => new AiaoRxAdapterElectronPGlite(db, restoreTarget.options));
 await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 ```
 
@@ -378,7 +378,7 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 - **先校验后写入**：adapter、PostgreSQL 大版本、扩展（目标 host 必须全部提供）、系统表与变更编码版本、实体结构指纹、加密认证域全部在写入之前判定（`incompatible_archive` / `auth_domain_mismatch`）。host 与 renderer 的线协议版本不一致时，在触碰目标之前报 `unsupported_combination`（`details.field` 为 `protocolVersion`）。
 - **中断**：host 在写入第一个文件之前持久化一个未完成标记，完整性核对、启动校验与逐一 fsync 都通过后才删除它。窗口或进程在恢复中途退出后，连接与再次恢复都报 `restore_incomplete`，用 `cleanupIncompleteElectronPGliteRestore(target)` 清理后即可重新恢复；清理失败时报 `cleanup_pending`。清理只删带标记的目录，一个正常的库永远不会被它删掉。
 - **加密库**：加解密在 renderer 里做，host 只经手密文。归档里只有密文与 keyring 元数据，不含口令与密钥；恢复后的库保持锁定，用原口令 `unlock()`。
-- **错误**：host 的桌面错误码不会漏到调用方手里，一律归一成 `RxDBBackupError`，原始错误在 `cause`：`database_busy` → `target_busy`；`restore_in_progress` / `restore_incomplete` / `target_not_empty` / `cleanup_pending` → 同名码（这四个连同 `target_busy` 说的都是目录此刻的状态，`details.field` 为 `dataDirectoryName`）；`protocol_violation` → `unsupported_combination`（`details.field` 为 `protocolVersion`）；`unsupported_operation` / `unsupported_runtime_engine` / `invalid_database_name` → `unsupported_combination`；`disk_full` → `storage_full`；`transaction_unavailable` → `lock_timeout`；`session_closed` → `invalid_state`；`database_corrupted` 在恢复时是 `corrupt_archive`，在备份时是 `io_error`；其余一律 `io_error`。
+- **错误**：host 的桌面错误码不会漏到调用方手里，一律归一成 `AiaoRxBackupError`，原始错误在 `cause`：`database_busy` → `target_busy`；`restore_in_progress` / `restore_incomplete` / `target_not_empty` / `cleanup_pending` → 同名码（这四个连同 `target_busy` 说的都是目录此刻的状态，`details.field` 为 `dataDirectoryName`）；`protocol_violation` → `unsupported_combination`（`details.field` 为 `protocolVersion`）；`unsupported_operation` / `unsupported_runtime_engine` / `invalid_database_name` → `unsupported_combination`；`disk_full` → `storage_full`；`transaction_unavailable` → `lock_timeout`；`session_closed` → `invalid_state`；`database_corrupted` 在恢复时是 `corrupt_archive`，在备份时是 `io_error`；其余一律 `io_error`。
 
 ### 输出流报「磁盘满」
 
@@ -408,11 +408,11 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## Classes
 
-| Class                                                                                  | Description                                                |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [DesktopSqliteClient](/api/rx-adapter-electron/classes/DesktopSqliteClient.md)         | 通过桌面 host 访问本地 SQLite 文件的客户端。               |
-| [RxDBAdapterDesktopError](/api/rx-adapter-electron/classes/RxDBAdapterDesktopError.md) | 桌面适配器错误。                                           |
-| [RxDBAdapterElectron](/api/rx-adapter-electron/classes/RxDBAdapterElectron.md)         | 把 RxDB 接到 Electron 应用私有目录里的真实 SQLite 文件上。 |
+| Class                                                                                      | Description                                                  |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| [AiaoRxAdapterDesktopError](/api/rx-adapter-electron/classes/AiaoRxAdapterDesktopError.md) | 桌面适配器错误。                                             |
+| [AiaoRxAdapterElectron](/api/rx-adapter-electron/classes/AiaoRxAdapterElectron.md)         | 把 AiaoRx 接到 Electron 应用私有目录里的真实 SQLite 文件上。 |
+| [DesktopSqliteClient](/api/rx-adapter-electron/classes/DesktopSqliteClient.md)             | 通过桌面 host 访问本地 SQLite 文件的客户端。                 |
 
 ## Interfaces
 
@@ -438,28 +438,28 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## Type Aliases
 
-| Type Alias                                                                                          | Description                                       |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [DesktopHostFileLockMode](/api/rx-adapter-electron/type-aliases/DesktopHostFileLockMode.md)         | 锁模式，与 Web Locks 的同名取值一致。             |
-| [DesktopHostFileRequest](/api/rx-adapter-electron/type-aliases/DesktopHostFileRequest.md)           | renderer 可以发给文件 host 的全部请求。           |
-| [DesktopHostFileResponse](/api/rx-adapter-electron/type-aliases/DesktopHostFileResponse.md)         | host 对一次文件请求的应答，失败同样走正常返回值。 |
-| [DesktopHostRequest](/api/rx-adapter-electron/type-aliases/DesktopHostRequest.md)                   | renderer 可以发给 host 的全部请求。               |
-| [DesktopHostResponse](/api/rx-adapter-electron/type-aliases/DesktopHostResponse.md)                 | host 对一次请求的应答。                           |
-| [DesktopStorage](/api/rx-adapter-electron/type-aliases/DesktopStorage.md)                           | 桌面存储配置的可辨识联合，按 `engine` 区分。      |
-| [RxDBAdapterDesktopErrorCode](/api/rx-adapter-electron/type-aliases/RxDBAdapterDesktopErrorCode.md) | 桌面适配器对外承诺的稳定错误码。                  |
+| Type Alias                                                                                              | Description                                       |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [AiaoRxAdapterDesktopErrorCode](/api/rx-adapter-electron/type-aliases/AiaoRxAdapterDesktopErrorCode.md) | 桌面适配器对外承诺的稳定错误码。                  |
+| [DesktopHostFileLockMode](/api/rx-adapter-electron/type-aliases/DesktopHostFileLockMode.md)             | 锁模式，与 Web Locks 的同名取值一致。             |
+| [DesktopHostFileRequest](/api/rx-adapter-electron/type-aliases/DesktopHostFileRequest.md)               | renderer 可以发给文件 host 的全部请求。           |
+| [DesktopHostFileResponse](/api/rx-adapter-electron/type-aliases/DesktopHostFileResponse.md)             | host 对一次文件请求的应答，失败同样走正常返回值。 |
+| [DesktopHostRequest](/api/rx-adapter-electron/type-aliases/DesktopHostRequest.md)                       | renderer 可以发给 host 的全部请求。               |
+| [DesktopHostResponse](/api/rx-adapter-electron/type-aliases/DesktopHostResponse.md)                     | host 对一次请求的应答。                           |
+| [DesktopStorage](/api/rx-adapter-electron/type-aliases/DesktopStorage.md)                               | 桌面存储配置的可辨识联合，按 `engine` 区分。      |
 
 ## Variables
 
 | Variable                                                                                                          | Description                                             |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| [DESKTOP\_DEFAULT\_DATABASE\_SUFFIX](/api/rx-adapter-electron/variables/DESKTOP_DEFAULT_DATABASE_SUFFIX.md)       | 由 RxDB 数据库名推导逻辑文件名时补的后缀。              |
+| [DESKTOP\_DEFAULT\_DATABASE\_SUFFIX](/api/rx-adapter-electron/variables/DESKTOP_DEFAULT_DATABASE_SUFFIX.md)       | 由 AiaoRx 数据库名推导逻辑文件名时补的后缀。            |
 | [DESKTOP\_HOST\_MAX\_BINDINGS](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_BINDINGS.md)                   | 单条请求允许的绑定参数个数上限。                        |
 | [DESKTOP\_HOST\_MAX\_BLOB\_BYTES](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_BLOB_BYTES.md)              | 单个 blob 绑定参数的字节上限。                          |
 | [DESKTOP\_HOST\_MAX\_FILE\_CHUNK\_BYTES](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_FILE_CHUNK_BYTES.md) | 单帧文件读写的字节上限。                                |
 | [DESKTOP\_HOST\_MAX\_SQL\_LENGTH](/api/rx-adapter-electron/variables/DESKTOP_HOST_MAX_SQL_LENGTH.md)              | SQLite 线协议上单条 SQL 文本的长度上限（UTF-16 码元）。 |
 | [DESKTOP\_HOST\_PROTOCOL\_VERSION](/api/rx-adapter-electron/variables/DESKTOP_HOST_PROTOCOL_VERSION.md)           | 线协议版本。                                            |
 | [DESKTOP\_HOST\_TRANSPORT\_KEY](/api/rx-adapter-electron/variables/DESKTOP_HOST_TRANSPORT_KEY.md)                 | preload 把传输层挂到 renderer 全局时使用的键。          |
-| [ELECTRON\_ADAPTER\_NAME](/api/rx-adapter-electron/variables/ELECTRON_ADAPTER_NAME.md)                            | 适配器在 `RxDBAdapters` 注册表中的名字。                |
+| [ELECTRON\_ADAPTER\_NAME](/api/rx-adapter-electron/variables/ELECTRON_ADAPTER_NAME.md)                            | 适配器在 `AiaoRxAdapters` 注册表中的名字。              |
 
 ## Functions
 

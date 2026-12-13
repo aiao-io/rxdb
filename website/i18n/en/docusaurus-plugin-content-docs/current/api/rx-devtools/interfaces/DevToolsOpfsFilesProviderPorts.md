@@ -1,6 +1,6 @@
 # DevToolsOpfsFilesProviderPorts
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L52)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L52)
 
 OPFS provider 的构造端口。
 
@@ -12,7 +12,7 @@ OPFS provider 的构造端口。
 readonly maxTransferBytes: number;
 ```
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L56)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L56)
 
 descriptor 声明的单次传输上限。
 
@@ -24,7 +24,7 @@ descriptor 声明的单次传输上限。
 readonly runtime?: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L65)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L65)
 
 descriptor 显示用 runtime；缺省 `browser`。
 
@@ -42,7 +42,7 @@ OPFS 不是浏览器专有——Tauri / Electron 的 webview 里同样能落在 
 getRootDirectory(): Promise<FileSystemDirectoryHandle>;
 ```
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L54)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L54)
 
 OPFS 根目录的唯一入口；provider 不直接碰 `navigator`。
 
@@ -58,7 +58,7 @@ OPFS 根目录的唯一入口；provider 不直接碰 `navigator`。
 saveToDisk ? (file, name) : Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L72)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L72)
 
 把一个文件交给页面自己的保存路径。
 

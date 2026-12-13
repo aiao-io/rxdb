@@ -1,17 +1,17 @@
 # InvalidBranchIdError
 
-Defined in: [rx/src/system/active-branch-guard.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L82)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L82)
 
 分支 id 不可用时抛出。
 
 ## Remarks
 
-独立错误类型而不是裸 [RxDBError](/api/rx/classes/RxDBError.md)：调用方要能把「这个名字不能用」与
+独立错误类型而不是裸 [AiaoRxError](/api/rx/classes/AiaoRxError.md)：调用方要能把「这个名字不能用」与
 「这个名字已经被占了」分开处理——前者改名就行，后者得先问清楚占用它的是谁。
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:82](https://github.com/aiao-io
 new InvalidBranchIdError(branchId, reason): InvalidBranchIdError;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L83)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L83)
 
 #### Parameters
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:83](https://github.com/aiao-io
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -46,7 +46,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:83](https://github.com/aiao-io
 readonly branchId: string;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L85)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L85)
 
 被拒的分支 id，原样带上
 
@@ -62,7 +62,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -76,7 +76,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -90,7 +90,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -104,7 +104,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -128,7 +128,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -197,7 +197,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -226,4 +226,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)

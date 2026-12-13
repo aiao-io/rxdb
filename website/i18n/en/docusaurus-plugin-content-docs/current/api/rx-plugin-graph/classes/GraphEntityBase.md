@@ -1,6 +1,6 @@
 # GraphEntityBase
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L26)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L26)
 
 图实体装饰器配置
 定义了图结构所需的边关系和遍历能力
@@ -147,7 +147,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 本入口不持有事务执行器，会重新进入适配器队列。
 事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
-完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
+完整正反例见 [AiaoRxAdapterLocalBase.transaction](/api/rx/classes/AiaoRxAdapterLocalBase.md#transaction)。
 
 #### Inherited from
 
@@ -195,7 +195,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:51
 static addEdge: <T>(this, from, to, weight?, properties?) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L124)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L124)
 
 添加边
 
@@ -241,9 +241,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -270,7 +270,7 @@ Observable 包装的数量
 static countNeighbors: <T, U>(this, options) => Promise<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L68)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L68)
 
 统计邻居节点数量
 
@@ -311,7 +311,7 @@ User.countNeighbors$({ entityId: 'user1', level: 1 }).subscribe(count => {
 static countNeighbors$: <T, U>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L74)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L74)
 
 统计邻居节点数量的响应式版本。
 
@@ -347,9 +347,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -382,9 +382,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -417,9 +417,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -446,7 +446,7 @@ Observable 包装的实体实例数组
 static findNeighbors: <T, U>(this, options) => Promise<GraphQueryResult<NeighborResult<new () => T, GraphEdgeInfoType<U>>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L43)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L43)
 
 查询邻居节点（带边信息）
 
@@ -489,7 +489,7 @@ User.findNeighbors$({ entityId: 'user1', level: 1 }).subscribe(neighbors => {
 static findNeighbors$: <T, U>(this, options) => Observable<GraphQueryResult<NeighborResult<new () => T, GraphEdgeInfoType<U>>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L49)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L49)
 
 查询邻居节点的响应式版本。
 
@@ -525,9 +525,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -560,9 +560,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -589,7 +589,7 @@ Observable 包装的实体实例
 static findPaths: <T, U>(this, options) => Promise<GraphQueryResult<GraphPath<new () => T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L98)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L98)
 
 查询两个节点之间的所有路径
 
@@ -635,7 +635,7 @@ City.findPaths$({
 static findPaths$: <T, U>(this, options) => Observable<GraphQueryResult<GraphPath<new () => T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L104)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L104)
 
 查询路径的响应式版本。
 
@@ -671,9 +671,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -700,7 +700,7 @@ Observable 包装的实体实例
 static removeEdge: <T>(this, from, to) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphEntityBase.ts#L143)
+Defined in: [packages/rx-plugin-graph/src/GraphEntityBase.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphEntityBase.ts#L143)
 
 移除边
 

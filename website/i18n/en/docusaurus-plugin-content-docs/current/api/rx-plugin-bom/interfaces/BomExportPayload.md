@@ -1,6 +1,6 @@
 # BomExportPayload
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L39)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L39)
 
 导出体：`version` + 导出时点 + 组织维度（AC#4：`org_id` 在契约里显式）+ resolution
 manifest（US-508 / AC#9）+ 各层行数组。行是**按 [EXPORT\_TABLE\_COLUMNS](/api/rx-plugin-bom/variables/EXPORT_TABLE_COLUMNS.md) 列序的
@@ -14,7 +14,7 @@ manifest（US-508 / AC#9）+ 各层行数组。行是**按 [EXPORT\_TABLE\_COLUM
 dependencies?: BomExportDependencies;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L56)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L56)
 
 v2联产的已发布输出依赖；v1不增加空字段。
 
@@ -26,7 +26,7 @@ v2联产的已发布输出依赖；v1不增加空字段。
 designators: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L49)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L49)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:49](https://github.com
 exportedAt: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L41)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L41)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:41](https://github.com
 headers: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L46)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L46)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:46](https://github.com
 items: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L44)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L44)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:44](https://github.com
 lines: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L47)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L47)
 
 ---
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:47](https://github.com
 manifest: Record<string, unknown>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L43)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L43)
 
 ---
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:43](https://github.com
 occurrences: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L48)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L48)
 
 ---
 
@@ -96,7 +96,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:48](https://github.com
 operationSplits: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L51)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L51)
 
 ---
 
@@ -106,7 +106,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:51](https://github.com
 orgId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L42)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L42)
 
 ---
 
@@ -116,7 +116,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:42](https://github.com
 outputs: OutputLine[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L53)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L53)
 
 ---
 
@@ -126,7 +126,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:53](https://github.com
 penetrations: PenetrationRecord[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L54)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L54)
 
 ---
 
@@ -136,7 +136,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:54](https://github.com
 requirementLines: RequirementLine[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L52)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L52)
 
 ---
 
@@ -146,7 +146,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:52](https://github.com
 revisions: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L45)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L45)
 
 ---
 
@@ -156,7 +156,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:45](https://github.com
 substituteGroups: unknown[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L50)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L50)
 
 ---
 
@@ -166,4 +166,4 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:50](https://github.com
 version: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L40)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L40)

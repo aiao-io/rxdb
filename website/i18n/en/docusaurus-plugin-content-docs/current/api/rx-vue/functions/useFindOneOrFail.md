@@ -1,10 +1,10 @@
 # useFindOneOrFail()
 
 ```ts
-function useFindOneOrFail<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
+function useFindOneOrFail<T>(EntityType, options): AiaoRxResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:307](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L307)
+Defined in: [packages/rx-vue/src/hooks.ts:307](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L307)
 
 查找单个实体，找不到则抛错
 
@@ -23,6 +23,6 @@ Defined in: [rx-vue/src/hooks.ts:307](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
 包含实体的响应式资源对象

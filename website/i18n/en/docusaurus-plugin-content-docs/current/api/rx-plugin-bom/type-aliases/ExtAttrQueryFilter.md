@@ -4,6 +4,6 @@
 type ExtAttrQueryFilter = Omit<ExtFilter, 'dataType'>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:423](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L423)
+Defined in: [packages/rx-plugin-bom/src/resolve/ext-attr.ts:423](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L423)
 
 查询时类型来自属性声明，调用方只提供字段、操作符与值。

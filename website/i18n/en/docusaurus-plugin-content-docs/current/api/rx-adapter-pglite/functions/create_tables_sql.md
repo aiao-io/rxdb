@@ -4,7 +4,7 @@
 function create_tables_sql<T>(adapter, tableSet, EntityTypes, entities?): Promise<string>;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L200)
+Defined in: [packages/rx-adapter-pglite/src/table/create\_tables\_sql.ts:200](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/table/create_tables_sql.ts#L200)
 
 生成多张表的创建 SQL（多语句串）
 
@@ -22,12 +22,12 @@ Defined in: [rx-adapter-pglite/src/table/create\_tables\_sql.ts:200](https://git
 
 ## Parameters
 
-| Parameter     | Type                                                                       | Description            |
-| ------------- | -------------------------------------------------------------------------- | ---------------------- |
-| `adapter`     | [`RxDBAdapterPGlite`](/api/rx-adapter-pglite/classes/RxDBAdapterPGlite.md) | PGlite 适配器实例      |
-| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                  | -                      |
-| `EntityTypes` | `T`[]                                                                      | 实体类型数组           |
-| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                | 可选的初始数据实体数组 |
+| Parameter     | Type                                                                           | Description            |
+| ------------- | ------------------------------------------------------------------------------ | ---------------------- |
+| `adapter`     | [`AiaoRxAdapterPGlite`](/api/rx-adapter-pglite/classes/AiaoRxAdapterPGlite.md) | PGlite 适配器实例      |
+| `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                      | -                      |
+| `EntityTypes` | `T`[]                                                                          | 实体类型数组           |
+| `entities?`   | `InstanceType`&lt;`T`&gt;[]                                                    | 可选的初始数据实体数组 |
 
 ## Returns
 

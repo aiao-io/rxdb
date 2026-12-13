@@ -1,6 +1,6 @@
 # ExpectedActiveBranch
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L289)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:289](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L289)
 
 调用方**提出的**那份 active 分支断言（[StaleActiveBranchError.expected](/api/rx-plugin-working-tree/classes/StaleActiveBranchError.md#expected) 的类型）
 
@@ -8,7 +8,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:289](https:/
 
 比 [ActiveBranchToken](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md) 松一格，松的正是 `branchId`：写路径的调用方交的是完整捕获值
 （`ActiveBranchToken` 直接可赋值过来），而 `switchBranch(branchId, options)` 的调用方
-经公开入口 `RxDBBranchSwitchPreconditions` 只交得出 `expectedActivationRevision`
+经公开入口 `AiaoRxBranchSwitchPreconditions` 只交得出 `expectedActivationRevision`
 一个数——那个形状被一条「不多不少就这两个字段」的类型断言钉住，里面没有分支这一格。
 
 **`null` 写的是「没表态」，不是「不知道」。** 此前那一处拿库里**当前**的 branchId 去补，
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:289](https:/
 readonly activationRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:294](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L294)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:294](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L294)
 
 调用方捕获或断言的 activation revision
 
@@ -36,6 +36,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:294](https:/
 readonly branchId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:291](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L291)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry.ts:291](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L291)
 
 调用方捕获的 active 分支 ID；`null` = 调用方只断言了代际，没对分支表态

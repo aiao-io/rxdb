@@ -1,6 +1,6 @@
 # EntityPermissionOptions
 
-Defined in: [rx/src/entity/entity-options.interface.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L154)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:165](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-options.interface.ts#L165)
 
 实体的写操作权限声明
 
@@ -36,7 +36,7 @@ class ExchangeRate extends EntityBase {}
 create?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L156)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:167](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-options.interface.ts#L167)
 
 新增
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:156](https://github.com/a
 delete?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L160)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:171](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-options.interface.ts#L171)
 
 删除
 
@@ -60,6 +60,6 @@ Defined in: [rx/src/entity/entity-options.interface.ts:160](https://github.com/a
 update?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L158)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:169](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-options.interface.ts#L169)
 
 修改

@@ -4,7 +4,7 @@
 function compileConditionalUniqueIndex(metadata, index): CompiledConditionalUniqueIndex;
 ```
 
-Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/conditional-unique-index.ts#L64)
+Defined in: [packages/rx/src/entity/conditional-unique-index.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/conditional-unique-index.ts#L64)
 
 编译条件唯一索引。
 
@@ -23,5 +23,5 @@ Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/ai
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 没有 `unique`、列不存在、where 不在单行白名单内、
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 没有 `unique`、列不存在、where 不在单行白名单内、
 索引 `name` 不合 `[a-z][a-z0-9_]*` 或整名超 63 字节时（AC#9 / AC#15）

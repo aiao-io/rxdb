@@ -1,10 +1,10 @@
 # write_new_branch()
 
 ```ts
-function write_new_branch(rxdb, executor, input): Promise<RxDBBranch>;
+function write_new_branch(rx, executor, input): Promise<AiaoRxBranch>;
 ```
 
-Defined in: [rx-plugin-history/src/create-branch.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/create-branch.ts#L44)
+Defined in: [packages/rx-plugin-history/src/create-branch.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/create-branch.ts#L45)
 
 **`Internal`**
 
@@ -14,13 +14,13 @@ Defined in: [rx-plugin-history/src/create-branch.ts:44](https://github.com/aiao-
 
 | Parameter  | Type                                                                          | Description                                                                    |
 | ---------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                             | 宿主；取它的实体管理器与系统贡献                                               |
+| `rx`       | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                         | 宿主；取它的实体管理器与系统贡献                                               |
 | `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)            | 调用方那个写事务的执行器                                                       |
 | `input`    | [`NewBranchRowInput`](/api/rx-plugin-history/interfaces/NewBranchRowInput.md) | 见 [NewBranchRowInput](/api/rx-plugin-history/interfaces/NewBranchRowInput.md) |
 
 ## Returns
 
-`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)&gt;
 
 刚写下的分支行
 

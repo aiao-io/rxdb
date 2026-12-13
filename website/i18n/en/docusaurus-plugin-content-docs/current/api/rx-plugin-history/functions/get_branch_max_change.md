@@ -1,10 +1,10 @@
 # get_branch_max_change()
 
 ```ts
-function get_branch_max_change(changeRepository, branchId): Promise<RxDBChange | undefined>;
+function get_branch_max_change(changeRepository, branchId): Promise<AiaoRxChange | undefined>;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L382)
+Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:393](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/switch-branch-actions.ts#L393)
 
 **`Internal`**
 
@@ -19,7 +19,7 @@ Defined in: [rx-plugin-history/src/switch-branch-actions.ts:382](https://github.
 
 ## Returns
 
-`Promise`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md) \| `undefined`&gt;
+`Promise`&lt;[`AiaoRxChange`](/api/rx/classes/AiaoRxChange.md) \| `undefined`&gt;
 
 tip 变更行；该分支一条自有变更都没有时为 `undefined`（调用方据此退回分叉点）
 

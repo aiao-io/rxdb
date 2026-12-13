@@ -4,7 +4,7 @@
 function createWebRTCTransport(channel, options?): P2PByteTransport;
 ```
 
-Defined in: [rx-plugin-p2p/src/session/webrtc-transport.ts:114](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L114)
+Defined in: [packages/rx-plugin-p2p/src/session/webrtc-transport.ts:114](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/session/webrtc-transport.ts#L114)
 
 浏览器 WebRTC DataChannel 适配器；DataChannel 自带 DTLS 加密。
 

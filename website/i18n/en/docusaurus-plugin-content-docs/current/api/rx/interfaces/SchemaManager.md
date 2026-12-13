@@ -1,18 +1,18 @@
 # SchemaManager
 
-Defined in: [rx/src/schema/SchemaManager.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L51)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L64)
 
 SchemaManager 实现。
 
 ## Properties
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-protected readonly rxdb: RxDB;
+protected readonly rx: AiaoRx;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L78)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L91)
 
 ## Accessors
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:78](https://github.com/aiao-io/rx/bl
 get generatedEntities(): readonly EntityType[];
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L74)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L87)
 
 本实例 `init()` 时生成的实体类：仓储 `entityGenerator` 的产物与多对多中间表（US-313）
 
@@ -39,13 +39,44 @@ readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
 
 ## Methods
 
+### cascadesOnDelete() \{#cascadesondelete\}
+
+```ts
+cascadesOnDelete(target): boolean;
+```
+
+Defined in: [packages/rx/src/schema/SchemaManager.ts:363](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L363)
+
+删除它时，本地外键会不会改写引用它的行（US-318）
+
+#### Parameters
+
+| Parameter | Type                                                                                                                                        | Description                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `target`  | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
+
+#### Returns
+
+`boolean`
+
+有指向它的外键带 `CASCADE`、`SET NULL` 或 `SET DEFAULT` 时为 `true`：关系外键（多对一、一对一，
+包括生成的多对多中间表与指向自己的树）按解析后的 `onDelete` 判，实体级外键（`foreignKeys`）按声明的 `onDelete` 判
+
+#### Remarks
+
+删除入口据此把删除放进带事务号的事务里，源删除与外键级联的写入记成同一个事务，撤销一次就能整组恢复。
+只被 `RESTRICT` / `NO ACTION` 外键引用时，删除要么因为还有引用被拒，要么只删这一行，照常走单条删除，
+不为它造一个只有一条变更的事务——历史与活动按事务号分组的地方会把它当成批量变更。
+
+---
+
 ### findMappedRelation() \{#findmappedrelation\}
 
 ```ts
 findMappedRelation(meta, relation): FindMappedRelationResult<EntityRelationMetadata>;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L241)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:254](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L254)
 
 查找当前关系属性的映射关系
 
@@ -70,7 +101,7 @@ getEntityMetadata(name, namespace):
   | undefined;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:360](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L360)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:385](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L385)
 
 获取实体元数据
 
@@ -96,7 +127,7 @@ getEntityMetadataByTableName(tableName, namespace):
   | undefined;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:388](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L388)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:413](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L413)
 
 通过 tableName 获取实体元数据
 
@@ -120,7 +151,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:388](https://github.com/aiao-io/rx/b
 getEntityType<T>(name, namespace): T | undefined;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L368)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:393](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L393)
 
 获取实体元数据
 
@@ -149,7 +180,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rx/b
 getEntityTypeByTableName<T>(tableName, namespace): T | undefined;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L378)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:403](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L403)
 
 通过 tableName 获取实体类型
 
@@ -178,7 +209,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rx/b
 getFieldRelations(metadata, field): GetFieldRelationsResult;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L278)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:291](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L291)
 
 通过查询条件的字段找出关系数组
 
@@ -201,7 +232,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rx/b
 init(): void;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L104)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:117](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L117)
 
 注册全部实体元数据，并把缺失的系统表补进 `config.entities`。
 
@@ -212,20 +243,20 @@ Defined in: [rx/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rx/b
 #### Remarks
 
 补表是**逐张判定**的，不拿任何一张当「注入过了」的哨兵。
-此前这里写的是 `if (!entities.includes(RxDBBranch)) entities.push(...SYSTEM_ENTITIES)`，
-而 `RxDBBranch` / `RxDBChange` / `RxDBMigration` / `RxDBSync` 四张表都从 `src/index.ts`
-公开导出 —— 接入方只要在自己的 `entities` 里写了其中的 `RxDBBranch`（要给它加关系、
+此前这里写的是 `if (!entities.includes(AiaoRxBranch)) entities.push(...SYSTEM_ENTITIES)`，
+而 `AiaoRxBranch` / `AiaoRxChange` / `AiaoRxMigration` / `AiaoRxSync` 四张表都从 `src/index.ts`
+公开导出 —— 接入方只要在自己的 `entities` 里写了其中的 `AiaoRxBranch`（要给它加关系、
 要在 devtools 里单独注册，都会这么写），整批系统表就一张都不会补进来。
 
-在 epic-006 之前这个后果还藏得住：会写 `RxDBBranch` 的人通常四张一起写，缺的那部分
+在 epic-006 之前这个后果还藏得住：会写 `AiaoRxBranch` 的人通常四张一起写，缺的那部分
 恰好是空集。现在装了 `@aiao/rx-plugin-working-tree` 的库有 14 张，其中 10 张**不对外
 导出**，接入方没有任何写法能把它们列全，于是必然缺表 —— 症状是首次 `commit()` 时
-`entityManager.instantiate(CommitBranchRef)` 抛 `need init rxdb`，一条读不出主语的错。
+`entityManager.instantiate(CommitBranchRef)` 抛 `need init rx`，一条读不出主语的错。
 
 逐张判定同时保住了原来那个哨兵真正在解决的问题：`entities` 是 `config` 上那个**可变
 数组本身**，`init()` 在 disconnect → reconnect 时会重跑，无条件 push 会让它无限增长。
 
-清单取自 [RxDB.systemEntities](/api/rx/classes/RxDB.md#systementities)（核心五张 + **本实例** `use()` 过的贡献），
+清单取自 [AiaoRx.systemEntities](/api/rx/classes/AiaoRx.md#systementities)（核心五张 + **本实例** `use()` 过的贡献），
 不是模块级的 `SYSTEM_ENTITIES`。后者是判定用的活视图、只增不减：拿它来注入，进程里
 只要有任何一个库装了某个贡献方，没装的库也会被建出那些表、吃它们的迁移。
 
@@ -237,7 +268,7 @@ Defined in: [rx/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rx/b
 isJunctionEntity(target): boolean;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L320)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:333](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L333)
 
 是不是本实例为多对多关系生成的中间表（US-228）
 
@@ -255,35 +286,6 @@ Defined in: [rx/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rx/b
 
 ---
 
-### isReferenced() \{#isreferenced\}
-
-```ts
-isReferenced(target): boolean;
-```
-
-Defined in: [rx/src/schema/SchemaManager.ts:348](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L348)
-
-有没有实体用外键引用它（US-318）
-
-#### Parameters
-
-| Parameter | Type                                                                                                                                        | Description                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `target`  | \| [`EntityType`](/api/rx/type-aliases/EntityType.md) \| `Readonly`&lt;[`EntityMetadataType`](/api/rx/interfaces/EntityMetadataType.md)&gt; | 实体类或实体元数据，按 `namespace` + `name` 认 |
-
-#### Returns
-
-`boolean`
-
-有实体（包括生成的多对多中间表、指向自己的树）的多对一或一对一关系指向它时为 `true`
-
-#### Remarks
-
-删除被引用的实体时，本地外键会级联删除或置空引用它的行。删除入口据此把删除放进带事务号的事务里，
-源删除与级联写入记成同一个事务，撤销一次就能整组恢复。
-
----
-
 ### junctionEndpointsOf() \{#junctionendpointsof\}
 
 ```ts
@@ -292,7 +294,7 @@ junctionEndpointsOf(target):
   | undefined;
 ```
 
-Defined in: [rx/src/schema/SchemaManager.ts:333](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/schema/SchemaManager.ts#L333)
+Defined in: [packages/rx/src/schema/SchemaManager.ts:346](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/schema/SchemaManager.ts#L346)
 
 中间表的两端（US-228）
 

@@ -8,9 +8,9 @@ sidebar_label: 'QueryBuilderRule⟨T⟩'
 type QueryBuilderRule<T> = UIRule & object;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
 
-查询规则（复用 RxDB Rule 类型 + UI 元数据）
+查询规则（复用 AiaoRx Rule 类型 + UI 元数据）
 
 ## Type Parameters
 
@@ -43,7 +43,7 @@ id: string;
 operator: OperatorName | string;
 ```
 
-操作符（RxDB OperatorName 或自定义字符串）
+操作符（AiaoRx OperatorName 或自定义字符串）
 
 ## Template
 

@@ -4,7 +4,7 @@
 function createWorktreeCommands(database, patch): WorktreeCommands;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L151)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L151)
 
 造一份检出位命令。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https
 
 | Parameter  | Type                                                                                   | Description |
 | ---------- | -------------------------------------------------------------------------------------- | ----------- |
-| `database` | [`RxDB`](/api/rx/classes/RxDB.md)                                                      | 主实例      |
+| `database` | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                                  | 主实例      |
 | `patch`    | [`WorktreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorktreeStatePatch.md) | 状态落点    |
 
 ## Returns
@@ -23,4 +23,4 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https
 
 ## Throws
 
-RxDBError 没装工作树插件
+AiaoRxError 没装工作树插件

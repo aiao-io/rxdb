@@ -4,7 +4,7 @@ sidebar_label: 'GraphRepository⟨T, U, V, RepositoryType⟩'
 
 # GraphRepository`<T, U, V, RepositoryType>`
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L33)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L33)
 
 图结构实体仓库
 提供图查询能力：邻居节点查询、路径查询等
@@ -27,17 +27,17 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:33](https://github.com/aiao-
 ### Constructor
 
 ```ts
-new GraphRepository<T, U, V, RepositoryType>(rxdb, EntityType): GraphRepository<T, U, V, RepositoryType>;
+new GraphRepository<T, U, V, RepositoryType>(rx, EntityType): GraphRepository<T, U, V, RepositoryType>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L51)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L51)
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `T`                               |
+| Parameter    | Type                                  |
+| ------------ | ------------------------------------- |
+| `rx`         | [`AiaoRx`](/api/rx/classes/AiaoRx.md) |
+| `EntityType` | `T`                                   |
 
 #### Returns
 
@@ -55,7 +55,7 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:51](https://github.com/aiao-
 protected _setLocal: (entity) => void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:200
+Defined in: packages/rx/dist/repository/Repository.d.ts:212
 
 设置状态 local
 
@@ -81,7 +81,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:200
 protected _setLocals: (entities) => void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:201
+Defined in: packages/rx/dist/repository/Repository.d.ts:213
 
 #### Parameters
 
@@ -119,7 +119,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:20
 protected readonly local$: Observable<RepositoryType>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:22
+Defined in: packages/rx/dist/repository/Repository.d.ts:23
 
 本地仓库
 
@@ -135,7 +135,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:22
 protected readonly primary$: Observable<RepositoryType>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:32
+Defined in: packages/rx/dist/repository/Repository.d.ts:33
 
 主仓库（根据 SyncOptions 选择 local 或 remote）
 
@@ -154,7 +154,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:32
 protected readonly queryManager: QueryManager<T>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:36
+Defined in: packages/rx/dist/repository/Repository.d.ts:37
 
 查询缓存管理器
 
@@ -170,7 +170,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:36
 protected readonly remote$: Observable<IRepository<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:26
+Defined in: packages/rx/dist/repository/Repository.d.ts:27
 
 远程仓库
 
@@ -180,17 +180,17 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:26
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-protected readonly rxdb: RxDB;
+protected readonly rx: AiaoRx;
 ```
 
 Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 #### Inherited from
 
-[`Repository`](/api/rx/classes/Repository.md).[`rxdb`](/api/rx/classes/Repository.md#rxdb)
+[`Repository`](/api/rx/classes/Repository.md).[`rx`](/api/rx/classes/Repository.md#rx)
 
 ---
 
@@ -200,9 +200,9 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 readonly sync: SyncOptions;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:44
+Defined in: packages/rx/dist/repository/Repository.d.ts:45
 
-本实例对该实体的生效同步配置（经 `rxdb.entitySync.resolve` 解析）
+本实例对该实体的生效同步配置（经 `rx.entitySync.resolve` 解析）
 
 #### Remarks
 
@@ -221,7 +221,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:44
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L39)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L39)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
@@ -275,7 +275,7 @@ addEdge(
 ): Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L162)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:162](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L162)
 
 添加边
 
@@ -300,7 +300,7 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:162](https://github.com/aiao
 count(options): Observable<number>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:108
+Defined in: packages/rx/dist/repository/Repository.d.ts:109
 
 查询实体数量
 
@@ -326,7 +326,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:108
 countNeighbors(options): Promise<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L119)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:119](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L119)
 
 #### Parameters
 
@@ -346,7 +346,7 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:119](https://github.com/aiao
 countNeighbors$(options): Observable<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L113)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:113](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L113)
 
 查询邻居节点数量
 
@@ -377,18 +377,19 @@ const friendCount = await repo.countNeighbors({ entityId: 'alice-id', level: 1 }
 ### create() \{#create\}
 
 ```ts
-create(entity): Promise<InstanceType<T>>;
+create(entity, preconditions?): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:117
+Defined in: packages/rx/dist/repository/Repository.d.ts:121
 
 创建实体
 
 #### Parameters
 
-| Parameter | Type                      | Description      |
-| --------- | ------------------------- | ---------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
+| Parameter        | Type                                                                                   | Description                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `entity`         | `InstanceType`&lt;`T`&gt;                                                              | 要创建的实体实例                                                                           |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时与今天逐字节一致。给了就只走本地主端、在一个事务里先核对再写 |
 
 #### Returns
 
@@ -396,7 +397,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:117
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
@@ -406,6 +407,10 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:117
 #### Throws
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上建出的（以 rejected Promise 给出）
+
+#### Throws
+
+带了前置条件时：预期分支对不上，由能力插件抛出（`StaleActiveBranchError`）；一条都不写（US-333）
 
 #### Inherited from
 
@@ -438,7 +443,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 #### Remarks
 
 不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
-走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+走 `rx.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
 不同调用栈里拿到的是两个状态不同步的克隆。
 
 #### Inherited from
@@ -453,7 +458,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 destroy(): void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:62
+Defined in: packages/rx/dist/repository/Repository.d.ts:63
 
 #### Returns
 
@@ -471,7 +476,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:62
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:82
+Defined in: packages/rx/dist/repository/Repository.d.ts:83
 
 查询多个实体
 
@@ -497,7 +502,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:82
 findAll(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:88
+Defined in: packages/rx/dist/repository/Repository.d.ts:89
 
 查询所有实体
 
@@ -523,7 +528,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:88
 findByCursor(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:103
+Defined in: packages/rx/dist/repository/Repository.d.ts:104
 
 通过游标进行分页查询
 
@@ -560,7 +565,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:103
 findNeighbors(options): Promise<GraphQueryResult<NeighborResult<T, V>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L96)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L96)
 
 #### Parameters
 
@@ -580,7 +585,7 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:96](https://github.com/aiao-
 findNeighbors$(options): Observable<GraphQueryResult<NeighborResult<T, V>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L74)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L74)
 
 查询邻居节点
 
@@ -615,7 +620,7 @@ const friends = await repo.findNeighbors({ entityId: 'alice-id', level: 1 });
 findOne(options): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:72
+Defined in: packages/rx/dist/repository/Repository.d.ts:73
 
 查找一个实体
 
@@ -641,7 +646,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:72
 findOneOrFail(options): Observable<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:77
+Defined in: packages/rx/dist/repository/Repository.d.ts:78
 
 查找一个实体，查不到就抛出错误
 
@@ -667,7 +672,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:77
 findPaths(options): Promise<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L155)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:155](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L155)
 
 #### Parameters
 
@@ -687,7 +692,7 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:155](https://github.com/aiao
 findPaths$(options): Observable<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L137)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:137](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L137)
 
 查询两个节点之间的所有路径
 
@@ -722,7 +727,7 @@ const paths = await repo.findPaths({ fromId: 'alice-id', toId: 'bob-id', maxDept
 get(id): Observable<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:67
+Defined in: packages/rx/dist/repository/Repository.d.ts:68
 
 根据 id 获取实体
 
@@ -812,7 +817,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:68
 protected rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:196
+Defined in: packages/rx/dist/repository/Repository.d.ts:208
 
 执行原始 SQL 查询
 用于条件 UPDATE 等需要绕过 ORM 的场景
@@ -840,7 +845,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:196
 refreshAllQueries(): void;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:61
+Defined in: packages/rx/dist/repository/Repository.d.ts:62
 
 **`Internal`**
 
@@ -859,18 +864,19 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:61
 ### remove() \{#remove\}
 
 ```ts
-remove(entity): Promise<InstanceType<T>>;
+remove(entity, preconditions?): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:144
+Defined in: packages/rx/dist/repository/Repository.d.ts:156
 
 删除实体
 
 #### Parameters
 
-| Parameter | Type                      | Description      |
-| --------- | ------------------------- | ---------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
+| Parameter        | Type                                                                                   | Description                                    |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `entity`         | `InstanceType`&lt;`T`&gt;                                                              | 要删除的实体实例                               |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时与今天逐字节一致 |
 
 #### Returns
 
@@ -878,7 +884,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:144
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
@@ -888,6 +894,10 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:144
 #### Throws
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
+
+#### Throws
+
+带了前置条件时：预期分支对不上，或基线之后这条记录被改过、已不存在，由能力插件抛出；一条都不写（US-333）
 
 #### Inherited from
 
@@ -901,7 +911,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:144
 removeEdge(from, to): Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphRepository.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-graph/src/GraphRepository.ts#L174)
+Defined in: [packages/rx-plugin-graph/src/GraphRepository.ts:174](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-graph/src/GraphRepository.ts#L174)
 
 移除边
 
@@ -924,7 +934,7 @@ Defined in: [rx-plugin-graph/src/GraphRepository.ts:174](https://github.com/aiao
 reorder(id, target): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:189
+Defined in: packages/rx/dist/repository/Repository.d.ts:201
 
 把一行移到目标位置（仅限启用了 `manualOrder` 的实体）
 
@@ -943,7 +953,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:189
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例，在开事务前抛出
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例，在开事务前抛出
 
 #### Throws
 
@@ -964,7 +974,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:189
 #### Example
 
 ```typescript
-const repository = rxdb.entityManager.getRepository(Category);
+const repository = rx.entityManager.getRepository(Category);
 await repository.reorder(movedId, { prevId: aboveId, nextId: belowId });
 await repository.reorder(movedId, { group: {} }); // 整表排序：移到末尾
 await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：移到「已完成」组末尾
@@ -979,19 +989,24 @@ await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：�
 ### update() \{#update\}
 
 ```ts
-update(entity, patch): Promise<InstanceType<T>>;
+update(
+   entity,
+   patch,
+   preconditions?
+): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:135
+Defined in: packages/rx/dist/repository/Repository.d.ts:144
 
 更新实体
 
 #### Parameters
 
-| Parameter | Type                                       | Description      |
-| --------- | ------------------------------------------ | ---------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                  | 要更新的实体实例 |
-| `patch`   | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt; | 部分更新数据     |
+| Parameter        | Type                                                                                   | Description                                    |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `entity`         | `InstanceType`&lt;`T`&gt;                                                              | 要更新的实体实例                               |
+| `patch`          | `Partial`&lt;`InstanceType`&lt;`T`&gt;&gt;                                             | 部分更新数据                                   |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时与今天逐字节一致 |
 
 #### Returns
 
@@ -999,7 +1014,7 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:135
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（以 rejected Promise 给出）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（以 rejected Promise 给出）
 
 #### Throws
 
@@ -1014,10 +1029,16 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:135
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 实体不是在本实例此刻挂的那套表上读出的（以 rejected Promise 给出）
 
+#### Throws
+
+带了前置条件时：预期分支对不上（`StaleActiveBranchError`），或要写的字段在基线之后被改成了别的值
+（`WorkingTreeRecordBaselineChangedError`），由能力插件抛出；一条都不写（US-333）
+
 #### Remarks
 
 分组手动排序实体改了分组字段而没给 `sortOrder` 时，在主适配器事务内追加到新组末尾（US-028 AC#16）。
 update 是规则形式时，读前像、判定与写入同在本地主适配器的一个事务里（US-029）。
+带前置条件时同样如此：核对排在规则判定与写入之前，三者同一个事务。
 
 门面在进主端之前先 `prepareUpdate(patch)` 占住编辑起点、结束时释放，自己不回填：回填由主端决定，
 `patch` 引用与回填语义的契约见 [IRepository.update](/api/rx/interfaces/IRepository.md#update)。
@@ -1067,7 +1088,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:80
 writeMutations ? <M>(executor, mutations, next) : Promise<InstanceType<M>[]>;
 ```
 
-Defined in: packages/rx/dist/repository/Repository.d.ts:161
+Defined in: packages/rx/dist/repository/Repository.d.ts:173
 
 批量写入钩子（可选）：本地主适配器执行批量写入（`saveMany` / `mutations` / 多实体 `save()`）时，
 在批次所在的同一个写事务里包住 `executor.mutations`。
@@ -1080,11 +1101,11 @@ Defined in: packages/rx/dist/repository/Repository.d.ts:161
 
 #### Parameters
 
-| Parameter   | Type                                                                    | Description                                                            |
-| ----------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `executor`  | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)      | 本批写事务的执行器                                                     |
-| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`M`&gt; | 整批的创建 / 更新 / 删除（含其他实体类型）                             |
-| `next`      | () => `Promise`&lt;`InstanceType`&lt;`M`&gt;[]&gt;                      | 执行本批写入及其余门面的钩子；实现必须调用且只调用一次，并返回它的结果 |
+| Parameter   | Type                                                                        | Description                                                            |
+| ----------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `executor`  | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)          | 本批写事务的执行器                                                     |
+| `mutations` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`M`&gt; | 整批的创建 / 更新 / 删除（含其他实体类型）                             |
+| `next`      | () => `Promise`&lt;`InstanceType`&lt;`M`&gt;[]&gt;                          | 执行本批写入及其余门面的钩子；实现必须调用且只调用一次，并返回它的结果 |
 
 #### Returns
 

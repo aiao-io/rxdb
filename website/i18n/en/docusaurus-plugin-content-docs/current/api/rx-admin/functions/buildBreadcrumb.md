@@ -4,7 +4,7 @@
 function buildBreadcrumb<T>(nodes, url, home?): BreadcrumbItem<T>[];
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L122)
+Defined in: [packages/rx-admin/src/layout/menu.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/menu.ts#L140)
 
 构建面包屑。
 

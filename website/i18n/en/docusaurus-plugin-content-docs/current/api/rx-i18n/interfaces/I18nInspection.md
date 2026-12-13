@@ -1,6 +1,6 @@
 # I18nInspection
 
-Defined in: [rx-i18n/src/inspection.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L34)
+Defined in: [packages/rx-i18n/src/inspection.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-i18n/src/inspection.ts#L34)
 
 脱离运行时可变状态、可直接序列化的检视快照。
 
@@ -12,7 +12,7 @@ Defined in: [rx-i18n/src/inspection.ts:34](https://github.com/aiao-io/rx/blob/3f
 readonly availableLocales: readonly string[];
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L38)
+Defined in: [packages/rx-i18n/src/inspection.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-i18n/src/inspection.ts#L38)
 
 已有目录的语言。
 
@@ -24,7 +24,7 @@ Defined in: [rx-i18n/src/inspection.ts:38](https://github.com/aiao-io/rx/blob/3f
 readonly locale: string;
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L36)
+Defined in: [packages/rx-i18n/src/inspection.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-i18n/src/inspection.ts#L36)
 
 当前生效语言。
 
@@ -36,7 +36,7 @@ Defined in: [rx-i18n/src/inspection.ts:36](https://github.com/aiao-io/rx/blob/3f
 readonly messages: readonly I18nInspectedMessage[];
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L40)
+Defined in: [packages/rx-i18n/src/inspection.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-i18n/src/inspection.ts#L40)
 
 包含被覆盖版本的全部目录行。
 
@@ -48,6 +48,6 @@ Defined in: [rx-i18n/src/inspection.ts:40](https://github.com/aiao-io/rx/blob/3f
 readonly missingMessages: readonly I18nInspectedMissingMessage[];
 ```
 
-Defined in: [rx-i18n/src/inspection.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n/src/inspection.ts#L42)
+Defined in: [packages/rx-i18n/src/inspection.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-i18n/src/inspection.ts#L42)
 
 已排队诊断写入完成后的缺失 key。

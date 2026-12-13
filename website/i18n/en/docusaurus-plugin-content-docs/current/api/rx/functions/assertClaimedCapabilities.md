@@ -4,7 +4,7 @@
 function assertClaimedCapabilities(migrationNames, claimedCapabilities): void;
 ```
 
-Defined in: [rx/src/system/capability-watermark.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L127)
+Defined in: [packages/rx/src/system/capability-watermark.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L127)
 
 未认领能力守卫
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/system/capability-watermark.ts:127](https://github.com/aiao-
 
 ## Throws
 
-[UnclaimedRxDBCapabilityError](/api/rx/classes/UnclaimedRxDBCapabilityError.md) 存在无人认领的能力时
+[UnclaimedAiaoRxCapabilityError](/api/rx/classes/UnclaimedAiaoRxCapabilityError.md) 存在无人认领的能力时
 
 ## Remarks
 

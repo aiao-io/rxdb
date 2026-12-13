@@ -1,6 +1,6 @@
 # SwitchBranchActionReaders
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L21)
+Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/switch-branch-actions.ts#L28)
 
 算切换分支所需操作要用到的最小仓库能力。
 
@@ -17,27 +17,27 @@ Defined in: [rx-plugin-history/src/switch-branch-actions.ts:21](https://github.c
 readonly branchRepository: object;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L23)
+Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/switch-branch-actions.ts#L30)
 
 读分支行
 
 #### find()
 
 ```ts
-find(options): Promise<RxDBBranch[]>;
+find(options): Promise<AiaoRxBranch[]>;
 ```
 
 按条件查分支
 
 ##### Parameters
 
-| Parameter | Type                                                                                                                                                                                   | Description |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ [`RxDBBranch`](/api/rx/classes/RxDBBranch.md), [`RxDBBranchRuleGroup`](/api/rx/type-aliases/RxDBBranchRuleGroup.md)&gt; | 查询选项    |
+| Parameter | Type                                                                                                                                                                                           | Description |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `options` | [`FindOptions`](/api/rx/interfaces/FindOptions.md)&lt;_typeof_ [`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md), [`AiaoRxBranchRuleGroup`](/api/rx/type-aliases/AiaoRxBranchRuleGroup.md)&gt; | 查询选项    |
 
 ##### Returns
 
-`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)[]&gt;
+`Promise`&lt;[`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)[]&gt;
 
 命中的分支行
 
@@ -49,6 +49,6 @@ find(options): Promise<RxDBBranch[]>;
 readonly changeRepository: BranchChangeReader;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L34)
+Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/switch-branch-actions.ts#L41)
 
 读变更行；见 BranchChangeReader

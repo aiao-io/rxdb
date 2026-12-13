@@ -45,7 +45,7 @@ readonly query$: Observable<RuleGroup<T>>;
 
 Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:77
 
-RxDB Query 格式的 Observable
+AiaoRx Query 格式的 Observable
 
 ---
 
@@ -163,15 +163,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 ---
 
-### fromRxDBQuery() \{#fromrxdbquery\}
+### fromAiaoRxQuery() \{#fromaiaorxquery\}
 
 ```ts
-fromRxDBQuery(query): void;
+fromAiaoRxQuery(query): void;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:151
 
-从 RxDB Query 加载
+从 AiaoRx Query 加载
 
 同时接受 RuleGroup（无 id）和 QueryBuilderRuleGroup（有 id）。
 内部会重新分配 id，原始 id 会被忽略。
@@ -379,15 +379,15 @@ Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.
 
 ---
 
-### toRxDBQuery() \{#torxdbquery\}
+### toAiaoRxQuery() \{#toaiaorxquery\}
 
 ```ts
-toRxDBQuery(): RuleGroup<T>;
+toAiaoRxQuery(): RuleGroup<T>;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:144
 
-获取 RxDB Query 格式
+获取 AiaoRx Query 格式
 
 #### Returns
 

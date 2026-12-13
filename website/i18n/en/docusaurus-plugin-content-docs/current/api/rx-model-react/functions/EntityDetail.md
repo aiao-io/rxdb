@@ -4,7 +4,7 @@
 function EntityDetail(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L135)
+Defined in: [packages/rx-model-react/src/entity-detail/entity-detail.tsx:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L146)
 
 Tab 式实体详情组件：基础表单 Tab + 关系表格 Tab。
 

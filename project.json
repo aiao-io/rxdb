@@ -40,6 +40,13 @@
         "command": "node scripts/audit/package-graph.mjs --check"
       }
     },
+    "audit-persisted-identifiers": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node scripts/audit/persisted-identifiers.mjs --check"
+      }
+    },
     "ai-example": {
       "executor": "nx:run-commands",
       "cache": true,

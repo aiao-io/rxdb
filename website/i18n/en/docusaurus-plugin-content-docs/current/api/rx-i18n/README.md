@@ -35,13 +35,13 @@ await i18n.setLocale('en');
 
 Use `registerCatalog()` for bundled messages. Use `setMessages()` for application overrides and `setRemoteMessages()` for a separately managed remote catalog. Catalogs are resolved by locale, namespace, and key, with the most specific locale first.
 
-For persistence, add `i18nEntities()` to the database entity list before `RxDB.init()` or the first connection, then pass the database to `I18n` and await `i18n.init()` before rendering locale-dependent UI.
+For persistence, add `i18nEntities()` to the database entity list before `AiaoRx.init()` or the first connection, then pass the database to `I18n` and await `i18n.init()` before rendering locale-dependent UI.
 
 ```ts
 import { I18n } from '@aiao/rx-i18n';
 
 const i18n = new I18n({
-  rxdb: database,
+  rx: database,
   defaultLocale: 'zh-Hans',
   deviceLocale: navigator.language,
   catalogs
@@ -72,7 +72,7 @@ AiaoRX 客户端的响应式国际化运行时。
 
 | Class                                                              | Description                                                       |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| [I18n](/api/rx-i18n/classes/I18n.md)                               | 以 RxDB 语言偏好及目录为数据源的国际化运行时。                    |
+| [I18n](/api/rx-i18n/classes/I18n.md)                               | 以 AiaoRx 语言偏好及目录为数据源的国际化运行时。                  |
 | [I18nSettings](/api/rx-i18n/classes/I18nSettings.md)               | 当前设备的语言状态；不参与跨设备同步。                            |
 | [MessageEntry](/api/rx-i18n/classes/MessageEntry.md)               | 本地持久覆盖行，永不被远端目录清理。                              |
 | [MissingMessageEntry](/api/rx-i18n/classes/MissingMessageEntry.md) | 缺失 key 的本地诊断行。                                           |
@@ -105,7 +105,7 @@ AiaoRX 客户端的响应式国际化运行时。
 | [buildLocaleChain](/api/rx-i18n/functions/buildLocaleChain.md)     | 每个节点先精确匹配再查父语言，最后按首次出现顺序去重。       |
 | [canonicalizeLocale](/api/rx-i18n/functions/canonicalizeLocale.md) | 将非空 BCP 47 标签规范化；非法标签抛出 RangeError。          |
 | [catalogMessages](/api/rx-i18n/functions/catalogMessages.md)       | 完整校验目录后才返回行，调用者可原子合入。                   |
-| [i18nEntities](/api/rx-i18n/functions/i18nEntities.md)             | 在 RxDB.init() 前把返回的实体加入 config.entities。          |
+| [i18nEntities](/api/rx-i18n/functions/i18nEntities.md)             | 在 AiaoRx.init() 前把返回的实体加入 config.entities。        |
 | [messageId](/api/rx-i18n/functions/messageId.md)                   | 用 JSON 元组编码身份，分隔符出现在字段内也不碰撞。           |
 | [resolveMessage](/api/rx-i18n/functions/resolveMessage.md)         | 按语言链查找消息；同语言的层优先级由调用者合并后的行决定。   |
 | [resolveUiLocale](/api/rx-i18n/functions/resolveUiLocale.md)       | 将宿主语言归一到当前 UI 支持的语言集合，未知值回退简体中文。 |

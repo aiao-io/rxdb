@@ -4,7 +4,7 @@
 const deriveWriteBlockedReason: (metadata, context?) => EntityWriteBlockedReason | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:119
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:126
 
 整个实体的写入口为什么都关着（US-029 AC#20）：界面据此给出可读的原因
 

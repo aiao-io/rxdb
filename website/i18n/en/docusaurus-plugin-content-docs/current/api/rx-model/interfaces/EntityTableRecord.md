@@ -1,6 +1,6 @@
 # EntityTableRecord
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L9)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L10)
 
 通用实体表记录基础接口
 
@@ -23,7 +23,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:9](https://github.com/aiao-
 _isAddRow?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L15)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L16)
 
 新增模板行
 
@@ -35,7 +35,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:15](https://github.com/aiao
 _readonly?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L13)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L14)
 
 只读行（不可编辑、不可拖拽、不可删除）
 
@@ -47,7 +47,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:13](https://github.com/aiao
 children?: EntityTableRecord[];
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L17)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L18)
 
 树结构子节点
 
@@ -59,6 +59,6 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:17](https://github.com/aiao
 hierarchyState?: "expand" | "collapse";
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L19)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L20)
 
 VTable 树节点展开状态

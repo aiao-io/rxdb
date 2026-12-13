@@ -4,7 +4,7 @@
 function createQueryTableController<T>(options?): QueryTableController<T>;
 ```
 
-Defined in: [rx-model/src/entity-table/headless.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/headless.ts#L34)
+Defined in: [packages/rx-model/src/entity-table/headless.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/headless.ts#L34)
 
 创建不装配 VTable 的查询表格控制器。
 

@@ -45,11 +45,11 @@ export default {
 单配置：
 
 ```typescript
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
+import { rxClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
 
 export default {
   plugins: [
-    rxdbClientGeneratorVitePlugin({
+    rxClientGeneratorVitePlugin({
       entities: ['./src/entities/**/*.ts'],
       outDir: './src/generated'
     })
@@ -60,7 +60,7 @@ export default {
 多配置：
 
 ```typescript
-rxdbClientGeneratorVitePlugin([
+rxClientGeneratorVitePlugin([
   {
     entities: ['./src/entities/**/*.ts'],
     outDir: './src/generated'
@@ -99,8 +99,8 @@ declaration 的字段会 fail-fast，不会静默丢弃。
 
 ## Fileoverview
 
-RxDB Client Generator
-RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类代码
+AiaoRx Client Generator
+AiaoRx 客户端代码生成器，从实体元数据生成类型定义和实体类代码
 
 主要功能：
 
@@ -113,21 +113,21 @@ RxDB 客户端代码生成器，从实体元数据生成类型定义和实体类
 
 | Class                                                                                        | Description                                                                                     |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [AiaoRxClientGenerator](/api/rx-client-generator/classes/AiaoRxClientGenerator.md)           | AiaoRx Client 生成器                                                                            |
 | [RepositoryGeneratorBase](/api/rx-client-generator/classes/RepositoryGeneratorBase.md)       | 基础 Repository 生成器（抽象基类） 提供通用工具方法，子类继承后生成各自的 Repository 属性和方法 |
 | [RepositoryMethodsGenerator](/api/rx-client-generator/classes/RepositoryMethodsGenerator.md) | Repository 生成器 为所有 Entity 生成通用的 CRUD 属性和方法：get, find, findOne, save, remove 等 |
-| [RxDBClientGenerator](/api/rx-client-generator/classes/RxDBClientGenerator.md)               | RxDB Client 生成器                                                                              |
 
 ## Interfaces
 
 | Interface                                                                                             | Description                                             |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [AiaoRxClientGeneratorOptions](/api/rx-client-generator/interfaces/AiaoRxClientGeneratorOptions.md)   | AiaoRx 客户端生成器的代码形态与查询类型配置。           |
 | [EntitySourceGetter](/api/rx-client-generator/interfaces/EntitySourceGetter.md)                       | 从实体源码保留到生成运行时与声明文件的只读 getter。     |
 | [GeneratorContext](/api/rx-client-generator/interfaces/GeneratorContext.md)                           | Generator 上下文 包含生成属性和方法所需的所有上下文信息 |
 | [IRepositoryGenerator](/api/rx-client-generator/interfaces/IRepositoryGenerator.md)                   | Repository 生成器接口                                   |
 | [RepositoryGeneratorSymbols](/api/rx-client-generator/interfaces/RepositoryGeneratorSymbols.md)       | 生成器自报的产物符号                                    |
 | [RepositoryGeneratorTypeSymbol](/api/rx-client-generator/interfaces/RepositoryGeneratorTypeSymbol.md) | 生成器自报的一个顶层类型名。                            |
 | [RuleTypeData](/api/rx-client-generator/interfaces/RuleTypeData.md)                                   | 单条查询规则的类型描述。                                |
-| [RxDBClientGeneratorOptions](/api/rx-client-generator/interfaces/RxDBClientGeneratorOptions.md)       | RxDB 客户端生成器的代码形态与查询类型配置。             |
 | [SourceFile](/api/rx-client-generator/interfaces/SourceFile.md)                                       | 生成器使用的轻量源文件接口。                            |
 
 ## Variables

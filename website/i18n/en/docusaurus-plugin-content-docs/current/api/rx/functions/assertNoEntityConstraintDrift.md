@@ -4,7 +4,7 @@
 function assertNoEntityConstraintDrift(report): void;
 ```
 
-Defined in: [rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/constraint-drift.ts#L106)
+Defined in: [packages/rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/constraint-drift.ts#L106)
 
 断言一张实体表没有约束漂移。
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/system/constraint-drift.ts:106](https://github.com/aiao-io/r
 
 ## Throws
 
-[RxDBConstraintDriftError](/api/rx/classes/RxDBConstraintDriftError.md) 表缺失、或有缺失 / 多余的约束名时
+[AiaoRxConstraintDriftError](/api/rx/classes/AiaoRxConstraintDriftError.md) 表缺失、或有缺失 / 多余的约束名时
 
 ## Remarks
 

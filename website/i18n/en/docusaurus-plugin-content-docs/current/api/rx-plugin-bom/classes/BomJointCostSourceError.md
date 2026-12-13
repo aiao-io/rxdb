@@ -1,6 +1,6 @@
 # BomJointCostSourceError
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L4)
+Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost-error.ts:4](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L4)
 
 联产来源没有显式裁决或选择与当前解析上下文不符。
 
@@ -20,7 +20,7 @@ new BomJointCostSourceError(
 ): BomJointCostSourceError;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L7)
+Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost-error.ts:7](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L7)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "BOM_JOINT_COST_SOURCE" = 'BOM_JOINT_COST_SOURCE';
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L5)
+Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost-error.ts:5](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L5)
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly payload: object;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/joint-cost-error.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L6)
+Defined in: [packages/rx-plugin-bom/src/quantity/joint-cost-error.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/joint-cost-error.ts#L6)
 
 #### candidates
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost-error.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost-error.ts#L5)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost-error.ts:5](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost-error.ts#L5)
 
 违约的头/发生项/工序标识。
 

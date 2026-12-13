@@ -1,6 +1,6 @@
 # InsertSqlOptions
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
+Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
 
 生成插入 SQL 时的选项。
 
@@ -22,7 +22,7 @@ Defined in: packages/rx/dist/rx.interface.d.ts:71
 
 #### Remarks
 
-**强烈不建议业务方手动写入**：`RxDB.init()` 在 `clientId` 缺省时
+**强烈不建议业务方手动写入**：`AiaoRx.init()` 在 `clientId` 缺省时
 自动生成 UUID 并固化为单例生命周期的一部分。手动赋值的字符串若与他
 tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自己刚推送
 的变更误判成他人变更再拉回来。
@@ -53,7 +53,7 @@ Defined in: packages/rx/dist/repository/query.interface.d.ts:109
 encryption?: EncryptionContext;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
+Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
 
 ---
 
@@ -95,7 +95,7 @@ Defined in: packages/rx/dist/repository/query.interface.d.ts:108
 useReplace?: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
+Defined in: [packages/rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
 
 ---
 

@@ -1,6 +1,6 @@
 # KeyValueEditor
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L24)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L31)
 
 KeyValue（`Record<string, unknown>`）editor — Schema mode only
 
@@ -22,7 +22,7 @@ KeyValue（`Record<string, unknown>`）editor — Schema mode only
 new KeyValueEditor(schema?): KeyValueEditor;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L45)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L53)
 
 创建 KeyValue 编辑器
 
@@ -44,7 +44,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:45](https://g
 readonly editorType: "key-value-editor" = 'key-value-editor';
 ```
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L38)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L46)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -56,7 +56,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 getValue(): Record<string, unknown>;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:207](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L207)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L222)
 
 返回当前编辑的键值对象
 
@@ -76,7 +76,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:207](https://
 isEditorElement(el): boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L218)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:233](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L233)
 
 判断目标元素是否属于编辑器浮层
 
@@ -102,7 +102,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:218](https://
 onEnd(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:212](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L212)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:227](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L227)
 
 结束编辑：中止未决监听并清理浮层
 
@@ -122,7 +122,7 @@ Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:212](https://
 onStart(ctx): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/key-value-editor.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L50)
+Defined in: [packages/rx-model/src/entity-table/editors/key-value-editor.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/key-value-editor.ts#L58)
 
 打开编辑器：构建键值对编辑浮层并按初始值 / Schema 填充行
 

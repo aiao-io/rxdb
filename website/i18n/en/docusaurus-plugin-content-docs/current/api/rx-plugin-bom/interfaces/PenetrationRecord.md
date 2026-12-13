@@ -1,6 +1,6 @@
 # PenetrationRecord
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L109)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:109](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L109)
 
 一次穿透记录（虚拟件不产需求行，但其第 7 步判定与换算要能在算式面板摊开）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:109](https://github.com/aia
 childItemId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L115)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:115](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L115)
 
 虚拟件物料 id。
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:115](https://github.com/aia
 childPlanned: ExplosionStepValue;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L123)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L123)
 
 换算到子头基准单位后作为 P 的值。
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:123](https://github.com/aia
 converted: ExplosionStepValue;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L121)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L121)
 
 第 6 步 D（子件库存单位）。
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:121](https://github.com/aia
 occurrenceId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L113)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:113](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L113)
 
 穿透边（行发生项 id）。
 
@@ -60,7 +60,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:113](https://github.com/aia
 path: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L111)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L111)
 
 到穿透发生项的路径。
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:111](https://github.com/aia
 revisionId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L117)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:117](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L117)
 
 解析所得虚拟件修订 id。
 
@@ -84,6 +84,6 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:117](https://github.com/aia
 source: 'override' | 'revision';
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L119)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:119](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L119)
 
 phantom 判定来源：行级覆盖 / 修订级默认。

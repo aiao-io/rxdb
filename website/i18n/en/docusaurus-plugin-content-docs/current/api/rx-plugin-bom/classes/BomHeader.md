@@ -1,6 +1,6 @@
 # BomHeader
 
-Defined in: [rx-plugin-bom/src/entities.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L177)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L177)
 
 BOM 头（`bom$bom_header`）：挂在**修订**上，没有独立的版本轴。
 
@@ -48,7 +48,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 alternativeNo: number;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:182](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L182)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:182](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L182)
 
 ---
 
@@ -58,7 +58,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:182](https://github.com/aiao-io/rx/bl
 assemblyScrap: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:189](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L189)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:189](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L189)
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:189](https://github.com/aiao-io/rx/bl
 assemblyScrapConvention: 'additive' | 'yield';
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L190)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:190](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L190)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:190](https://github.com/aiao-io/rx/bl
 baseQty: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:188](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L188)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:188](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L188)
 
 ---
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:188](https://github.com/aiao-io/rx/bl
 baseUom: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L187)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:187](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L187)
 
 ---
 
@@ -98,7 +98,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:187](https://github.com/aiao-io/rx/bl
 bomType: 'ebom' | 'mbom' | 'sales';
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:179](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L179)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:179](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L179)
 
 ---
 
@@ -108,7 +108,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:179](https://github.com/aiao-io/rx/bl
 costLotQty: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L191)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:191](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L191)
 
 ---
 
@@ -152,7 +152,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 ext: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L180)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:180](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L180)
 
 ---
 
@@ -162,7 +162,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:180](https://github.com/aiao-io/rx/bl
 historyBatchNo: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L185)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:185](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L185)
 
 ---
 
@@ -189,7 +189,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 jointCostShare: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L178)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:178](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L178)
 
 ---
 
@@ -199,7 +199,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:178](https://github.com/aiao-io/rx/bl
 orgId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:181](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L181)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:181](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L181)
 
 ---
 
@@ -209,7 +209,7 @@ Defined in: [rx-plugin-bom/src/entities.ts:181](https://github.com/aiao-io/rx/bl
 parentRevisionId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:184](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L184)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:184](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L184)
 
 ---
 
@@ -259,7 +259,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:101
 routingId: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L186)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:186](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L186)
 
 ---
 
@@ -281,7 +281,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 本入口不持有事务执行器，会重新进入适配器队列。
 事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
-完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
+完整正反例见 [AiaoRxAdapterLocalBase.transaction](/api/rx/classes/AiaoRxAdapterLocalBase.md#transaction)。
 
 #### Inherited from
 
@@ -295,7 +295,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 state: 'released' | 'draft';
 ```
 
-Defined in: [rx-plugin-bom/src/entities.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/entities.ts#L183)
+Defined in: [packages/rx-plugin-bom/src/entities.ts:183](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/entities.ts#L183)
 
 ---
 
@@ -345,9 +345,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -380,9 +380,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -415,9 +415,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -450,9 +450,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -485,9 +485,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -520,9 +520,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -555,9 +555,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 

@@ -1,10 +1,10 @@
 # observeBoardRead()
 
 ```ts
-function observeBoardRead(rxdb, boardId): Observable<BoardReadState>;
+function observeBoardRead(rx, boardId): Observable<BoardReadState>;
 ```
 
-Defined in: [rx-plugin-board/src/board-read.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-read.ts#L113)
+Defined in: [packages/rx-plugin-board/src/board-read.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-read.ts#L111)
 
 观察当前板的全部子集合；退订会同时取消所有在途子查询。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-board/src/board-read.ts:113](https://github.com/aiao-io/r
 
 | Parameter | Type                                                                | Description             |
 | --------- | ------------------------------------------------------------------- | ----------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                   | 已连接的看板实例        |
+| `rx`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                               | 已连接的看板实例        |
 | `boardId` | `` `${string}-${string}-${string}-${string}-${string}` `` \| `null` | 当前板，未选板时为 null |
 
 ## Returns

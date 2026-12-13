@@ -4,16 +4,16 @@
 function assertValidSystemContribution(contribution, pluginName): void;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:439](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-plugin-system.ts#L439)
+Defined in: [packages/rx/src/rx-plugin-system.ts:439](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-plugin-system.ts#L439)
 
 校验贡献的形状
 
 ## Parameters
 
-| Parameter      | Type                                                                     | Description            |
-| -------------- | ------------------------------------------------------------------------ | ---------------------- |
-| `contribution` | [`RxDBSystemContribution`](/api/rx/interfaces/RxDBSystemContribution.md) | 待注册的贡献           |
-| `pluginName`   | `string`                                                                 | 报错里用来归因的插件名 |
+| Parameter      | Type                                                                         | Description            |
+| -------------- | ---------------------------------------------------------------------------- | ---------------------- |
+| `contribution` | [`AiaoRxSystemContribution`](/api/rx/interfaces/AiaoRxSystemContribution.md) | 待注册的贡献           |
+| `pluginName`   | `string`                                                                     | 报错里用来归因的插件名 |
 
 ## Returns
 

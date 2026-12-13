@@ -1,6 +1,6 @@
 # WorktreeCommitViewPlan
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L30)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L36)
 
 提交视图打得开时，往回推要走的路。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:30](htt
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L32)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L38)
 
 当前 active 分支
 
@@ -24,6 +24,6 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:32](htt
 readonly path: readonly string[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L34)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-commit-view.ts#L40)
 
 要反向应用的提交，按重放顺序（HEAD 在前），不含目标提交自身

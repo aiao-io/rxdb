@@ -4,7 +4,7 @@
 function validateConditionReferences(expression, knownChars, knownValues): void;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-validate.ts#L76)
+Defined in: [packages/rx-plugin-bom/src/resolve/config-validate.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-validate.ts#L76)
 
 保存期校验选择条件的引用（AC#5）：解析后遍历 AST，特征与值必须存在于已知集合。
 

@@ -4,7 +4,7 @@ sidebar_label: 'RepositoryBase⟨T⟩'
 
 # RepositoryBase`<T>`
 
-Defined in: [rx/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L20)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L20)
 
 数据仓库
 
@@ -35,17 +35,17 @@ Defined in: [rx/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/
 ### Constructor
 
 ```ts
-new RepositoryBase<T>(rxdb, EntityType): RepositoryBase<T>;
+new RepositoryBase<T>(rx, EntityType): RepositoryBase<T>;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L42)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L42)
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `T`                               |
+| Parameter    | Type                                  |
+| ------------ | ------------------------------------- |
+| `rx`         | [`AiaoRx`](/api/rx/classes/AiaoRx.md) |
+| `EntityType` | `T`                                   |
 
 #### Returns
 
@@ -59,17 +59,17 @@ Defined in: [rx/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/
 readonly EntityType: T;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L44)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L44)
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-protected readonly rxdb: RxDB;
+protected readonly rx: AiaoRx;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L43)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L43)
 
 ---
 
@@ -79,7 +79,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/
 protected static _STATIC_METHODS: string[] = [];
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L29)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L29)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
@@ -99,7 +99,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/
 get static staticMethods(): string[];
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L38)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L38)
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -120,7 +120,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L58)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L58)
 
 创建（或复用）一个实体引用
 
@@ -139,7 +139,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/
 #### Remarks
 
 不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
-走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+走 `rx.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
 不同调用栈里拿到的是两个状态不同步的克隆。
 
 ---
@@ -152,7 +152,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L68)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L68)
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -177,7 +177,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L82)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L82)
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -206,7 +206,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/RepositoryBase.ts#L97)
+Defined in: [packages/rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/RepositoryBase.ts#L97)
 
 用 `update` 覆盖实体字段
 

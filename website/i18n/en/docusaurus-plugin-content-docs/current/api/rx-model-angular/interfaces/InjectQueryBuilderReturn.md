@@ -4,7 +4,7 @@ sidebar_label: 'InjectQueryBuilderReturn⟨T⟩'
 
 # InjectQueryBuilderReturn`<T>`
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L104)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L104)
 
 InjectQueryBuilderReturn 的控制器与响应式快照。
 
@@ -22,7 +22,7 @@ InjectQueryBuilderReturn 的控制器与响应式快照。
 readonly controller: QueryBuilderController<T>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L105)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L105)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-angular/src/headless/bindings.ts:105](https://github.com/a
 readonly snapshot: Signal<QueryBuilderSnapshot<T>>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L106)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L106)

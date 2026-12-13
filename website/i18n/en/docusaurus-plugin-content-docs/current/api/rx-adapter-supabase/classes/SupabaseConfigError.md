@@ -1,6 +1,6 @@
 # SupabaseConfigError
 
-Defined in: [rx-adapter-supabase/src/errors.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L23)
+Defined in: [packages/rx-adapter-supabase/src/errors.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L23)
 
 配置错误
 
@@ -20,7 +20,7 @@ Defined in: [rx-adapter-supabase/src/errors.ts:23](https://github.com/aiao-io/rx
 new SupabaseConfigError(message): SupabaseConfigError;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L24)
+Defined in: [packages/rx-adapter-supabase/src/errors.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L24)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L13)
+Defined in: [packages/rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L13)
 
 #### Inherited from
 

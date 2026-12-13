@@ -4,7 +4,7 @@
 type SupportVFS = 'memory' | 'idb' | 'idb-memory' | 'opfs' | 'fs-handle';
 ```
 
-Defined in: [rx-adapter-sqlite-wasm/src/sqlite.interface.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts#L15)
+Defined in: [packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-wasm/src/sqlite.interface.ts#L15)
 
 支持的 @subframe7536/sqlite-wasm 存储预设
 

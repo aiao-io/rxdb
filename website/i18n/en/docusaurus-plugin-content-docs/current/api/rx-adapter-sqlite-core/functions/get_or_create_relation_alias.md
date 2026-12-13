@@ -4,7 +4,7 @@
 function get_or_create_relation_alias(context, relationKey): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L47)
+Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L47)
 
 ## Parameters
 

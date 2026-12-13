@@ -4,7 +4,7 @@
 function transformEntityValueToSql(metadata, entity, opts?): Promise<SQLiteEntityData>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:376](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L376)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts:377](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L377)
 
 将实体值转换为 SQLite 格式
 

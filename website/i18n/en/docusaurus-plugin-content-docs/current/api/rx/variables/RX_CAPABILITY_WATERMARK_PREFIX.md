@@ -4,7 +4,7 @@
 const RX_CAPABILITY_WATERMARK_PREFIX: '__rxdb_capability__:';
 ```
 
-Defined in: [rx/src/system/capability-watermark.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L28)
+Defined in: [packages/rx/src/system/capability-watermark.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L28)
 
 能力认领水位行的名字前缀
 

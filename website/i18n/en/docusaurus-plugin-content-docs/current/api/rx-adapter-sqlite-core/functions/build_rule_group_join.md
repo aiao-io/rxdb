@@ -4,19 +4,19 @@
 function build_rule_group_join(adapter, entityMetadata, ruleGroup, orderBy?, options?): object;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:512](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L512)
+Defined in: [packages/rx-adapter-sqlite-core/src/query/join\_sql.ts:512](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L512)
 
 计算查询需要的 JOIN 字符串
 
 ## Parameters
 
-| Parameter        | Type                                                                                     | Description                                |
-| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)  | 适配器                                     |
-| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                               | 要查询的 Entity 的 metadata                |
-| `ruleGroup`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)                                         | 查询条件                                   |
-| `orderBy?`       | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                             | 排序条件，其中的点号字段同样参与 JOIN 规划 |
-| `options?`       | [`RuleGroupJoinOptions`](/api/rx-adapter-sqlite-core/interfaces/RuleGroupJoinOptions.md) | 子查询 / 递归成员场景下的规划上下文改写    |
+| Parameter        | Type                                                                                        | Description                                |
+| ---------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `adapter`        | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) | 适配器                                     |
+| `entityMetadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                                  | 要查询的 Entity 的 metadata                |
+| `ruleGroup`      | [`RuleGroup`](/api/rx/type-aliases/RuleGroup.md)                                            | 查询条件                                   |
+| `orderBy?`       | [`OrderBy`](/api/rx/interfaces/OrderBy.md)&lt;`string`&gt;[]                                | 排序条件，其中的点号字段同样参与 JOIN 规划 |
+| `options?`       | [`RuleGroupJoinOptions`](/api/rx-adapter-sqlite-core/interfaces/RuleGroupJoinOptions.md)    | 子查询 / 递归成员场景下的规划上下文改写    |
 
 ## Returns
 

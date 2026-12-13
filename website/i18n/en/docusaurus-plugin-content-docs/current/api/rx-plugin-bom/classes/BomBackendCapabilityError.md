@@ -1,6 +1,6 @@
 # BomBackendCapabilityError
 
-Defined in: [rx-plugin-bom/src/types.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L79)
+Defined in: [packages/rx-plugin-bom/src/types.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L79)
 
 本地适配器没有可用的 BOM 存储后端（US-030 AC#6 的插件侧口径）。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/types.ts:79](https://github.com/aiao-io/rx/blob/3
 new BomBackendCapabilityError(adapterName, reason?): BomBackendCapabilityError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L80)
+Defined in: [packages/rx-plugin-bom/src/types.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L80)
 
 #### Parameters
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-bom/src/types.ts:80](https://github.com/aiao-io/rx/blob/3
 readonly adapterName: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L82)
+Defined in: [packages/rx-plugin-bom/src/types.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L82)
 
 适配器名。
 

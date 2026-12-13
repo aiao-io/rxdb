@@ -1,17 +1,21 @@
 # EntityListComponent
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L185)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:207](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L207)
 
 实体列表组件
 
 封装了实体列表的完整 UI：工具栏（显示名称、筛选、撤销/重做、新增）+ 数据表格。
-通过 `namespace` 和 `name` 输入定位 RxDB 实体，实现懒加载分页和 CRUD 操作。
+通过 `namespace` 和 `name` 输入定位 AiaoRx 实体，实现懒加载分页和 CRUD 操作。
 
 ## Example
 
 ```html
 <rx-entity-list [name]="name()" [namespace]="namespace()" />
 ```
+
+## Implements
+
+- `OnDestroy`
 
 ## Constructors
 
@@ -21,7 +25,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:185](http
 new EntityListComponent(): EntityListComponent;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:595](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L595)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:632](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L632)
 
 #### Returns
 
@@ -35,7 +39,19 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:595](http
 readonly $isFilterQuery: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:456](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L456)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:491](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L491)
+
+---
+
+### actionsMaxWidth \{#actionsmaxwidth\}
+
+```ts
+readonly actionsMaxWidth: InputSignal<string | number | undefined>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:424](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L424)
+
+操作列最大宽度；初始宽度随按钮内容自动计算。
 
 ---
 
@@ -45,7 +61,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:456](http
 readonly alreadyLinkedIds: InputSignal<Set<string>>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:438](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L438)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:457](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L457)
 
 已关联的实体 ID 集合（选择模式下过滤掉，不再展示）
 
@@ -57,7 +73,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:438](http
 protected readonly baseTableColumns: Signal<ColumnsDefine>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:364](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L364)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:393](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L393)
 
 ---
 
@@ -67,7 +83,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:364](http
 readonly canRedo: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:509](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L509)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:546](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L546)
 
 ---
 
@@ -77,7 +93,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:509](http
 readonly canUndo: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:508](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L508)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:545](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L545)
 
 ---
 
@@ -87,7 +103,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:508](http
 readonly createFormFieldConfigs: Signal<FormFieldConfig[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:527](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L527)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:564](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L564)
 
 ---
 
@@ -97,21 +113,9 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:527](http
 readonly creationChain: InputSignal<string[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:423](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L423)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:442](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L442)
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建
-
----
-
-### deleteConfirmTpl \{#deleteconfirmtpl\}
-
-```ts
-readonly deleteConfirmTpl: Signal<TemplateRef<void> | undefined>;
-```
-
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:546](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L546)
-
-删除确认弹层模板（误删成本高，撤销入口不显眼）。
 
 ---
 
@@ -121,9 +125,40 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:546](http
 readonly deleteError: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:548](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L548)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:583](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L583)
 
 最近一次删除被存储层拒绝的原因（如仍被其他记录引用）；重新删除或切换实体时清除，`null` 为无错误
+
+---
+
+### deleting \{#deleting\}
+
+```ts
+protected readonly deleting: Signal<boolean>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:419](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L419)
+
+---
+
+### dirtyChange \{#dirtychange\}
+
+```ts
+readonly dirtyChange: OutputEmitterRef<boolean>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:479](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L479)
+
+列表打开的新增 / 编辑表单是否有未保存输入，状态变化时输出。
+
+#### Remarks
+
+未保存输入指对话框里还没点保存的表单取值（改回原值就不算），以及关系页签里嵌套列表的同类输入、
+随父实体一起保存的本地草稿；判定在 `@aiao/rx-model` 的 `EntityDirtyTracker`，三端同一套规则。
+表单在 `change`（失焦或回车）时才提交取值，失焦之前的按键还不算输入。
+只在状态真正变化时输出：保存成功、取消与关闭对话框都回到 `false`；组件销毁时仍是 `true` 就补发一次 `false`
+（在 `ngOnDestroy` 里发出，模板上的监听那时还在），宿主不会停在 `true`。
+宿主据此在离开页面前提示、在同步或切换前拦下，React / Vue 端对应 `onDirtyChange` 属性与 `dirty-change` 事件。
 
 ---
 
@@ -133,7 +168,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:548](http
 readonly displayName: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:470](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L470)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:507](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L507)
 
 ---
 
@@ -143,7 +178,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:470](http
 readonly draftParentEntity: InputSignal<EntityInstance | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:417](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L417)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:436](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L436)
 
 草稿父实体（用于级联新增场景，子实体通过关系API注册到父实体）
 
@@ -155,7 +190,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:417](http
 readonly editChain: InputSignal<string[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:426](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L426)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:445](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L445)
 
 已打开详情对话框的记录 id 栈（含祖先记录），「查看」前检查以防无限套娃
 
@@ -167,7 +202,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:426](http
 readonly filteredCount: Signal<number>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:494](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L494)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:531](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L531)
 
 ---
 
@@ -177,7 +212,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:494](http
 readonly filterQuery: WritableSignal<FilterQuery>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:450](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L450)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:485](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L485)
 
 ---
 
@@ -187,7 +222,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:450](http
 readonly fixedFormData: InputSignal<EntityFormData | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:414](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L414)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:433](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L433)
 
 预填充的外键数据（级联新增时传递给子实体对话框）
 
@@ -199,7 +234,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:414](http
 readonly fixedQuery: InputSignal<FilterQuery | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:408](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L408)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:427](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L427)
 
 固定查询条件，与用户筛选条件做 AND 合并（用于关系属性过滤，如 ownerId = currentId）
 
@@ -211,7 +246,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:408](http
 protected readonly Funnel: typeof LucideFunnel;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:339](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L339)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L368)
 
 ---
 
@@ -221,7 +256,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:339](http
 readonly initialFilter: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:411](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L411)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:430](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L430)
 
 外部导航传入的初始筛选条件（JSON 字符串），如 Query Builder「应用到实体浏览」
 
@@ -233,7 +268,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:411](http
 readonly isBrowser: boolean;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:468](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L468)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:505](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L505)
 
 ---
 
@@ -243,7 +278,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:468](http
 readonly isCreateBlocked: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:489](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L489)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:526](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L526)
 
 当前实体不接受从列表新增：`create` 只许系统写，或已在祖先创建链路中（循环创建检测）
 
@@ -255,7 +290,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:489](http
 readonly isInitialLoading: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:496](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L496)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:533](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L533)
 
 ---
 
@@ -265,7 +300,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:496](http
 readonly isLoadingMore: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:501](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L501)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:538](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L538)
 
 ---
 
@@ -275,7 +310,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:501](http
 readonly isM2m: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:542](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L542)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:579](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L579)
 
 ---
 
@@ -285,7 +320,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:542](http
 readonly isQueryActive: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:493](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L493)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:530](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L530)
 
 ---
 
@@ -295,7 +330,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:493](http
 readonly isSelectMode: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:541](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L541)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:578](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L578)
 
 ---
 
@@ -305,7 +340,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:541](http
 protected readonly listTableOptions: Signal<Partial<ListTableConstructorOptions>>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:375](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L375)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:404](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L404)
 
 ---
 
@@ -315,7 +350,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:375](http
 protected readonly loadMore: Signal<(() => void) | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:398](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L398)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:413](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L413)
 
 ---
 
@@ -325,7 +360,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:398](http
 readonly m2mAlreadyLinkedIds: Signal<Set<string>>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:580](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L580)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:617](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L617)
 
 ---
 
@@ -335,7 +370,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:580](http
 readonly m2mSelectTpl: Signal<TemplateRef<void> | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:544](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L544)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:581](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L581)
 
 ---
 
@@ -345,7 +380,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:544](http
 readonly mode: InputSignal<"select" | "default">;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:435](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L435)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:454](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L454)
 
 列表模式：default=普通列表, select=选择模式（带 checkbox 列）
 
@@ -357,7 +392,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:435](http
 readonly name: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:405](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L405)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:422](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L422)
 
 ---
 
@@ -367,33 +402,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:405](http
 readonly namespace: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:404](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L404)
-
----
-
-### overlayPositions \{#overlaypositions\}
-
-```ts
-protected readonly overlayPositions: (
-  | {
-  offsetY: number;
-  originX: "end";
-  originY: "bottom";
-  overlayX: "end";
-  overlayY: "top";
-}
-  | {
-  offsetY: number;
-  originX: "end";
-  originY: "top";
-  overlayX: "end";
-  overlayY: "bottom";
-})[];
-```
-
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:381](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L381)
-
-CDK Overlay 定位策略：优先下方右对齐，其次上方右对齐
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:421](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L421)
 
 ---
 
@@ -403,7 +412,7 @@ CDK Overlay 定位策略：优先下方右对齐，其次上方右对齐
 readonly parentEntity: InputSignal<EntityInstance | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:432](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L432)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:451](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L451)
 
 父实体实例（用于 M2M 关系操作，包含 draft 和已保存实体）
 
@@ -415,9 +424,21 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:432](http
 readonly parentRelationName: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:420](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L420)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:439](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L439)
 
 父实体上关系属性名（如 'children'），用于调用 parent.children$.add(child)
+
+---
+
+### pendingErrorCount \{#pendingerrorcount\}
+
+```ts
+readonly pendingErrorCount: WritableSignal<number>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:503](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L503)
+
+未填完整的条件处数（「确定」不可用时在按钮栏说明原因）。
 
 ---
 
@@ -427,7 +448,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:420](http
 readonly pendingQuery: WritableSignal<FilterQuery>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:460](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L460)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:495](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L495)
 
 ---
 
@@ -437,7 +458,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:460](http
 readonly pendingQueryValid: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:466](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L466)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:501](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L501)
 
 ---
 
@@ -447,7 +468,17 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:466](http
 readonly queryBuilderFields: Signal<FieldMetadata[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:519](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L519)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:556](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L556)
+
+---
+
+### queryBuilderInitialQuery \{#querybuilderinitialquery\}
+
+```ts
+protected readonly queryBuilderInitialQuery: Signal<AiaoRxQueryOutput<Record<string, unknown>>>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:409](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L409)
 
 ---
 
@@ -457,7 +488,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:519](http
 protected readonly Redo2: typeof LucideRedo2;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:338](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L338)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:367](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L367)
 
 ---
 
@@ -467,7 +498,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:338](http
 readonly redoCount: Signal<number>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:507](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L507)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:544](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L544)
 
 ---
 
@@ -477,9 +508,23 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:507](http
 readonly redoHint: Signal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:515](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L515)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:552](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L552)
 
 重做按钮停用时的说明，同 [undoHint](#undohint)
+
+---
+
+### relationFieldAction \{#relationfieldaction\}
+
+```ts
+readonly relationFieldAction: InputSignal<
+  | TemplateRef<RelationFieldActionContext>
+  | undefined>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:482](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L482)
+
+渲染新建表单中可编辑关联字段的扩展操作。
 
 ---
 
@@ -489,7 +534,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:515](http
 readonly relationKind: InputSignal<RelationKind | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:429](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L429)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:448](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L448)
 
 关系类型（MANY_TO_MANY 时启用选择模式）
 
@@ -501,9 +546,21 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:429](http
 readonly reorderError: WritableSignal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:554](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L554)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:591](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L591)
 
 最近一次拖放排序落库失败的提示；`null` 为无错误
+
+---
+
+### rowAnnouncement \{#rowannouncement\}
+
+```ts
+readonly rowAnnouncement: WritableSignal<string>;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:585](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L585)
+
+给读屏的行级播报（删除成功，US-546）。
 
 ---
 
@@ -513,7 +570,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:554](http
 readonly rowDragEnabled: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:557](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L557)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:594](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L594)
 
 当前列表是否允许拖放排序（行拖动手柄是否显示）
 
@@ -525,7 +582,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:557](http
 readonly saveToast: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:550](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L550)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:587](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L587)
 
 保存成功 toast（2 秒自动消失）。
 
@@ -537,7 +594,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:550](http
 readonly selectedCount: Signal<number>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:578](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L578)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:615](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L615)
 
 ---
 
@@ -547,7 +604,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:578](http
 readonly selectedIds: WritableSignal<Set<string>>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:577](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L577)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:614](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L614)
 
 ---
 
@@ -557,7 +614,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:577](http
 readonly selectionCancelled: OutputEmitterRef<void>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:447](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L447)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:466](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L466)
 
 选择模式：取消选择时触发
 
@@ -569,7 +626,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:447](http
 readonly selectionConfirmed: OutputEmitterRef<EntityInstance[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:444](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L444)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:463](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L463)
 
 选择模式：确认选择时触发，携带选中的实体实例
 
@@ -581,7 +638,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:444](http
 readonly showFilterPopover: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:458](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L458)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:493](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L493)
 
 ---
 
@@ -591,7 +648,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:458](http
 protected readonly sourceTableRecords: Signal<EntityTableRecord[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:345](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L345)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:374](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L374)
 
 ---
 
@@ -601,7 +658,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:345](http
 readonly tableColumns: Signal<ColumnDefine[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:534](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L534)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:571](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L571)
 
 ---
 
@@ -611,7 +668,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:534](http
 readonly tableRecords: Signal<EntityTableRecord[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:538](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L538)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:575](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L575)
 
 ---
 
@@ -621,7 +678,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:538](http
 protected readonly Undo2: typeof LucideUndo2;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:337](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L337)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:366](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L366)
 
 ---
 
@@ -631,7 +688,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:337](http
 readonly undoCount: Signal<number>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:506](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L506)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:543](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L543)
 
 ---
 
@@ -641,7 +698,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:506](http
 readonly undoHint: Signal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:511](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L511)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:548](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L548)
 
 撤销按钮停用时的说明：栈停在子分支分叉点（US-315）；能撤销或不是这个原因时为 `null`
 
@@ -653,7 +710,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:511](http
 readonly viewEntity: OutputEmitterRef<EntityTableRecord>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:441](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L441)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:460](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L460)
 
 点击「查看」按钮时触发，携带对应行记录；组件同时打开内置编辑对话框（记录已在 editChain 中或为未保存草稿时仅 emit）
 
@@ -665,7 +722,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:441](http
 readonly viewFields: Signal<ListViewField[]>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:535](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L535)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:572](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L572)
 
 ---
 
@@ -675,7 +732,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:535](http
 protected readonly viewState: WritableSignal<ListViewState>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:341](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L341)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:370](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L370)
 
 ---
 
@@ -685,7 +742,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:341](http
 readonly writeBlockedMessage: Signal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:481](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L481)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:518](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L518)
 
 整个实体的写入口为什么都关着（US-029 AC#20）：只读实例，或有规则形式的操作而授权快照还没取到；
 列表顶部据此给出可读的原因，`undefined` 时不出提示
@@ -698,7 +755,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:481](http
 protected readonly X: typeof LucideX;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:340](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L340)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:369](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L369)
 
 ## Accessors
 
@@ -710,7 +767,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:340](http
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:591](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L591)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:628](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L628)
 
 ##### Returns
 
@@ -726,7 +783,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:591](http
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:588](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L588)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:625](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L625)
 
 ##### Returns
 
@@ -740,7 +797,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:588](http
 applyFilter(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:642](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L642)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:691](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L691)
 
 #### Returns
 
@@ -754,7 +811,9 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:642](http
 cancelDelete(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:746](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L746)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:807](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L807)
+
+取消删除确认：键盘触发时焦点回到原行（确认后弹层关闭不再走这里）。
 
 #### Returns
 
@@ -768,7 +827,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:746](http
 cancelSelection(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:864](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L864)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:925](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L925)
 
 #### Returns
 
@@ -782,7 +841,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:864](http
 confirmDelete(): Promise<void>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:720](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L720)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:778](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L778)
 
 确认弹层里的删除执行（与删除图标同一条路径）。
 
@@ -798,7 +857,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:720](http
 confirmSelection(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:854](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L854)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:915](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L915)
 
 #### Returns
 
@@ -812,11 +871,36 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:854](http
 m2mCancelSelection(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:850](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L850)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:911](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L911)
 
 #### Returns
 
 `void`
+
+---
+
+### ngOnDestroy() \{#ngondestroy\}
+
+```ts
+ngOnDestroy(): void;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:681](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L681)
+
+取消未保存输入的订阅：仍是 `true` 就补发 `false`。
+
+#### Returns
+
+`void`
+
+#### Remarks
+
+放在 `ngOnDestroy` 而不是 `DestroyRef` 回调：Angular 先调 `ngOnDestroy`，再清理模板监听与输出，
+这时发出的 `false` 宿主还收得到。
+
+#### Implementation of
+
+`OnDestroy.ngOnDestroy`
 
 ---
 
@@ -826,7 +910,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:850](http
 onBatchUpdated(mutations): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:754](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L754)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:817](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L817)
 
 #### Parameters
 
@@ -846,7 +930,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:754](http
 onCellChanged(event): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:679](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L679)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:737](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L737)
 
 #### Parameters
 
@@ -860,13 +944,35 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:679](http
 
 ---
 
+### onFilterKeydown() \{#onfilterkeydown\}
+
+```ts
+onFilterKeydown(event): void;
+```
+
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:702](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L702)
+
+筛选弹层快捷键：Ctrl / ⌘ + Enter 在任意位置应用筛选（条件都填完整时）。
+
+#### Parameters
+
+| Parameter | Type            |
+| --------- | --------------- |
+| `event`   | `KeyboardEvent` |
+
+#### Returns
+
+`void`
+
+---
+
 ### onIconClicked() \{#oniconclicked\}
 
 ```ts
 onIconClicked(event): Promise<void>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:709](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L709)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:767](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L767)
 
 #### Parameters
 
@@ -888,7 +994,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:709](http
 onKeydown(e): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:653](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L653)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:710](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L710)
 
 #### Parameters
 
@@ -908,7 +1014,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:653](http
 onM2mSelectionConfirmed(entities): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:827](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L827)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:888](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L888)
 
 #### Parameters
 
@@ -928,7 +1034,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:827](http
 onQueryChange(query): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:671](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L671)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:728](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L728)
 
 #### Parameters
 
@@ -948,7 +1054,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:671](http
 onRowDeleted(event): Promise<void>;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:750](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L750)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:813](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L813)
 
 #### Parameters
 
@@ -968,7 +1074,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:750](http
 onRowMoved(move): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:871](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L871)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:932](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L932)
 
 单行拖放：允许时按界面上的邻居落库重排，不允许或失败时把表格恢复原顺序（US-028）。
 
@@ -990,7 +1096,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:871](http
 onSortClicked(event): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:891](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L891)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:952](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L952)
 
 列头排序点击：驱动 cursor orderBy 重查（VTable 客户端排序已禁用）。
 
@@ -1014,7 +1120,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:891](http
 onValidationChange(result): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:675](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L675)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:732](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L732)
 
 #### Parameters
 
@@ -1034,7 +1140,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:675](http
 onViewSettingsChange(value): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:884](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L884)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:945](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L945)
 
 应用列表视图配置并同步手动排序约束。
 
@@ -1053,14 +1159,20 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:884](http
 ### openCreateDialog() \{#opencreatedialog\}
 
 ```ts
-openCreateDialog(): Promise<void>;
+openCreateDialog(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:761](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L761)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:829](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L829)
+
+打开新建对话框：调用当下同步打开，表单数据在打开时快照（React / Vue 端 openCreateDialog 同语义）。
 
 #### Returns
 
-`Promise`&lt;`void`&gt;
+`void`
+
+#### Remarks
+
+新增被阻断（无创建权限或 `creationChain` 已含当前实体）或没有可填字段时为 no-op。
 
 ---
 
@@ -1070,7 +1182,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:761](http
 openM2mSelectDialog(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:808](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L808)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:868](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L868)
 
 #### Returns
 
@@ -1084,7 +1196,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:808](http
 redo(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:705](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L705)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:763](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L763)
 
 #### Returns
 
@@ -1098,7 +1210,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:705](http
 resetFilter(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:647](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L647)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:696](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L696)
 
 #### Returns
 
@@ -1112,7 +1224,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:647](http
 toggleFilterPopover(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:638](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L638)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:687](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L687)
 
 #### Returns
 
@@ -1126,7 +1238,7 @@ Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:638](http
 undo(): void;
 ```
 
-Defined in: [rx-model-angular/src/entity-list/entity-list.component.ts:701](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L701)
+Defined in: [packages/rx-model-angular/src/entity-list/entity-list.component.ts:759](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/entity-list/entity-list.component.ts#L759)
 
 #### Returns
 

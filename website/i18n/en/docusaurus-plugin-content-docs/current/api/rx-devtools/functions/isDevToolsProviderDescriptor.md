@@ -4,7 +4,7 @@
 function isDevToolsProviderDescriptor(value): value is DevToolsProviderDescriptor;
 ```
 
-Defined in: [rx-devtools/src/provider/descriptor.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L163)
+Defined in: [packages/rx-devtools/src/provider/descriptor.ts:163](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/descriptor.ts#L163)
 
 判断值是否为合法的 provider descriptor。
 

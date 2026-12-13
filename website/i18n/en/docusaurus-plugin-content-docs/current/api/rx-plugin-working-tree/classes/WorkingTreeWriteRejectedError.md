@@ -1,6 +1,6 @@
 # WorkingTreeWriteRejectedError
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L164)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:164](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L164)
 
 一次被门禁拒下的写
 
@@ -15,7 +15,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:164](
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -25,7 +25,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:164](
 new WorkingTreeWriteRejectedError(rejection): WorkingTreeWriteRejectedError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L185)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:185](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L185)
 
 由五个拒绝点构造：四个挂载点各自的门，加上 raw 通道的判定。
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:185](
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -64,7 +64,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -74,7 +74,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "commit_capability_mismatch" = CommitErrorCode.commit_capability_mismatch;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L166)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:166](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L166)
 
 epic-006 指定的稳定错误码，取自 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md)
 
@@ -86,7 +86,7 @@ epic-006 指定的稳定错误码，取自 [CommitErrorCode](/api/rx-plugin-work
 readonly entityName: string | undefined;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L172)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:172](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L172)
 
 被写的实体名；raw 通道上解析不出实体时为 `undefined`
 
@@ -109,7 +109,7 @@ readonly entrance:
   | "notify_external_update";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L169)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:169](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L169)
 
 被拦下的那条写入口
 
@@ -125,7 +125,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -139,7 +139,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -153,7 +153,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -177,7 +177,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -246,7 +246,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -275,4 +275,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)

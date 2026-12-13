@@ -1,6 +1,6 @@
 # DbInfoPayload
 
-Defined in: [rx-devtools/src/types.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L220)
+Defined in: [packages/rx-devtools/src/types.ts:220](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L220)
 
 数据库信息响应载荷。
 
@@ -17,7 +17,7 @@ Defined in: [rx-devtools/src/types.ts:220](https://github.com/aiao-io/rx/blob/3f
 capabilities: DevToolsCapability;
 ```
 
-Defined in: [rx-devtools/src/types.ts:226](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L226)
+Defined in: [packages/rx-devtools/src/types.ts:226](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L226)
 
 本页授予 DevTools 的能力档；面板据此禁用越权按钮。
 
@@ -29,7 +29,7 @@ Defined in: [rx-devtools/src/types.ts:226](https://github.com/aiao-io/rx/blob/3f
 dbName: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L224)
+Defined in: [packages/rx-devtools/src/types.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L224)
 
 被观测数据库名。
 
@@ -41,7 +41,7 @@ Defined in: [rx-devtools/src/types.ts:224](https://github.com/aiao-io/rx/blob/3f
 entities: DbInfoEntity[];
 ```
 
-Defined in: [rx-devtools/src/types.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L228)
+Defined in: [packages/rx-devtools/src/types.ts:228](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L228)
 
 已注册且带可用元数据的实体列表。
 
@@ -53,6 +53,6 @@ Defined in: [rx-devtools/src/types.ts:228](https://github.com/aiao-io/rx/blob/3f
 version: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L222)
+Defined in: [packages/rx-devtools/src/types.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L222)
 
-被观测 RxDB 实例的版本号。
+被观测 AiaoRx 实例的版本号。

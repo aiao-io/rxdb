@@ -4,18 +4,18 @@
 type MergeChangesNext = (host, actions, localChanges?, disableTriggers?) => Promise<number | void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L102)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L104)
 
 可重新绑定宿主的未拦截 `mergeChanges`
 
 ## Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
-| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
-| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| Parameter          | Type                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)      |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)      |
+| `localChanges?`    | `Omit`&lt;[`AiaoRxChange`](/api/rx/classes/AiaoRxChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                                 |
 
 ## Returns
 

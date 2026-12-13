@@ -4,7 +4,7 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [rx-plugin-working-tree-react/src/use-working-tree.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-react/src/use-working-tree.ts#L101)
+Defined in: [packages/rx-plugin-working-tree-react/src/use-working-tree.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree-react/src/use-working-tree.ts#L106)
 
 读写当前数据库的工作树。
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-working-tree-react/src/use-working-tree.ts:101](https://g
 ## Throws
 
 组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
-不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useRxDB` 同语义）
+不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useAiaoRx` 同语义）
 
 ## Example
 
@@ -35,7 +35,7 @@ return null;
 
 ## Remarks
 
-**创建入口本身一次 IO 都不发**：十四格初值全是 `idle`，只有真的调了方法才会去读库。
+**创建入口本身一次 IO 都不发**：十六格初值全是 `idle`，只有真的调了方法才会去读库。
 挂上就查会让每个只想拿到 `commit()` 的组件在挂载时白发一轮查询 —— 而 React 下这还会
 在 `StrictMode` 里变成两轮。
 

@@ -4,7 +4,7 @@
 function joinDirectoryPath(directoryPath, directoryName): string;
 ```
 
-Defined in: [rx-plugin-storage/src/paths.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/paths.ts#L135)
+Defined in: [packages/rx-plugin-storage/src/paths.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/paths.ts#L135)
 
 连接父目录和子目录名，返回 storage 绝对路径。
 

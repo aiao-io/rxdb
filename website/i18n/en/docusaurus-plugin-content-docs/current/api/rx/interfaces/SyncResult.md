@@ -1,6 +1,6 @@
 # SyncResult
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L140)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L140)
 
 Sync 操作结果（pull + push 组合）
 
@@ -12,7 +12,7 @@ Sync 操作结果（pull + push 组合）
 pullResult: PullResult;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L144)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L144)
 
 Pull 操作结果
 
@@ -24,6 +24,6 @@ Pull 操作结果
 pushResult: PushResult;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L149)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:149](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L149)
 
 Push 操作结果

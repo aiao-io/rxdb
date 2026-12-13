@@ -1,6 +1,6 @@
 # SwitchBranchOptions
 
-Defined in: [rx/src/rx-adapter.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L190)
+Defined in: [packages/rx/src/rx-adapter.ts:190](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L190)
 
 `adapter.switchBranch()` 的参数
 
@@ -19,7 +19,7 @@ Defined in: [rx/src/rx-adapter.ts:190](https://github.com/aiao-io/rx/blob/3fcb13
 actions: SwitchVersionActions;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L209)
+Defined in: [packages/rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L209)
 
 本次切换要在同一个事务里套用的版本动作（撤销/重做的写回、redo 栈作废等）。
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rx/blob/3fcb13
 branchId?: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L200)
+Defined in: [packages/rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L200)
 
 目标分支 id。
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rx/blob/3fcb13
 prepare: context => Promise<void>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L228)
+Defined in: [packages/rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L228)
 
 切换事务内的前置钩子：适配器在解析出目标分支之后、动第一行之前 await 它。
 
@@ -79,7 +79,7 @@ Defined in: [rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rx/blob/3fcb13
 校验说「干净」，窗口里的一次写让它变脏，切换照样完成。放进这里之后，
 「校验通过」与「切换完成」不再是两件可以分开发生的事。
 
-做成必填而不是 `?`，与 `RxDBSystemContribution` 九个贡献点一个都不带 `?` 是同一条理由：
+做成必填而不是 `?`，与 `AiaoRxSystemContribution` 九个贡献点一个都不带 `?` 是同一条理由：
 `?` 让「不需要」与「忘了」变成同一种东西，而这里忘了的症状是切换照常成功、只是没校验过。
 真的不需要校验的调用点（历史回放只借本方法批量套用 actions，从不改分支）写一个显式空实现，
 那一行是一句「我确实不需要」。

@@ -1,6 +1,6 @@
 # PendingWrite
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:51
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:52
 
 剪贴板/批量写入的待提交操作
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:51
 col: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:53
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:54
 
 目标列索引
 
@@ -24,7 +24,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:53
 field: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:59
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:60
 
 目标列字段名
 
@@ -36,7 +36,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:59
 record: EntityTableRecord;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:61
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:62
 
 目标行记录快照（写入时刻）
 
@@ -48,7 +48,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:61
 row: number;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:55
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:56
 
 目标行索引
 
@@ -60,6 +60,6 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:55
 value: unknown;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:57
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:58
 
 待写入的值

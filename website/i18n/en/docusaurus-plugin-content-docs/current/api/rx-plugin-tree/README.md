@@ -15,9 +15,9 @@ pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite @aiao/rx-plugin-tree
 ## 使用
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { TreeAdjacencyListEntityBase, TreeEntity, rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { TreeAdjacencyListEntityBase, TreeEntity, aiaoRxPluginTree } from '@aiao/rx-plugin-tree';
 
 @TreeEntity({
   name: 'Category',
@@ -28,17 +28,17 @@ class Category extends TreeAdjacencyListEntityBase {
   name!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'catalog',
   entities: [Category],
   sync: `{ type: SyncType.None, local: { adapter: 'wa-sqlite' } }`
 });
 
 // 必须在 init() 之前 use()：仓储注册发生在 init() 内部，早于实体元数据校验。
-rxdb.use(rxDBPluginTree).adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
+rx.use(aiaoRxPluginTree).adapter('wa-sqlite', db => new AiaoRxAdapterWaSqlite(db, { vfs: 'MemoryAsyncVFS' }));
 
-await rxdb.connect('wa-sqlite');
-rxdb.init();
+await rx.connect('wa-sqlite');
+rx.init();
 
 Category.findDescendants({ entityId: root.id, level: 2 }).subscribe(nodes => {
   console.log(nodes.length);
@@ -51,7 +51,7 @@ Category.findDescendants({ entityId: root.id, level: 2 }).subscribe(nodes => {
 
 | 分类 | 符号                                                                                         |
 | ---- | -------------------------------------------------------------------------------------------- |
-| 插件 | `RxDBPluginTree`、`rxDBPluginTree`                                                           |
+| 插件 | `AiaoRxPluginTree`、`aiaoRxPluginTree`                                                       |
 | 实体 | `TreeAdjacencyListEntityBase`、`TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS`、`@TreeEntity`      |
 | 类型 | `ITreeEntity`、`ISortableTreeEntity`、`TreeEntityType`、`EntityMetadataTreeFeatures`         |
 | 仓储 | `TreeRepository`、`ITreeRepository`、`FindTreeOptions`                                       |
@@ -61,7 +61,7 @@ Category.findDescendants({ entityId: root.id, level: 2 }).subscribe(nodes => {
 
 ## 查询语义
 
-`level` 包含当前节点本身：`level: 0` 只有当前节点，`level: 1` 是当前节点 + 直接子节点。数字以外的值（字符串、小数、NaN）在适配器层直接抛 `RxDBError`，没有兜底。
+`level` 包含当前节点本身：`level: 0` 只有当前节点，`level: 1` 是当前节点 + 直接子节点。数字以外的值（字符串、小数、NaN）在适配器层直接抛 `AiaoRxError`，没有兜底。
 
 - `findDescendants`：指定 `entityId` 时是当前节点及其后代；不指定时覆盖所有根节点及其后代。
 - `findAncestors`：指定 `entityId` 时是当前节点及其祖先链；不指定时是所有根节点（根往上没有祖先）。
@@ -113,7 +113,7 @@ pnpm  nx run rx-plugin-tree:test-browser  # 先跑 node 趟（依赖 coverage ta
 
 [MIT](https://github.com/aiao-io/rx/blob/main/LICENSE)
 
-RxDB Tree 插件
+AiaoRx Tree 插件
 树形结构插件，提供邻接表模型的实体基类、装饰器、仓储与增量查询合并
 
 主要功能：
@@ -126,7 +126,7 @@ RxDB Tree 插件
 
 | Class                                                                                     | Description                                     |
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [RxDBPluginTree](/api/rx-plugin-tree/classes/RxDBPluginTree.md)                           | 树形结构插件。                                  |
+| [AiaoRxPluginTree](/api/rx-plugin-tree/classes/AiaoRxPluginTree.md)                       | 树形结构插件。                                  |
 | [TreeAdjacencyListEntityBase](/api/rx-plugin-tree/classes/TreeAdjacencyListEntityBase.md) | 树形实体装饰器配置 定义了树形结构所需的父子关系 |
 | [TreeRepository](/api/rx-plugin-tree/classes/TreeRepository.md)                           | 树结构实体仓库 根据配置决策实体的具体操作       |
 
@@ -154,13 +154,13 @@ RxDB Tree 插件
 
 ## Variables
 
-| Variable                                                                                                                 | Description                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| [rxDBPluginTree](/api/rx-plugin-tree/variables/rxDBPluginTree.md)                                                        | [RxDBPluginTree](/api/rx-plugin-tree/classes/RxDBPluginTree.md) 的工厂，交给 `RxDB.use()`。 |
-| [TREE\_ADJACENCY\_LIST\_ENTITY\_BASE\_OPTIONS](/api/rx-plugin-tree/variables/TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS.md) | `TreeAdjacencyListEntityBase` 的 `@Entity` 元数据。                                         |
-| [TREE\_QUERY\_TYPE\_LIST](/api/rx-plugin-tree/variables/TREE_QUERY_TYPE_LIST.md)                                         | 树查询任务类型的**单一来源**。                                                              |
-| [TREE\_QUERY\_TYPES](/api/rx-plugin-tree/variables/TREE_QUERY_TYPES.md)                                                  | 树查询任务类型集合                                                                          |
-| [TreeEntity](/api/rx-plugin-tree/variables/TreeEntity.md)                                                                | 树形实体装饰器 用于将类标记为树形结构实体，并处理树形特定的元数据                           |
+| Variable                                                                                                                 | Description                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [aiaoRxPluginTree](/api/rx-plugin-tree/variables/aiaoRxPluginTree.md)                                                    | [AiaoRxPluginTree](/api/rx-plugin-tree/classes/AiaoRxPluginTree.md) 的工厂，交给 `AiaoRx.use()`。 |
+| [TREE\_ADJACENCY\_LIST\_ENTITY\_BASE\_OPTIONS](/api/rx-plugin-tree/variables/TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS.md) | `TreeAdjacencyListEntityBase` 的 `@Entity` 元数据。                                               |
+| [TREE\_QUERY\_TYPE\_LIST](/api/rx-plugin-tree/variables/TREE_QUERY_TYPE_LIST.md)                                         | 树查询任务类型的**单一来源**。                                                                    |
+| [TREE\_QUERY\_TYPES](/api/rx-plugin-tree/variables/TREE_QUERY_TYPES.md)                                                  | 树查询任务类型集合                                                                                |
+| [TreeEntity](/api/rx-plugin-tree/variables/TreeEntity.md)                                                                | 树形实体装饰器 用于将类标记为树形结构实体，并处理树形特定的元数据                                 |
 
 ## Functions
 

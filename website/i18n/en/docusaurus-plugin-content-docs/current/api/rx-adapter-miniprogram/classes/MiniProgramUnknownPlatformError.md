@@ -1,6 +1,6 @@
 # MiniProgramUnknownPlatformError
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L20)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L20)
 
 传入的平台 id 不在 [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) 中。
 
@@ -20,7 +20,7 @@ Defined in: [rx-adapter-miniprogram/src/host.ts:20](https://github.com/aiao-io/r
 new MiniProgramUnknownPlatformError(platform, message?): MiniProgramUnknownPlatformError;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L30)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L30)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly knownPlatforms: readonly ("wechat" | "douyin" | "alipay")[] = MINI_PROGRAM_PLATFORM_IDS;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L24)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L24)
 
 当前已登记的平台 id。
 
@@ -99,7 +99,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly platform: string;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/host.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/host.ts#L22)
+Defined in: [packages/rx-adapter-miniprogram/src/host.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/host.ts#L22)
 
 调用方传入的平台 id。
 

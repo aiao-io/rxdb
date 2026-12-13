@@ -1,6 +1,6 @@
 # DevToolsSnapshotSource
 
-Defined in: [rx-devtools/src/provider/types.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L61)
+Defined in: [packages/rx-devtools/src/provider/types.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/types.ts#L61)
 
 快照的物化来源，由持有 storage 全局独占锁的一方实现。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/provider/types.ts:61](https://github.com/aiao-io/rx
 capture(signal): Promise<DevToolsSnapshotCaptureResult>;
 ```
 
-Defined in: [rx-devtools/src/provider/types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/types.ts#L73)
+Defined in: [packages/rx-devtools/src/provider/types.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/types.ts#L73)
 
 在 storage 全局独占锁内物化元数据与已提交的逻辑文件。
 

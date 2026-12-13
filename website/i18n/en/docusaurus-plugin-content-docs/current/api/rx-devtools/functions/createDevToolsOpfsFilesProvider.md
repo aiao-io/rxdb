@@ -4,7 +4,7 @@
 function createDevToolsOpfsFilesProvider(ports): DevToolsOpfsFilesProvider;
 ```
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L198)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L198)
 
 建一个浏览器 OPFS 的 `files` provider。
 

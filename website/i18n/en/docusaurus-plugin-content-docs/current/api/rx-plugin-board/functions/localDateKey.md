@@ -4,7 +4,7 @@
 function localDateKey(now): string;
 ```
 
-Defined in: [rx-plugin-board/src/due-status.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/due-status.ts#L29)
+Defined in: [packages/rx-plugin-board/src/due-status.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/due-status.ts#L29)
 
 本地日期键 `YYYY-MM-DD`（取本地年月日，不经 UTC）。
 

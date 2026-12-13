@@ -4,7 +4,7 @@ sidebar_label: 'QueryTaskOptions⟨T, RT⟩'
 
 # QueryTaskOptions`<T, RT>`
 
-Defined in: [rx/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L38)
+Defined in: [packages/rx/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L38)
 
 查询任务选项接口
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/repository/QueryTask.ts:38](https://github.com/aiao-io/rx/bl
 autoCache?: boolean;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L76)
+Defined in: [packages/rx/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L76)
 
 是否把查询结果按实体数组自动缓存
 
@@ -35,7 +35,7 @@ Defined in: [rx/src/repository/QueryTask.ts:76](https://github.com/aiao-io/rx/bl
 cacheKey: string;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L42)
+Defined in: [packages/rx/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L42)
 
 缓存键
 
@@ -47,7 +47,7 @@ Defined in: [rx/src/repository/QueryTask.ts:42](https://github.com/aiao-io/rx/bl
 depEntityTypeMap: Map<EntityType, number>;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L66)
+Defined in: [packages/rx/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L66)
 
 依赖的实体类型映射
 
@@ -59,7 +59,7 @@ Defined in: [rx/src/repository/QueryTask.ts:66](https://github.com/aiao-io/rx/bl
 entityType: T;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L56)
+Defined in: [packages/rx/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L56)
 
 实体类型
 
@@ -71,7 +71,7 @@ Defined in: [rx/src/repository/QueryTask.ts:56](https://github.com/aiao-io/rx/bl
 getFingerprint: (result) => Fingerprint[];
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L104)
+Defined in: [packages/rx/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L104)
 
 结果指纹计算方法
 
@@ -93,7 +93,7 @@ Defined in: [rx/src/repository/QueryTask.ts:104](https://github.com/aiao-io/rx/b
 onClean: (cacheKey, task) => void;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L90)
+Defined in: [packages/rx/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L90)
 
 清理函数
 
@@ -121,7 +121,7 @@ Defined in: [rx/src/repository/QueryTask.ts:90](https://github.com/aiao-io/rx/bl
 onError?: (cacheKey, task) => void;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L99)
+Defined in: [packages/rx/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L99)
 
 一轮查询失败、错误送达观察者**之前**调用。
 
@@ -149,7 +149,7 @@ Defined in: [rx/src/repository/QueryTask.ts:99](https://github.com/aiao-io/rx/bl
 options: QueryOptions<T>;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L46)
+Defined in: [packages/rx/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L46)
 
 查询选项
 
@@ -161,7 +161,7 @@ Defined in: [rx/src/repository/QueryTask.ts:46](https://github.com/aiao-io/rx/bl
 relationEntityTypes?: Iterable<EntityType, any, any>;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L71)
+Defined in: [packages/rx/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L71)
 
 查询额外依赖的实体类型
 
@@ -173,7 +173,7 @@ Defined in: [rx/src/repository/QueryTask.ts:71](https://github.com/aiao-io/rx/bl
 runner: () => Observable<RT>;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L51)
+Defined in: [packages/rx/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L51)
 
 查询执行函数
 
@@ -183,15 +183,15 @@ Defined in: [rx/src/repository/QueryTask.ts:51](https://github.com/aiao-io/rx/bl
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-rxdb: RxDB;
+rx: AiaoRx;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L61)
+Defined in: [packages/rx/src/repository/QueryTask.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L61)
 
-RxDB 实例
+AiaoRx 实例
 
 ---
 
@@ -201,15 +201,15 @@ RxDB 实例
 serialize: data => InstanceType<T>;
 ```
 
-Defined in: [rx/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/QueryTask.ts#L81)
+Defined in: [packages/rx/src/repository/QueryTask.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/QueryTask.ts#L81)
 
 序列化函数
 
 #### Parameters
 
-| Parameter | Type                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `data`    | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; |
+| Parameter | Type                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `data`    | [`AiaoRxEntityLocalEventData`](/api/rx/type-aliases/AiaoRxEntityLocalEventData.md)&lt;`T`&gt; |
 
 #### Returns
 

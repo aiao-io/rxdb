@@ -27,7 +27,7 @@ key: OperatorName;
 
 Defined in: packages/rx-model/dist/query-builder/models/operator.interface.d.ts:11
 
-操作符键值（使用 RxDB 的 OperatorName）
+操作符键值（使用 AiaoRx 的 OperatorName）
 
 ---
 

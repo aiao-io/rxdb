@@ -13,7 +13,7 @@ type WorkingTreeDiscardResult =
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L58)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/discard-command.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L89)
 
 一次 `discard()` 的结果。
 
@@ -43,7 +43,7 @@ readonly discardedCount: number;
 readonly ok: true;
 ```
 
-工作树已经回到 HEAD
+工作树已经回到 HEAD，业务表随之逐行回到 HEAD
 
 #### workingTreeRevision
 

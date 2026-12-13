@@ -37,18 +37,18 @@ export class CategoryTreeComponent {
 }
 ```
 
-四个函数必须在注入上下文里调用（字段初始化器或 `runInInjectionContext`）。它们依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)` 再 `init()`。
+四个函数必须在注入上下文里调用（字段初始化器或 `runInInjectionContext`）。它们依赖插件注册的 `TreeRepository`，应用必须先 `rx.use(aiaoRxPluginTree)` 再 `init()`。
 
 ## API
 
-| 函数                  | 仓储方法           | 结果类型                          | 默认值 |
-| --------------------- | ------------------ | --------------------------------- | ------ |
-| `useFindDescendants`  | `findDescendants`  | `RxDBResource<InstanceType<T>[]>` | `[]`   |
-| `useCountDescendants` | `countDescendants` | `RxDBResource<number>`            | `0`    |
-| `useFindAncestors`    | `findAncestors`    | `RxDBResource<InstanceType<T>[]>` | `[]`   |
-| `useCountAncestors`   | `countAncestors`   | `RxDBResource<number>`            | `0`    |
+| 函数                  | 仓储方法           | 结果类型                            | 默认值 |
+| --------------------- | ------------------ | ----------------------------------- | ------ |
+| `useFindDescendants`  | `findDescendants`  | `AiaoRxResource<InstanceType<T>[]>` | `[]`   |
+| `useCountDescendants` | `countDescendants` | `AiaoRxResource<number>`            | `0`    |
+| `useFindAncestors`    | `findAncestors`    | `AiaoRxResource<InstanceType<T>[]>` | `[]`   |
+| `useCountAncestors`   | `countAncestors`   | `AiaoRxResource<number>`            | `0`    |
 
-都是 [`useRepositoryQuery`](/api/rx-angular/README.md) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与销毁全部由 `@aiao/rx-angular` 负责。`RxDBResource` 的每个字段都是 signal，读值要带括号。
+都是 [`useRepositoryQuery`](/api/rx-angular/README.md) 的薄包装：只决定「查哪个仓储方法、默认值是什么」，订阅与销毁全部由 `@aiao/rx-angular` 负责。`AiaoRxResource` 的每个字段都是 signal，读值要带括号。
 
 泛型收紧到 `TreeEntityType`：实例不满足 `ITreeEntity`（缺 `createdAt` / `updatedAt`）的实体在编译期就被拒。
 
@@ -70,7 +70,7 @@ rx-plugin-tree-angular - Angular 集成层
 
 ## Remarks
 
-这四个函数依赖插件注册的 `TreeRepository`，应用必须先 `rxdb.use(rxDBPluginTree)`。
+这四个函数依赖插件注册的 `TreeRepository`，应用必须先 `rx.use(aiaoRxPluginTree)`。
 
 ## Functions
 

@@ -3,7 +3,7 @@
 ```ts
 type WorkingTreeCreateBranchFromCommitResult =
   | {
-      branch: RxDBBranch;
+      branch: AiaoRxBranch;
       ok: true;
     }
   | {
@@ -12,7 +12,7 @@ type WorkingTreeCreateBranchFromCommitResult =
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L55)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L61)
 
 [WorkingTreeManager.createBranchFromCommit](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#createbranchfromcommit) 的结果
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](h
 
 ```ts
 {
-  branch: RxDBBranch;
+  branch: AiaoRxBranch;
   ok: true;
 }
 ```
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](h
 #### branch
 
 ```ts
-readonly branch: RxDBBranch;
+readonly branch: AiaoRxBranch;
 ```
 
 刚建好的分支；没有切过去

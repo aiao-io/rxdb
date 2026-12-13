@@ -4,7 +4,7 @@
 function compileStorageExpression(metadata, expression, dialect): CompiledStorageExpression;
 ```
 
-Defined in: [rx/src/entity/storage-expression.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/storage-expression.ts#L111)
+Defined in: [packages/rx/src/entity/storage-expression.ts:112](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/storage-expression.ts#L112)
 
 按方言编译白名单 JSON 表达式，并拒绝无效来源或类型。
 

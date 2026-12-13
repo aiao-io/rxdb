@@ -1,6 +1,6 @@
 # WorkingTreeRestoreSessionInfo
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:443](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L443)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:536](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L536)
 
 当前分支那个尚未结束的恢复会话（contracts/core-api.md §5）。
 
@@ -18,7 +18,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:443](htt
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:447](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L447)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:540](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L540)
 
 会话所属分支
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:447](htt
 readonly id: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:445](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L445)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:538](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L538)
 
 会话行主键
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:445](htt
 readonly status: WorkingTreeRestoreSessionStatus;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:451](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L451)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:544](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L544)
 
 会话状态
 
@@ -54,6 +54,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:451](htt
 readonly targetCommitId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:449](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L449)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-command.ts:542](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L542)
 
 这次恢复的来源 commit

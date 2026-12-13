@@ -4,7 +4,7 @@
 function flatten<T>(array): T[];
 ```
 
-Defined in: [utils/src/array/flatten.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/array/flatten.ts#L24)
+Defined in: [packages/utils/src/array/flatten.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/array/flatten.ts#L24)
 
 将嵌套一层的数组扁平化为一维数组
 仅处理数组中的直接嵌套数组元素，不进行深度扁平化

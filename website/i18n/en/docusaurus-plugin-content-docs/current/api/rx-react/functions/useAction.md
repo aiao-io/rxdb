@@ -4,7 +4,7 @@
 function useAction<Options, RT>(promiseFn): ActionResource<Options, RT>;
 ```
 
-Defined in: [rx-react/src/use-action.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/use-action.ts#L58)
+Defined in: [packages/rx-react/src/use-action.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/use-action.ts#L58)
 
 把一个异步函数包装成带在途状态的 action。
 

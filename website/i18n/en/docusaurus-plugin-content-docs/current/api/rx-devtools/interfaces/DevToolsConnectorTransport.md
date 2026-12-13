@@ -1,6 +1,6 @@
 # DevToolsConnectorTransport
 
-Defined in: [rx-devtools/src/connector-transport.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L30)
+Defined in: [packages/rx-devtools/src/connector-transport.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-transport.ts#L30)
 
 connector 传输层的最小抽象。
 
@@ -20,7 +20,7 @@ connector 传输层的最小抽象。
 closeSessionPort(): void;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L64)
+Defined in: [packages/rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-transport.ts#L64)
 
 关闭会话私有端口；幂等。
 
@@ -36,7 +36,7 @@ Defined in: [rx-devtools/src/connector-transport.ts:64](https://github.com/aiao-
 createSessionPort(onMessage): Transferable | undefined;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L61)
+Defined in: [packages/rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-transport.ts#L61)
 
 创建会话私有端口，返回随握手移交的那一端。
 
@@ -65,7 +65,7 @@ Defined in: [rx-devtools/src/connector-transport.ts:61](https://github.com/aiao-
 send(message, transfer?): void;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L37)
+Defined in: [packages/rx-devtools/src/connector-transport.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-transport.ts#L37)
 
 发送一条消息到面板。
 
@@ -88,7 +88,7 @@ Defined in: [rx-devtools/src/connector-transport.ts:37](https://github.com/aiao-
 subscribe(callback): () => void;
 ```
 
-Defined in: [rx-devtools/src/connector-transport.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-transport.ts#L49)
+Defined in: [packages/rx-devtools/src/connector-transport.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-transport.ts#L49)
 
 订阅面板消息。
 

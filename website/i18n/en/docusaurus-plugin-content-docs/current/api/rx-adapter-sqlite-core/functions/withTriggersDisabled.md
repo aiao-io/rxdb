@@ -4,7 +4,7 @@
 function withTriggersDisabled<T>(adapter, tx, body, tableSet?): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
 
 在触发器停用的窗口内执行一段写入：删触发器 → 跑 `body` → 重建触发器。
 
@@ -16,12 +16,12 @@ Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](
 
 ## Parameters
 
-| Parameter   | Type                                                                                    | Default value      | Description                                                                   |
-| ----------- | --------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| `adapter`   | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | `undefined`        | SQLite 适配器                                                                 |
-| `tx`        | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md)                | `undefined`        | **当前**事务的执行器；三明治的三步必须落在同一事务里                          |
-| `body`      | () => `Promise`&lt;`T`&gt;                                                              | `undefined`        | 窗口内要执行的写入，返回值原样透传                                            |
-| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | `adapter.tableSet` | 摘、挂哪一套表的触发器，缺省是本实例挂的那套；QueryCache 写入传主表集（见下） |
+| Parameter   | Type                                                                                        | Default value      | Description                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `adapter`   | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) | `undefined`        | SQLite 适配器                                                                 |
+| `tx`        | [`SqlExecutor`](/api/rx-adapter-sqlite-core/type-aliases/SqlExecutor.md)                    | `undefined`        | **当前**事务的执行器；三明治的三步必须落在同一事务里                          |
+| `body`      | () => `Promise`&lt;`T`&gt;                                                                  | `undefined`        | 窗口内要执行的写入，返回值原样透传                                            |
+| `tableSet?` | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                                   | `adapter.tableSet` | 摘、挂哪一套表的触发器，缺省是本实例挂的那套；QueryCache 写入传主表集（见下） |
 
 ## Returns
 
@@ -35,7 +35,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](
 
 ## Throws
 
-[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 触发器重建阶段读不到当前分支时抛出（不论 `body` 是否成功，见下）
+[AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteError.md) 触发器重建阶段读不到当前分支时抛出（不论 `body` 是否成功，见下）
 
 ## Throws
 

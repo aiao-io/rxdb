@@ -1,6 +1,6 @@
 # BomCostError
 
-Defined in: [rx-plugin-bom/src/quantity/cost-error.ts:2](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost-error.ts#L2)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost-error.ts:2](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost-error.ts#L2)
 
 卷算违约（缺成本、缺费率、币种不符、环、unresolved/truncated）。
 
@@ -24,7 +24,7 @@ new BomCostError(
 ): BomCostError;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost-error.ts:3](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost-error.ts#L3)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost-error.ts:3](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost-error.ts#L3)
 
 #### Parameters
 
@@ -106,7 +106,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost-error.ts:5](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost-error.ts#L5)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost-error.ts:5](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost-error.ts#L5)
 
 违约的头/发生项/工序标识。
 

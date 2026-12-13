@@ -34,5 +34,5 @@ A case-sensitive replace over your own sources is enough: `RxDB`→`AiaoRx`, `rx
 
 1. Update `package.json` using the table above. Use versions of the renamed packages from the same release.
 2. Update imports, configuration paths, and package subpaths, then rename the public identifiers and Angular selectors as listed in the previous section.
-3. Reinstall dependencies, then run type checks and tests. Keep your existing database paths, the system tables (`rxdb_change`, `rxdb_migration` and so on), entity-name strings such as `'RxDBChange'`, and the `rxdb` namespace. Do not touch those strings when you replace names.
-4. Back up the database and upgrade every client that shares it. This release upgrades the system schema from 7 to 9. Older clients cannot open the upgraded database.
+3. Reinstall dependencies, then run type checks and tests. Do not apply a raw string replacement to database files, system tables, backup manifests, or cross-process commands; follow the [persisted identifier migration](/migration/persisted-identifiers.md) for compatibility reads, atomic migrations, and frozen values.
+4. Back up the database and upgrade every client that shares it. The `0.0.29` rename release also carries the system-schema migration. Older clients must receive an explicit version error instead of creating a second empty system-table set.

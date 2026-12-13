@@ -1,23 +1,24 @@
 # createListTable()
 
 ```ts
-function createListTable(container, records, columns, isDarkMode, options?, i18n?): ListTableAll;
+function createListTable(container, records, columns, isDarkMode, options?, i18n?, onReadonlyEdit?): ListTableAll;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/vtable/table-factory.d.ts:38
 
 创建 VTable ListTable 实例
 
 ## Parameters
 
-| Parameter    | Type                                                                         | Description                    |
-| ------------ | ---------------------------------------------------------------------------- | ------------------------------ |
-| `container`  | `HTMLElement`                                                                | 挂载容器元素                   |
-| `records`    | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
-| `columns`    | `ColumnsDefine` \| `undefined`                                               | 列定义                         |
-| `isDarkMode` | `boolean`                                                                    | 是否暗色主题                   |
-| `options?`   | `Partial`&lt;`ListTableConstructorOptions`&gt;                               | 额外选项（可选），覆盖默认配置 |
-| `i18n?`      | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md)                   | -                              |
+| Parameter         | Type                                                                         | Description                    |
+| ----------------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| `container`       | `HTMLElement`                                                                | 挂载容器元素                   |
+| `records`         | [`EntityTableRecord`](/api/rx-model-react/interfaces/EntityTableRecord.md)[] | 表格行数据                     |
+| `columns`         | `ColumnsDefine` \| `undefined`                                               | 列定义                         |
+| `isDarkMode`      | `boolean`                                                                    | 是否暗色主题                   |
+| `options?`        | `Partial`&lt;`ListTableConstructorOptions`&gt;                               | 额外选项（可选），覆盖默认配置 |
+| `i18n?`           | [`ModelI18n`](/api/rx-model-react/interfaces/ModelI18n.md)                   | 翻译运行时                     |
+| `onReadonlyEdit?` | (`message`) => `void`                                                        | 接收只读行的双击编辑提示       |
 
 ## Returns
 

@@ -4,7 +4,7 @@
 function buildCodeEditorContentAttributes(state): Record<string, string>;
 ```
 
-Defined in: [code-editor/src/accessibility.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/accessibility.ts#L61)
+Defined in: [packages/code-editor/src/accessibility.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/accessibility.ts#L61)
 
 把无障碍状态转换成 `EditorView.contentAttributes` 的属性字典。
 

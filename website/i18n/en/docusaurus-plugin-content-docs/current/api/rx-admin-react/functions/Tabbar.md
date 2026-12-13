@@ -4,9 +4,10 @@
 function Tabbar(): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [rx-admin-react/src/tabbar/tabbar.tsx:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/tabbar/tabbar.tsx#L58)
+Defined in: [packages/rx-admin-react/src/tabbar/tabbar.tsx:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/tabbar/tabbar.tsx#L59)
 
-页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。
+页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动；
+切换页面时自动滚到当前页签，放不下的页签收进最后的「更多页签」菜单。
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # DevToolsErrorPayload
 
-Defined in: [rx-devtools/src/v2/errors.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L84)
+Defined in: [packages/rx-devtools/src/v2/errors.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/errors.ts#L84)
 
 对外错误 envelope。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/v2/errors.ts:84](https://github.com/aiao-io/rx/blob
 readonly code: DevToolsErrorCode;
 ```
 
-Defined in: [rx-devtools/src/v2/errors.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L86)
+Defined in: [packages/rx-devtools/src/v2/errors.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/errors.ts#L86)
 
 穷举联合中的错误码。
 
@@ -24,7 +24,7 @@ Defined in: [rx-devtools/src/v2/errors.ts:86](https://github.com/aiao-io/rx/blob
 readonly message?: string;
 ```
 
-Defined in: [rx-devtools/src/v2/errors.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L90)
+Defined in: [packages/rx-devtools/src/v2/errors.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/errors.ts#L90)
 
 可选的脱敏说明；必须通过 [isRedactedErrorMessage](/api/rx-devtools/functions/isRedactedErrorMessage.md)。
 
@@ -36,6 +36,6 @@ Defined in: [rx-devtools/src/v2/errors.ts:90](https://github.com/aiao-io/rx/blob
 readonly retryable: boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/errors.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L88)
+Defined in: [packages/rx-devtools/src/v2/errors.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/errors.ts#L88)
 
 panel 是否可以原样重试。

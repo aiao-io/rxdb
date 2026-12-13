@@ -78,10 +78,10 @@ describe('parseAiaoRxBackupManifest', () => {
     'adapter.engineCompatibility',
     'adapter.extensions',
     'adapter.storage',
-    'rxdb',
-    'rxdb.version',
-    'rxdb.systemSchemaVersion',
-    'rxdb.changeCodecVersion',
+    'rx',
+    'rx.version',
+    'rx.systemSchemaVersion',
+    'rx.changeCodecVersion',
     'schemaFingerprint',
     'encryption'
   ])('缺少 %s', path => {
@@ -94,8 +94,8 @@ describe('parseAiaoRxBackupManifest', () => {
     ['scope.database', 'scope.database', 'partial'],
     ['scope.externalFiles', 'scope.externalFiles', 'included'],
     ['adapter.extensions', 'adapter.extensions', ['ok', 3]],
-    ['rxdb.systemSchemaVersion', 'rxdb.systemSchemaVersion', '6'],
-    ['rxdb.changeCodecVersion', 'rxdb.changeCodecVersion', 1.5],
+    ['rx.systemSchemaVersion', 'rx.systemSchemaVersion', '6'],
+    ['rx.changeCodecVersion', 'rx.changeCodecVersion', 1.5],
     ['schemaFingerprint', 'schemaFingerprint', 'not-hex'],
     ['encryption.authDomain', 'encryption', { authDomain: 1 }],
     ['createdAt', 'createdAt', 'yesterday']
@@ -115,7 +115,7 @@ describe('assertAiaoRxBackupCompatible', () => {
 
   it('只记录不比较：AiaoRX 版本、引擎完整版本、源存储后端、创建时间', () => {
     const manifest = sampleManifest({
-      rxdb: { version: '9.9.9', systemSchemaVersion: 6, changeCodecVersion: 1 },
+      rx: { version: '9.9.9', systemSchemaVersion: 6, changeCodecVersion: 1 },
       adapter: { ...sampleManifest().adapter, engineVersion: '17.9', storage: 'idb' },
       createdAt: '2000-01-01T00:00:00.000Z'
     });
@@ -127,8 +127,8 @@ describe('assertAiaoRxBackupCompatible', () => {
     ['adapter.engine', { engine: 'sqlite' }],
     ['adapter.engineCompatibility', { engineCompatibility: 'postgres-18' }],
     ['adapter.extensions', { extensions: ['pg_trgm'] }],
-    ['rxdb.systemSchemaVersion', { systemSchemaVersion: 7 }],
-    ['rxdb.changeCodecVersion', { changeCodecVersion: 2 }],
+    ['rx.systemSchemaVersion', { systemSchemaVersion: 7 }],
+    ['rx.changeCodecVersion', { changeCodecVersion: 2 }],
     ['schemaFingerprint', { schemaFingerprint: 'e'.repeat(64) }]
   ])('%s 不匹配', (field, overrides) => {
     const error = expectThrows(
@@ -138,6 +138,22 @@ describe('assertAiaoRxBackupCompatible', () => {
     );
     expect(error.details.expected).toBeDefined();
     expect(error.details.actual).toBeDefined();
+  });
+
+  it('兼容读取旧格式和旧 manifest 键，并规范化为新键', () => {
+    const legacy = structuredClone(sampleManifest()) as Record<string, unknown>;
+    legacy.format = 'rxdb-backup';
+    legacy.rxdb = legacy.rx;
+    delete legacy.rx;
+    const parsed = parseAiaoRxBackupManifest(legacy);
+    expect(parsed.format).toBe('rx-backup');
+    expect(parsed.rx).toEqual(sampleManifest().rx);
+  });
+
+  it('新旧 manifest 键同时存在但内容不一致时拒绝', () => {
+    const legacy = structuredClone(sampleManifest()) as Record<string, unknown>;
+    legacy.rxdb = { ...(legacy.rx as object), version: '0.0.28' };
+    expectThrows(() => parseAiaoRxBackupManifest(legacy), 'incompatible_archive', 'rx');
   });
 
   it('目标多出的扩展不影响兼容', () => {

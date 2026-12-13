@@ -1,6 +1,6 @@
 # EntityTableHandle
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:76
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:77
 
 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。
 
@@ -18,7 +18,7 @@ input / output、Vue 暴露给内部父组件的状态）不在契约内，按�
 readonly tableInstance: ListTableAll | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:78
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:79
 
 当前 VTable 表格实例；未初始化时为 `null`。
 
@@ -34,7 +34,7 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:80
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:81
 
 从业务层回滚单元格值（校验失败时恢复原值）。
 
@@ -58,7 +58,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:80
 redrawTheme(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:82
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:83
 
 用当前暗色模式与 CSS 变量重绘主题。
 
@@ -74,10 +74,36 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:82
 restoreRecords(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:84
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:85
 
 把行恢复成最近一次交给表格的顺序（拖放被拒或落库失败时调用）。
 
 #### Returns
 
 `void`
+
+---
+
+### restoreRowFocus() \{#restorerowfocus\}
+
+```ts
+restoreRowFocus(options?): void;
+```
+
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:93
+
+关闭由行级键盘入口打开的详情或删除确认之后，把焦点放回原来那一行（按记录标识，US-546）。
+
+#### Parameters
+
+| Parameter  | Type                                                                                 | Description                                                      |
+| ---------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `options?` | [`RestoreRowFocusOptions`](/api/rx-model-react/interfaces/RestoreRowFocusOptions.md) | 回位选项；`removed: true` 表示这条记录已确认删除，焦点落到相邻行 |
+
+#### Returns
+
+`void`
+
+#### Remarks
+
+指针点画布图标打开的对话框关闭时什么都不做。

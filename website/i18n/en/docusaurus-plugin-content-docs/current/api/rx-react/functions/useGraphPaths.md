@@ -1,10 +1,10 @@
 # useGraphPaths()
 
 ```ts
-function useGraphPaths<T>(EntityType, options): RxDBResource<GraphQueryResult<GraphPath<T>>>;
+function useGraphPaths<T>(EntityType, options): AiaoRxResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:310](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L310)
+Defined in: [packages/rx-react/src/hooks.ts:310](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L310)
 
 查找图实体之间的路径。
 
@@ -23,6 +23,6 @@ Defined in: [rx-react/src/hooks.ts:310](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-react/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-react/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;[`GraphQueryResult`](/api/rx-react/type-aliases/GraphQueryResult.md)&lt;[`GraphPath`](/api/rx-react/interfaces/GraphPath.md)&lt;`T`&gt;&gt;&gt;
 
 路径结果数组的查询资源。

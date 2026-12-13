@@ -1,13 +1,13 @@
 # ReplayManager
 
-Defined in: [rx-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L94)
+Defined in: [packages/rx-plugin-replay/src/types.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L101)
 
-录制回放入口（`rxdb.replay`）。
+录制回放入口（`rx.replay`）。
 
 ## Remarks
 
 除 `state$` 外，所有成员在插件未安装（`connect()` 之前）或作用域已释放时 reject
-`RxDBReplayError('not_installed')`。
+`AiaoRxReplayError('not_installed')`。
 
 ## Properties
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rx/blo
 readonly state$: Observable<ReplayState>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L96)
+Defined in: [packages/rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L103)
 
 录制状态；新订阅者立即收到当前值。
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rx/blo
 deleteSession(sessionId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L131)
+Defined in: [packages/rx-plugin-replay/src/types.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L138)
 
 删除一个会话及其全部事件（同一事务）。这是释放录制库空间的唯一途径，插件从不自动删除。
 
@@ -45,7 +45,7 @@ Defined in: [rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rx/bl
 
 #### Throws
 
-`RxDBReplayError`：`session_recording`（正在录制）、`session_not_found`
+`AiaoRxReplayError`：`session_recording`（正在录制）、`session_not_found`
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [rx-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rx/bl
 exportSession(sessionId): Promise<ReplaySessionExport>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L125)
+Defined in: [packages/rx-plugin-replay/src/types.ts:132](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L132)
 
 导出整个会话（可 `JSON.stringify` 后存档或分享）。
 
@@ -71,7 +71,7 @@ Defined in: [rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rx/bl
 
 #### Throws
 
-`RxDBReplayError('session_not_found')`
+`AiaoRxReplayError('session_not_found')`
 
 ---
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rx/bl
 listCommitMarkers(sessionId): Promise<ReplayCommitMarker[]>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L119)
+Defined in: [packages/rx-plugin-replay/src/types.ts:126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L126)
 
 会话里的 commit 标记，`seq` 升序。
 
@@ -97,7 +97,7 @@ Defined in: [rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rx/bl
 
 #### Throws
 
-`RxDBReplayError('session_not_found')`
+`AiaoRxReplayError('session_not_found')`
 
 ---
 
@@ -107,7 +107,7 @@ Defined in: [rx-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rx/bl
 listSessions(): Promise<ReplaySessionInfo[]>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L107)
+Defined in: [packages/rx-plugin-replay/src/types.ts:114](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L114)
 
 全部会话，`startedAt` 倒序。
 
@@ -123,7 +123,7 @@ Defined in: [rx-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rx/bl
 readEvents(sessionId, range?): Promise<eventWithTime[]>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L113)
+Defined in: [packages/rx-plugin-replay/src/types.ts:120](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L120)
 
 读一个会话的事件，`seq` 升序；给了区间则只读 `timestamp` 落在区间内的。
 
@@ -140,7 +140,7 @@ Defined in: [rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rx/bl
 
 #### Throws
 
-`RxDBReplayError('session_not_found')`
+`AiaoRxReplayError('session_not_found')`
 
 ---
 
@@ -150,7 +150,7 @@ Defined in: [rx-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rx/bl
 restoreToCommit(commitId): Promise<ReplayRestoreResult>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L139)
+Defined in: [packages/rx-plugin-replay/src/types.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L146)
 
 把工作树恢复到某个 commit（取恢复前那一刻的新鲜凭据调 `workingTree.restore()`）。
 
@@ -166,7 +166,7 @@ Defined in: [rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rx/bl
 
 #### Throws
 
-`RxDBReplayError('working_tree_unavailable')`：没装工作树插件；其余错误原样透传
+`AiaoRxReplayError('working_tree_unavailable')`：没装工作树插件；其余错误原样透传
 
 ---
 
@@ -176,7 +176,7 @@ Defined in: [rx-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rx/bl
 start(): Promise<string>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L103)
+Defined in: [packages/rx-plugin-replay/src/types.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L110)
 
 开始录制一个新会话。
 
@@ -188,7 +188,7 @@ Defined in: [rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rx/bl
 
 #### Throws
 
-`RxDBReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`
+`AiaoRxReplayError`：`no_dom`、`already_recording`、`store_limit`、`recording_db_unavailable`
 
 ---
 
@@ -198,7 +198,7 @@ Defined in: [rx-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rx/bl
 stop(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L105)
+Defined in: [packages/rx-plugin-replay/src/types.ts:112](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L112)
 
 停止录制并冲刷剩余事件；未在录制时直接返回。冲刷失败时抛原错误。
 
@@ -214,7 +214,7 @@ Defined in: [rx-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rx/bl
 usage(): Promise<ReplayUsage>;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L133)
+Defined in: [packages/rx-plugin-replay/src/types.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L140)
 
 录制库当前用量与生效的上限。
 

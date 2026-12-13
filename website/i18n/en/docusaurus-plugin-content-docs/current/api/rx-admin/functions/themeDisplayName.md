@@ -4,7 +4,7 @@
 function themeDisplayName(name, translate): string;
 ```
 
-Defined in: [rx-admin/src/theme/themes.ts:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/themes.ts#L109)
+Defined in: [packages/rx-admin/src/theme/themes.ts:109](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/theme/themes.ts#L109)
 
 主题的显示名：浅色 / 深色 / 跟随系统走翻译，其余主题名是专有名词，按连字符分词并将首字母大写。
 

@@ -1,12 +1,12 @@
 # BranchNotMaterializedError
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L123)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L123)
 
 物化依据不足，整次尝试以 `branch_not_materialized` 全量回滚（FR-044）。
 
 ## Remarks
 
-八个成因的分辨力全在这个类上，所以它不是一个裸 [RxDBError](/api/rx/classes/RxDBError.md)：`stage_missing` 要重新拉一遍，
+八个成因的分辨力全在这个类上，所以它不是一个裸 [AiaoRxError](/api/rx/classes/AiaoRxError.md)：`stage_missing` 要重新拉一遍，
 `stage_incomplete` 可以接着上次拉，`intent_drift` 要换一份意图重来，`stage_tampered` 要把这份
 staging 整个丢掉重拉（接着拉只会把坏页留在原地），`page_conflict` 说明另一路正在续同一份
 staging（它本身没坏，重判一次续用位置再接着拉），`target_already_materialized` 说明这条分支
@@ -20,7 +20,7 @@ staging（它本身没坏，重判一次续用位置再接着拉），`target_al
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -36,7 +36,7 @@ new BranchNotMaterializedError(
 ): BranchNotMaterializedError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L143)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L143)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly attemptId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L145)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L145)
 
 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null`
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L144)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L144)
 
 物化失败的目标分支 id
 
@@ -98,13 +98,13 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly cause?: unknown;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L148)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L148)
 
 来源方抛出的原始错误；只有 `source_failed` 带它
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -114,7 +114,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly code: CommitErrorCode = CommitErrorCode.branch_not_materialized;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L125)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L125)
 
 错误码，恒为 [CommitErrorCode.branch\_not\_materialized](/api/rx-plugin-working-tree/variables/CommitErrorCode.md#branch_not_materialized)
 
@@ -126,7 +126,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L147)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:147](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L147)
 
 人读的补充说明
 
@@ -142,7 +142,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -156,7 +156,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -166,7 +166,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: BranchNotMaterializedReason;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L146)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L146)
 
 成因
 
@@ -182,7 +182,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -206,7 +206,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -275,7 +275,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -304,4 +304,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)

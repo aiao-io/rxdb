@@ -1,13 +1,13 @@
 # DevToolsNativeFilesystem
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L66)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L66)
 
 provider 需要宿主提供的最小文件能力。
 
 ## Remarks
 
 刻意**不复用** `@aiao/rx-plugin-storage` 的 `StorageFilesystem`：那个接口是按
-`RxdbFileStorage` 的调用点反推出来的（移动、锁后端、Blob 整读），devtools 一条都不需要，
+`AiaoRxFileStorage` 的调用点反推出来的（移动、锁后端、Blob 整读），devtools 一条都不需要，
 却少一件它必须有的东西——目录项的大小与时间。让 devtools 依赖那个包还会把桌面传输层
 拖进一个要能打进浏览器 bundle 的包里。装配层负责把两者对接（见 US-504 的
 `@aiao/rx-plugin-storage/desktop`）。
@@ -23,7 +23,7 @@ provider 需要宿主提供的最小文件能力。
 createDirectory(segments): Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L72)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L72)
 
 建目录；父目录一并创建。已存在时由 provider 先探测并拒绝，实现方不必处理冲突。
 
@@ -45,7 +45,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:72](https://github.
 list(segments): Promise<readonly DevToolsNativeEntry[]>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L68)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L68)
 
 列出目录的直属条目；空段序列表示插件专用根。
 
@@ -67,7 +67,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:68](https://github.
 openRead(segments): Promise<DevToolsChunkSource>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L76)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L76)
 
 打开按需读取的字节源。
 
@@ -89,7 +89,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:76](https://github.
 openWrite(segments): Promise<DevToolsChunkSink>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L84)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L84)
 
 打开一次写入。
 
@@ -116,7 +116,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:84](https://github.
 remove(segments): Promise<void>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L74)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L74)
 
 递归删除文件或目录。
 
@@ -138,7 +138,7 @@ Defined in: [rx-devtools/src/native/native-files-provider.ts:74](https://github.
 stat(segments): Promise<DevToolsNativeEntry | undefined>;
 ```
 
-Defined in: [rx-devtools/src/native/native-files-provider.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/native/native-files-provider.ts#L70)
+Defined in: [packages/rx-devtools/src/native/native-files-provider.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/native/native-files-provider.ts#L70)
 
 取单个条目；不存在时为 `undefined`。
 

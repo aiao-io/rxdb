@@ -4,7 +4,7 @@ sidebar_label: 'IRepositoryConfig⟨RT⟩'
 
 # IRepositoryConfig`<RT>`
 
-Defined in: [rx/src/rx.types.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L59)
+Defined in: [packages/rx/src/rx.types.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.types.ts#L59)
 
 IRepositoryConfig 统一注册配置
 
@@ -29,7 +29,7 @@ IRepositoryConfig 统一注册配置
 class: RepositoryConstructor<RT>;
 ```
 
-Defined in: [rx/src/rx.types.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L65)
+Defined in: [packages/rx/src/rx.types.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.types.ts#L65)
 
 ---
 
@@ -41,7 +41,7 @@ entityGenerator?: (metadata) =>
   | EntityType[];
 ```
 
-Defined in: [rx/src/rx.types.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L63)
+Defined in: [packages/rx/src/rx.types.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.types.ts#L63)
 
 根据 [EntityMetadata](/api/rx/type-aliases/EntityMetadata.md) 动态生成 Entity 类（中间表等场景）
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/rx.types.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0
 unsupportedPermissionRules?: string;
 ```
 
-Defined in: [rx/src/rx.types.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L105)
+Defined in: [packages/rx/src/rx.types.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.types.ts#L105)
 
 本仓储撑不住规则形式的写权限（US-029）时，**不支持的理由**。
 
@@ -77,7 +77,7 @@ Defined in: [rx/src/rx.types.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc
 #### Example
 
 ```typescript
-rxdb.repository('GraphRepository', {
+rx.repository('GraphRepository', {
   class: GraphRepository, // 来自 @aiao/rx-plugin-graph
   unsupportedPermissionRules: 'addEdge() 直写边表、不经门面写入口，规则判定管不到这些写。'
 });
@@ -91,7 +91,7 @@ rxdb.repository('GraphRepository', {
 unsupportedSyncTypes?: Partial<Record<SyncType, string>>;
 ```
 
-Defined in: [rx/src/rx.types.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.types.ts#L87)
+Defined in: [packages/rx/src/rx.types.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.types.ts#L87)
 
 本仓储撑不住的同步策略，键是策略、值是**不支持的理由**。
 
@@ -106,7 +106,7 @@ Defined in: [rx/src/rx.types.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0
 #### Example
 
 ```typescript
-rxdb.repository('TreeRepository', {
+rx.repository('TreeRepository', {
   class: TreeRepository, // 来自 @aiao/rx-plugin-tree
   unsupportedSyncTypes: {
     [SyncType.QueryCache]: '树查询依赖本地完整的祖先链，而缓存只覆盖查过的 where 命中的行。'

@@ -1,6 +1,6 @@
 # HttpUnsupportedWireTypeError
 
-Defined in: [rx-adapter-http/src/errors.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L80)
+Defined in: [packages/rx-adapter-http/src/errors.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L80)
 
 实体声明了本故事未定义 wire codec 的字段类型（US-212 AC#15）。
 
@@ -25,7 +25,7 @@ new HttpUnsupportedWireTypeError(
 ): HttpUnsupportedWireTypeError;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L81)
+Defined in: [packages/rx-adapter-http/src/errors.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L81)
 
 #### Parameters
 
@@ -65,7 +65,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L29)
 
 #### Inherited from
 
@@ -79,7 +79,7 @@ Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blo
 readonly entity: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L82)
+Defined in: [packages/rx-adapter-http/src/errors.ts:82](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L82)
 
 ---
 
@@ -117,7 +117,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly property: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L83)
+Defined in: [packages/rx-adapter-http/src/errors.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L83)
 
 ---
 
@@ -127,7 +127,7 @@ Defined in: [rx-adapter-http/src/errors.ts:83](https://github.com/aiao-io/rx/blo
 readonly propertyType: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L84)
+Defined in: [packages/rx-adapter-http/src/errors.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L84)
 
 ---
 

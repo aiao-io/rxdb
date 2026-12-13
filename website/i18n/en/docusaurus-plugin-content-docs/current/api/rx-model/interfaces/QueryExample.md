@@ -1,6 +1,6 @@
 # QueryExample
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L23)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L23)
 
 查询示例接口
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:23](ht
 description: string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L27)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L27)
 
 示例描述
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:27](ht
 modelName: string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L29)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L29)
 
 示例对应的模型名称
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:29](ht
 name: string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L25)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L25)
 
 示例名称
 
@@ -48,6 +48,6 @@ Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:25](ht
 query: unknown;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L31)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L31)
 
 示例查询内容（结构由具体模型决定）

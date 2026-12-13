@@ -1,12 +1,12 @@
 # getEntityAccessScope()
 
 ```ts
-function getEntityAccessScope(metadata): Required<EntityAccessScopeOptions> | undefined;
+function getEntityAccessScope(metadata): EntityAccessScope | undefined;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L87)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L103)
 
-读取实体行所属作用域的声明（US-029）
+读取实体行所属作用域的声明（US-029、US-039）
 
 ## Parameters
 
@@ -16,7 +16,11 @@ Defined in: [rx/src/entity/entity-permissions.ts:87](https://github.com/aiao-io/
 
 ## Returns
 
-\| `Required`&lt;[`EntityAccessScopeOptions`](/api/rx/interfaces/EntityAccessScopeOptions.md)&gt;
-\| `undefined`
+[`EntityAccessScope`](/api/rx/type-aliases/EntityAccessScope.md) \| `undefined`
 
-`prefix` 已补齐（缺省 `''`）的声明；整条原型链都没声明 `access` 时为 `undefined`
+按属性时 `prefix` 已补齐（缺省 `''`）；`access: { scope: 'database' }` 为 `{ kind: 'database' }`；
+整条原型链都没声明 `access` 时为 `undefined`
+
+## Remarks
+
+库级作用域的键不在实体元数据里：它属于打开库的那个实例（`rx.grants.databaseScope`）。

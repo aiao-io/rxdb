@@ -1,6 +1,6 @@
 # UploadOptions
 
-Defined in: [rx-plugin-storage/src/storage.helpers.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.helpers.ts#L45)
+Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/storage.helpers.ts#L45)
 
 文件上传选项。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:45](https://github.com/aia
 overwrite?: boolean;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.helpers.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.helpers.ts#L49)
+Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/storage.helpers.ts#L49)
 
 同路径已存在时是否原位替换内容并递增 `contentVersion`。
 
@@ -24,6 +24,6 @@ Defined in: [rx-plugin-storage/src/storage.helpers.ts:49](https://github.com/aia
 path?: string;
 ```
 
-Defined in: [rx-plugin-storage/src/storage.helpers.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/storage.helpers.ts#L47)
+Defined in: [packages/rx-plugin-storage/src/storage.helpers.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/storage.helpers.ts#L47)
 
 目标目录；默认值为根目录 `/`。

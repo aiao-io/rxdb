@@ -1,16 +1,16 @@
 # WorkingTreeSwitchBranchOptions
 
 ```ts
-type WorkingTreeSwitchBranchOptions = RxDBBranchSwitchPreconditions;
+type WorkingTreeSwitchBranchOptions = AiaoRxBranchSwitchPreconditions;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L34)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L34)
 
 `switchBranch()` 的可选第二形参（FR-017、contracts/core-api.md §6）。
 
 ## Remarks
 
-是核心 [RxDBBranchSwitchPreconditions](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) 的**同一个类型**，不是它的副本：形状必须在核心
+是核心 [AiaoRxBranchSwitchPreconditions](/api/rx/type-aliases/AiaoRxBranchSwitchPreconditions.md) 的**同一个类型**，不是它的副本：形状必须在核心
 才能让 `VersionManager.switchBranch()` 在方法声明处就带上补全，含义则只有本能力解释得了
 （两个字段的判据都在本插件贡献的表上）。别名让两处**只有一处声明**——`switch-branch-options.spec.ts`
 上那条「不多不少就这两个字段」的类型断言因此同时看住了核心那一侧。

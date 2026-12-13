@@ -4,7 +4,7 @@
 function refreshFormValidationResult(result, fields, i18n?): FormValidationResult;
 ```
 
-Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:26
+Defined in: packages/rx-model/dist/entity-form/form-validation.d.ts:28
 
 按当前字段标签和语言重放已显示的校验错误，保留解析失败时的原输入。
 

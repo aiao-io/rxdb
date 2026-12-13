@@ -4,7 +4,7 @@
 function effectiveDomainsOverlap(a, b): object;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/unit-lot.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L135)
+Defined in: [packages/rx-plugin-bom/src/resolve/unit-lot.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/unit-lot.ts#L135)
 
 两个有效域是否重叠（三维**同时**相交才算重叠，AC#5）。
 

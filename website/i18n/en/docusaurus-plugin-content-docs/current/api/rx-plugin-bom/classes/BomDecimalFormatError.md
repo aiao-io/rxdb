@@ -1,6 +1,6 @@
 # BomDecimalFormatError
 
-Defined in: [rx-plugin-bom/src/types.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L66)
+Defined in: [packages/rx-plugin-bom/src/types.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L66)
 
 十进制值合同违约（US-511 AC#23）。
 
@@ -21,7 +21,7 @@ Defined in: [rx-plugin-bom/src/types.ts:66](https://github.com/aiao-io/rx/blob/3
 new BomDecimalFormatError(field, detail): BomDecimalFormatError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L67)
+Defined in: [packages/rx-plugin-bom/src/types.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L67)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L70)
+Defined in: [packages/rx-plugin-bom/src/types.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L70)
 
 ---
 
@@ -70,7 +70,7 @@ Defined in: [rx-plugin-bom/src/types.ts:70](https://github.com/aiao-io/rx/blob/3
 readonly field: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L69)
+Defined in: [packages/rx-plugin-bom/src/types.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L69)
 
 违约字段名。
 

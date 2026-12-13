@@ -41,19 +41,19 @@ async function createDatabase() {
   const runtime = await import('@aiao/rx-adapter-miniprogram/runtime');
   await runtime.prepareMiniProgramRuntime(wx);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rxPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
-  const database = new rxdbPackage.RxDB({
+  const database = new rxPackage.AiaoRx({
     dbName: 'todo',
     entities: [Todo],
     multiInstance: false,
-    sync: `{ local: { adapter: adapterPackage.ADAPTER_NAME }, type: rxdbPackage.SyncType.None }`
+    sync: `{ local: { adapter: adapterPackage.ADAPTER_NAME }, type: rxPackage.SyncType.None }`
   });
 
   database.adapter(
     adapterPackage.ADAPTER_NAME,
     db =>
-      new adapterPackage.RxDBAdapterWaSqliteMiniProgram(db, {
+      new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(db, {
         moduleFactory,
         wasmPath: adapterPackage.DEFAULT_WASM_PATH,
         wasmRuntime: WXWebAssembly,
@@ -97,14 +97,14 @@ async function createDatabase() {
   const host = runtime.createDouyinMiniProgramHost(tt, { runtimeGlobal });
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rxPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
-  const database = new rxdbPackage.RxDB({/* 同微信 */});
+  const database = new rxPackage.AiaoRx({/* 同微信 */});
 
   // 只换 host 与 wasmRuntime；wasmPath 不传，走 host.defaultWasmPath
   database.adapter(
     adapterPackage.ADAPTER_NAME,
-    db => new adapterPackage.RxDBAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime: TTWebAssembly })
+    db => new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime: TTWebAssembly })
   );
   return database;
 }
@@ -180,14 +180,14 @@ async function createDatabase() {
   // 检查 WebAssembly、补 BigInt 与 queueMicrotask、经 Worker 取随机数
   await runtime.prepareMiniProgramHostRuntime(host);
 
-  const [rxdbPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
+  const [rxPackage, adapterPackage] = await Promise.all([import('@aiao/rx'), import('@aiao/rx-adapter-miniprogram')]);
   const moduleFactory = await adapterPackage.loadSubframeModuleFactory();
   // webAssembly 为 undefined 时上面的引导已报 logic-layer-webassembly 缺失，到不了这里
   const wasmRuntime = adapterPackage.createAlipayWasmRuntime(my, webAssembly!);
-  const database = new rxdbPackage.RxDB({/* 同微信 */});
+  const database = new rxPackage.AiaoRx({/* 同微信 */});
   database.adapter(
     adapterPackage.ADAPTER_NAME,
-    db => new adapterPackage.RxDBAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
+    db => new adapterPackage.AiaoRxAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
   );
   return database;
 }
@@ -228,7 +228,7 @@ wasm 加载对应 `loadWaSqliteMiniProgramModule(options, host)`（`host` 必传
 `getMiniProgramRuntimeSources(runtimeGlobal?)` 按同样规则读来源：传了就读它，否则读环境的 `globalThis`。
 
 用户数据目录写满时，事务以 `SQLITE_FULL`（13）失败，平台原文经 `cause` 链透传：
-`RxDBAdapterSqliteError` → SQLite 错误 → VFS 错误 → 平台原始错误（`errMsg` / `message`）。
+`AiaoRxAdapterSqliteError` → SQLite 错误 → VFS 错误 → 平台原始错误（`errMsg` / `message`）。
 单文件布局撞配额后库的状态按「无崩溃恢复」处理。
 
 `structuredClone` 的 polyfill 只经自由变量引用内置构造函数，不读 `self` / `globalThis`，
@@ -271,7 +271,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 
 小程序 wa-sqlite adapter（微信、抖音与支付宝，实验性）。
 
-提供小程序运行 RxDB 所需的全套基础设施：WASM 加载、同步文件 VFS、
+提供小程序运行 AiaoRx 所需的全套基础设施：WASM 加载、同步文件 VFS、
 运行时 polyfill（TextEncoder/TextDecoder/structuredClone/crypto）、
 以及同步回调加固。
 
@@ -279,10 +279,10 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 
 | Class                                                                                                             | Description                                                                                                                |
 | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [AiaoRxAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/AiaoRxAdapterWaSqliteMiniProgram.md)       | 微信小程序单连接 wa-sqlite adapter。                                                                                       |
 | [AlipayUndocumentedCapabilityError](/api/rx-adapter-miniprogram/classes/AlipayUndocumentedCapabilityError.md)     | 连接时发现支付宝宿主依赖的某项无文档能力不可用。                                                                           |
 | [MiniProgramUnknownPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnknownPlatformError.md)         | 传入的平台 id 不在 [MINI\_PROGRAM\_PLATFORM\_IDS](/api/rx-adapter-miniprogram/variables/MINI_PROGRAM_PLATFORM_IDS.md) 中。 |
 | [MiniProgramUnsupportedPlatformError](/api/rx-adapter-miniprogram/classes/MiniProgramUnsupportedPlatformError.md) | 传入的平台 id 被可行性矩阵判为 `unsupported`。                                                                             |
-| [RxDBAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md)           | 微信小程序单连接 wa-sqlite adapter。                                                                                       |
 | [WaSqliteMiniProgramClient](/api/rx-adapter-miniprogram/classes/WaSqliteMiniProgramClient.md)                     | 小程序专用 wa-sqlite 客户端（宿主由 `wechat` 或 `host` 注入）。                                                            |
 
 ## Interfaces
@@ -301,7 +301,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 | [MiniProgramFileVFSOptions](/api/rx-adapter-miniprogram/interfaces/MiniProgramFileVFSOptions.md)           | 平台无关的小程序文件 VFS 配置。                                                                                     |
 | [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)                               | 平台无关的小程序宿主：同步文件、用户数据目录、安全随机源与平台 id。                                                 |
 | [MiniProgramHostCapabilityNames](/api/rx-adapter-miniprogram/interfaces/MiniProgramHostCapabilityNames.md) | host 能力在预检与报错里显示的名称，带平台前缀（如 `wx.getFileSystemManager`）。                                     |
-| [MiniProgramRuntimeCapability](/api/rx-adapter-miniprogram/interfaces/MiniProgramRuntimeCapability.md)     | 小程序运行 RxDB 所需的一项能力。                                                                                    |
+| [MiniProgramRuntimeCapability](/api/rx-adapter-miniprogram/interfaces/MiniProgramRuntimeCapability.md)     | 小程序运行 AiaoRx 所需的一项能力。                                                                                  |
 | [MiniProgramWasmInstance](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmInstance.md)               | `WXWebAssembly.instantiate` 返回的最小实例结构。                                                                    |
 | [MiniProgramWasmRuntime](/api/rx-adapter-miniprogram/interfaces/MiniProgramWasmRuntime.md)                 | 小程序平台提供的 WASM 运行时（微信 `WXWebAssembly`、抖音 `TTWebAssembly`）。                                        |
 | [MiniProgramWechatApi](/api/rx-adapter-miniprogram/interfaces/MiniProgramWechatApi.md)                     | adapter 需要的微信运行时能力。                                                                                      |
@@ -346,7 +346,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [assertMiniProgramPlatformId](/api/rx-adapter-miniprogram/functions/assertMiniProgramPlatformId.md)                   | 判定平台 id，不需要宿主：已登记的放行，未登记的直接抛错。宿主路径（[resolveMiniProgramHost](/api/rx-adapter-miniprogram/functions/resolveMiniProgramHost.md)、 运行时预检、VFS）用的是同一个判定，所以报错逐字一致。 |
 | [assertMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/assertMiniProgramRuntimeCapabilities.md) | 缺少硬依赖时在加载 WASM 前给出完整能力清单。                                                                                                                                                                         |
-| [checkMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/checkMiniProgramRuntimeCapabilities.md)   | 检查小程序逻辑层运行完整 RxDB/wa-sqlite 所需的能力。                                                                                                                                                                 |
+| [checkMiniProgramRuntimeCapabilities](/api/rx-adapter-miniprogram/functions/checkMiniProgramRuntimeCapabilities.md)   | 检查小程序逻辑层运行完整 AiaoRx/wa-sqlite 所需的能力。                                                                                                                                                               |
 | [createAlipayMiniProgramHost](/api/rx-adapter-miniprogram/functions/createAlipayMiniProgramHost.md)                   | 把支付宝全局 `my` 适配成宿主。                                                                                                                                                                                       |
 | [createAlipayWasmRuntime](/api/rx-adapter-miniprogram/functions/createAlipayWasmRuntime.md)                           | 支付宝逻辑层的 wasm 运行时：按 readAlipayCodePackageWasm 取字节，交给标准 `WebAssembly.instantiate`。                                                                                                                |
 | [createDouyinMiniProgramHost](/api/rx-adapter-miniprogram/functions/createDouyinMiniProgramHost.md)                   | 把抖音全局 `tt` 适配成 [MiniProgramHost](/api/rx-adapter-miniprogram/interfaces/MiniProgramHost.md)。                                                                                                                |
@@ -362,9 +362,9 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 
 ## References
 
-### RxDBAdapterWaSqliteMiniprogram \{#rxdbadapterwasqliteminiprogram\}
+### AiaoRxAdapterWaSqliteMiniprogram \{#aiaorxadapterwasqliteminiprogram\}
 
-Renames and re-exports [RxDBAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/RxDBAdapterWaSqliteMiniProgram.md)
+Renames and re-exports [AiaoRxAdapterWaSqliteMiniProgram](/api/rx-adapter-miniprogram/classes/AiaoRxAdapterWaSqliteMiniProgram.md)
 
 ---
 

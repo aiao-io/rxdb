@@ -4,7 +4,7 @@
 function isImageType(filename): boolean;
 ```
 
-Defined in: [utils/src/file/index.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/file/index.ts#L70)
+Defined in: [packages/utils/src/file/index.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/file/index.ts#L70)
 
 判断文件是否为图片。
 

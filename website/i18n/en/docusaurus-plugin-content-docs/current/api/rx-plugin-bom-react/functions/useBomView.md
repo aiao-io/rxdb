@@ -4,7 +4,7 @@
 function useBomView(db, input): BomViewBinding;
 ```
 
-Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom-react/src/use-bom-view.ts#L31)
+Defined in: [packages/rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom-react/src/use-bom-view.ts#L31)
 
 订阅显式数据库下的 BOM 视图，返回 React 快照与共享命令。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom-react/src/use-bom-view.ts:31](https://github.com/aiao
 
 | Parameter | Type                                                                  | Description                                       |
 | --------- | --------------------------------------------------------------------- | ------------------------------------------------- |
-| `db`      | [`RxDB`](/api/rx/classes/RxDB.md)                                     | 已连接并安装BOM插件的显式数据库，可供多份绑定使用 |
+| `db`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                 | 已连接并安装BOM插件的显式数据库，可供多份绑定使用 |
 | `input`   | [`BomViewInput`](/api/rx-plugin-bom-react/interfaces/BomViewInput.md) | 完整解析上下文、目标、计划量、预算与公式参数      |
 
 ## Returns

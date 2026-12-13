@@ -4,7 +4,7 @@
 function isBooleanLike(value): value is boolean | BooleanObject;
 ```
 
-Defined in: [utils/src/types/isBoolean.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/isBoolean.ts#L38)
+Defined in: [packages/utils/src/types/isBoolean.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isBoolean.ts#L38)
 
 检查值是否为布尔原始值**或** `Boolean` 包装对象。
 

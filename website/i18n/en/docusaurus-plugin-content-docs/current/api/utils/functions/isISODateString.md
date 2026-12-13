@@ -4,7 +4,7 @@
 function isISODateString(value): boolean;
 ```
 
-Defined in: [utils/src/date/isISODateString.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/isISODateString.ts#L15)
+Defined in: [packages/utils/src/date/isISODateString.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/date/isISODateString.ts#L15)
 
 判断字符串是否为带时区的完整 ISO 日期时间。
 

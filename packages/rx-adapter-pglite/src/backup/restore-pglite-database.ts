@@ -198,20 +198,20 @@ export const verifyPGliteRestored = async (
     });
   }
   const state = await readPGliteSystemVersionState(db);
-  if (state.schemaVersion !== manifest.rxdb.systemSchemaVersion) {
+  if (state.schemaVersion !== manifest.rx.systemSchemaVersion) {
     throw new AiaoRxBackupError('corrupt_archive', 'Restored database has a different system schema version', {
       details: {
-        field: 'rxdb.systemSchemaVersion',
-        expected: manifest.rxdb.systemSchemaVersion,
+        field: 'rx.systemSchemaVersion',
+        expected: manifest.rx.systemSchemaVersion,
         actual: state.schemaVersion
       }
     });
   }
-  if (state.codecVersion !== manifest.rxdb.changeCodecVersion) {
+  if (state.codecVersion !== manifest.rx.changeCodecVersion) {
     throw new AiaoRxBackupError('corrupt_archive', 'Restored database has a different change codec version', {
       details: {
-        field: 'rxdb.changeCodecVersion',
-        expected: manifest.rxdb.changeCodecVersion,
+        field: 'rx.changeCodecVersion',
+        expected: manifest.rx.changeCodecVersion,
         actual: state.codecVersion
       }
     });

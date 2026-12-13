@@ -1,12 +1,12 @@
 # ReplayRecordingDbFactory
 
 ```ts
-type ReplayRecordingDbFactory = (entities) => RxDB | Promise<RxDB>;
+type ReplayRecordingDbFactory = (entities) => AiaoRx | Promise<AiaoRx>;
 ```
 
-Defined in: [rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/options.ts#L29)
+Defined in: [packages/rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/options.ts#L29)
 
-录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。
+录制库工厂：收到本插件的实体清单，返回一个**独立**的 `AiaoRx`（不要是被录的应用库）。
 
 ## Parameters
 
@@ -16,8 +16,8 @@ Defined in: [rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rx/b
 
 ## Returns
 
-\| [`RxDB`](/api/rx/classes/RxDB.md)
-\| `Promise`&lt;[`RxDB`](/api/rx/classes/RxDB.md)&gt;
+\| [`AiaoRx`](/api/rx/classes/AiaoRx.md)
+\| `Promise`&lt;[`AiaoRx`](/api/rx/classes/AiaoRx.md)&gt;
 
 ## Remarks
 

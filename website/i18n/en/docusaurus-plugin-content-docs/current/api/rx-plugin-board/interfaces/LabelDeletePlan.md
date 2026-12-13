@@ -1,6 +1,6 @@
 # LabelDeletePlan
 
-Defined in: [rx-plugin-board/src/label-service.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-service.ts#L24)
+Defined in: [packages/rx-plugin-board/src/label-service.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/label-service.ts#L24)
 
 标签删除清单（确认在事务外读取）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-board/src/label-service.ts:24](https://github.com/aiao-io
 readonly labelId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/src/label-service.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-service.ts#L25)
+Defined in: [packages/rx-plugin-board/src/label-service.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/label-service.ts#L25)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board/src/label-service.ts:25](https://github.com/aiao-io
 readonly labelName: string;
 ```
 
-Defined in: [rx-plugin-board/src/label-service.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-service.ts#L26)
+Defined in: [packages/rx-plugin-board/src/label-service.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/label-service.ts#L26)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-plugin-board/src/label-service.ts:26](https://github.com/aiao-io
 readonly taskLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/src/label-service.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/label-service.ts#L27)
+Defined in: [packages/rx-plugin-board/src/label-service.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/label-service.ts#L27)

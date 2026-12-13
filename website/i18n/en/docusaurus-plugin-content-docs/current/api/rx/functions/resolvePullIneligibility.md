@@ -1,20 +1,20 @@
 # resolvePullIneligibility()
 
 ```ts
-function resolvePullIneligibility(rxdb, namespace, entity, syncType): Promise<string | undefined>;
+function resolvePullIneligibility(rx, namespace, entity, syncType): Promise<string | undefined>;
 ```
 
-Defined in: [rx/src/sync-contract/sync-record-utils.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-record-utils.ts#L76)
+Defined in: [packages/rx/src/sync-contract/sync-record-utils.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/sync-record-utils.ts#L76)
 
 **`Internal`**
 
-判定某个 repository 当前能否拉取（syncType + `RxDBSync.enabled` 两道）
+判定某个 repository 当前能否拉取（syncType + `AiaoRxSync.enabled` 两道）
 
 ## Parameters
 
 | Parameter   | Type                                                               | Description      |
 | ----------- | ------------------------------------------------------------------ | ---------------- |
-| `rxdb`      | [`RxDB`](/api/rx/classes/RxDB.md)                                  | RxDB 实例        |
+| `rx`        | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                              | AiaoRx 实例      |
 | `namespace` | `string`                                                           | 命名空间         |
 | `entity`    | `string`                                                           | 实体名           |
 | `syncType`  | [`RepositorySyncType`](/api/rx/type-aliases/RepositorySyncType.md) | 已解析的同步类型 |

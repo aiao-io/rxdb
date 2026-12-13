@@ -4,7 +4,7 @@
 function computeRootAttributes(prefs, resolvedTheme): Record<string, string>;
 ```
 
-Defined in: [rx-admin/src/theme/style.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/style.ts#L63)
+Defined in: [packages/rx-admin/src/theme/style.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/theme/style.ts#L63)
 
 计算要写入根节点的属性：主题、灰/弱色模式、过渡名、紧凑密度。
 

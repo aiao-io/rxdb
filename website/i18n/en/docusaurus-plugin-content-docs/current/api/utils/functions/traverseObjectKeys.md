@@ -4,7 +4,7 @@
 function traverseObjectKeys(value, callback, activeObjects?): void;
 ```
 
-Defined in: [utils/src/collection/traverseObjectKeys.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/collection/traverseObjectKeys.ts#L23)
+Defined in: [packages/utils/src/collection/traverseObjectKeys.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/collection/traverseObjectKeys.ts#L23)
 
 深度优先遍历普通对象中的所有自有键
 

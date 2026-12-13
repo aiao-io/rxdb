@@ -1,10 +1,10 @@
 # useFindByCursor()
 
 ```ts
-function useFindByCursor<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
+function useFindByCursor<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L203)
+Defined in: [packages/rx-angular/src/hooks.ts:203](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/hooks.ts#L203)
 
 使用游标分页查找实体
 
@@ -23,6 +23,6 @@ Defined in: [rx-angular/src/hooks.ts:203](https://github.com/aiao-io/rx/blob/3fc
 
 ## Returns
 
-[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`AiaoRxResource`](/api/rx-angular/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 返回包含实体数组的资源 signal

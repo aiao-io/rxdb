@@ -4,7 +4,7 @@
 function explodeBom(adapter, context, target, options): Promise<ExplosionResult>;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion-api.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion-api.ts#L14)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion-api.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion-api.ts#L14)
 
 按需装载数量引擎，保留单快照、预算与部分结果合同。
 

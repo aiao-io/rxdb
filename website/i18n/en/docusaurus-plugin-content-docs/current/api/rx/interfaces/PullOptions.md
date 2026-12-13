@@ -1,6 +1,6 @@
 # PullOptions
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L155)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:155](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L155)
 
 Pull 操作选项
 
@@ -12,7 +12,7 @@ Pull 操作选项
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L190)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:190](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L190)
 
 冲突解决器
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:190](https://githu
 fetchAll?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:169](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L169)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:169](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L169)
 
 是否自动处理分页，拉取所有数据
 
@@ -55,9 +55,9 @@ false;
 limit?: number;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L160)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L160)
 
-单次拉取的最大数量；必须是正整数，否则拉取入口直接抛 `RxDBError`，一个请求都不发
+单次拉取的最大数量；必须是正整数，否则拉取入口直接抛 `AiaoRxError`，一个请求都不发
 
 #### Default
 
@@ -73,7 +73,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:160](https://githu
 repositoryFilter?: (string | RepositoryIdentifier)[];
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L177)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L177)
 
 可选的实体过滤列表（用于 repository-level sync）
 只拉取指定实体的变更

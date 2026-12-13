@@ -9,10 +9,10 @@ pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 Serve `dist/wa-sqlite-async.wasm` from the adapter’s installed `wa-sqlite` dependency at `/wa-sqlite/wa-sqlite-async.wasm`. The JavaScript loader and the WASM binary must match.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'app',
   context: { userId: 'current-user' },
   entities: [],
@@ -22,17 +22,17 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter(
+rx.adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'IDBBatchAtomicVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm'
     })
 );
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 ```
 
 `MemoryVFS` and `MemoryAsyncVFS` are for tests. OPFS-backed VFS options are experimental and have individual worker requirements. Pass `worker` with `workerInstance` or `sharedWorker` with `sharedWorkerInstance`. The caller owns the worker lifecycle. Inspect the exported `WA_SQLITE_VFS_LIST` for the supported configurations.
@@ -46,33 +46,33 @@ The adapter pins its upstream `wa-sqlite` archive to an immutable commit and ver
 `@aiao/rx-adapter-wa-sqlite` 包入口。
 
 浏览器侧 wa-sqlite（nicolo-ribaudo/wa-sqlite）适配器；同时承担 sqlite-wasm
-适配器的**基线实现** —— 两者继承同一 `RxDBAdapterSqliteBase`，通过不同的
+适配器的**基线实现** —— 两者继承同一 `AiaoRxAdapterSqliteBase`，通过不同的
 `createSqliteClient` / VFS 加载逻辑派生。
 
 入口分层：
 
 - core 共享类型与函数（从 `@aiao/rx-adapter-sqlite-core` 再导出）
-- wa-sqlite 适配器主体 `RxDBAdapterWaSqlite`（同时以 `RxDBAdapterSqlite` 别名导出，便于 sqlite-wasm / wa-sqlite 共享代码路径）
+- wa-sqlite 适配器主体 `AiaoRxAdapterWaSqlite`（同时以 `AiaoRxAdapterSqlite` 别名导出，便于 sqlite-wasm / wa-sqlite 共享代码路径）
 - 客户端 `WaSqliteClient`，负责 SQLite 连接、变更拦截与批量派发
 - 加载工具 `waSqliteLoad`：按 VFS 选型懒加载 `wa-sqlite`/wasm 产物
 
 ## Classes
 
-| Class                                                                                 | Description               |
-| ------------------------------------------------------------------------------------- | ------------------------- |
-| [RxDBAdapterSqlite](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqlite.md)           | 浏览器 wa-sqlite 适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类  |
-| [SqliteClient](/api/rx-adapter-wa-sqlite/classes/SqliteClient.md)                     | 浏览器 wa-sqlite 客户端。 |
-| [SqliteRepository](/api/rx-adapter-wa-sqlite/classes/SqliteRepository.md)             | 操作实体仓库              |
+| Class                                                                                     | Description                |
+| ----------------------------------------------------------------------------------------- | -------------------------- |
+| [AiaoRxAdapterSqlite](/api/rx-adapter-wa-sqlite/classes/AiaoRxAdapterSqlite.md)           | 浏览器 wa-sqlite 适配器。  |
+| [AiaoRxAdapterSqliteError](/api/rx-adapter-wa-sqlite/classes/AiaoRxAdapterSqliteError.md) | AiaoRx SQLite 适配器错误类 |
+| [SqliteClient](/api/rx-adapter-wa-sqlite/classes/SqliteClient.md)                         | 浏览器 wa-sqlite 客户端。  |
+| [SqliteRepository](/api/rx-adapter-wa-sqlite/classes/SqliteRepository.md)                 | 操作实体仓库               |
 
 ## Interfaces
 
 | Interface                                                                                              | Description                                                                                                        |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| [AiaoRxAdapterSqliteBase](/api/rx-adapter-wa-sqlite/interfaces/AiaoRxAdapterSqliteBase.md)             | 与后端无关的 SQLite adapter 基类。                                                                                 |
 | [GenerateSqlResult](/api/rx-adapter-wa-sqlite/interfaces/GenerateSqlResult.md)                         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。                                                                    |
 | [LoadedSqlite](/api/rx-adapter-wa-sqlite/interfaces/LoadedSqlite.md)                                   | [waSqliteLoad](/api/rx-adapter-wa-sqlite/functions/sqliteLoad.md) 的返回值：已初始化的 SQLite API 及其注册的 VFS。 |
 | [ResolvedWaSqliteClientOptions](/api/rx-adapter-wa-sqlite/interfaces/ResolvedWaSqliteClientOptions.md) | wa-sqlite 客户端规范化后的运行参数。                                                                               |
-| [RxDBAdapterSqliteBase](/api/rx-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md)                 | 与后端无关的 SQLite adapter 基类。                                                                                 |
 | [SqliteOptions](/api/rx-adapter-wa-sqlite/interfaces/SqliteOptions.md)                                 | wa-sqlite 适配器配置。                                                                                             |
 | [WaSqliteClientRuntime](/api/rx-adapter-wa-sqlite/interfaces/WaSqliteClientRuntime.md)                 | wa-sqlite 客户端的平台运行时。                                                                                     |
 | [WaSqliteVfsConfig](/api/rx-adapter-wa-sqlite/interfaces/WaSqliteVfsConfig.md)                         | wa-sqlite VFS 的只读能力与加载配置。                                                                               |
@@ -107,9 +107,9 @@ The adapter pins its upstream `wa-sqlite` archive to an immutable commit and ver
 
 ## References
 
-### RxDBAdapterWaSqlite \{#rxdbadapterwasqlite\}
+### AiaoRxAdapterWaSqlite \{#aiaorxadapterwasqlite\}
 
-Renames and re-exports [RxDBAdapterSqlite](/api/rx-adapter-wa-sqlite/classes/RxDBAdapterSqlite.md)
+Renames and re-exports [AiaoRxAdapterSqlite](/api/rx-adapter-wa-sqlite/classes/AiaoRxAdapterSqlite.md)
 
 ---
 

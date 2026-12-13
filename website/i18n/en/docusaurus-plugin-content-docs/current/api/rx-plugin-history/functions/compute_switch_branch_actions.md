@@ -4,7 +4,7 @@
 function compute_switch_branch_actions(readers, branchId, fromBranchId?): Promise<SwitchVersionActions<EntityType>>;
 ```
 
-Defined in: [rx-plugin-history/src/switch-branch-actions.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/switch-branch-actions.ts#L56)
+Defined in: [packages/rx-plugin-history/src/switch-branch-actions.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/switch-branch-actions.ts#L63)
 
 **`Internal`**
 

@@ -4,15 +4,15 @@
 function createWorkingTreeCommands(database, patch): WorkingTreeCommands;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:230](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L230)
 
-把十四个命令接到状态格子上。
+把十六个命令接到状态格子上。
 
 ## Parameters
 
 | Parameter  | Type                                                                                         | Description                                                                                                         |
 | ---------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `database` | [`RxDB`](/api/rx/classes/RxDB.md)                                                            | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口                                                   |
+| `database` | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                                        | 宿主库；命令取的是它的 `workingTree` 与 `versionManager` 两个入口                                                   |
 | `patch`    | [`WorkingTreeStatePatch`](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) | 每一次相位变化的落点；见 [WorkingTreeStatePatch](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md) |
 
 ## Returns
@@ -30,8 +30,8 @@ resolve 的 promise，而工作树一个字节都没动。状态与异常在这�
 
 **`CommitConflict` 不翻译成异常**：`ok: false` 是一次成功调用的**结果**，§4 说它是
 「可重试的返回值，不是崩溃」。它落在 `success` 相位，界面读 `result.ok` 决定要不要
-提示重试。`restore()` 的四个被拒成因同理：脏工作树与不兼容要用户去处理，不可达是问错了
-节点，冲突要重来一次——四者都不是崩溃。
+提示重试。`restore()` 的五个被拒成因同理：脏工作树与不兼容要用户去处理，不可达与只在侧枝上
+是问错了节点，冲突要重来一次——五者都不是崩溃。
 
 **`restore()` 之后不顺手重读会话。** 它重读 status（工作树刚从 clean 变脏），但不发第二轮
 `restoreSession()`：刚建的那个 `sessionId` 已经在返回值里，而「这个会话还成不成立」的唯一

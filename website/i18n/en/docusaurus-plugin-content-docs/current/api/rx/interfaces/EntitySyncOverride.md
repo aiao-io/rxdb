@@ -1,6 +1,6 @@
 # EntitySyncOverride
 
-Defined in: [rx/src/entity/sync-override.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L26)
+Defined in: [packages/rx/src/entity/sync-override.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/sync-override.ts#L26)
 
 实例级实体同步覆盖条目。
 
@@ -14,7 +14,7 @@ Defined in: [rx/src/entity/sync-override.ts:26](https://github.com/aiao-io/rx/bl
 ## Example
 
 ```ts
-new RxDB({
+new AiaoRx({
   dbName: 'server',
   entities: [Recipe],
   sync: { type: SyncType.None, local: { adapter: 'pglite' } },
@@ -30,7 +30,7 @@ new RxDB({
 readonly entity: EntityType;
 ```
 
-Defined in: [rx/src/entity/sync-override.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L28)
+Defined in: [packages/rx/src/entity/sync-override.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/sync-override.ts#L28)
 
 覆盖目标：`entities` 里注册的业务实体类
 
@@ -42,6 +42,6 @@ Defined in: [rx/src/entity/sync-override.ts:28](https://github.com/aiao-io/rx/bl
 readonly sync: SyncOptions;
 ```
 
-Defined in: [rx/src/entity/sync-override.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/sync-override.ts#L30)
+Defined in: [packages/rx/src/entity/sync-override.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/sync-override.ts#L30)
 
 该实例对这个实体使用的完整同步配置

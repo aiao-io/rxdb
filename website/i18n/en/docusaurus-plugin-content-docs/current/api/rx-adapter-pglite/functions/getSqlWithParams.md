@@ -4,7 +4,7 @@
 function getSqlWithParams(sql, params?): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:586](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L586)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:586](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L586)
 
 将 PostgreSQL 参数占位符（$1、$2 等）替换为实际值
 用于批量操作中无法使用参数化查询的情况

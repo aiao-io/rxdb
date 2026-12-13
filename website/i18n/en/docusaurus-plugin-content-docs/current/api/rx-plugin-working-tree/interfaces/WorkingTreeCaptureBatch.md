@@ -1,6 +1,6 @@
 # WorkingTreeCaptureBatch
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
 
 一批变更共用的捕获上下文
 
@@ -27,7 +27,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:295](htt
 flush(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
 
 把本批攒下的 `workingTreeRevision` / `entryCount` 一次写回状态行
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:315](htt
 portFor(key): WorkingTreeCapturePort;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
 
 为这一批里的**一条**变更造端口
 

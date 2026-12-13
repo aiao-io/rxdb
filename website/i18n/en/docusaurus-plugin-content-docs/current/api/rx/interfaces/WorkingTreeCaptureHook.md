@@ -1,6 +1,6 @@
 # WorkingTreeCaptureHook
 
-Defined in: [rx/src/capture/capture-interceptor.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L123)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L125)
 
 捕获运行时接管四个挂载点的转交口
 
@@ -18,13 +18,45 @@ executor 门面被再次调用（`executor.mergeChanges` 就是
 
 ## Methods
 
+### assertWritePreconditions() \{#assertwritepreconditions\}
+
+```ts
+assertWritePreconditions(executor, check): Promise<void>;
+```
+
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:220](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L220)
+
+转交门 3：一次带前置条件的普通写入（US-333）
+
+#### Parameters
+
+| Parameter  | Type                                                                                           | Description                                              |
+| ---------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                             | 业务写所在的那个事务；核对在业务写之前、同一个事务里发生 |
+| `check`    | [`WorkingTreeWritePreconditionCheck`](/api/rx/interfaces/WorkingTreeWritePreconditionCheck.md) | 预期分支与这次要写的行（含各自的基线）                   |
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Throws
+
+预期分支对不上、或某条记录的基线之后被改过时抛出；抛出即整笔回滚，业务写一次都没发生
+
+#### Remarks
+
+核心只负责「在哪个事务里、什么时候调」：判据（激活行怎么读、字段怎么比）与错误类型都在能力插件。
+不带前置条件的写根本不会走到这里，没有这扇门之前的写路径因此原样不变。
+
+---
+
 ### bindMountTarget() \{#bindmounttarget\}
 
 ```ts
 bindMountTarget(target, raw): void;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L136)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L138)
 
 认领安装宿主与它那份未拦截原语；[installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 之后立刻调用一次
 
@@ -58,7 +90,7 @@ gateExternalNotify<T>(
 ): T;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L205)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:207](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L207)
 
 转交门 2：一次 `notifyExternalUpdate()`（写入口语义矩阵行 11）
 
@@ -70,11 +102,11 @@ Defined in: [rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-
 
 #### Parameters
 
-| Parameter    | Type                    | Description                   |
-| ------------ | ----------------------- | ----------------------------- |
-| `entityName` | `string`                | 被通知的实体名                |
-| `namespace`  | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
-| `notify`     | () => `T`               | **还没被调用的**通知体        |
+| Parameter    | Type                    | Description                 |
+| ------------ | ----------------------- | --------------------------- |
+| `entityName` | `string`                | 被通知的实体名              |
+| `namespace`  | `string` \| `undefined` | 已知时直接用；`rx` 即系统表 |
+| `notify`     | () => `T`               | **还没被调用的**通知体      |
 
 #### Returns
 
@@ -103,7 +135,7 @@ Defined in: [rx/src/capture/capture-interceptor.ts:205](https://github.com/aiao-
 gateRawWrite<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L185)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:187](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L187)
 
 转交门 1：一条 raw 写语句（adapter-contract.md §2 的 4 步判定）
 
@@ -150,7 +182,7 @@ interceptBulkWrite(
 ): Observable<void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L163)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:165](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L165)
 
 挂载点 4：`upsertMany` / `deleteByIds` 的门禁
 
@@ -181,19 +213,19 @@ interceptMergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L147)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:149](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L149)
 
-挂载点 2：本地 `mergeChanges`（远端同名重载不在此列，它在 `RxDBAdapterRemoteBase` 上）
+挂载点 2：本地 `mergeChanges`（远端同名重载不在此列，它在 `AiaoRxAdapterRemoteBase` 上）
 
 #### Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
-| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
-| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)        |
-| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| Parameter          | Type                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)      |
+| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)            |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)      |
+| `localChanges?`    | `Omit`&lt;[`AiaoRxChange`](/api/rx/classes/AiaoRxChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                                 |
 
 #### Returns
 
@@ -211,7 +243,7 @@ interceptSwitchBranch(
 ): Promise<void>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L156)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:158](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L158)
 
 挂载点 3：分支物化 / redo 失效 / undo-redo 应用
 
@@ -240,7 +272,7 @@ interceptTransaction(
 ): Promise<unknown>;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-interceptor.ts#L139)
+Defined in: [packages/rx/src/capture/capture-interceptor.ts:141](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-interceptor.ts#L141)
 
 挂载点 1：整事务共享一个 `unitId` 的原子边界
 

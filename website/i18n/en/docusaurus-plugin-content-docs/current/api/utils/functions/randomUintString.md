@@ -4,7 +4,7 @@
 function randomUintString(length?): string;
 ```
 
-Defined in: [utils/src/random/randomUintString.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/random/randomUintString.ts#L9)
+Defined in: [packages/utils/src/random/randomUintString.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/random/randomUintString.ts#L9)
 
 生成指定长度的数字字符串，非空结果的第一位不为 0。
 

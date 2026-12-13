@@ -4,7 +4,7 @@
 function naturalKeyFor(kind, data): string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L198)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L198)
 
 按「父键 + 标识列」构造自然键（JSON 数组文本，如 `["revision","A001","RevA"]`）。
 

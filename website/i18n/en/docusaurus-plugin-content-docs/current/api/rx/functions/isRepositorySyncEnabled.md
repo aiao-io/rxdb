@@ -4,7 +4,7 @@
 function isRepositorySyncEnabled(repoSync?): boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L234)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/sync-type-utils.ts#L234)
 
 判定仓库的同步开关是否处于启用状态
 
@@ -22,7 +22,7 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:234](https://github.com/aia
 
 ## Remarks
 
-**查不到记录视为启用**：`RxDBSync` 是懒创建的（首次同步时才写入，且写入即
+**查不到记录视为启用**：`AiaoRxSync` 是懒创建的（首次同步时才写入，且写入即
 `enabled = true`），把「没有记录」当成禁用会让任何仓库的第一次同步都被自己挡住。
 
 ## Example

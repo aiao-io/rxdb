@@ -4,7 +4,7 @@
 function gateRawWrite<T>(sql, context, execute): Promise<T>;
 ```
 
-Defined in: [rx/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/raw-write-gate.ts#L79)
+Defined in: [packages/rx/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/raw-write-gate.ts#L79)
 
 判定一次 raw 写，放行时才执行语句
 
@@ -16,11 +16,11 @@ Defined in: [rx/src/capture/raw-write-gate.ts:79](https://github.com/aiao-io/rx/
 
 ## Parameters
 
-| Parameter | Type                                                         | Description                                            |
-| --------- | ------------------------------------------------------------ | ------------------------------------------------------ |
-| `sql`     | `string`                                                     | 待判定的语句原文                                       |
-| `context` | [`RawWriteContext`](/api/rx/type-aliases/RawWriteContext.md) | 取自 `RxDBAdapterLocalBase.workingTreeRawWriteContext` |
-| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                            | **还没被调用的**语句执行体                             |
+| Parameter | Type                                                         | Description                                              |
+| --------- | ------------------------------------------------------------ | -------------------------------------------------------- |
+| `sql`     | `string`                                                     | 待判定的语句原文                                         |
+| `context` | [`RawWriteContext`](/api/rx/type-aliases/RawWriteContext.md) | 取自 `AiaoRxAdapterLocalBase.workingTreeRawWriteContext` |
+| `execute` | () => `T` \| `Promise`&lt;`T`&gt;                            | **还没被调用的**语句执行体                               |
 
 ## Returns
 

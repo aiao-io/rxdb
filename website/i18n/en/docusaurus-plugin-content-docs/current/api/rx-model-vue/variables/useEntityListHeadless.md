@@ -4,7 +4,7 @@
 const useEntityListHeadless: <T>(options) => UseEntityListResult<T> = useEntityList;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/headless.ts#L106)
+Defined in: [packages/rx-model-vue/src/headless.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/headless.ts#L106)
 
 useEntityListHeadless 的等价命名别名。
 

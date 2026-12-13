@@ -1,10 +1,10 @@
 # assertMutationsTableSet()
 
 ```ts
-function assertMutationsTableSet<T>(rxdb, options): void;
+function assertMutationsTableSet<T>(rx, options): void;
 ```
 
-Defined in: [rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/worktree-table-set-guard.ts#L49)
+Defined in: [packages/rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/worktree-table-set-guard.ts#L49)
 
 在批量写实际执行时核对实体所属表集；必须与写入共用事务边界。
 
@@ -16,10 +16,10 @@ Defined in: [rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/ai
 
 ## Parameters
 
-| Parameter | Type                                                                    | Description    |
-| --------- | ----------------------------------------------------------------------- | -------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                       | 发起写入的实例 |
-| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 整批实体变更   |
+| Parameter | Type                                                                        | Description    |
+| --------- | --------------------------------------------------------------------------- | -------------- |
+| `rx`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                       | 发起写入的实例 |
+| `options` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`T`&gt; | 整批实体变更   |
 
 ## Returns
 

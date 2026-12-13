@@ -4,7 +4,7 @@
 const CAPABILITY_ENABLED_EVENT: 'CAPABILITY_ENABLED';
 ```
 
-Defined in: [rx/src/rx-events.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L166)
+Defined in: [packages/rx/src/rx-events.ts:166](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L166)
 
 某个能力刚在**另一条连接**上被启用（FR-037）。
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/rx-events.ts:166](https://github.com/aiao-io/rx/blob/3fcb13b
 载荷只有能力名，没有适配器、没有执行器、没有任何句柄：接通要用的东西只有本连接自己知道，
 跨连接送过来的那一份指向的是**别人**的纪元。
 
-不进 [RxDBEntityEventMap](/api/rx/interfaces/RxDBEntityEventMap.md)：它不带 `entities`，[isCrossTabEvent](/api/rx/functions/isCrossTabEvent.md) 对它恒为 `false`，
+不进 [AiaoRxEntityEventMap](/api/rx/interfaces/AiaoRxEntityEventMap.md)：它不带 `entities`，[isCrossTabEvent](/api/rx/functions/isCrossTabEvent.md) 对它恒为 `false`，
 一旦被网关的实体转发路径捎带出去就会在两端之间无限回声（每次回声换一个 `messageId`，
-去重窗口拦不住）。它的跨连接投递由 RxDBTabsGateway.broadcastCapabilityEnabled
+去重窗口拦不住）。它的跨连接投递由 AiaoRxTabsGateway.broadcastCapabilityEnabled
 显式单向完成。

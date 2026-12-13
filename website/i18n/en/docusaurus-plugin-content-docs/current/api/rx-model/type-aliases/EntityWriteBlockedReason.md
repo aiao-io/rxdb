@@ -4,7 +4,7 @@
 type EntityWriteBlockedReason = 'read-only-instance' | 'grants-unknown';
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L89)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L98)
 
 整个实体的写入口都关着、要告诉用户为什么时的原因
 

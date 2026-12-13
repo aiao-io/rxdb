@@ -1,19 +1,19 @@
 # useBoard()
 
 ```ts
-function useBoard(rxdb, options?): UseBoardReturn;
+function useBoard(rx, options?): UseBoardReturn;
 ```
 
-Defined in: [rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board-vue/src/use-board.ts#L163)
+Defined in: [packages/rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board-vue/src/use-board.ts#L163)
 
 看板领域桥：Vue ref + 动作集合。组件卸载（或作用域释放）时自动清理订阅。
 
 ## Parameters
 
-| Parameter  | Type                                                                        | Description                                                       |
-| ---------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                           | 已连接的看板 RxDB 实例（实体含 board 命名空间五实体，需历史插件） |
-| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-vue/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                 |
+| Parameter  | Type                                                                        | Description                                                         |
+| ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `rx`       | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                       | 已连接的看板 AiaoRx 实例（实体含 board 命名空间五实体，需历史插件） |
+| `options?` | [`UseBoardOptions`](/api/rx-plugin-board-vue/interfaces/UseBoardOptions.md) | 本地记录存储（默认 localStorage）                                   |
 
 ## Returns
 

@@ -1,6 +1,6 @@
 # QueryGroupProps
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L137)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L140)
 
 [QueryGroup](/api/rx-model-react/functions/QueryGroup.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:137](h
 allowCollapse?: boolean;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L151)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:154](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L154)
 
 是否允许展开/收起组，缺省 `true`。
 
@@ -24,7 +24,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:151](h
 depth?: number;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L145)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L148)
 
 嵌套深度，缺省 `0`。
 
@@ -36,7 +36,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:145](h
 dragDropHandler?: QueryDragDropHandler;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L149)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L152)
 
 拖拽状态管理器；缺省时不渲染拖拽手柄。
 
@@ -48,7 +48,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:149](h
 errors?: ValidationError[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L143)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L146)
 
 校验错误列表。
 
@@ -60,7 +60,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:143](h
 fields: FieldMetadata[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L141)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L144)
 
 字段列表。
 
@@ -72,7 +72,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:141](h
 group: UIRuleGroup;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L139)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:142](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L142)
 
 规则组。
 
@@ -84,7 +84,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:139](h
 maxDepth?: number;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L147)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L150)
 
 最大嵌套层级，缺省 `5`。
 
@@ -96,7 +96,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:147](h
 onAddGroup?: (parentId) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L155)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:158](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L158)
 
 添加子组。
 
@@ -118,7 +118,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:155](h
 onAddRule?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L153)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L156)
 
 添加规则。
 
@@ -142,7 +142,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:153](h
 onRemoveItem?: (id) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L157)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L160)
 
 删除规则或组。
 
@@ -164,7 +164,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:157](h
 onUpdateCombinator?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L161)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:164](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L164)
 
 更新组合器。
 
@@ -188,7 +188,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:161](h
 onUpdateRule?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L159)
+Defined in: [packages/rx-model-react/src/query-builder/query-group/query-group.tsx:162](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L162)
 
 更新规则。
 

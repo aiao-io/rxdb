@@ -4,7 +4,7 @@
 function deriveRowCapabilities(metadata, record, context?): RowCapabilities;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L158)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L175)
 
 一行能不能编辑、能不能删除（US-029）
 

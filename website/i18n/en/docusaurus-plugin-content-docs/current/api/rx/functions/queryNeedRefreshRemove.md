@@ -4,7 +4,7 @@
 function queryNeedRefreshRemove<T>(task, changes, refresh_rules, recalculate_rules): object;
 ```
 
-Defined in: [rx/src/query/need\_refresh\_remove.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/need_refresh_remove.ts#L24)
+Defined in: [packages/rx/src/query/need\_refresh\_remove.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/need_refresh_remove.ts#L24)
 
 ## Type Parameters
 
@@ -14,19 +14,19 @@ Defined in: [rx/src/query/need\_refresh\_remove.ts:24](https://github.com/aiao-i
 
 ## Parameters
 
-| Parameter           | Type                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
-| `task`              | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt;                                                  |
-| `changes`           | [`RxDBEntityLocalRemovedEventData`](/api/rx/interfaces/RxDBEntityLocalRemovedEventData.md)&lt;`T`&gt;[] |
-| `refresh_rules`     | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        |
-| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                        |
+| Parameter           | Type                                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `task`              | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`&gt;                                                      |
+| `changes`           | [`AiaoRxEntityLocalRemovedEventData`](/api/rx/interfaces/AiaoRxEntityLocalRemovedEventData.md)&lt;`T`&gt;[] |
+| `refresh_rules`     | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                            |
+| `recalculate_rules` | [`RefreshMatchRules`](/api/rx/type-aliases/RefreshMatchRules.md)                                            |
 
 ## Returns
 
 ### current\_entities
 
 ```ts
-current_entities: (RxDBEntityLocalRemovedEventData < T) > [];
+current_entities: (AiaoRxEntityLocalRemovedEventData < T) > [];
 ```
 
 ### recalculate
@@ -48,5 +48,5 @@ refresh: boolean;
 ### relation\_entities
 
 ```ts
-relation_entities: (RxDBEntityLocalRemovedEventData < T) > [];
+relation_entities: (AiaoRxEntityLocalRemovedEventData < T) > [];
 ```

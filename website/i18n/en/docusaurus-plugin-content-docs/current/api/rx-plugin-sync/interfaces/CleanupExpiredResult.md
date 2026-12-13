@@ -1,6 +1,6 @@
 # CleanupExpiredResult
 
-Defined in: [rx-plugin-sync/src/cleanup-expired.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/cleanup-expired.ts#L55)
+Defined in: [packages/rx-plugin-sync/src/cleanup-expired.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/cleanup-expired.ts#L55)
 
 过期数据清理结果
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-sync/src/cleanup-expired.ts:55](https://github.com/aiao-i
 removed: number;
 ```
 
-Defined in: [rx-plugin-sync/src/cleanup-expired.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/cleanup-expired.ts#L59)
+Defined in: [packages/rx-plugin-sync/src/cleanup-expired.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/cleanup-expired.ts#L59)
 
 被清理的记录数量
 
@@ -21,9 +21,9 @@ Defined in: [rx-plugin-sync/src/cleanup-expired.ts:59](https://github.com/aiao-i
 ### removedIds? \{#removedids\}
 
 ```ts
-removedIds?: RxDBEntityId[];
+removedIds?: AiaoRxEntityId[];
 ```
 
-Defined in: [rx-plugin-sync/src/cleanup-expired.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/cleanup-expired.ts#L64)
+Defined in: [packages/rx-plugin-sync/src/cleanup-expired.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/cleanup-expired.ts#L64)
 
 被清理的实体 ID 列表（仅 dryRun 模式或实际删除时）

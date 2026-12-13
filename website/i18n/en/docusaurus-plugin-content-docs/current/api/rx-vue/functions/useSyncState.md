@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-sync-state.ts#L69)
+Defined in: [packages/rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-sync-state.ts#L69)
 
 读取当前数据库的同步状态。
 
@@ -17,7 +17,7 @@ Defined in: [rx-vue/src/use-sync-state.ts:69](https://github.com/aiao-io/rx/blob
 ## Throws
 
 没有 provider、数据库尚未就绪时各抛一条不同的文案；异步 source 创建失败时
-原样抛出创建异常（与 `useRxDB` 同语义）
+原样抛出创建异常（与 `useAiaoRx` 同语义）
 
 ## Example
 
@@ -35,7 +35,7 @@ const sync = useSyncState();
 
 ## Remarks
 
-**必须在 setup 中调用** —— 它经 `useRxDB()` 取库（`inject` 只在 setup 期可用），
+**必须在 setup 中调用** —— 它经 `useAiaoRx()` 取库（`inject` 只在 setup 期可用），
 订阅随当前作用域销毁自动退订。
 
 数据库取不到时**抛错而不是**返回一份「一切正常」的默认值：那会把「面板没接上」
@@ -44,6 +44,6 @@ const sync = useSyncState();
 上游是 `BehaviorSubject` 支撑的流，订阅当场就会覆盖初值，因此这里给的
 `snapshot` 初值实际上观察不到 —— 它仍取自同一份快照，不引入第二个初值口径。
 
-`provideRxDB()` 收调用方持有的 `Ref` 时，换成另一个已就绪的库会当场退掉旧库的订阅、
+`provideAiaoRx()` 收调用方持有的 `Ref` 时，换成另一个已就绪的库会当场退掉旧库的订阅、
 从新库的快照起步并跟随它（与 React 随 provider 重新取 hub 同语义）；`Ref` 暂时变成
 `undefined` 时保持上一个库的状态，直到下一个库就绪。

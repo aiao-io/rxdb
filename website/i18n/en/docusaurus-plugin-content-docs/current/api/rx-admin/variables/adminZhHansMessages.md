@@ -4,7 +4,7 @@
 const adminZhHansMessages: object;
 ```
 
-Defined in: [rx-admin/src/i18n/zh-hans.ts:2](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/i18n/zh-hans.ts#L2)
+Defined in: [packages/rx-admin/src/i18n/zh-hans.ts:2](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/i18n/zh-hans.ts#L2)
 
 外壳默认中文目录，键集合是 [AdminMessageKey](/api/rx-admin/type-aliases/AdminMessageKey.md) 的唯一来源。
 
@@ -130,6 +130,12 @@ readonly "layout.resize": "调整侧栏宽度" = '调整侧栏宽度';
 readonly "layout.skipToContent": "跳到主要内容" = '跳到主要内容';
 ```
 
+#### layout.statusBar \{#layoutstatusbar\}
+
+```ts
+readonly "layout.statusBar": "状态栏" = '状态栏';
+```
+
 #### layout.toggleMenu \{#layouttogglemenu\}
 
 ```ts
@@ -176,6 +182,12 @@ readonly "lock.set": "设置密码" = '设置密码';
 
 ```ts
 readonly "lock.setPassword": "首次使用，请先设置锁屏密码" = '首次使用，请先设置锁屏密码';
+```
+
+#### lock.show \{#lockshow\}
+
+```ts
+readonly "lock.show": "显示密码" = '显示密码';
 ```
 
 #### lock.title \{#locktitle\}
@@ -272,6 +284,12 @@ readonly "palette.placeholder": "搜索页面与命令…" = '搜索页面与命
 
 ```ts
 readonly "prefs.close": "关闭设置" = '关闭设置';
+```
+
+#### prefs.color.open \{#prefscoloropen\}
+
+```ts
+readonly "prefs.color.open": "打开取色面板" = '打开取色面板';
 ```
 
 #### prefs.copied \{#prefscopied\}
@@ -580,12 +598,6 @@ readonly "prefs.item.logo.source": "Logo 图片地址" = 'Logo 图片地址';
 readonly "prefs.item.logo.source.placeholder": "留空只显示文字" = '留空只显示文字';
 ```
 
-#### prefs.item.navigation.accordion \{#prefsitemnavigationaccordion\}
-
-```ts
-readonly "prefs.item.navigation.accordion": "手风琴菜单" = '手风琴菜单';
-```
-
 #### prefs.item.navigation.styleType \{#prefsitemnavigationstyletype\}
 
 ```ts
@@ -748,12 +760,6 @@ readonly "prefs.item.theme.semiDarkHeader": "半深色顶栏" = '半深色顶栏
 readonly "prefs.item.theme.semiDarkSidebar": "半深色侧栏" = '半深色侧栏';
 ```
 
-#### prefs.item.transition.enable \{#prefsitemtransitionenable\}
-
-```ts
-readonly "prefs.item.transition.enable": "启用切换动画" = '启用切换动画';
-```
-
 #### prefs.item.transition.loading \{#prefsitemtransitionloading\}
 
 ```ts
@@ -776,12 +782,6 @@ readonly "prefs.item.transition.progress": "顶部进度条" = '顶部进度条'
 
 ```ts
 readonly "prefs.item.widget": "顺序与显隐" = '顺序与显隐';
-```
-
-#### prefs.option.app.layout.full-content \{#prefsoptionapplayoutfull-content\}
-
-```ts
-readonly "prefs.option.app.layout.full-content": "全屏内容" = '全屏内容';
 ```
 
 #### prefs.option.app.layout.header-nav \{#prefsoptionapplayoutheader-nav\}
@@ -952,6 +952,12 @@ readonly "prefs.option.transition.name.fade": "淡入" = '淡入';
 readonly "prefs.option.transition.name.fade-down": "下沉" = '下沉';
 ```
 
+#### prefs.option.transition.name.fade-scale \{#prefsoptiontransitionnamefade-scale\}
+
+```ts
+readonly "prefs.option.transition.name.fade-scale": "缩放" = '缩放';
+```
+
 #### prefs.option.transition.name.fade-slide \{#prefsoptiontransitionnamefade-slide\}
 
 ```ts
@@ -962,6 +968,12 @@ readonly "prefs.option.transition.name.fade-slide": "滑入" = '滑入';
 
 ```ts
 readonly "prefs.option.transition.name.fade-up": "上浮" = '上浮';
+```
+
+#### prefs.option.transition.name.none \{#prefsoptiontransitionnamenone\}
+
+```ts
+readonly "prefs.option.transition.name.none": "无动画" = '无动画';
 ```
 
 #### prefs.reset \{#prefsreset\}
@@ -1162,16 +1174,16 @@ readonly "prefs.tab.shortcuts": "快捷键" = '快捷键';
 readonly "prefs.title": "偏好设置" = '偏好设置';
 ```
 
-#### prefs.widgets.dragHint \{#prefswidgetsdraghint\}
-
-```ts
-readonly "prefs.widgets.dragHint": "拖动或用上下方向键调整顺序" = '拖动或用上下方向键调整顺序';
-```
-
 #### prefs.widgets.hidden \{#prefswidgetshidden\}
 
 ```ts
 readonly "prefs.widgets.hidden": "已隐藏" = '已隐藏';
+```
+
+#### prefs.widgets.hiddenEmpty \{#prefswidgetshiddenempty\}
+
+```ts
+readonly "prefs.widgets.hiddenEmpty": "拖到这里隐藏" = '拖到这里隐藏';
 ```
 
 #### prefs.widgets.hide \{#prefswidgetshide\}
@@ -1184,6 +1196,12 @@ readonly "prefs.widgets.hide": "隐藏" = '隐藏';
 
 ```ts
 readonly "prefs.widgets.pinned": "设置入口不可隐藏" = '设置入口不可隐藏';
+```
+
+#### prefs.widgets.pinnedItem \{#prefswidgetspinneditem\}
+
+```ts
+readonly "prefs.widgets.pinnedItem": "此项不可隐藏" = '此项不可隐藏';
 ```
 
 #### prefs.widgets.show \{#prefswidgetsshow\}
@@ -1258,12 +1276,6 @@ readonly "tabbar.closeOthers": "关闭其他" = '关闭其他';
 readonly "tabbar.closeRight": "关闭右侧" = '关闭右侧';
 ```
 
-#### tabbar.history \{#tabbarhistory\}
-
-```ts
-readonly "tabbar.history": "访问历史" = '访问历史';
-```
-
 #### tabbar.label \{#tabbarlabel\}
 
 ```ts
@@ -1280,6 +1292,12 @@ readonly "tabbar.maximize": "内容最大化" = '内容最大化';
 
 ```ts
 readonly "tabbar.openNew": "在新窗口打开" = '在新窗口打开';
+```
+
+#### tabbar.overflow \{#tabbaroverflow\}
+
+```ts
+readonly "tabbar.overflow": "更多页签" = '更多页签';
 ```
 
 #### tabbar.pin \{#tabbarpin\}

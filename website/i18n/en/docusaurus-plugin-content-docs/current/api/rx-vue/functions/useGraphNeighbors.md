@@ -1,10 +1,10 @@
 # useGraphNeighbors()
 
 ```ts
-function useGraphNeighbors<T>(EntityType, options): RxDBResource<GraphQueryResult<NeighborResult<T, EdgeInfo>>>;
+function useGraphNeighbors<T>(EntityType, options): AiaoRxResource<GraphQueryResult<NeighborResult<T, EdgeInfo>>>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:397](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L397)
+Defined in: [packages/rx-vue/src/hooks.ts:397](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L397)
 
 查找图结构中的邻居实体
 
@@ -23,14 +23,14 @@ Defined in: [rx-vue/src/hooks.ts:397](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](/api/rx-vue/type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](/api/rx-vue/interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;[`GraphQueryResult`](/api/rx-vue/type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](/api/rx-vue/interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](/api/rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
 
 包含邻居实体的响应式资源对象
 
 ## Example
 
 ```typescript
-// 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 RxDBResource）
+// 整体持有：resource 是 reactive 对象，解构会拿到一次性快照（见 AiaoRxResource）
 const friends = useGraphNeighbors(User, {
   entityId: 'user-1',
   direction: 'out',

@@ -1,10 +1,10 @@
 # useFindByCursor()
 
 ```ts
-function useFindByCursor<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
+function useFindByCursor<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:235](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L235)
+Defined in: [packages/rx-react/src/hooks.ts:235](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L235)
 
 使用游标分页查找实体。
 
@@ -23,6 +23,6 @@ Defined in: [rx-react/src/hooks.ts:235](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 当前页实体数组的查询资源。

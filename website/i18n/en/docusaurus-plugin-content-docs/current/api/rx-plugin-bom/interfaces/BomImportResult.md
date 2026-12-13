@@ -1,6 +1,6 @@
 # BomImportResult
 
-Defined in: [rx-plugin-bom/src/resolve/integration.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/integration.ts#L52)
+Defined in: [packages/rx-plugin-bom/src/resolve/integration.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/integration.ts#L52)
 
 整批导入结果：失败已回滚，成功头保持草稿，发布由调用方显式执行。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/resolve/integration.ts:52](https://github.com/aia
 committed: boolean;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/integration.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/integration.ts#L53)
+Defined in: [packages/rx-plugin-bom/src/resolve/integration.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/integration.ts#L53)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/resolve/integration.ts:53](https://github.com/aia
 diagnostics: ImportDiagnostic[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/integration.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/integration.ts#L54)
+Defined in: [packages/rx-plugin-bom/src/resolve/integration.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/integration.ts#L54)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-plugin-bom/src/resolve/integration.ts:54](https://github.com/aia
 headerIds: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/integration.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/integration.ts#L55)
+Defined in: [packages/rx-plugin-bom/src/resolve/integration.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/integration.ts#L55)

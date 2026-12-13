@@ -1,6 +1,6 @@
 # RepositorySyncCompleteEvent
 
-Defined in: [rx/src/rx-events.ts:593](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L593)
+Defined in: [packages/rx/src/rx-events.ts:593](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L593)
 
 Repository 同步完成事件
 
@@ -19,7 +19,7 @@ new RepositorySyncCompleteEvent(
 ): RepositorySyncCompleteEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:596](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L596)
+Defined in: [packages/rx/src/rx-events.ts:596](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L596)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/rx-events.ts:596](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:598](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L598)
+Defined in: [packages/rx/src/rx-events.ts:598](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L598)
 
 同步方向
 
@@ -60,7 +60,7 @@ Defined in: [rx/src/rx-events.ts:598](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly entity: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:602](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L602)
+Defined in: [packages/rx/src/rx-events.ts:602](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L602)
 
 实体名称
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/rx-events.ts:602](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:600](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L600)
+Defined in: [packages/rx/src/rx-events.ts:600](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L600)
 
 命名空间
 
@@ -84,7 +84,7 @@ Defined in: [rx/src/rx-events.ts:600](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly result: object;
 ```
 
-Defined in: [rx/src/rx-events.ts:604](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L604)
+Defined in: [packages/rx/src/rx-events.ts:604](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L604)
 
 同步结果统计
 
@@ -132,4 +132,4 @@ pushed?: number;
 readonly type: "REPOSITORY_SYNC_COMPLETE" = REPOSITORY_SYNC_COMPLETE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:594](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L594)
+Defined in: [packages/rx/src/rx-events.ts:594](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L594)

@@ -9,6 +9,7 @@ type WorktreeUnavailableReason =
   | 'branch_not_materialized'
   | 'incomplete_entities'
   | 'unreachable_target'
+  | 'side_branch_target'
   | 'incompatible_schema'
   | 'restoring_working_tree'
   | 'locks_unavailable'
@@ -20,7 +21,7 @@ type WorktreeUnavailableReason =
   | 'name_taken';
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
+Defined in: [packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L32)
 
 检出位打不开、改不了名的原因。
 
@@ -33,6 +34,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://
 - `incomplete_entities`：主实例上有一张要复制的表，快照实例上没有对应的实体类
   （多半是生成它的插件没装进 `worktrees.plugins`）
 - `unreachable_target`：提交不在 active 分支 HEAD 的可达父链上（与 `restore()` 同名同口径）
+- `side_branch_target`：提交只在某个合并提交带进来的侧枝上，从 HEAD 沿第一父链往回推不到它（与 `restore()` 同名同口径，US-319）
 - `incompatible_schema`：往回推的路径上有本客户端认不出的实体（与 `restore()` 同名同口径）
 - `restoring_working_tree`：active 分支上有进行中的恢复，工作树里是恢复出来的变更，推回去的起点不是 HEAD
 - `locks_unavailable`：运行时没有 `navigator.locks`，判断不了有没有上下文在用一个检出位

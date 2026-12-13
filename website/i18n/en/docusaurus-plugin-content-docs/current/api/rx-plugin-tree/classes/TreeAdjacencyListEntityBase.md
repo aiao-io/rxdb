@@ -4,7 +4,7 @@ sidebar_label: 'TreeAdjacencyListEntityBase⟨Id⟩'
 
 # TreeAdjacencyListEntityBase`<Id>`
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L46)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L46)
 
 树形实体装饰器配置
 定义了树形结构所需的父子关系
@@ -15,9 +15,9 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:46](https://github.co
 
 ## Type Parameters
 
-| Type Parameter                                                                                       | Default type                           |
-| ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| <a id="type-parameter-id"></a> `Id` _extends_ [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
+| Type Parameter                                                                                           | Default type                           |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| <a id="type-parameter-id"></a> `Id` _extends_ [`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md) | [`UUID`](/api/rx/type-aliases/UUID.md) |
 
 ## Implements
 
@@ -100,7 +100,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 hasChildren?: boolean | null;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L59)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L59)
 
 是否有子节点，由数据库计算属性自动填充。
 `declare` 因为它是 metadata 注入的计算属性，class 不需要初始化。
@@ -138,7 +138,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:31
 parentId?: Id | null;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L53)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L53)
 
 父节点ID
 
@@ -206,7 +206,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 本入口不持有事务执行器，会重新进入适配器队列。
 事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
-完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
+完整正反例见 [AiaoRxAdapterLocalBase.transaction](/api/rx/classes/AiaoRxAdapterLocalBase.md#transaction)。
 
 #### Inherited from
 
@@ -268,9 +268,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -297,15 +297,15 @@ Observable 包装的数量
 static countAncestors: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L96)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L96)
 
 统计祖先节点数量
 
 #### Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -328,15 +328,15 @@ Observable 包装的祖先节点数量
 static countDescendants: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L76)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L76)
 
 统计子孙节点数量
 
 #### Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -365,9 +365,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -400,9 +400,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -429,15 +429,15 @@ Observable 包装的实体实例数组
 static findAncestors: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L86)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L86)
 
 查询所有祖先节点
 
 #### Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -466,9 +466,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -495,15 +495,15 @@ Observable 包装的实体实例数组
 static findDescendants: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L66)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity-base.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity-base.ts#L66)
 
 查询所有子孙节点
 
 #### Type Parameters
 
-| Type Parameter                                                                                            |
-| --------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ `TreeAdjacencyListEntityBase`&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -532,9 +532,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -567,9 +567,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -602,9 +602,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 

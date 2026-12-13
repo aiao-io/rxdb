@@ -1,6 +1,6 @@
 # StorageFetchUrlConflictError
 
-Defined in: [rx-plugin-storage/src/errors.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L121)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L121)
 
 同一 `opfsPath` 上已有一个**指向别的 URL** 的 fetch 正在进行。
 
@@ -11,7 +11,7 @@ STOR-003：in-flight 去重的 key 早先只有 `opfsPath`，于是后到的调�
 换路径还是等前一个完成。
 
 注意这只覆盖**并发窗口**；路径上已有缓存时「不发请求直接返回缓存」是
-[RxdbFileStorage.fetch](/api/rx-plugin-storage/classes/RxdbFileStorage.md#fetch) 既定的永久缓存语义，与本错误无关。
+[AiaoRxFileStorage.fetch](/api/rx-plugin-storage/classes/AiaoRxFileStorage.md#fetch) 既定的永久缓存语义，与本错误无关。
 
 ## Extends
 
@@ -29,7 +29,7 @@ new StorageFetchUrlConflictError(
 ): StorageFetchUrlConflictError;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L130)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L130)
 
 创建并发 URL 冲突错误。
 
@@ -71,7 +71,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly inFlightUrl: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L125)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L125)
 
 正在进行中的那次 fetch 使用的 URL。
 
@@ -111,7 +111,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly opfsPath: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L123)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L123)
 
 发生冲突的规范化 OPFS 相对路径。
 
@@ -123,7 +123,7 @@ Defined in: [rx-plugin-storage/src/errors.ts:123](https://github.com/aiao-io/rx/
 readonly requestedUrl: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L127)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L127)
 
 本次调用请求的 URL。
 

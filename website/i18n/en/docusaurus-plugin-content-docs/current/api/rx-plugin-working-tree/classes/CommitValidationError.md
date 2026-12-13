@@ -1,6 +1,6 @@
 # CommitValidationError
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L80)
+Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L85)
 
 入参没过校验；**在任何读写之前**抛出。
 
@@ -13,7 +13,7 @@ Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://githu
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -23,7 +23,7 @@ Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:80](https://githu
 new CommitValidationError(reason, kind): CommitValidationError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L89)
+Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L94)
 
 只由本文件的 `assertValidCommitInput` 构造，且**早于**任何读写。
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:89](https://githu
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -60,7 +60,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -70,7 +70,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly kind: CommitKind;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L93)
+Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L98)
 
 出问题的提交类型；不含任何用户内容
 
@@ -86,7 +86,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -100,7 +100,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -110,7 +110,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly reason: CommitValidationReason;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/write-commit.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L91)
+Defined in: [packages/rx-plugin-working-tree/src/commit/write-commit.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/write-commit.ts#L96)
 
 可判别的拒绝原因
 
@@ -126,7 +126,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -150,7 +150,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -219,7 +219,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -248,4 +248,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)

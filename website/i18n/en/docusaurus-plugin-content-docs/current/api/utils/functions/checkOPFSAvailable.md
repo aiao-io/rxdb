@@ -4,7 +4,7 @@
 function checkOPFSAvailable(): Promise<boolean>;
 ```
 
-Defined in: [utils/src/@browser/opfs-detection.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/opfs-detection.ts#L14)
+Defined in: [packages/utils/src/@browser/opfs-detection.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/@browser/opfs-detection.ts#L14)
 
 异步检测 OPFS 是否真正可用
 

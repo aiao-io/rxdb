@@ -4,7 +4,7 @@
 function assertMiniProgramRuntimeCapabilities(options): void;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/runtime-capabilities.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L110)
+Defined in: [packages/rx-adapter-miniprogram/src/runtime-capabilities.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/runtime-capabilities.ts#L110)
 
 缺少硬依赖时在加载 WASM 前给出完整能力清单。
 

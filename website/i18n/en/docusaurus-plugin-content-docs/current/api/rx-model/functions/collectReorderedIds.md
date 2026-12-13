@@ -4,7 +4,7 @@
 function collectReorderedIds(table, idField): string[];
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-operations.ts#L79)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-operations.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-operations.ts#L79)
 
 收集拖拽排序后的非只读行 ID 列表
 

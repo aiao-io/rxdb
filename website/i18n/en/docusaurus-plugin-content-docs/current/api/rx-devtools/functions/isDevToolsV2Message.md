@@ -4,7 +4,7 @@
 function isDevToolsV2Message(value): value is DevToolsV2Message;
 ```
 
-Defined in: [rx-devtools/src/v2/wire.ts:395](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/wire.ts#L395)
+Defined in: [packages/rx-devtools/src/v2/wire.ts:395](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/wire.ts#L395)
 
 严内层 guard：判断值是否为一条完全合法的 v2 消息。
 

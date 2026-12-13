@@ -1,6 +1,6 @@
 # PGliteChangeEvent
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L38)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L38)
 
 PGlite 变更事件
 触发器通过 NOTIFY 发送的数据库变更事件
@@ -13,7 +13,7 @@ PGlite 变更事件
 dbName: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L42)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L42)
 
 数据库名称
 
@@ -25,7 +25,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:42](https://github.com/ai
 recordAt: Date;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L48)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L48)
 
 记录时间
 
@@ -37,7 +37,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:48](https://github.com/ai
 rowIds: (string | number)[];
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L46)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L46)
 
 受影响的行 ID 列表
 
@@ -49,7 +49,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:46](https://github.com/ai
 tableName: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L44)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L44)
 
 表名称
 
@@ -61,6 +61,6 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:44](https://github.com/ai
 type: PGliteChangeType;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L40)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L40)
 
 事件类型

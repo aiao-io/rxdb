@@ -1,10 +1,10 @@
 # useFindOneOrFail()
 
 ```ts
-function useFindOneOrFail<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
+function useFindOneOrFail<T>(EntityType, options): AiaoRxResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:204](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L204)
+Defined in: [packages/rx-react/src/hooks.ts:204](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L204)
 
 查找第一个匹配实体，仓库未找到时把错误写入资源。
 
@@ -23,6 +23,6 @@ Defined in: [rx-react/src/hooks.ts:204](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
 未匹配时 `error` 有值且 `hasValue` 为 `false` 的查询资源。

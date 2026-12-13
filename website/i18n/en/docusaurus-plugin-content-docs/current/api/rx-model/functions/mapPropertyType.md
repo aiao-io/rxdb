@@ -4,15 +4,15 @@
 function mapPropertyType(type): PropertyType;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L67)
+Defined in: [packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L67)
 
 将 PropertyType 映射到 FieldMetadata 的 type
 
 ## Parameters
 
-| Parameter | Type                                                   | Description   |
-| --------- | ------------------------------------------------------ | ------------- |
-| `type`    | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | RxDB 属性类型 |
+| Parameter | Type                                                   | Description     |
+| --------- | ------------------------------------------------------ | --------------- |
+| `type`    | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | AiaoRx 属性类型 |
 
 ## Returns
 

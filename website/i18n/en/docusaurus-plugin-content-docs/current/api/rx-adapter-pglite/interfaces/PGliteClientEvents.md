@@ -1,6 +1,6 @@
 # PGliteClientEvents
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:219](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L219)
+Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/PGliteClient.ts#L224)
 
 PGlite 客户端事件映射：
 每个 [PGliteChangeType](/api/rx-adapter-pglite/enumerations/PGliteChangeType.md) 对应一个 [PGliteChangeEvent](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md)，
@@ -14,7 +14,7 @@ PGlite 客户端事件映射：
 DELETE: PGliteChangeEvent;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L222)
+Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:227](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/PGliteClient.ts#L227)
 
 ---
 
@@ -24,7 +24,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-
 INSERT: PGliteChangeEvent;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L220)
+Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:225](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/PGliteClient.ts#L225)
 
 ---
 
@@ -34,4 +34,4 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-
 UPDATE: PGliteChangeEvent;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:221](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L221)
+Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:226](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/PGliteClient.ts#L226)

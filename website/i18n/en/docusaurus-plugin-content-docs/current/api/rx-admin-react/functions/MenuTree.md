@@ -4,9 +4,9 @@
 function MenuTree(props): ReactElement;
 ```
 
-Defined in: [rx-admin-react/src/layout/menu-tree.tsx:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/menu-tree.tsx#L136)
+Defined in: [packages/rx-admin-react/src/layout/menu-tree.tsx:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/menu-tree.tsx#L135)
 
-侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。
+侧栏菜单树：分组可折叠，当前页高亮，折叠为图标轨时压平。
 
 ## Parameters
 

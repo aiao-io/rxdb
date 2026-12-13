@@ -11,10 +11,10 @@ pnpm add @aiao/rx @aiao/rx-adapter-sqliteai rxjs
 ## 用法
 
 ```typescript
-import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-adapter-sqliteai';
+import { createSqliteClient, AiaoRxAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-adapter-sqliteai';
 ```
 
-- `RxDBAdapterSqliteai`：接入 `@aiao/rx` 的适配器实现
+- `AiaoRxAdapterSqliteai`：接入 `@aiao/rx` 的适配器实现
 - `createSqliteClient` / `SqliteaiClient`：sqliteai 客户端
 - `sqliteaiLoad`：运行时加载
 - 类型：`SqliteaiOptions`
@@ -50,12 +50,12 @@ import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-
 
 ## Classes
 
-| Class                                                                                | Description                                           |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| [RxDBAdapterSqliteai](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteai.md)       | 基于 `@sqliteai/sqlite-wasm` 的 RxDB 本地存储适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqliteai/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                              |
-| [SqliteaiClient](/api/rx-adapter-sqliteai/classes/SqliteaiClient.md)                 | SqliteAI 的 oo1 客户端实现。                          |
-| [SqliteRepository](/api/rx-adapter-sqliteai/classes/SqliteRepository.md)             | 操作实体仓库                                          |
+| Class                                                                                    | Description                                             |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [AiaoRxAdapterSqliteai](/api/rx-adapter-sqliteai/classes/AiaoRxAdapterSqliteai.md)       | 基于 `@sqliteai/sqlite-wasm` 的 AiaoRx 本地存储适配器。 |
+| [AiaoRxAdapterSqliteError](/api/rx-adapter-sqliteai/classes/AiaoRxAdapterSqliteError.md) | AiaoRx SQLite 适配器错误类                              |
+| [SqliteaiClient](/api/rx-adapter-sqliteai/classes/SqliteaiClient.md)                     | SqliteAI 的 oo1 客户端实现。                            |
+| [SqliteRepository](/api/rx-adapter-sqliteai/classes/SqliteRepository.md)                 | 操作实体仓库                                            |
 
 ## Interfaces
 

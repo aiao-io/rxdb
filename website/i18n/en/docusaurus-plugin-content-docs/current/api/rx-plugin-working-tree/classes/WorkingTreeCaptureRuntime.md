@@ -1,12 +1,12 @@
 # WorkingTreeCaptureRuntime
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:305](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L305)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:315](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L315)
 
 捕获运行时
 
 ## Remarks
 
-一个数据库一个实例，由 `RxDB.connect()`（能力位已开）或 `workingTree.enable()`（刚翻开）
+一个数据库一个实例，由 `AiaoRx.connect()`（能力位已开）或 `workingTree.enable()`（刚翻开）
 装到本地适配器上。没启用提交能力的库上这个类一次都不会被构造。
 
 ## Implements
@@ -21,7 +21,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:305](https:
 new WorkingTreeCaptureRuntime(options): WorkingTreeCaptureRuntime;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:339](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L339)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:349](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L349)
 
 由 [createWorkingTreeCaptureRuntime](/api/rx-plugin-working-tree/functions/createWorkingTreeCaptureRuntime.md) 构造；没启用提交能力的库上一次都不会被调到。
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:339](https:
 get domain(): VersionedDomain;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:324](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L324)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:334](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L334)
 
 本运行时认的那份版本化域
 
@@ -70,13 +70,49 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:324](https:
 
 ## Methods
 
+### assertWritePreconditions() \{#assertwritepreconditions\}
+
+```ts
+assertWritePreconditions(executor, check): Promise<void>;
+```
+
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:549](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L549)
+
+转交门 3：一次带前置条件的普通写入（US-333）
+
+#### Parameters
+
+| Parameter  | Type                                                                                           | Description                                              |
+| ---------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                             | 业务写所在的那个事务；核对在业务写之前、同一个事务里发生 |
+| `check`    | [`WorkingTreeWritePreconditionCheck`](/api/rx/interfaces/WorkingTreeWritePreconditionCheck.md) | 预期分支与这次要写的行（含各自的基线）                   |
+
+#### Returns
+
+`Promise`&lt;`void`&gt;
+
+#### Throws
+
+预期分支对不上、或某条记录的基线之后被改过时抛出；抛出即整笔回滚，业务写一次都没发生
+
+#### Remarks
+
+核心只负责「在哪个事务里、什么时候调」：判据（激活行怎么读、字段怎么比）与错误类型都在能力插件。
+不带前置条件的写根本不会走到这里，没有这扇门之前的写路径因此原样不变。
+
+#### Implementation of
+
+[`WorkingTreeCaptureHook`](/api/rx/interfaces/WorkingTreeCaptureHook.md).[`assertWritePreconditions`](/api/rx/interfaces/WorkingTreeCaptureHook.md#assertwritepreconditions)
+
+---
+
 ### bindMountTarget() \{#bindmounttarget\}
 
 ```ts
 bindMountTarget(target): void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:356](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L356)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:366](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L366)
 
 认领安装宿主与它那份未拦截原语；[installWorkingTreeCapture](/api/rx/functions/installWorkingTreeCapture.md) 之后立刻调用一次
 
@@ -113,7 +149,7 @@ gateExternalNotify<T>(
 ): T;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:526](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L526)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:536](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L536)
 
 转交门 2：一次 `notifyExternalUpdate()`（写入口语义矩阵行 11）
 
@@ -125,11 +161,11 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:526](https:
 
 #### Parameters
 
-| Parameter    | Type                    | Description                   |
-| ------------ | ----------------------- | ----------------------------- |
-| `entityName` | `string`                | 被通知的实体名                |
-| `namespace`  | `string` \| `undefined` | 已知时直接用；`rxdb` 即系统表 |
-| `notify`     | () => `T`               | **还没被调用的**通知体        |
+| Parameter    | Type                    | Description                 |
+| ------------ | ----------------------- | --------------------------- |
+| `entityName` | `string`                | 被通知的实体名              |
+| `namespace`  | `string` \| `undefined` | 已知时直接用；`rx` 即系统表 |
+| `notify`     | () => `T`               | **还没被调用的**通知体      |
 
 #### Returns
 
@@ -162,7 +198,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:526](https:
 gateRawWrite<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:514](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L514)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:524](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L524)
 
 转交门 1：一条 raw 写语句（adapter-contract.md §2 的 4 步判定）
 
@@ -213,7 +249,7 @@ interceptBulkWrite(
 ): Observable<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:462](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L462)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:472](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L472)
 
 挂载点 4：`upsertMany` / `deleteByIds` 的门禁
 
@@ -256,19 +292,19 @@ interceptMergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:410](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L410)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:420](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L420)
 
 挂载点 2：本地 `mergeChanges`
 
 #### Parameters
 
-| Parameter          | Type                                                                  |
-| ------------------ | --------------------------------------------------------------------- |
-| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)  |
-| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)        |
-| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] |
-| `disableTriggers?` | `boolean`                                                             |
+| Parameter          | Type                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| `host`             | [`WorkingTreeWriteHost`](/api/rx/interfaces/WorkingTreeWriteHost.md)      |
+| `next`             | [`MergeChangesNext`](/api/rx/type-aliases/MergeChangesNext.md)            |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)      |
+| `localChanges?`    | `Omit`&lt;[`AiaoRxChange`](/api/rx/classes/AiaoRxChange.md), `"id"`&gt;[] |
+| `disableTriggers?` | `boolean`                                                                 |
 
 #### Returns
 
@@ -300,7 +336,7 @@ interceptSwitchBranch(
 ): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:438](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L438)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:448](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L448)
 
 挂载点 3：`switchBranch`
 
@@ -339,7 +375,7 @@ interceptTransaction(
 ): Promise<unknown>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:373](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L373)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:383](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L383)
 
 挂载点 1：整事务共享一个 `unitId`
 
@@ -379,7 +415,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:373](https:
 targetClassOf(entityName, namespace?): "system" | "versioned" | "untracked";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:502](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L502)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts:512](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L512)
 
 实体名 → 写入口语义矩阵里的目标类别
 
@@ -403,10 +439,10 @@ Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:502](https:
 先判系统表就是评审 #5 那个洞：接入方把实体取名 `Commit`（epic-006 恰好有一张 `rxdb:Commit`）
 之后，那张业务表的写会被整批判成 `system` 而静默绕过捕获——改动不进提交，且没有报错形态。
 
-系统表清单的两种投影按手上有没有命名空间选：有就比身份（`rxdb:RxDBBranch`），没有才比裸名。
+系统表清单的两种投影按手上有没有命名空间选：有就比身份（`rxdb:AiaoRxBranch`），没有才比裸名。
 两者是同一份登记簿算出来的（[getSystemEntityNames](/api/rx/functions/getSystemEntityNames.md) / [getSystemEntityIdentities](/api/rx/functions/getSystemEntityIdentities.md)），
-不是两份清单。不再按 `namespace === 'rxdb'` 一刀切：命名空间是接入方可以自己取的，
-恰好叫 `rxdb` 的业务实体没有理由整批退出版本控制。
+不是两份清单。不再按 `namespace === 'rx'` 一刀切：命名空间是接入方可以自己取的，
+恰好叫 `rx` 的业务实体没有理由整批退出版本控制。
 
 与 [domain](#domain) 同理**不在核心契约上**：核心的 `notifyExternalUpdate()` 从前要自己问一次
 归类再把结果送进门禁，现在只交出实体身份、整段判定走 [gateExternalNotify](/api/rx-plugin-working-tree/functions/gateExternalNotify.md)。

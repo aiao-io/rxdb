@@ -45,7 +45,7 @@ Defined in: packages/rx-model/dist/entity-field.utils.d.ts:17
 ### type? \{#type\}
 
 ```ts
-type?: "string" | "number" | "boolean" | "integer" | "date";
+type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
 Defined in: packages/rx-model/dist/entity-field.utils.d.ts:15

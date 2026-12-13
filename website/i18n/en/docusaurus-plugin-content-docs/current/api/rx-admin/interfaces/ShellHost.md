@@ -1,6 +1,6 @@
 # ShellHost
 
-Defined in: [rx-admin/src/shell/types.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shell/types.ts#L19)
+Defined in: [packages/rx-admin/src/shell/types.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L20)
 
 外壳依赖的浏览器宿主，缺省取全局对象；SSR 与测试可以不提供。
 
@@ -12,7 +12,7 @@ Defined in: [rx-admin/src/shell/types.ts:19](https://github.com/aiao-io/rx/blob/
 readonly document?: Document;
 ```
 
-Defined in: [rx-admin/src/shell/types.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shell/types.ts#L23)
+Defined in: [packages/rx-admin/src/shell/types.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L24)
 
 文档：根节点样式、标题、全屏。
 
@@ -24,6 +24,6 @@ Defined in: [rx-admin/src/shell/types.ts:23](https://github.com/aiao-io/rx/blob/
 readonly window?: Window;
 ```
 
-Defined in: [rx-admin/src/shell/types.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shell/types.ts#L21)
+Defined in: [packages/rx-admin/src/shell/types.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shell/types.ts#L22)
 
 窗口：键盘、存储事件、媒体查询、`navigator`。

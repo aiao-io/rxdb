@@ -4,7 +4,7 @@
 const RX_SYSTEM_SCHEMA_VERSION: 9;
 ```
 
-Defined in: [rx/src/system/migration.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L61)
+Defined in: [packages/rx/src/system/migration.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L61)
 
 系统表结构版本
 
@@ -21,19 +21,19 @@ Defined in: [rx/src/system/migration.ts:61](https://github.com/aiao-io/rx/blob/3
 不 bump 就只能留下「除了那批库之外都正确」的洞。
 
 6 **不带任何 DDL**，它只是把边界挪了位置。两个适配器的 `migrateSystemSchema()` 是一整块
-幂等修复、只由 `isCurrentRxDBSystemVersion()` 把门，于是停在 4 的库补出 `activeKey`、
+幂等修复、只由 `isCurrentAiaoRxSystemVersion()` 把门，于是停在 4 的库补出 `activeKey`、
 停在 5 的库空转一趟，两者都被重新标成 6，适配器一行都不用改。**不复用 4 或 5 改语义**：
 水位号是升级路径唯一的触发条件，把 4 重新定义成别的意思会让已经标成 4 的那批库被静默误读，
 而误读不产生任何编译错误。
 
-7：`RxDBChange` 补可空列 `rejectedAt`、`rejection`（US-218 阶段 B，推送回执落库）。两个适配器的
+7：`AiaoRxChange` 补可空列 `rejectedAt`、`rejection`（US-218 阶段 B，推送回执落库）。两个适配器的
 `migrateSystemSchema()` 先探列再 `ADD COLUMN`，列已在就跳过，所以「列已在、水位线仍停在 6」的库
 重跑一趟也不报错；旧行两列都是 `null`，不回填——它们要么已推送成功、要么还在待推，都不是被拒的。
 
-8：`RxDBChange.tableSetSuffix` 固定写入时的物理表集来源；主表集与旧日志为 `null`。
+8：`AiaoRxChange.tableSetSuffix` 固定写入时的物理表集来源；主表集与旧日志为 `null`。
 两个适配器先补列再重建主表与影子表触发器，事件不再依赖分支此刻的持有关系。
 
-9：`RxDBSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
+9：`AiaoRxSync` 补可空列 `remoteBackendId`，记下游标所属的远端身份。8 尚未发布也照样 bump：
 开发机上已经标成 8 的库不会再走升级路径，复用 8 会让它们缺这一列。旧行为 `null`，首次同步时绑定。
 
 有一种库它**接不住**，要写进发布说明：抽包**之前**就启用过提交能力的库停在 4/5，十张表
@@ -42,7 +42,7 @@ Defined in: [rx/src/system/migration.ts:61](https://github.com/aiao-io/rx/blob/3
 不为它单开迁移是因为这批库只存在于开发机上：epic-006 从未发布过。
 
 **改这个常量是一次单向操作**：bump 之后旧版本客户端打开该库会按
-[UnsupportedRxDBSystemVersionError](/api/rx/classes/UnsupportedRxDBSystemVersionError.md) 拒绝。这不是新增的危险面（2→3 同样如此），
+[UnsupportedAiaoRxSystemVersionError](/api/rx/classes/UnsupportedAiaoRxSystemVersionError.md) 拒绝。这不是新增的危险面（2→3 同样如此），
 但每次 bump 都必须进发布说明。
 
 常量停在旧值不会让任何一处编译失败——水位线是模板字符串拼出来的，会安静地跟着停住，

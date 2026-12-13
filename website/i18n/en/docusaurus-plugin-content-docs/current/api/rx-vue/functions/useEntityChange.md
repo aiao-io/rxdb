@@ -4,7 +4,7 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-entity-change.ts#L101)
+Defined in: [packages/rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-entity-change.ts#L101)
 
 把实体的 patch 流桥接到 Vue 响应式系统，让原地修改能实时反映到视图。
 
@@ -29,7 +29,7 @@ Defined in: [rx-vue/src/use-entity-change.ts:101](https://github.com/aiao-io/rx/
 
 ## Throws
 
-RxDBError 传入的不是已挂载的 RxDB 实体实例时，由 `getEntityStatus` 抛出
+AiaoRxError 传入的不是已挂载的 AiaoRx 实体实例时，由 `getEntityStatus` 抛出
 
 ## Example
 
@@ -57,6 +57,6 @@ const { value: todo } = useEntityChange(() => props.todo, { debounceTime: 200 })
 
 订阅随作用域销毁自动清理；实体或时间窗变化时先退订旧订阅再重建。
 
-三端等价实现：Angular 的 `RxDBEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
+三端等价实现：Angular 的 `AiaoRxEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
 React 的 `useEntityChange`（快照 + revision）。时间窗判定共用
 `@aiao/utils` 的 `withTimeWindows`，三端语义完全一致。

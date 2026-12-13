@@ -1,6 +1,6 @@
 # PushOptions
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:201](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L201)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:201](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L201)
 
 Push 操作选项
 
@@ -12,7 +12,7 @@ Push 操作选项
 batchSize?: number;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:206](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L206)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:206](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L206)
 
 单次推送的最大数量
 
@@ -30,7 +30,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:206](https://githu
 repositoryFilter?: (string | RepositoryIdentifier)[];
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L214)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:214](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L214)
 
 可选的实体过滤列表（用于 repository-level sync）
 只推送指定实体的变更

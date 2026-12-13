@@ -1,13 +1,13 @@
 # PGliteRestoreTarget
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L48)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L50)
 
-恢复目标：一个**尚未连接**的 RxDB 实例，加上它将来连接时使用的 adapter 选项。
+恢复目标：一个**尚未连接**的 AiaoRx 实例，加上它将来连接时使用的 adapter 选项。
 
 ## Remarks
 
 兼容性（结构指纹、扩展、加密认证域）按目标自己的配置判定，所以必须和之后
-`new RxDBAdapterPGlite(rxdb, options)` 传入的是同一份选项。
+`new AiaoRxAdapterPGlite(rx, options)` 传入的是同一份选项。
 
 ## Properties
 
@@ -17,14 +17,14 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:48](https:/
 readonly options: PGliteClientOptions;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L50)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L52)
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-readonly rxdb: RxDB;
+readonly rx: AiaoRx;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L49)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L51)

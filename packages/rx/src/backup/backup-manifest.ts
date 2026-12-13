@@ -10,6 +10,7 @@ type Json = Record<string, unknown>;
 
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 const HEX_64 = /^[0-9a-f]{64}$/;
+const LEGACY_BACKUP_FORMAT = 'rxdb-backup' as const;
 
 const invalid = (field: string, actual?: unknown): AiaoRxBackupError =>
   new AiaoRxBackupError('incompatible_archive', `Backup manifest field "${field}" is missing or invalid`, {
@@ -49,6 +50,25 @@ const stringListAt = (node: Json, key: string, field: string): string[] => {
   return [...value];
 };
 
+const compatibleFormatAt = (node: Json): typeof RX_BACKUP_FORMAT => {
+  const format = node['format'];
+  if (format === RX_BACKUP_FORMAT || format === LEGACY_BACKUP_FORMAT) return RX_BACKUP_FORMAT;
+  throw invalid('format', format);
+};
+
+const compatibleObjectAt = (node: Json, currentKey: string, legacyKey: string, field: string): Json => {
+  const current = node[currentKey];
+  const legacy = node[legacyKey];
+  if (current !== undefined && legacy !== undefined) {
+    if (!isObject(current) || !isObject(legacy) || JSON.stringify(current) !== JSON.stringify(legacy)) {
+      throw invalid(field, { [currentKey]: current, [legacyKey]: legacy });
+    }
+    return current;
+  }
+  if (current !== undefined) return objectAt(node, currentKey, field);
+  return objectAt(node, legacyKey, field);
+};
+
 /** 可选的约束指纹：旧归档没有这一项（不写进结果），出现了就按 64 位小写十六进制严格校验。 */
 const parseConstraintFingerprint = (root: Json): Pick<AiaoRxBackupManifest, 'constraintFingerprint'> =>
   'constraintFingerprint' in root ?
@@ -75,12 +95,12 @@ const parseEncryption = (root: Json): AiaoRxBackupManifest['encryption'] => {
  */
 export const parseAiaoRxBackupManifest = (value: unknown): AiaoRxBackupManifest => {
   if (!isObject(value)) throw invalid('manifest', value);
-  const format = literalAt(value, 'format', 'format', RX_BACKUP_FORMAT);
+  const format = compatibleFormatAt(value);
   const formatVersion = literalAt(value, 'formatVersion', 'formatVersion', RX_BACKUP_FORMAT_VERSION);
   const createdAt = stringAt(value, 'createdAt', 'createdAt', ISO_TIMESTAMP);
   const scope = objectAt(value, 'scope', 'scope');
   const adapter = objectAt(value, 'adapter', 'adapter');
-  const rx = objectAt(value, 'rxdb', 'rxdb');
+  const rx = compatibleObjectAt(value, 'rx', 'rxdb', 'rx');
   return {
     format,
     formatVersion,
@@ -97,10 +117,10 @@ export const parseAiaoRxBackupManifest = (value: unknown): AiaoRxBackupManifest 
       extensions: stringListAt(adapter, 'extensions', 'adapter.extensions'),
       storage: stringAt(adapter, 'storage', 'adapter.storage')
     },
-    rxdb: {
-      version: stringAt(rx, 'version', 'rxdb.version'),
-      systemSchemaVersion: integerAt(rx, 'systemSchemaVersion', 'rxdb.systemSchemaVersion'),
-      changeCodecVersion: integerAt(rx, 'changeCodecVersion', 'rxdb.changeCodecVersion')
+    rx: {
+      version: stringAt(rx, 'version', 'rx.version'),
+      systemSchemaVersion: integerAt(rx, 'systemSchemaVersion', 'rx.systemSchemaVersion'),
+      changeCodecVersion: integerAt(rx, 'changeCodecVersion', 'rx.changeCodecVersion')
     },
     schemaFingerprint: stringAt(value, 'schemaFingerprint', 'schemaFingerprint', HEX_64),
     ...parseConstraintFingerprint(value),
@@ -143,8 +163,8 @@ export const assertAiaoRxBackupCompatible = (
     ['adapter.name', expected.adapterName, manifest.adapter.name],
     ['adapter.engine', expected.engine, manifest.adapter.engine],
     ['adapter.engineCompatibility', expected.engineCompatibility, manifest.adapter.engineCompatibility],
-    ['rxdb.systemSchemaVersion', expected.systemSchemaVersion, manifest.rxdb.systemSchemaVersion],
-    ['rxdb.changeCodecVersion', expected.changeCodecVersion, manifest.rxdb.changeCodecVersion],
+    ['rx.systemSchemaVersion', expected.systemSchemaVersion, manifest.rx.systemSchemaVersion],
+    ['rx.changeCodecVersion', expected.changeCodecVersion, manifest.rx.changeCodecVersion],
     ['schemaFingerprint', expected.schemaFingerprint, manifest.schemaFingerprint]
   ];
   for (const [field, want, got] of pairs) {

@@ -1,12 +1,12 @@
 # IMutationContext
 
-Defined in: [rx/src/repository/query.interface.ts:167](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query.interface.ts#L167)
+Defined in: [packages/rx/src/repository/query.interface.ts:167](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query.interface.ts#L167)
 
 操作上下文
 
 ## Extends
 
-- [`RxDBContext`](/api/rx/interfaces/RxDBContext.md)
+- [`AiaoRxContext`](/api/rx/interfaces/AiaoRxContext.md)
 
 ## Extended by
 
@@ -20,20 +20,20 @@ Defined in: [rx/src/repository/query.interface.ts:167](https://github.com/aiao-i
 clientId?: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L75)
+Defined in: [packages/rx/src/rx.interface.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.interface.ts#L75)
 
 客户端唯一 ID
 
 #### Remarks
 
-**强烈不建议业务方手动写入**：`RxDB.init()` 在 `clientId` 缺省时
+**强烈不建议业务方手动写入**：`AiaoRx.init()` 在 `clientId` 缺省时
 自动生成 UUID 并固化为单例生命周期的一部分。手动赋值的字符串若与他
 tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自己刚推送
 的变更误判成他人变更再拉回来。
 
 #### Inherited from
 
-[`RxDBContext`](/api/rx/interfaces/RxDBContext.md).[`clientId`](/api/rx/interfaces/RxDBContext.md#clientid)
+[`AiaoRxContext`](/api/rx/interfaces/AiaoRxContext.md).[`clientId`](/api/rx/interfaces/AiaoRxContext.md#clientid)
 
 ---
 
@@ -43,7 +43,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 createdAt?: Date;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query.interface.ts#L178)
+Defined in: [packages/rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query.interface.ts#L178)
 
 ---
 
@@ -53,7 +53,7 @@ Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-i
 returning?: false;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query.interface.ts#L171)
+Defined in: [packages/rx/src/repository/query.interface.ts:171](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query.interface.ts#L171)
 
 是否返回数据
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-i
 updatedAt?: Date;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query.interface.ts#L176)
+Defined in: [packages/rx/src/repository/query.interface.ts:176](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query.interface.ts#L176)
 
 自定义更新时间
 
@@ -77,7 +77,7 @@ Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-i
 userId?: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L64)
+Defined in: [packages/rx/src/rx.interface.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.interface.ts#L64)
 
 当前登录用户 ID
 
@@ -86,4 +86,4 @@ Defined in: [rx/src/rx.interface.ts:64](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Inherited from
 
-[`RxDBContext`](/api/rx/interfaces/RxDBContext.md).[`userId`](/api/rx/interfaces/RxDBContext.md#userid)
+[`AiaoRxContext`](/api/rx/interfaces/AiaoRxContext.md).[`userId`](/api/rx/interfaces/AiaoRxContext.md#userid)

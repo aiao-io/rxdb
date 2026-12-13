@@ -1,8 +1,8 @@
 # AdminMenuTreeComponent
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L46)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L46)
 
-侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。
+侧栏菜单树：分组可折叠，当前页高亮，折叠为图标轨时压平。
 
 ## Remarks
 
@@ -30,7 +30,7 @@ new AdminMenuTreeComponent(): AdminMenuTreeComponent;
 protected readonly activeId: Signal<string | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L51)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L51)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:51](https://gith
 readonly extra: InputSignal<MenuExtraTemplate | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L73)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L73)
 
 菜单项右侧附加内容的模板。
 
@@ -52,7 +52,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:73](https://gith
 readonly nodes: InputSignal<readonly Node[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L67)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L67)
 
 菜单树。
 
@@ -64,7 +64,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:67](https://gith
 protected readonly open: WritableSignal<ReadonlySet<string>>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L53)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L53)
 
 ---
 
@@ -74,7 +74,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:53](https://gith
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L50)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L50)
 
 ---
 
@@ -84,7 +84,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:50](https://gith
 readonly rail: InputSignal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L70)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L70)
 
 折叠为图标轨（只渲染叶子的图标）。
 
@@ -96,7 +96,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:70](https://gith
 protected readonly rails: Signal<(Node | null)[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L52)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L52)
 
 ---
 
@@ -106,7 +106,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:52](https://gith
 protected readonly url: Signal<string>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L49)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L49)
 
 ## Methods
 
@@ -116,7 +116,7 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:49](https://gith
 protected go(event, node): void;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L75)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L75)
 
 #### Parameters
 
@@ -134,22 +134,17 @@ Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:75](https://gith
 ### toggle() \{#toggle\}
 
 ```ts
-protected toggle(
-   event,
-   id,
-   siblings
-): void;
+protected toggle(event, id): void;
 ```
 
-Defined in: [rx-admin-angular/src/layout/menu-tree.component.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L79)
+Defined in: [packages/rx-admin-angular/src/layout/menu-tree.component.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/menu-tree.component.ts#L79)
 
 #### Parameters
 
-| Parameter  | Type              |
-| ---------- | ----------------- |
-| `event`    | `Event`           |
-| `id`       | `string`          |
-| `siblings` | readonly `Node`[] |
+| Parameter | Type     |
+| --------- | -------- |
+| `event`   | `Event`  |
+| `id`      | `string` |
 
 #### Returns
 

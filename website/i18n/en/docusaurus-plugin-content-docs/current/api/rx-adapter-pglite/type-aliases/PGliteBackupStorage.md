@@ -12,7 +12,7 @@ type PGliteBackupStorage =
     };
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L39)
+Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L39)
 
 数据目录所在的存储后端；只有这两种声明支持备份与恢复。
 

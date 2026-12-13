@@ -4,7 +4,7 @@
 function quoteSqlIdentifier(identifier): string;
 ```
 
-Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sql-literal.ts#L43)
+Defined in: [packages/rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/sql-literal.ts#L43)
 
 把标识符（表名、列名）包成双引号形式。
 
@@ -28,4 +28,4 @@ Defined in: [rx/src/system/sql-literal.ts:43](https://github.com/aiao-io/rx/blob
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 标识符为空或含 NUL 时
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 标识符为空或含 NUL 时

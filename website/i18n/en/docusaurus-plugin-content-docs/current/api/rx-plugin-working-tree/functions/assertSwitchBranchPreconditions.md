@@ -4,16 +4,16 @@
 function assertSwitchBranchPreconditions(executor, options?): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
 
 校验调用方**显式提出**的那些前置条件（FR-017、FR-020）。
 
 ## Parameters
 
-| Parameter  | Type                                                                                     | Description                        |
-| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------------- |
-| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                       | 调用方那个只读事务的执行器         |
-| `options?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) | 调用方提出的前置条件；不传即不表态 |
+| Parameter  | Type                                                                                         | Description                        |
+| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `executor` | [`TransactionExecutor`](/api/rx/interfaces/TransactionExecutor.md)                           | 调用方那个只读事务的执行器         |
+| `options?` | [`AiaoRxBranchSwitchPreconditions`](/api/rx/type-aliases/AiaoRxBranchSwitchPreconditions.md) | 调用方提出的前置条件；不传即不表态 |
 
 ## Returns
 

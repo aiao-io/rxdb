@@ -4,9 +4,9 @@
 function validateEncryptedQuery(metadata, args, resolveEntity?, normalizeField?): void;
 ```
 
-Defined in: [rx-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/validate-encrypted-query.ts#L17)
+Defined in: [packages/rx-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/validate-encrypted-query.ts#L17)
 
-把 RxDB 查询参数映射到通用加密查询校验器。
+把 AiaoRx 查询参数映射到通用加密查询校验器。
 
 `resolveEntity` 用于关系路径，`normalizeField` 用于 adapter 自己引入的字段别名。
 无法解析的带点路径会 fail-closed；普通未加密字段不受影响。

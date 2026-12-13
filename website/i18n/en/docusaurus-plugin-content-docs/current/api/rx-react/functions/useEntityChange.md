@@ -4,7 +4,7 @@
 function useEntityChange<T>(entity, options?): EntityChangeResource<T>;
 ```
 
-Defined in: [rx-react/src/use-entity-change.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/use-entity-change.ts#L102)
+Defined in: [packages/rx-react/src/use-entity-change.ts:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/use-entity-change.ts#L102)
 
 把实体的 patch 流桥接到 React 渲染，让原地修改能实时反映到视图。
 
@@ -29,7 +29,7 @@ Defined in: [rx-react/src/use-entity-change.ts:102](https://github.com/aiao-io/r
 
 ## Throws
 
-RxDBError 传入的不是已挂载的 RxDB 实体实例时，由 `getEntityStatus` 抛出
+AiaoRxError 传入的不是已挂载的 AiaoRx 实体实例时，由 `getEntityStatus` 抛出
 
 ## Example
 
@@ -51,6 +51,6 @@ return <div>{live.value?.title}</div>;
 订阅随组件卸载自动清理；实体或时间窗变化时先退订旧订阅再重建。
 `revision` 跨实体切换**继续累加**（与 Vue 侧一致），只有 `error` 会复位。
 
-三端等价实现：Angular 的 `RxDBEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
+三端等价实现：Angular 的 `AiaoRxEntityChangeDirective`（OnPush 视图用 `markForCheck`）、
 Vue 的 `useEntityChange`（`shallowRef` + `triggerRef`）。时间窗判定共用
 `@aiao/utils` 的 `withTimeWindows`，三端语义完全一致。

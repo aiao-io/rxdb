@@ -4,7 +4,7 @@
 function declaredCheckViolationOf(cause, metadata): string | undefined;
 ```
 
-Defined in: [rx/src/system/check-violation.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/check-violation.ts#L64)
+Defined in: [packages/rx/src/system/check-violation.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/check-violation.ts#L64)
 
 判定原始错误是否为元数据声明的 CHECK 违约（用于消息里带不带冲突值的分支）。
 

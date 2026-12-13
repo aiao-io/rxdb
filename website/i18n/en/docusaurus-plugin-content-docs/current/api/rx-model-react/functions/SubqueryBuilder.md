@@ -4,7 +4,7 @@
 function SubqueryBuilder(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L42)
+Defined in: [packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/subquery-builder/subquery-builder.tsx#L43)
 
 子查询构建器组件：EXISTS / NOT EXISTS 的嵌套查询条件。
 

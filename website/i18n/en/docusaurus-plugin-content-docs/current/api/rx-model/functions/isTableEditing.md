@@ -4,7 +4,7 @@
 function isTableEditing(table): boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L54)
+Defined in: [packages/rx-model/src/entity-table/vtable/vtable-compat.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L54)
 
 检查表格是否正在编辑中
 

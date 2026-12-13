@@ -4,7 +4,7 @@
 function applyListViewColumns(columns, state): ColumnDefine[];
 ```
 
-Defined in: [rx-model/src/entity-list/list-view.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view.ts#L65)
+Defined in: [packages/rx-model/src/entity-list/list-view.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view.ts#L65)
 
 应用字段顺序与显隐，固定选择列和操作列的位置。
 

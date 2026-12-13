@@ -1,6 +1,6 @@
 # CronParts
 
-Defined in: [utils/src/cron/describeCron.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L260)
+Defined in: [packages/utils/src/cron/describeCron.ts:260](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L260)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [utils/src/cron/describeCron.ts:260](https://github.com/aiao-io/rx/b
 day: string;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L264)
+Defined in: [packages/utils/src/cron/describeCron.ts:264](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L264)
 
 ---
 
@@ -20,7 +20,7 @@ Defined in: [utils/src/cron/describeCron.ts:264](https://github.com/aiao-io/rx/b
 dow: string;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:266](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L266)
+Defined in: [packages/utils/src/cron/describeCron.ts:266](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L266)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [utils/src/cron/describeCron.ts:266](https://github.com/aiao-io/rx/b
 hour: string;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:263](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L263)
+Defined in: [packages/utils/src/cron/describeCron.ts:263](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L263)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [utils/src/cron/describeCron.ts:263](https://github.com/aiao-io/rx/b
 minute: string;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:262](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L262)
+Defined in: [packages/utils/src/cron/describeCron.ts:262](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L262)
 
 ---
 
@@ -50,7 +50,7 @@ Defined in: [utils/src/cron/describeCron.ts:262](https://github.com/aiao-io/rx/b
 month: string;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:265](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L265)
+Defined in: [packages/utils/src/cron/describeCron.ts:265](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L265)
 
 ---
 
@@ -60,4 +60,4 @@ Defined in: [utils/src/cron/describeCron.ts:265](https://github.com/aiao-io/rx/b
 second?: string;
 ```
 
-Defined in: [utils/src/cron/describeCron.ts:261](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/cron/describeCron.ts#L261)
+Defined in: [packages/utils/src/cron/describeCron.ts:261](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/cron/describeCron.ts#L261)

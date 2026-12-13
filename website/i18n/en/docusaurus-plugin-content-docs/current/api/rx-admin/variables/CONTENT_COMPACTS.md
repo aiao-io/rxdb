@@ -4,6 +4,6 @@
 const CONTENT_COMPACTS: readonly ['off', 'wide'];
 ```
 
-Defined in: [rx-admin/src/preferences/schema/values.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/values.ts#L40)
+Defined in: [packages/rx-admin/src/preferences/schema/values.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/values.ts#L48)
 
 内容区宽度约束取值。

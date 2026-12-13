@@ -4,7 +4,7 @@
 type CapabilityDeniedReason = 'read-only-instance' | 'system' | 'grants-unknown' | 'missing-permission';
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:38
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:45
 
 某个操作在界面上不可用的原因
 

@@ -15,20 +15,20 @@ pnpm add @aiao/rx-plugin-working-tree
 ## 用法
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { aiaoRxPluginReplay } from '@aiao/rx-plugin-replay';
 
-// 录制库工厂：返回另一个 RxDB，不要返回被录的应用库
+// 录制库工厂：返回另一个 AiaoRx，不要返回被录的应用库
 const createRecordingDb = entities =>
-  new RxDB({
+  new AiaoRx({
     dbName: 'my-app-replay',
     entities: [...entities],
     multiInstance: false,
     sync: `{ local: { adapter: 'sqlite-wasm' }, type: SyncType.None }`
-  }).adapter('sqlite-wasm', async db => new RxDBAdapterSqlite(db, sqliteOptions));
+  }).adapter('sqlite-wasm', async db => new AiaoRxAdapterSqlite(db, sqliteOptions));
 
-db.use(rxDBPluginReplay, {
+db.use(aiaoRxPluginReplay, {
   createRecordingDb,
   limits: { sessionBytes: 16 * 1024 * 1024, storeBytes: 128 * 1024 * 1024 },
   record: `{ maskTextSelector: '.secret' }`
@@ -43,7 +43,7 @@ const sessions = await db.replay.listSessions(); // 状态 / 事件数 / 体积
 const events = await db.replay.readEvents(sessionId);
 ```
 
-录制库工厂在每个连接纪元里只调用一次，时机是第一次需要存储时。返回的库如果还没 `init()`，插件会先替它 `init()`，再 `connect()`，作用域释放时一并 `destroy()`。工厂抛错或返回的库连不上时，插件抛 `RxDBReplayError('recording_db_unavailable')`，下一次调用会重新调用工厂。
+录制库工厂在每个连接纪元里只调用一次，时机是第一次需要存储时。返回的库如果还没 `init()`，插件会先替它 `init()`，再 `connect()`，作用域释放时一并 `destroy()`。工厂抛错或返回的库连不上时，插件抛 `AiaoRxReplayError('recording_db_unavailable')`，下一次调用会重新调用工厂。
 
 `db.replay` 是 `ReplayManager`，成员如下：
 
@@ -61,7 +61,7 @@ const events = await db.replay.readEvents(sessionId);
 | 选项                  | 默认    | 超出时                                                                           |
 | --------------------- | ------- | -------------------------------------------------------------------------------- |
 | `limits.sessionBytes` | 16 MiB  | 该会话停录，写一条 `truncated` 标记（`session_limit`），会话状态变为 `truncated` |
-| `limits.storeBytes`   | 128 MiB | `start()` 抛 `RxDBReplayError('store_limit')`                                    |
+| `limits.storeBytes`   | 128 MiB | `start()` 抛 `AiaoRxReplayError('store_limit')`                                  |
 
 插件**绝不自动删除**旧录像，释放空间只能调用 `deleteSession()`。
 
@@ -75,12 +75,13 @@ const events = await db.replay.readEvents(sessionId);
 
 被录的库装了 `@aiao/rx-plugin-working-tree` 时，录制中的每次提交都会写一条 `commit` 标记（rrweb Custom 事件，`tag` 为 `rxdb-replay:commit`）。标记来自工作树门面的 `commits$`。
 
-`restoreToCommit(commitId)` 每次调用时都现取工作树凭据，再调 `workingTree.restore()`。被拒绝时用 `replayRestoreHint(reason)` 取提示文案，可能的 `reason`：
+`restoreToCommit(commitId)` 每次调用时都现取工作树凭据，再调 `workingTree.restore()`。语义与它相同：业务表变成那次提交的数据，与 HEAD 的差异记作未提交改动，之后 `commit()` 留下、`discard()` 退回 HEAD。0.0.28 及更早只写工作树条目、业务表不动，升级说明见[迁移指南](https://rx.aiao.io/docs/migration/working-tree-discard-restore)。被拒绝时用 `replayRestoreHint(reason)` 取提示文案，可能的 `reason`：
 
 - `conflict`
 - `dirty_working_tree`
 - `incompatible_schema`
 - `unreachable_target`
+- `side_branch_target`（提交只在合并进来的侧枝上，沿第一父链退不到）
 
 没装工作树插件时抛 `working_tree_unavailable`。
 
@@ -101,7 +102,7 @@ const events = await db.replay.readEvents(sessionId);
 
 ## 错误
 
-插件的业务错误统一抛 `RxDBReplayError`，请按 `code` 分支处理，不要匹配 `message`。可能的 `code`：
+插件的业务错误统一抛 `AiaoRxReplayError`，请按 `code` 分支处理，不要匹配 `message`。可能的 `code`：
 
 - `no_dom`
 - `already_recording`
@@ -186,51 +187,51 @@ trace、`rxdb-failure-archive` 与 `rxdb-failure-summary`：先看 trace 了解�
 
 | Class                                                                       | Description                                                                                     |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [AiaoRxPluginReplay](/api/rx-plugin-replay/classes/AiaoRxPluginReplay.md)   | `@aiao/rx-plugin-replay` 主类：每个连接纪元建一个 ReplayRuntime，纪元释放时停录制并销毁录制库。 |
+| [AiaoRxReplayError](/api/rx-plugin-replay/classes/AiaoRxReplayError.md)     | `@aiao/rx-plugin-replay` 抛出的全部业务错误。                                                   |
 | [ReplayEventRecord](/api/rx-plugin-replay/classes/ReplayEventRecord.md)     | 一条 rrweb 事件（表 `replay_event`），只存在于录制库。                                          |
 | [ReplaySessionRecord](/api/rx-plugin-replay/classes/ReplaySessionRecord.md) | 录制会话（表 `replay_session`），只存在于录制库。                                               |
-| [RxDBPluginReplay](/api/rx-plugin-replay/classes/RxDBPluginReplay.md)       | `@aiao/rx-plugin-replay` 主类：每个连接纪元建一个 ReplayRuntime，纪元释放时停录制并销毁录制库。 |
-| [RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md)         | `@aiao/rx-plugin-replay` 抛出的全部业务错误。                                                   |
 
 ## Interfaces
 
 | Interface                                                                                    | Description                                                                                                                                                 |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AiaoRxReplayOptions](/api/rx-plugin-replay/interfaces/AiaoRxReplayOptions.md)               | `rx.use(aiaoRxPluginReplay, options)` 的选项。                                                                                                              |
 | [ReplayCommitMarker](/api/rx-plugin-replay/interfaces/ReplayCommitMarker.md)                 | 录像里的一个 commit 标记（`listCommitMarkers()`）。                                                                                                         |
 | [ReplayerCommitRestoreEvent](/api/rx-plugin-replay/interfaces/ReplayerCommitRestoreEvent.md) | 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。                                                                                |
 | [ReplayerHandle](/api/rx-plugin-replay/interfaces/ReplayerHandle.md)                         | [mountReplayer](/api/rx-plugin-replay/functions/mountReplayer.md) 返回的句柄。非就绪态 `play` / `pause` / `seek` 是空操作，`destroy()` 之后一切都是空操作。 |
 | [ReplayerOptions](/api/rx-plugin-replay/interfaces/ReplayerOptions.md)                       | 回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。                                                    |
 | [ReplayEventRange](/api/rx-plugin-replay/interfaces/ReplayEventRange.md)                     | `readEvents()` 的时间区间（闭区间，epoch ms）。                                                                                                             |
-| [ReplayManager](/api/rx-plugin-replay/interfaces/ReplayManager.md)                           | 录制回放入口（`rxdb.replay`）。                                                                                                                             |
+| [ReplayManager](/api/rx-plugin-replay/interfaces/ReplayManager.md)                           | 录制回放入口（`rx.replay`）。                                                                                                                               |
 | [ReplayMarkerPayloads](/api/rx-plugin-replay/interfaces/ReplayMarkerPayloads.md)             | 各标记 tag 对应的 payload 形状。                                                                                                                            |
 | [ReplaySessionExport](/api/rx-plugin-replay/interfaces/ReplaySessionExport.md)               | `exportSession()` 的结果：会话概要 + 按 `seq` 排好的全部事件。                                                                                              |
 | [ReplaySessionInfo](/api/rx-plugin-replay/interfaces/ReplaySessionInfo.md)                   | 一个录制会话的概要（`listSessions()` / `exportSession()`）。                                                                                                |
 | [ReplayUsage](/api/rx-plugin-replay/interfaces/ReplayUsage.md)                               | 录制库用量（`usage()`）。                                                                                                                                   |
 | [ResolvedReplayOptions](/api/rx-plugin-replay/interfaces/ResolvedReplayOptions.md)           | 补齐默认值、校验过的选项。                                                                                                                                  |
-| [RxDBReplayOptions](/api/rx-plugin-replay/interfaces/RxDBReplayOptions.md)                   | `rxdb.use(rxDBPluginReplay, options)` 的选项。                                                                                                              |
 
 ## Type Aliases
 
-| Type Alias                                                                                 | Description                                                                         |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| [ReplayMarker](/api/rx-plugin-replay/type-aliases/ReplayMarker.md)                         | [parseReplayMarker](/api/rx-plugin-replay/functions/parseReplayMarker.md) 的结果。  |
-| [ReplayMarkerTag](/api/rx-plugin-replay/type-aliases/ReplayMarkerTag.md)                   | 本插件的标记 tag。                                                                  |
-| [ReplayRecordingDbFactory](/api/rx-plugin-replay/type-aliases/ReplayRecordingDbFactory.md) | 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。 |
-| [ReplayRestoreRejection](/api/rx-plugin-replay/type-aliases/ReplayRestoreRejection.md)     | `restoreToCommit()` 被拒的四种原因（与工作树 `restore()` 的 `reason` 同值）。       |
-| [ReplayRestoreResult](/api/rx-plugin-replay/type-aliases/ReplayRestoreResult.md)           | `restoreToCommit()` 的结果：工作树 `restore()` 结果里回放用得上的那部分。           |
-| [ReplaySessionStatus](/api/rx-plugin-replay/type-aliases/ReplaySessionStatus.md)           | 会话行的状态：录制中 → 已停止 / 已截断（终态）。                                    |
-| [ReplayState](/api/rx-plugin-replay/type-aliases/ReplayState.md)                           | `rxdb.replay.state$` 的值。                                                         |
-| [ReplayTruncatedCode](/api/rx-plugin-replay/type-aliases/ReplayTruncatedCode.md)           | 会话被截断的原因：单会话超限或录制库总量超限。                                      |
-| [RxDBReplayErrorCode](/api/rx-plugin-replay/type-aliases/RxDBReplayErrorCode.md)           | [RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md) 的可判别原因。  |
-| [RxDBReplayRecordOptions](/api/rx-plugin-replay/type-aliases/RxDBReplayRecordOptions.md)   | 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。                  |
+| Type Alias                                                                                   | Description                                                                            |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [AiaoRxReplayErrorCode](/api/rx-plugin-replay/type-aliases/AiaoRxReplayErrorCode.md)         | [AiaoRxReplayError](/api/rx-plugin-replay/classes/AiaoRxReplayError.md) 的可判别原因。 |
+| [AiaoRxReplayRecordOptions](/api/rx-plugin-replay/type-aliases/AiaoRxReplayRecordOptions.md) | 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。                     |
+| [ReplayMarker](/api/rx-plugin-replay/type-aliases/ReplayMarker.md)                           | [parseReplayMarker](/api/rx-plugin-replay/functions/parseReplayMarker.md) 的结果。     |
+| [ReplayMarkerTag](/api/rx-plugin-replay/type-aliases/ReplayMarkerTag.md)                     | 本插件的标记 tag。                                                                     |
+| [ReplayRecordingDbFactory](/api/rx-plugin-replay/type-aliases/ReplayRecordingDbFactory.md)   | 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `AiaoRx`（不要是被录的应用库）。  |
+| [ReplayRestoreRejection](/api/rx-plugin-replay/type-aliases/ReplayRestoreRejection.md)       | `restoreToCommit()` 被拒的五种原因（与工作树 `restore()` 的 `reason` 同值）。          |
+| [ReplayRestoreResult](/api/rx-plugin-replay/type-aliases/ReplayRestoreResult.md)             | `restoreToCommit()` 的结果：工作树 `restore()` 结果里回放用得上的那部分。              |
+| [ReplaySessionStatus](/api/rx-plugin-replay/type-aliases/ReplaySessionStatus.md)             | 会话行的状态：录制中 → 已停止 / 已截断（终态）。                                       |
+| [ReplayState](/api/rx-plugin-replay/type-aliases/ReplayState.md)                             | `rx.replay.state$` 的值。                                                              |
+| [ReplayTruncatedCode](/api/rx-plugin-replay/type-aliases/ReplayTruncatedCode.md)             | 会话被截断的原因：单会话超限或录制库总量超限。                                         |
 
 ## Variables
 
 | Variable                                                                            | Description                                                                                                                                                  |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [aiaoRxPluginReplay](/api/rx-plugin-replay/variables/aiaoRxPluginReplay.md)         | 录制回放插件工厂：`rx.use(aiaoRxPluginReplay, { createRecordingDb })`。                                                                                      |
 | [REPLAY\_BLOCK\_SELECTOR](/api/rx-plugin-replay/variables/REPLAY_BLOCK_SELECTOR.md) | 永远并入 `record.blockSelector` 的选择器：给元素加上 `data-rx-replay-block` 属性， 它在录像里就只剩一个同尺寸的占位块。应用不需要懂 rrweb 也能标出敏感区块。 |
-| [REPLAY\_ENTITIES](/api/rx-plugin-replay/variables/REPLAY_ENTITIES.md)              | 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new RxDB({ entities })`。                                                          |
+| [REPLAY\_ENTITIES](/api/rx-plugin-replay/variables/REPLAY_ENTITIES.md)              | 录制库需要的全部实体；`createRecordingDb` 工厂收到的就是这一组，原样交给 `new AiaoRx({ entities })`。                                                        |
 | [REPLAY\_MARKER\_TAGS](/api/rx-plugin-replay/variables/REPLAY_MARKER_TAGS.md)       | 本插件写进录像的三种标记 tag。                                                                                                                               |
-| [rxDBPluginReplay](/api/rx-plugin-replay/variables/rxDBPluginReplay.md)             | 录制回放插件工厂：`rxdb.use(rxDBPluginReplay, { createRecordingDb })`。                                                                                      |
 
 ## Functions
 

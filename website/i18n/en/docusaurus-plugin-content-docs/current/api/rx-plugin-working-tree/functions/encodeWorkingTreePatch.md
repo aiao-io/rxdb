@@ -4,7 +4,7 @@
 function encodeWorkingTreePatch(context, target, patch): Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L121)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L121)
 
 把一份 patch 编码成可落进 `patch` / `inversePatch` json 列的形态。
 
@@ -28,5 +28,5 @@ Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts
 
 ## Remarks
 
-实际编码全部由 [encodeRxDBChangePatch](/api/rx/functions/encodeRxDBChangePatch.md) 完成，包括「`encrypted: true` 的列一律跳过」
+实际编码全部由 [encodeAiaoRxChangePatch](/api/rx/functions/encodeAiaoRxChangePatch.md) 完成，包括「`encrypted: true` 的列一律跳过」
 这一条——加密包自带 envelope，再包一层会让读端解出一坨字节流且不报错。

@@ -1,10 +1,10 @@
 # CommitKind
 
 ```ts
-type CommitKind = 'normal' | 'baseline' | 'branch_baseline';
+type CommitKind = 'normal' | 'merge' | 'baseline' | 'branch_baseline';
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit.entity.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit.entity.ts#L22)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit.entity.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit.entity.ts#L29)
 
 提交节点的种类
 
@@ -18,3 +18,10 @@ Defined in: [rx-plugin-working-tree/src/commit/commit.entity.ts:22](https://gith
 种类必须是独立一列，不能从「`author` 为空」反推：那把两种根节点压成同一种，
 而 FR-044 的物化屏障要求能单独认出 `branch_baseline`；更要命的是它让「作者恰好没记上的
 普通 commit」与系统根节点不可区分，于是空 ChangeSet 的门禁对前者也失效。
+
+`merge` 是 US-319 加的第四种：**只由导入远端提交写下**（`importCommits()`），本地 `commit()` 从不产出它——
+本地没有合并命令，写路径的父链只取当前 HEAD 一个。它有两个及以上的父，**ChangeSet 是合并结果相对第一父的增量**
+（与 `git diff M^1 M` 同义），所以「某个提交的数据 = 第一父的数据 + 它自己的 ChangeSet」对四种提交一律成立：
+导入时把合并提交的 ChangeSet 叠到此刻等于第一父的业务表上，`restore()` 沿第一父链撤销，都靠这一条。
+非第一父那一侧的提交只作为历史节点入库，它们的 ChangeSet 从来没有直接落到本分支的业务表上。
+合并提交允许空 ChangeSet（只记下祖先关系的合并），这是它与 `normal` 在 FR-009 上的唯一区别。

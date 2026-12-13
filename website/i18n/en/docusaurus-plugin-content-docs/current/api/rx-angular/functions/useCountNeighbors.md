@@ -1,10 +1,10 @@
 # useCountNeighbors()
 
 ```ts
-function useCountNeighbors<T>(EntityType, options): RxDBResource<number>;
+function useCountNeighbors<T>(EntityType, options): AiaoRxResource<number>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:277](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L277)
+Defined in: [packages/rx-angular/src/hooks.ts:277](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/hooks.ts#L277)
 
 统计图结构中的邻接数量
 
@@ -23,6 +23,6 @@ Defined in: [rx-angular/src/hooks.ts:277](https://github.com/aiao-io/rx/blob/3fc
 
 ## Returns
 
-[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`number`&gt;
+[`AiaoRxResource`](/api/rx-angular/interfaces/AiaoRxResource.md)&lt;`number`&gt;
 
 返回包含数量的资源 signal

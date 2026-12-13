@@ -4,7 +4,7 @@
 function getRepositoryMethod<TResult>(EntityType, methodName): QueryMethod<TResult> | undefined;
 ```
 
-Defined in: [utils/src/types/repository-query.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/repository-query.ts#L44)
+Defined in: [packages/utils/src/types/repository-query.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/repository-query.ts#L44)
 
 从 EntityType 中安全地获取查询方法
 

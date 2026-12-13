@@ -1,6 +1,6 @@
 # TextSegment
 
-Defined in: [rx-admin/src/palette/fuzzy.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/fuzzy.ts#L13)
+Defined in: [packages/rx-admin/src/palette/fuzzy.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/palette/fuzzy.ts#L13)
 
 带高亮标记的文本片段。
 
@@ -12,7 +12,7 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:13](https://github.com/aiao-io/rx/blo
 readonly match: boolean;
 ```
 
-Defined in: [rx-admin/src/palette/fuzzy.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/fuzzy.ts#L17)
+Defined in: [packages/rx-admin/src/palette/fuzzy.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/palette/fuzzy.ts#L17)
 
 是否命中。
 
@@ -24,6 +24,6 @@ Defined in: [rx-admin/src/palette/fuzzy.ts:17](https://github.com/aiao-io/rx/blo
 readonly text: string;
 ```
 
-Defined in: [rx-admin/src/palette/fuzzy.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/fuzzy.ts#L15)
+Defined in: [packages/rx-admin/src/palette/fuzzy.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/palette/fuzzy.ts#L15)
 
 片段文本。

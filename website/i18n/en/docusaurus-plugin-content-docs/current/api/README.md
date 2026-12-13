@@ -42,10 +42,10 @@
 | [rx-plugin-board-angular](/api/rx-plugin-board-angular/README.md)               | Angular bindings for the AiaoRX board plugin.                                                                                |
 | [rx-plugin-board-react](/api/rx-plugin-board-react/README.md)                   | React bindings for the AiaoRX board plugin.                                                                                  |
 | [rx-plugin-board-vue](/api/rx-plugin-board-vue/README.md)                       | Vue bindings for the AiaoRX board plugin.                                                                                    |
-| [rx-plugin-bom](/api/rx-plugin-bom/README.md)                                   | BOM (bill of materials) domain entities, write-protocol triggers and decimal quantity contract for Aiao RxDB.                |
-| [rx-plugin-bom-angular](/api/rx-plugin-bom-angular/README.md)                   | Angular bindings and components for the Aiao RxDB BOM plugin.                                                                |
-| [rx-plugin-bom-react](/api/rx-plugin-bom-react/README.md)                       | React bindings and components for the Aiao RxDB BOM plugin.                                                                  |
-| [rx-plugin-bom-vue](/api/rx-plugin-bom-vue/README.md)                           | Vue bindings and components for the Aiao RxDB BOM plugin.                                                                    |
+| [rx-plugin-bom](/api/rx-plugin-bom/README.md)                                   | BOM (bill of materials) domain entities, write-protocol triggers and decimal quantity contract for AiaoRX.                   |
+| [rx-plugin-bom-angular](/api/rx-plugin-bom-angular/README.md)                   | Angular bindings and components for the AiaoRX BOM plugin.                                                                   |
+| [rx-plugin-bom-react](/api/rx-plugin-bom-react/README.md)                       | React bindings and components for the AiaoRX BOM plugin.                                                                     |
+| [rx-plugin-bom-vue](/api/rx-plugin-bom-vue/README.md)                           | Vue bindings and components for the AiaoRX BOM plugin.                                                                       |
 | [rx-plugin-graph](/api/rx-plugin-graph/README.md)                               | Graph entities and traversal queries for AiaoRX.                                                                             |
 | [rx-plugin-history](/api/rx-plugin-history/README.md)                           | History, undo/redo and branch management for AiaoRX.                                                                         |
 | [rx-plugin-p2p](/api/rx-plugin-p2p/README.md)                                   | LAN peer-to-peer sessions and large file sharing for AiaoRX.                                                                 |

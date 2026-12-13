@@ -1,6 +1,6 @@
 # InjectEntityFormReturn
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L70)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L70)
 
 InjectEntityFormReturn 的控制器与响应式快照。
 
@@ -12,7 +12,7 @@ InjectEntityFormReturn 的控制器与响应式快照。
 readonly controller: EntityFormController;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L71)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L71)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rx-model-angular/src/headless/bindings.ts:71](https://github.com/ai
 readonly snapshot: Signal<EntityFormSnapshot>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L72)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L72)

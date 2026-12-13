@@ -4,7 +4,7 @@
 function createBoardI18n(deviceLocale?): I18n;
 ```
 
-Defined in: [rx-plugin-board/src/i18n/runtime.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/i18n/runtime.ts#L10)
+Defined in: [packages/rx-plugin-board/src/i18n/runtime.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/i18n/runtime.ts#L10)
 
 创建只带看板目录的静态运行时，缺省跟随宿主语言；应用没有自己的 `I18n` 时使用。
 

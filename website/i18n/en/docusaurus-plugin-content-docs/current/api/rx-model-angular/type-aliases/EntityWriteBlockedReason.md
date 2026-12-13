@@ -4,7 +4,7 @@
 type EntityWriteBlockedReason = 'read-only-instance' | 'grants-unknown';
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:63
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:70
 
 整个实体的写入口都关着、要告诉用户为什么时的原因
 

@@ -1,6 +1,6 @@
 # DevToolsPanelUploadSource
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L77)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L77)
 
 上传的字节来源。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:77](https://github.com/aiao-io
 readonly totalBytes: number;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L79)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L79)
 
 总字节数；用于 `TRANSFER_START` 的 `totalBytes` 与限额预检。
 
@@ -24,7 +24,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:79](https://github.com/aiao-io
 read(offset, length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L88)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L88)
 
 读取 `[offset, offset + length)`。
 

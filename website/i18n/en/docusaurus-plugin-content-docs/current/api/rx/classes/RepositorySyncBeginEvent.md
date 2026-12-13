@@ -1,6 +1,6 @@
 # RepositorySyncBeginEvent
 
-Defined in: [rx/src/rx-events.ts:573](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L573)
+Defined in: [packages/rx/src/rx-events.ts:573](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L573)
 
 Repository 同步开始事件
 
@@ -19,7 +19,7 @@ new RepositorySyncBeginEvent(
 ): RepositorySyncBeginEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:576](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L576)
+Defined in: [packages/rx/src/rx-events.ts:576](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L576)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/rx-events.ts:576](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:578](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L578)
+Defined in: [packages/rx/src/rx-events.ts:578](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L578)
 
 同步方向
 
@@ -54,7 +54,7 @@ Defined in: [rx/src/rx-events.ts:578](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly entity: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:582](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L582)
+Defined in: [packages/rx/src/rx-events.ts:582](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L582)
 
 实体名称
 
@@ -66,7 +66,7 @@ Defined in: [rx/src/rx-events.ts:582](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly includeRelated: boolean;
 ```
 
-Defined in: [rx/src/rx-events.ts:584](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L584)
+Defined in: [packages/rx/src/rx-events.ts:584](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L584)
 
 是否包含关联实体
 
@@ -78,7 +78,7 @@ Defined in: [rx/src/rx-events.ts:584](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:580](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L580)
+Defined in: [packages/rx/src/rx-events.ts:580](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L580)
 
 命名空间
 
@@ -90,4 +90,4 @@ Defined in: [rx/src/rx-events.ts:580](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly type: "REPOSITORY_SYNC_BEGIN" = REPOSITORY_SYNC_BEGIN_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:574](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L574)
+Defined in: [packages/rx/src/rx-events.ts:574](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L574)

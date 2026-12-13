@@ -1,10 +1,10 @@
 # useFindOneOrFail()
 
 ```ts
-function useFindOneOrFail<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
+function useFindOneOrFail<T>(EntityType, options): AiaoRxResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:175](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L175)
+Defined in: [packages/rx-angular/src/hooks.ts:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/hooks.ts#L175)
 
 查找匹配的实体，未找到则抛出错误
 
@@ -23,6 +23,6 @@ Defined in: [rx-angular/src/hooks.ts:175](https://github.com/aiao-io/rx/blob/3fc
 
 ## Returns
 
-[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
+[`AiaoRxResource`](/api/rx-angular/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
 返回包含实体的资源 signal

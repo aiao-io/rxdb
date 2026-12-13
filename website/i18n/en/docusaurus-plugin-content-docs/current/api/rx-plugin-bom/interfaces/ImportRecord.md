@@ -1,6 +1,6 @@
 # ImportRecord
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:244](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L244)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:244](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L244)
 
 一条已解析的导入记录：层 + 自然键 + 原始数据（含 `source_ref`）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:244](https://github.co
 data: Record<string, unknown>;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L247)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:247](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L247)
 
 ---
 
@@ -30,7 +30,7 @@ kind:
   | "operation_split";
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L245)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L245)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:245](https://github.co
 naturalKey: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:246](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L246)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:246](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L246)

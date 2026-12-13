@@ -1,6 +1,6 @@
 # RepositorySyncErrorEvent
 
-Defined in: [rx/src/rx-events.ts:620](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L620)
+Defined in: [packages/rx/src/rx-events.ts:620](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L620)
 
 Repository 同步错误事件
 
@@ -19,7 +19,7 @@ new RepositorySyncErrorEvent(
 ): RepositorySyncErrorEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L623)
+Defined in: [packages/rx/src/rx-events.ts:623](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L623)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/rx-events.ts:623](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L625)
+Defined in: [packages/rx/src/rx-events.ts:625](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L625)
 
 同步方向
 
@@ -54,7 +54,7 @@ Defined in: [rx/src/rx-events.ts:625](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly entity: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L629)
+Defined in: [packages/rx/src/rx-events.ts:629](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L629)
 
 实体名称
 
@@ -66,7 +66,7 @@ Defined in: [rx/src/rx-events.ts:629](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly error: Error;
 ```
 
-Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L631)
+Defined in: [packages/rx/src/rx-events.ts:631](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L631)
 
 错误信息
 
@@ -78,7 +78,7 @@ Defined in: [rx/src/rx-events.ts:631](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L627)
+Defined in: [packages/rx/src/rx-events.ts:627](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L627)
 
 命名空间
 
@@ -90,4 +90,4 @@ Defined in: [rx/src/rx-events.ts:627](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly type: "REPOSITORY_SYNC_ERROR" = REPOSITORY_SYNC_ERROR_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:621](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L621)
+Defined in: [packages/rx/src/rx-events.ts:621](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L621)

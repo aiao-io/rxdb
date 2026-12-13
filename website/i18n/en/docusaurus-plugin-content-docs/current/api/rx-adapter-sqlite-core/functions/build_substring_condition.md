@@ -4,7 +4,7 @@
 function build_substring_condition(fieldSql, operator, value): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:447](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L447)
+Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:451](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L451)
 
 生成子串类操作符的 SQL 条件
 

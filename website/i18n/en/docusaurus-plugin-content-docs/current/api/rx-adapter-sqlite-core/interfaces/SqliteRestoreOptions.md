@@ -1,12 +1,12 @@
 # SqliteRestoreOptions
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L62)
+Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L62)
 
 SQLite 恢复选项。
 
 ## Extends
 
-- [`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md)
+- [`AiaoRxRestoreOptions`](/api/rx/interfaces/AiaoRxRestoreOptions.md)
 
 ## Properties
 
@@ -16,7 +16,7 @@ SQLite 恢复选项。
 readonly onStage?: (stage) => void | Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L71)
+Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L71)
 
 阶段回调，会被 `await`。
 
@@ -42,13 +42,13 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:71](ht
 readonly signal?: AbortSignal;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:137
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:139
 
 在成功提交边界之前取消。
 
 #### Inherited from
 
-[`RxDBRestoreOptions`](/api/rx/interfaces/RxDBRestoreOptions.md).[`signal`](/api/rx/interfaces/RxDBRestoreOptions.md#signal)
+[`AiaoRxRestoreOptions`](/api/rx/interfaces/AiaoRxRestoreOptions.md).[`signal`](/api/rx/interfaces/AiaoRxRestoreOptions.md#signal)
 
 ---
 
@@ -58,6 +58,6 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:137
 readonly sourceAdapterName?: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L64)
+Defined in: [packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L64)
 
 允许一个已知的 SQLite 源适配器名。默认仅接受目标同名适配器；其余兼容性校验不变。

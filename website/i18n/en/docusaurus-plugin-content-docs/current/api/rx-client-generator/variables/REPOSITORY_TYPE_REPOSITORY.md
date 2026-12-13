@@ -4,6 +4,6 @@
 const REPOSITORY_TYPE_REPOSITORY: 'Repository';
 ```
 
-Defined in: [rx-client-generator/src/core/RxDBClientGenerator.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-client-generator/src/core/RxDBClientGenerator.ts#L37)
+Defined in: [packages/rx-client-generator/src/core/AiaoRxClientGenerator.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-client-generator/src/core/AiaoRxClientGenerator.ts#L37)
 
 内置普通 Repository 生成器的注册名称。

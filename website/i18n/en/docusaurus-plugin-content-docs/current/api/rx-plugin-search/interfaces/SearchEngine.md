@@ -1,6 +1,6 @@
 # SearchEngine
 
-Defined in: [rx-plugin-search/src/core/search-engine.ts:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/search-engine.ts#L75)
+Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/core/search-engine.ts#L75)
 
 由 `createSearchEngine(...)` 返回的 engine 句柄。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-search/src/core/search-engine.ts:75](https://github.com/a
 search(query): Promise<ResultWithPenalty[]>;
 ```
 
-Defined in: [rx-plugin-search/src/core/search-engine.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search/src/core/search-engine.ts#L77)
+Defined in: [packages/rx-plugin-search/src/core/search-engine.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search/src/core/search-engine.ts#L77)
 
 对单个 collection 执行搜索，返回带 `_prefixPenalty` 的结果供 aggregator 进一步处理。
 

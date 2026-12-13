@@ -6,7 +6,7 @@
 
 ## 提供的能力
 
-- `RxDBAdapterSqliteBase`：SQLite 适配器基类，封装事务、建表与变更钩子
+- `AiaoRxAdapterSqliteBase`：SQLite 适配器基类，封装事务、建表与变更钩子
 - `SqliteTransactionExecutor`：`TransactionExecutor` 在 SQLite 侧的实现；`transaction()` 回调收到的就是它
 - `SqliteRepository`：基于 SQLite 的类型安全 Repository 实现
 - `buildRuleGroup`：将查询规则编译为 SQL 条件
@@ -17,7 +17,7 @@
 
 ## 事务 API（C2 已落地第一步）
 
-`RxDBAdapterSqliteBase.transaction()` / `runInTransaction()` 的回调签名已收紧为接收 `SqliteTransactionExecutor`：
+`AiaoRxAdapterSqliteBase.transaction()` / `runInTransaction()` 的回调签名已收紧为接收 `SqliteTransactionExecutor`：
 
 ```typescript
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
@@ -25,7 +25,7 @@ import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 const fun: TransactionFun = async executor => {
   // 持有 executor 才算「在本事务内」；仓库只收实体实例，不收普通对象
   const repo = executor.getRepository(Todo);
-  await repo.create(rxdb.entityManager.instantiate(Todo, { title: 'inside tx' }));
+  await repo.create(rx.entityManager.instantiate(Todo, { title: 'inside tx' }));
 
   // executor.execute(sql, bindings) 透传底层 client.execute，
   // 既有的 `transaction(async tx => tx.execute(sql))` 写法不受影响
@@ -39,7 +39,7 @@ const fun: TransactionFun = async executor => {
 };
 ```
 
-> 零参回调仍然兼容（TS 允许形参更少）。`SqliteTransactionExecutor` 不直接导出 —— 它是 `RxDBAdapterSqliteBase` 的内部产物，外部代码只通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
+> 零参回调仍然兼容（TS 允许形参更少）。`SqliteTransactionExecutor` 不直接导出 —— 它是 `AiaoRxAdapterSqliteBase` 的内部产物，外部代码只通过 `@aiao/rx` 的 `TransactionExecutor` 接口与之交互。
 
 ## 备份与恢复
 
@@ -53,10 +53,10 @@ const fun: TransactionFun = async executor => {
 const handle = await showSaveFilePicker({ suggestedName: 'notes.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
-// 恢复：目标 RxDB 实例已注册 adapter，但尚未 connect
-const target = await rxdb.getAdapter('wa-sqlite');
+// 恢复：目标 AiaoRx 实例已注册 adapter，但尚未 connect
+const target = await rx.getAdapter('wa-sqlite');
 await target.restore(file.stream());
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 ```
 
 要点：
@@ -98,7 +98,7 @@ await rxdb.connect('wa-sqlite');
   （关掉自动 checkpoint，已提交、只在 WAL 里的帧也要进快照）在两个桌面后端上跑。
 - **FTS5**：`sqlite-electron` 的 SQLite 编进了 FTS5，但 host 以 defensive 模式运行，写不回虚表的影子表，
   含 FTS5 的库备份与恢复都报 `unsupported_combination`（`details.field` 为 `adapter.extensions`）；`sqlite-tauri` 的 Rust 宿主不开 defensive，FTS5 可用。
-- 所有错误都是 `RxDBBackupError`，按 `error.code` 分支处理（`isRxDBBackupError()` 可做类型收窄）。
+- 所有错误都是 `AiaoRxBackupError`，按 `error.code` 分支处理（`isAiaoRxBackupError()` 可做类型收窄）。
 - 自定义后端要支持恢复，客户端需实现 `setChangeEventsMuted()` 与 `describeBlankDatabase()`（可用本包导出的
   `describeSqliteDatabase()`）；缺少时恢复报 `unsupported_combination`（`details.field` 为 `client.<方法名>`）。
   这两个方法调用失败（例如请求被宿主应用的 kind 守卫挡下）报 `io_error`，原始错误在 `cause`，此时目标还没被写过。
@@ -120,24 +120,24 @@ await rxdb.connect('wa-sqlite');
 
 ## Classes
 
-| Class                                                                                                   | Description                                                                                             |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [Oo1ClientBase](/api/rx-adapter-sqlite-core/classes/Oo1ClientBase.md)                                   | 包装 `oo1.DB` 风格运行时（`@sqlite.org/sqlite-wasm`、`@sqliteai/sqlite-wasm` 等）的 SQLite 客户端基类。 |
-| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)                   | 与后端无关的 SQLite adapter 基类。                                                                      |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md)                 | RxDB SQLite 适配器错误类                                                                                |
-| [RxDBQueryCacheRowContractError](/api/rx-adapter-sqlite-core/classes/RxDBQueryCacheRowContractError.md) | QueryCache 拉取落地时，远端行不满足本地表列契约。                                                       |
-| [SqliteCoreKeyringStorage](/api/rx-adapter-sqlite-core/classes/SqliteCoreKeyringStorage.md)             | 把密钥环单例行持久化到适配器自带的 SQLite 数据库。 wa-sqlite 与 sqliteai 两个继承类都会用到。           |
-| [SqliteRepository](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md)                             | 操作实体仓库                                                                                            |
-| [SqliteRepositoryBase](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md)                     | 操作实体仓库                                                                                            |
-| [SqliteTransactionExecutor](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md)           | SQLite 侧的 [TransactionExecutor](/api/rx/interfaces/TransactionExecutor.md) 实现。                     |
-| [SqliteTreeRepository](/api/rx-adapter-sqlite-core/classes/SqliteTreeRepository.md)                     | 树形实体仓库                                                                                            |
+| Class                                                                                                       | Description                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [AiaoRxAdapterSqliteBase](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md)                   | 与后端无关的 SQLite adapter 基类。                                                                      |
+| [AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteError.md)                 | AiaoRx SQLite 适配器错误类                                                                              |
+| [AiaoRxQueryCacheRowContractError](/api/rx-adapter-sqlite-core/classes/AiaoRxQueryCacheRowContractError.md) | QueryCache 拉取落地时，远端行不满足本地表列契约。                                                       |
+| [Oo1ClientBase](/api/rx-adapter-sqlite-core/classes/Oo1ClientBase.md)                                       | 包装 `oo1.DB` 风格运行时（`@sqlite.org/sqlite-wasm`、`@sqliteai/sqlite-wasm` 等）的 SQLite 客户端基类。 |
+| [SqliteCoreKeyringStorage](/api/rx-adapter-sqlite-core/classes/SqliteCoreKeyringStorage.md)                 | 把密钥环单例行持久化到适配器自带的 SQLite 数据库。 wa-sqlite 与 sqliteai 两个继承类都会用到。           |
+| [SqliteRepository](/api/rx-adapter-sqlite-core/classes/SqliteRepository.md)                                 | 操作实体仓库                                                                                            |
+| [SqliteRepositoryBase](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md)                         | 操作实体仓库                                                                                            |
+| [SqliteTransactionExecutor](/api/rx-adapter-sqlite-core/classes/SqliteTransactionExecutor.md)               | SQLite 侧的 [TransactionExecutor](/api/rx/interfaces/TransactionExecutor.md) 实现。                     |
+| [SqliteTreeRepository](/api/rx-adapter-sqlite-core/classes/SqliteTreeRepository.md)                         | 树形实体仓库                                                                                            |
 
 ## Interfaces
 
 | Interface                                                                                        | Description                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [AdapterEncryptionFacade](/api/rx-adapter-sqlite-core/interfaces/AdapterEncryptionFacade.md)     | 暴露在 `adapter.encryption` 上的开发者门面，内部转发给 `Keyring`。 如果数据库中没有实体声明加密列，所有方法都会抛 `EncryptedConfigurationError(code: 'no_encrypted_columns')`。 |
-| [ChangeRecordEvent](/api/rx-adapter-sqlite-core/interfaces/ChangeRecordEvent.md)                 | SQLite update_hook 派发的单行变更事件载荷。 由各后端 SqliteClient 收集后批量分发给 RxDB 上层。                                                                                  |
+| [ChangeRecordEvent](/api/rx-adapter-sqlite-core/interfaces/ChangeRecordEvent.md)                 | SQLite update_hook 派发的单行变更事件载荷。 由各后端 SqliteClient 收集后批量分发给 AiaoRx 上层。                                                                                |
 | [CreateSqliteClientOptions](/api/rx-adapter-sqlite-core/interfaces/CreateSqliteClientOptions.md) | 创建支持 Worker 的 SQLite 客户端的选项。                                                                                                                                        |
 | [EncryptionContext](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md)                 | 加密上下文：密钥环、命名空间与实体元数据解析器。                                                                                                                                |
 | [ExistsScope](/api/rx-adapter-sqlite-core/interfaces/ExistsScope.md)                             | 一层 EXISTS 子查询分到的别名                                                                                                                                                    |
@@ -145,9 +145,9 @@ await rxdb.connect('wa-sqlite');
 | [FtsField](/api/rx-adapter-sqlite-core/interfaces/FtsField.md)                                   | FTS5 字段描述符                                                                                                                                                                 |
 | [FtsTriggerOptions](/api/rx-adapter-sqlite-core/interfaces/FtsTriggerOptions.md)                 | [buildFtsTriggersSql](/api/rx-adapter-sqlite-core/functions/buildFtsTriggersSql.md) 的可选项。                                                                                  |
 | [GenerateSqlResult](/api/rx-adapter-sqlite-core/interfaces/GenerateSqlResult.md)                 | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。                                                                                                                                 |
+| [IAiaoRxAdapterDataChange](/api/rx-adapter-sqlite-core/interfaces/IAiaoRxAdapterDataChange.md)   | AiaoRx adapter 数据变更接口                                                                                                                                                     |
 | [InsertSqlOptions](/api/rx-adapter-sqlite-core/interfaces/InsertSqlOptions.md)                   | 生成插入 SQL 时的选项。                                                                                                                                                         |
 | [InsertsSqlOptions](/api/rx-adapter-sqlite-core/interfaces/InsertsSqlOptions.md)                 | 批量新建的选项                                                                                                                                                                  |
-| [IRxDBAdapterDataChange](/api/rx-adapter-sqlite-core/interfaces/IRxDBAdapterDataChange.md)       | RxDB adapter 数据变更接口                                                                                                                                                       |
 | [JoinContext](/api/rx-adapter-sqlite-core/interfaces/JoinContext.md)                             | JOIN 规划过程中的共享上下文：别名表、关系别名与字段别名映射。                                                                                                                   |
 | [Oo1Capi](/api/rx-adapter-sqlite-core/interfaces/Oo1Capi.md)                                     | `sqlite3.capi` 的最小契约：这里只保留注册更新钩子所需的那一部分。                                                                                                               |
 | [Oo1ClientEvents](/api/rx-adapter-sqlite-core/interfaces/Oo1ClientEvents.md)                     | `Oo1ClientBase` 派发的事件签名表，供 EventDispatcher 类型推断。                                                                                                                 |
@@ -217,16 +217,17 @@ await rxdb.connect('wa-sqlite');
 | [serializeForEnvelope](/api/rx-adapter-sqlite-core/variables/serializeForEnvelope.md)                                | 按属性类型把单个非空业务值编码为信封明文字节。                                                                                                                                                                                                        |
 | [SQLITE\_BACKUP\_ENGINE](/api/rx-adapter-sqlite-core/variables/SQLITE_BACKUP_ENGINE.md)                              | 归档里记录的引擎名。                                                                                                                                                                                                                                  |
 | [SQLITE\_BACKUP\_ENGINE\_COMPATIBILITY](/api/rx-adapter-sqlite-core/variables/SQLITE_BACKUP_ENGINE_COMPATIBILITY.md) | 引擎数据兼容键。                                                                                                                                                                                                                                      |
-| [SQLITE\_BACKUP\_LOCK\_TIMEOUT\_MS](/api/rx-adapter-sqlite-core/variables/SQLITE_BACKUP_LOCK_TIMEOUT_MS.md)          | RxDBBackupOptions.lockTimeoutMs 的默认值。                                                                                                                                                                                                            |
+| [SQLITE\_BACKUP\_LOCK\_TIMEOUT\_MS](/api/rx-adapter-sqlite-core/variables/SQLITE_BACKUP_LOCK_TIMEOUT_MS.md)          | AiaoRxBackupOptions.lockTimeoutMs 的默认值。                                                                                                                                                                                                          |
 | [SQLITE\_MAX\_BIND\_VARIABLES](/api/rx-adapter-sqlite-core/variables/SQLITE_MAX_BIND_VARIABLES.md)                   | -                                                                                                                                                                                                                                                     |
 | [unenvelopePlaintextPatches](/api/rx-adapter-sqlite-core/variables/unenvelopePlaintextPatches.md)                    | `envelopePlaintextPatches` 的逆操作：将顶层信封字符串解密回明文。 应用于 undo/redo 的 `inversePatch` 时使用。                                                                                                                                         |
 | [WAL\_AUTOCHECKPOINT\_PAGES](/api/rx-adapter-sqlite-core/variables/WAL_AUTOCHECKPOINT_PAGES.md)                      | WAL 模式下自动 checkpoint 的页阈值。                                                                                                                                                                                                                  |
-| [WATCH\_TABLES](/api/rx-adapter-sqlite-core/variables/WATCH_TABLES.md)                                               | 触发实体事件派发的系统表集合。 仅这三张表的 update_hook 事件会被上抛为 RxDBChange / RxDBBranch / RxDBMigration 事件。                                                                                                                                 |
+| [WATCH\_TABLES](/api/rx-adapter-sqlite-core/variables/WATCH_TABLES.md)                                               | 触发实体事件派发的系统表集合。 仅这三张表的 update_hook 事件会被上抛为 AiaoRxChange / AiaoRxBranch / AiaoRxMigration 事件。                                                                                                                           |
 
 ## Functions
 
 | Function                                                                                                                    | Description                                                                                                                                                      |
 | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [aiaoRxColumnTypeToSqliteType](/api/rx-adapter-sqlite-core/functions/aiaoRxColumnTypeToSqliteType.md)                       | 将 AiaoRx 属性类型转换为 SQLite 数据类型                                                                                                                         |
 | [assertLoadOptionsTransferable](/api/rx-adapter-sqlite-core/functions/assertLoadOptionsTransferable.md)                     | 断言即将跨 worker 传递的 load options 可被结构化克隆。                                                                                                           |
 | [assertOo1Static](/api/rx-adapter-sqlite-core/functions/assertOo1Static.md)                                                 | 断言第三方 sqlite-wasm 初始化结果满足共享 oo1 客户端的最小运行时契约。                                                                                           |
 | [assertQueryCacheRowContract](/api/rx-adapter-sqlite-core/functions/assertQueryCacheRowContract.md)                         | 落地前校验远端行的列集，不合契约就 fail-fast。                                                                                                                   |
@@ -283,13 +284,13 @@ await rxdb.connect('wa-sqlite');
 | [get\_table\_name\_by\_entity\_type](/api/rx-adapter-sqlite-core/functions/get_table_name_by_entity_type.md)                | 实体在给定表集里的物理表名。                                                                                                                                     |
 | [get\_table\_name\_by\_metadata](/api/rx-adapter-sqlite-core/functions/get_table_name_by_metadata.md)                       | 实体在给定表集里的物理表名。                                                                                                                                     |
 | [get\_table\_name\_info](/api/rx-adapter-sqlite-core/functions/get_table_name_info.md)                                      | 把物理名拆回 `[命名空间, 其余部分]`：从第一个 `$` 处切开，没有 `$` 时命名空间为空串。                                                                            |
+| [getAiaoRxChangeEventType](/api/rx-adapter-sqlite-core/functions/getAiaoRxChangeEventType.md)                               | 把 SQLite 变更类型映射成 AiaoRx 变更事件字符串                                                                                                                   |
 | [getEntityObjectFromResult](/api/rx-adapter-sqlite-core/functions/getEntityObjectFromResult.md)                             | 从查询结果行创建实体对象                                                                                                                                         |
-| [getRxDBChangeEventType](/api/rx-adapter-sqlite-core/functions/getRxDBChangeEventType.md)                                   | 把 SQLite 变更类型映射成 RxDB 变更事件字符串                                                                                                                     |
 | [getTableColumnIndexName](/api/rx-adapter-sqlite-core/functions/getTableColumnIndexName.md)                                 | 列（或关系列）索引名：`idx_<物理表名>_<属性名>`，跟着物理表名走，所以各套天然不撞。                                                                              |
 | [handle\_array\_in](/api/rx-adapter-sqlite-core/functions/handle_array_in.md)                                               | 处理数组字段的 in/notIn 查询                                                                                                                                     |
 | [handle\_exists](/api/rx-adapter-sqlite-core/functions/handle_exists.md)                                                    | 处理 EXISTS/NOT EXISTS 操作符                                                                                                                                    |
 | [handle\_flatmap\_contains](/api/rx-adapter-sqlite-core/functions/handle_flatmap_contains.md)                               | 处理 keyValue 字段的 contains/notContains 查询                                                                                                                   |
-| [handle\_rxdb\_change](/api/rx-adapter-sqlite-core/functions/handle_rxdb_change.md)                                         | 处理 SQLite 变更事件，将 update_hook 触发的行变更转换为 RxDB 实体事件。                                                                                          |
+| [handle\_rx\_change](/api/rx-adapter-sqlite-core/functions/handle_rx_change.md)                                             | 处理 SQLite 变更事件，将 update_hook 触发的行变更转换为 AiaoRx 实体事件。                                                                                        |
 | [hasCjk](/api/rx-adapter-sqlite-core/functions/hasCjk.md)                                                                   | 判断字符串是否含有连续 CJK 文本。                                                                                                                                |
 | [indexTextForFts](/api/rx-adapter-sqlite-core/functions/indexTextForFts.md)                                                 | 索引侧变换：把文本中的每段连续 CJK 替换为空格分隔的 unigram + bigram 序列。                                                                                      |
 | [isOpfsAccessHandleBusy](/api/rx-adapter-sqlite-core/functions/isOpfsAccessHandleBusy.md)                                   | OPFS 根目录下的库文件此刻是否被别的上下文占着同步访问句柄。                                                                                                      |
@@ -313,7 +314,6 @@ await rxdb.connect('wa-sqlite');
 | [restoreSqliteDatabase](/api/rx-adapter-sqlite-core/functions/restoreSqliteDatabase.md)                                     | 把 [writeSqliteBackup](/api/rx-adapter-sqlite-core/functions/writeSqliteBackup.md) 产出的归档恢复进一个空的 SQLite 库。                                          |
 | [rewriteOpfsProxyWorkerUrl](/api/rx-adapter-sqlite-core/functions/rewriteOpfsProxyWorkerUrl.md)                             | 把 sqlite3 内置的 OPFS proxy worker URL 重写到用户提供的路径。                                                                                                   |
 | [rx\_adapter\_mutations](/api/rx-adapter-sqlite-core/functions/rx_adapter_mutations.md)                                     | -                                                                                                                                                                |
-| [rxDBColumnTypeToSqliteType](/api/rx-adapter-sqlite-core/functions/rxDBColumnTypeToSqliteType.md)                           | 将 RxDB 属性类型转换为 SQLite 数据类型                                                                                                                           |
 | [shouldIgnoreSqliteMessage](/api/rx-adapter-sqlite-core/functions/shouldIgnoreSqliteMessage.md)                             | 判断 SQLite 输出是否属于已知可忽略噪音（如 OPFS 主线程降级提示）。                                                                                               |
 | [shouldUsePreparedStatementPath](/api/rx-adapter-sqlite-core/functions/shouldUsePreparedStatementPath.md)                   | 判断是否应当走 prepared statement 路径（而非批量 exec）。                                                                                                        |
 | [sqliteStorageLockName](/api/rx-adapter-sqlite-core/functions/sqliteStorageLockName.md)                                     | 保护同一份 SQLite 持久化库的锁名。                                                                                                                               |

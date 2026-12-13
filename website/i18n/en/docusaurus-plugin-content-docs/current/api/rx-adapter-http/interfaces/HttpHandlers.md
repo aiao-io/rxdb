@@ -1,13 +1,13 @@
 # HttpHandlers
 
-Defined in: [rx-adapter-http/src/http.interface.ts:238](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L238)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:238](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L238)
 
 阶段 A 的 handler 集合。
 
 ## Remarks
 
 **命名方向要注意**：handler 字段一律带 `on` 前缀，而**适配器类上的方法名不带**。
-`fetchMetadata` / `findByIds` 是 `RxDBAdapterRemoteBase` 的 abstract，必须同名；
+`fetchMetadata` / `findByIds` 是 `AiaoRxAdapterRemoteBase` 的 abstract，必须同名；
 `create` / `update` / `delete` 是 `QueryCacheRemoteAdapter` 的 optional duck，
 `QueryCacheEngine` 先 `if (!this.remoteAdapter.create)` 特性探测再调用——
 把类方法也取成 `onCreate` 会让探测判 `false`，写入口静默退化成「不支持 create」，
@@ -21,7 +21,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:238](https://github.com/aiao-
 onCreate?: CreateHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L241)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L241)
 
 ---
 
@@ -31,7 +31,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:241](https://github.com/aiao-
 onDelete?: DeleteHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L243)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L243)
 
 ---
 
@@ -41,7 +41,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:243](https://github.com/aiao-
 onFetchMetadata: FetchMetadataHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L239)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L239)
 
 ---
 
@@ -51,7 +51,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:239](https://github.com/aiao-
 onFindByIds: FindByIdsHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L240)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L240)
 
 ---
 
@@ -61,7 +61,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:240](https://github.com/aiao-
 onIsTableExisted?: IsTableExistedHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:247](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L247)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:247](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L247)
 
 未配置则复用 `onFetchMetadata` 的 `limit: 1` 探测
 
@@ -73,7 +73,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:247](https://github.com/aiao-
 onUpdate?: UpdateHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L242)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L242)
 
 ---
 
@@ -83,6 +83,6 @@ Defined in: [rx-adapter-http/src/http.interface.ts:242](https://github.com/aiao-
 onVersion?: VersionHandler;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:245](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L245)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:245](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L245)
 
 未配置则 `version()` 抛 unsupported，**不得**回落到本包 `package.json` 的版本号

@@ -1,10 +1,10 @@
 # useFindDescendants()
 
 ```ts
-function useFindDescendants<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
+function useFindDescendants<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-tree-angular/src/use-tree.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree-angular/src/use-tree.ts#L23)
+Defined in: [packages/rx-plugin-tree-angular/src/use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree-angular/src/use-tree.ts#L23)
 
 查找树结构中的所有子孙实体
 
@@ -23,6 +23,6 @@ Defined in: [rx-plugin-tree-angular/src/use-tree.ts:23](https://github.com/aiao-
 
 ## Returns
 
-`RxDBResource`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+`AiaoRxResource`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 返回包含子孙实体的资源 signal

@@ -4,7 +4,7 @@
 function isDevToolsProviderDomain(value): value is 'database' | 'files' | 'settings';
 ```
 
-Defined in: [rx-devtools/src/provider/descriptor.ts:110](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L110)
+Defined in: [packages/rx-devtools/src/provider/descriptor.ts:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/descriptor.ts#L110)
 
 判断值是否为已知的 provider 领域。
 

@@ -1,10 +1,10 @@
 # useRepositoryQuery()
 
 ```ts
-function useRepositoryQuery<T, TOptions, TResult>(EntityType, method, defaultValue, options): RxDBResource<TResult>;
+function useRepositoryQuery<T, TOptions, TResult>(EntityType, method, defaultValue, options): AiaoRxResource<TResult>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L71)
+Defined in: [packages/rx-react/src/hooks.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L71)
 
 把实体静态仓库的 Observable 查询接入 React render 生命周期。
 
@@ -27,9 +27,9 @@ Defined in: [rx-react/src/hooks.ts:71](https://github.com/aiao-io/rx/blob/3fcb13
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`TResult`&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;`TResult`&gt;
 
-当前 render 的查询资源快照，状态组合见 [RxDBResource](/api/rx-react/interfaces/RxDBResource.md)。
+当前 render 的查询资源快照，状态组合见 [AiaoRxResource](/api/rx-react/interfaces/AiaoRxResource.md)。
 
 ## Throws
 

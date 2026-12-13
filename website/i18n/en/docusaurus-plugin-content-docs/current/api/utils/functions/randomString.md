@@ -4,7 +4,7 @@
 function randomString(size?, alphabet?): string;
 ```
 
-Defined in: [utils/src/random/randomString.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/random/randomString.ts#L27)
+Defined in: [packages/utils/src/random/randomString.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/random/randomString.ts#L27)
 
 使用 Web Crypto 和 rejection sampling 生成无偏随机字符串。
 

@@ -9,7 +9,7 @@ type WorkingTreeCommandState<T> =
   WorkingTreeIdleState | WorkingTreeLoadingState | WorkingTreeSuccessState<T> | WorkingTreeErrorState;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:100](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L100)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L102)
 
 命令的可观测状态：**没有 empty**（§4）。
 

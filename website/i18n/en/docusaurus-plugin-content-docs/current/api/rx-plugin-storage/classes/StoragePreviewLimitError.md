@@ -1,6 +1,6 @@
 # StoragePreviewLimitError
 
-Defined in: [rx-plugin-storage/src/errors.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L151)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:151](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L151)
 
 文件超过预览字节上限时抛出。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-storage/src/errors.ts:151](https://github.com/aiao-io/rx/
 new StoragePreviewLimitError(limitBytes): StoragePreviewLimitError;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L156)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L156)
 
 创建预览上限错误。
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly limitBytes: number;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L153)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:153](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L153)
 
 当前配置的最大预览字节数。
 

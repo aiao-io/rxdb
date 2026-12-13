@@ -1,6 +1,6 @@
 # DevToolsPanelEndpointPorts
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L144)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L144)
 
 panel 数据面客户端的构造端口。
 
@@ -12,7 +12,7 @@ panel 数据面客户端的构造端口。
 readonly clock: DevToolsClock;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L148)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L148)
 
 请求超时的唯一计时来源。
 
@@ -24,7 +24,7 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:148](https://github.com/aiao-i
 readonly send: (message) => void;
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L146)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L146)
 
 出站回调；由平台 driver 接到具体 transport 上。
 
@@ -46,6 +46,6 @@ Defined in: [rx-devtools/src/v2/panel-endpoint.ts:146](https://github.com/aiao-i
 readonly supportedVersions?: readonly number[];
 ```
 
-Defined in: [rx-devtools/src/v2/panel-endpoint.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/panel-endpoint.ts#L150)
+Defined in: [packages/rx-devtools/src/v2/panel-endpoint.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/panel-endpoint.ts#L150)
 
 本端支持的协议版本；缺省 `[2, 1]`。

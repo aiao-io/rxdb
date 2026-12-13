@@ -3,18 +3,20 @@
 ```ts
 type CommitResult =
   | {
+      batches?: readonly WorkingTreeCommitBatch[];
       changeSetCount: number;
       commitId: string;
       headRevision: number;
       ok: true;
     }
   | {
+      batches?: readonly WorkingTreeCommitBatch[];
       conflict: CommitConflict;
       ok: false;
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L74)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L93)
 
 一次 `commit()` 的结果。
 
@@ -24,12 +26,25 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:74](https
 
 ```ts
 {
+  batches?: readonly WorkingTreeCommitBatch[];
   changeSetCount: number;
   commitId: string;
   headRevision: number;
   ok: true;
 }
 ```
+
+#### batches?
+
+```ts
+readonly batches?: readonly WorkingTreeCommitBatch[];
+```
+
+按上限拆出的全部提交，按落库顺序（US-324）；只在给了 `limit` 时出现
+
+##### Remarks
+
+此时 `commitId` 是最后一个提交、`changeSetCount` 是各段之和、`headRevision` 是最后一段之后的值。
 
 #### changeSetCount
 
@@ -69,10 +84,23 @@ readonly ok: true;
 
 ```ts
 {
+  batches?: readonly WorkingTreeCommitBatch[];
   conflict: CommitConflict;
   ok: false;
 }
 ```
+
+#### batches?
+
+```ts
+readonly batches?: readonly WorkingTreeCommitBatch[];
+```
+
+冲突之前已经落库的段（US-324）；只在给了 `limit` 时出现，第一段就冲突时为空数组
+
+##### Remarks
+
+已落库的段不回滚：每一段单独成立。剩余条目仍在工作树里，重读状态拿到新凭据后再提交即接着拆。
 
 #### conflict
 

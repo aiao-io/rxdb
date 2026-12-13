@@ -4,7 +4,7 @@
 function isDevToolsI18nSnapshot(value): value is DevToolsI18nSnapshot;
 ```
 
-Defined in: [rx-devtools/src/i18n-port.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/i18n-port.ts#L77)
+Defined in: [packages/rx-devtools/src/i18n-port.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/i18n-port.ts#L77)
 
 校验来自调试信道的国际化快照。
 

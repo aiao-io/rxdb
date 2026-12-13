@@ -1,6 +1,6 @@
 # PGliteNotifyPayload
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L25)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L25)
 
 PGlite 通知 payload 结构
 从 NOTIFY 消息中解析的数据
@@ -13,7 +13,7 @@ PGlite 通知 payload 结构
 ids: (string | number)[];
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L31)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L31)
 
 受影响的行 ID 数组
 
@@ -25,7 +25,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:31](https://github.com/ai
 operation: PGliteChangeType;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L27)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L27)
 
 操作类型
 
@@ -37,6 +37,6 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:27](https://github.com/ai
 table: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L29)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L29)
 
 表名

@@ -17,7 +17,7 @@
 })
 export class BoardPage {
   protected readonly options: BoardShellOptions = {
-    createRxdb,
+    createAiaoRx,
     adapterName: 'sqlite-wasm',
     seed: seedReleaseBoardDataset
   };

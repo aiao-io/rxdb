@@ -1,6 +1,6 @@
 # SyncStatus
 
-Defined in: [rx/src/repository/repository.interface.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L83)
+Defined in: [packages/rx/src/repository/repository.interface.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/repository.interface.ts#L83)
 
 同步状态枚举
 
@@ -19,7 +19,7 @@ Defined in: [rx/src/repository/repository.interface.ts:83](https://github.com/ai
 Never: 'Never';
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L97)
+Defined in: [packages/rx/src/repository/repository.interface.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/repository.interface.ts#L97)
 
 从未同步
 
@@ -31,7 +31,7 @@ Defined in: [rx/src/repository/repository.interface.ts:97](https://github.com/ai
 Synced: 'Synced';
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L87)
+Defined in: [packages/rx/src/repository/repository.interface.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/repository.interface.ts#L87)
 
 已同步
 
@@ -43,6 +43,6 @@ Defined in: [rx/src/repository/repository.interface.ts:87](https://github.com/ai
 Syncing: 'Syncing';
 ```
 
-Defined in: [rx/src/repository/repository.interface.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/repository.interface.ts#L92)
+Defined in: [packages/rx/src/repository/repository.interface.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/repository.interface.ts#L92)
 
 同步中

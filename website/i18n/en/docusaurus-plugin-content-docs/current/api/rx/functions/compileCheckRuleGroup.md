@@ -4,7 +4,7 @@
 function compileCheckRuleGroup(metadata, group, subject): string;
 ```
 
-Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/check-constraint.ts#L418)
+Defined in: [packages/rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L418)
 
 把单行规则组编译成带括号的 SQL 表达式（只拼字面量）。
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/r
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 白名单外的操作符、关系路径、JSON / 键值 / 二进制 / 加密列、
 超值域字面量、畸形规则组等，消息点名主语与原因（AC#9 / AC#15）
 
 ## Remarks

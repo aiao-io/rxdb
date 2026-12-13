@@ -1,12 +1,12 @@
 # MixedVersionedCacheTransactionError
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:258](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L258)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:258](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L258)
 
 QueryCache 实体与其余实体混进了同一个事务单元
 
 ## Remarks
 
-继承既有的 [RxDBMixedVersionedCacheTransactionError](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md) 而不是另起一个类：spec.md 指定
+继承既有的 [AiaoRxMixedVersionedCacheTransactionError](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md) 而不是另起一个类：spec.md 指定
 承载者就是它，既有的 `catch` 分支与 `instanceof` 判断因此继续命中，`cacheEntities` /
 `versionedEntities` 两个数组照常可读。这里加的是**流式守卫才知道的东西**——撞上的是哪两个
 实体。父类的数组形态服务于「整批扫一遍再报」的批量路径，那条路径上没有「第几次操作撞的」
@@ -19,7 +19,7 @@ QueryCache 实体与其余实体混进了同一个事务单元
 
 ## Extends
 
-- [`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md)
+- [`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md)
 
 ## Constructors
 
@@ -29,7 +29,7 @@ QueryCache 实体与其余实体混进了同一个事务单元
 new MixedVersionedCacheTransactionError(versionedEntityName, cacheEntityName): MixedVersionedCacheTransactionError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L267)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L267)
 
 只由 `createTransactionGuard()` 在**另一边的实体刚出现**的那一刻构造。
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](ht
 
 #### Overrides
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`constructor`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#constructor)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`constructor`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#constructor)
 
 ## Properties
 
@@ -62,13 +62,13 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:267](ht
 readonly cacheEntities: readonly string[];
 ```
 
-Defined in: packages/rx/dist/RxDBError.d.ts:196
+Defined in: packages/rx/dist/AiaoRxError.d.ts:196
 
 本批中走 QueryCache 的实体名
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cacheEntities`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#cacheentities)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`cacheEntities`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#cacheentities)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: packages/rx/dist/RxDBError.d.ts:196
 readonly cacheEntityName: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L271)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:271](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L271)
 
 本事务内先撞上的 QueryCache 实体名
 
@@ -94,7 +94,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`cause`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#cause)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`cause`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#cause)
 
 ---
 
@@ -104,7 +104,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "mixed_versioned_cache_transaction" = "mixed_versioned_cache_transaction";
 ```
 
-Defined in: packages/rx/dist/RxDBError.d.ts:200
+Defined in: packages/rx/dist/AiaoRxError.d.ts:200
 
 US-306 FR-046 指定的稳定错误码；写字面量而非取自码表的理由见本类
 
@@ -112,7 +112,7 @@ US-306 FR-046 指定的稳定错误码；写字面量而非取自码表的理由
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`code`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#code)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`code`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#code)
 
 ---
 
@@ -126,7 +126,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`message`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#message)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`message`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#message)
 
 ---
 
@@ -140,7 +140,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`name`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#name)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`name`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#name)
 
 ---
 
@@ -154,7 +154,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stack`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#stack)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`stack`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#stack)
 
 ---
 
@@ -164,13 +164,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly versionedEntities: readonly string[];
 ```
 
-Defined in: packages/rx/dist/RxDBError.d.ts:198
+Defined in: packages/rx/dist/AiaoRxError.d.ts:198
 
 本批中走版本化同步的实体名
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`versionedEntities`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#versionedentities)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`versionedEntities`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#versionedentities)
 
 ---
 
@@ -180,7 +180,7 @@ Defined in: packages/rx/dist/RxDBError.d.ts:198
 readonly versionedEntityName: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L269)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:269](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L269)
 
 本事务内先撞上的非 QueryCache 实体名
 
@@ -206,7 +206,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`stackTraceLimit`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#stacktracelimit)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#stacktracelimit)
 
 ## Methods
 
@@ -275,7 +275,7 @@ a();
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`captureStackTrace`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#capturestacktrace)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#capturestacktrace)
 
 ---
 
@@ -304,4 +304,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBMixedVersionedCacheTransactionError`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md).[`prepareStackTrace`](/api/rx/classes/RxDBMixedVersionedCacheTransactionError.md#preparestacktrace)
+[`AiaoRxMixedVersionedCacheTransactionError`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxMixedVersionedCacheTransactionError.md#preparestacktrace)

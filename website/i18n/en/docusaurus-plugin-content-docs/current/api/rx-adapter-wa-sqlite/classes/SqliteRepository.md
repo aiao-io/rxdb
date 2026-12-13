@@ -34,10 +34,10 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 
 #### Parameters
 
-| Parameter    | Type                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-wa-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T`                                                                                      |
+| Parameter    | Type                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `adapter`    | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-wa-sqlite/interfaces/AiaoRxAdapterSqliteBase.md) |
+| `EntityType` | `T`                                                                                          |
 
 #### Returns
 
@@ -52,7 +52,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 ### adapter \{#adapter\}
 
 ```ts
-protected adapter: RxDBAdapterSqliteBase;
+protected adapter: AiaoRxAdapterSqliteBase;
 ```
 
 Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase.d.ts:9
@@ -91,17 +91,17 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-protected readonly rxdb: RxDB;
+protected readonly rx: AiaoRx;
 ```
 
 Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:19
 
 #### Inherited from
 
-[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`rxdb`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#rxdb)
+[`SqliteRepositoryBase`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md).[`rx`](/api/rx-adapter-sqlite-core/classes/SqliteRepositoryBase.md#rx)
 
 ---
 
@@ -192,7 +192,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 count(options): Promise<number>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:27
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:28
 
 查询实体数量
 
@@ -220,7 +220,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.t
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:28
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:29
 
 创建实体
 
@@ -267,7 +267,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 #### Remarks
 
 不管入参 `id` 是否已存在于缓存，都会**优先**返回缓存里的实例（覆盖式刷新）；
-走 `rxdb.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
+走 `rx.entityManager.createEntityRef` 是为了复用同一份引用语义，避免
 不同调用栈里拿到的是两个状态不同步的克隆。
 
 #### Inherited from
@@ -282,7 +282,7 @@ Defined in: packages/rx/dist/repository/RepositoryBase.d.ts:50
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:26
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:27
 
 按查询条件读实体，并把结果行合进身份映射。
 
@@ -347,7 +347,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 findOne(options): Promise<InstanceType<T> | undefined>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:8
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:9
 
 #### Parameters
 
@@ -367,7 +367,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.t
 get(id): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:7
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:8
 
 #### Parameters
 
@@ -485,7 +485,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepositoryBase
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:30
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:31
 
 删除实体
 
@@ -513,7 +513,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.t
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:29
+Defined in: packages/rx-adapter-sqlite-core/dist/repository/SqliteRepository.d.ts:30
 
 更新实体
 

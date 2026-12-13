@@ -4,7 +4,7 @@
 function deriveEntityCapabilities(metadata, context?): EntityCapabilities;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L139)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L156)
 
 由实体元数据派生界面能力
 
@@ -25,7 +25,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:139](https://github.com/aiao-io
 
 ```typescript
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
-  readOnly: rxdb.readOnly,
-  grants: rxdb.grants.snapshot
+  readOnly: rx.readOnly,
+  grants: rx.grants.snapshot
 });
 ```

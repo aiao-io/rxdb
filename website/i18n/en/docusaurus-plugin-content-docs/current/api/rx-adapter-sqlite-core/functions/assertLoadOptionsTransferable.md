@@ -4,7 +4,7 @@
 function assertLoadOptionsTransferable(loadOptions, options): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L97)
+Defined in: [packages/rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L97)
 
 断言即将跨 worker 传递的 load options 可被结构化克隆。
 
@@ -28,4 +28,4 @@ Comlink 用 `postMessage` 传参，函数不在结构化克隆算法的支持范
 
 ## Throws
 
-worker / sharedWorker 模式下存在函数型选项时抛 [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md)
+worker / sharedWorker 模式下存在函数型选项时抛 [AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteError.md)

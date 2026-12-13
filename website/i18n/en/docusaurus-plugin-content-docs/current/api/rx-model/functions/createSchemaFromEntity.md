@@ -4,7 +4,7 @@
 function createSchemaFromEntity(metadata, options?): FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/schema-factory.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/utils/schema-factory.ts#L40)
+Defined in: [packages/rx-model/src/query-builder/utils/schema-factory.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/utils/schema-factory.ts#L40)
 
 从 EntityMetadata 创建字段元数据
 
@@ -12,10 +12,10 @@ Defined in: [rx-model/src/query-builder/utils/schema-factory.ts:40](https://gith
 
 ## Parameters
 
-| Parameter  | Type                                                                     | Description     |
-| ---------- | ------------------------------------------------------------------------ | --------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)               | RxDB 实体元数据 |
-| `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器选项      |
+| Parameter  | Type                                                                     | Description       |
+| ---------- | ------------------------------------------------------------------------ | ----------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)               | AiaoRx 实体元数据 |
+| `options?` | [`SchemaParserOptions`](/api/rx-model/interfaces/SchemaParserOptions.md) | 解析器选项        |
 
 ## Returns
 

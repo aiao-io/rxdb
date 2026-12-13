@@ -29,7 +29,7 @@ Defined in: packages/rx/dist/capture/capture-mount-points.d.ts:72
 
 ```ts
 isWorkingTreeCaptureMountPoint({
-  host: 'RxDBAdapterLocalBase',
+  host: 'AiaoRxAdapterLocalBase',
   method: 'mergeChanges',
   parameters: ['actions', 'localChanges', 'disableTriggers']
 }); // true —— 本地重载

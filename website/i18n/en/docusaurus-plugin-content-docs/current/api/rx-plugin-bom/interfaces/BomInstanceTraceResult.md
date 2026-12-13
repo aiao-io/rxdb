@@ -1,6 +1,6 @@
 # BomInstanceTraceResult
 
-Defined in: [rx-plugin-bom/src/instance.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L57)
+Defined in: [packages/rx-plugin-bom/src/instance.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L57)
 
 实例反查结果；路径未追到根时不产出不完整命中。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/instance.ts:57](https://github.com/aiao-io/rx/blo
 matches: BomInstanceTraceMatch[];
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L58)
+Defined in: [packages/rx-plugin-bom/src/instance.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L58)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-bom/src/instance.ts:58](https://github.com/aiao-io/rx/blo
 truncated: boolean;
 ```
 
-Defined in: [rx-plugin-bom/src/instance.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/instance.ts#L59)
+Defined in: [packages/rx-plugin-bom/src/instance.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/instance.ts#L59)

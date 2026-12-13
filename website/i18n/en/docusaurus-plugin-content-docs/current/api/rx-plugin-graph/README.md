@@ -13,9 +13,9 @@ pnpm add @aiao/rx @aiao/rx-adapter-wa-sqlite @aiao/rx-plugin-graph
 ## 使用
 
 ```typescript
-import { PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { GraphEntity, GraphEntityBase, rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { PropertyType, AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { GraphEntity, GraphEntityBase, aiaoRxPluginGraph } from '@aiao/rx-plugin-graph';
 // SQLite 实现从子路径导入 —— 根入口不再强制拉入它，
 // 只用 PGlite / Supabase 时不会为此付出打包体积（GRAPH-010）
 import { SqliteGraphRepository } from '@aiao/rx-plugin-graph/sqlite';
@@ -29,16 +29,16 @@ class Person extends GraphEntityBase {
   name!: string;
 }
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'social',
   entities: [Person],
   sync: `{ type: SyncType.None, local: { adapter: 'wa-sqlite' } }`
 });
 
-rxdb.use(rxDBPluginGraph).adapter(
+rx.use(aiaoRxPluginGraph).adapter(
   'wa-sqlite',
   db =>
-    new RxDBAdapterWaSqlite(db, {
+    new AiaoRxAdapterWaSqlite(db, {
       vfs: 'MemoryAsyncVFS',
       async: true,
       wasmPath: '/wa-sqlite/wa-sqlite-async.wasm',
@@ -46,12 +46,12 @@ rxdb.use(rxDBPluginGraph).adapter(
     })
 );
 
-await rxdb.connect('wa-sqlite');
-rxdb.init();
+await rx.connect('wa-sqlite');
+rx.init();
 
 const alice = new Person({ name: 'Alice' });
 const bob = new Person({ name: 'Bob' });
-await rxdb.entityManager.saveMany([alice, bob]);
+await rx.entityManager.saveMany([alice, bob]);
 await Person.addEdge(alice, bob, 1);
 
 Person.findNeighbors$({ entityId: alice.id, direction: 'out', level: 1 }).subscribe(neighbors => {
@@ -74,11 +74,11 @@ Person.findNeighbors$({ entityId: alice.id, direction: 'out', level: 1 }).subscr
 
 插件声明 `lifecycle: 'scoped'`，唯一的宿主改动——注册 `GraphRepository`——登记在 `install(scope)`
 收到的作用域上，`disconnectAll()` 时随作用域一起撤销，宿主不会调用 `destroy()`。重新 `connect()`
-会重新注册。改造前这条注册没人管，断连后仓库仍挂在 `rxdb` 上、指向的却是一个已经拆掉的纪元。
+会重新注册。改造前这条注册没人管，断连后仓库仍挂在 `rx` 上、指向的却是一个已经拆掉的纪元。
 
 ## Fileoverview
 
-RxDB Graph 插件
+AiaoRx Graph 插件
 图数据库插件，提供图结构数据存储和查询能力
 
 主要功能：
@@ -90,11 +90,11 @@ RxDB Graph 插件
 
 ## Classes
 
-| Class                                                              | Description                                             |
-| ------------------------------------------------------------------ | ------------------------------------------------------- |
-| [GraphEntityBase](/api/rx-plugin-graph/classes/GraphEntityBase.md) | 图实体装饰器配置 定义了图结构所需的边关系和遍历能力     |
-| [GraphRepository](/api/rx-plugin-graph/classes/GraphRepository.md) | 图结构实体仓库 提供图查询能力：邻居节点查询、路径查询等 |
-| [RxDBPluginGraph](/api/rx-plugin-graph/classes/RxDBPluginGraph.md) | RxDB 插件接口                                           |
+| Class                                                                  | Description                                             |
+| ---------------------------------------------------------------------- | ------------------------------------------------------- |
+| [AiaoRxPluginGraph](/api/rx-plugin-graph/classes/AiaoRxPluginGraph.md) | AiaoRx 插件接口                                         |
+| [GraphEntityBase](/api/rx-plugin-graph/classes/GraphEntityBase.md)     | 图实体装饰器配置 定义了图结构所需的边关系和遍历能力     |
+| [GraphRepository](/api/rx-plugin-graph/classes/GraphRepository.md)     | 图结构实体仓库 提供图查询能力：邻居节点查询、路径查询等 |
 
 ## Interfaces
 
@@ -134,6 +134,7 @@ RxDB Graph 插件
 
 | Variable                                                                                      | Description                                                  |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [aiaoRxPluginGraph](/api/rx-plugin-graph/variables/aiaoRxPluginGraph.md)                      | -                                                            |
 | [GRAPH\_DEFAULT\_MAX\_DEPTH](/api/rx-plugin-graph/variables/GRAPH_DEFAULT_MAX_DEPTH.md)       | 路径查询默认最大深度                                         |
 | [GRAPH\_DEFAULT\_RESULT\_LIMIT](/api/rx-plugin-graph/variables/GRAPH_DEFAULT_RESULT_LIMIT.md) | 图查询默认最多返回的结果数。                                 |
 | [GRAPH\_ENTITY\_BASE\_OPTIONS](/api/rx-plugin-graph/variables/GRAPH_ENTITY_BASE_OPTIONS.md)   | 图实体基类的元数据选项                                       |
@@ -142,7 +143,6 @@ RxDB Graph 插件
 | [GRAPH\_MAX\_PATH\_EXPANSIONS](/api/rx-plugin-graph/variables/GRAPH_MAX_PATH_EXPANSIONS.md)   | 单次路径查询允许加入递归 CTE 的最大行数。                    |
 | [GRAPH\_MAX\_RESULT\_LIMIT](/api/rx-plugin-graph/variables/GRAPH_MAX_RESULT_LIMIT.md)         | 图查询允许调用方请求的结果数硬上限。                         |
 | [GRAPH\_QUERY\_TYPES](/api/rx-plugin-graph/variables/GRAPH_QUERY_TYPES.md)                    | 图查询任务类型集合 用于 merge 操作中快速判断是否为图相关查询 |
-| [rxDBPluginGraph](/api/rx-plugin-graph/variables/rxDBPluginGraph.md)                          | -                                                            |
 
 ## Functions
 

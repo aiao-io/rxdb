@@ -4,7 +4,7 @@
 function cleanupIncompletePGliteRestore(target): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:451](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L451)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:461](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L461)
 
 清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
@@ -27,4 +27,4 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:451](https:
 
 ## Throws
 
-RxDBBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
+AiaoRxBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`

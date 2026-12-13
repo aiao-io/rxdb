@@ -1,6 +1,6 @@
 # Oo1LoadFingerprint
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:268](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L268)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:268](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L268)
 
 决定「加载到哪个 WASM 模块」的配置指纹。
 
@@ -24,7 +24,7 @@ SQLI-001 / SQLAI-001：两个官方适配器都用模块级单例缓存 `Oo1Stat
 readonly hasLocateFile: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L272)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L272)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://gi
 readonly locateFile?: (name) => string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L274)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L274)
 
 调用方给的 `locateFile` 回调本身，按引用比较；没给时为 `undefined`
 
@@ -56,7 +56,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://gi
 readonly opfs: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L269)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L269)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://gi
 readonly opfsProxyPath: string | undefined;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L271)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L271)
 
 ---
 
@@ -76,4 +76,4 @@ Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://gi
 readonly wasmPath: string | undefined;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:270](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L270)
+Defined in: [packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:270](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L270)

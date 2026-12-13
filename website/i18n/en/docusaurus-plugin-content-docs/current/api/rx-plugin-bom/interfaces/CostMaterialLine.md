@@ -1,6 +1,6 @@
 # CostMaterialLine
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L91)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L91)
 
 一条材料明细（本层局部）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:91](https://github.com/aiao-io/r
 amount: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L98)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L98)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:98](https://github.com/aiao-io/r
 childItemId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L93)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L93)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:93](https://github.com/aiao-io/r
 demand: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L95)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L95)
 
 本层需求（换算到子头 base_uom 或外购 price_uom 后）。
 
@@ -44,7 +44,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:95](https://github.com/aiao-io/r
 demandUom: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L96)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L96)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:96](https://github.com/aiao-io/r
 occurrenceId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L92)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L92)
 
 ---
 
@@ -64,4 +64,4 @@ Defined in: [rx-plugin-bom/src/quantity/cost.ts:92](https://github.com/aiao-io/r
 unitCost: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/cost.ts:97](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/cost.ts#L97)
+Defined in: [packages/rx-plugin-bom/src/quantity/cost.ts:97](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/cost.ts#L97)

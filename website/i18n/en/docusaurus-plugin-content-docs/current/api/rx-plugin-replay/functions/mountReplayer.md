@@ -4,7 +4,7 @@
 function mountReplayer(host, options): ReplayerHandle;
 ```
 
-Defined in: [rx-plugin-replay/src/replayer/mount-replayer.ts:333](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L333)
+Defined in: [packages/rx-plugin-replay/src/replayer/mount-replayer.ts:333](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/replayer/mount-replayer.ts#L333)
 
 在 `host` 里渲染一个会话的回放器：rrweb 回放、播放 / 暂停、时间轴、commit 标记（点了恢复工作树）与恢复结果。
 
@@ -29,7 +29,7 @@ DOM 与四态（`loading` / `empty` / `error` / `ready`）见 `git show 2e820521
 ## Example
 
 ```ts
-const handle = mountReplayer(element, { replay: rxdb.replay, sessionId });
+const handle = mountReplayer(element, { replay: rx.replay, sessionId });
 handle.seek(5_000);
 handle.destroy();
 ```

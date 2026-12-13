@@ -4,7 +4,7 @@
 function remove_entity_ids_from_cache<T>(adapter, EntityType, ids): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L191)
+Defined in: [packages/rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:192](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L192)
 
 从缓存中移除已删除实体（按 id），并将其状态标记为 removed
 
@@ -16,11 +16,11 @@ Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:191](http
 
 ## Parameters
 
-| Parameter    | Type                                                                                    |
-| ------------ | --------------------------------------------------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `EntityType` | `T`                                                                                     |
-| `ids`        | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;[] |
+| Parameter    | Type                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `adapter`    | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) |
+| `EntityType` | `T`                                                                                         |
+| `ids`        | [`EntityStaticType`](/api/rx/type-aliases/EntityStaticType.md)&lt;`T`, `"idType"`&gt;[]     |
 
 ## Returns
 

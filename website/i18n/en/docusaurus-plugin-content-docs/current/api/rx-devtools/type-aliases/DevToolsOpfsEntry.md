@@ -17,6 +17,6 @@ type DevToolsOpfsEntry =
     };
 ```
 
-Defined in: [rx-devtools/src/browser/opfs-files-provider.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/browser/opfs-files-provider.ts#L36)
+Defined in: [packages/rx-devtools/src/browser/opfs-files-provider.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/browser/opfs-files-provider.ts#L36)
 
 一条目录项；`entries` 只在目录上出现。

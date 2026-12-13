@@ -4,7 +4,7 @@
 const deriveEntityCapabilities: (metadata, context?) => EntityCapabilities;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:80
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:87
 
 由实体元数据派生界面能力
 
@@ -25,7 +25,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:80
 
 ```typescript
 const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMetadata(Invoice), {
-  readOnly: rxdb.readOnly,
-  grants: rxdb.grants.snapshot
+  readOnly: rx.readOnly,
+  grants: rx.grants.snapshot
 });
 ```

@@ -1,12 +1,12 @@
 # DevToolsVersionManager
 
-Defined in: [rx-devtools/src/connector-types.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L53)
+Defined in: [packages/rx-devtools/src/connector-types.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L53)
 
 DevTools 实际调用的分支写操作子集。
 
 ## Remarks
 
-这里**只能**手写而不能像 [DevToolsRxDB](/api/rx-devtools/type-aliases/DevToolsRxDB.md) 那样从上游 `Pick`：
+这里**只能**手写而不能像 [DevToolsAiaoRx](/api/rx-devtools/type-aliases/DevToolsAiaoRx.md) 那样从上游 `Pick`：
 `VersionManager` 住在 `@aiao/rx-plugin-history` 里，而本包对它连 peerDependency
 都不该有 —— 装不装历史插件是宿主的自由，devtools 不能替宿主决定安装拓扑。
 
@@ -14,7 +14,7 @@ DevTools 实际调用的分支写操作子集。
 那里把真实 `VersionManager` 赋给本类型，上游改签名即编译失败。
 
 返回值一律收成 `Promise<unknown>`：三个方法的真实返回类型并不一致
-（`createBranch` 回 `Promise<RxDBBranch>`，另两个回 `Promise<void>`），
+（`createBranch` 回 `Promise<AiaoRxBranch>`，另两个回 `Promise<void>`），
 而连接器只 `await`、不读返回值。
 
 ## Methods
@@ -25,7 +25,7 @@ DevTools 实际调用的分支写操作子集。
 createBranch(name): Promise<unknown>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L57)
+Defined in: [packages/rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L57)
 
 按名字建分支。
 
@@ -47,7 +47,7 @@ Defined in: [rx-devtools/src/connector-types.ts:57](https://github.com/aiao-io/r
 removeBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L59)
+Defined in: [packages/rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L59)
 
 删除指定分支。
 
@@ -69,7 +69,7 @@ Defined in: [rx-devtools/src/connector-types.ts:59](https://github.com/aiao-io/r
 switchBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L55)
+Defined in: [packages/rx-devtools/src/connector-types.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L55)
 
 切到指定分支。
 

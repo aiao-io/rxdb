@@ -4,7 +4,7 @@
 function assertOo1Static(value): asserts value is Oo1Static;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/oo1-types.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L103)
+Defined in: [packages/rx-adapter-sqlite-core/src/oo1-types.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/oo1-types.ts#L103)
 
 断言第三方 sqlite-wasm 初始化结果满足共享 oo1 客户端的最小运行时契约。
 

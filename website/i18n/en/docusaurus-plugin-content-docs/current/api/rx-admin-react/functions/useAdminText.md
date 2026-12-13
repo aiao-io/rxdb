@@ -4,7 +4,7 @@
 function useAdminText(): (key, params?) => string;
 ```
 
-Defined in: [rx-admin-react/src/context.tsx:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/context.tsx#L62)
+Defined in: [packages/rx-admin-react/src/context.tsx:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/context.tsx#L62)
 
 翻译函数，语言或目录变化时重新渲染。
 

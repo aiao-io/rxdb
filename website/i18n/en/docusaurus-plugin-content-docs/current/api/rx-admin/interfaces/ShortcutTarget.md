@@ -1,6 +1,6 @@
 # ShortcutTarget
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L32)
+Defined in: [packages/rx-admin/src/shortcuts/registry.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/registry.ts#L32)
 
 可挂载键盘监听的目标，`window` / `document` 天然满足。
 
@@ -16,7 +16,7 @@ addEventListener(
 ): void;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L34)
+Defined in: [packages/rx-admin/src/shortcuts/registry.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/registry.ts#L34)
 
 注册监听。
 
@@ -44,7 +44,7 @@ removeEventListener(
 ): void;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L36)
+Defined in: [packages/rx-admin/src/shortcuts/registry.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/registry.ts#L36)
 
 移除监听。
 

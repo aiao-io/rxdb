@@ -4,7 +4,7 @@
 type TransactionFun = (executor) => Promise<unknown>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:163](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L163)
+Defined in: [packages/rx/src/rx-adapter.ts:163](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L163)
 
 事务回调函数。
 

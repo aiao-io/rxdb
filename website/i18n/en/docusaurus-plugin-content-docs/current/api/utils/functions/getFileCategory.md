@@ -4,7 +4,7 @@
 function getFileCategory(filename): 'image' | 'audio' | 'video' | 'code' | 'text' | 'archive' | 'unknown';
 ```
 
-Defined in: [utils/src/file/index.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/file/index.ts#L83)
+Defined in: [packages/utils/src/file/index.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/file/index.ts#L83)
 
 按扩展名归类文件。
 

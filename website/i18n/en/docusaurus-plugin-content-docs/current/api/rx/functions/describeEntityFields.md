@@ -4,7 +4,7 @@
 function describeEntityFields(metadata, resolve): EntityFieldsDescriptor;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-field.utils.ts#L556)
+Defined in: [packages/rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-field.utils.ts#L556)
 
 生成一个实体的完整字段描述。
 
@@ -28,4 +28,4 @@ Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 关系目标未注册
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 关系目标未注册

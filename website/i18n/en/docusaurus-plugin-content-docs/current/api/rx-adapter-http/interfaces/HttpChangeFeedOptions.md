@@ -1,6 +1,6 @@
 # HttpChangeFeedOptions
 
-Defined in: [rx-adapter-http/src/http.interface.ts:444](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L444)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:444](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L444)
 
 变更通知通道（SSE）的配置（US-023 D5）。
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:444](https://github.com/aiao-
 onNotification?: HttpChangeFeedNotificationHook;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:490](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L490)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:490](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L490)
 
 收到一条读得懂的通知时的诊断回调（含被抑制的自回声）。
 
@@ -39,7 +39,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:490](https://github.com/aiao-
 onOpen?: HttpChangeFeedOpenHook;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L474)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L474)
 
 **`Experimental`**
 
@@ -48,7 +48,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-
 #### Remarks
 
 与 [HttpChangeFeedOptions.onUnavailable](#onunavailable) 对称：一个报「通道通了」，一个报「通道没了」，
-两个合起来才答得了「此刻通没通」——`RxDBAdapterHttp.changeFeedEnabled` 答的只是「要不要跑」。
+两个合起来才答得了「此刻通没通」——`AiaoRxAdapterHttp.changeFeedEnabled` 答的只是「要不要跑」。
 
 触发语义：
 
@@ -72,7 +72,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:474](https://github.com/aiao-
 onUnavailable?: HttpChangeFeedUnavailableHook;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:482](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L482)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:482](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L482)
 
 通道不可用时的诊断回调。
 
@@ -89,7 +89,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:482](https://github.com/aiao-
 reconnectBaseDelayMs?: number;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:450](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L450)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:450](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L450)
 
 退避重连的起步延迟（毫秒）。默认 `1000`；必须是 finite 正整数
 
@@ -101,7 +101,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:450](https://github.com/aiao-
 reconnectMaxDelayMs?: number;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:452](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L452)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:452](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L452)
 
 退避重连的延迟上限（毫秒）。默认 `30000`；必须是 finite 正整数且不小于起步延迟
 
@@ -113,7 +113,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:452](https://github.com/aiao-
 url: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:446](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L446)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:446](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L446)
 
 SSE 端点：绝对 URL，或相对于 `baseUrl` 的路径
 
@@ -125,6 +125,6 @@ SSE 端点：绝对 URL，或相对于 `baseUrl` 的路径
 withCredentials?: boolean;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:448](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/http.interface.ts#L448)
+Defined in: [packages/rx-adapter-http/src/http.interface.ts:448](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/http.interface.ts#L448)
 
 跨源连接是否携带 cookie，透传给 `EventSource`。默认 `false`

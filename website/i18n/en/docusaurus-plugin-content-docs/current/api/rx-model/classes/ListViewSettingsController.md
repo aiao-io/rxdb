@@ -1,6 +1,6 @@
 # ListViewSettingsController
 
-Defined in: [rx-model/src/entity-list/list-view-settings.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view-settings.ts#L14)
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L26)
 
 三框架共用的列表配置弹层定位、指针拖拽与键盘重排。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-list/list-view-settings.ts:14](https://github.c
 new ListViewSettingsController(root, options): ListViewSettingsController;
 ```
 
-Defined in: [rx-model/src/entity-list/list-view-settings.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view-settings.ts#L20)
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L34)
 
 #### Parameters
 
@@ -27,13 +27,29 @@ Defined in: [rx-model/src/entity-list/list-view-settings.ts:20](https://github.c
 
 ## Methods
 
+### cancelDrag() \{#canceldrag\}
+
+```ts
+cancelDrag(): void;
+```
+
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L71)
+
+弹层关闭时丢弃尚未提交的拖拽。
+
+#### Returns
+
+`void`
+
+---
+
 ### dispose() \{#dispose\}
 
 ```ts
 dispose(): void;
 ```
 
-Defined in: [rx-model/src/entity-list/list-view-settings.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/list-view-settings.ts#L44)
+Defined in: [packages/rx-model/src/entity-list/list-view-settings.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/list-view-settings.ts#L60)
 
 释放弹层与拖拽监听，取消尚未提交的拖拽。
 

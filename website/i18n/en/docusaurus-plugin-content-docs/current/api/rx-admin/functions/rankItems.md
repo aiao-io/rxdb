@@ -4,7 +4,7 @@
 function rankItems<T>(query, items, limit): Ranked<T>[];
 ```
 
-Defined in: [rx-admin/src/palette/fuzzy.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/palette/fuzzy.ts#L139)
+Defined in: [packages/rx-admin/src/palette/fuzzy.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/palette/fuzzy.ts#L139)
 
 按查询对候选排序：主文本命中权重高于次要文本与关键词，同分保持原顺序。
 

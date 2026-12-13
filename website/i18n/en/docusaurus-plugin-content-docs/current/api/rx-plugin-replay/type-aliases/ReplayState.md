@@ -21,9 +21,9 @@ type ReplayState =
     };
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L35)
+Defined in: [packages/rx-plugin-replay/src/types.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L42)
 
-`rxdb.replay.state$` 的值。
+`rx.replay.state$` 的值。
 
 ## Remarks
 

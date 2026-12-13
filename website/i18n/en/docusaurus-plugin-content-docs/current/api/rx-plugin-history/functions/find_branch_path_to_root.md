@@ -1,10 +1,10 @@
 # find_branch_path_to_root()
 
 ```ts
-function find_branch_path_to_root(branch, branchMap): RxDBBranch[];
+function find_branch_path_to_root(branch, branchMap): AiaoRxBranch[];
 ```
 
-Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/find-switch-branch-step.ts#L96)
+Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/find-switch-branch-step.ts#L96)
 
 **`Internal`**
 
@@ -27,17 +27,17 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:96](https://github
 
 ## Parameters
 
-| Parameter   | Type                                                                         | Description                    |
-| ----------- | ---------------------------------------------------------------------------- | ------------------------------ |
-| `branch`    | [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)                                | 起点分支                       |
-| `branchMap` | `ReadonlyMap`&lt;`string`, [`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt; | 分支 id → 分支；必须是全量集合 |
+| Parameter   | Type                                                                             | Description                    |
+| ----------- | -------------------------------------------------------------------------------- | ------------------------------ |
+| `branch`    | [`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)                                | 起点分支                       |
+| `branchMap` | `ReadonlyMap`&lt;`string`, [`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)&gt; | 分支 id → 分支；必须是全量集合 |
 
 ## Returns
 
-[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)[]
+[`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)[]
 
 从 `branch` 到根的路径，`branch` 在第 0 位
 
 ## Throws
 
-RxDBError 父链成环或指向不存在的分支时
+AiaoRxError 父链成环或指向不存在的分支时

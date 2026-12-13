@@ -2,9 +2,9 @@
 
 > Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
-推拉同步、冲突落地与仓库依赖序。装上它，`rxdb.syncManager` 才存在。
+推拉同步、冲突落地与仓库依赖序。装上它，`rx.syncManager` 才存在。
 
-核心 `@aiao/rx` 保留的是**原语**：`RxDBSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
+核心 `@aiao/rx` 保留的是**原语**：`AiaoRxSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `AiaoRxConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
 
 ## 安装
 
@@ -17,28 +17,28 @@ pnpm add @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'notes',
   entities: [Note],
   sync: `{ type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }`
 });
 
 // 传工厂函数本身，不要调用它；两句 use() 的先后随意——宿主按 inject 拓扑排序
-rxdb.use(rxDBPluginHistory).use(rxDBPluginSync).adapter('wa-sqlite' /* … */);
+rx.use(aiaoRxPluginHistory).use(aiaoRxPluginSync).adapter('wa-sqlite' /* … */);
 
-await rxdb.connect('wa-sqlite');
+await rx.connect('wa-sqlite');
 
-await rxdb.syncManager.sync();
-await rxdb.syncManager.pushRepository('public', 'note');
+await rx.syncManager.sync();
+await rx.syncManager.pushRepository('public', 'note');
 ```
 
 `use()` 必须早于 `connect()`——`connect()` 内部就会调 `init()`。
 
-`connect()` 返回之前本包的 `install()` 一定跑完，这一点比没有 `inject` 的插件更值得留意：声明了依赖的插件**不在** `init()` 里安装，它要等历史插件装好、状态转 `active`，宿主再对齐一趟才轮到它。`rxdb.init()` 之后紧接着读 `rxdb.syncManager` 会读到 `undefined`，那不是缺陷而是时序——`connect()` 是这条链的静止点。
+`connect()` 返回之前本包的 `install()` 一定跑完，这一点比没有 `inject` 的插件更值得留意：声明了依赖的插件**不在** `init()` 里安装，它要等历史插件装好、状态转 `active`，宿主再对齐一趟才轮到它。`rx.init()` 之后紧接着读 `rx.syncManager` 会读到 `undefined`，那不是缺陷而是时序——`connect()` 是这条链的静止点。
 
 ## 主要能力
 
@@ -51,7 +51,7 @@ await rxdb.syncManager.pushRepository('public', 'note');
 | 计数     | `refreshPullableCount()`                                                                      |
 | 清理     | `cleanupExpired()`                                                                            |
 
-水位线是 `RxDBSync.lastPushedChangeId`，push 与 QueryCache 出站共用同一条——两者都在把本地变更送去远端，各记一条水位会让「已推到哪」在同一张表上有两个答案。
+水位线是 `AiaoRxSync.lastPushedChangeId`，push 与 QueryCache 出站共用同一条——两者都在把本地变更送去远端，各记一条水位会让「已推到哪」在同一张表上有两个答案。
 
 ## 与历史插件的关系
 
@@ -67,7 +67,7 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 
 ## 没装插件时
 
-`rxdb.syncManager` **不存在**（读到 `undefined`），核心不给一个什么都不做的空壳。
+`rx.syncManager` **不存在**（读到 `undefined`），核心不给一个什么都不做的空壳。
 
 只装了本包、忘了装历史插件时，本包停在 `waiting` 永远装不上——依赖来源尘埃落定后宿主会点名一次：
 
@@ -79,7 +79,7 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 
 ## 连接纪元
 
-插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`SyncManager` 实例本身（`destroy()` 随它撤掉 `connected$` 自动回推订阅与远端事件监听）、`rxdb.syncManager` 槽位、`syncState.bindPullableRefresh()` 跳板。释放走逆拓扑序，本包先于历史插件撤销。
+插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`SyncManager` 实例本身（`destroy()` 随它撤掉 `connected$` 自动回推订阅与远端事件监听）、`rx.syncManager` 槽位、`syncState.bindPullableRefresh()` 跳板。释放走逆拓扑序，本包先于历史插件撤销。
 
 重新 `connect()` 装的是一个全新的管理器，而不是复活上一纪元那个——后者指向的事件总线已经拆了。
 
@@ -87,8 +87,8 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 
 ## Remarks
 
-核心 `@aiao/rx` 只保留**原语**：`RxDBSync` 水位表、变更编解码、冲突模型
-（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：
+核心 `@aiao/rx` 只保留**原语**：`AiaoRxSync` 水位表、变更编解码、冲突模型
+（`ConflictResolution` / `AiaoRxConflictError`）与同步资格判定。搬进本包的是**消费者**：
 整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与出站队列。
 
 US-025 阶段 D 之前这些入口挂在 `@aiao/rx-plugin-history` 的 `VersionManager` 上。
@@ -101,28 +101,28 @@ US-025 阶段 D 之前这些入口挂在 `@aiao/rx-plugin-history` 的 `VersionM
 ## Example
 
 ```ts
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginSync } from '@aiao/rx-plugin-sync';
 
-rxdb.use(rxDBPluginHistory);
-rxdb.use(rxDBPluginSync);
-await rxdb.connect();
+rx.use(aiaoRxPluginHistory);
+rx.use(aiaoRxPluginSync);
+await rx.connect();
 
-await rxdb.syncManager.sync();
+await rx.syncManager.sync();
 ```
 
 ## Classes
 
-| Class                                                                                         | Description                                                                  |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [IdentityMismatchError](/api/rx-plugin-sync/classes/IdentityMismatchError.md)                 | 本地库绑定的身份与当前会话的身份对不上                                       |
-| [RemoteBackendMismatchError](/api/rx-plugin-sync/classes/RemoteBackendMismatchError.md)       | 远端身份与本地同步记录所属的远端对不上                                       |
-| [RxDBBucketCleanupBlockedError](/api/rx-plugin-sync/classes/RxDBBucketCleanupBlockedError.md) | 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033）             |
-| [RxDBForeignKeyCycleError](/api/rx-plugin-sync/classes/RxDBForeignKeyCycleError.md)           | 外键成环的仓库没有被同步（US-038）                                           |
-| [RxDBPluginSync](/api/rx-plugin-sync/classes/RxDBPluginSync.md)                               | 推拉同步 / 冲突 / 仓库依赖序插件。                                           |
-| [RxDBSyncBucketProgress](/api/rx-plugin-sync/classes/RxDBSyncBucketProgress.md)               | 一个分区的拉取进度：每个（实体、分支、分区、同步规则指纹）一行（US-033）     |
-| [RxDBSyncBucketRow](/api/rx-plugin-sync/classes/RxDBSyncBucketRow.md)                         | 本地行与分区的映射：一个本地实体行由哪些（分区、规则指纹）同步而来（US-033） |
-| [RxDBSyncIdentityBinding](/api/rx-plugin-sync/classes/RxDBSyncIdentityBinding.md)             | 本地库绑定的同步身份：单行，第一次与远端交换数据时写下（US-033）             |
+| Class                                                                                             | Description                                                                  |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [AiaoRxBucketCleanupBlockedError](/api/rx-plugin-sync/classes/AiaoRxBucketCleanupBlockedError.md) | 分区清理时有本地行删不掉：本地别的行还经外键引用着它们（US-033）             |
+| [AiaoRxForeignKeyCycleError](/api/rx-plugin-sync/classes/AiaoRxForeignKeyCycleError.md)           | 外键成环的仓库没有被同步（US-038）                                           |
+| [AiaoRxPluginSync](/api/rx-plugin-sync/classes/AiaoRxPluginSync.md)                               | 推拉同步 / 冲突 / 仓库依赖序插件。                                           |
+| [AiaoRxSyncBucketProgress](/api/rx-plugin-sync/classes/AiaoRxSyncBucketProgress.md)               | 一个分区的拉取进度：每个（实体、分支、分区、同步规则指纹）一行（US-033）     |
+| [AiaoRxSyncBucketRow](/api/rx-plugin-sync/classes/AiaoRxSyncBucketRow.md)                         | 本地行与分区的映射：一个本地实体行由哪些（分区、规则指纹）同步而来（US-033） |
+| [AiaoRxSyncIdentityBinding](/api/rx-plugin-sync/classes/AiaoRxSyncIdentityBinding.md)             | 本地库绑定的同步身份：单行，第一次与远端交换数据时写下（US-033）             |
+| [IdentityMismatchError](/api/rx-plugin-sync/classes/IdentityMismatchError.md)                     | 本地库绑定的身份与当前会话的身份对不上                                       |
+| [RemoteBackendMismatchError](/api/rx-plugin-sync/classes/RemoteBackendMismatchError.md)           | 远端身份与本地同步记录所属的远端对不上                                       |
 
 ## Interfaces
 
@@ -150,20 +150,20 @@ await rxdb.syncManager.sync();
 
 ## Type Aliases
 
-| Type Alias                                                                                 | Description                                                          |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [DependencyGraph](/api/rx-plugin-sync/type-aliases/DependencyGraph.md)                     | 依赖图 键：`{namespace}:{entity}`。                                  |
-| [RxDBForeignKeyCycleReason](/api/rx-plugin-sync/type-aliases/RxDBForeignKeyCycleReason.md) | 外键成环的仓库推拉不了的原因（US-038）                               |
-| [RxDBPluginSyncOptions](/api/rx-plugin-sync/type-aliases/RxDBPluginSyncOptions.md)         | 本插件当前不接受任何选项                                             |
-| [ScopedIdentityKind](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md)               | 绑定身份的种类：未登录的访客共用一个 `anon`，登录用户各自一个 `user` |
-| [ScopedSyncIdentity](/api/rx-plugin-sync/type-aliases/ScopedSyncIdentity.md)               | 同步插件绑定本地库时用的身份，与核心的 `RxDBIdentity` 同形状         |
-| [SyncBranchSkipReason](/api/rx-plugin-sync/type-aliases/SyncBranchSkipReason.md)           | 一条远端分支本轮被跳过的具体原因。                                   |
+| Type Alias                                                                                     | Description                                                          |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [AiaoRxForeignKeyCycleReason](/api/rx-plugin-sync/type-aliases/AiaoRxForeignKeyCycleReason.md) | 外键成环的仓库推拉不了的原因（US-038）                               |
+| [AiaoRxPluginSyncOptions](/api/rx-plugin-sync/type-aliases/AiaoRxPluginSyncOptions.md)         | 本插件当前不接受任何选项                                             |
+| [DependencyGraph](/api/rx-plugin-sync/type-aliases/DependencyGraph.md)                         | 依赖图 键：`{namespace}:{entity}`。                                  |
+| [ScopedIdentityKind](/api/rx-plugin-sync/type-aliases/ScopedIdentityKind.md)                   | 绑定身份的种类：未登录的访客共用一个 `anon`，登录用户各自一个 `user` |
+| [ScopedSyncIdentity](/api/rx-plugin-sync/type-aliases/ScopedSyncIdentity.md)                   | 同步插件绑定本地库时用的身份，与核心的 `AiaoRxIdentity` 同形状       |
+| [SyncBranchSkipReason](/api/rx-plugin-sync/type-aliases/SyncBranchSkipReason.md)               | 一条远端分支本轮被跳过的具体原因。                                   |
 
 ## Variables
 
-| Variable                                                          | Description    |
-| ----------------------------------------------------------------- | -------------- |
-| [rxDBPluginSync](/api/rx-plugin-sync/variables/rxDBPluginSync.md) | 同步插件工厂。 |
+| Variable                                                              | Description    |
+| --------------------------------------------------------------------- | -------------- |
+| [aiaoRxPluginSync](/api/rx-plugin-sync/variables/aiaoRxPluginSync.md) | 同步插件工厂。 |
 
 ## Functions
 

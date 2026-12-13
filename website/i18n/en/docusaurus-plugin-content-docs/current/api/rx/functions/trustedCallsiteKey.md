@@ -4,7 +4,7 @@
 function trustedCallsiteKey(callsite): string;
 ```
 
-Defined in: [rx/src/trusted-write/trusted-write-intent.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-intent.ts#L299)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:370](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/trusted-write/trusted-write-intent.ts#L370)
 
 登记键：文件 + 符号 + 意图
 

@@ -4,7 +4,7 @@
 function evaluateFormula(formula, params): string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/formula.ts:237](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/formula.ts#L237)
+Defined in: [packages/rx-plugin-bom/src/quantity/formula.ts:237](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/formula.ts#L237)
 
 求值公式（受限语法），返回规范十进制串。
 

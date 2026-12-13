@@ -2,7 +2,7 @@
 
 Defined in: packages/rx-plugin-search/dist/types.d.ts:106
 
-暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。
+暴露 `search()` 方法的最小数据源形状（`AiaoRx` / `RxCollection`）。
 
 三端绑定层（Angular / React / Vue）共用此约束，避免重复声明导致漂移。
 `query` 仅接受 `string`：Observable 输入由调用方在 source 内部桥接。

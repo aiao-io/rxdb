@@ -4,7 +4,7 @@
 function scheduleEditorSetup(fn): void;
 ```
 
-Defined in: [rx-model/src/entity-table/editors/global-overlay-editor.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L26)
+Defined in: [packages/rx-model/src/entity-table/editors/global-overlay-editor.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/editors/global-overlay-editor.ts#L26)
 
 延迟执行编辑器初始化（注册外部点击监听 + 聚焦），避免 VTable 事件干扰
 

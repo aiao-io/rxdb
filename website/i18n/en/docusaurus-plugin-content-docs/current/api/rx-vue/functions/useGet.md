@@ -1,10 +1,10 @@
 # useGet()
 
 ```ts
-function useGet<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
+function useGet<T>(EntityType, options): AiaoRxResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:271](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L271)
+Defined in: [packages/rx-vue/src/hooks.ts:271](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L271)
 
 通过 ID 获取单个实体
 
@@ -23,6 +23,6 @@ Defined in: [rx-vue/src/hooks.ts:271](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
 包含实体的响应式资源对象

@@ -1,12 +1,12 @@
 # DevToolsProviderOptions
 
-Defined in: [rx-devtools/src/connector-types.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L108)
+Defined in: [packages/rx-devtools/src/connector-types.ts:108](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L108)
 
 页内 provider 装配中需要宿主显式注入的那一部分。
 
 ## Remarks
 
-浏览器能自动探测的那一半（OPFS、页面下载路径、RxDB 实例）原则上不在这里——那由连接器
+浏览器能自动探测的那一半（OPFS、页面下载路径、AiaoRx 实例）原则上不在这里——那由连接器
 自己按环境装配。这里放的是浏览器探测不到的：原生文件后端、`settings` 的语义 kind 与
 显示用 runtime。各字段互相独立，缺省时连接器按浏览器形态装配。
 
@@ -21,7 +21,7 @@ Defined in: [rx-devtools/src/connector-types.ts:108](https://github.com/aiao-io/
 getRootDirectory?: () => Promise<FileSystemDirectoryHandle>;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L138)
+Defined in: [packages/rx-devtools/src/connector-types.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L138)
 
 显式覆盖 OPFS 根目录入口；传 `undefined` 即**撤掉** `files` 领域。
 
@@ -47,7 +47,7 @@ Defined in: [rx-devtools/src/connector-types.ts:138](https://github.com/aiao-io/
 nativeFiles?: Omit<DevToolsNativeFilesProviderPorts, "runtime">;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L115)
+Defined in: [packages/rx-devtools/src/connector-types.ts:115](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L115)
 
 原生文件后端端口；给定时 `files` 走 `native-files` 而不是 OPFS。
 
@@ -63,7 +63,7 @@ Defined in: [rx-devtools/src/connector-types.ts:115](https://github.com/aiao-io/
 providerRegistry?: DevToolsProviderRegistry;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L151)
+Defined in: [packages/rx-devtools/src/connector-types.ts:151](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L151)
 
 整份 provider registry 的注入口：给定时**整体替换**连接器的自动装配。
 
@@ -85,7 +85,7 @@ registry 不需要 `dispose`（[DevToolsProviderRegistry](/api/rx-devtools/inter
 runtime?: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L125)
+Defined in: [packages/rx-devtools/src/connector-types.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L125)
 
 descriptor 显示用 runtime；缺省 `browser`。
 
@@ -102,6 +102,6 @@ descriptor 显示用 runtime；缺省 `browser`。
 settings?: DevToolsProvider;
 ```
 
-Defined in: [rx-devtools/src/connector-types.ts:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-types.ts#L117)
+Defined in: [packages/rx-devtools/src/connector-types.ts:117](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-types.ts#L117)
 
 `settings` 领域 provider；缺省为浏览器 settings（`kind: opfs`）。

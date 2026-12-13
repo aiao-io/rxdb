@@ -4,7 +4,7 @@
 function normalizeKVSchemaEntryType(type): 'string' | 'number' | 'boolean' | 'date' | 'integer' | undefined;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:47
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:54
 
 将实体属性类型归一化为 keyValue Schema 值类型
 

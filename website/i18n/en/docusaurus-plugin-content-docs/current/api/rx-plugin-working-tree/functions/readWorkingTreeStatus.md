@@ -4,7 +4,7 @@
 function readWorkingTreeStatus(executor): Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:183](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/status.ts#L183)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/status.ts:183](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/status.ts#L183)
 
 读当前分支的工作树摘要（FR-004）。
 
@@ -30,7 +30,7 @@ AmbiguousActiveBranchError 有多行 active 分支时
 
 ## Throws
 
-RxDBError ref 行或工作树状态行缺失时
+AiaoRxError ref 行或工作树状态行缺失时
 
 ## Remarks
 

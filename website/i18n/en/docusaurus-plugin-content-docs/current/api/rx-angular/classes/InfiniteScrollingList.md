@@ -4,7 +4,7 @@ sidebar_label: 'InfiniteScrollingList⟨T⟩'
 
 # InfiniteScrollingList`<T>`
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L99)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L99)
 
 基于游标分页的无限滚动列表。
 
@@ -31,19 +31,19 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:99](https://github.com/aiao
 
 ```ts
 new InfiniteScrollingList<T>(
-   rxdb,
+   rx,
    EntityType,
    options
 ): InfiniteScrollingList<T>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L138)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L138)
 
 #### Parameters
 
 | Parameter    | Type                                                                                        | Description                                                        |
 | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md)                                                           | RxDB 实例                                                          |
+| `rx`         | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                                       | AiaoRx 实例                                                        |
 | `EntityType` | `T`                                                                                         | 实体构造器                                                         |
 | `options`    | [`InfiniteScrollOptions`](/api/rx-angular/type-aliases/InfiniteScrollOptions.md)&lt;`T`&gt; | 游标分页选项；传函数时为响应式读取器，选项变化会自动重置并重新加载 |
 
@@ -59,7 +59,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:138](https://github.com/aia
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:119](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L119)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:119](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L119)
 
 最近一次加载错误；下一次成功加载会清空它。
 
@@ -71,7 +71,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:119](https://github.com/aia
 readonly hasMore: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L123)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L123)
 
 是否仍可能存在下一页；某页返回不足 `limit` 条即置 `false`。
 
@@ -83,7 +83,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:123](https://github.com/aia
 readonly hasValue: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L127)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L127)
 
 是否已有任何数据（与 [isEmpty](#isempty) 不同，不考虑加载/错误态）。
 
@@ -95,7 +95,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:127](https://github.com/aia
 readonly isEmpty: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L129)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:129](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L129)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:129](https://github.com/aia
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L121)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L121)
 
 当前是否正在加载新页面。
 
@@ -117,7 +117,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:121](https://github.com/aia
 readonly value: Signal<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:125](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L125)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:125](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L125)
 
 已加载页面按顺序合并后的实体。
 
@@ -129,7 +129,7 @@ Defined in: [rx-angular/src/InfiniteScrollingList.ts:125](https://github.com/aia
 loadMore(): void;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L173)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:173](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L173)
 
 加载下一页。
 
@@ -155,7 +155,7 @@ trigger 从未再变却一路翻到底。隔离后只有调用方自己声明的
 refresh(): void;
 ```
 
-Defined in: [rx-angular/src/InfiniteScrollingList.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/InfiniteScrollingList.ts#L200)
+Defined in: [packages/rx-angular/src/InfiniteScrollingList.ts:200](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/InfiniteScrollingList.ts#L200)
 
 丢弃全部已加载页面并从第一页重新加载。
 

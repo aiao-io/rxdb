@@ -4,7 +4,7 @@
 function isWorkingTreeDiffEmpty(diff): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:283](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L283)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:297](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L297)
 
 `diff()` 的空：这一页没有可展示的改动。
 

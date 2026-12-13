@@ -16,7 +16,7 @@ import '@aiao/rx-plugin-board-vue/board-view.css';
 import { BoardShell } from '@aiao/rx-plugin-board-vue';
 import type { BoardShellOptions } from '@aiao/rx-plugin-board';
 
-const shellOptions: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm', seed: seedReleaseBoardDataset };
+const shellOptions: BoardShellOptions = { createAiaoRx, adapterName: 'sqlite-wasm', seed: seedReleaseBoardDataset };
 </script>
 
 <template>

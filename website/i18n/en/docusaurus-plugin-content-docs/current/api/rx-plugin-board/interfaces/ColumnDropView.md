@@ -1,6 +1,6 @@
 # ColumnDropView
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L132)
+Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:132](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L132)
 
 列头横向拖动的视图：列头矩形 + 板内完整列序。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:132](https://github.com/aiao
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:133](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L133)
+Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:133](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L133)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:133](https://github.com/aiao
 readonly rect: object;
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/drop-resolution.ts#L134)
+Defined in: [packages/rx-plugin-board/src/drop-resolution.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/drop-resolution.ts#L134)
 
 #### left
 

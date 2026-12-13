@@ -4,7 +4,7 @@
 function once<F>(func): F;
 ```
 
-Defined in: [utils/src/function/once.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/function/once.ts#L29)
+Defined in: [packages/utils/src/function/once.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/function/once.ts#L29)
 
 创建一个只执行一次的函数，后续调用将返回第一次执行的结果
 适用于初始化函数、资源加载等只需要执行一次的场景

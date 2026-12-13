@@ -4,7 +4,7 @@
 function unitFromGtUnitToCheck(metadata): string;
 ```
 
-Defined in: [rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts#L173)
+Defined in: [packages/rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts:173](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/backend/unit-lot-trigger-ddl.ts#L173)
 
 AC#4 的 `unit_from ≤ unit_to` 单行 CHECK 表达式文本（给主会话接入实体 checks 用）。
 

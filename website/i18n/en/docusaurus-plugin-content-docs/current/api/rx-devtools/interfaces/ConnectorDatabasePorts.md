@@ -1,6 +1,6 @@
 # ConnectorDatabasePorts
 
-Defined in: [rx-devtools/src/connector-providers.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-providers.ts#L141)
+Defined in: [packages/rx-devtools/src/connector-providers.ts:141](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-providers.ts#L141)
 
 `database` 领域的接入口；**三项缺一不可**。
 
@@ -22,9 +22,9 @@ Defined in: [rx-devtools/src/connector-providers.ts:141](https://github.com/aiao
 emitEvent: (eventType, data) => void;
 ```
 
-Defined in: [rx-devtools/src/connector-providers.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-providers.ts#L147)
+Defined in: [packages/rx-devtools/src/connector-providers.ts:147](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-providers.ts#L147)
 
-把一条已遮罩的 RxDB 事件推给对端；通常接 v2 端点的 `emitEvent`。
+把一条已遮罩的 AiaoRx 事件推给对端；通常接 v2 端点的 `emitEvent`。
 
 #### Parameters
 
@@ -39,28 +39,28 @@ Defined in: [rx-devtools/src/connector-providers.ts:147](https://github.com/aiao
 
 ---
 
+### getAiaoRx \{#getaiaorx\}
+
+```ts
+getAiaoRx: () => DevToolsAiaoRx | undefined;
+```
+
+Defined in: [packages/rx-devtools/src/connector-providers.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-providers.ts#L143)
+
+取当前 AiaoRx 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。
+
+#### Returns
+
+[`DevToolsAiaoRx`](/api/rx-devtools/type-aliases/DevToolsAiaoRx.md) \| `undefined`
+
+---
+
 ### getEntityMetadata \{#getentitymetadata\}
 
 ```ts
 getEntityMetadata: GetEntityMetadataFn;
 ```
 
-Defined in: [rx-devtools/src/connector-providers.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-providers.ts#L145)
+Defined in: [packages/rx-devtools/src/connector-providers.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/connector-providers.ts#L145)
 
 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。
-
----
-
-### getRxDB \{#getrxdb\}
-
-```ts
-getRxDB: () => DevToolsRxDB | undefined;
-```
-
-Defined in: [rx-devtools/src/connector-providers.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/connector-providers.ts#L143)
-
-取当前 RxDB 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。
-
-#### Returns
-
-[`DevToolsRxDB`](/api/rx-devtools/type-aliases/DevToolsRxDB.md) \| `undefined`

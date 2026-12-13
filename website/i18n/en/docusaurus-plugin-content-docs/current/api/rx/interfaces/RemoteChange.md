@@ -1,12 +1,12 @@
 # RemoteChange
 
-Defined in: [rx/src/system/system.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L27)
+Defined in: [packages/rx/src/system/system.interface.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L27)
 
 远程更改数据接口
 
 ## Extends
 
-- [`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md)
+- [`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md)
 
 ## Properties
 
@@ -16,11 +16,11 @@ Defined in: [rx/src/system/system.interface.ts:27](https://github.com/aiao-io/rx
 branchId?: string;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L11)
+Defined in: [packages/rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L11)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`branchId`](/api/rx/interfaces/IRxDBChange.md#branchid)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`branchId`](/api/rx/interfaces/IAiaoRxChange.md#branchid)
 
 ---
 
@@ -30,11 +30,11 @@ Defined in: [rx/src/system/system.interface.ts:11](https://github.com/aiao-io/rx
 clientId?: string;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L17)
+Defined in: [packages/rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L17)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`clientId`](/api/rx/interfaces/IRxDBChange.md#clientid)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`clientId`](/api/rx/interfaces/IAiaoRxChange.md#clientid)
 
 ---
 
@@ -44,13 +44,13 @@ Defined in: [rx/src/system/system.interface.ts:17](https://github.com/aiao-io/rx
 createdAt: Date;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L19)
+Defined in: [packages/rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L19)
 
 编辑时刻：变更在发起端写入本地的时刻。远端适配器推送时原样保留，`LWWConflictResolver` 比的就是它
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`createdAt`](/api/rx/interfaces/IRxDBChange.md#createdat)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`createdAt`](/api/rx/interfaces/IAiaoRxChange.md#createdat)
 
 ---
 
@@ -60,25 +60,25 @@ Defined in: [rx/src/system/system.interface.ts:19](https://github.com/aiao-io/rx
 entity: string;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L9)
+Defined in: [packages/rx/src/system/system.interface.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L9)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entity`](/api/rx/interfaces/IRxDBChange.md#entity)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`entity`](/api/rx/interfaces/IAiaoRxChange.md#entity)
 
 ---
 
 ### entityId \{#entityid\}
 
 ```ts
-entityId: RxDBEntityId;
+entityId: AiaoRxEntityId;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L10)
+Defined in: [packages/rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L10)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`entityId`](/api/rx/interfaces/IRxDBChange.md#entityid)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`entityId`](/api/rx/interfaces/IAiaoRxChange.md#entityid)
 
 ---
 
@@ -88,11 +88,11 @@ Defined in: [rx/src/system/system.interface.ts:10](https://github.com/aiao-io/rx
 id: number;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L28)
+Defined in: [packages/rx/src/system/system.interface.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L28)
 
 #### Overrides
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`id`](/api/rx/interfaces/IRxDBChange.md#id)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`id`](/api/rx/interfaces/IAiaoRxChange.md#id)
 
 ---
 
@@ -102,11 +102,11 @@ Defined in: [rx/src/system/system.interface.ts:28](https://github.com/aiao-io/rx
 inversePatch?: Record<string, unknown> | null;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L14)
+Defined in: [packages/rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L14)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`inversePatch`](/api/rx/interfaces/IRxDBChange.md#inversepatch)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`inversePatch`](/api/rx/interfaces/IAiaoRxChange.md#inversepatch)
 
 ---
 
@@ -116,11 +116,11 @@ Defined in: [rx/src/system/system.interface.ts:14](https://github.com/aiao-io/rx
 localId?: number | null;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L16)
+Defined in: [packages/rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L16)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`localId`](/api/rx/interfaces/IRxDBChange.md#localid)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`localId`](/api/rx/interfaces/IAiaoRxChange.md#localid)
 
 ---
 
@@ -130,11 +130,11 @@ Defined in: [rx/src/system/system.interface.ts:16](https://github.com/aiao-io/rx
 namespace: string;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L8)
+Defined in: [packages/rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L8)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`namespace`](/api/rx/interfaces/IRxDBChange.md#namespace)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`namespace`](/api/rx/interfaces/IAiaoRxChange.md#namespace)
 
 ---
 
@@ -144,11 +144,11 @@ Defined in: [rx/src/system/system.interface.ts:8](https://github.com/aiao-io/rx/
 patch?: Record<string, unknown> | null;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L13)
+Defined in: [packages/rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L13)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`patch`](/api/rx/interfaces/IRxDBChange.md#patch)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`patch`](/api/rx/interfaces/IAiaoRxChange.md#patch)
 
 ---
 
@@ -158,11 +158,11 @@ Defined in: [rx/src/system/system.interface.ts:13](https://github.com/aiao-io/rx
 transactionId?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L15)
+Defined in: [packages/rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L15)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`transactionId`](/api/rx/interfaces/IRxDBChange.md#transactionid)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`transactionId`](/api/rx/interfaces/IAiaoRxChange.md#transactionid)
 
 ---
 
@@ -172,11 +172,11 @@ Defined in: [rx/src/system/system.interface.ts:15](https://github.com/aiao-io/rx
 type: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L12)
+Defined in: [packages/rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L12)
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`type`](/api/rx/interfaces/IRxDBChange.md#type)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`type`](/api/rx/interfaces/IAiaoRxChange.md#type)
 
 ---
 
@@ -186,10 +186,10 @@ Defined in: [rx/src/system/system.interface.ts:12](https://github.com/aiao-io/rx
 updatedAt: Date;
 ```
 
-Defined in: [rx/src/system/system.interface.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system.interface.ts#L21)
+Defined in: [packages/rx/src/system/system.interface.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system.interface.ts#L21)
 
 最后写入时刻；远端日志里是推送时刻
 
 #### Inherited from
 
-[`IRxDBChange`](/api/rx/interfaces/IRxDBChange.md).[`updatedAt`](/api/rx/interfaces/IRxDBChange.md#updatedat)
+[`IAiaoRxChange`](/api/rx/interfaces/IAiaoRxChange.md).[`updatedAt`](/api/rx/interfaces/IAiaoRxChange.md#updatedat)

@@ -1,6 +1,6 @@
 # EntityManager
 
-Defined in: [rx/src/entity/entity-manager.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L90)
+Defined in: [packages/rx/src/entity/entity-manager.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L99)
 
 实体管理器
 
@@ -17,15 +17,15 @@ Defined in: [rx/src/entity/entity-manager.ts:90](https://github.com/aiao-io/rx/b
 
 ## Properties
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-readonly rxdb: RxDB;
+readonly rx: AiaoRx;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L127)
+Defined in: [packages/rx/src/entity/entity-manager.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L136)
 
-RxDB实例，提供数据库访问和事件分发
+AiaoRx实例，提供数据库访问和事件分发
 
 ## Methods
 
@@ -35,7 +35,7 @@ RxDB实例，提供数据库访问和事件分发
 addEntityCache<T>(entity): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:390](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L390)
+Defined in: [packages/rx/src/entity/entity-manager.ts:401](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L401)
 
 添加实体到缓存
 将实体实例添加到对应类型的缓存映射中
@@ -71,7 +71,7 @@ Defined in: [rx/src/entity/entity-manager.ts:390](https://github.com/aiao-io/rx/
 cleanAllCache(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L264)
+Defined in: [packages/rx/src/entity/entity-manager.ts:275](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L275)
 
 清理所有缓存
 
@@ -89,10 +89,10 @@ Defined in: [rx/src/entity/entity-manager.ts:264](https://github.com/aiao-io/rx/
 ### create() \{#create\}
 
 ```ts
-create<T>(data): Promise<InstanceType<T>>;
+create<T>(data, preconditions?): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:594](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L594)
+Defined in: [packages/rx/src/entity/entity-manager.ts:629](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L629)
 
 创建实体
 在数据库中创建新实体，并分发相关事件
@@ -105,9 +105,10 @@ Defined in: [rx/src/entity/entity-manager.ts:594](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type                      | Description      |
-| --------- | ------------------------- | ---------------- |
-| `data`    | `InstanceType`&lt;`T`&gt; | 要创建的实体实例 |
+| Parameter        | Type                                                                                   | Description                                    |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `data`           | `InstanceType`&lt;`T`&gt;                                                              | 要创建的实体实例                               |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时与今天逐字节一致 |
 
 #### Returns
 
@@ -131,7 +132,7 @@ createEntityRef<T>(
 ): EntityInstanceType<T>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:327](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L327)
+Defined in: [packages/rx/src/entity/entity-manager.ts:338](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L338)
 
 创建实体引用
 根据提供的数据创建或获取实体实例，并设置其状态
@@ -165,7 +166,7 @@ Defined in: [rx/src/entity/entity-manager.ts:327](https://github.com/aiao-io/rx/
 destroy(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:291](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L291)
+Defined in: [packages/rx/src/entity/entity-manager.ts:302](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L302)
 
 销毁管理器并解除实体类绑定
 
@@ -177,7 +178,7 @@ Defined in: [rx/src/entity/entity-manager.ts:291](https://github.com/aiao-io/rx/
 
 解绑放在 finally：即便 [EntityManager.cleanAllCache](#cleanallcache) 因某个仓储销毁失败而抛错，
 实体类也必须解除与本管理器的绑定，否则下一个复用同一实体类的数据库会被
-「registered with multiple RxDB instances」误挡。原始错误在解绑完成后原样重新抛出。
+「registered with multiple AiaoRx instances」误挡。原始错误在解绑完成后原样重新抛出。
 
 解绑对象是 `init()` 时实际绑定的实体类，而不是此刻的 `config.entities`：
 插件在作用域释放时摘掉的实体同样要解绑，否则实体类会永久绑在已拆掉的实例上。
@@ -192,7 +193,7 @@ getEntityRef<T>(EntityType, id):
   | undefined;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:357](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L357)
+Defined in: [packages/rx/src/entity/entity-manager.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L368)
 
 获取实体引用
 从缓存中获取指定ID的实体实例
@@ -225,7 +226,7 @@ Defined in: [rx/src/entity/entity-manager.ts:357](https://github.com/aiao-io/rx/
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:697](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L697)
+Defined in: [packages/rx/src/entity/entity-manager.ts:739](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L739)
 
 获取实体仓库
 获取指定实体类型的仓库实例
@@ -257,7 +258,7 @@ Defined in: [rx/src/entity/entity-manager.ts:697](https://github.com/aiao-io/rx/
 hasEntityRef<T>(EntityType, id): boolean;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:373](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L373)
+Defined in: [packages/rx/src/entity/entity-manager.ts:384](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L384)
 
 检查实体是否在缓存中
 判断指定ID的实体是否已在缓存中初始化
@@ -289,7 +290,7 @@ Defined in: [rx/src/entity/entity-manager.ts:373](https://github.com/aiao-io/rx/
 init(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L131)
+Defined in: [packages/rx/src/entity/entity-manager.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L140)
 
 #### Returns
 
@@ -303,7 +304,7 @@ Defined in: [rx/src/entity/entity-manager.ts:131](https://github.com/aiao-io/rx/
 instantiate<T>(EntityType, initData?): InstanceType<T>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:309](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L309)
+Defined in: [packages/rx/src/entity/entity-manager.ts:320](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L320)
 
 在当前数据库上下文中构造实体。
 多个数据库共用一个 Entity class 时，直接 `new Entity()` 无法判断目标数据库，
@@ -331,10 +332,10 @@ Defined in: [rx/src/entity/entity-manager.ts:309](https://github.com/aiao-io/rx/
 ### mutations() \{#mutations\}
 
 ```ts
-mutations<T>(options): Promise<InstanceType<T>[]>;
+mutations<T>(options, preconditions?): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L512)
+Defined in: [packages/rx/src/entity/entity-manager.ts:535](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L535)
 
 批量修改实体（创建/更新/删除）
 
@@ -346,9 +347,10 @@ Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description  |
-| --------- | ----------------------------------------------------------------------- | ------------ |
-| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量修改选项 |
+| Parameter        | Type                                                                                   | Description                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `options`        | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`T`&gt;            | 批量修改选项                                                                                                          |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时写路径与今天逐字节一致。给了就在本地主适配器的一个事务里 先核对、再判定规则、再整批写入 |
 
 #### Returns
 
@@ -356,7 +358,7 @@ Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例；一条都不写
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例；一条都不写
 
 #### Throws
 
@@ -371,6 +373,14 @@ Defined in: [rx/src/entity/entity-manager.ts:512](https://github.com/aiao-io/rx/
 
 [WorktreeTableSetMismatchError](/api/rx/classes/WorktreeTableSetMismatchError.md) 批内有实体不是在本实例此刻挂的那套表上建出、读出的；一条都不写
 
+#### Throws
+
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 带了前置条件而批次的主端不是本地版本化存储，或这个库没有启用提交能力；一条都不写
+
+#### Throws
+
+带了前置条件时：预期分支不符，或批内有记录的基线已变（错误列出全部不符的条目），由能力插件抛出；一条都不写
+
 ---
 
 ### notifyExternalUpdate() \{#notifyexternalupdate\}
@@ -383,7 +393,7 @@ notifyExternalUpdate<T>(
 ): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L660)
+Defined in: [packages/rx/src/entity/entity-manager.ts:702](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L702)
 
 通知外部更新
 当通过 rawQuery 等方式绕过 ORM 直接修改数据库后，
@@ -409,7 +419,7 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 
 #### Throws
 
-[RxDBReadOnlyError](/api/rx/classes/RxDBReadOnlyError.md) 只读实例（同步抛出，一个事件都不派发）
+[AiaoRxReadOnlyError](/api/rx/classes/AiaoRxReadOnlyError.md) 只读实例（同步抛出，一个事件都不派发）
 
 #### Throws
 
@@ -426,11 +436,11 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 再把结果送进门禁，等于核心侧留着半句捕获语义；捕获规则随插件走之后，那半句就成了第二份真相。
 现在交出去的只有实体身份与还没被调用的派发体。
 
-取钩子走 [RxDB.workingTreeCaptureHook](/api/rx/classes/RxDB.md#workingtreecapturehook) 而不是 `localAdapterSync`：后者在「没配本地
+取钩子走 [AiaoRx.workingTreeCaptureHook](/api/rx/classes/AiaoRx.md#workingtreecapturehook) 而不是 `localAdapterSync`：后者在「没配本地
 适配器」与「还没连上」两种情形下抛错，而本方法今天在这两种库上都能调（它只派发事件）。
 给它们凭空加一个「未连接」异常，就违反了 FR-046 的零行为差异。
 
-**跨 tab 契约。** 这条事件也会经 `RxDBTabsGateway` 广播给别的 tab。广播前 `patch` 被拷成
+**跨 tab 契约。** 这条事件也会经 `AiaoRxTabsGateway` 广播给别的 tab。广播前 `patch` 被拷成
 只含普通字段的快照（本 tab 里的订阅者收到的仍是原 `patch`）：
 
 - 值是实体实例（或装着实体实例的数组）的关系属性**不随事件跨 tab** —— 实体实例是 Proxy，
@@ -448,7 +458,7 @@ Defined in: [rx/src/entity/entity-manager.ts:660](https://github.com/aiao-io/rx/
 reindexEntityCache<T>(entity, previousId): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L412)
+Defined in: [packages/rx/src/entity/entity-manager.ts:423](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L423)
 
 主键写入后重建身份缓存索引
 
@@ -460,10 +470,10 @@ Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter    | Type                                                                  | Description                                                        |
-| ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `entity`     | `InstanceType`&lt;`T`&gt;                                             | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
-| `previousId` | [`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md) \| `undefined` | 写入前的主键值；构造后首次赋值时为 `undefined`                     |
+| Parameter    | Type                                                                      | Description                                                        |
+| ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `entity`     | `InstanceType`&lt;`T`&gt;                                                 | 主键已经是新值的实体实例（须为代理实例，与缓存里存的是同一个引用） |
+| `previousId` | [`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md) \| `undefined` | 写入前的主键值；构造后首次赋值时为 `undefined`                     |
 
 #### Returns
 
@@ -473,7 +483,7 @@ Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/
 
 由 `createEntityProxy` 的 `set` 拦截调用，覆盖两种情形：
 
-- **构造后才有身份**（主键无默认值，如 `RxDBBranch.id`）：此时旧槽不存在，只需登记新槽。
+- **构造后才有身份**（主键无默认值，如 `AiaoRxBranch.id`）：此时旧槽不存在，只需登记新槽。
   不补这一步，调用方手上的实例永远进不了身份缓存，后续 hydrate 会另造一个实例去更新，
   两个对象各持一份状态（RXD-070）。
 - **主键改名**：旧槽必须清掉，否则按旧 id 查出来的实体 `id` 已经是新值，
@@ -486,10 +496,10 @@ Defined in: [rx/src/entity/entity-manager.ts:412](https://github.com/aiao-io/rx/
 ### remove() \{#remove\}
 
 ```ts
-remove<T>(data): Promise<InstanceType<T>>;
+remove<T>(data, preconditions?): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:556](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L556)
+Defined in: [packages/rx/src/entity/entity-manager.ts:586](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L586)
 
 删除实体
 从数据库中删除实体，并分发相关事件
@@ -502,9 +512,10 @@ Defined in: [rx/src/entity/entity-manager.ts:556](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type                      | Description      |
-| --------- | ------------------------- | ---------------- |
-| `data`    | `InstanceType`&lt;`T`&gt; | 要删除的实体实例 |
+| Parameter        | Type                                                                                   | Description                                    |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `data`           | `InstanceType`&lt;`T`&gt;                                                              | 要删除的实体实例                               |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时与今天逐字节一致 |
 
 #### Returns
 
@@ -524,7 +535,7 @@ Defined in: [rx/src/entity/entity-manager.ts:556](https://github.com/aiao-io/rx/
 removeEntityCache<T>(entity): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:427](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L427)
+Defined in: [packages/rx/src/entity/entity-manager.ts:438](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L438)
 
 从缓存中删除实体
 将实体实例从缓存映射中移除
@@ -550,10 +561,10 @@ Defined in: [rx/src/entity/entity-manager.ts:427](https://github.com/aiao-io/rx/
 ### removeMany() \{#removemany\}
 
 ```ts
-removeMany<T>(entities): Promise<any[]>;
+removeMany<T>(entities, preconditions?): Promise<any[]>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:495](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L495)
+Defined in: [packages/rx/src/entity/entity-manager.ts:513](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L513)
 
 批量删除
 
@@ -565,13 +576,16 @@ Defined in: [rx/src/entity/entity-manager.ts:495](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter  | Type                        |
-| ---------- | --------------------------- |
-| `entities` | `InstanceType`&lt;`T`&gt;[] |
+| Parameter        | Type                                                                                   | Description                                                            |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `entities`       | `InstanceType`&lt;`T`&gt;[]                                                            | 要删除的实体                                                           |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）：整批一份预期分支、逐条基线；任一条不符整批不删 |
 
 #### Returns
 
 `Promise`&lt;`any`[]&gt;
+
+删除的实体
 
 ---
 
@@ -581,7 +595,7 @@ Defined in: [rx/src/entity/entity-manager.ts:495](https://github.com/aiao-io/rx/
 reset<T>(data): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:578](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L578)
+Defined in: [packages/rx/src/entity/entity-manager.ts:612](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L612)
 
 重置实体
 
@@ -617,7 +631,7 @@ Defined in: [rx/src/entity/entity-manager.ts:578](https://github.com/aiao-io/rx/
 resetForWorktreeTableSet(): void;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:249](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L249)
+Defined in: [packages/rx/src/entity/entity-manager.ts:260](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L260)
 
 本实例换挂表集之后（US-314 B1.4）：清掉实体身份缓存，让全部活查询重跑；仓储与订阅原样保留。
 
@@ -636,10 +650,10 @@ Defined in: [rx/src/entity/entity-manager.ts:249](https://github.com/aiao-io/rx/
 ### save() \{#save\}
 
 ```ts
-save<T>(entity): Promise<InstanceType<T>>;
+save<T>(entity, preconditions?): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:440](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L440)
+Defined in: [packages/rx/src/entity/entity-manager.ts:453](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L453)
 
 保存实体
 根据实体状态决定是创建新实体还是更新现有实体
@@ -653,9 +667,10 @@ Defined in: [rx/src/entity/entity-manager.ts:440](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type                      |
-| --------- | ------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt; |
+| Parameter        | Type                                                                                   | Description                                                        |
+| ---------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `entity`         | `InstanceType`&lt;`T`&gt;                                                              | -                                                                  |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）：预期分支与记录基线；不给时与今天逐字节一致 |
 
 #### Returns
 
@@ -663,15 +678,19 @@ Defined in: [rx/src/entity/entity-manager.ts:440](https://github.com/aiao-io/rx/
 
 保存后的实体实例
 
+#### Throws
+
+带了前置条件时：预期分支不符或记录基线已变，由能力插件抛出；一条都不写
+
 ---
 
 ### saveMany() \{#savemany\}
 
 ```ts
-saveMany<T>(entities): Promise<InstanceType<T>[]>;
+saveMany<T>(entities, preconditions?): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:475](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L475)
+Defined in: [packages/rx/src/entity/entity-manager.ts:492](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L492)
 
 批量保存
 
@@ -683,23 +702,26 @@ Defined in: [rx/src/entity/entity-manager.ts:475](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter  | Type                        |
-| ---------- | --------------------------- |
-| `entities` | `InstanceType`&lt;`T`&gt;[] |
+| Parameter        | Type                                                                                   | Description                                                            |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `entities`       | `InstanceType`&lt;`T`&gt;[]                                                            | 要保存的实体                                                           |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）：整批一份预期分支、逐条基线；任一条不符整批不写 |
 
 #### Returns
 
 `Promise`&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+
+写入后的实体
 
 ---
 
 ### update() \{#update\}
 
 ```ts
-update<T>(data): Promise<InstanceType<T>>;
+update<T>(data, preconditions?): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/entity/entity-manager.ts:615](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-manager.ts#L615)
+Defined in: [packages/rx/src/entity/entity-manager.ts:654](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-manager.ts#L654)
 
 更新实体
 在数据库中更新实体，只更新已修改的属性，并分发相关事件
@@ -712,9 +734,10 @@ Defined in: [rx/src/entity/entity-manager.ts:615](https://github.com/aiao-io/rx/
 
 #### Parameters
 
-| Parameter | Type                      | Description      |
-| --------- | ------------------------- | ---------------- |
-| `data`    | `InstanceType`&lt;`T`&gt; | 要更新的实体实例 |
+| Parameter        | Type                                                                                   | Description                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `data`           | `InstanceType`&lt;`T`&gt;                                                              | 要更新的实体实例                                                             |
+| `preconditions?` | [`WorkingTreeWritePreconditions`](/api/rx/interfaces/WorkingTreeWritePreconditions.md) | 写入前置条件（US-333）；不给时与今天逐字节一致。没有真实变更时不写，也不核对 |
 
 #### Returns
 

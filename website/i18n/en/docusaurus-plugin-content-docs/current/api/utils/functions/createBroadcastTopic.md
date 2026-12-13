@@ -4,7 +4,7 @@
 function createBroadcastTopic<T>(event): BroadcastTopic<T>;
 ```
 
-Defined in: [utils/src/@browser/broadcast-channel-pool.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/%40browser/broadcast-channel-pool.ts#L53)
+Defined in: [packages/utils/src/@browser/broadcast-channel-pool.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/@browser/broadcast-channel-pool.ts#L53)
 
 创建一个 BroadcastChannel 主题。
 
@@ -45,7 +45,7 @@ UTL-009：原实现按**频道名**在池里复用同一个原生 channel 实例
 另外两处一并修掉：
 
 - 原先最后一次退订会 `close()` 并删缓存，此后同 topic `emit()` **同步抛错**。
-  这不是假设性风险 —— `RxDBTabsGateway.init()` 的 `removeEventListener` 之所以必填，
+  这不是假设性风险 —— `AiaoRxTabsGateway.init()` 的 `removeEventListener` 之所以必填，
   注释写的理由正是「残留监听器在 topic 被回收后再 emit 会抛错并冒泡到保存路径」，
   **下游已经为它加过一道防御性耦合**。现在 emit 不再抛错。
 - channel 所有权不再绑在 observer 计数上，改为显式 `close()`。

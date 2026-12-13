@@ -1,0 +1,213 @@
+{
+  "baseline": "v0.0.28",
+  "entries": [
+    {
+      "id": "system.migration.table",
+      "level": "A",
+      "state": "compat-read",
+      "old": "rxdb_migration",
+      "target": "rx_migration",
+      "canonicalFiles": ["packages/rx/src/system/migration.ts"]
+    },
+    {
+      "id": "system.change.table",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb_change",
+      "target": "rx_change",
+      "canonicalFiles": ["packages/rx/src/system/change.ts"]
+    },
+    {
+      "id": "system.branch.table",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb_branch",
+      "target": "rx_branch",
+      "canonicalFiles": ["packages/rx/src/system/branch.ts"]
+    },
+    {
+      "id": "system.sync.table",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb_sync",
+      "target": "rx_sync",
+      "canonicalFiles": ["packages/rx/src/system/sync.ts"]
+    },
+    {
+      "id": "system.grant-state.table",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb_grant_state",
+      "target": "rx_grant_state",
+      "canonicalFiles": ["packages/rx/src/grants/grant-state.ts"]
+    },
+    {
+      "id": "system.entity.namespace",
+      "level": "A",
+      "state": "pending",
+      "old": "namespace: 'rxdb'",
+      "target": "namespace: 'rx'",
+      "canonicalFiles": [
+        "packages/rx/src/system/branch.ts",
+        "packages/rx-plugin-working-tree/src/commit/commit.entity.ts"
+      ]
+    },
+    {
+      "id": "system.entity-name.change",
+      "level": "A",
+      "state": "pending",
+      "old": "RxDBChange",
+      "target": "AiaoRxChange",
+      "canonicalFiles": ["packages/rx/src/system/change.ts"]
+    },
+    {
+      "id": "system.entity-name.branch",
+      "level": "A",
+      "state": "pending",
+      "old": "RxDBBranch",
+      "target": "AiaoRxBranch",
+      "canonicalFiles": ["packages/rx/src/system/branch.ts"]
+    },
+    {
+      "id": "system.entity-name.sync",
+      "level": "A",
+      "state": "pending",
+      "old": "RxDBSync",
+      "target": "AiaoRxSync",
+      "canonicalFiles": ["packages/rx/src/system/sync.ts"]
+    },
+    {
+      "id": "system.entity-name.migration",
+      "level": "A",
+      "state": "compat-read",
+      "old": "RxDBMigration",
+      "target": "AiaoRxMigration",
+      "canonicalFiles": ["packages/rx/src/system/migration.ts"]
+    },
+    {
+      "id": "system.watermark.schema",
+      "level": "D",
+      "state": "frozen",
+      "old": "__rxdb_system_schema__:",
+      "canonicalFiles": ["packages/rx/src/system/migration.ts"]
+    },
+    {
+      "id": "system.watermark.codec",
+      "level": "D",
+      "state": "frozen",
+      "old": "__rxdb_change_codec__:",
+      "canonicalFiles": ["packages/rx/src/system/migration.ts"]
+    },
+    {
+      "id": "system.watermark.capability",
+      "level": "C",
+      "state": "pending",
+      "old": "__rxdb_capability__:",
+      "target": "__rx_capability__:",
+      "canonicalFiles": ["packages/rx/src/system/capability-watermark.ts"]
+    },
+    {
+      "id": "system.watermark.identity",
+      "level": "C",
+      "state": "pending",
+      "old": "__rxdb_identity__:",
+      "target": "__rx_identity__:",
+      "canonicalFiles": ["packages/rx/src/system/identity-binding.ts"]
+    },
+    {
+      "id": "system.watermark.identity-claim",
+      "level": "C",
+      "state": "pending",
+      "old": "__rxdb_identity_claim__",
+      "target": "__rx_identity_claim__",
+      "canonicalFiles": ["packages/rx/src/system/identity-binding.ts"]
+    },
+    {
+      "id": "system.bootstrap-fingerprint",
+      "level": "C",
+      "state": "pending",
+      "old": "__rxdb_bootstrap__",
+      "target": "__rx_bootstrap__",
+      "canonicalFiles": ["packages/rx/src/system/bootstrap-fingerprint.ts"]
+    },
+    {
+      "id": "change.entity-id-prefix",
+      "level": "D",
+      "state": "frozen",
+      "old": "__rxdb_change_id__:",
+      "canonicalFiles": ["packages/rx/src/system/change-codec.ts"]
+    },
+    {
+      "id": "change.value-envelope",
+      "level": "D",
+      "state": "frozen",
+      "old": "$rxdbChangeValue",
+      "canonicalFiles": ["packages/rx/src/system/change-codec.ts"]
+    },
+    {
+      "id": "sqlite.restore-marker",
+      "level": "C",
+      "state": "pending",
+      "old": "rxdb$restore_in_progress",
+      "target": "rx$restore_in_progress",
+      "canonicalFiles": ["packages/rx-adapter-sqlite-core/src/backup/sqlite-backup-sql.ts"]
+    },
+    {
+      "id": "sqlite.storage-lock",
+      "level": "C",
+      "state": "pending",
+      "old": "rxdb-sqlite-storage:",
+      "target": "rx-sqlite-storage:",
+      "canonicalFiles": ["packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts"]
+    },
+    {
+      "id": "pglite.storage-lock",
+      "level": "C",
+      "state": "pending",
+      "old": "rxdb-pglite-storage:",
+      "target": "rx-pglite-storage:",
+      "canonicalFiles": ["packages/rx-adapter-pglite/src/backup/pglite-restore-lock.ts"]
+    },
+    {
+      "id": "keyring.table",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb_db_keyring",
+      "target": "rx_db_keyring",
+      "canonicalFiles": ["packages/rx-adapter-sqlite-core/src/keyring/sqlite-core-keyring-storage.ts"]
+    },
+    {
+      "id": "devtools.theme-key",
+      "level": "C",
+      "state": "pending",
+      "old": "rxdb-devtools-theme",
+      "target": "rx-devtools-theme",
+      "canonicalFiles": ["modules/rx-devtools-panel/src/services/theme.service.ts"]
+    },
+    {
+      "id": "desktop.database-directory",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb-data",
+      "target": "rx-data",
+      "canonicalFiles": ["aiao-desktop/apps/tauri/src-tauri/src/workspace.rs"]
+    },
+    {
+      "id": "desktop.files-directory",
+      "level": "A",
+      "state": "pending",
+      "old": "rxdb-files",
+      "target": "rx-files",
+      "canonicalFiles": ["aiao-desktop/apps/tauri/src-tauri/src/workspace.rs"]
+    },
+    {
+      "id": "desktop.tauri-command",
+      "level": "C",
+      "state": "pending",
+      "old": "rxdb_desktop_request",
+      "target": "rx_desktop_request",
+      "canonicalFiles": ["aiao-desktop/apps/tauri/src-tauri/src/main.rs"]
+    }
+  ],
+  "version": 1
+}

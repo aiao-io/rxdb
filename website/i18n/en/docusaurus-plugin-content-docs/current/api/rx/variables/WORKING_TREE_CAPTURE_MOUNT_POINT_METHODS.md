@@ -4,7 +4,7 @@
 const WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS: readonly (keyof RawWritePrimitives)[];
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L130)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:130](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-mount-points.ts#L130)
 
 被挂载的写原语名，按契约 §1 的表格顺序。
 

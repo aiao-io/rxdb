@@ -1,6 +1,6 @@
 # PGliteQueryable
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L26)
+Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L26)
 
 能执行只读查询的最小接口：PGlite 实例与 [IPGliteClient](/api/rx-adapter-pglite/interfaces/IPGliteClient.md) 都满足。
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:26](https://gi
 query<T>(query, params?): Promise<Results<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-backup-compat.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L27)
+Defined in: [packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/pglite-backup-compat.ts#L27)
 
 #### Type Parameters
 

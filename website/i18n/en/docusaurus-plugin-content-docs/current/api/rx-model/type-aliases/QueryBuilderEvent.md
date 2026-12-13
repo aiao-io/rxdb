@@ -20,7 +20,7 @@ type QueryBuilderEvent<T> =
     };
 ```
 
-Defined in: [rx-model/src/query-builder/services/headless.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/headless.ts#L29)
+Defined in: [packages/rx-model/src/query-builder/services/headless.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/headless.ts#L29)
 
 查询状态、字段元数据或校验结果的变更事件。
 

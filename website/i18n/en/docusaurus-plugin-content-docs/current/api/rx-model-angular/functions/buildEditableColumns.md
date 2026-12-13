@@ -4,7 +4,7 @@
 function buildEditableColumns(source, options?): ColumnDefine[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:64
+Defined in: packages/rx-model/dist/entity-table/columns/build-editable-columns.d.ts:71
 
 根据 EntityMetadata 构建可编辑的 VTable 列定义
 

@@ -4,7 +4,7 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:180](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-angular/src/use-working-tree.ts#L180)
+Defined in: [packages/rx-plugin-working-tree-angular/src/use-working-tree.ts:201](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree-angular/src/use-working-tree.ts#L201)
 
 读写当前数据库的工作树。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree-angular/src/use-working-tree.ts:180](https:/
 
 ## Throws
 
-没有 `provideRxDB`、数据库尚未就绪，或创建失败时抛错（与 `useRxDB` 同语义）
+没有 `provideAiaoRx`、数据库尚未就绪，或创建失败时抛错（与 `useAiaoRx` 同语义）
 
 ## Example
 
@@ -52,10 +52,10 @@ export class CommitBar {
 
 ## Remarks
 
-**必须在 Angular 注入上下文中调用** —— 它经 `useRxDB()` 取库。十四格状态挂在本次调用
+**必须在 Angular 注入上下文中调用** —— 它经 `useAiaoRx()` 取库。十六格状态挂在本次调用
 自己的 signal 上，没有跨组件共享的单例缓存。
 
-**创建入口本身一次 IO 都不发**：十四格初值全是 `idle`，只有真的调了方法才会去读库。
+**创建入口本身一次 IO 都不发**：十六格初值全是 `idle`，只有真的调了方法才会去读库。
 挂上就查会让每个只想拿到 `commit()` 的组件在挂载时白发一轮查询。
 
 **没有变更流**：状态只在经本入口发出的命令之后更新。别的标签页写进来的改动、

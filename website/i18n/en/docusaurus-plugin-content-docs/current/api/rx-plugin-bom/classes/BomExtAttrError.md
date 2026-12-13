@@ -1,6 +1,6 @@
 # BomExtAttrError
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L33)
+Defined in: [packages/rx-plugin-bom/src/resolve/ext-attr.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L33)
 
 扩展属性违约（US-519）：非法 JSON、越界 / 枚举 / 必填 / 类型违约、非法过滤值。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:33](https://github.com/aiao-i
 new BomExtAttrError(subject, detail): BomExtAttrError;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L34)
+Defined in: [packages/rx-plugin-bom/src/resolve/ext-attr.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L34)
 
 #### Parameters
 
@@ -55,7 +55,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L37)
+Defined in: [packages/rx-plugin-bom/src/resolve/ext-attr.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L37)
 
 ---
 
@@ -107,7 +107,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L36)
+Defined in: [packages/rx-plugin-bom/src/resolve/ext-attr.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L36)
 
 违约点：属性 code 或键路径。
 

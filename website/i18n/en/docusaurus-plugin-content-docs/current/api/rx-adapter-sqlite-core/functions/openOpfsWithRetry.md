@@ -4,7 +4,7 @@
 function openOpfsWithRetry<T>(open, options): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/opfs-open-retry.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L61)
+Defined in: [packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/opfs-open-retry.ts#L61)
 
 打开 OPFS 库；打开失败码为 `SQLITE_CANTOPEN`、或新建 VFS 时撞上没关的临时句柄时，按退避序列重试。
 VFS 已等待超时时，先探测句柄是否释放，确认后最多重新打开一次。
@@ -30,4 +30,4 @@ VFS 已等待超时时，先探测句柄是否释放，确认后最多重新打�
 
 ## Throws
 
-[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 重试用尽、句柄仍被占用时，或探针自己失败、判不出占用时；最后一次的打开错误挂在 `cause` 上
+[AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteError.md) 重试用尽、句柄仍被占用时，或探针自己失败、判不出占用时；最后一次的打开错误挂在 `cause` 上

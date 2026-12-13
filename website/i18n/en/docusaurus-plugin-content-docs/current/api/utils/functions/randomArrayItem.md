@@ -4,7 +4,7 @@
 function randomArrayItem<T>(array): T | undefined;
 ```
 
-Defined in: [utils/src/random/randomArrayItem.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/random/randomArrayItem.ts#L7)
+Defined in: [packages/utils/src/random/randomArrayItem.ts:7](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/random/randomArrayItem.ts#L7)
 
 从数组中随机选择一个元素。
 

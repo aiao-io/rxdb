@@ -4,9 +4,9 @@
 function TreeSelect(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:117](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L117)
+Defined in: [packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L136)
 
-树形下拉选择组件：Popover API + 过滤 + 展开/折叠 + 键盘导航。
+可搜索的关系字段选择器。
 
 ## Parameters
 

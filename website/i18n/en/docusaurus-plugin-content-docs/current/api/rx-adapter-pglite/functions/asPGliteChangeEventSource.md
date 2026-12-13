@@ -4,7 +4,7 @@
 function asPGliteChangeEventSource(client): PGliteChangeEventSource | undefined;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:365](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/PGliteClient.ts#L365)
+Defined in: [packages/rx-adapter-pglite/src/PGliteClient.ts:370](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/PGliteClient.ts#L370)
 
 把客户端窄化为变更事件源；不具备该能力时返回 `undefined`。
 

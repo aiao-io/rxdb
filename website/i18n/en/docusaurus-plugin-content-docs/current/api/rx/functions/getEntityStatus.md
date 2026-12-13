@@ -4,7 +4,7 @@
 function getEntityStatus<T>(target): EntityStatus<T>;
 ```
 
-Defined in: [rx/src/rx-utils.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-utils.ts#L99)
+Defined in: [packages/rx/src/rx-utils.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-utils.ts#L99)
 
 获取实体状态。
 
@@ -28,13 +28,13 @@ Defined in: [rx/src/rx-utils.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0
 
 ## Throws
 
-RxDBError 当 `target` 不是已挂载的实体实例时
+AiaoRxError 当 `target` 不是已挂载的实体实例时
 
 ## Remarks
 
 旧实现是 `target && target[STATUS]`：`target` 为假值时返回的是 **`target` 自己**
 （`null` / `undefined` / `0` / `''`），却声明成 `EntityStatus<T>`。
-需要「探测」语义的只有 [isRxDBEntity](/api/rx/functions/isRxDBEntity.md)，它现在自己直接读槽位，
+需要「探测」语义的只有 [isAiaoRxEntity](/api/rx/functions/isAiaoRxEntity.md)，它现在自己直接读槽位，
 所以这里可以老老实实 fail-fast。
 
 形参写 `object` 而不是实例类型：`T` 从形参根本推不出来（实例类型是条件类型，

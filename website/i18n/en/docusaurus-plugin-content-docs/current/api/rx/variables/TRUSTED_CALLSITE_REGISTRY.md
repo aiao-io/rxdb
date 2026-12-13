@@ -4,9 +4,9 @@
 const TRUSTED_CALLSITE_REGISTRY: readonly TrustedCallsite[];
 ```
 
-Defined in: [rx/src/trusted-write/trusted-write-intent.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-intent.ts#L171)
+Defined in: [packages/rx/src/trusted-write/trusted-write-intent.ts:218](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/trusted-write/trusted-write-intent.ts#L218)
 
-与真实代码核对过的 14 行受信调用点（整表核对日期 2026-09-16）
+与真实代码核对过的 17 行受信调用点（整表核对日期 2026-09-16）
 
 ## Remarks
 
@@ -32,6 +32,17 @@ history / sync 两个插件，键（文件基名 + 符号 + 意图）一个没�
 对齐到远端现状（远端有行就覆盖，远端无行就删除），走的是 `executor.mergeChanges(…, true)`。
 同样只核对了新增的这一行，表头日期照旧。
 
+2026-11-17 新增 #15 / #16（US-320）：discard 与 restore 改完逻辑工作树之后，在同一个事务里把业务表对齐成
+HEAD + 条目，各走一次 `executor.mergeChanges(…, false)`（触发器开着，理由见 [TrustedWriteIntent.working\_tree\_projection](/api/rx/variables/TrustedWriteIntent.md#working_tree_projection)）。
+只核对了新增的这两行，表头日期照旧。
+
+2026-11-17 新增 #17（US-319）：导入远端提交时，第一父链上新到的每个提交各走一次 `executor.mergeChanges(…, false)`，
+把它的 ChangeSet 叠到业务表上（理由见 [TrustedWriteIntent.remote\_commit\_import](/api/rx/variables/TrustedWriteIntent.md#remote_commit_import)）。只核对了新增的这一行，表头日期照旧。
+
+2026-11-18 只刷新了 #16 / #17 两行：两处声明在登记之后的改动里各自挪了位置（`restore-command.ts` 下移 20 行，
+`import-command.ts` 先上移 12 行、补上空 HEAD 的空分支判定后又下移 10 行），漂移都在容差之内、门禁没报，
+是评审逐行比对时发现的。其余行没有重新核对，表头日期照旧。
+
 2026-11-21 新增 #13 / #14：分桶拉取的实体应用与过期分桶清理分别在 `bucketed-pull.ts` 与
 `bucketed-scope-cleanup.ts` 内调用 `executor.mergeChanges(…, true)`，登记实际发起写入的函数。
 
@@ -45,3 +56,7 @@ history / sync 两个插件，键（文件基名 + 符号 + 意图）一个没�
 2026-11-27 晚（分支深度评审之后）又刷新了 #2 / #4 / #8 / #9 / #10 / #11：都还在容差之内，但与 epic-006 那张表
 一起停在了旧行号上，#4 是本分支改 `undo-redo-apply.ts` 带的，#8 是外键成环拉取的修复带的。调用点与键都没变，
 只核对了这六行，表头日期照旧。
+
+2026-12-01 #1 的键改了：切换重来循环抽出 `#switch_with_fresh_actions` / `#switch_once` 后，声明随调用点
+移进 `#switch_once`（原来由 plan 上的闭包间接声明，漂移门禁在词法层看不见）。登记键取实际发起写的函数，
+符号由 `switchBranch` 改为 `#switch_once`，存档行号随之刷新。epic-006 那张表同改。

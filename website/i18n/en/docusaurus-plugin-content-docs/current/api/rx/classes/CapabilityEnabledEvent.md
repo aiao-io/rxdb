@@ -1,6 +1,6 @@
 # CapabilityEnabledEvent
 
-Defined in: [rx/src/rx-events.ts:661](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L661)
+Defined in: [packages/rx/src/rx-events.ts:661](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L661)
 
 能力启用事件（FR-037）。
 
@@ -17,13 +17,13 @@ Defined in: [rx/src/rx-events.ts:661](https://github.com/aiao-io/rx/blob/3fcb13b
 new CapabilityEnabledEvent(capability): CapabilityEnabledEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L664)
+Defined in: [packages/rx/src/rx-events.ts:664](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L664)
 
 #### Parameters
 
-| Parameter    | Type     | Description                                         |
-| ------------ | -------- | --------------------------------------------------- |
-| `capability` | `string` | 能力名，与 `RxDBSystemContribution.capability` 同值 |
+| Parameter    | Type     | Description                                           |
+| ------------ | -------- | ----------------------------------------------------- |
+| `capability` | `string` | 能力名，与 `AiaoRxSystemContribution.capability` 同值 |
 
 #### Returns
 
@@ -37,9 +37,9 @@ Defined in: [rx/src/rx-events.ts:664](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly capability: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L666)
+Defined in: [packages/rx/src/rx-events.ts:666](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L666)
 
-能力名，与 `RxDBSystemContribution.capability` 同值
+能力名，与 `AiaoRxSystemContribution.capability` 同值
 
 ---
 
@@ -49,4 +49,4 @@ Defined in: [rx/src/rx-events.ts:666](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly type: "CAPABILITY_ENABLED" = CAPABILITY_ENABLED_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:662](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L662)
+Defined in: [packages/rx/src/rx-events.ts:662](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L662)

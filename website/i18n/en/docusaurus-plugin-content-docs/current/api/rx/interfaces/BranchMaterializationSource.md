@@ -1,6 +1,6 @@
 # BranchMaterializationSource
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:111](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L111)
 
 远端快照来源：工作树物化流水线与业务数据之间的唯一接缝。
 
@@ -11,7 +11,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://
 工作树不认识）、**物化之后同步水位落在哪**。除此之外的一切——页序、指纹复核、续用判定、
 屏障里的写入与切换——都在工作树里，来源方碰不到。
 
-由官方同步插件在装配时经 [RxDB.branchMaterializationSource](/api/rx/classes/RxDB.md#branchmaterializationsource) 登记，一条连接**至多一个**：
+由官方同步插件在装配时经 [AiaoRx.branchMaterializationSource](/api/rx/classes/AiaoRx.md#branchmaterializationsource) 登记，一条连接**至多一个**：
 两个来源意味着同一条分支可以被两份互不相识的快照各物化一次，而第二次看到的现场
 已经是第一次的结果。
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:111](https://
 freezeIntent(targetBranchId): Promise<BranchMaterializationIntent>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L121)
 
 冻结这次物化的意图。
 
@@ -51,7 +51,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:121](https://
 pages(request): AsyncIterable<BranchMaterializationPagePayload>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L136)
 
 按页交出这份快照。
 
@@ -83,7 +83,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:136](https://
 projectPage(context): Promise<SwitchVersionActions<EntityType>>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L160)
 
 把一页快照投影成本地写操作。
 
@@ -112,7 +112,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:160](https://
 resolveIntentDrift(context): Promise<string | undefined>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L148)
 
 判定冻结之后本地的同步配置是否已经漂移。
 
@@ -141,7 +141,7 @@ Defined in: [rx/src/sync-contract/branch-materialization-source.ts:148](https://
 settle(context): Promise<void>;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
+Defined in: [packages/rx/src/sync-contract/branch-materialization-source.ts:171](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/branch-materialization-source.ts#L171)
 
 在屏障里结算来源方自己的状态（例如目标分支的同步水位）。
 

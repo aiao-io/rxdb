@@ -1,6 +1,6 @@
 # CommitEncryptedAtRestError
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L142)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L142)
 
 一个加密列的值没有以落库形态进入 commit（FR-038）。
 
@@ -18,7 +18,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:142](https://gith
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -36,7 +36,7 @@ new CommitEncryptedAtRestError(
 ): CommitEncryptedAtRestError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L152)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L152)
 
 只由本文件的 `assertColumnEncryptedAtRest` 在逐列扫描时构造。
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:152](https://gith
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -79,7 +79,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -89,7 +89,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly column: CommitPatchColumn;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L162)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L162)
 
 命中处所在的列
 
@@ -101,7 +101,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:162](https://gith
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L156)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L156)
 
 目标实体名
 
@@ -113,7 +113,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:156](https://gith
 readonly entityId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:158](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L158)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:158](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L158)
 
 目标实体主键
 
@@ -129,7 +129,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -143,7 +143,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -153,7 +153,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L154)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L154)
 
 目标实体的命名空间
 
@@ -165,7 +165,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:154](https://gith
 readonly property: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L164)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L164)
 
 命中处的加密属性名
 
@@ -177,7 +177,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:164](https://gith
 readonly reason: CommitEncryptedAtRestReason;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L166)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:166](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L166)
 
 见 [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md)
 
@@ -193,7 +193,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -203,7 +203,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly unitId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L160)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-codec.ts:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L160)
 
 命中处所属的变更单元
 
@@ -229,7 +229,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -298,7 +298,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -327,4 +327,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)

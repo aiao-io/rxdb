@@ -4,7 +4,7 @@
 function canonicalize(value): string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:346](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L346)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:346](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L346)
 
 与键序无关的 JSON 编码
 

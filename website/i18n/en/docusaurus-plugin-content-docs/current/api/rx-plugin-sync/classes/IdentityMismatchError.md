@@ -1,12 +1,12 @@
 # IdentityMismatchError
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:284](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L284)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:284](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L284)
 
 本地库绑定的身份与当前会话的身份对不上
 
 ## Remarks
 
-是核心 `RxDBIdentityMismatchError`（`source: 'database'`）的子类：库绑定在声明的身份上时，
+是核心 `AiaoRxIdentityMismatchError`（`source: 'database'`）的子类：库绑定在声明的身份上时，
 会话对不上由核心先拦下、抛核心的类；没有声明身份时由本插件按第一次同步时的会话绑定，对不上抛这个子类。
 第一次按会话绑定时库已由核心绑定给别的身份（曾以别的身份声明打开），抛的同样是核心的类。
 应用按核心的类 catch 就能接住两种情况；需要区分 anon 与登录用户时读这里多出的两个种类字段。
@@ -14,7 +14,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:284](https://github.com/aiao-io/r
 
 ## Extends
 
-- [`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md)
+- [`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md)
 
 ## Constructors
 
@@ -29,7 +29,7 @@ new IdentityMismatchError(
 ): IdentityMismatchError;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L285)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L285)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/r
 
 #### Overrides
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`constructor`](/api/rx/classes/RxDBIdentityMismatchError.md#constructor)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`constructor`](/api/rx/classes/AiaoRxIdentityMismatchError.md#constructor)
 
 ## Properties
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:285](https://github.com/aiao-io/r
 readonly boundFingerprint: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:291](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L291)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:291](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L291)
 
 本地库绑定的身份指纹
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:291](https://github.com/aiao-io/r
 readonly boundIdentityKind: ScopedIdentityKind;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:287](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L287)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:287](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L287)
 
 本地库绑定的身份种类
 
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`cause`](/api/rx/classes/RxDBIdentityMismatchError.md#cause)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`cause`](/api/rx/classes/AiaoRxIdentityMismatchError.md#cause)
 
 ---
 
@@ -94,13 +94,13 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly clientKey: string;
 ```
 
-Defined in: packages/rx/dist/system/identity-binding.d.ts:105
+Defined in: packages/rx/dist/system/identity-binding.d.ts:110
 
 本客户端声明的身份键
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`clientKey`](/api/rx/classes/RxDBIdentityMismatchError.md#clientkey)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`clientKey`](/api/rx/classes/AiaoRxIdentityMismatchError.md#clientkey)
 
 ---
 
@@ -110,7 +110,7 @@ Defined in: packages/rx/dist/system/identity-binding.d.ts:105
 readonly currentFingerprint: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:293](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L293)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:293](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L293)
 
 当前会话的身份指纹
 
@@ -122,7 +122,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:293](https://github.com/aiao-io/r
 readonly currentIdentityKind: ScopedIdentityKind;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L289)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:289](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L289)
 
 当前会话的身份种类
 
@@ -134,13 +134,13 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:289](https://github.com/aiao-io/r
 readonly foundKeys: readonly string[];
 ```
 
-Defined in: packages/rx/dist/system/identity-binding.d.ts:107
+Defined in: packages/rx/dist/system/identity-binding.d.ts:112
 
 另一边的身份键：库里绑定的（可能不止一个），或远端会话报告的
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`foundKeys`](/api/rx/classes/RxDBIdentityMismatchError.md#foundkeys)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`foundKeys`](/api/rx/classes/AiaoRxIdentityMismatchError.md#foundkeys)
 
 ---
 
@@ -154,7 +154,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`message`](/api/rx/classes/RxDBIdentityMismatchError.md#message)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`message`](/api/rx/classes/AiaoRxIdentityMismatchError.md#message)
 
 ---
 
@@ -168,7 +168,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`name`](/api/rx/classes/RxDBIdentityMismatchError.md#name)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`name`](/api/rx/classes/AiaoRxIdentityMismatchError.md#name)
 
 ---
 
@@ -178,7 +178,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly scopes?: object;
 ```
 
-Defined in: packages/rx/dist/system/identity-binding.d.ts:112
+Defined in: packages/rx/dist/system/identity-binding.d.ts:117
 
 远端报告的 scope 与声明的不同时两边的原文：`client` 是本客户端声明的，`remote` 是远端适配器报告的。
 scope 相同（只有 subject 不同）或来源是 `database` 时没有
@@ -197,7 +197,7 @@ readonly remote: string;
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`scopes`](/api/rx/classes/RxDBIdentityMismatchError.md#scopes)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`scopes`](/api/rx/classes/AiaoRxIdentityMismatchError.md#scopes)
 
 ---
 
@@ -207,13 +207,13 @@ readonly remote: string;
 readonly source: "remote" | "database";
 ```
 
-Defined in: packages/rx/dist/system/identity-binding.d.ts:103
+Defined in: packages/rx/dist/system/identity-binding.d.ts:108
 
 在哪一处发现对不上
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`source`](/api/rx/classes/RxDBIdentityMismatchError.md#source)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`source`](/api/rx/classes/AiaoRxIdentityMismatchError.md#source)
 
 ---
 
@@ -227,7 +227,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`stack`](/api/rx/classes/RxDBIdentityMismatchError.md#stack)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`stack`](/api/rx/classes/AiaoRxIdentityMismatchError.md#stack)
 
 ---
 
@@ -251,7 +251,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`stackTraceLimit`](/api/rx/classes/RxDBIdentityMismatchError.md#stacktracelimit)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxIdentityMismatchError.md#stacktracelimit)
 
 ## Methods
 
@@ -320,7 +320,7 @@ a();
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`captureStackTrace`](/api/rx/classes/RxDBIdentityMismatchError.md#capturestacktrace)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxIdentityMismatchError.md#capturestacktrace)
 
 ---
 
@@ -349,4 +349,4 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBIdentityMismatchError`](/api/rx/classes/RxDBIdentityMismatchError.md).[`prepareStackTrace`](/api/rx/classes/RxDBIdentityMismatchError.md#preparestacktrace)
+[`AiaoRxIdentityMismatchError`](/api/rx/classes/AiaoRxIdentityMismatchError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxIdentityMismatchError.md#preparestacktrace)

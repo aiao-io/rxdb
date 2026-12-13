@@ -4,7 +4,7 @@
 const boardZhMessages: object;
 ```
 
-Defined in: [rx-plugin-board/src/i18n/messages.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/i18n/messages.ts#L13)
+Defined in: [packages/rx-plugin-board/src/i18n/messages.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/i18n/messages.ts#L13)
 
 看板简体中文文案目录；键集合是 [BoardMessageKey](/api/rx-plugin-board/type-aliases/BoardMessageKey.md) 的唯一来源。
 

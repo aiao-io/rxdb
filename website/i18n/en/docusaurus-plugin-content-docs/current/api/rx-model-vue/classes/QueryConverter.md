@@ -7,7 +7,7 @@ sidebar_label: 'QueryConverter⟨T⟩'
 Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:17
 
 Query 转换服务
-负责 QueryBuilder 状态与 RxDB Query 之间的双向转换
+负责 QueryBuilder 状态与 AiaoRx Query 之间的双向转换
 
 ## Type Parameters
 
@@ -37,21 +37,21 @@ Defined in: packages/rx-model/dist/query-builder/services/query-converter.servic
 
 ## Methods
 
-### fromRxDBQuery() \{#fromrxdbquery\}
+### fromAiaoRxQuery() \{#fromaiaorxquery\}
 
 ```ts
-fromRxDBQuery(query): QueryBuilderState<T>;
+fromAiaoRxQuery(query): QueryBuilderState<T>;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:49
 
-将 RxDB Query 转换为 QueryBuilder 状态
+将 AiaoRx Query 转换为 QueryBuilder 状态
 
 #### Parameters
 
-| Parameter | Type                                                                  | Description             |
-| --------- | --------------------------------------------------------------------- | ----------------------- |
-| `query`   | [`RuleGroup`](/api/rx-model-vue/type-aliases/RuleGroup.md)&lt;`T`&gt; | RxDB RuleGroup 查询对象 |
+| Parameter | Type                                                                  | Description               |
+| --------- | --------------------------------------------------------------------- | ------------------------- |
+| `query`   | [`RuleGroup`](/api/rx-model-vue/type-aliases/RuleGroup.md)&lt;`T`&gt; | AiaoRx RuleGroup 查询对象 |
 
 #### Returns
 
@@ -63,20 +63,20 @@ QueryBuilder 状态
 
 ```typescript
 const converter = new QueryConverter<User>();
-const state = converter.fromRxDBQuery(rxdbQuery);
+const state = converter.fromAiaoRxQuery(rxQuery);
 ```
 
 ---
 
-### toRxDBQuery() \{#torxdbquery\}
+### toAiaoRxQuery() \{#toaiaorxquery\}
 
 ```ts
-toRxDBQuery(state): RuleGroup<T>;
+toAiaoRxQuery(state): RuleGroup<T>;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/query-converter.service.d.ts:36
 
-将 QueryBuilder 状态转换为 RxDB Query
+将 QueryBuilder 状态转换为 AiaoRx Query
 
 #### Parameters
 
@@ -88,12 +88,12 @@ Defined in: packages/rx-model/dist/query-builder/services/query-converter.servic
 
 [`RuleGroup`](/api/rx-model-vue/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
-RxDB RuleGroup 查询对象
+AiaoRx RuleGroup 查询对象
 
 #### Example
 
 ```typescript
 const converter = new QueryConverter<User>();
-const query = converter.toRxDBQuery(queryBuilderState);
+const query = converter.toAiaoRxQuery(queryBuilderState);
 // `{ combinator: 'and', rules: [...] }`
 ```

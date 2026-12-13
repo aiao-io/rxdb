@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rx-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/use-sync-state.ts#L51)
+Defined in: [packages/rx-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/use-sync-state.ts#L51)
 
 读取当前数据库的同步状态。
 
@@ -17,7 +17,7 @@ Defined in: [rx-react/src/use-sync-state.ts:51](https://github.com/aiao-io/rx/bl
 ## Throws
 
 组件树中没有 Provider、Provider 没拿到 `db`、异步 source 尚未就绪时各抛一条
-不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useRxDB` 同语义）
+不同的文案；异步 source 创建失败时原样抛出创建异常（与 `useAiaoRx` 同语义）
 
 ## Example
 

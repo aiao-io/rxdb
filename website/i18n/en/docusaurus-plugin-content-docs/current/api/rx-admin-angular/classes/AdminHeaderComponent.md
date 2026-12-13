@@ -1,6 +1,6 @@
 # AdminHeaderComponent
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L28)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L39)
 
 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。
 
@@ -12,11 +12,25 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:28](https://github.
 new AdminHeaderComponent(): AdminHeaderComponent;
 ```
 
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L81)
+
 #### Returns
 
 `AdminHeaderComponent`
 
 ## Properties
+
+### alwaysToggleSidebar \{#alwaystogglesidebar\}
+
+```ts
+readonly alwaysToggleSidebar: InputSignal<boolean>;
+```
+
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L70)
+
+只要显示侧栏，就在顶栏保留开关（侧栏底部被扩展位替换时由布局传入）。
+
+---
 
 ### brandIcon \{#brandicon\}
 
@@ -24,7 +38,7 @@ new AdminHeaderComponent(): AdminHeaderComponent;
 readonly brandIcon: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L48)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L61)
 
 品牌图标模板。
 
@@ -36,7 +50,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.
 readonly end: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L54)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L67)
 
 顶栏部件区之后的扩展内容模板。
 
@@ -48,7 +62,21 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.
 protected readonly expanded: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L39)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L52)
+
+---
+
+### hiddenWidgets \{#hiddenwidgets\}
+
+```ts
+readonly hiddenWidgets: InputSignal<
+  | readonly WidgetKey[]
+  | undefined>;
+```
+
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L76)
+
+已移到其他区域的部件。
 
 ---
 
@@ -58,7 +86,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.
 protected readonly isDark: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L34)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:47](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L47)
 
 ---
 
@@ -68,7 +96,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L31)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L44)
 
 ---
 
@@ -78,7 +106,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.
 readonly menu: InputSignal<readonly MenuNode<LucideIconInput>[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L45)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L58)
 
 菜单树（顶部导航模式渲染为水平菜单）。
 
@@ -90,7 +118,19 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.
 protected readonly Menu: typeof LucideMenu = LucideMenu;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L42)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L55)
+
+---
+
+### menuToggle \{#menutoggle\}
+
+```ts
+readonly menuToggle: InputSignal<boolean | undefined>;
+```
+
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L73)
+
+显式控制菜单开关的显示（覆盖 [alwaysToggleSidebar](#alwaystogglesidebar) 的推导）；移动端始终显示。
 
 ---
 
@@ -100,7 +140,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.
 protected readonly mobile: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L35)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L48)
 
 ---
 
@@ -110,7 +150,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L33)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L46)
 
 ---
 
@@ -120,7 +160,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.
 protected readonly semiDark: Signal<string | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L36)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L49)
 
 ---
 
@@ -130,7 +170,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L29)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L42)
 
 ---
 
@@ -140,7 +180,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.
 readonly start: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L51)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L64)
 
 顶栏部件区之前的扩展内容模板。
 
@@ -152,7 +192,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L30)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L43)
 
 翻译外壳文案。
 
@@ -175,4 +215,18 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.
 protected readonly ui: Signal<ShellUiState>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/layout/header.component.ts#L32)
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L45)
+
+---
+
+### widgetSlot \{#widgetslot\}
+
+```ts
+readonly widgetSlot: InputSignal<
+  | HeaderWidgetTemplate
+  | undefined>;
+```
+
+Defined in: [packages/rx-admin-angular/src/layout/header.component.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/layout/header.component.ts#L79)
+
+渲染应用登记的自定义顶栏部件（`AdminShellOptions.widgets`）的模板，按偏好里的顺序夹在内置部件之间。

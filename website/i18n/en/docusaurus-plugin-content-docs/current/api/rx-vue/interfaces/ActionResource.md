@@ -4,7 +4,7 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rx-vue/src/use-action.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-action.ts#L11)
+Defined in: [packages/rx-vue/src/use-action.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-action.ts#L11)
 
 被包装后的异步操作。
 
@@ -23,7 +23,7 @@ Defined in: [rx-vue/src/use-action.ts:11](https://github.com/aiao-io/rx/blob/3fc
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rx-vue/src/use-action.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-action.ts#L21)
+Defined in: [packages/rx-vue/src/use-action.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-action.ts#L21)
 
 调用被包装的异步函数。
 
@@ -51,6 +51,6 @@ Defined in: [rx-vue/src/use-action.ts:21](https://github.com/aiao-io/rx/blob/3fc
 readonly isPending: ComputedRef<boolean>;
 ```
 
-Defined in: [rx-vue/src/use-action.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/use-action.ts#L13)
+Defined in: [packages/rx-vue/src/use-action.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/use-action.ts#L13)
 
 是否**还有**调用在途；按未完成调用计数，不是布尔标志。

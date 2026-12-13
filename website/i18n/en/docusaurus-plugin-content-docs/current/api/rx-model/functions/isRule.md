@@ -4,7 +4,7 @@
 function isRule<T>(item): item is QueryBuilderRule<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:215](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/query-builder-state.ts#L215)
+Defined in: [packages/rx-model/src/query-builder/models/query-builder-state.ts:215](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/query-builder-state.ts#L215)
 
 类型守卫：判断是否为规则
 

@@ -1,10 +1,10 @@
 # SyncProgress
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L19)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L19)
 
 同步进度信号
 
-中断的同步（`RxDBPartialSyncError`）与「跑完但什么都没做」的同步，
+中断的同步（`AiaoRxPartialSyncError`）与「跑完但什么都没做」的同步，
 光看 `pulled` / `applied` 这些计数区分不出来：
 
 - 只回填了自己推送变更的 `remoteId`、只推进了水位线的轮次，`applied` 也是 0，
@@ -28,7 +28,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:19](https://github
 historyInvalidated: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L32)
 
 是否有远端变更改写了本地实体数据
 
@@ -42,7 +42,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:32](https://github
 persistedProgress: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L25)
 
 是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 

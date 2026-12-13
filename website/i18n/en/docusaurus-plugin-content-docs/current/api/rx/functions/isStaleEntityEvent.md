@@ -1,10 +1,10 @@
 # isStaleEntityEvent()
 
 ```ts
-function isStaleEntityEvent<T>(rxdb, event): boolean;
+function isStaleEntityEvent<T>(rx, event): boolean;
 ```
 
-Defined in: [rx/src/query/stale-event.utils.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/stale-event.utils.ts#L62)
+Defined in: [packages/rx/src/query/stale-event.utils.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/stale-event.utils.ts#L62)
 
 判断一条实体变更事件相对实体缓存是否陈旧。
 
@@ -19,10 +19,10 @@ DELETE 事件的 `patch` 是 `null`，同样落到「无从判断 → 不拦」�
 
 ## Parameters
 
-| Parameter | Type                                                                                      | Description                               |
-| --------- | ----------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                                         | RxDB 实例，用于解析实体类型与读取实体缓存 |
-| `event`   | [`RxDBEntityLocalEventData`](/api/rx/type-aliases/RxDBEntityLocalEventData.md)&lt;`T`&gt; | 本地实体变更事件                          |
+| Parameter | Type                                                                                          | Description                                 |
+| --------- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `rx`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                                         | AiaoRx 实例，用于解析实体类型与读取实体缓存 |
+| `event`   | [`AiaoRxEntityLocalEventData`](/api/rx/type-aliases/AiaoRxEntityLocalEventData.md)&lt;`T`&gt; | 本地实体变更事件                            |
 
 ## Returns
 

@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderServiceOptions⟨T⟩'
 
 # QueryBuilderServiceOptions`<T>`
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L28)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L28)
 
 QueryBuilderService 选项
 
@@ -26,7 +26,7 @@ QueryBuilderService 选项
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L49)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L49)
 
 配置选项
 
@@ -38,7 +38,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:49](ht
 fields?: FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L44)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L44)
 
 字段元数据
 
@@ -50,7 +50,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:44](ht
 i18n?: ModelI18n;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L30)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L30)
 
 文案运行时。
 
@@ -62,9 +62,9 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:30](ht
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L39)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L39)
 
-初始 RxDB Query
+初始 AiaoRx Query
 
 ---
 
@@ -74,7 +74,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:39](ht
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L34)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L34)
 
 初始查询状态
 
@@ -86,7 +86,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:34](ht
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L54)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L54)
 
 自定义操作符注册表
 
@@ -98,7 +98,7 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:54](ht
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L64)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L64)
 
 自定义转换器
 
@@ -110,6 +110,6 @@ Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:64](ht
 validationService?: ValidationService;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-builder.service.ts#L59)
+Defined in: [packages/rx-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-builder.service.ts#L59)
 
 自定义校验服务

@@ -1,6 +1,6 @@
 # SwitchVersionSqlResult
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:101](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L101)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L101)
 
 版本切换生成的完整 SQL 结果：按删除/插入/更新三类分组。
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:101](http
 deletes: SwitchVersionSqlItem[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:102](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L102)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts:102](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L102)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:102](http
 inserts: SwitchVersionSqlItem[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:103](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L103)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts:103](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L103)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:103](http
 updates: SwitchVersionSqlItem[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch-result.utils.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L104)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/switch-result.utils.ts#L104)

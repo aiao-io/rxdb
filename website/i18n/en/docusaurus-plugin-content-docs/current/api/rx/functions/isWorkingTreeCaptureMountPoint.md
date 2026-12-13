@@ -4,7 +4,7 @@
 function isWorkingTreeCaptureMountPoint(signature): boolean;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:165](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/capture/capture-mount-points.ts#L165)
+Defined in: [packages/rx/src/capture/capture-mount-points.ts:165](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/capture/capture-mount-points.ts#L165)
 
 判定一个写原语签名是否为捕获挂载点
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:165](https://github.com/aiao
 
 ```ts
 isWorkingTreeCaptureMountPoint({
-  host: 'RxDBAdapterLocalBase',
+  host: 'AiaoRxAdapterLocalBase',
   method: 'mergeChanges',
   parameters: ['actions', 'localChanges', 'disableTriggers']
 }); // true —— 本地重载

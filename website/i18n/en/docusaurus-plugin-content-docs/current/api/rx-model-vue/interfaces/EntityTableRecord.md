@@ -1,6 +1,6 @@
 # EntityTableRecord
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:8
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:9
 
 通用实体表记录基础接口
 
@@ -23,7 +23,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:8
 _isAddRow?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:14
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:15
 
 新增模板行
 
@@ -35,7 +35,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:14
 _readonly?: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:12
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:13
 
 只读行（不可编辑、不可拖拽、不可删除）
 
@@ -47,7 +47,7 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:12
 children?: EntityTableRecord[];
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:16
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:17
 
 树结构子节点
 
@@ -59,6 +59,6 @@ Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:16
 hierarchyState?: "expand" | "collapse";
 ```
 
-Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:18
+Defined in: packages/rx-model/dist/entity-table/interfaces.d.ts:19
 
 VTable 树节点展开状态

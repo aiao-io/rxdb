@@ -1,6 +1,6 @@
 # ScopedSyncAdapter
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L52)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L52)
 
 按授权分区只读同步（US-033）需要远端适配器提供的协议
 
@@ -24,7 +24,7 @@ getBucketChangeCount(
 ): Promise<number>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L108)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:108](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L108)
 
 分区在游标之后的日志条数（US-233）
 
@@ -53,7 +53,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:108](https://github.com/aiao-io/r
 
 待拉数靠它：日志 id 是全库共用的序列，拿快照点减游标会把别的实体、别的区的变更都算进来。
 不按客户端标识排除自己推的：那个标识每次启动都换，刷新之后认不出上一次会话推的。调用方拿本地记下的
-远端 id（推送回执写的 `RxDBChange.remoteId`）按 `ids` 再问一次落在这个区的有几条，两次相减。
+远端 id（推送回执写的 `AiaoRxChange.remoteId`）按 `ids` 再问一次落在这个区的有几条，两次相减。
 
 ---
 
@@ -68,7 +68,7 @@ getBucketSnapshotPoint(
 ): Promise<number>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L85)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L85)
 
 分区在给定分支上的日志水位（最大日志 id）
 
@@ -97,7 +97,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:85](https://github.com/aiao-io/rx
 getCallerBuckets(): Promise<string[]>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L54)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L54)
 
 当前调用者可读的分区
 
@@ -113,7 +113,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:54](https://github.com/aiao-io/rx
 getEntitySyncInfo(namespace, entity): Promise<ScopedEntitySyncInfo>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L63)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L63)
 
 实体在远端的登记信息
 
@@ -138,7 +138,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:63](https://github.com/aiao-io/rx
 getEntitySyncInfos ? entities : Promise<ScopedEntitySyncInfo[]>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L74)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L74)
 
 一次问齐多个实体的登记信息（US-236），可选
 
@@ -174,7 +174,7 @@ pullBucketChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L147)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:147](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L147)
 
 拉分区在游标之后的增量日志
 
@@ -209,7 +209,7 @@ pullBucketSnapshot(
 ): Promise<Record<string, unknown>[]>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L127)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L127)
 
 读一页分区快照，按 id 升序
 

@@ -4,7 +4,7 @@ sidebar_label: 'FindTreeOptions⟨T, WhereType⟩'
 
 # FindTreeOptions`<T, WhereType>`
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L6)
+Defined in: [packages/rx-plugin-tree/src/repository/tree-repository.interface.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L6)
 
 树结构查询配置
 
@@ -25,7 +25,7 @@ entityId?:
   | null;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L10)
+Defined in: [packages/rx-plugin-tree/src/repository/tree-repository.interface.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L10)
 
 查询的根实体 ID
 
@@ -37,7 +37,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:10](http
 level?: number;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L41)
+Defined in: [packages/rx-plugin-tree/src/repository/tree-repository.interface.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L41)
 
 查询深度（层级数包含当前节点本身）
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](http
 
 #### Remarks
 
-不裁剪、不兜底：非负整数以外的值（负数、小数、`NaN`、字符串）一律抛 `RxDBError`。
+不裁剪、不兜底：非负整数以外的值（负数、小数、`NaN`、字符串）一律抛 `AiaoRxError`。
 `level` 是树查询里唯一被直接插值进递归 CTE 比较式的选项，悄悄改写它等于把注入
 变成一次静默的错误查询。插件的 `assertTreeLevel` 与各适配器复用核心的通用数值校验，
 绕过 Repository 直接调适配器时同样抛错。
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](http
 where?: WhereType;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L20)
+Defined in: [packages/rx-plugin-tree/src/repository/tree-repository.interface.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/repository/tree-repository.interface.ts#L20)
 
 查询条件
 

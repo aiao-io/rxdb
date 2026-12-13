@@ -4,7 +4,7 @@
 function canBeNumber(value): boolean;
 ```
 
-Defined in: [utils/src/number/canBeNumber.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/number/canBeNumber.ts#L9)
+Defined in: [packages/utils/src/number/canBeNumber.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/number/canBeNumber.ts#L9)
 
 检查值是否为有限数字或完整的十进制数字字符串。
 

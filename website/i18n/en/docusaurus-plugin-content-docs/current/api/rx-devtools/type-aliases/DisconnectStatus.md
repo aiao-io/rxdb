@@ -4,6 +4,6 @@
 type DisconnectStatus = 'graceful' | 'forced' | 'failed' | 'not-connected';
 ```
 
-Defined in: [rx-devtools/src/types.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L37)
+Defined in: [packages/rx-devtools/src/types.ts:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L37)
 
-RxDB 断开结果状态。
+AiaoRx 断开结果状态。

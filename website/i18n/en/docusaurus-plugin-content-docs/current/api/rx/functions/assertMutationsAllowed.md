@@ -4,15 +4,15 @@
 function assertMutationsAllowed(options): void;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:260](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L260)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:309](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L309)
 
 批量公开写入口的整批预检
 
 ## Parameters
 
-| Parameter | Type                                                         | Description                                        |
-| --------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md) | `mutations()` 的入参；三组里出现的实体类都参与判定 |
+| Parameter | Type                                                             | Description                                        |
+| --------- | ---------------------------------------------------------------- | -------------------------------------------------- |
+| `options` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md) | `mutations()` 的入参；三组里出现的实体类都参与判定 |
 
 ## Returns
 

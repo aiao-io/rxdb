@@ -4,10 +4,10 @@ sidebar_label: 'QueryConverter⟨T⟩'
 
 # QueryConverter`<T>`
 
-Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-converter.service.ts#L26)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-converter.service.ts#L26)
 
 Query 转换服务
-负责 QueryBuilder 状态与 RxDB Query 之间的双向转换
+负责 QueryBuilder 状态与 AiaoRx Query 之间的双向转换
 
 ## Type Parameters
 
@@ -23,7 +23,7 @@ Query 转换服务
 new QueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-converter.service.ts#L33)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-converter.service.ts#L33)
 
 #### Parameters
 
@@ -37,21 +37,21 @@ Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:33](
 
 ## Methods
 
-### fromRxDBQuery() \{#fromrxdbquery\}
+### fromAiaoRxQuery() \{#fromaiaorxquery\}
 
 ```ts
-fromRxDBQuery(query): QueryBuilderState<T>;
+fromAiaoRxQuery(query): QueryBuilderState<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-converter.service.ts#L66)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-converter.service.ts#L66)
 
-将 RxDB Query 转换为 QueryBuilder 状态
+将 AiaoRx Query 转换为 QueryBuilder 状态
 
 #### Parameters
 
-| Parameter | Type                                                              | Description             |
-| --------- | ----------------------------------------------------------------- | ----------------------- |
-| `query`   | [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; | RxDB RuleGroup 查询对象 |
+| Parameter | Type                                                              | Description               |
+| --------- | ----------------------------------------------------------------- | ------------------------- |
+| `query`   | [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt; | AiaoRx RuleGroup 查询对象 |
 
 #### Returns
 
@@ -63,20 +63,20 @@ QueryBuilder 状态
 
 ```typescript
 const converter = new QueryConverter<User>();
-const state = converter.fromRxDBQuery(rxdbQuery);
+const state = converter.fromAiaoRxQuery(rxQuery);
 ```
 
 ---
 
-### toRxDBQuery() \{#torxdbquery\}
+### toAiaoRxQuery() \{#toaiaorxquery\}
 
 ```ts
-toRxDBQuery(state): RuleGroup<T>;
+toAiaoRxQuery(state): RuleGroup<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/query-converter.service.ts#L50)
+Defined in: [packages/rx-model/src/query-builder/services/query-converter.service.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/query-converter.service.ts#L50)
 
-将 QueryBuilder 状态转换为 RxDB Query
+将 QueryBuilder 状态转换为 AiaoRx Query
 
 #### Parameters
 
@@ -88,12 +88,12 @@ Defined in: [rx-model/src/query-builder/services/query-converter.service.ts:50](
 
 [`RuleGroup`](/api/rx-model/type-aliases/RuleGroup.md)&lt;`T`&gt;
 
-RxDB RuleGroup 查询对象
+AiaoRx RuleGroup 查询对象
 
 #### Example
 
 ```typescript
 const converter = new QueryConverter<User>();
-const query = converter.toRxDBQuery(queryBuilderState);
+const query = converter.toAiaoRxQuery(queryBuilderState);
 // `{ combinator: 'and', rules: [...] }`
 ```

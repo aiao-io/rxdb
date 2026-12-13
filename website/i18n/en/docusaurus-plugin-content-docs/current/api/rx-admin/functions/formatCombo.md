@@ -4,7 +4,7 @@
 function formatCombo(combo, platform): FormattedCombo;
 ```
 
-Defined in: [rx-admin/src/shortcuts/combo.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/combo.ts#L136)
+Defined in: [packages/rx-admin/src/shortcuts/combo.ts:136](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/combo.ts#L136)
 
 把组合键格式化成键帽。
 

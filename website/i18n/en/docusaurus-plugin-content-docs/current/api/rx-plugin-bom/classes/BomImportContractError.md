@@ -1,6 +1,6 @@
 # BomImportContractError
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L70)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L70)
 
 导入契约违约（结构校验 / 自然键构造失败）；消息点名记录下标与字段。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:70](https://github.com
 new BomImportContractError(subject, detail): BomImportContractError;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L71)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L71)
 
 #### Parameters
 
@@ -55,7 +55,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L74)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L74)
 
 ---
 
@@ -107,7 +107,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L73)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L73)
 
 违约点（如 `records[3].qty` 或 `naturalKey(revision).itemNo`）。
 

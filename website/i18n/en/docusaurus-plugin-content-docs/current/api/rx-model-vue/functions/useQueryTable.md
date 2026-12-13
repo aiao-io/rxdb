@@ -4,7 +4,7 @@
 function useQueryTable<T>(options?): UseQueryTableResult<T>;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:185](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-vue/src/headless.ts#L185)
+Defined in: [packages/rx-model-vue/src/headless.ts:185](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-vue/src/headless.ts#L185)
 
 Vue 查询表格状态绑定；输入同步规则与 `useEntityList` 相同。
 

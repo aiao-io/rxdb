@@ -50,4 +50,4 @@ step?: number;
 
 Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:11
 
-取值步长（相对 min 对齐，容差 1e-8）
+取值步长（相对 min 对齐）

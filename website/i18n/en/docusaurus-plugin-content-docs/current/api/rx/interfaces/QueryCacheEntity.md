@@ -1,6 +1,6 @@
 # QueryCacheEntity
 
-Defined in: [rx/src/repository/query-cache.interface.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L23)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L23)
 
 QueryCache 实体约束接口
 
@@ -14,7 +14,7 @@ QueryCache 实体约束接口
 id: string;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L25)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L25)
 
 实体唯一标识
 
@@ -26,6 +26,6 @@ Defined in: [rx/src/repository/query-cache.interface.ts:25](https://github.com/a
 updatedAt: string;
 ```
 
-Defined in: [rx/src/repository/query-cache.interface.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/repository/query-cache.interface.ts#L27)
+Defined in: [packages/rx/src/repository/query-cache.interface.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/repository/query-cache.interface.ts#L27)
 
 最后更新时间 (ISO 8601 格式)

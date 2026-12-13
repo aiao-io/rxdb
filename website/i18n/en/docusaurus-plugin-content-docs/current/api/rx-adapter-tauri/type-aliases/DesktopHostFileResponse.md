@@ -61,7 +61,7 @@ type DesktopHostFileResponse =
       kind: 'file.lockRelease';
     }
   | {
-      code: RxDBAdapterDesktopErrorCode;
+      code: AiaoRxAdapterDesktopErrorCode;
       kind: 'error';
       message: string;
     };

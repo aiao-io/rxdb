@@ -4,18 +4,18 @@
 function generate_table_set_trigger_sql(adapter, tableSet, branchId, transactionId?): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
+Defined in: [packages/rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
 
 只重建一套表的变更触发器：表集与分支都由调用方给，不碰分支表。
 
 ## Parameters
 
-| Parameter        | Type                                                                                    | Description                                               |
-| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `adapter`        | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | SQLite 适配器                                             |
-| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                               | 重建哪一套表的触发器                                      |
-| `branchId`       | `string`                                                                                | 触发器写进变更日志的分支                                  |
-| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``                               | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
+| Parameter        | Type                                                                                        | Description                                               |
+| ---------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `adapter`        | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) | SQLite 适配器                                             |
+| `tableSet`       | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                                   | 重建哪一套表的触发器                                      |
+| `branchId`       | `string`                                                                                    | 触发器写进变更日志的分支                                  |
+| `transactionId?` | `` `${string}-${string}-${string}-${string}-${string}` ``                                   | 烙进触发器的事务 id；只有每个记日志事务首尾那两次重建才给 |
 
 ## Returns
 

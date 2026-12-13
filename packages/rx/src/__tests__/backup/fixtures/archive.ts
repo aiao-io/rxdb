@@ -73,7 +73,7 @@ export const sampleManifest = (overrides: Partial<AiaoRxBackupManifest> = {}): A
     extensions: ['vector'],
     storage: 'memory'
   },
-  rxdb: { version: '0.0.25', systemSchemaVersion: 6, changeCodecVersion: 1 },
+  rx: { version: '0.0.25', systemSchemaVersion: 6, changeCodecVersion: 1 },
   schemaFingerprint: 'f'.repeat(64),
   encryption: null,
   ...overrides

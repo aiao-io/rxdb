@@ -4,7 +4,7 @@
 type TreeEntityType = IEntityStaticType & (new (...args) => ITreeEntity);
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L43)
+Defined in: [packages/rx-plugin-tree/src/entity/tree-entity.interface.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/entity/tree-entity.interface.ts#L43)
 
 树形实体类型
 

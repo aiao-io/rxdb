@@ -4,16 +4,16 @@
 function createQueryOptionsKey(options, label?): string;
 ```
 
-Defined in: [utils/src/object/createQueryOptionsKey.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/createQueryOptionsKey.ts#L92)
+Defined in: [packages/utils/src/object/createQueryOptionsKey.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/createQueryOptionsKey.ts#L92)
 
 计算查询选项的内容 key，并把游标实体投影成确定的数据快照。
 
 ## Parameters
 
-| Parameter | Type      | Default value     | Description                                                         |
-| --------- | --------- | ----------------- | ------------------------------------------------------------------- |
-| `options` | `unknown` | `undefined`       | 查询选项；`after` / `before` 允许是真实实体实例                     |
-| `label?`  | `string`  | `'Query options'` | 错误信息前缀，用于让报错带上调用方语境（如 `'RxDB query options'`） |
+| Parameter | Type      | Default value     | Description                                                           |
+| --------- | --------- | ----------------- | --------------------------------------------------------------------- |
+| `options` | `unknown` | `undefined`       | 查询选项；`after` / `before` 允许是真实实体实例                       |
+| `label?`  | `string`  | `'Query options'` | 错误信息前缀，用于让报错带上调用方语境（如 `'AiaoRx query options'`） |
 
 ## Returns
 
@@ -58,7 +58,7 @@ const key = createQueryOptionsKey(
     ],
     after: entity
   },
-  'RxDB query options'
+  'AiaoRx query options'
 );
 // 同 identity 的新实例算出同一个 key；换一条游标才会变
 ```

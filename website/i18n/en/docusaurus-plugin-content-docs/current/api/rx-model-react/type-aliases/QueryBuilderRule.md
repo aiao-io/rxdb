@@ -10,7 +10,7 @@ type QueryBuilderRule<T> = UIRule & object;
 
 Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:53
 
-查询规则（复用 RxDB Rule 类型 + UI 元数据）
+查询规则（复用 AiaoRx Rule 类型 + UI 元数据）
 
 ## Type Parameters
 
@@ -43,7 +43,7 @@ id: string;
 operator: OperatorName | string;
 ```
 
-操作符（RxDB OperatorName 或自定义字符串）
+操作符（AiaoRx OperatorName 或自定义字符串）
 
 ## Template
 

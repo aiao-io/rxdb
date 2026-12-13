@@ -4,7 +4,7 @@
 function isUniqueConstraintViolation(cause): boolean;
 ```
 
-Defined in: [rx/src/system/migration.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/migration.ts#L224)
+Defined in: [packages/rx/src/system/migration.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/migration.ts#L224)
 
 判定错误是否为唯一/主键约束冲突。
 
@@ -28,4 +28,4 @@ Defined in: [rx/src/system/migration.ts:224](https://github.com/aiao-io/rx/blob/
 
 **不要**拿它去判断任意位置的写失败**是不是**并发冲突：它只说「这是唯一约束冲突」，
 说不了「冲突的是哪张表哪个索引」。调用方必须把它夹在那一条自己发出的 INSERT 上，
-否则用户代码里一条无关的唯一约束错误会被误读（见 [RxDBMigrationClaimConflictError](/api/rx/classes/RxDBMigrationClaimConflictError.md)）。
+否则用户代码里一条无关的唯一约束错误会被误读（见 [AiaoRxMigrationClaimConflictError](/api/rx/classes/AiaoRxMigrationClaimConflictError.md)）。

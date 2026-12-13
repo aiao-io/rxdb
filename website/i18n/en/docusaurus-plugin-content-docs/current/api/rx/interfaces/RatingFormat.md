@@ -1,6 +1,6 @@
 # RatingFormat
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:104](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L104)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:104](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L104)
 
 评分。要求 `min < max` 且 `(max - min) / step` 为整数，保证两个端点都可选。
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:104](https://github.com/
 kind: 'rating';
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:105](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L105)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:105](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L105)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:105](https://github.com/
 max: number;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L107)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:107](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L107)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:107](https://github.com/
 min: number;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:106](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L106)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L106)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:106](https://github.com/
 step: number;
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/cascade-options.interface.ts#L108)
+Defined in: [packages/rx/src/entity/cascade-options.interface.ts:108](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/cascade-options.interface.ts#L108)

@@ -1,6 +1,6 @@
 # RowReorderEvent
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L51)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L52)
 
 行重排事件
 
@@ -12,6 +12,6 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:51](https://github.com/aiao
 orderedIds: string[];
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L53)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L54)
 
 重排后的行 ID 顺序列表

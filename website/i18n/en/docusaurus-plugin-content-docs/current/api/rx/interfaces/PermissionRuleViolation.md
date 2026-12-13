@@ -1,6 +1,6 @@
 # PermissionRuleViolation
 
-Defined in: [rx/src/entity/entity-permissions.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L147)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:196](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L196)
 
 一条规则形式的违规：哪一行在哪个作用域上缺哪项权限（US-029）
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:147](https://github.com/aiao-io
 readonly entity: string;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L128)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L177)
 
 实体名（元数据里的 `name`）
 
@@ -33,10 +33,10 @@ Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io
 ### id \{#id\}
 
 ```ts
-readonly id: RxDBEntityId;
+readonly id: AiaoRxEntityId;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L149)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L198)
 
 被拒的行
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:149](https://github.com/aiao-io
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L126)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L175)
 
 实体所在命名空间
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io
 readonly operation: EntityOperation;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L130)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:179](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L179)
 
 被拒绝的写操作
 
@@ -80,7 +80,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:130](https://github.com/aiao-io
 readonly reason: PermissionRuleViolationReason;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L155)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:204](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L204)
 
 被拒的原因
 
@@ -92,7 +92,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:155](https://github.com/aiao-io
 readonly requires: string;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L153)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:202](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L202)
 
 所需的成员权限
 
@@ -104,6 +104,6 @@ Defined in: [rx/src/entity/entity-permissions.ts:153](https://github.com/aiao-io
 readonly scope: string | null;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:151](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L151)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:200](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L200)
 
 行的作用域键；作用域属性没有值时为 `null`

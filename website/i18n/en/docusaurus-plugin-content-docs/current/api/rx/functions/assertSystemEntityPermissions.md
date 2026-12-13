@@ -4,7 +4,7 @@
 function assertSystemEntityPermissions(systemEntities): void;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L286)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:335](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L335)
 
 断言每张系统表三个写操作都声明为 `'system'`
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 有表漏声明，消息点名每张表与它缺的操作
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 有表漏声明，消息点名每张表与它缺的操作
 
 ## Remarks
 

@@ -4,7 +4,7 @@
 function assert_branch_id_free_on_remote(version, branchId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/create-branch.ts#L88)
+Defined in: [packages/rx-plugin-history/src/create-branch.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/create-branch.ts#L90)
 
 **`Internal`**
 
@@ -23,9 +23,10 @@ Defined in: [rx-plugin-history/src/create-branch.ts:88](https://github.com/aiao-
 
 ## Throws
 
-RxDBError 远端已有同名分支时
+AiaoRxError 远端已有同名分支时
 
 ## Remarks
 
-没配远端、或远端适配器不支持查询时不查：这是一次尽力而为的预检，真正的互斥由本地主键约束兜底。
+没配远端、远端还没连上（离线打开、连接失败）或远端适配器不支持查询时不查：这是一次尽力而为的预检，真正的互斥由本地
+主键约束兜底。远端没连上时 `getRemoteRepositories()` 会一直等它连上，所以先看连接状态，不等。
 它是网络往返，调用方必须在事务**外**调它，理由见 create\_branch。

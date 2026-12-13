@@ -1,6 +1,6 @@
 # PGliteClientOptions
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L55)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L55)
 
 PGlite 客户端配置选项
 扩展自 PGlite 原生配置
@@ -84,7 +84,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 ### fsBundle? \{#fsbundle\}
 
 ```ts
-fsBundle?: Blob | File;
+fsBundle?: File | Blob;
 ```
 
 Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:511
@@ -98,7 +98,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 ### icuDataDir? \{#icudatadir\}
 
 ```ts
-icuDataDir?: Blob | File;
+icuDataDir?: File | Blob;
 ```
 
 Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:507
@@ -154,7 +154,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 ### loadDataDir? \{#loaddatadir\}
 
 ```ts
-loadDataDir?: Blob | File;
+loadDataDir?: File | Blob;
 ```
 
 Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:506
@@ -286,10 +286,10 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 ### repositories? \{#repositories\}
 
 ```ts
-repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterPGlite>>;
+repositories?: Record<string, AdapterRepositoryConstructor<AiaoRxAdapterPGlite>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L76)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L76)
 
 追加的适配器仓储（插件轴）：`BomRepository` 等自定义仓储名 → 构造器。
 与 SQLite 适配器的同名字段同口径（main 双轴注册：门面轴决定公开面、适配器轴执行 SQL）。
@@ -302,13 +302,13 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:76](https://github.com/ai
 restoredDatabase?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L70)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L70)
 
 领取 [restorePGliteDatabase](/api/rx-adapter-pglite/functions/restorePGliteDatabase.md) 恢复到内存目标得到的数据库，代替新建空库。
 
 #### Remarks
 
-只能配合内存存储使用；句柄只能被领取一次，且只能被恢复时校验过的那个 RxDB 实例、以同一组扩展领取。
+只能配合内存存储使用；句柄只能被领取一次，且只能被恢复时校验过的那个 AiaoRx 实例、以同一组扩展领取。
 
 ---
 
@@ -346,7 +346,7 @@ Defined in: node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elect
 store?: "memory" | "idb";
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.interface.ts#L62)
+Defined in: [packages/rx-adapter-pglite/src/pglite.interface.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.interface.ts#L62)
 
 存储类型
 

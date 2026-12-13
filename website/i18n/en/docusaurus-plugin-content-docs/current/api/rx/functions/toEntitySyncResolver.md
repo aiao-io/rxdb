@@ -4,7 +4,7 @@
 function toEntitySyncResolver(source): EntitySyncResolver;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/entity-sync-resolver.ts#L150)
+Defined in: [packages/rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/entity-sync-resolver.ts#L150)
 
 把历史签名里的 `databaseSync` 参数归一成解析器。
 
@@ -24,4 +24,4 @@ Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:150](https://github.co
 
 公开函数（`validateEntityMetadata`、`buildPushableRepositoryRules` 等）原来收
 `databaseSync: SyncOptions`。参数类型放宽成两者之一，旧调用照常编译、行为逐字不变；
-新调用传 `rxdb.entitySync` 就用上实例覆盖。
+新调用传 `rx.entitySync` 就用上实例覆盖。

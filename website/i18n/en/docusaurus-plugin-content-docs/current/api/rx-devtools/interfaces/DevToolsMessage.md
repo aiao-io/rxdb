@@ -4,7 +4,7 @@ sidebar_label: 'DevToolsMessage⟨T⟩'
 
 # DevToolsMessage`<T>`
 
-Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L89)
+Defined in: [packages/rx-devtools/src/types.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L89)
 
 基础消息结构。
 
@@ -16,8 +16,8 @@ Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/3fc
 - [`DbInfoMessage`](/api/rx-devtools/interfaces/DbInfoMessage.md)
 - [`DbModelInfoMessage`](/api/rx-devtools/interfaces/DbModelInfoMessage.md)
 - [`DeleteBranchMessage`](/api/rx-devtools/interfaces/DeleteBranchMessage.md)
-- [`DisconnectRxdbMessage`](/api/rx-devtools/interfaces/DisconnectRxdbMessage.md)
-- [`DisconnectRxdbResultMessage`](/api/rx-devtools/interfaces/DisconnectRxdbResultMessage.md)
+- [`DisconnectAiaoRxMessage`](/api/rx-devtools/interfaces/DisconnectAiaoRxMessage.md)
+- [`DisconnectAiaoRxResultMessage`](/api/rx-devtools/interfaces/DisconnectAiaoRxResultMessage.md)
 - [`EntityDataMessage`](/api/rx-devtools/interfaces/EntityDataMessage.md)
 - [`EventMessage`](/api/rx-devtools/interfaces/EventMessage.md)
 - [`GetBranchesMessage`](/api/rx-devtools/interfaces/GetBranchesMessage.md)
@@ -42,7 +42,7 @@ Defined in: [rx-devtools/src/types.ts:89](https://github.com/aiao-io/rx/blob/3fc
 direction: MessageDirection;
 ```
 
-Defined in: [rx-devtools/src/types.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L91)
+Defined in: [packages/rx-devtools/src/types.ts:91](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L91)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rx-devtools/src/types.ts:91](https://github.com/aiao-io/rx/blob/3fc
 payload: T;
 ```
 
-Defined in: [rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L93)
+Defined in: [packages/rx-devtools/src/types.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L93)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rx-devtools/src/types.ts:93](https://github.com/aiao-io/rx/blob/3fc
 sequence: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L95)
+Defined in: [packages/rx-devtools/src/types.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L95)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [rx-devtools/src/types.ts:95](https://github.com/aiao-io/rx/blob/3fc
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L90)
+Defined in: [packages/rx-devtools/src/types.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L90)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [rx-devtools/src/types.ts:90](https://github.com/aiao-io/rx/blob/3fc
 tabId?: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L96)
+Defined in: [packages/rx-devtools/src/types.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L96)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [rx-devtools/src/types.ts:96](https://github.com/aiao-io/rx/blob/3fc
 timestamp: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L94)
+Defined in: [packages/rx-devtools/src/types.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L94)
 
 ---
 
@@ -102,4 +102,4 @@ Defined in: [rx-devtools/src/types.ts:94](https://github.com/aiao-io/rx/blob/3fc
 type: MessageType;
 ```
 
-Defined in: [rx-devtools/src/types.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L92)
+Defined in: [packages/rx-devtools/src/types.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L92)

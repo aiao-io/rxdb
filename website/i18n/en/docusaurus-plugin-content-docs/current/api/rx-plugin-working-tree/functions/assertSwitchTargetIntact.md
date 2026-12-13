@@ -4,7 +4,7 @@
 function assertSwitchTargetIntact(executor, targetBranchId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
 
 校验**目标**分支的提交图可达完好（FR-051、SC-013）。
 
@@ -35,7 +35,7 @@ CommitGraphCorruptedError 目标分支已被标记损坏，或可达父链上有
 判在前面之后，它拿到的是 `branch_not_materialized`，而那个码上挂着可操作的下一步。
 
 到得了这里说明 `takeOverBranchSwitch` 没有接管这次切换（本连接没登记快照来源，或调用方
-绕开 `rxdb.switchBranch()` 直接打到了适配器），所以成因写作 `source_unavailable`，
+绕开 `rx.switchBranch()` 直接打到了适配器），所以成因写作 `source_unavailable`，
 `attemptId` 是 `null`——一次尝试都还没开始。
 
 判定**整个**转交 assertCommitGraphIntact，本模块一个字面量都不重复：FR-051 要的是

@@ -4,7 +4,7 @@
 function readActiveBranchToken(executor): Promise<ActiveBranchToken>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L176)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L176)
 
 读本实例当前分支的令牌：挂的那套表持有的分支
 
@@ -30,7 +30,7 @@ AmbiguousActiveBranchError 主表集多 active 分支时
 
 ## Throws
 
-RxDBError 挂在可写检出位上、而那套表持有的分支不见了时
+AiaoRxError 挂在可写检出位上、而那套表持有的分支不见了时
 
 ## Remarks
 

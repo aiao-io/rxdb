@@ -1,10 +1,10 @@
 # useFind()
 
 ```ts
-function useFind<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
+function useFind<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:325](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L325)
+Defined in: [packages/rx-vue/src/hooks.ts:325](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L325)
 
 查找匹配条件的多个实体
 
@@ -23,6 +23,6 @@ Defined in: [rx-vue/src/hooks.ts:325](https://github.com/aiao-io/rx/blob/3fcb13b
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 包含实体数组的响应式资源对象

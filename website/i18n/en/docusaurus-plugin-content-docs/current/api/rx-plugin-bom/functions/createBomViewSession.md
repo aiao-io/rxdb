@@ -4,7 +4,7 @@
 function createBomViewSession(create, publish): object;
 ```
 
-Defined in: [rx-plugin-bom/src/view-session.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/view-session.ts#L9)
+Defined in: [packages/rx-plugin-bom/src/view-session.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/view-session.ts#L9)
 
 三框架共享挂载、输入去重和命令委托；工厂由框架层传入，状态以回调交付。
 
@@ -61,7 +61,7 @@ sync: (db, input) => void;
 
 | Parameter | Type                                                            |
 | --------- | --------------------------------------------------------------- |
-| `db`      | [`RxDB`](/api/rx/classes/RxDB.md)                               |
+| `db`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                           |
 | `input`   | [`BomViewInput`](/api/rx-plugin-bom/interfaces/BomViewInput.md) |
 
 #### Returns

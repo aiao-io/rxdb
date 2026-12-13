@@ -1,6 +1,6 @@
 # CreateCapability
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:51
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:58
 
 一条待建的行能不能新建，不能时的原因
 
@@ -12,7 +12,7 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:51
 readonly canCreate: boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:53
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:60
 
 这一行可新建
 
@@ -24,6 +24,6 @@ Defined in: packages/rx-model/dist/entity-capabilities.d.ts:53
 readonly createReason?: CapabilityDeniedReason;
 ```
 
-Defined in: packages/rx-model/dist/entity-capabilities.d.ts:55
+Defined in: packages/rx-model/dist/entity-capabilities.d.ts:62
 
 不可新建的原因；可新建时没有

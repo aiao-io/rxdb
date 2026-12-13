@@ -4,7 +4,7 @@
 function dueStatus(dueDate, today): DueStatus | null;
 ```
 
-Defined in: [rx-plugin-board/src/due-status.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/due-status.ts#L14)
+Defined in: [packages/rx-plugin-board/src/due-status.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/due-status.ts#L14)
 
 截止日相对本地今天的状态；没有截止日返回 `null`。
 

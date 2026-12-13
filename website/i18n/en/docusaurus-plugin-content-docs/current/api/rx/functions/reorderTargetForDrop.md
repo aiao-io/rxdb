@@ -4,7 +4,7 @@
 function reorderTargetForDrop<Id>(groupIds, movedId, targetId, position): ReorderBetween<Id> | null;
 ```
 
-Defined in: [rx/src/sortable/sortable.utils.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sortable/sortable.utils.ts#L146)
+Defined in: [packages/rx/src/sortable/sortable.utils.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sortable/sortable.utils.ts#L146)
 
 把「放到目标行的上方 / 下方」换算成 `Repository.reorder()` 的邻居目标
 

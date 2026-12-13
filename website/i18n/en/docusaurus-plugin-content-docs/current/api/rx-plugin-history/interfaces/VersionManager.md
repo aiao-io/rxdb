@@ -1,6 +1,6 @@
 # VersionManager
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L62)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L81)
 
 版本管理器
 
@@ -23,7 +23,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:62](https://github.com/aiao
 readonly pushInFlight: PushInFlightRegistry;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L87)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:106](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L106)
 
 **`Internal`**
 
@@ -35,17 +35,17 @@ push 与 undo 唯一的会合点。push 在远端往返之前认领区间，undo
 没有它，往返窗口内的一次撤销会造成本地与远端永久分叉，见 [PushInFlightRegistry](/api/rx-plugin-history/classes/PushInFlightRegistry.md)。
 
 挂在 `VersionManager` 上是因为两边都只经它相遇：`pushRepository(vm, …)` 直接拿到它，
-`HistoryManager` 经 `rxdb.versionManager` 拿到它。生命周期跟随实例，不跨实例共享。
+`HistoryManager` 经 `rx.versionManager` 拿到它。生命周期跟随实例，不跨实例共享。
 
 ---
 
-### rxdb \{#rxdb\}
+### rx \{#rx\}
 
 ```ts
-readonly rxdb: RxDB;
+readonly rx: AiaoRx;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:159](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L159)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:178](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L178)
 
 宿主实例
 
@@ -57,7 +57,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:159](https://github.com/aia
 readonly syncBridge: SyncHistoryBridge;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L98)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:117](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L117)
 
 **`Internal`**
 
@@ -78,7 +78,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:98](https://github.com/aiao
 get pullableCount$(): Observable<number>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L147)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:166](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L166)
 
 远程待 pull 的变更数量流
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:147](https://github.com/aia
 get pushableCount$(): Observable<number>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:108](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L108)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L127)
 
 可 push 的记录数量流
 
@@ -127,7 +127,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:108](https://github.com/aia
 get pushableHistories$(): Observable<HistoryItem[]>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L134)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:153](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L153)
 
 待推送清单流（US-317）
 
@@ -147,7 +147,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:134](https://github.com/aia
 ##### Example
 
 ```ts
-rxdb.versionManager.pushableHistories$.subscribe(items => {
+rx.versionManager.pushableHistories$.subscribe(items => {
   outgoing.textContent = `推送会带上 ${items.length} 项修改`;
 });
 ```
@@ -164,7 +164,7 @@ rxdb.versionManager.pushableHistories$.subscribe(items => {
 compareBranches(fromBranchId, toBranchId): Promise<BranchComparison>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:522](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L522)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:526](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L526)
 
 对比两条分支当前状态的实体差异，不切换 active 分支、不写库。
 
@@ -183,7 +183,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:522](https://github.com/aia
 
 #### Throws
 
-RxDBError 任一分支不存在时
+AiaoRxError 任一分支不存在时
 
 #### Remarks
 
@@ -197,7 +197,7 @@ RxDBError 任一分支不存在时
 
 ```ts
 // feature 相对当前分支 main 改了什么
-const { entries } = await rxdb.versionManager.compareBranches('main', 'feature');
+const { entries } = await rx.versionManager.compareBranches('main', 'feature');
 for (const entry of entries) console.log(entry.operation, entry.entity, entry.entityId, entry.patch);
 ```
 
@@ -206,10 +206,10 @@ for (const entry of entries) console.log(entry.operation, entry.entity, entry.en
 ### createBranch() \{#createbranch\}
 
 ```ts
-createBranch(branchId, fromChangeId?): Promise<RxDBBranch>;
+createBranch(branchId, fromChangeId?): Promise<AiaoRxBranch>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:295](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L295)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:314](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L314)
 
 创建新分支
 
@@ -222,7 +222,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:295](https://github.com/aia
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)&gt;
 
 ---
 
@@ -232,7 +232,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:295](https://github.com/aia
 destroy(): void;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:264](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L264)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:283](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L283)
 
 摘掉全部事件监听与订阅，并销毁 HistoryManager。
 
@@ -250,16 +250,16 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:264](https://github.com/aia
 ### getCurrentBranch() \{#getcurrentbranch\}
 
 ```ts
-getCurrentBranch(): Promise<RxDBBranch>;
+getCurrentBranch(): Promise<AiaoRxBranch>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:649](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L649)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:653](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L653)
 
 取当前分支；没有激活分支时激活（或新建）`main`。
 
 #### Returns
 
-`Promise`&lt;[`RxDBBranch`](/api/rx/classes/RxDBBranch.md)&gt;
+`Promise`&lt;[`AiaoRxBranch`](/api/rx/classes/AiaoRxBranch.md)&gt;
 
 #### Remarks
 
@@ -277,22 +277,22 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:649](https://github.com/aia
 
 ```ts
 getLocalRepositories(): Promise<{
-  adapter: LocalRxDBAdapter;
-  branchRepository: LocalRxDBBranchRepository;
-  changeRepository: LocalRxDBChangeRepository;
+  adapter: LocalAiaoRxAdapter;
+  branchRepository: LocalAiaoRxBranchRepository;
+  changeRepository: LocalAiaoRxChangeRepository;
 }>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:620](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L620)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:624](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L624)
 
 取本地适配器上的系统表仓库。
 
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`LocalRxDBAdapter`](/api/rx/type-aliases/LocalRxDBAdapter.md);
-`branchRepository`: [`LocalRxDBBranchRepository`](/api/rx/interfaces/LocalRxDBBranchRepository.md);
-`changeRepository`: [`LocalRxDBChangeRepository`](/api/rx/interfaces/LocalRxDBChangeRepository.md);
+`adapter`: [`LocalAiaoRxAdapter`](/api/rx/type-aliases/LocalAiaoRxAdapter.md);
+`branchRepository`: [`LocalAiaoRxBranchRepository`](/api/rx/interfaces/LocalAiaoRxBranchRepository.md);
+`changeRepository`: [`LocalAiaoRxChangeRepository`](/api/rx/interfaces/LocalAiaoRxChangeRepository.md);
 \}&gt;
 
 `branchRepository` / `changeRepository` 与它们所属的本地适配器
@@ -308,22 +308,22 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:620](https://github.com/aia
 
 ```ts
 getRemoteRepositories(): Promise<{
-  adapter: RemoteRxDBAdapter;
-  branchRepository: RemoteRxDBBranchRepository;
-  changeRepository: RemoteRxDBChangeRepository;
+  adapter: RemoteAiaoRxAdapter;
+  branchRepository: RemoteAiaoRxBranchRepository;
+  changeRepository: RemoteAiaoRxChangeRepository;
 }>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:633](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L633)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:637](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L637)
 
 取远端适配器上的系统表仓库。
 
 #### Returns
 
 `Promise`&lt;\{
-`adapter`: [`RemoteRxDBAdapter`](/api/rx/type-aliases/RemoteRxDBAdapter.md);
-`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rx/interfaces/RemoteRxDBBranchRepository.md);
-`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rx/interfaces/RemoteRxDBChangeRepository.md);
+`adapter`: [`RemoteAiaoRxAdapter`](/api/rx/type-aliases/RemoteAiaoRxAdapter.md);
+`branchRepository`: [`RemoteAiaoRxBranchRepository`](/api/rx/interfaces/RemoteAiaoRxBranchRepository.md);
+`changeRepository`: [`RemoteAiaoRxChangeRepository`](/api/rx/interfaces/RemoteAiaoRxChangeRepository.md);
 \}&gt;
 
 `branchRepository` / `changeRepository` 与它们所属的远端适配器
@@ -341,7 +341,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:633](https://github.com/aia
 history<T>(options?): HistoryScopeAPI;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:590](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L590)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:594](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L594)
 
 获取特定作用域的历史记录 API
 
@@ -365,7 +365,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:590](https://github.com/aia
 
 #### Throws
 
-RxDBError 传入空数组时：空数组不是整库作用域，要整库请不带参数
+AiaoRxError 传入空数组时：空数组不是整库作用域，要整库请不带参数
 
 #### Example
 
@@ -391,7 +391,7 @@ const entityHistory = versionManager.history(userInstance);
 init(): void;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:175](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L175)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:194](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L194)
 
 挂上事务与本地写入的事件监听，开始记历史。
 
@@ -417,7 +417,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:175](https://github.com/aia
 mergeBranch(sourceBranchId, options?): Promise<MergeBranchResult>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:467](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L467)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:471](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L471)
 
 合并分支
 
@@ -450,16 +450,16 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:467](https://github.com/aia
 
 ```typescript
 // 压缩合并（默认）
-const result = await rxdb.versionManager.mergeBranch('feature-x');
+const result = await rx.versionManager.mergeBranch('feature-x');
 console.log(`Merged ${result.merged} changes`);
 
 // 普通合并
-const result = await rxdb.versionManager.mergeBranch('feature-x', {
+const result = await rx.versionManager.mergeBranch('feature-x', {
   strategy: 'normal'
 });
 
 // 合并后删除源分支
-const result = await rxdb.versionManager.mergeBranch('feature-x', {
+const result = await rx.versionManager.mergeBranch('feature-x', {
   deleteSource: true
 });
 ```
@@ -472,7 +472,7 @@ const result = await rxdb.versionManager.mergeBranch('feature-x', {
 previewMerge(sourceBranchId, options?): Promise<MergePreview>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:550](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L550)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:554](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L554)
 
 预览把一条分支合并进当前 active 分支会落什么，不写库。
 
@@ -491,7 +491,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:550](https://github.com/aia
 
 #### Throws
 
-RxDBError 没有 active 分支、合并进自己或源分支不存在时，与 [mergeBranch](#mergebranch) 同一句报错
+AiaoRxError 没有 active 分支、合并进自己或源分支不存在时，与 [mergeBranch](#mergebranch) 同一句报错
 
 #### Remarks
 
@@ -501,9 +501,9 @@ RxDBError 没有 active 分支、合并进自己或源分支不存在时，与 [
 #### Example
 
 ```ts
-const preview = await rxdb.versionManager.previewMerge('feature');
+const preview = await rx.versionManager.previewMerge('feature');
 const overwritten = preview.entries.filter(entry => entry.conflict !== null);
-if (overwritten.length === 0) await rxdb.versionManager.mergeBranch('feature');
+if (overwritten.length === 0) await rx.versionManager.mergeBranch('feature');
 ```
 
 ---
@@ -514,7 +514,7 @@ if (overwritten.length === 0) await rxdb.versionManager.mergeBranch('feature');
 refreshChildForks(): void;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:310](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L310)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:329](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L329)
 
 **`Internal`**
 
@@ -537,7 +537,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:310](https://github.com/aia
 removeBranch(branchId): Promise<void>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:318](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L318)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:337](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L337)
 
 删除分支
 
@@ -559,7 +559,7 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:318](https://github.com/aia
 resetSessionState(): void;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:284](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L284)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:303](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L303)
 
 作废本连接积累的历史上下文：清空全部分支的 undo 会话与待拉计数。
 
@@ -580,12 +580,12 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:284](https://github.com/aia
 restoreEntity<T>(entity, options): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:604](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L604)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:608](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L608)
 
 恢复被删除的实体
 
-根据 RxDBChange 记录中的 inversePatch 重新插入实体，
-恢复操作本身会生成新的 RxDBChange 记录（可被 push 到远程）。
+根据 AiaoRxChange 记录中的 inversePatch 重新插入实体，
+恢复操作本身会生成新的 AiaoRxChange 记录（可被 push 到远程）。
 
 #### Type Parameters
 
@@ -595,10 +595,10 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:604](https://github.com/aia
 
 #### Parameters
 
-| Parameter | Type                                                                 | Description                                                 |
-| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `entity`  | `InstanceType`&lt;`T`&gt;                                            | 被删除的实体实例（需要包含 metadata 信息）                  |
-| `options` | [`RestoreEntityOptions`](/api/rx/interfaces/RestoreEntityOptions.md) | 恢复选项，包含 changeId（DELETE 类型的 RxDBChange 记录 ID） |
+| Parameter | Type                                                                 | Description                                                   |
+| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `entity`  | `InstanceType`&lt;`T`&gt;                                            | 被删除的实体实例（需要包含 metadata 信息）                    |
+| `options` | [`RestoreEntityOptions`](/api/rx/interfaces/RestoreEntityOptions.md) | 恢复选项，包含 changeId（DELETE 类型的 AiaoRxChange 记录 ID） |
 
 #### Returns
 
@@ -614,16 +614,16 @@ Defined in: [rx-plugin-history/src/VersionManager.ts:604](https://github.com/aia
 switchBranch(branchId, preconditions?): Promise<void>;
 ```
 
-Defined in: [rx-plugin-history/src/VersionManager.ts:342](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/VersionManager.ts#L342)
+Defined in: [packages/rx-plugin-history/src/VersionManager.ts:361](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/VersionManager.ts#L361)
 
 切换到指定分支
 
 #### Parameters
 
-| Parameter        | Type                                                                                     | Description                                            |
-| ---------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `branchId`       | `string`                                                                                 | 目标分支 ID                                            |
-| `preconditions?` | [`RxDBBranchSwitchPreconditions`](/api/rx/type-aliases/RxDBBranchSwitchPreconditions.md) | 【可选】切换前要成立的条件；不传时行为与以往逐字节一致 |
+| Parameter        | Type                                                                                         | Description                                            |
+| ---------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `branchId`       | `string`                                                                                     | 目标分支 ID                                            |
+| `preconditions?` | [`AiaoRxBranchSwitchPreconditions`](/api/rx/type-aliases/AiaoRxBranchSwitchPreconditions.md) | 【可选】切换前要成立的条件；不传时行为与以往逐字节一致 |
 
 #### Returns
 

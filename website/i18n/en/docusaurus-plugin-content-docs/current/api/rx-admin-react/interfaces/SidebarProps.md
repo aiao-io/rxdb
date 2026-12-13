@@ -1,6 +1,6 @@
 # SidebarProps
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L107)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:108](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L108)
 
 [Sidebar](/api/rx-admin-react/functions/Sidebar.md) 的属性。
 
@@ -12,9 +12,21 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:107](https://github.com/aiao-
 readonly brandIcon?: ReactNode;
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:111](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L111)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L116)
 
 品牌图标。
+
+---
+
+### end? \{#end\}
+
+```ts
+readonly end?: ReactNode;
+```
+
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:112](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L112)
+
+替代侧栏底部折叠开关的内容。
 
 ---
 
@@ -24,7 +36,7 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:111](https://github.com/aiao-
 readonly menu: readonly MenuNode<ReactNode>[];
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:109](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L109)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:114](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L114)
 
 菜单树。
 
@@ -36,6 +48,18 @@ Defined in: [rx-admin-react/src/layout/sidebar.tsx:109](https://github.com/aiao-
 readonly renderMenuExtra?: RenderMenuExtra;
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:113](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L113)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L118)
 
 菜单项右侧附加内容。
+
+---
+
+### start? \{#start\}
+
+```ts
+readonly start?: ReactNode;
+```
+
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:110](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L110)
+
+替代品牌区的内容。

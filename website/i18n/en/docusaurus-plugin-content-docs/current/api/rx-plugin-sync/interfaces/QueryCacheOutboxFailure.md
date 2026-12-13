@@ -1,6 +1,6 @@
 # QueryCacheOutboxFailure
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L83)
+Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/query-cache-outbox.ts#L83)
 
 一次重放失败。
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aia
 entityId: string | null;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L85)
+Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/query-cache-outbox.ts#L85)
 
 失败的实体 id；整批性失败（例如元数据探测失败）时为 `null`
 
@@ -29,6 +29,6 @@ Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aia
 error: Error;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/query-cache-outbox.ts#L87)
+Defined in: [packages/rx-plugin-sync/src/query-cache-outbox.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/query-cache-outbox.ts#L87)
 
 失败原因，原样透传，不包装

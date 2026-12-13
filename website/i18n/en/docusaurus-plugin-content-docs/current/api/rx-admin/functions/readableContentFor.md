@@ -4,7 +4,7 @@
 function readableContentFor(hex, fallback?): '#ffffff' | '#000000';
 ```
 
-Defined in: [rx-admin/src/theme/style.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/theme/style.ts#L26)
+Defined in: [packages/rx-admin/src/theme/style.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/theme/style.ts#L26)
 
 按 WCAG 相对亮度为背景色挑选对比度更高的前景色。
 

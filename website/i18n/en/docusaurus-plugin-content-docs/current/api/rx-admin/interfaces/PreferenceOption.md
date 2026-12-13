@@ -1,6 +1,6 @@
 # PreferenceOption
 
-Defined in: [rx-admin/src/preferences/schema/types.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/types.ts#L10)
+Defined in: [packages/rx-admin/src/preferences/schema/types.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/types.ts#L10)
 
 选项。`labelKey` 走翻译，`label` 是字面量（动态选项如时区、语言）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:10](https://github.com/aia
 readonly label?: string;
 ```
 
-Defined in: [rx-admin/src/preferences/schema/types.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/types.ts#L16)
+Defined in: [packages/rx-admin/src/preferences/schema/types.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/types.ts#L16)
 
 字面量文案，无 `labelKey` 时使用。
 
@@ -24,7 +24,7 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:16](https://github.com/aia
 readonly labelKey?: string;
 ```
 
-Defined in: [rx-admin/src/preferences/schema/types.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/types.ts#L14)
+Defined in: [packages/rx-admin/src/preferences/schema/types.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/types.ts#L14)
 
 翻译键。
 
@@ -36,6 +36,6 @@ Defined in: [rx-admin/src/preferences/schema/types.ts:14](https://github.com/aia
 readonly value: string;
 ```
 
-Defined in: [rx-admin/src/preferences/schema/types.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/types.ts#L12)
+Defined in: [packages/rx-admin/src/preferences/schema/types.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/types.ts#L12)
 
 选项值。

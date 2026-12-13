@@ -1,12 +1,13 @@
 # NumberEditor
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:20
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:21
 
 数字输入编辑器
 
-在单元格上方弹出固定定位输入框，输入时实时校验并显示红色错误提示。
-Enter / Tab 提交；Escape 恢复原值；点击外部提交，提交失败时恢复原值。
-支持整数 / 小数 / bigint 三种模式，并可按 min / max / step 约束值域。
+小数与整数用 `@ui-sdk/web` 的数字输入覆盖在单元格上：键盘上下键、步进按钮按步长加减，按页面语言格式化显示；
+提交时超出上下限的值拉回边界，整数与有显式步长的列对齐到步长，没有显式步长的小数保留输入的精度。
+bigint 模式（值是 64 位整数，放不进 JS number）仍是带校验提示的文本输入。
+Enter / Tab 提交；Escape 恢复原值；点击外部提交。
 
 ## Implements
 
@@ -20,7 +21,7 @@ Enter / Tab 提交；Escape 恢复原值；点击外部提交，提交失败时�
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:30
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:31
 
 创建数字编辑器
 
@@ -43,7 +44,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:30
 readonly editorType: string;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:23
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:24
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -55,9 +56,9 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 adjustPosition(rect): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:40
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:41
 
-按新的单元格矩形重新定位输入框与错误提示浮层
+按新的单元格矩形重新定位编辑器
 
 #### Parameters
 
@@ -81,7 +82,7 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:40
 getValue(): number | bigint | null;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:34
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:35
 
 返回当前数值（bigint 模式下为 bigint），空值为 null
 
@@ -101,9 +102,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:34
 isEditorElement(el): boolean;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:38
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:39
 
-判断目标元素是否属于本编辑器（输入框或错误提示浮层）
+判断目标元素是否属于本编辑器
 
 #### Parameters
 
@@ -127,9 +128,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:38
 onEnd(): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:36
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:37
 
-移除输入框与提示浮层，解绑全局点击事件
+结束编辑：移除浮层并解绑全局点击事件
 
 #### Returns
 
@@ -147,9 +148,9 @@ Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:36
 onStart(ctx): void;
 ```
 
-Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:32
+Defined in: packages/rx-model/dist/entity-table/editors/number-editor.d.ts:33
 
-创建并显示输入框与错误提示浮层，绑定输入校验与提交逻辑
+打开编辑器
 
 #### Parameters
 

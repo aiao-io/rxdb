@@ -4,7 +4,7 @@
 function zipObject<K, V>(keys, values): Record<K, V>;
 ```
 
-Defined in: [utils/src/object/zipObject.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/zipObject.ts#L29)
+Defined in: [packages/utils/src/object/zipObject.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/zipObject.ts#L29)
 
 创建一个对象，将键数组和值数组/函数配对组合
 支持多种值来源：固定值、值数组或值生成函数

@@ -4,7 +4,7 @@
 function Brand(props): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [rx-admin-react/src/layout/sidebar.tsx:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/sidebar.tsx#L28)
+Defined in: [packages/rx-admin-react/src/layout/sidebar.tsx:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/sidebar.tsx#L29)
 
 品牌区：Logo 图片、图标与应用名，点击回首页。
 

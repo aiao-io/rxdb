@@ -1,24 +1,22 @@
 # toggleGroup()
 
 ```ts
-function toggleGroup(open, id, siblings, accordion): Set<string>;
+function toggleGroup(open, id): Set<string>;
 ```
 
-Defined in: [rx-admin/src/layout/menu.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/menu.ts#L191)
+Defined in: [packages/rx-admin/src/layout/menu.ts:207](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/menu.ts#L207)
 
-切换分组展开状态；手风琴模式下同级只保留一个展开。
+切换分组展开状态；各分组互不影响，展开一个不会收起其他分组。
 
 ## Parameters
 
-| Parameter   | Type                          | Description                           |
-| ----------- | ----------------------------- | ------------------------------------- |
-| `open`      | `ReadonlySet`&lt;`string`&gt; | 当前展开的分组 id。                   |
-| `id`        | `string`                      | 被切换的分组 id。                     |
-| `siblings`  | readonly `string`[]           | 与被切换分组同级的分组 id（含自身）。 |
-| `accordion` | `boolean`                     | 是否手风琴。                          |
+| Parameter | Type                          | Description         |
+| --------- | ----------------------------- | ------------------- |
+| `open`    | `ReadonlySet`&lt;`string`&gt; | 当前展开的分组 id。 |
+| `id`      | `string`                      | 被切换的分组 id。   |
 
 ## Returns
 
 `Set`&lt;`string`&gt;
 
-新的展开集合。
+新的展开集合，不修改入参。

@@ -1,6 +1,6 @@
 # RestHandlersOptions
 
-Defined in: [rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/rest.ts#L44)
+Defined in: [packages/rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L44)
 
 [createRestHandlers](/api/rx-adapter-http/functions/createRestHandlers.md) 的配置。
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rx/blob/
 resources?: Record<string, string>;
 ```
 
-Defined in: [rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/rest.ts#L55)
+Defined in: [packages/rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L55)
 
 实体名 → 资源路径片段，例如 `{ Recipe: 'recipes' }`。
 
@@ -32,7 +32,7 @@ Defined in: [rx-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rx/blob/
 templates?: object;
 ```
 
-Defined in: [rx-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/rest.ts#L71)
+Defined in: [packages/rx-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L71)
 
 逐操作覆盖路径与方法。
 
@@ -88,5 +88,5 @@ version?: RestOperationTemplate | null;
 只读后端必须能把 `create` 关掉，否则 `repo.create()` 会发出一个注定 405 的请求，
 而不是 AC#4 那句清晰的「Remote adapter does not support create」。
 
-`fetchMetadata` / `findByIds` 不可关：它们是 `RxDBAdapterRemoteBase` 两个 abstract
+`fetchMetadata` / `findByIds` 不可关：它们是 `AiaoRxAdapterRemoteBase` 两个 abstract
 成员的落地点，关掉整条 QueryCache 读路径都不成立。

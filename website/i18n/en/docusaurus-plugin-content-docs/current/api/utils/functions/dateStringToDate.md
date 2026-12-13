@@ -4,7 +4,7 @@
 function dateStringToDate(date, time, offset): Date;
 ```
 
-Defined in: [utils/src/date/dateStringToDate.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/dateStringToDate.ts#L9)
+Defined in: [packages/utils/src/date/dateStringToDate.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/date/dateStringToDate.ts#L9)
 
 UTC 时间转换
 

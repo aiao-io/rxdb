@@ -4,7 +4,7 @@
 function useI18nRuntime(): I18n | undefined;
 ```
 
-Defined in: [rx-i18n-react/src/use-i18n.tsx:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-i18n-react/src/use-i18n.tsx#L39)
+Defined in: [packages/rx-i18n-react/src/use-i18n.tsx:39](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-i18n-react/src/use-i18n.tsx#L39)
 
 可选读取当前 provider 的运行时。
 

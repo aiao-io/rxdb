@@ -9,9 +9,12 @@ AiaoRX 本地工作树与提交历史插件：把「未提交的改动」与「�
 - 写捕获：用户编辑落进工作树而不是直接改主数据，库自己的簿记写入不被捕获
 - `status()` / `diff()`：读当前分支的未提交摘要与逐条改动
 - `commit()`：把工作树里的**全部**未提交单元提交成一次快照；CAS 落败走返回值而非异常
-- `discard()`：把工作树整体退回 HEAD
-- `listCommits()`：读当前分支的可达提交历史
-- `restore()` / `restoreSession()`：把一个可达历史提交的内容作为**新的未提交变更**写回工作树；不移动 HEAD、不删历史，四个被拒成因走返回值
+- `discard()`：把工作树整体退回 HEAD，业务表逐行一起退回；工作树干净时一条写语句都不发
+- `listCommits()`：读当前分支的可达提交历史，子先于父（合并提交带进来的侧枝也在里面）
+- `restore()` / `restoreSession()`：把业务表恢复成一个可达历史提交的数据，与 HEAD 的差异作为**新的未提交变更**写进工作树；不移动 HEAD、不删历史，沿第一父链撤销，五个被拒成因走返回值（只在合并侧枝上的提交是 `side_branch_target`）
+- `importCommits()` / `exportCommits()`：与服务端交换提交。导入把一段远端提交原样写进当前分支（id、父链、作者、消息、时间、内容指纹都不变），
+  第一父链上新到的提交依次叠到业务表上、分支头快进到最后一个，支持多父的合并提交，工作树保持 clean，被拒的十种成因走返回值；
+  导出列出某个提交之后的提交，交出同一种交换记录（父先于子、落库形态、带指纹）供上传
 - `switchBranch()` 的两道可选前置（`requireClean` / `expectedActivationRevision`）；挂在 `@aiao/rx-plugin-history` 的 `db.versionManager` 上，被拒**走异常**
 - `checkouts`：检出位。只读检出位不切换分支、不动工作树，把另一条分支或当前分支上一个可达提交的完整数据建成一份只读快照，
   用第二个只读实例浏览；快照库由插件选项 `worktrees.adapter` 给出，与主库同一种后端、各用各的库名（PGlite 与 SQLite 系六个后端）。
@@ -24,12 +27,16 @@ AiaoRX 本地工作树与提交历史插件：把「未提交的改动」与「�
 
 1. **提交能力是数据库级的显式开关**——`enable()` 一次，整个库的所有实体、所有分支都按工作树语义运行。启用会留下一行能力水位，**没装本包的客户端从此拒绝连接这个库**；v1 没有 `disable()`。
 2. **工作树 ≠ 草稿缓存。** 工作树装的是「已经写进数据库、还没提交成快照」的变更，参与事务、被查询读到；草稿缓存（`@aiao/rx-plugin-workspace`）装的是「还没保存」的编辑器 buffer，根本没进主库。两层不能合并，本包因此也不占用 `Workspace*` 前缀。
-3. **`restore()` 不是 checkout。** 它把历史内容作为新的未提交变更写回工作树：HEAD 不动、历史不删、工作树变脏，下一步是 `commit()` 或 `discard()`。v1 没有 detached HEAD、没有 `checkout()`。
+3. **`restore()` 不是 checkout。** 它把业务表恢复成历史提交的数据，与 HEAD 的差异作为新的未提交变更：HEAD 不动、历史不删、工作树变脏，下一步是 `commit()`（新 HEAD 的数据就是那份数据）或 `discard()`（业务表退回 HEAD）。v1 没有 detached HEAD、没有 `checkout()`。
 4. **历史会原样保留敏感旧值。** 写进过某次提交的字段永久留在那次提交的 `ChangeSet` 里，之后改掉、清空、删行都不会动到它；v1 没有任何公开 API 能把它从历史里抠掉。**不要把不该留痕的东西写进启用了提交能力的库。**
 5. **加密边界**：加密字段在提交、工作树与恢复会话里仍以 versioned envelope 落盘，持久化路径不先解密再写明文，错误与摘要也不带明文。但加密保护的是**落盘的字节**——它不消解第 4 条，第 4 条也不能替代它。
 6. **不改写历史**：没有 amend / rebase / squash，没有「修改提交信息」，也没有 auto-baseline。提交图损坏时守卫只置 `corrupted_read_only` 并留诊断，**不动 HEAD、不删记录**。
 
 另外一条常被漏掉的：**远端同步拉下来的变更和用户的编辑一样进工作树**，在 `status().byOrigin` 里计为 `origin = 'remote_sync'`、**不豁免**，会让 `clean` 变成 `false`，并被下一次 `commit()` 一并提交（提交者是这次 `commit()` 的 `authorId`，v1 不伪造远端作者）。「同步之后工作树突然脏了」是正常行为。
+
+**导入远端提交（`importCommits()`）有三条边界**：快进只沿第一父链判定（服务端要以本机当前头为第一父建合并提交；头落在合并另一侧的设备从两条线的分叉点 `createBranchFromCommit()` 另起一条分支、切过去再导入）；叠业务表之前逐个单元核对前像（插入时这一行不在、修改与删除时这一行在且 `inversePatch` 覆盖的跟踪业务列与当前值相等），对不上即零写入的 `precondition_mismatch`——服务端的增量不是相对本机这份数据算的时，两台设备不会静默分叉；导入开着触发器写、进变更日志，所以**不能与通用实体同步同时用在同一批实体上**——走 changelog 推送的实体直接被拒（`unsupported_entity` / `synced`）；加密列的信封绑在写下它的那个库的密钥环身份上，另一台设备解不开、整笔回滚。服务端校验批次、复算指纹用 `./exchange` 子路径（见下文「服务端」）；别的语言照文档站插件页「内容指纹的规范化规则」复算。
+
+**`discard()` / `restore()` 会改业务表。** 两者都在同一个事务里把业务表对齐成「HEAD + 工作树条目」：回写是一次普通的本地写入，进变更日志——切分支、同步推送与撤销栈都看得见它（撤销一次丢弃就是把草稿取回来），远端同步来的条目被丢弃时，退回的值同样会推上远端；回写本身不会再被捕获成工作树单元。`remoteId` 与审计时间不跟着回写，`createdBy` / `updatedBy` 在 UPDATE 回写上写不回去。0.0.28 及更早版本只改工作树、不改业务表，升级说明见[迁移指南](https://rx.aiao.io/docs/migration/working-tree-discard-restore)。
 
 不进版本控制的只有四类：`SyncType.QueryCache` 的实体、实体行上的 `remoteId` 与审计时间、插件登记的派生索引列、关闭变更日志（`@Entity({ log: false })`）的实体（如 storage 插件的文件元数据）。它们的变化不进 `status()` / `diff()` / `commit()`，`restore()` 也不会带回。
 
@@ -42,11 +49,11 @@ AiaoRX 本地工作树与提交历史插件：把「未提交的改动」与「�
 ## 使用方式
 
 ```ts
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
-const db = new RxDB(config);
-db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
+const db = new AiaoRx(config);
+db.use(aiaoRxPluginWorkingTree); // ← 必须在 connect() 之前
 await db.connect('sqlite-wasm');
 
 await db.workingTree.enable(); // 既有库上是一次迁移，新库上是一次幂等确认
@@ -68,7 +75,7 @@ if (!result.ok) {
 }
 ```
 
-**`use()` 必须排在 `connect()` 之前。** 本插件声明 `system`（`RxDBSystemContribution`），
+**`use()` 必须排在 `connect()` 之前。** 本插件声明 `system`（`AiaoRxSystemContribution`），
 宿主要在建表之前读走它的实体、初始行与迁移；`connect()` 之后再 `use()` 已经赶不上建表，
 核心会当场抛错而不是静默跳过。
 
@@ -78,15 +85,48 @@ if (!result.ok) {
 是 `undefined`——core 不做 fallback 兜底。
 
 ```ts
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { aiaoRxPluginHistory } from '@aiao/rx-plugin-history';
 
-db.use(rxDBPluginWorkingTree);
-db.use(rxDBPluginHistory);
+db.use(aiaoRxPluginWorkingTree);
+db.use(aiaoRxPluginHistory);
 ```
 
 `db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来：装了本包才存在这个入口，
 没装时 `db.workingTree` 是编译错误，而不是运行期的 `undefined`。能力未启用时它照样在，
 但每个方法以 `commit_capability_disabled` 拒绝。
+
+## 服务端：`@aiao/rx-plugin-working-tree/exchange`
+
+`importCommits()` / `exportCommits()` 交换的记录要经过服务端：它按平台规则校验上传批次的形状、复算内容指纹核对、给自己合成的合并提交算指纹。
+JavaScript / TypeScript 的服务端（Node、Supabase Edge Function 里的 Deno）用 `./exchange` 子路径，拿到的就是导入命令自己用的那几个函数，
+不必照文档另写一份、迟早分岔。它只加载三个纯模块，**不加载**实体类、插件类与捕获运行时，运行时只依赖 peer `@aiao/rx`；
+主入口是插件本身，服务端不要导入它。
+
+```ts
+import {
+  checkCommitExchangeBatch,
+  computeCommitExchangeRecordFingerprint,
+  parseCommitExchangeRecord
+} from '@aiao/rx-plugin-working-tree/exchange';
+
+function acceptUpload(body: { readonly commits: readonly unknown[] }) {
+  const commits = body.commits.map(json => parseCommitExchangeRecord(json)); // createdAt：ISO 串 → Date
+  const finding = checkCommitExchangeBatch(commits); // 与 importCommits() 的 invalid_batch 同一个判定
+  if (finding) return { status: 422, body: finding };
+  const forged = commits.find(commit => computeCommitExchangeRecordFingerprint(commit) !== commit.contentFingerprint);
+  if (forged) return { status: 422, body: { problem: 'fingerprint_mismatch', commitId: forged.commitId } };
+  return { status: 200, commits };
+}
+```
+
+- 指纹：`computeCommitExchangeRecordFingerprint(record)`（按交换记录算，`authorId` 进 `author` 那一格、消息原样不 trim）、
+  `computeChangeUnitFingerprint(unit)`、`computeCommitContentFingerprint(input)`；
+- 批次形状：`checkCommitExchangeBatch(commits)`，交出第一处毛病 `{ problem, commitId }`，合格时为 `undefined`；只判形状，指纹要自己复算核对；
+- JSON：`parseCommitExchangeRecord(json)` / `serializeCommitExchangeRecord(record)`，`createdAt` 在 JSON 里是 `toISOString()` 的串。
+  解析严格：缺字段、多字段、类型或取值不对、`createdAt` 换了写法、补丁里有 JSON 表示不了的值（含嵌套超过 1000 层），都抛 `CommitExchangeJsonError`（`problem` / `path` / `commitId`），不修正；
+- 类型：`CommitExchangeRecord`、`CommitExchangeRecordJson`、`CommitChangeUnitContent` 等交换格式的全部类型。
+
+完整说明（严格解析的理由、合成合并提交的写法）见文档站插件页「导入与导出远端提交」的「服务端：`./exchange` 子路径」。
 
 ## 未认领能力守卫
 
@@ -94,7 +134,7 @@ db.use(rxDBPluginHistory);
 **没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
 
 ```
-这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
+这个数据库启用了当前进程未认领的 AiaoRX 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
   - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
 ```
 
@@ -140,32 +180,34 @@ pnpm  nx run rx-plugin-working-tree:build
 
 ## Classes
 
-| Class                                                                                                             | Description                                                             |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [BranchNotMaterializedError](/api/rx-plugin-working-tree/classes/BranchNotMaterializedError.md)                   | 物化依据不足，整次尝试以 `branch_not_materialized` 全量回滚（FR-044）。 |
-| [ColdReplayMismatchError](/api/rx-plugin-working-tree/classes/ColdReplayMismatchError.md)                         | 冷重放不变量被破坏。                                                    |
-| [CommitEncryptedAtRestError](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)                   | 一个加密列的值没有以落库形态进入 commit（FR-038）。                     |
-| [CommitValidationError](/api/rx-plugin-working-tree/classes/CommitValidationError.md)                             | 入参没过校验；**在任何读写之前**抛出。                                  |
-| [MixedVersionedCacheTransactionError](/api/rx-plugin-working-tree/classes/MixedVersionedCacheTransactionError.md) | QueryCache 实体与其余实体混进了同一个事务单元                           |
-| [RxDBPluginWorkingTree](/api/rx-plugin-working-tree/classes/RxDBPluginWorkingTree.md)                             | 把工作树与提交历史装到单个 RxDB 实例上的插件生命周期对象。              |
-| [StaleActiveBranchError](/api/rx-plugin-working-tree/classes/StaleActiveBranchError.md)                           | 调用方手里的 active branch token 已经过期                               |
-| [UnknownWorkingTreePatchEntityError](/api/rx-plugin-working-tree/classes/UnknownWorkingTreePatchEntityError.md)   | 目标实体未在本进程注册时，编码端抛出的错误。                            |
-| [WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md)   | 在未启用提交能力的数据库上调用了受管成员。                              |
-| [WorkingTreeCaptureRuntime](/api/rx-plugin-working-tree/classes/WorkingTreeCaptureRuntime.md)                     | 捕获运行时                                                              |
-| [WorkingTreeDirtyError](/api/rx-plugin-working-tree/classes/WorkingTreeDirtyError.md)                             | 工作树非空导致切换被拒（FR-017）。                                      |
-| [WorkingTreeEntryCountMismatchError](/api/rx-plugin-working-tree/classes/WorkingTreeEntryCountMismatchError.md)   | 冗余列与实际条目行数对不上。                                            |
-| [WorkingTreeManager](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md)                                   | 工作树与提交历史的入口（契约见 contracts/core-api.md §1）。             |
-| [WorkingTreeReplayCorruptionError](/api/rx-plugin-working-tree/classes/WorkingTreeReplayCorruptionError.md)       | 工作树单元违反了折叠不变量                                              |
-| [WorkingTreeWriteRejectedError](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md)             | 一次被门禁拒下的写                                                      |
-| [Worktree](/api/rx-plugin-working-tree/classes/Worktree.md)                                                       | 检出位的登记行。                                                        |
-| [WorktreeManager](/api/rx-plugin-working-tree/classes/WorktreeManager.md)                                         | 检出位的入口：`rxdb.workingTree.checkouts`。                            |
-| [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md)                       | 检出位打不开，或改不了名。                                              |
+| Class                                                                                                                 | Description                                                             |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [AiaoRxPluginWorkingTree](/api/rx-plugin-working-tree/classes/AiaoRxPluginWorkingTree.md)                             | 把工作树与提交历史装到单个 AiaoRx 实例上的插件生命周期对象。            |
+| [BranchNotMaterializedError](/api/rx-plugin-working-tree/classes/BranchNotMaterializedError.md)                       | 物化依据不足，整次尝试以 `branch_not_materialized` 全量回滚（FR-044）。 |
+| [ColdReplayMismatchError](/api/rx-plugin-working-tree/classes/ColdReplayMismatchError.md)                             | 冷重放不变量被破坏。                                                    |
+| [CommitEncryptedAtRestError](/api/rx-plugin-working-tree/classes/CommitEncryptedAtRestError.md)                       | 一个加密列的值没有以落库形态进入 commit（FR-038）。                     |
+| [CommitValidationError](/api/rx-plugin-working-tree/classes/CommitValidationError.md)                                 | 入参没过校验；**在任何读写之前**抛出。                                  |
+| [MixedVersionedCacheTransactionError](/api/rx-plugin-working-tree/classes/MixedVersionedCacheTransactionError.md)     | QueryCache 实体与其余实体混进了同一个事务单元                           |
+| [StaleActiveBranchError](/api/rx-plugin-working-tree/classes/StaleActiveBranchError.md)                               | 调用方手里的 active branch token 已经过期                               |
+| [UnknownWorkingTreePatchEntityError](/api/rx-plugin-working-tree/classes/UnknownWorkingTreePatchEntityError.md)       | 目标实体未在本进程注册时，编码端抛出的错误。                            |
+| [WorkingTreeCapabilityDisabledError](/api/rx-plugin-working-tree/classes/WorkingTreeCapabilityDisabledError.md)       | 在未启用提交能力的数据库上调用了受管成员。                              |
+| [WorkingTreeCaptureRuntime](/api/rx-plugin-working-tree/classes/WorkingTreeCaptureRuntime.md)                         | 捕获运行时                                                              |
+| [WorkingTreeDirtyError](/api/rx-plugin-working-tree/classes/WorkingTreeDirtyError.md)                                 | 工作树非空导致切换被拒（FR-017）。                                      |
+| [WorkingTreeEntryCountMismatchError](/api/rx-plugin-working-tree/classes/WorkingTreeEntryCountMismatchError.md)       | 冗余列与实际条目行数对不上。                                            |
+| [WorkingTreeManager](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md)                                       | 工作树与提交历史的入口（契约见 contracts/core-api.md §1）。             |
+| [WorkingTreeRecordBaselineChangedError](/api/rx-plugin-working-tree/classes/WorkingTreeRecordBaselineChangedError.md) | 写入带的记录基线之后，库里的记录已被改过（或已被删除）                  |
+| [WorkingTreeReplayCorruptionError](/api/rx-plugin-working-tree/classes/WorkingTreeReplayCorruptionError.md)           | 工作树单元违反了折叠不变量                                              |
+| [WorkingTreeWriteRejectedError](/api/rx-plugin-working-tree/classes/WorkingTreeWriteRejectedError.md)                 | 一次被门禁拒下的写                                                      |
+| [Worktree](/api/rx-plugin-working-tree/classes/Worktree.md)                                                           | 检出位的登记行。                                                        |
+| [WorktreeManager](/api/rx-plugin-working-tree/classes/WorktreeManager.md)                                             | 检出位的入口：`rx.workingTree.checkouts`。                              |
+| [WorktreeUnavailableError](/api/rx-plugin-working-tree/classes/WorktreeUnavailableError.md)                           | 检出位打不开，或改不了名。                                              |
 
 ## Interfaces
 
 | Interface                                                                                                          | Description                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [ActiveBranchToken](/api/rx-plugin-working-tree/interfaces/ActiveBranchToken.md)                                   | 调用方在**读取 / 实例化实体时**捕获的 active 分支身份（FR-020）                                                                                                                                                                             |
+| [AiaoRxPluginWorkingTreeOptions](/api/rx-plugin-working-tree/interfaces/AiaoRxPluginWorkingTreeOptions.md)         | [aiaoRxPluginWorkingTree](/api/rx-plugin-working-tree/variables/aiaoRxPluginWorkingTree.md) 的选项。                                                                                                                                        |
 | [BulkWriteGateRequest](/api/rx-plugin-working-tree/interfaces/BulkWriteGateRequest.md)                             | 一次批量写的判定输入                                                                                                                                                                                                                        |
 | [CapturedWrite](/api/rx-plugin-working-tree/interfaces/CapturedWrite.md)                                           | 一次被捕获的写                                                                                                                                                                                                                              |
 | [ChangeCaptureSource](/api/rx-plugin-working-tree/interfaces/ChangeCaptureSource.md)                               | 捕获需要的 `rxdb_change` 列                                                                                                                                                                                                                 |
@@ -177,6 +219,9 @@ pnpm  nx run rx-plugin-working-tree:build
 | [CommitChangeSetPage](/api/rx-plugin-working-tree/interfaces/CommitChangeSetPage.md)                               | commitChanges 返回的一页：一个 commit 的全部变更单元，按写入顺序。                                                                                                                                                                          |
 | [CommitChangeUnitContent](/api/rx-plugin-working-tree/interfaces/CommitChangeUnitContent.md)                       | 进摘要的那部分单元内容——恰好是 `CommitChangeSet` 持久化的九列。                                                                                                                                                                             |
 | [CommitConflict](/api/rx-plugin-working-tree/interfaces/CommitConflict.md)                                         | 一次被拒的提交 / 丢弃给出的类型化诊断（contracts/core-api.md §4.1）。                                                                                                                                                                       |
+| [CommitExchangeRecord](/api/rx-plugin-working-tree/interfaces/CommitExchangeRecord.md)                             | 一个提交的交换记录：导入的入参、导出的产物（US-319）。                                                                                                                                                                                      |
+| [CommitExportOptions](/api/rx-plugin-working-tree/interfaces/CommitExportOptions.md)                               | 一次 `exportCommits()` 的入参。                                                                                                                                                                                                             |
+| [CommitExportPage](/api/rx-plugin-working-tree/interfaces/CommitExportPage.md)                                     | 一次 `exportCommits()` 的结果。                                                                                                                                                                                                             |
 | [CommitLogEntry](/api/rx-plugin-working-tree/interfaces/CommitLogEntry.md)                                         | 历史里的一个提交节点。                                                                                                                                                                                                                      |
 | [CommitLogOptions](/api/rx-plugin-working-tree/interfaces/CommitLogOptions.md)                                     | 一次 `listCommits()` 的入参（contracts/core-api.md §5）。                                                                                                                                                                                   |
 | [CommitLogPage](/api/rx-plugin-working-tree/interfaces/CommitLogPage.md)                                           | 一次 `listCommits()` 的结果。                                                                                                                                                                                                               |
@@ -187,7 +232,6 @@ pnpm  nx run rx-plugin-working-tree:build
 | [RawWriteJudgmentContext](/api/rx-plugin-working-tree/interfaces/RawWriteJudgmentContext.md)                       | 一次 raw 调用的判定上下文                                                                                                                                                                                                                   |
 | [RestoreIncompatibility](/api/rx-plugin-working-tree/interfaces/RestoreIncompatibility.md)                         | 首个不兼容节点的稳定描述（FR-050）。                                                                                                                                                                                                        |
 | [RestoreVersionManifest](/api/rx-plugin-working-tree/interfaces/RestoreVersionManifest.md)                         | 版本 manifest：用户比对「我这边是多少」的那两个值。                                                                                                                                                                                         |
-| [RxDBPluginWorkingTreeOptions](/api/rx-plugin-working-tree/interfaces/RxDBPluginWorkingTreeOptions.md)             | [rxDBPluginWorkingTree](/api/rx-plugin-working-tree/variables/rxDBPluginWorkingTree.md) 的选项。                                                                                                                                            |
 | [VersionedDomain](/api/rx-plugin-working-tree/interfaces/VersionedDomain.md)                                       | 版本化域的完整视图：表 / 列平面（继承自 [VersionedDomainView](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md)）加上实体平面                                                                                                  |
 | [VersionedDomainEntityInput](/api/rx-plugin-working-tree/interfaces/VersionedDomainEntityInput.md)                 | 构造版本化域所需的单个实体登记                                                                                                                                                                                                              |
 | [VersionedDomainView](/api/rx-plugin-working-tree/interfaces/VersionedDomainView.md)                               | 版本化域在**表 / 列**平面上的投影，也就是 raw 写判定消费的那个端口                                                                                                                                                                          |
@@ -199,8 +243,10 @@ pnpm  nx run rx-plugin-working-tree:build
 | [WorkingTreeCaptureMountPoint](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureMountPoint.md)             | 一条必须挂载工作树捕获的写原语。                                                                                                                                                                                                            |
 | [WorkingTreeCapturePort](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md)                         | 捕获所需的持久化操作                                                                                                                                                                                                                        |
 | [WorkingTreeCaptureRuntimeOptions](/api/rx-plugin-working-tree/interfaces/WorkingTreeCaptureRuntimeOptions.md)     | 构造捕获运行时所需的宿主能力。                                                                                                                                                                                                              |
-| [WorkingTreeCommands](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommands.md)                               | 三端入口对外暴露的十四个命令；签名与 [WorkingTreeManager](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md) （以及 `switchBranch` 那一个 [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md)）上的同名方法一致。 |
+| [WorkingTreeCommands](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommands.md)                               | 三端入口对外暴露的十六个命令；签名与 [WorkingTreeManager](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md) （以及 `switchBranch` 那一个 [VersionManager](/api/rx-plugin-history/interfaces/VersionManager.md)）上的同名方法一致。 |
+| [WorkingTreeCommitBatch](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommitBatch.md)                         | 拆分出的一个提交                                                                                                                                                                                                                            |
 | [WorkingTreeCommitEvent](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommitEvent.md)                         | 一次**确实写入了新 commit** 的提交，在事务提交之后由门面的 `commits$` 发出。                                                                                                                                                                |
+| [WorkingTreeCommitLimit](/api/rx-plugin-working-tree/interfaces/WorkingTreeCommitLimit.md)                         | 单个提交的上限                                                                                                                                                                                                                              |
 | [WorkingTreeCredentials](/api/rx-plugin-working-tree/interfaces/WorkingTreeCredentials.md)                         | 调用方在读取时捕获的三个位（FR-020/FR-031）。                                                                                                                                                                                               |
 | [WorkingTreeDiff](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md)                                       | 一次 `diff()` 的全部回答（contracts/core-api.md §3）。                                                                                                                                                                                      |
 | [WorkingTreeDiffEntry](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiffEntry.md)                             | 一条未提交单元在 diff 里的样子。                                                                                                                                                                                                            |
@@ -214,9 +260,11 @@ pnpm  nx run rx-plugin-working-tree:build
 | [WorkingTreeLoadingState](/api/rx-plugin-working-tree/interfaces/WorkingTreeLoadingState.md)                       | 调用已经发出、还没落地。                                                                                                                                                                                                                    |
 | [WorkingTreePatchCodecContext](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchCodecContext.md)             | 编解码所需的两个元数据解析器。                                                                                                                                                                                                              |
 | [WorkingTreePatchTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreePatchTarget.md)                         | 一行工作树条目 / 提交变更集上用来定位目标实体的两列。                                                                                                                                                                                       |
+| [WorkingTreeRecordConflict](/api/rx-plugin-working-tree/interfaces/WorkingTreeRecordConflict.md)                   | 一条基线已变的记录                                                                                                                                                                                                                          |
+| [WorkingTreeRecordFieldConflict](/api/rx-plugin-working-tree/interfaces/WorkingTreeRecordFieldConflict.md)         | 一个冲突字段的三个值                                                                                                                                                                                                                        |
 | [WorkingTreeRestoreEntityRef](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreEntityRef.md)               | 一行的三段身份：命名空间、实体名、实体主键。                                                                                                                                                                                                |
 | [WorkingTreeRestoreSessionInfo](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreSessionInfo.md)           | 当前分支那个尚未结束的恢复会话（contracts/core-api.md §5）。                                                                                                                                                                                |
-| [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)                     | 恢复目标：要把工作树恢复到哪一个 commit、其中的哪些单元。                                                                                                                                                                                   |
+| [WorkingTreeRestoreTarget](/api/rx-plugin-working-tree/interfaces/WorkingTreeRestoreTarget.md)                     | 恢复目标：要把业务表恢复到哪一个 commit 的数据、其中的哪些行。                                                                                                                                                                              |
 | [WorkingTreeRevisionSnapshot](/api/rx-plugin-working-tree/interfaces/WorkingTreeRevisionSnapshot.md)               | 命令在自己的写事务里读到的三个位的当前值。                                                                                                                                                                                                  |
 | [WorkingTreeStatus](/api/rx-plugin-working-tree/interfaces/WorkingTreeStatus.md)                                   | 一次 `status()` 的全部回答（contracts/core-api.md §3）。                                                                                                                                                                                    |
 | [WorkingTreeSuccessState](/api/rx-plugin-working-tree/interfaces/WorkingTreeSuccessState.md)                       | 调用成功，`value` 是它的返回值。                                                                                                                                                                                                            |
@@ -247,6 +295,10 @@ pnpm  nx run rx-plugin-working-tree:build
 | [CommitEncryptedAtRestReason](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestReason.md)                         | 一次 at-rest 命中的成因。                                                                                                            |
 | [CommitEncryptedAtRestRecognizer](/api/rx-plugin-working-tree/type-aliases/CommitEncryptedAtRestRecognizer.md)                 | 判定一个值是否已处于「加密后的落库形态」。                                                                                           |
 | [CommitErrorCode](/api/rx-plugin-working-tree/type-aliases/CommitErrorCode.md)                                                 | [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md) 的值联合                                                 |
+| [CommitImportBatchProblem](/api/rx-plugin-working-tree/type-aliases/CommitImportBatchProblem.md)                               | 批次形状上的毛病（`invalid_batch` 的 `problem`）。                                                                                   |
+| [CommitImportEntityProblem](/api/rx-plugin-working-tree/type-aliases/CommitImportEntityProblem.md)                             | 实体不能导入的原因（`unsupported_entity` 的 `problem`）。                                                                            |
+| [CommitImportOptions](/api/rx-plugin-working-tree/type-aliases/CommitImportOptions.md)                                         | 一次 `importCommits()` 的入参：三个捕获位，与 `discard()` / `restore()` 同一组凭据。                                                 |
+| [CommitImportResult](/api/rx-plugin-working-tree/type-aliases/CommitImportResult.md)                                           | 一次 `importCommits()` 的结果。                                                                                                      |
 | [CommitKind](/api/rx-plugin-working-tree/type-aliases/CommitKind.md)                                                           | 提交节点的种类                                                                                                                       |
 | [CommitPatchColumn](/api/rx-plugin-working-tree/type-aliases/CommitPatchColumn.md)                                             | 承载变更内容的两列，两者同权：反向数据泄漏与正向数据泄漏是同一件事。                                                                 |
 | [CommitResult](/api/rx-plugin-working-tree/type-aliases/CommitResult.md)                                                       | 一次 `commit()` 的结果。                                                                                                             |
@@ -271,13 +323,14 @@ pnpm  nx run rx-plugin-working-tree:build
 | [WorkingTreeOriginBreakdown](/api/rx-plugin-working-tree/type-aliases/WorkingTreeOriginBreakdown.md)                           | 未提交条目按来源的分布。                                                                                                             |
 | [WorkingTreePatch](/api/rx-plugin-working-tree/type-aliases/WorkingTreePatch.md)                                               | 字段级 patch；`null` 表示「这一侧没有值」（insert 的逆、delete 的正向）。                                                            |
 | [WorkingTreeQueryState](/api/rx-plugin-working-tree/type-aliases/WorkingTreeQueryState.md)                                     | 查询的可观测状态：比命令**恰好多一个** empty（§4）。                                                                                 |
+| [WorkingTreeRecordConflictReason](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRecordConflictReason.md)                 | 一条记录为什么不符                                                                                                                   |
 | [WorkingTreeRestoreFailureReason](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreFailureReason.md)                 | 一次 `restore()` 被拒的成因。                                                                                                        |
 | [WorkingTreeRestoreOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreOptions.md)                             | 一次 `restore()` 的入参：三个捕获位，没有第四个。                                                                                    |
 | [WorkingTreeRestoreResult](/api/rx-plugin-working-tree/type-aliases/WorkingTreeRestoreResult.md)                               | 一次 `restore()` 的结果。                                                                                                            |
 | [WorkingTreeStatePatch](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStatePatch.md)                                     | 往某一格状态里写一个新相位。                                                                                                         |
 | [WorkingTreeStateSink](/api/rx-plugin-working-tree/type-aliases/WorkingTreeStateSink.md)                                       | 状态的去处；三端各自把它接到本框架的响应式原语上。                                                                                   |
 | [WorkingTreeSwitchBranchOptions](/api/rx-plugin-working-tree/type-aliases/WorkingTreeSwitchBranchOptions.md)                   | `switchBranch()` 的可选第二形参（FR-017、contracts/core-api.md §6）。                                                                |
-| [WorktreeAdapterFactory](/api/rx-plugin-working-tree/type-aliases/WorktreeAdapterFactory.md)                                   | 给快照实例造本地适配器：形状与 `rxdb.adapter()` 的工厂相同。                                                                         |
+| [WorktreeAdapterFactory](/api/rx-plugin-working-tree/type-aliases/WorktreeAdapterFactory.md)                                   | 给快照实例造本地适配器：形状与 `rx.adapter()` 的工厂相同。                                                                           |
 | [WorktreeKind](/api/rx-plugin-working-tree/type-aliases/WorktreeKind.md)                                                       | 检出位的 HEAD 是一条分支，还是一个提交。                                                                                             |
 | [WorktreeLockRelease](/api/rx-plugin-working-tree/type-aliases/WorktreeLockRelease.md)                                         | 释放一把检出位锁，锁真正还掉之后才落定；重复调用无副作用。                                                                           |
 | [WorktreeMode](/api/rx-plugin-working-tree/type-aliases/WorktreeMode.md)                                                       | 检出位能不能写。                                                                                                                     |
@@ -297,14 +350,14 @@ pnpm  nx run rx-plugin-working-tree:build
 
 | Variable                                                                                                                           | Description                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [aiaoRxPluginWorkingTree](/api/rx-plugin-working-tree/variables/aiaoRxPluginWorkingTree.md)                                        | AiaoRx 工作树插件工厂。                                                                                       |
 | [COMMIT\_ERROR\_CODES](/api/rx-plugin-working-tree/variables/COMMIT_ERROR_CODES.md)                                                | 全部提交错误码，顺序即 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md) 的声明顺序 |
 | [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md)                                                        | 提交能力的稳定错误码                                                                                          |
-| [rxDBPluginWorkingTree](/api/rx-plugin-working-tree/variables/rxDBPluginWorkingTree.md)                                            | RxDB 工作树插件工厂。                                                                                         |
 | [UNTRACKED\_BOOKKEEPING\_FIELDS](/api/rx-plugin-working-tree/variables/UNTRACKED_BOOKKEEPING_FIELDS.md)                            | 第二类 untracked：实体行上的簿记字段，**全域**豁免                                                            |
 | [WORKING\_TREE\_CAPABILITY\_VERSION](/api/rx-plugin-working-tree/variables/WORKING_TREE_CAPABILITY_VERSION.md)                     | 本能力写进水位行的版本号                                                                                      |
 | [WORKING\_TREE\_CAPTURE\_MOUNT\_POINT\_METHODS](/api/rx-plugin-working-tree/variables/WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS.md) | 被挂载的写原语名，按契约 §1 的表格顺序。                                                                      |
 | [WORKING\_TREE\_CAPTURE\_MOUNT\_POINTS](/api/rx-plugin-working-tree/variables/WORKING_TREE_CAPTURE_MOUNT_POINTS.md)                | 契约 §1 的 4 个挂载点，展平成行。                                                                             |
-| [WORKING\_TREE\_INITIAL\_ASYNC\_STATES](/api/rx-plugin-working-tree/variables/WORKING_TREE_INITIAL_ASYNC_STATES.md)                | 十四项全部「还没人问过」；三端入口的初值只有这一份。                                                          |
+| [WORKING\_TREE\_INITIAL\_ASYNC\_STATES](/api/rx-plugin-working-tree/variables/WORKING_TREE_INITIAL_ASYNC_STATES.md)                | 十六项全部「还没人问过」；三端入口的初值只有这一份。                                                          |
 | [WORKTREE\_INITIAL\_ASYNC\_STATES](/api/rx-plugin-working-tree/variables/WORKTREE_INITIAL_ASYNC_STATES.md)                         | 各格的初始相位：全是 `idle`。                                                                                 |
 | [WRITE\_TARGET\_CLASSES](/api/rx-plugin-working-tree/variables/WRITE_TARGET_CLASSES.md)                                            | 一次写所针对的表类别                                                                                          |
 
@@ -320,10 +373,12 @@ pnpm  nx run rx-plugin-working-tree:build
 | [assertSwitchBranchPreconditions](/api/rx-plugin-working-tree/functions/assertSwitchBranchPreconditions.md)         | 校验调用方**显式提出**的那些前置条件（FR-017、FR-020）。                                                                       |
 | [assertSwitchTargetIntact](/api/rx-plugin-working-tree/functions/assertSwitchTargetIntact.md)                       | 校验**目标**分支的提交图可达完好（FR-051、SC-013）。                                                                           |
 | [assertWorkingTreeEntryCountIntact](/api/rx-plugin-working-tree/functions/assertWorkingTreeEntryCountIntact.md)     | 校验冗余列与实际条目行数一致（data-model.md §2.6）。                                                                           |
+| [assertWorkingTreeWritePreconditions](/api/rx-plugin-working-tree/functions/assertWorkingTreeWritePreconditions.md) | 在业务写所在的事务里核对前置条件                                                                                               |
 | [breaksReadOnly](/api/rx-plugin-working-tree/functions/breaksReadOnly.md)                                           | 这批语句在只读连接上该不该拒：会改数据的语句，加上会改会话状态的 `PRAGMA` / `SET` / `set_config()`。                           |
 | [buildVersionedDomain](/api/rx-plugin-working-tree/functions/buildVersionedDomain.md)                               | 从实体登记算出版本化域                                                                                                         |
 | [captureChanges](/api/rx-plugin-working-tree/functions/captureChanges.md)                                           | 把一批变更日志捕获成工作树单元（**整批共享一个 `unitId`**）                                                                    |
 | [captureCrudWrite](/api/rx-plugin-working-tree/functions/captureCrudWrite.md)                                       | 把一次普通 CRUD 写入包进工作树捕获的四步（FR-039）                                                                             |
+| [captureWorkingTreeWriteBaseline](/api/rx-plugin-working-tree/functions/captureWorkingTreeWriteBaseline.md)         | 拍下一条记录此刻的基线                                                                                                         |
 | [checkRestoreCompatibility](/api/rx-plugin-working-tree/functions/checkRestoreCompatibility.md)                     | 判断「把工作树恢复到目标 commit」在当前客户端是否可行。                                                                        |
 | [classifyWriteEntrance](/api/rx-plugin-working-tree/functions/classifyWriteEntrance.md)                             | 判定一次写该不该落成工作树单元                                                                                                 |
 | [commitWorkingTree](/api/rx-plugin-working-tree/functions/commitWorkingTree.md)                                     | 提交当前分支工作树里的全部未提交单元（FR-041）。                                                                               |
@@ -331,14 +386,14 @@ pnpm  nx run rx-plugin-working-tree:build
 | [createWorkingTreeCaptureBatch](/api/rx-plugin-working-tree/functions/createWorkingTreeCaptureBatch.md)             | 建一批变更共用的捕获上下文                                                                                                     |
 | [createWorkingTreeCapturePort](/api/rx-plugin-working-tree/functions/createWorkingTreeCapturePort.md)               | 把一个事务执行器包成**单个身份**的 [WorkingTreeCapturePort](/api/rx-plugin-working-tree/interfaces/WorkingTreeCapturePort.md)  |
 | [createWorkingTreeCaptureRuntime](/api/rx-plugin-working-tree/functions/createWorkingTreeCaptureRuntime.md)         | 按一个库的实体登记造出捕获运行时                                                                                               |
-| [createWorkingTreeCommands](/api/rx-plugin-working-tree/functions/createWorkingTreeCommands.md)                     | 把十四个命令接到状态格子上。                                                                                                   |
+| [createWorkingTreeCommands](/api/rx-plugin-working-tree/functions/createWorkingTreeCommands.md)                     | 把十六个命令接到状态格子上。                                                                                                   |
 | [createWorkingTreeCommitsInitialRows](/api/rx-plugin-working-tree/functions/createWorkingTreeCommitsInitialRows.md) | 造出 epic-006 持久层的全部初始行（§8 第 2–3 步）                                                                               |
 | [createWorktreeCommands](/api/rx-plugin-working-tree/functions/createWorktreeCommands.md)                           | 造一份检出位命令。                                                                                                             |
 | [decodeCommitChangeSetUnit](/api/rx-plugin-working-tree/functions/decodeCommitChangeSetUnit.md)                     | 把一行 `rxdb_commit_change_set` 还原成变更单元内容。                                                                           |
 | [decodeCommitChangeSetUnits](/api/rx-plugin-working-tree/functions/decodeCommitChangeSetUnits.md)                   | [decodeCommitChangeSetUnit](/api/rx-plugin-working-tree/functions/decodeCommitChangeSetUnit.md) 的批量版本，**保持入参顺序**。 |
 | [decodeWorkingTreePatch](/api/rx-plugin-working-tree/functions/decodeWorkingTreePatch.md)                           | [encodeWorkingTreePatch](/api/rx-plugin-working-tree/functions/encodeWorkingTreePatch.md) 的逆运算。                           |
 | [diffColdReplay](/api/rx-plugin-working-tree/functions/diffColdReplay.md)                                           | 比对重放结果与业务表实际内容                                                                                                   |
-| [discardWorkingTree](/api/rx-plugin-working-tree/functions/discardWorkingTree.md)                                   | 把当前分支的工作树整体退回当前 HEAD（FR-016）。                                                                                |
+| [discardWorkingTree](/api/rx-plugin-working-tree/functions/discardWorkingTree.md)                                   | 把当前分支的工作树整体退回当前 HEAD，业务表一起退（FR-016、US-320）。                                                          |
 | [encodeWorkingTreePatch](/api/rx-plugin-working-tree/functions/encodeWorkingTreePatch.md)                           | 把一份 patch 编码成可落进 `patch` / `inversePatch` json 列的形态。                                                             |
 | [findCommitConflict](/api/rx-plugin-working-tree/functions/findCommitConflict.md)                                   | 比一遍三个捕获位，产出第一处不匹配（FR-031）。                                                                                 |
 | [findFirstReplayIncompatibility](/api/rx-plugin-working-tree/functions/findFirstReplayIncompatibility.md)           | 沿一条**已选定**的路径找首个不兼容节点。                                                                                       |
@@ -348,6 +403,7 @@ pnpm  nx run rx-plugin-working-tree:build
 | [gateExternalNotify](/api/rx-plugin-working-tree/functions/gateExternalNotify.md)                                   | 判定一次外部更新通知，放行时才执行通知体                                                                                       |
 | [isCommitChangeSetPageEmpty](/api/rx-plugin-working-tree/functions/isCommitChangeSetPageEmpty.md)                   | `commitChanges()` 的空：这个 commit 没有任何变更单元（基线节点就是这种）。                                                     |
 | [isCommitErrorCode](/api/rx-plugin-working-tree/functions/isCommitErrorCode.md)                                     | 判定一个值是否为已登记的提交错误码                                                                                             |
+| [isCommitExportPageEmpty](/api/rx-plugin-working-tree/functions/isCommitExportPageEmpty.md)                         | `exportCommits()` 的空：`afterCommitId` 之后这条分支上没有新提交。                                                             |
 | [isCommitLogPageEmpty](/api/rx-plugin-working-tree/functions/isCommitLogPageEmpty.md)                               | `listCommits()` 的空：这个分支还没有历史。                                                                                     |
 | [isWorkingTreeCaptureMountPoint](/api/rx-plugin-working-tree/functions/isWorkingTreeCaptureMountPoint.md)           | -                                                                                                                              |
 | [isWorkingTreeDiffEmpty](/api/rx-plugin-working-tree/functions/isWorkingTreeDiffEmpty.md)                           | `diff()` 的空：这一页没有可展示的改动。                                                                                        |
@@ -367,7 +423,7 @@ pnpm  nx run rx-plugin-working-tree:build
 | [readWorkingTreeStateRow](/api/rx-plugin-working-tree/functions/readWorkingTreeStateRow.md)                         | 取本分支的工作树状态行。                                                                                                       |
 | [readWorkingTreeStatus](/api/rx-plugin-working-tree/functions/readWorkingTreeStatus.md)                             | 读当前分支的工作树摘要（FR-004）。                                                                                             |
 | [replayWorkingTree](/api/rx-plugin-working-tree/functions/replayWorkingTree.md)                                     | 用 `HEAD 投影 + 全部工作树单元` 重放出净状态                                                                                   |
-| [restoreWorkingTree](/api/rx-plugin-working-tree/functions/restoreWorkingTree.md)                                   | 把目标 commit 的内容作为新的未提交变更写回当前工作树（FR-013）。                                                               |
+| [restoreWorkingTree](/api/rx-plugin-working-tree/functions/restoreWorkingTree.md)                                   | 把业务表恢复成目标 commit 的数据，与 HEAD 的差异作为新的未提交变更写进工作树（FR-013、US-320）。                               |
 | [selectRestoreReplayPath](/api/rx-plugin-working-tree/functions/selectRestoreReplayPath.md)                         | 选定「恢复到目标节点」要回退的那条确定性路径。                                                                                 |
 | [toCapturedWrite](/api/rx-plugin-working-tree/functions/toCapturedWrite.md)                                         | 把一条变更日志折成一次待捕获的写                                                                                               |
 | [trackWorkingTreeCommand](/api/rx-plugin-working-tree/functions/trackWorkingTreeCommand.md)                         | 跑一次命令，沿途发出 loading → success \| error。                                                                              |

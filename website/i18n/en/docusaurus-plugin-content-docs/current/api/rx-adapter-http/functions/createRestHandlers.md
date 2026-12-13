@@ -4,7 +4,7 @@
 function createRestHandlers(options?): HttpHandlers;
 ```
 
-Defined in: [rx-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/rest.ts#L395)
+Defined in: [packages/rx-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/rest.ts#L395)
 
 用 REST 资源 URL 模板产出一整套 [HttpHandlers](/api/rx-adapter-http/interfaces/HttpHandlers.md)（US-212 AC#27）。
 
@@ -18,7 +18,7 @@ Defined in: [rx-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rx/blob
 
 [`HttpHandlers`](/api/rx-adapter-http/interfaces/HttpHandlers.md)
 
-可直接交给 `RxDBAdapterHttp` 的 handler 集合
+可直接交给 `AiaoRxAdapterHttp` 的 handler 集合
 
 ## Remarks
 
@@ -50,10 +50,10 @@ auth、提取 `status`、翻页、分块、单次发射仍全在适配器一侧�
 ## Example
 
 ```typescript
-rxdb.adapter(
+rx.adapter(
   'http',
   db =>
-    new RxDBAdapterHttp(db, {
+    new AiaoRxAdapterHttp(db, {
       baseUrl: 'https://api.example.com/v1',
       handlers: createRestHandlers({
         resources: { Recipe: 'recipes' },

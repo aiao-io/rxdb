@@ -4,7 +4,7 @@
 function replayWorkingTree(head, entries): ColdReplaySnapshot;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:198](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L198)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts:198](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L198)
 
 用 `HEAD 投影 + 全部工作树单元` 重放出净状态
 

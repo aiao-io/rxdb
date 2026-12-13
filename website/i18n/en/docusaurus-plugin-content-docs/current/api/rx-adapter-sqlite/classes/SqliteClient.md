@@ -1,6 +1,6 @@
 # SqliteClient
 
-Defined in: [rx-adapter-sqlite/src/SqliteOfficialClient.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts#L13)
+Defined in: [packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts#L13)
 
 官方 sqlite-wasm 的 oo1 客户端。
 
@@ -66,7 +66,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/Oo1ClientBase.d.ts:68
 get protected clientName(): string;
 ```
 
-Defined in: [rx-adapter-sqlite/src/SqliteOfficialClient.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts#L14)
+Defined in: [packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts#L14)
 
 错误信息中使用的简短标识（例如 `'sqliteai'`）。
 
@@ -336,7 +336,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/Oo1ClientBase.d.ts:77
 protected loadModule(options?): Promise<Oo1Static>;
 ```
 
-Defined in: [rx-adapter-sqlite/src/SqliteOfficialClient.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts#L18)
+Defined in: [packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite/src/SqliteOfficialClient.ts#L18)
 
 加载并初始化底层的 sqlite-wasm 模块。
 

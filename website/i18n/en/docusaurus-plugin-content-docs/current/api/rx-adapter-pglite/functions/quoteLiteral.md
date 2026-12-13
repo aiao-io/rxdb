@@ -4,7 +4,7 @@
 function quoteLiteral(value): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/pglite.utils.ts#L200)
+Defined in: [packages/rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/pglite.utils.ts#L200)
 
 把字符串拼成 SQL 字符串字面量。
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-pglite/src/pglite.utils.ts:200](https://github.com/aiao-
 
 ## Throws
 
-RxDBError 值含 NUL 时
+AiaoRxError 值含 NUL 时
 
 ## Remarks
 

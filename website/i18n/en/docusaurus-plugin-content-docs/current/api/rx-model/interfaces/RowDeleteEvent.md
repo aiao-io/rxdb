@@ -1,6 +1,6 @@
 # RowDeleteEvent
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L45)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L46)
 
 行删除事件
 
@@ -12,6 +12,6 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:45](https://github.com/aiao
 record: EntityTableRecord;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:47](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L47)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L48)
 
 被删除的行记录

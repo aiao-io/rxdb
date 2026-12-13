@@ -18,7 +18,7 @@ function isControlPlaneErrorCode(
   | 'transfer_duplicate';
 ```
 
-Defined in: [rx-devtools/src/v2/errors.ts:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/errors.ts#L107)
+Defined in: [packages/rx-devtools/src/v2/errors.ts:107](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/errors.ts#L107)
 
 判断值是否为控制面错误码。
 

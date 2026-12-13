@@ -4,9 +4,9 @@
 type EntityInstance = object;
 ```
 
-Defined in: [rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/types.ts#L12)
+Defined in: [packages/rx-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L12)
 
-RxDB 实体实例（用于 CRUD 操作）。
+AiaoRx 实体实例（用于 CRUD 操作）。
 
 三端组件库（Angular / React / Vue）此前各自内联了同形副本，现收敛到核心包
 统一透传：Angular / Vue 经包根 `export *` 链、React 经 entity-list 模块显式再导出。
@@ -19,9 +19,9 @@ RxDB 实体实例（用于 CRUD 操作）。
 
 ## Properties
 
-| Property                      | Modifier   | Type     | Defined in                                    |
-| ----------------------------- | ---------- | -------- | --------------------------------------------- |
-| <a id="property-id"></a> `id` | `readonly` | `string` | packages/rx-model/src/entity-list/types.ts:14 |
+| Property                      | Modifier   | Type     | Defined in                                                                                                                                                                    |
+| ----------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="property-id"></a> `id` | `readonly` | `string` | [packages/rx-model/src/entity-list/types.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L14) |
 
 ## Methods
 
@@ -31,7 +31,7 @@ RxDB 实体实例（用于 CRUD 操作）。
 remove(): Promise<void>;
 ```
 
-Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/types.ts#L16)
+Defined in: [packages/rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L16)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: [rx-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rx
 save(): Promise<void>;
 ```
 
-Defined in: [rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-list/types.ts#L15)
+Defined in: [packages/rx-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-list/types.ts#L15)
 
 #### Returns
 

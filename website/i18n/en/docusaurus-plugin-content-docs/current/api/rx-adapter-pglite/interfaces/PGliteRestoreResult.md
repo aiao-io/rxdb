@@ -1,12 +1,12 @@
 # PGliteRestoreResult
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L77)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L79)
 
 PGlite 恢复结果。
 
 ## Extends
 
-- [`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md)
+- [`AiaoRxRestoreResult`](/api/rx/interfaces/AiaoRxRestoreResult.md)
 
 ## Properties
 
@@ -16,13 +16,13 @@ PGlite 恢复结果。
 readonly bytes: number;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:96
 
 文件数据总字节数。
 
 #### Inherited from
 
-[`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`bytes`](/api/rx/interfaces/RxDBRestoreResult.md#bytes)
+[`AiaoRxRestoreResult`](/api/rx/interfaces/AiaoRxRestoreResult.md).[`bytes`](/api/rx/interfaces/AiaoRxRestoreResult.md#bytes)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 readonly database?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:82](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L82)
+Defined in: [packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L84)
 
 内存目标恢复出来的数据库，交给 [PGliteClientOptions.restoredDatabase](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md#restoreddatabase) 领取；
 IndexedDB 目标的数据已在存储里，此项为空。
@@ -45,41 +45,41 @@ IndexedDB 目标的数据已在存储里，此项为空。
 readonly entries: number;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:92
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:94
 
 条目数（文件 + 目录）。
 
 #### Inherited from
 
-[`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`entries`](/api/rx/interfaces/RxDBRestoreResult.md#entries)
+[`AiaoRxRestoreResult`](/api/rx/interfaces/AiaoRxRestoreResult.md).[`entries`](/api/rx/interfaces/AiaoRxRestoreResult.md#entries)
 
 ---
 
 ### manifest \{#manifest\}
 
 ```ts
-readonly manifest: RxDBBackupManifest;
+readonly manifest: AiaoRxBackupManifest;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:113
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:115
 
 #### Inherited from
 
-[`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`manifest`](/api/rx/interfaces/RxDBRestoreResult.md#manifest)
+[`AiaoRxRestoreResult`](/api/rx/interfaces/AiaoRxRestoreResult.md).[`manifest`](/api/rx/interfaces/AiaoRxRestoreResult.md#manifest)
 
 ---
 
 ### scope \{#scope\}
 
 ```ts
-readonly scope: RxDBBackupScope;
+readonly scope: AiaoRxBackupScope;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:114
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:116
 
 #### Inherited from
 
-[`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`scope`](/api/rx/interfaces/RxDBRestoreResult.md#scope)
+[`AiaoRxRestoreResult`](/api/rx/interfaces/AiaoRxRestoreResult.md).[`scope`](/api/rx/interfaces/AiaoRxRestoreResult.md#scope)
 
 ---
 
@@ -89,10 +89,10 @@ Defined in: packages/rx/dist/backup/backup.interface.d.ts:114
 readonly sha256: string;
 ```
 
-Defined in: packages/rx/dist/backup/backup.interface.d.ts:96
+Defined in: packages/rx/dist/backup/backup.interface.d.ts:98
 
 结束标记之前全部归档字节的 SHA-256。
 
 #### Inherited from
 
-[`RxDBRestoreResult`](/api/rx/interfaces/RxDBRestoreResult.md).[`sha256`](/api/rx/interfaces/RxDBRestoreResult.md#sha256)
+[`AiaoRxRestoreResult`](/api/rx/interfaces/AiaoRxRestoreResult.md).[`sha256`](/api/rx/interfaces/AiaoRxRestoreResult.md#sha256)

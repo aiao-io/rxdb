@@ -11,17 +11,17 @@ pnpm add @aiao/rx @aiao/rx-plugin-search @aiao/rx-plugin-search-react react rxjs
 ## 用法
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import type { AiaoRx } from '@aiao/rx';
+import { aiaoRxPluginSearch } from '@aiao/rx-plugin-search';
 import { useSearch, type UseSearchReturn } from '@aiao/rx-plugin-search-react';
 
-export async function startSearch(database: RxDB): Promise<void> {
-  database.use(rxDBPluginSearch, { debounce: 200, pageSize: 20 });
+export async function startSearch(database: AiaoRx): Promise<void> {
+  database.use(aiaoRxPluginSearch, { debounce: 200, pageSize: 20 });
   await database.connect('sqlite-wasm');
   await database.searchPlugin.ready;
 }
 
-export function SearchPage({ database }: { readonly database: RxDB }) {
+export function SearchPage({ database }: { readonly database: AiaoRx }) {
   const search: UseSearchReturn = useSearch(database, {
     collections: ['Article'],
     initialQuery: ''
@@ -88,10 +88,10 @@ reject `destroyed`。它一个连接纪元一格，重连之后要重新读一�
 
 | Interface                                                                      | Description                                                                                                              |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| [SearchHandle](/api/rx-plugin-search-react/interfaces/SearchHandle.md)         | 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。                                                            |
+| [SearchHandle](/api/rx-plugin-search-react/interfaces/SearchHandle.md)         | 由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。                                                          |
 | [SearchOptions](/api/rx-plugin-search-react/interfaces/SearchOptions.md)       | 单次搜索请求的可调参数；可覆盖 [SearchPluginOptions](/api/rx-plugin-search/interfaces/SearchPluginOptions.md) 全局默认。 |
 | [SearchResult](/api/rx-plugin-search-react/interfaces/SearchResult.md)         | 单条搜索命中。                                                                                                           |
-| [SearchSourceLike](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。                                                        |
+| [SearchSourceLike](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的最小数据源形状（`AiaoRx` / `RxCollection`）。                                                      |
 | [UseSearchReturn](/api/rx-plugin-search-react/interfaces/UseSearchReturn.md)   | [useSearch](/api/rx-plugin-search-react/functions/useSearch.md) 返回值。                                                 |
 
 ## Type Aliases

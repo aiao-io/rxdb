@@ -1,6 +1,6 @@
 # PropertyColumnConfig
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L54)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L57)
 
 构建属性列所需的配置
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:54](https://githu
 enumItems?: readonly EnumItem[];
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L68)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L71)
 
 枚举项完整定义（type=enum 时使用，支持 text 国际化、icon 图标；优先级高于 enumValues）
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:68](https://githu
 enumValues?: readonly string[];
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L66)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L69)
 
 枚举值列表（type=enum 时使用，不含图标/i18n 时的简短形式）
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:66](https://githu
 field: string;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L58)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L61)
 
 字段名（record 中的键）
 
@@ -48,7 +48,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:58](https://githu
 format?: FieldFormat;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L80)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L83)
 
 字段语义标注（决定展示形态与编辑器选择，不改变运行时值类型）
 
@@ -60,7 +60,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:80](https://githu
 i18n?: ModelI18n;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L56)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L59)
 
 组件翻译与格式化运行时。
 
@@ -72,7 +72,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:56](https://githu
 keyValueSchema?: Record<string, KVSchemaEntry>;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L76)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L79)
 
 keyValue 属性 Schema—定义允许的键以及对应的值类型
 
@@ -84,7 +84,7 @@ keyValue 属性 Schema—定义允许的键以及对应的值类型
 nullable?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L70)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L73)
 
 是否允许 null（type=enum 时使用）
 
@@ -96,7 +96,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:70](https://githu
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L84)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L87)
 
 枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
 
@@ -108,7 +108,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:84](https://githu
 readonly?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L64)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L67)
 
 属性级只读：整列不挂编辑器（布尔列禁用开关），键盘切换、剪贴板粘贴、Delete 清空同样拒写
 
@@ -120,7 +120,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:64](https://githu
 relatedItems?: RelatedEntityItem[];
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L91)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L94)
 
 关联实体候选列表（oneToOne / manyToOne 类型使用）
 
@@ -135,7 +135,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:91](https://githu
 relatedItemsProvider?: () => RelatedEntityItem[];
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L98)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:101](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L101)
 
 关联实体候选动态 provider（优先级高于 relatedItems）
 
@@ -154,7 +154,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:98](https://githu
 sort?: boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L74)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L77)
 
 是否启用排序
 
@@ -166,7 +166,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:74](https://githu
 title?: string;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L60)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L63)
 
 列标题（默认用 field）
 
@@ -178,7 +178,7 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:60](https://githu
 type: string;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L62)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L65)
 
 属性类型
 
@@ -190,6 +190,6 @@ Defined in: [rx-model/src/entity-table/columns/column-utils.ts:62](https://githu
 width?: number | "auto";
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/columns/column-utils.ts#L72)
+Defined in: [packages/rx-model/src/entity-table/columns/column-utils.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/columns/column-utils.ts#L75)
 
 列宽（默认 'auto'，uuid 类型默认 320）

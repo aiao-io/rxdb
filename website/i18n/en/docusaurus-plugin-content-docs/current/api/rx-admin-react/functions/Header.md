@@ -4,7 +4,7 @@
 function Header(props): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [rx-admin-react/src/layout/header.tsx:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-react/src/layout/header.tsx#L147)
+Defined in: [packages/rx-admin-react/src/layout/header.tsx:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-react/src/layout/header.tsx#L156)
 
 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。
 

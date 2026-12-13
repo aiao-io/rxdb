@@ -1,6 +1,6 @@
 # StorageInvalidPathError
 
-Defined in: [rx-plugin-storage/src/errors.ts:85](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L85)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L85)
 
 路径不是本次操作的合法目标时抛出。
 
@@ -23,7 +23,7 @@ Defined in: [rx-plugin-storage/src/errors.ts:85](https://github.com/aiao-io/rx/b
 new StorageInvalidPathError(path, message?): StorageInvalidPathError;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L90)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L90)
 
 创建路径校验错误。
 
@@ -92,7 +92,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly path: string;
 ```
 
-Defined in: [rx-plugin-storage/src/errors.ts:87](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-storage/src/errors.ts#L87)
+Defined in: [packages/rx-plugin-storage/src/errors.ts:87](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-storage/src/errors.ts#L87)
 
 导致校验失败的原始路径。
 

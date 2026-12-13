@@ -4,7 +4,7 @@
 type CheckOperator = (typeof CHECK_OPERATORS)[number];
 ```
 
-Defined in: [rx/src/entity/check-constraint.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/check-constraint.ts#L57)
+Defined in: [packages/rx/src/entity/check-constraint.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/check-constraint.ts#L57)
 
 CHECK 单行规则允许的操作符。
 

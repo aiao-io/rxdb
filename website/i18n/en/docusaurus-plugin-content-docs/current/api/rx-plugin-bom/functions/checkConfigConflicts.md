@@ -4,7 +4,7 @@
 function checkConfigConflicts(constraints, selection): string[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-validate.ts:137](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-validate.ts#L137)
+Defined in: [packages/rx-plugin-bom/src/resolve/config-validate.ts:137](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-validate.ts#L137)
 
 依赖约束冲突判定（AC#2）：对给定配置输入分别求两侧条件，按种类判冲突。
 

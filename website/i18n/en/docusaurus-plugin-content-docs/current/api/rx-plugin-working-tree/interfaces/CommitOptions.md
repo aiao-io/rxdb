@@ -1,6 +1,6 @@
 # CommitOptions
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L59)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L69)
 
 一次 `commit()` 的入参（contracts/core-api.md §4）。
 
@@ -25,7 +25,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:59](https
 readonly authorId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L61)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L71)
 
 提交作者；落进不可变历史的 `Commit.author`
 
@@ -37,7 +37,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:61](https
 readonly expectedBranch: ActiveBranchToken;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L80)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L80)
 
 捕获时的 active 分支身份
 
@@ -53,7 +53,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:80](http
 readonly expectedHeadRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L83)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L83)
 
 捕获时的 HEAD 推进 revision
 
@@ -69,7 +69,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:83](http
 readonly expectedWorkingTreeRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L86)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-conflict.ts#L86)
 
 捕获时的工作树 revision
 
@@ -79,12 +79,29 @@ Defined in: [rx-plugin-working-tree/src/working-tree/commit-conflict.ts:86](http
 
 ---
 
+### limit? \{#limit\}
+
+```ts
+readonly limit?: WorkingTreeCommitLimit;
+```
+
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L83)
+
+单个提交的上限（US-324）；给了就把整棵工作树按序拆成若干连续提交，不给即今天的一次提交
+
+#### Remarks
+
+只收上限，不收任何条目过滤：拆的是整棵工作树，最后一个提交之后工作树为空（epic-006「无选择性提交」）。
+每一段是独立的事务；中途冲突或中断时已落库的段保留，剩余条目仍在工作树里，重读状态后再提交即接着拆。
+
+---
+
 ### operationId \{#operationid\}
 
 ```ts
 readonly operationId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/commit-command.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L64)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/commit-command.ts:74](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/commit-command.ts#L74)
 
 调用方的操作 id；同一次逻辑提交的重试必须带同一个值

@@ -4,7 +4,7 @@
 type PermissionRuleViolationReason = 'missing-permission' | 'grants-unknown';
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L139)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:188](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L188)
 
 规则形式违规的原因
 

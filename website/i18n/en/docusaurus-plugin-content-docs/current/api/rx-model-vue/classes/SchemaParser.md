@@ -3,7 +3,7 @@
 Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts:42
 
 Schema 解析服务
-负责将 RxDB EntityMetadata 转换为 QueryBuilder 可用的字段元数据
+负责将 AiaoRx EntityMetadata 转换为 QueryBuilder 可用的字段元数据
 
 ## Constructors
 
@@ -39,9 +39,9 @@ Defined in: packages/rx-model/dist/query-builder/services/schema-parser.service.
 
 #### Parameters
 
-| Parameter  | Type                                                       | Description     |
-| ---------- | ---------------------------------------------------------- | --------------- |
-| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | RxDB 实体元数据 |
+| Parameter  | Type                                                       | Description       |
+| ---------- | ---------------------------------------------------------- | ----------------- |
+| `metadata` | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md) | AiaoRx 实体元数据 |
 
 #### Returns
 

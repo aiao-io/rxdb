@@ -1,6 +1,6 @@
 # TauriOptions
 
-Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
+Defined in: [packages/rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
 
 Tauri 适配器选项。
 
@@ -55,9 +55,9 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 
 #### Remarks
 
-省略时按 `${rxdb.config.dbName}${DEFAULT_DATABASE_SUFFIX}` 推导。
+省略时按 `${rx.config.dbName}${DEFAULT_DATABASE_SUFFIX}` 推导。
 它是**应用作用域内的逻辑名**，不是路径；物理位置只有 host 知道（AC#3）。
-接管一个已存在的库、或多个 RxDB 实例要共用同一个文件时才需要显式指定。
+接管一个已存在的库、或多个 AiaoRx 实例要共用同一个文件时才需要显式指定。
 
 #### Inherited from
 
@@ -68,7 +68,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interfa
 ### repositories? \{#repositories\}
 
 ```ts
-repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
+repositories?: Record<string, AdapterRepositoryConstructor<AiaoRxAdapterSqliteBase>>;
 ```
 
 Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
@@ -85,7 +85,7 @@ Defined in: packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92
 readonly transport: DesktopHostTransport;
 ```
 
-Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
+Defined in: [packages/rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
 
 与 Rust 宿主通信的传输层，通常由 [createTauriHostTransport](/api/rx-adapter-tauri/functions/createTauriHostTransport.md) 建。
 

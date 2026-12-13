@@ -4,7 +4,7 @@
 function normalizeSingleStatementSql(sql): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L16)
+Defined in: [packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L16)
 
 去除末尾分号与空白，便于后续判断是否为单语句。
 

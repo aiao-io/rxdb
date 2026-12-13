@@ -4,7 +4,7 @@
 const TREE_QUERY_TYPE_LIST: readonly ['findDescendants', 'findAncestors', 'countDescendants', 'countAncestors'];
 ```
 
-Defined in: [rx-plugin-tree/src/constants.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree/src/constants.ts#L19)
+Defined in: [packages/rx-plugin-tree/src/constants.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree/src/constants.ts#L19)
 
 树查询任务类型的**单一来源**。
 

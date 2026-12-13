@@ -4,7 +4,7 @@
 function useWorktrees(): WorktreesResource;
 ```
 
-Defined in: [rx-plugin-working-tree-vue/src/use-worktrees.ts:92](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree-vue/src/use-worktrees.ts#L92)
+Defined in: [packages/rx-plugin-working-tree-vue/src/use-worktrees.ts:92](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree-vue/src/use-worktrees.ts#L92)
 
 读写当前数据库的检出位（只读检出位与可写检出位）；在 `setup()` 或 `effectScope` 里调用。
 

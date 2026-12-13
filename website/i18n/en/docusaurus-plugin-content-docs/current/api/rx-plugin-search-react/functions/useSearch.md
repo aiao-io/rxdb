@@ -4,7 +4,7 @@
 function useSearch(source, options?): UseSearchReturn;
 ```
 
-Defined in: [rx-plugin-search-react/src/use-search.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-search-react/src/use-search.ts#L90)
+Defined in: [packages/rx-plugin-search-react/src/use-search.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-search-react/src/use-search.ts#L90)
 
 将 `SearchHandle` 的响应式输出适配为 React hook。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-search-react/src/use-search.ts:90](https://github.com/aia
 
 | Parameter  | Type                                                                             | Description                                                                         |
 | ---------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `source`   | [`SearchSourceLike`](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的数据源（`RxDB` / `RxCollection`）                             |
+| `source`   | [`SearchSourceLike`](/api/rx-plugin-search-react/interfaces/SearchSourceLike.md) | 暴露 `search()` 方法的数据源（`AiaoRx` / `RxCollection`）                           |
 | `options?` | [`SearchOptions`](/api/rx-plugin-search-react/interfaces/SearchOptions.md)       | 单次调用级 [SearchOptions](/api/rx-plugin-search-react/interfaces/SearchOptions.md) |
 
 ## Returns

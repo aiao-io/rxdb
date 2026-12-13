@@ -28,4 +28,4 @@ Defined in: packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:48
 
 ## Throws
 
-非法时抛 [RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md)，code 为 `invalid_database_name`
+非法时抛 [AiaoRxAdapterDesktopError](/api/rx-adapter-tauri/classes/AiaoRxAdapterDesktopError.md)，code 为 `invalid_database_name`

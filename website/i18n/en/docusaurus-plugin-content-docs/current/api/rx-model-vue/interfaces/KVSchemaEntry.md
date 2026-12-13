@@ -45,7 +45,7 @@ Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:75
 ### type? \{#type\}
 
 ```ts
-type?: "string" | "number" | "boolean" | "integer" | "date";
+type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
 Defined in: packages/rx-model/dist/entity-table/columns/column-utils.d.ts:73

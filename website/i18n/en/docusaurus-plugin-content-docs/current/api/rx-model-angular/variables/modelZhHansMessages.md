@@ -112,6 +112,78 @@ readonly "common.yes": "是";
 readonly "detail.basic": "基本信息";
 ```
 
+#### detail.branchChanged \{#detailbranchchanged\}
+
+```ts
+readonly "detail.branchChanged": "提交时预期的分支是 {expected}，此刻所在的分支是 {actual}，输入已保留";
+```
+
+#### detail.branchSwitched \{#detailbranchswitched\}
+
+```ts
+readonly "detail.branchSwitched": "分支 {branch} 在编辑期间被切换过，不能安全保存，输入已保留";
+```
+
+#### detail.conflict.current \{#detailconflictcurrent\}
+
+```ts
+readonly "detail.conflict.current": "当前值";
+```
+
+#### detail.conflict.empty \{#detailconflictempty\}
+
+```ts
+readonly "detail.conflict.empty": "（空）";
+```
+
+#### detail.conflict.keepCurrent \{#detailconflictkeepcurrent\}
+
+```ts
+readonly "detail.conflict.keepCurrent": "保留当前值";
+```
+
+#### detail.conflict.mine \{#detailconflictmine\}
+
+```ts
+readonly "detail.conflict.mine": "我的修改";
+```
+
+#### detail.conflict.original \{#detailconflictoriginal\}
+
+```ts
+readonly "detail.conflict.original": "原值";
+```
+
+#### detail.conflict.pending \{#detailconflictpending\}
+
+```ts
+readonly "detail.conflict.pending": "还有 {count} 个字段待选";
+```
+
+#### detail.conflict.title \{#detailconflicttitle\}
+
+```ts
+readonly "detail.conflict.title": "这条记录在你编辑期间被改过，请逐项选定后再保存";
+```
+
+#### detail.conflict.useMine \{#detailconflictusemine\}
+
+```ts
+readonly "detail.conflict.useMine": "使用我的修改";
+```
+
+#### detail.recordMissing \{#detailrecordmissing\}
+
+```ts
+readonly "detail.recordMissing": "这条记录已被删除";
+```
+
+#### detail.uniqueFieldConflict \{#detailuniquefieldconflict\}
+
+```ts
+readonly "detail.uniqueFieldConflict": "{field}已存在，请修改后重试。";
+```
+
 #### editor.errors.more \{#editorerrorsmore\}
 
 ```ts
@@ -128,6 +200,132 @@ readonly "editor.key": "Key";
 
 ```ts
 readonly "editor.value": "Value";
+```
+
+#### filter.incomplete \{#filterincomplete\}
+
+```ts
+readonly "filter.incomplete": "还有 {count} 处条件未填完整";
+```
+
+#### filter.ruleCount \{#filterrulecount\}
+
+```ts
+readonly "filter.ruleCount": "共 {count} 个条件";
+```
+
+#### form.color.open \{#formcoloropen\}
+
+```ts
+readonly "form.color.open": "打开取色器";
+```
+
+#### form.date.end \{#formdateend\}
+
+```ts
+readonly "form.date.end": "结束日期";
+```
+
+#### form.date.nextMonth \{#formdatenextmonth\}
+
+```ts
+readonly "form.date.nextMonth": "下个月";
+```
+
+#### form.date.open \{#formdateopen\}
+
+```ts
+readonly "form.date.open": "打开日历";
+```
+
+#### form.date.previousMonth \{#formdatepreviousmonth\}
+
+```ts
+readonly "form.date.previousMonth": "上个月";
+```
+
+#### form.date.start \{#formdatestart\}
+
+```ts
+readonly "form.date.start": "开始日期";
+```
+
+#### form.date.time \{#formdatetime\}
+
+```ts
+readonly "form.date.time": "时间";
+```
+
+#### form.date.value \{#formdatevalue\}
+
+```ts
+readonly "form.date.value": "日期";
+```
+
+#### form.number.decrease \{#formnumberdecrease\}
+
+```ts
+readonly "form.number.decrease": "减少";
+```
+
+#### form.number.increase \{#formnumberincrease\}
+
+```ts
+readonly "form.number.increase": "增加";
+```
+
+#### list.row.delete \{#listrowdelete\}
+
+```ts
+readonly "list.row.delete": "删除第 {p0} 行";
+```
+
+#### list.row.deleted \{#listrowdeleted\}
+
+```ts
+readonly "list.row.deleted": "已删除一条记录";
+```
+
+#### list.row.field \{#listrowfield\}
+
+```ts
+readonly "list.row.field": "{p0}：{p1}";
+```
+
+#### list.row.fieldSeparator \{#listrowfieldseparator\}
+
+```ts
+readonly "list.row.fieldSeparator": "；";
+```
+
+#### list.row.hint \{#listrowhint\}
+
+```ts
+readonly "list.row.hint": "上下方向键切换记录，Enter 打开详情，左右方向键选择行内操作";
+```
+
+#### list.row.label \{#listrowlabel\}
+
+```ts
+readonly "list.row.label": "第 {p0} 行，共 {p1} 行：{p2}";
+```
+
+#### list.row.readonlyEdit \{#listrowreadonlyedit\}
+
+```ts
+readonly "list.row.readonlyEdit": "此记录仅可查看，无法编辑。";
+```
+
+#### list.row.view \{#listrowview\}
+
+```ts
+readonly "list.row.view": "查看第 {p0} 行";
+```
+
+#### list.rows.label \{#listrowslabel\}
+
+```ts
+readonly "list.rows.label": "记录列表";
 ```
 
 #### list.writeBlocked.grantsUnknown \{#listwriteblockedgrantsunknown\}
@@ -1154,12 +1352,6 @@ readonly "text.ca715c0d8d": "升序";
 
 ```ts
 readonly "text.cb29450db8": "+ 添加子条件";
-```
-
-#### text.cb5d682bac \{#textcb5d682bac\}
-
-```ts
-readonly "text.cb5d682bac": "重置";
 ```
 
 #### text.cc8c9bcf98 \{#textcc8c9bcf98\}

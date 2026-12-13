@@ -23,7 +23,7 @@ Defined in: packages/rx/dist/entity/entity.utils.d.ts:161
 
 ## Throws
 
-RxDBError 外键关系缺少 `columnName` 时
+AiaoRxError 外键关系缺少 `columnName` 时
 
 ## Remarks
 

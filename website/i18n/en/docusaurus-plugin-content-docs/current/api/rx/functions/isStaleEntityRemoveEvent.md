@@ -1,10 +1,10 @@
 # isStaleEntityRemoveEvent()
 
 ```ts
-function isStaleEntityRemoveEvent<T>(rxdb, event): boolean;
+function isStaleEntityRemoveEvent<T>(rx, event): boolean;
 ```
 
-Defined in: [rx/src/query/stale-event.utils.ts:83](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/stale-event.utils.ts#L83)
+Defined in: [packages/rx/src/query/stale-event.utils.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/stale-event.utils.ts#L83)
 
 判断一条 DELETE 事件相对实体缓存是否陈旧。
 
@@ -22,10 +22,10 @@ DELETE 事件没有 `patch`，但 `inversePatch` 是删除前的完整快照（�
 
 ## Parameters
 
-| Parameter | Type                                                                                                  | Description                               |
-| --------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `rxdb`    | [`RxDB`](/api/rx/classes/RxDB.md)                                                                     | RxDB 实例，用于解析实体类型与读取实体缓存 |
-| `event`   | [`RxDBEntityLocalRemovedEventData`](/api/rx/interfaces/RxDBEntityLocalRemovedEventData.md)&lt;`T`&gt; | 本地实体删除事件                          |
+| Parameter | Type                                                                                                      | Description                                 |
+| --------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `rx`      | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                                                     | AiaoRx 实例，用于解析实体类型与读取实体缓存 |
+| `event`   | [`AiaoRxEntityLocalRemovedEventData`](/api/rx/interfaces/AiaoRxEntityLocalRemovedEventData.md)&lt;`T`&gt; | 本地实体删除事件                            |
 
 ## Returns
 

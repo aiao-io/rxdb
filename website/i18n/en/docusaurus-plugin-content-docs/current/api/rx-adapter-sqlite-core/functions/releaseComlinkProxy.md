@@ -4,7 +4,7 @@
 function releaseComlinkProxy(client): boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:232](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L232)
+Defined in: [packages/rx-adapter-sqlite-core/src/create\_sqlite\_client.ts:232](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/create_sqlite_client.ts#L232)
 
 释放 Comlink 代理占用的 MessagePort。
 

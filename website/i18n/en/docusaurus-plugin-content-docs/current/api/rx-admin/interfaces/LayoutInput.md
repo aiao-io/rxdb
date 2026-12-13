@@ -1,6 +1,6 @@
 # LayoutInput
 
-Defined in: [rx-admin/src/layout/layout-state.ts:4](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/layout-state.ts#L4)
+Defined in: [packages/rx-admin/src/layout/layout-state.ts:4](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/layout-state.ts#L4)
 
 推导布局所需的输入。
 
@@ -12,9 +12,21 @@ Defined in: [rx-admin/src/layout/layout-state.ts:4](https://github.com/aiao-io/r
 readonly hasMenu: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/layout-state.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/layout-state.ts#L12)
+Defined in: [packages/rx-admin/src/layout/layout-state.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/layout-state.ts#L12)
 
 是否有导航菜单。
+
+---
+
+### hasStatusBar \{#hasstatusbar\}
+
+```ts
+readonly hasStatusBar: boolean;
+```
+
+Defined in: [packages/rx-admin/src/layout/layout-state.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/layout-state.ts#L14)
+
+应用是否提供了状态栏内容（左右任一扩展位有内容）。
 
 ---
 
@@ -24,7 +36,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:12](https://github.com/aiao-io/
 readonly isMobile: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/layout-state.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/layout-state.ts#L8)
+Defined in: [packages/rx-admin/src/layout/layout-state.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/layout-state.ts#L8)
 
 视口是否处于移动端宽度。
 
@@ -36,7 +48,7 @@ Defined in: [rx-admin/src/layout/layout-state.ts:8](https://github.com/aiao-io/r
 readonly maximized: boolean;
 ```
 
-Defined in: [rx-admin/src/layout/layout-state.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/layout-state.ts#L10)
+Defined in: [packages/rx-admin/src/layout/layout-state.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/layout-state.ts#L10)
 
 内容最大化：临时隐藏顶栏、侧栏与页脚。
 
@@ -48,6 +60,6 @@ Defined in: [rx-admin/src/layout/layout-state.ts:10](https://github.com/aiao-io/
 readonly prefs: AdminPreferences;
 ```
 
-Defined in: [rx-admin/src/layout/layout-state.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/layout/layout-state.ts#L6)
+Defined in: [packages/rx-admin/src/layout/layout-state.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/layout/layout-state.ts#L6)
 
 偏好。

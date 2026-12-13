@@ -6,7 +6,7 @@ function updateTableRecords(table, records, prevColumns, newColumns): void;
 
 Defined in: packages/rx-model/dist/entity-table/vtable/table-operations.d.ts:60
 
-更新表格数据并恢复列宽（按 field 名匹配，容忍列增删）
+更新表格数据并恢复数据列宽；操作列按内容重新计算宽度。
 
 ## Parameters
 

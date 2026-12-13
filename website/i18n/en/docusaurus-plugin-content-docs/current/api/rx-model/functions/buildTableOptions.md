@@ -4,7 +4,7 @@
 function buildTableOptions(records, columns, isDarkMode, options?): ListTableConstructorOptions;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-factory.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-factory.ts#L68)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-factory.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-factory.ts#L71)
 
 构建 ListTable 初始化选项
 

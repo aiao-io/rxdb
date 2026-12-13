@@ -41,3 +41,15 @@ Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:6
 #### Returns
 
 `void`
+
+---
+
+### positionPopover? \{#positionpopover\}
+
+```ts
+positionPopover?: boolean;
+```
+
+Defined in: packages/rx-model/dist/entity-list/list-view-settings.d.ts:8
+
+定位由外部弹层接管时，关闭内部的 DOM 弹层监听。

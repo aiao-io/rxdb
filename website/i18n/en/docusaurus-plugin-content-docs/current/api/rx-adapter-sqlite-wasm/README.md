@@ -50,10 +50,10 @@ pnpm add comlink
 ## 用法
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { AiaoRx, SyncType } from '@aiao/rx';
+import { AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 
-const rxdb = new RxDB({
+const rx = new AiaoRx({
   dbName: 'my-app',
   entities: [/* 实体类 */],
   sync: {
@@ -62,9 +62,9 @@ const rxdb = new RxDB({
   }
 });
 
-rxdb.adapter('sqlite-wasm', async db => new RxDBAdapterSqlite(db, { vfs: 'idb' }));
+rx.adapter('sqlite-wasm', async db => new AiaoRxAdapterSqlite(db, { vfs: 'idb' }));
 
-await rxdb.connect('sqlite-wasm');
+await rx.connect('sqlite-wasm');
 ```
 
 在 Worker 中运行（`opfs` VFS 必须 Worker）：
@@ -79,10 +79,10 @@ expose(new SqliteClient());
 
 ```ts
 // 主线程：workerInstance 本身即可选择 Worker transport
-rxdb.adapter(
+rx.adapter(
   'sqlite-wasm',
   async db =>
-    new RxDBAdapterSqlite(db, {
+    new AiaoRxAdapterSqlite(db, {
       vfs: 'opfs',
       worker: true,
       workerInstance: new Worker(new URL('./sqlite-wasm.worker', import.meta.url), { type: 'module' }),
@@ -96,7 +96,11 @@ rxdb.adapter(
 应使用 `client`，这样断开或初始化失败都会释放 Comlink 端口并终止线程。
 
 直接调用 `createSqliteClient` 时，先 `await client.disconnect()`，再调用包根入口导出的
-`releaseComlinkProxy(client)`；`RxDBAdapterSqlite` 已在 `disconnect()` 内自动完成代理释放。
+`releaseComlinkProxy(client)`；`AiaoRxAdapterSqlite` 已在 `disconnect()` 内自动完成代理释放。
+
+### 主线程 IndexedDB 的多连接写入
+
+使用 `vfs: 'idb'` 的主线程连接时，VFS 单次等待默认 250 毫秒，可用 `idbLockTimeout` 调整。写事务序幕遇到 `SQLITE_BUSY` 会依次退避 25、50、100、200、400、800、1200 毫秒，总退避上限 2775 毫秒。达到上限会抛出 `AiaoRxAdapterSqliteError`，`code` 为 `lock_timeout`。超时发生在业务事务回调执行之前。wa-sqlite 还会在 SQLite 执行层有限次重试 `SQLITE_BUSY`。
 
 ### 多个标签页共用一条连接（SharedWorker）
 
@@ -116,7 +120,7 @@ Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下�
 | 专用 Worker `opfs`  | ✅ OPFS，一致快照、独占恢复、失败清理与强杀恢复 |
 | 其余 VFS / 传输组合 | ❌ `unsupported_combination`                    |
 
-OPFS 恢复及 `cleanupIncompleteRestore()` 要求 `workerOwnership: 'caller'`（默认值）：临时恢复连接会关闭，随后 `rxdb.connect()` 重新初始化同一个 Worker。调用方在数据库最终销毁后负责 `worker.terminate()`。`'client'` 所有权支持导出备份，但恢复和清理会在打开目标前明确拒绝，因为关闭临时连接会终止这个一次性 Worker。
+OPFS 恢复及 `cleanupIncompleteRestore()` 要求 `workerOwnership: 'caller'`（默认值）：临时恢复连接会关闭，随后 `rx.connect()` 重新初始化同一个 Worker。调用方在数据库最终销毁后负责 `worker.terminate()`。`'client'` 所有权支持导出备份，但恢复和清理会在打开目标前明确拒绝，因为关闭临时连接会终止这个一次性 Worker。
 
 `idb` / `memory` 的 Worker 传输以及所有 SharedWorker 传输仍未交付备份能力，三个入口均明确拒绝。
 
@@ -134,26 +138,26 @@ OPFS 恢复及 `cleanupIncompleteRestore()` 要求 `workerOwnership: 'caller'`�
 入口分层：
 
 - core 共享类型与函数（从 `@aiao/rx-adapter-sqlite-core` 再导出）
-- 适配器主体 `RxDBAdapterSqlite`
+- 适配器主体 `AiaoRxAdapterSqlite`
 - 客户端 `SqliteClient`，负责 SQLite 连接、变更拦截与批量派发
 - 加载工具 `sqliteLoad`：按 VFS 选型懒加载 sqlite-wasm 产物
 
 ## Classes
 
-| Class                                                                                   | Description                               |
-| --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [RxDBAdapterSqlite](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqlite.md)           | 浏览器 @subframe7536/sqlite-wasm 适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite-wasm/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                  |
-| [SqliteClient](/api/rx-adapter-sqlite-wasm/classes/SqliteClient.md)                     | 类型安全的同步事件调度器。                |
-| [SqliteRepository](/api/rx-adapter-sqlite-wasm/classes/SqliteRepository.md)             | 操作实体仓库                              |
+| Class                                                                                       | Description                               |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [AiaoRxAdapterSqlite](/api/rx-adapter-sqlite-wasm/classes/AiaoRxAdapterSqlite.md)           | 浏览器 @subframe7536/sqlite-wasm 适配器。 |
+| [AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-wasm/classes/AiaoRxAdapterSqliteError.md) | AiaoRx SQLite 适配器错误类                |
+| [SqliteClient](/api/rx-adapter-sqlite-wasm/classes/SqliteClient.md)                         | 类型安全的同步事件调度器。                |
+| [SqliteRepository](/api/rx-adapter-sqlite-wasm/classes/SqliteRepository.md)                 | 操作实体仓库                              |
 
 ## Interfaces
 
-| Interface                                                                                | Description                                     |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [GenerateSqlResult](/api/rx-adapter-sqlite-wasm/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
-| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite-wasm/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
-| [SqliteOptions](/api/rx-adapter-sqlite-wasm/interfaces/SqliteOptions.md)                 | SQLite 适配器配置接口                           |
+| Interface                                                                                    | Description                                     |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [AiaoRxAdapterSqliteBase](/api/rx-adapter-sqlite-wasm/interfaces/AiaoRxAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
+| [GenerateSqlResult](/api/rx-adapter-sqlite-wasm/interfaces/GenerateSqlResult.md)             | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
+| [SqliteOptions](/api/rx-adapter-sqlite-wasm/interfaces/SqliteOptions.md)                     | SQLite 适配器配置接口                           |
 
 ## Type Aliases
 
@@ -163,13 +167,14 @@ OPFS 恢复及 `cleanupIncompleteRestore()` 要求 `workerOwnership: 'caller'`�
 
 ## Variables
 
-| Variable                                                                                              | Description                               |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [buildRuleGroup](/api/rx-adapter-sqlite-wasm/variables/buildRuleGroup.md)                             | 生成 ruleGroup sql 查询条件               |
-| [ROWID](/api/rx-adapter-sqlite-wasm/variables/ROWID.md)                                               | sqlite 行 id 列名                         |
-| [SQLITE\_WASM\_VFS\_LIST](/api/rx-adapter-sqlite-wasm/variables/SQLITE_WASM_VFS_LIST.md)              | -                                         |
-| [sqliteGetTableName](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableName.md)                     | 拼主表集的物理名：`<命名空间>$<逻辑名>`。 |
-| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableNameByMetadata.md) | 实体在给定表集里的物理表名。              |
+| Variable                                                                                                                          | Description                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [buildRuleGroup](/api/rx-adapter-sqlite-wasm/variables/buildRuleGroup.md)                                                         | 生成 ruleGroup sql 查询条件                                                           |
+| [ROWID](/api/rx-adapter-sqlite-wasm/variables/ROWID.md)                                                                           | sqlite 行 id 列名                                                                     |
+| [SQLITE\_WASM\_IDB\_MAX\_DATABASE\_NAME\_BYTES](/api/rx-adapter-sqlite-wasm/variables/SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES.md) | idb 与 idb-memory VFS 下库名（`rx.config.dbName`，含 `@0_1` 后缀）的 UTF-8 字节上限。 |
+| [SQLITE\_WASM\_VFS\_LIST](/api/rx-adapter-sqlite-wasm/variables/SQLITE_WASM_VFS_LIST.md)                                          | -                                                                                     |
+| [sqliteGetTableName](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableName.md)                                                 | 拼主表集的物理名：`<命名空间>$<逻辑名>`。                                             |
+| [sqliteGetTableNameByMetadata](/api/rx-adapter-sqlite-wasm/variables/sqliteGetTableNameByMetadata.md)                             | 实体在给定表集里的物理表名。                                                          |
 
 ## Functions
 

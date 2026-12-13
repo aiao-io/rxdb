@@ -1,6 +1,6 @@
 # BomInstanceError
 
-Defined in: [rx-plugin-bom/src/types.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L19)
+Defined in: [packages/rx-plugin-bom/src/types.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L19)
 
 实例安装事实、来源保护或实例查询的约束违约。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/types.ts:19](https://github.com/aiao-io/rx/blob/3
 new BomInstanceError(detail): BomInstanceError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L20)
+Defined in: [packages/rx-plugin-bom/src/types.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L20)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L20)
+Defined in: [packages/rx-plugin-bom/src/types.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L20)
 
 ---
 

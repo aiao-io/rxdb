@@ -4,7 +4,7 @@
 function selectRestoreReplayPath(executor, headCommitId, targetCommitId): Promise<readonly string[] | undefined>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:211](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L211)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:182](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L182)
 
 选定「恢复到目标节点」要回退的那条确定性路径。
 
@@ -21,16 +21,17 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:211](ht
 `Promise`&lt;readonly `string`[] \| `undefined`&gt;
 
 要逐个应用 `inversePatch` 的节点，按重放顺序（HEAD 在前）；
-目标不在 HEAD 的可达父链上时返回 `undefined`
+目标不在 HEAD 的**第一父链**上时返回 `undefined`
 
 ## Remarks
 
-路径 = **HEAD 可达集减去目标可达集**，而不是「从 HEAD 往回走到目标为止」。两者在线性历史
-上一样，在菱形历史上不一样：目标自己的祖先也在 HEAD 的可达集里，从另一条边绕过去就会把
-它们一并算进要回退的节点，于是恢复动作把目标**之前**的历史也退掉了。
+路径 = **从 HEAD 沿第一父链走到目标之前的那些提交**（US-319 起）。每个提交的 ChangeSet 是相对它第一父的增量，
+合并提交也一样，所以业务表在 HEAD 上等于「根 + 第一父链上每个 ChangeSet」——退回目标只要沿这条链倒着撤。
+在此之前这里是「HEAD 可达集减去目标可达集」：线性历史上两者逐个相同，合并图上后者会把侧枝提交也算进撤销路径，
+而侧枝的 ChangeSet 从没直接落到本分支的业务表上（它们的影响已经折进了合并提交那份增量），撤它们就是撤第二遍。
 
-顺序取 HEAD 侧的逐层回溯序，所以它是确定性的：同一张图每次给出同一条路径，
-「首个不兼容节点」才可能稳定（FR-050）。
+顺序就是第一父链的回溯序，确定性的：同一张图每次给出同一条路径，「首个不兼容节点」才可能稳定（FR-050）。
 
-返回 `undefined` 而不是抛错：「这个 commit 不在当前分支的历史里」是调用方要转成失败出口的
-一种**判定结果**（FR-033 只允许恢复可达节点），不是库坏了。
+返回 `undefined` 而不是抛错：「这个 commit 退不到」是调用方要转成失败出口的一种**判定结果**，不是库坏了。
+侧枝上的目标与不可达的目标在这里都是 `undefined`；要分开两者的调用方（`restore()`、提交视图）直接用
+`commit/commit-ancestry.ts` 的 `resolveFirstParentReplayPath()`。

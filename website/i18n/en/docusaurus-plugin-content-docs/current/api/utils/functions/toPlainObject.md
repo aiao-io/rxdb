@@ -4,7 +4,7 @@
 function toPlainObject(value): Record<string, unknown>;
 ```
 
-Defined in: [utils/src/object/toPlainObject.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/toPlainObject.ts#L9)
+Defined in: [packages/utils/src/object/toPlainObject.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/toPlainObject.ts#L9)
 
 将值转换为只包含自有可枚举属性的普通对象
 

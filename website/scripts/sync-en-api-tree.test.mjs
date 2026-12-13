@@ -33,3 +33,7 @@ test('Git 树的下划线路径与 Markdown 转义写法一致', () => {
     `Defined in: [rx/src/source\\_file.ts:4](${blobBase}${path}#L4)`
   );
 });
+
+test('同步英文 API 树时清掉生成签名的行尾空格', () => {
+  assert.equal(linkSourceLocations('type Example = \n  value, \n', blobBase, new Set()), 'type Example =\n  value,\n');
+});

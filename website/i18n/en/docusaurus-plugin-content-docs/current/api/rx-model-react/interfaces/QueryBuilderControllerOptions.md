@@ -76,7 +76,7 @@ initialQuery?: RuleGroup<T>;
 
 Defined in: packages/rx-model/dist/query-builder/services/query-builder.service.d.ts:23
 
-初始 RxDB Query
+初始 AiaoRx Query
 
 #### Inherited from
 

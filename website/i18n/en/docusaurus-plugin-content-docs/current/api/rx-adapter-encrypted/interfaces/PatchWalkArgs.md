@@ -1,6 +1,6 @@
 # PatchWalkArgs
 
-Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:7](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L7)
+Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:7](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L7)
 
 undo/redo change patch 加解密所需的实体身份、主键和 keyring。
 
@@ -12,7 +12,7 @@ undo/redo change patch 加解密所需的实体身份、主键和 keyring。
 entity: EntityMetadata;
 ```
 
-Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L8)
+Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L8)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:8](https://github.com/aia
 keyring: Keyring;
 ```
 
-Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:11](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L11)
+Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:11](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L11)
 
 ---
 
@@ -32,14 +32,14 @@ Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:11](https://github.com/ai
 patch: Record<string, unknown>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:10](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L10)
+Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:10](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L10)
 
 ---
 
 ### primaryKeyString \{#primarykeystring\}
 
 ```ts
-primaryKeyString: RxDBEntityId;
+primaryKeyString: AiaoRxEntityId;
 ```
 
-Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:9](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L9)
+Defined in: [packages/rx-adapter-encrypted/src/encrypt-patch.ts:9](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L9)

@@ -4,7 +4,7 @@
 function declareTrustedWrite(scope, declaration): void;
 ```
 
-Defined in: [rx/src/trusted-write/trusted-write-scope.ts:98](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/trusted-write/trusted-write-scope.ts#L98)
+Defined in: [packages/rx/src/trusted-write/trusted-write-scope.ts:98](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/trusted-write/trusted-write-scope.ts#L98)
 
 声明紧接着这一次写的意图
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/trusted-write/trusted-write-scope.ts:98](https://github.com/
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 三段身份不在 [TRUSTED\_CALLSITE\_REGISTRY](/api/rx/variables/TRUSTED_CALLSITE_REGISTRY.md) 里时
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 三段身份不在 [TRUSTED\_CALLSITE\_REGISTRY](/api/rx/variables/TRUSTED_CALLSITE_REGISTRY.md) 里时
 
 ## Remarks
 

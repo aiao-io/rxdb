@@ -4,7 +4,7 @@
 function createMessage<T>(type, direction, payload, sequence): MessageOfType<T>;
 ```
 
-Defined in: [rx-devtools/src/types.ts:730](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L730)
+Defined in: [packages/rx-devtools/src/types.ts:730](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L730)
 
 创建 AiaoRX DevTools 消息。
 

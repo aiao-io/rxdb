@@ -4,7 +4,7 @@
 function createAdminI18n(locale?, deviceLocale?): I18n;
 ```
 
-Defined in: [rx-admin/src/i18n/index.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/i18n/index.ts#L22)
+Defined in: [packages/rx-admin/src/i18n/index.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/i18n/index.ts#L22)
 
 创建只带外壳目录的静态运行时，缺省跟随宿主语言；应用没有自己的 `I18n` 时使用。
 

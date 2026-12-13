@@ -4,7 +4,7 @@
 function readCommitLogPage(executor, branchId, options?): Promise<CommitLogPage>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:131](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L131)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L135)
 
 读一个分支的提交历史，翻译成公开面的一页。
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:131](https://github
 
 ## Throws
 
-RxDBError 该分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
+AiaoRxError 该分支的 ref 行缺失时（`0004` 没跑完，不是空历史）
 
 ## Remarks
 

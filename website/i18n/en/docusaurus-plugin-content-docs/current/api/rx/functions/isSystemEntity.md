@@ -4,9 +4,9 @@
 function isSystemEntity(EntityClass): boolean;
 ```
 
-Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/system-entities.ts#L150)
+Defined in: [packages/rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/system-entities.ts#L150)
 
-判断一个实体类是不是 RxDB 注入的系统表
+判断一个实体类是不是 AiaoRx 注入的系统表
 
 ## Parameters
 
@@ -30,6 +30,6 @@ Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx
 ## Example
 
 ```ts
-isSystemEntity(RxDBBranch); // true
+isSystemEntity(AiaoRxBranch); // true
 isSystemEntity(Recipe); // false
 ```

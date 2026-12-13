@@ -1,11 +1,11 @@
 # MigrationType
 
-Defined in: [rx/src/rx.interface.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L22)
+Defined in: [packages/rx/src/rx.interface.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.interface.ts#L22)
 
 升级脚本
 
 同一个 `name` 在历史里只能被记录一次；重复执行同名迁移会被跳过。
-`name` 用作 `RxDBMigration` 表的主键，所以**不可改名**。
+`name` 用作 `AiaoRxMigration` 表的主键，所以**不可改名**。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Defined in: [rx/src/rx.interface.ts:22](https://github.com/aiao-io/rx/blob/3fcb1
 name: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L26)
+Defined in: [packages/rx/src/rx.interface.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.interface.ts#L26)
 
 迁移名，全库唯一
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/rx.interface.ts:26](https://github.com/aiao-io/rx/blob/3fcb1
 down(): Promise<void>;
 ```
 
-Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L48)
+Defined in: [packages/rx/src/rx.interface.ts:48](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.interface.ts#L48)
 
 向后回滚
 
@@ -37,7 +37,7 @@ Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/3fcb1
 
 #### Remarks
 
-当前 RxDB 暂不主动触发 `down()`；保留它是为未来的"反向迁移"做准备，
+当前 AiaoRx 暂不主动触发 `down()`；保留它是为未来的"反向迁移"做准备，
 业务方应当实现幂等的回滚路径，便于分支合并时撤销未完成的变更。
 
 ---
@@ -48,7 +48,7 @@ Defined in: [rx/src/rx.interface.ts:48](https://github.com/aiao-io/rx/blob/3fcb1
 up(executor): Promise<void>;
 ```
 
-Defined in: [rx/src/rx.interface.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx.interface.ts#L40)
+Defined in: [packages/rx/src/rx.interface.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx.interface.ts#L40)
 
 向前迁移。
 

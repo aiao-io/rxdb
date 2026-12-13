@@ -4,7 +4,7 @@
 function checkRestoreCompatibility(executor, codec, target): Promise<RestoreCompatibility>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:297](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L297)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:313](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L313)
 
 判断「把工作树恢复到目标 commit」在当前客户端是否可行。
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:297](ht
 
 ## Throws
 
-RxDBError 目标不在当前分支 HEAD 的可达父链上
+AiaoRxError 目标不在当前分支 HEAD 的第一父链上（不可达，或只在合并进来的侧枝上）
 
 ## Remarks
 
@@ -32,6 +32,7 @@ RxDBError 目标不在当前分支 HEAD 的可达父链上
 被 restore 之外的入口（比如 UI 的「这个版本能不能恢复」预览）安全复用，而那个预览正是
 把这一段拆成独立函数的理由。
 
-目标不可达时**抛**而不是返回失败出口：那是调用方的前置条件。`restore-command.ts` 先用
-[selectRestoreReplayPath](/api/rx-plugin-working-tree/functions/selectRestoreReplayPath.md) 判可达性并把它转成自己的失败 `reason`，走到这里时
-「可达」已经成立；这条 throw 只会在有人跳过那一步时触发，而那是代码缺陷，不是用户输入。
+目标退不到时**抛**而不是返回失败出口：那是调用方的前置条件。`restore-command.ts` 先用
+`resolveFirstParentReplayPath()` 判可达性并把它转成自己的失败 `reason`（`unreachable_target` /
+`side_branch_target`），走到这里时「在第一父链上」已经成立；这条 throw 只会在有人跳过那一步时触发，
+而那是代码缺陷，不是用户输入。

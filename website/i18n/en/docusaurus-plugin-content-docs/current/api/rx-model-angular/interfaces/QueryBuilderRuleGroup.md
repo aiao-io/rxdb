@@ -6,7 +6,7 @@ sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
 
 Defined in: packages/rx-model/dist/query-builder/models/query-builder-state.d.ts:73
 
-规则组（复用 RxDB RuleGroup 类型 + UI 元数据）
+规则组（复用 AiaoRx RuleGroup 类型 + UI 元数据）
 
 ## Type Parameters
 

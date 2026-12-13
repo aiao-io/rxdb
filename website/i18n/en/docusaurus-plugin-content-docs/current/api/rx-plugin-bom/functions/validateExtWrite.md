@@ -4,7 +4,7 @@
 function validateExtWrite(defs, appliesTo, ext, mode): void;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/ext-attr.ts:173](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L173)
+Defined in: [packages/rx-plugin-bom/src/resolve/ext-attr.ts:173](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/ext-attr.ts#L173)
 
 写入期扩展属性校验（US-519 AC#1 / #2 / #5 / #6）。
 

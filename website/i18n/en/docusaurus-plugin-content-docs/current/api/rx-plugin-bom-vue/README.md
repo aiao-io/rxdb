@@ -1,13 +1,13 @@
 # rx-plugin-bom-vue
 
-Vue 的 BOM 活视图、路径树与发生项编辑器。数据库必须已安装 `rxDBPluginBom` 并连接本地适配器。
+Vue 的 BOM 活视图、路径树与发生项编辑器。数据库必须已安装 `aiaoRxPluginBom` 并连接本地适配器。
 
 ```vue
 <script lang="ts" setup>
-import type { RxDB } from '@aiao/rx';
+import type { AiaoRx } from '@aiao/rx';
 import { BomLineEditor, BomTree, useBomView, type BomViewInput } from '@aiao/rx-plugin-bom-vue';
 
-const props = defineProps<{ db: RxDB; input: BomViewInput }>();
+const props = defineProps<{ db: AiaoRx; input: BomViewInput }>();
 const { state, commands } = useBomView(
   () => props.db,
   () => props.input

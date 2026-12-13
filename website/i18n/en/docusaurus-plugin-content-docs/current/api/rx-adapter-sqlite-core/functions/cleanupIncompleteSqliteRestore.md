@@ -4,7 +4,7 @@
 function cleanupIncompleteSqliteRestore(input): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:792](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L792)
+Defined in: [packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:809](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L809)
 
 清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 
@@ -27,4 +27,4 @@ Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:792](h
 
 ## Throws
 
-RxDBBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`
+AiaoRxBackupError `target_busy` / `unsupported_combination` / `cleanup_pending`

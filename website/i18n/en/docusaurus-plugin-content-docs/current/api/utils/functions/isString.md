@@ -4,7 +4,7 @@
 function isString(value): value is string;
 ```
 
-Defined in: [utils/src/types/isString.ts:22](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/types/isString.ts#L22)
+Defined in: [packages/utils/src/types/isString.ts:22](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/types/isString.ts#L22)
 
 检查值是否为字符串类型
 使用typeof运算符进行判断，返回布尔值

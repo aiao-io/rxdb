@@ -46,6 +46,6 @@ type PreferenceControl =
     };
 ```
 
-Defined in: [rx-admin/src/preferences/schema/types.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/schema/types.ts#L29)
+Defined in: [packages/rx-admin/src/preferences/schema/types.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/schema/types.ts#L29)
 
 控件。通用控件按种类渲染；`themes` / `widgets` / `shortcuts` 是由外壳数据驱动的专用控件。

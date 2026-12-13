@@ -8,7 +8,7 @@ sidebar_label: 'SqliteOfficialRepositoryConstructor⟨T⟩'
 type SqliteOfficialRepositoryConstructor<T> = new (adapter, EntityType) => T;
 ```
 
-Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L45)
+Defined in: [packages/rx-adapter-sqlite/src/sqlite-official.interface.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite/src/sqlite-official.interface.ts#L45)
 
 自定义 Repository 类的构造器签名。
 
@@ -20,10 +20,10 @@ Defined in: [rx-adapter-sqlite/src/sqlite-official.interface.ts:45](https://gith
 
 ## Parameters
 
-| Parameter    | Type                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `adapter`    | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) |
-| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                    |
+| Parameter    | Type                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `adapter`    | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite/interfaces/AiaoRxAdapterSqliteBase.md) |
+| `EntityType` | [`EntityType`](/api/rx/type-aliases/EntityType.md)                                        |
 
 ## Returns
 

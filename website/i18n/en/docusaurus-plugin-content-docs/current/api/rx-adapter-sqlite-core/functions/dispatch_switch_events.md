@@ -4,7 +4,7 @@
 function dispatch_switch_events(adapter, switchAction, tableSet?): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:136](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L136)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L140)
 
 发送 switch 操作对应的本地事件
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:136]
 
 | Parameter      | Type                                                                                         | Default value      | Description                                                                         |
 | -------------- | -------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
-| `adapter`      | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md)      | `undefined`        | SQLite 适配器                                                                       |
+| `adapter`      | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md)  | `undefined`        | SQLite 适配器                                                                       |
 | `switchAction` | [`SwitchVersionSqlResult`](/api/rx-adapter-sqlite-core/interfaces/SwitchVersionSqlResult.md) | `undefined`        | 已执行的切换 SQL                                                                    |
 | `tableSet?`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                                    | `adapter.tableSet` | 这批写落在哪套表上，缺省是派发时本实例挂的那套；事件按它打上表集标记（US-314 B2.3） |
 

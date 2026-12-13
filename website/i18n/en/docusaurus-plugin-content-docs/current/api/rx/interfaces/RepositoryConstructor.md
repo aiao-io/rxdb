@@ -4,9 +4,9 @@ sidebar_label: 'RepositoryConstructor⟨RT⟩'
 
 # RepositoryConstructor`<RT>`
 
-Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L122)
+Defined in: [packages/rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L122)
 
-门面仓储的构造器类型（由 `RxDB.repository()` 登记）
+门面仓储的构造器类型（由 `AiaoRx.repository()` 登记）
 
 ## Remarks
 
@@ -14,7 +14,7 @@ Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/3fcb13
 仓储子类也能赋值进来（那些子类的构造参数与第二条并不精确相同），第二条声明真正的调用形态。
 参数是 `never[]` 而不是 `any[]`，因此它只放宽赋值、不放宽调用——没人能真的按第一条构造。
 
-与 [AdapterRepositoryConstructor](/api/rx/type-aliases/AdapterRepositoryConstructor.md) 的区别在于**第一个参数**：门面仓储拿 [RxDB](/api/rx/classes/RxDB.md)，
+与 [AdapterRepositoryConstructor](/api/rx/type-aliases/AdapterRepositoryConstructor.md) 的区别在于**第一个参数**：门面仓储拿 [AiaoRx](/api/rx/classes/AiaoRx.md)，
 适配器仓储拿适配器实例。两条轴各自注册，不要混用。
 
 ## Type Parameters
@@ -31,7 +31,7 @@ Defined in: [rx/src/rx-adapter.ts:122](https://github.com/aiao-io/rx/blob/3fcb13
 new RepositoryConstructor(...args): RT;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L123)
+Defined in: [packages/rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L123)
 
 #### Parameters
 
@@ -46,17 +46,17 @@ Defined in: [rx/src/rx-adapter.ts:123](https://github.com/aiao-io/rx/blob/3fcb13
 ### Constructor
 
 ```ts
-new RepositoryConstructor(rxdb, EntityType): RT;
+new RepositoryConstructor(rx, EntityType): RT;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L124)
+Defined in: [packages/rx/src/rx-adapter.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L124)
 
 #### Parameters
 
-| Parameter    | Type                              |
-| ------------ | --------------------------------- |
-| `rxdb`       | [`RxDB`](/api/rx/classes/RxDB.md) |
-| `EntityType` | `RT`\[`"EntityType"`\]            |
+| Parameter    | Type                                  |
+| ------------ | ------------------------------------- |
+| `rx`         | [`AiaoRx`](/api/rx/classes/AiaoRx.md) |
+| `EntityType` | `RT`\[`"EntityType"`\]                |
 
 #### Returns
 

@@ -10,9 +10,9 @@ Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.
 
 ## Parameters
 
-| Parameter | Type                                                   | Description   |
-| --------- | ------------------------------------------------------ | ------------- |
-| `type`    | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | RxDB 属性类型 |
+| Parameter | Type                                                   | Description     |
+| --------- | ------------------------------------------------------ | --------------- |
+| `type`    | [`PropertyType`](/api/rx/enumerations/PropertyType.md) | AiaoRx 属性类型 |
 
 ## Returns
 

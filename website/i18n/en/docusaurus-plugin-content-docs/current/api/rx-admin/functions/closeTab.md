@@ -4,7 +4,7 @@
 function closeTab(state, key): TabsResult;
 ```
 
-Defined in: [rx-admin/src/tabs/tabs-ops.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/tabs/tabs-ops.ts#L126)
+Defined in: [packages/rx-admin/src/tabs/tabs-ops.ts:126](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/tabs/tabs-ops.ts#L126)
 
 关闭页签；固定页签不可关闭。关闭当前页签时挑选最近访问的页签作为下一个，没有历史则取右邻再取左邻。
 

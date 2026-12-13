@@ -1,6 +1,6 @@
 # ShortcutPreferences
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L14)
+Defined in: [packages/rx-admin/src/shortcuts/registry.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/registry.ts#L14)
 
 快捷键注册中心读写偏好的最小契约，`PreferencesStore` 天然满足。
 
@@ -16,7 +16,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:14](https://github.com/aiao-io/r
 readonly changes$: Observable<AdminPreferences>;
 ```
 
-Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L14)
+Defined in: [packages/rx-admin/src/store.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/store.ts#L14)
 
 回放当前值并推送后续变更的可观察对象。
 
@@ -32,7 +32,7 @@ Defined in: [rx-admin/src/store.ts:14](https://github.com/aiao-io/rx/blob/3fcb13
 readonly value: AdminPreferences;
 ```
 
-Defined in: [rx-admin/src/store.ts:12](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L12)
+Defined in: [packages/rx-admin/src/store.ts:12](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/store.ts#L12)
 
 当前值的同步快照。
 
@@ -48,7 +48,7 @@ Defined in: [rx-admin/src/store.ts:12](https://github.com/aiao-io/rx/blob/3fcb13
 setPath(path, value): void;
 ```
 
-Defined in: [rx-admin/src/shortcuts/registry.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/shortcuts/registry.ts#L16)
+Defined in: [packages/rx-admin/src/shortcuts/registry.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/shortcuts/registry.ts#L16)
 
 按点分路径写入偏好。
 
@@ -71,7 +71,7 @@ Defined in: [rx-admin/src/shortcuts/registry.ts:16](https://github.com/aiao-io/r
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-admin/src/store.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/store.ts#L20)
+Defined in: [packages/rx-admin/src/store.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/store.ts#L20)
 
 订阅后续变更，不回放当前值。
 

@@ -1,6 +1,6 @@
 # MappingStep
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:313](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L313)
+Defined in: [packages/rx-plugin-bom/src/resolve/bom-map.ts:313](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/bom-map.ts#L313)
 
 一条解析步骤（US-516 基线单元）：(逻辑行, 该行有效发生项, 解析所得修订)。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:313](https://github.com/aiao-i
 lineId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:314](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L314)
+Defined in: [packages/rx-plugin-bom/src/resolve/bom-map.ts:314](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/bom-map.ts#L314)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:314](https://github.com/aiao-i
 occurrenceId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:315](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L315)
+Defined in: [packages/rx-plugin-bom/src/resolve/bom-map.ts:315](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/bom-map.ts#L315)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:315](https://github.com/aiao-i
 revisionId: string | null;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/bom-map.ts:316](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/bom-map.ts#L316)
+Defined in: [packages/rx-plugin-bom/src/resolve/bom-map.ts:316](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/bom-map.ts#L316)

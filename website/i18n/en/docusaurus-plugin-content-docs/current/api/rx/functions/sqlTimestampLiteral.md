@@ -4,7 +4,7 @@
 function sqlTimestampLiteral(value): string;
 ```
 
-Defined in: [rx/src/system/sql-literal.ts:116](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/sql-literal.ts#L116)
+Defined in: [packages/rx/src/system/sql-literal.ts:116](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/sql-literal.ts#L116)
 
 把时刻拼成 SQL 字符串字面量（ISO 8601，UTC）。
 
@@ -27,5 +27,5 @@ SQLite 家族本就把 `PropertyType.date` 存成 ISO TEXT。
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 值是 Invalid Date 时——它会拼出 `'Invalid Date'` 这个字符串，
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 值是 Invalid Date 时——它会拼出 `'Invalid Date'` 这个字符串，
 在 SQLite 上安静落库，在 PGlite 上要到执行时才炸

@@ -4,7 +4,7 @@
 function planMutationWrites<T>(mutations): EntityWriteStep<T>[];
 ```
 
-Defined in: [rx/src/system/exclusion-write-order.ts:160](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/exclusion-write-order.ts#L160)
+Defined in: [packages/rx/src/system/exclusion-write-order.ts:160](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/exclusion-write-order.ts#L160)
 
 给一次批量写入（`mutations`）排执行顺序。
 
@@ -16,9 +16,9 @@ Defined in: [rx/src/system/exclusion-write-order.ts:160](https://github.com/aiao
 
 ## Parameters
 
-| Parameter   | Type                                                                    | Description |
-| ----------- | ----------------------------------------------------------------------- | ----------- |
-| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量写入    |
+| Parameter   | Type                                                                        | Description |
+| ----------- | --------------------------------------------------------------------------- | ----------- |
+| `mutations` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`T`&gt; | 批量写入    |
 
 ## Returns
 

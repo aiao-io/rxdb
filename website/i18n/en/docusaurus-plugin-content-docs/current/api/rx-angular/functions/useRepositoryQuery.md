@@ -1,10 +1,10 @@
 # useRepositoryQuery()
 
 ```ts
-function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
+function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): AiaoRxResource<RT>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/hooks.ts#L45)
+Defined in: [packages/rx-angular/src/hooks.ts:45](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/hooks.ts#L45)
 
 将实体仓库的 Observable 查询转换为惰性 Angular Signal 资源。
 
@@ -27,6 +27,6 @@ Defined in: [rx-angular/src/hooks.ts:45](https://github.com/aiao-io/rx/blob/3fcb
 
 ## Returns
 
-[`RxDBResource`](/api/rx-angular/interfaces/RxDBResource.md)&lt;`RT`&gt;
+[`AiaoRxResource`](/api/rx-angular/interfaces/AiaoRxResource.md)&lt;`RT`&gt;
 
 查询值、错误与加载状态 signals

@@ -4,7 +4,7 @@
 function useSyncState(): SyncStateResource;
 ```
 
-Defined in: [rx-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-angular/src/use-sync-state.ts#L71)
+Defined in: [packages/rx-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-angular/src/use-sync-state.ts#L71)
 
 读取当前数据库的同步状态。
 
@@ -16,7 +16,7 @@ Defined in: [rx-angular/src/use-sync-state.ts:71](https://github.com/aiao-io/rx/
 
 ## Throws
 
-没有 `provideRxDB`、数据库尚未就绪，或创建失败时抛错（与 `useRxDB` 同语义）
+没有 `provideAiaoRx`、数据库尚未就绪，或创建失败时抛错（与 `useAiaoRx` 同语义）
 
 ## Example
 
@@ -35,7 +35,7 @@ export class SyncBanner {
 
 ## Remarks
 
-**必须在 Angular 注入上下文中调用** —— 它经 `useRxDB()` 取库，订阅也挂在当前
+**必须在 Angular 注入上下文中调用** —— 它经 `useAiaoRx()` 取库，订阅也挂在当前
 `DestroyRef` 上，注入器销毁时自动退订。
 
 数据库取不到时**抛错而不是**返回一份「一切正常」的默认值：那会把「面板没接上」

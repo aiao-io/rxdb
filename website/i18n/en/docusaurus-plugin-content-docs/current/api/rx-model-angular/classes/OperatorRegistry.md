@@ -161,7 +161,7 @@ const stringOperators = registry.getForType('string');
 ### getValueType() \{#getvaluetype\}
 
 ```ts
-getValueType(operatorKey): "none" | "array" | "range" | "subquery" | "single" | undefined;
+getValueType(operatorKey): "none" | "single" | "range" | "array" | "subquery" | undefined;
 ```
 
 Defined in: packages/rx-model/dist/query-builder/services/operator-registry.service.d.ts:115
@@ -176,7 +176,7 @@ Defined in: packages/rx-model/dist/query-builder/services/operator-registry.serv
 
 #### Returns
 
-`"none"` \| `"array"` \| `"range"` \| `"subquery"` \| `"single"` \| `undefined`
+`"none"` \| `"single"` \| `"range"` \| `"array"` \| `"subquery"` \| `undefined`
 
 值类型
 

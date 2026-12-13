@@ -1,12 +1,12 @@
 # RepositorySyncSwitch
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L213)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:213](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/sync-type-utils.ts#L213)
 
-仓库同步开关：`RxDBSync` 中与资格判定相关的那一个字段
+仓库同步开关：`AiaoRxSync` 中与资格判定相关的那一个字段
 
 ## Remarks
 
-刻意只声明 `enabled`，让判定谓词不必依赖完整的 `RxDBSync` 实例 —— 状态展示、
+刻意只声明 `enabled`，让判定谓词不必依赖完整的 `AiaoRxSync` 实例 —— 状态展示、
 批量枚举、单仓入口拿到的记录形态各不相同，共享的只有这一个字段。
 
 ## Properties
@@ -17,6 +17,6 @@ Defined in: [rx/src/sync-contract/sync-type-utils.ts:213](https://github.com/aia
 enabled?: boolean | null;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:215](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/sync-type-utils.ts#L215)
+Defined in: [packages/rx/src/sync-contract/sync-type-utils.ts:215](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/sync-type-utils.ts#L215)
 
 该仓库在当前分支上的同步开关

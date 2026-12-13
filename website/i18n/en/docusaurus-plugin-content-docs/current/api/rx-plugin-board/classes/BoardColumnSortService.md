@@ -1,6 +1,6 @@
 # BoardColumnSortService
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/column-sort-service.ts#L66)
+Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/column-sort-service.ts#L66)
 
 本列排序（US-535）：列菜单「按截止日排序」「按标题排序」的一次性重排。
 
@@ -19,19 +19,19 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/a
 
 ```ts
 new BoardColumnSortService(
-   rxdb,
+   rx,
    ctx,
    notifier
 ): BoardColumnSortService;
 ```
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/column-sort-service.ts#L67)
+Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/column-sort-service.ts#L67)
 
 #### Parameters
 
 | Parameter  | Type                                                                            |
 | ---------- | ------------------------------------------------------------------------------- |
-| `rxdb`     | [`RxDB`](/api/rx/classes/RxDB.md)                                               |
+| `rx`       | [`AiaoRx`](/api/rx/classes/AiaoRx.md)                                           |
 | `ctx`      | () => [`BoardHostContext`](/api/rx-plugin-board/interfaces/BoardHostContext.md) |
 | `notifier` | [`BoardWriteNotifier`](/api/rx-plugin-board/classes/BoardWriteNotifier.md)      |
 
@@ -47,7 +47,7 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/a
 sortColumn(columnId, mode): Promise<ColumnSortResult>;
 ```
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/column-sort-service.ts#L73)
+Defined in: [packages/rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/column-sort-service.ts#L73)
 
 #### Parameters
 

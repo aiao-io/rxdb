@@ -4,7 +4,7 @@
 function get_rule_value(rule): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:323](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L323)
+Defined in: [packages/rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:327](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L327)
 
 获取规则值的 SQL 表示
 

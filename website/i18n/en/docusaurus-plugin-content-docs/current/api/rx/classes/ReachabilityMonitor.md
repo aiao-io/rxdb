@@ -1,6 +1,6 @@
 # ReachabilityMonitor
 
-Defined in: [rx/src/network/reachability.ts:118](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L118)
+Defined in: [packages/rx/src/network/reachability.ts:118](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L118)
 
 远端可达性监视器
 
@@ -17,7 +17,7 @@ Defined in: [rx/src/network/reachability.ts:118](https://github.com/aiao-io/rx/b
 **宿主监听是按需挂的**：构造本身对宿主零副作用，要收 `online` / `offline` 事件得先
 [ReachabilityMonitor.watch](#watch)。这两个事件唯一的消费者是同步链路，而同步随
 `@aiao/rx-plugin-sync` 走（US-025 D2）—— 一个只配本地适配器、根本不同步的库不该因为
-`new RxDB()` 就在 `globalThis` 上留下一对活过实例的监听器。`report()` 这条主判据不依赖它；
+`new AiaoRx()` 就在 `globalThis` 上留下一对活过实例的监听器。`report()` 这条主判据不依赖它；
 退避节拍只排给它的订阅方（见 [ReachabilityMonitor.watch](#watch)）—— 没人 watch() 时离线只是一个状态，
 不会在宿主上留一个每轮自续期的定时器。
 
@@ -48,7 +48,7 @@ monitor.wakeup$.pipe(exhaustMap(() => flushPendingWrites())).subscribe();
 new ReachabilityMonitor(options?): ReachabilityMonitor;
 ```
 
-Defined in: [rx/src/network/reachability.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L152)
+Defined in: [packages/rx/src/network/reachability.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L152)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [rx/src/network/reachability.ts:152](https://github.com/aiao-io/rx/b
 readonly online$: Observable<boolean>;
 ```
 
-Defined in: [rx/src/network/reachability.ts:135](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L135)
+Defined in: [packages/rx/src/network/reachability.ts:135](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L135)
 
 当前可达性判断的变化流（已去重，订阅即得当前值）
 
@@ -80,7 +80,7 @@ Defined in: [rx/src/network/reachability.ts:135](https://github.com/aiao-io/rx/b
 readonly wakeup$: Observable<void>;
 ```
 
-Defined in: [rx/src/network/reachability.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L145)
+Defined in: [packages/rx/src/network/reachability.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L145)
 
 「现在可以再试一次同步」的节拍
 
@@ -100,7 +100,7 @@ Defined in: [rx/src/network/reachability.ts:145](https://github.com/aiao-io/rx/b
 get online(): boolean;
 ```
 
-Defined in: [rx/src/network/reachability.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L148)
+Defined in: [packages/rx/src/network/reachability.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L148)
 
 当前是否判为可达
 
@@ -116,7 +116,7 @@ Defined in: [rx/src/network/reachability.ts:148](https://github.com/aiao-io/rx/b
 destroy(): void;
 ```
 
-Defined in: [rx/src/network/reachability.ts:231](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L231)
+Defined in: [packages/rx/src/network/reachability.ts:231](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L231)
 
 停止监视：摘掉事件监听、取消待发的节拍
 
@@ -136,7 +136,7 @@ Defined in: [rx/src/network/reachability.ts:231](https://github.com/aiao-io/rx/b
 report(error): void;
 ```
 
-Defined in: [rx/src/network/reachability.ts:214](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L214)
+Defined in: [packages/rx/src/network/reachability.ts:214](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L214)
 
 上报一次远端调用的结果
 
@@ -163,7 +163,7 @@ Defined in: [rx/src/network/reachability.ts:214](https://github.com/aiao-io/rx/b
 watch(): () => void;
 ```
 
-Defined in: [rx/src/network/reachability.ts:187](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/network/reachability.ts#L187)
+Defined in: [packages/rx/src/network/reachability.ts:187](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/network/reachability.ts#L187)
 
 开始收宿主的 `online` / `offline` 事件
 
@@ -190,5 +190,5 @@ Defined in: [rx/src/network/reachability.ts:187](https://github.com/aiao-io/rx/b
 
 ```typescript
 // 插件作用域：装上时开始听，拆卸时自动摘掉
-scope.acquire(() => rxdb.reachability.watch(), 'sync:reachability');
+scope.acquire(() => rx.reachability.watch(), 'sync:reachability');
 ```

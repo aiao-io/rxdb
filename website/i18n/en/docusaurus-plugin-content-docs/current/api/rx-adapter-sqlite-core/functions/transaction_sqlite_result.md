@@ -12,7 +12,7 @@ function transaction_sqlite_result<T>(
 ): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:96](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L96)
+Defined in: [packages/rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:96](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L96)
 
 处理 SQLite 事务结果，返回实体数组
 
@@ -24,15 +24,15 @@ Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:96](https
 
 ## Parameters
 
-| Parameter               | Type                                                                                    | Default value | Description                                                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adapter`               | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) | `undefined`   | -                                                                                                                                                     |
-| `EntityType`            | `T`                                                                                     | `undefined`   | -                                                                                                                                                     |
-| `sqliteSuccessResult`   | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)  | `undefined`   | -                                                                                                                                                     |
-| `forcedUpdate?`         | `boolean`                                                                               | `false`       | -                                                                                                                                                     |
-| `skipCreate?`           | `boolean`                                                                               | `false`       | 跳过创建新实体（仅更新已有缓存）                                                                                                                      |
-| `mergeExternalChanges?` | `boolean`                                                                               | `false`       | 合并数据库数据，同时保留未保存字段                                                                                                                    |
-| `submissions?`          | `SqliteWriteSubmissions`&lt;`T`&gt; \| ((`data`) => `void`)                             | `undefined`   | 写回合并句柄或本次写入的提交记录（按被写的实体索引）：命中的已缓存实体按 `EntityStatus.applyWriteResult` 收尾，以返回行推进基线并保留提交之后的新编辑 |
+| Parameter               | Type                                                                                        | Default value | Description                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adapter`               | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) | `undefined`   | -                                                                                                                                                     |
+| `EntityType`            | `T`                                                                                         | `undefined`   | -                                                                                                                                                     |
+| `sqliteSuccessResult`   | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)      | `undefined`   | -                                                                                                                                                     |
+| `forcedUpdate?`         | `boolean`                                                                                   | `false`       | -                                                                                                                                                     |
+| `skipCreate?`           | `boolean`                                                                                   | `false`       | 跳过创建新实体（仅更新已有缓存）                                                                                                                      |
+| `mergeExternalChanges?` | `boolean`                                                                                   | `false`       | 合并数据库数据，同时保留未保存字段                                                                                                                    |
+| `submissions?`          | `SqliteWriteSubmissions`&lt;`T`&gt; \| ((`data`) => `void`)                                 | `undefined`   | 写回合并句柄或本次写入的提交记录（按被写的实体索引）：命中的已缓存实体按 `EntityStatus.applyWriteResult` 收尾，以返回行推进基线并保留提交之后的新编辑 |
 
 ## Returns
 

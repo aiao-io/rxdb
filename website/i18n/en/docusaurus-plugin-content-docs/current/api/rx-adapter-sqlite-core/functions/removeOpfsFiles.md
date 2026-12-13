@@ -4,7 +4,7 @@
 function removeOpfsFiles(names): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L59)
+Defined in: [packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L61)
 
 删 OPFS 根目录下的一组文件；不存在的跳过。
 
@@ -20,7 +20,7 @@ Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:59](https://git
 
 ## Throws
 
-[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 重试用尽仍被占用；原错误挂在 `cause` 上
+[AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteError.md) 重试用尽仍被占用；原错误挂在 `cause` 上
 
 ## Remarks
 

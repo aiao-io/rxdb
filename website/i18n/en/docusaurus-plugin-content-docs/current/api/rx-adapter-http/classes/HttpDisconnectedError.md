@@ -1,6 +1,6 @@
 # HttpDisconnectedError
 
-Defined in: [rx-adapter-http/src/errors.ts:202](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L202)
+Defined in: [packages/rx-adapter-http/src/errors.ts:202](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L202)
 
 适配器已断开：请求被 `disconnect()` 取消，或断开后仍调用 duck（US-212 AC#24、#34）。
 
@@ -25,7 +25,7 @@ Defined in: [rx-adapter-http/src/errors.ts:202](https://github.com/aiao-io/rx/bl
 new HttpDisconnectedError(operation): HttpDisconnectedError;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L203)
+Defined in: [packages/rx-adapter-http/src/errors.ts:203](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L203)
 
 #### Parameters
 
@@ -63,7 +63,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L29)
+Defined in: [packages/rx-adapter-http/src/errors.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L29)
 
 #### Inherited from
 
@@ -105,7 +105,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly operation: string;
 ```
 
-Defined in: [rx-adapter-http/src/errors.ts:203](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-http/src/errors.ts#L203)
+Defined in: [packages/rx-adapter-http/src/errors.ts:203](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-http/src/errors.ts#L203)
 
 ---
 

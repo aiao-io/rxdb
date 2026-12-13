@@ -4,7 +4,7 @@
 function update_entity_from_sqlite_result<T>(adapter, EntityType, sqliteSuccessResult): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:177](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L177)
+Defined in: [packages/rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:178](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts#L178)
 
 更新实体缓存
 只更新已有的实体，委托给 transaction_sqlite_result
@@ -17,11 +17,11 @@ Defined in: [rx-adapter-sqlite-core/src/transaction\_sqlite\_result.ts:177](http
 
 ## Parameters
 
-| Parameter             | Type                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `adapter`             | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `EntityType`          | `T`                                                                                     |
-| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)  |
+| Parameter             | Type                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `adapter`             | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) |
+| `EntityType`          | `T`                                                                                         |
+| `sqliteSuccessResult` | [`SqliteSuccessResult`](/api/rx-adapter-sqlite-core/interfaces/SqliteSuccessResult.md)      |
 
 ## Returns
 

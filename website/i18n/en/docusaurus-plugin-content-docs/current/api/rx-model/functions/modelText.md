@@ -4,7 +4,7 @@
 function modelText(key, params?, i18n?): string;
 ```
 
-Defined in: [rx-model/src/i18n.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/i18n.ts#L27)
+Defined in: [packages/rx-model/src/i18n.ts:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/i18n.ts#L27)
 
 读取组件目录，应用配置的目录优先。
 

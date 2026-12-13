@@ -4,7 +4,7 @@
 function flattenPathObjectToPlainObject(value): Record<string, unknown>;
 ```
 
-Defined in: [utils/src/object/flattenPathObjectToPlainObject.ts:99](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/object/flattenPathObjectToPlainObject.ts#L99)
+Defined in: [packages/utils/src/object/flattenPathObjectToPlainObject.ts:99](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/object/flattenPathObjectToPlainObject.ts#L99)
 
 将扁平路径对象转换为嵌套普通对象，是 [plainObjectToFlattenPathObject](/api/utils/functions/plainObjectToFlattenPathObject.md) 的逆运算
 

@@ -48,7 +48,7 @@ export class SessionPlayer {
 }
 ```
 
-`replay` 传 `db.replay`。录制插件要先装进连接纪元（`db.use(rxDBPluginReplay, …)` 之后 `await db.connect()`），否则组件加载会话时拿到 `not_installed`。
+`replay` 传 `db.replay`。录制插件要先装进连接纪元（`db.use(aiaoRxPluginReplay, …)` 之后 `await db.connect()`），否则组件加载会话时拿到 `not_installed`。
 
 | 成员                              | 说明                                                                                                                |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

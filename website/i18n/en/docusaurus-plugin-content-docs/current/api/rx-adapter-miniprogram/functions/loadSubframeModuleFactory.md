@@ -4,7 +4,7 @@
 function loadSubframeModuleFactory(): Promise<WaSqliteModuleFactory>;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/subframe-glue.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-miniprogram/src/subframe-glue.ts#L20)
+Defined in: [packages/rx-adapter-miniprogram/src/subframe-glue.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-miniprogram/src/subframe-glue.ts#L20)
 
 载入 `@subframe7536/sqlite-wasm` 的同步 wa-sqlite 模块工厂。
 

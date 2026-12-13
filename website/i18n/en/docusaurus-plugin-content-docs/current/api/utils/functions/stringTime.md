@@ -4,7 +4,7 @@
 function stringTime(key, value, config?): string;
 ```
 
-Defined in: [utils/src/date/stringTime.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/date/stringTime.ts#L16)
+Defined in: [packages/utils/src/date/stringTime.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/date/stringTime.ts#L16)
 
 将时间数值格式化为带单位的字符串
 

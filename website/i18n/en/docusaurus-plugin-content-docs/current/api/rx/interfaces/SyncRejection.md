@@ -1,6 +1,6 @@
 # SyncRejection
 
-Defined in: [rx/src/sync-state.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L69)
+Defined in: [packages/rx/src/sync-state.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L69)
 
 带发生时刻与源变更的被拒记录
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-state.ts:69](https://github.com/aiao-io/rx/blob/3fcb13b
 at: Date;
 ```
 
-Defined in: [rx/src/sync-state.ts:71](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L71)
+Defined in: [packages/rx/src/sync-state.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L71)
 
 推送提交时刻
 
@@ -28,9 +28,9 @@ Defined in: [rx/src/sync-state.ts:71](https://github.com/aiao-io/rx/blob/3fcb13b
 changeIds: readonly number[];
 ```
 
-Defined in: [rx/src/sync-state.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L73)
+Defined in: [packages/rx/src/sync-state.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L73)
 
-该实体被一并标为被拒的本地变更 id（`RxDBChange.id`）
+该实体被一并标为被拒的本地变更 id（`AiaoRxChange.id`）
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/sync-state.ts:73](https://github.com/aiao-io/rx/blob/3fcb13b
 code: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L57)
+Defined in: [packages/rx/src/sync-state.ts:57](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L57)
 
 数据库 SQLSTATE，如 `42501`、`RX001`、`23503`
 
@@ -60,7 +60,7 @@ dependsOn?:
 };
 ```
 
-Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L63)
+Defined in: [packages/rx/src/sync-state.ts:63](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L63)
 
 依赖失败时指向父实体；定位不到父实体时给出约束名
 
@@ -76,7 +76,7 @@ Defined in: [rx/src/sync-state.ts:63](https://github.com/aiao-io/rx/blob/3fcb13b
 entity: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L51)
+Defined in: [packages/rx/src/sync-state.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L51)
 
 实体名
 
@@ -92,7 +92,7 @@ Defined in: [rx/src/sync-state.ts:51](https://github.com/aiao-io/rx/blob/3fcb13b
 entityId: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L53)
+Defined in: [packages/rx/src/sync-state.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L53)
 
 被拒实体的主键
 
@@ -108,7 +108,7 @@ Defined in: [rx/src/sync-state.ts:53](https://github.com/aiao-io/rx/blob/3fcb13b
 message: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L61)
+Defined in: [packages/rx/src/sync-state.ts:61](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L61)
 
 远端原始消息
 
@@ -124,7 +124,7 @@ Defined in: [rx/src/sync-state.ts:61](https://github.com/aiao-io/rx/blob/3fcb13b
 namespace: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:49](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L49)
+Defined in: [packages/rx/src/sync-state.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L49)
 
 实体命名空间
 
@@ -140,7 +140,7 @@ Defined in: [rx/src/sync-state.ts:49](https://github.com/aiao-io/rx/blob/3fcb13b
 op: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L55)
+Defined in: [packages/rx/src/sync-state.ts:55](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L55)
 
 合并后的远端操作（取远端回执，不是单条源变更的类型）
 
@@ -156,7 +156,7 @@ Defined in: [rx/src/sync-state.ts:55](https://github.com/aiao-io/rx/blob/3fcb13b
 reason: 'denied' | 'gone' | 'dependency';
 ```
 
-Defined in: [rx/src/sync-state.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-state.ts#L59)
+Defined in: [packages/rx/src/sync-state.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-state.ts#L59)
 
 归类：`denied` 被 RLS 拒绝；`gone` 行已不存在；`dependency` 依赖的父实体失败
 

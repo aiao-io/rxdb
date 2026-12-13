@@ -21,4 +21,4 @@ preload 暴露的传输层
 
 ## Throws
 
-[RxDBAdapterDesktopError](/api/rx-adapter-tauri/classes/RxDBAdapterDesktopError.md) 未注入或桥接不完整时抛 `host_unavailable`
+[AiaoRxAdapterDesktopError](/api/rx-adapter-tauri/classes/AiaoRxAdapterDesktopError.md) 未注入或桥接不完整时抛 `host_unavailable`

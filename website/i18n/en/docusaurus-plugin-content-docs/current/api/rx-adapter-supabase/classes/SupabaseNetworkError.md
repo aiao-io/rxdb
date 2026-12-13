@@ -1,6 +1,6 @@
 # ~~Class: SupabaseNetworkError~~
 
-Defined in: [rx-adapter-supabase/src/errors.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L58)
+Defined in: [packages/rx-adapter-supabase/src/errors.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L58)
 
 网络错误
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-supabase/src/errors.ts:58](https://github.com/aiao-io/rx
 new SupabaseNetworkError(message): SupabaseNetworkError;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L59)
+Defined in: [packages/rx-adapter-supabase/src/errors.ts:59](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L59)
 
 #### Parameters
 
@@ -66,7 +66,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code?: string;
 ```
 
-Defined in: [rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-supabase/src/errors.ts#L13)
+Defined in: [packages/rx-adapter-supabase/src/errors.ts:13](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-supabase/src/errors.ts#L13)
 
 #### Inherited from
 

@@ -4,7 +4,7 @@
 function indexTextForFts(value): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L70)
+Defined in: [packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L70)
 
 索引侧变换：把文本中的每段连续 CJK 替换为空格分隔的 unigram + bigram 序列。
 
@@ -26,13 +26,13 @@ Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:70](https://github.co
 因此用户看到的 snippet 不会出现 bigram 痕迹。
 
 CJK 段与紧邻的拉丁/数字之间会补一个空格（SQLC-013）：`unicode61` 不在脚本边界切词，
-`rxdb搜索` 不补空格就是**一个** token，而查询侧 [compileCjkToken](/api/rx-adapter-sqlite-core/functions/compileCjkToken.md) 分段编译成
-`("rxdb" OR "rxdb"*) AND "搜索"`，两个 token 在索引里都不存在 —— 零召回。
-已经是空白的边界不重复补，因此 `'rxdb 全文搜索 guide'` 不会产生连续空格。
+`rx搜索` 不补空格就是**一个** token，而查询侧 [compileCjkToken](/api/rx-adapter-sqlite-core/functions/compileCjkToken.md) 分段编译成
+`("rx" OR "rx"*) AND "搜索"`，两个 token 在索引里都不存在 —— 零召回。
+已经是空白的边界不重复补，因此 `'rx 全文搜索 guide'` 不会产生连续空格。
 
 ## Example
 
 ```ts
-indexTextForFts('rxdb 全文搜索'); // 'rxdb 全文 文搜 搜索'
-indexTextForFts('rxdb搜索'); // 'rxdb 搜索'
+indexTextForFts('rx 全文搜索'); // 'rx 全文 文搜 搜索'
+indexTextForFts('rx搜索'); // 'rx 搜索'
 ```

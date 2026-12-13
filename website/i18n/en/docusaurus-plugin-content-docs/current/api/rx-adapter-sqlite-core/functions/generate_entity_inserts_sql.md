@@ -14,7 +14,7 @@ function generate_entity_inserts_sql<T>(
 }>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L36)
+Defined in: [packages/rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L36)
 
 生成批量创建实体的参数化 SQL
 
@@ -31,7 +31,7 @@ Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://githu
 | `metadata`    | [`EntityMetadata`](/api/rx/type-aliases/EntityMetadata.md)                         |
 | `tableSet`    | [`WorktreeTableSet`](/api/rx/classes/WorktreeTableSet.md)                          |
 | `entities`    | `InstanceType`&lt;`T`&gt;[]                                                        |
-| `context?`    | [`RxDBContext`](/api/rx/interfaces/RxDBContext.md)                                 |
+| `context?`    | [`AiaoRxContext`](/api/rx/interfaces/AiaoRxContext.md)                             |
 | `encryption?` | [`EncryptionContext`](/api/rx-adapter-sqlite-core/interfaces/EncryptionContext.md) |
 | `options?`    | [`InsertsSqlOptions`](/api/rx-adapter-sqlite-core/interfaces/InsertsSqlOptions.md) |
 

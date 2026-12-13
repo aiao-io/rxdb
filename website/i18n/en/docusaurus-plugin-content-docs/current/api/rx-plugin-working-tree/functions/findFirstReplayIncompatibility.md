@@ -4,7 +4,7 @@
 function findFirstReplayIncompatibility(executor, codec, path): Promise<RestoreIncompatibility | undefined>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:259](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L259)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts:285](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L285)
 
 沿一条**已选定**的路径找首个不兼容节点。
 
@@ -26,9 +26,8 @@ Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:259](ht
 
 ## Remarks
 
-命中即返回，**不继续读后面的节点**——FR-050 那句「检查期间不得解码或写入后续 ChangeSet」
-在这里的物理含义就是这个 `return`。
+只要结论、不要行的那一种用法（提交视图），读法与 readReplayPathChangeSets 是同一份。
 
-单独导出是给 `restore-command.ts` 用的：它已经为「目标可不可达」调过一次
-[selectRestoreReplayPath](/api/rx-plugin-working-tree/functions/selectRestoreReplayPath.md)，再走一遍 [checkRestoreCompatibility](/api/rx-plugin-working-tree/functions/checkRestoreCompatibility.md) 会把整条父链
+单独导出的理由：调用方已经为「目标可不可达」调过一次 [selectRestoreReplayPath](/api/rx-plugin-working-tree/functions/selectRestoreReplayPath.md)（或
+`resolveFirstParentReplayPath()`），再走一遍 [checkRestoreCompatibility](/api/rx-plugin-working-tree/functions/checkRestoreCompatibility.md) 会把整条父链
 重新遍历一次，而那两次遍历之间没有任何东西能变（同一个事务）。

@@ -4,7 +4,7 @@
 function find_switch_branch_step(options): SwitchBranchStep[];
 ```
 
-Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-history/src/find-switch-branch-step.ts#L143)
+Defined in: [packages/rx-plugin-history/src/find-switch-branch-step.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-history/src/find-switch-branch-step.ts#L143)
 
 **`Internal`**
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-history/src/find-switch-branch-step.ts:143](https://githu
 
 ## Throws
 
-RxDBError 父链成环或指向不存在的分支时（经 [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md)）
+AiaoRxError 父链成环或指向不存在的分支时（经 [find\_branch\_path\_to\_root](/api/rx-plugin-history/functions/find_branch_path_to_root.md)）
 
 ## Remarks
 

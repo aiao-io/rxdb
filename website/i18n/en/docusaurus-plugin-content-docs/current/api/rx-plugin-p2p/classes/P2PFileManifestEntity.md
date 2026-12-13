@@ -1,6 +1,6 @@
 # P2PFileManifestEntity
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L24)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L24)
 
 经同步复制的 P2P 持有声明；文件字节仍由 P2P 通道传输。
 
@@ -43,7 +43,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:117
 chunkHashes: string[];
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L34)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L34)
 
 每块的 SHA-256，按块序排列。
 
@@ -55,7 +55,7 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:34](https://github.co
 chunkSize: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L32)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:32](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L32)
 
 定长块大小。
 
@@ -67,7 +67,7 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:32](https://github.co
 contentHash: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L26)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L26)
 
 整个文件的 SHA-256（小写 hex）。
 
@@ -113,7 +113,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:46
 fileName: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L28)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L28)
 
 展示用文件名。
 
@@ -125,7 +125,7 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:28](https://github.co
 holderId: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L38)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L38)
 
 由认证主体与设备派生的持有者 ID。
 
@@ -206,7 +206,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 
 本入口不持有事务执行器，会重新进入适配器队列。
 事务回调中等待本方法会等待当前事务结束；请改用 [TransactionExecutor.getRepository](/api/rx/interfaces/TransactionExecutor.md#getrepository)。
-完整正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)。
+完整正反例见 [AiaoRxAdapterLocalBase.transaction](/api/rx/classes/AiaoRxAdapterLocalBase.md#transaction)。
 
 #### Inherited from
 
@@ -220,7 +220,7 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:110
 size: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L30)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L30)
 
 文件字节数。
 
@@ -232,7 +232,7 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:30](https://github.co
 sourceUrl: string | null;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L36)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L36)
 
 服务器回退下载地址；没有时为空。
 
@@ -244,7 +244,7 @@ Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:36](https://github.co
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx-plugin-p2p/src/p2p-file-manifest.entity.ts:40](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L40)
+Defined in: [packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts:40](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts#L40)
 
 EntityBase 的 Date 时间戳是清单 wire `updatedAt` 的本地时间源。
 
@@ -283,9 +283,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:93
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -318,9 +318,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:75
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -353,9 +353,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:81
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -388,9 +388,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:87
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -423,9 +423,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:63
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -458,9 +458,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:69
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 
@@ -493,9 +493,9 @@ Defined in: packages/rx/dist/entity/entity-base.d.ts:57
 
 #### Type Parameters
 
-| Type Parameter                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`RxDBEntityId`](/api/rx/type-aliases/RxDBEntityId.md)&gt; |
+| Type Parameter                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- |
+| `T` _extends_ [`EntityBase`](/api/rx/classes/EntityBase.md)&lt;[`AiaoRxEntityId`](/api/rx/type-aliases/AiaoRxEntityId.md)&gt; |
 
 #### Parameters
 

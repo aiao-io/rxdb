@@ -1,6 +1,6 @@
 # CommitLogOptions
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L37)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L41)
 
 一次 `listCommits()` 的入参（contracts/core-api.md §5）。
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:37](https://github.
 readonly entity?: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L48)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L52)
 
 只要动过这个实体的提交
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:48](https://github.
 readonly limit?: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:39](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L39)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L43)
 
 从 HEAD 端起最多返回多少条；不给则返回整条可达历史
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:39](https://github.
 readonly since?: Date;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L42)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L46)
 
 只要数据库时间 ≥ 它的提交
 
@@ -53,6 +53,6 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:42](https://github.
 readonly until?: Date;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-log.ts:45](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L45)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-log.ts:49](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-log.ts#L49)
 
 只要数据库时间 ≤ 它的提交

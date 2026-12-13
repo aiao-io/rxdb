@@ -11,7 +11,7 @@ type WorkingTreeBranchFromCommitCheck =
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L38)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:44](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L44)
 
 [WorkingTreeManager.checkBranchFromCommit](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#checkbranchfromcommit) 的结果
 

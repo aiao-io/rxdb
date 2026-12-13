@@ -1,6 +1,6 @@
 # SwitchBranchRollbackEvent
 
-Defined in: [rx/src/rx-events.ts:440](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L440)
+Defined in: [packages/rx/src/rx-events.ts:440](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L440)
 
 分支切换回滚事件
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/rx-events.ts:440](https://github.com/aiao-io/rx/blob/3fcb13b
 new SwitchBranchRollbackEvent(branchName): SwitchBranchRollbackEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L423)
+Defined in: [packages/rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly branchName: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L425)
+Defined in: [packages/rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L425)
 
 分支名称
 
@@ -56,4 +56,4 @@ Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/3fcb13b
 type: 'SWITCH_BRANCH_ROLLBACK' = SWITCH_BRANCH_ROLLBACK;
 ```
 
-Defined in: [rx/src/rx-events.ts:441](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L441)
+Defined in: [packages/rx/src/rx-events.ts:441](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L441)

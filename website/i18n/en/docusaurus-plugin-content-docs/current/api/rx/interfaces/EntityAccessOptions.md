@@ -1,8 +1,8 @@
 # EntityAccessOptions
 
-Defined in: [rx/src/entity/entity-options.interface.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L124)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:129](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-options.interface.ts#L129)
 
-实体的访问声明（US-029）
+实体的访问声明（US-029、US-039）
 
 ## Remarks
 
@@ -13,6 +13,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:124](https://github.com/a
 ## Example
 
 ```typescript
+// 按行的属性取作用域：一行属于 tenant:<tenantId>
 @Entity({
   name: 'CatalogItem',
   access: { scope: { property: 'tenantId', prefix: 'tenant:' } },
@@ -23,6 +24,10 @@ Defined in: [rx/src/entity/entity-options.interface.ts:124](https://github.com/a
   }
 })
 class CatalogItem extends EntityBase {}
+
+// 整库一个作用域：库里每一行都属于实例的 AiaoRxOptions.access.scope（如 team:<teamId>）
+@Entity({ name: 'Asset', access: { scope: 'database' }, permissions: { update: { requires: 'edit' } } })
+class Asset extends EntityBase {}
 ```
 
 ## Properties
@@ -30,9 +35,13 @@ class CatalogItem extends EntityBase {}
 ### scope \{#scope\}
 
 ```ts
-readonly scope: EntityAccessScopeOptions;
+readonly scope: EntityAccessScopeOptions | "database";
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-options.interface.ts#L126)
+Defined in: [packages/rx/src/entity/entity-options.interface.ts:137](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-options.interface.ts#L137)
 
 行所属的作用域
+
+- [EntityAccessScopeOptions](/api/rx/interfaces/EntityAccessScopeOptions.md)：按行的属性取（US-029），作用域键 = `prefix` + 属性值；
+- `'database'`：取库级作用域（US-039）。库里每一行都属于实例的 `AiaoRxOptions.access.scope`，实体上不必有承载作用域的列；
+  判定不读前像（作用域不随行变化）。实例没给作用域键时 `AiaoRx.init()` 报元数据校验错误。

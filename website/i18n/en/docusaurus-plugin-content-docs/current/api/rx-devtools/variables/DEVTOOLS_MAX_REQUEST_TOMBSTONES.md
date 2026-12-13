@@ -4,7 +4,7 @@
 const DEVTOOLS_MAX_REQUEST_TOMBSTONES: 4096;
 ```
 
-Defined in: [rx-devtools/src/v2/constants.ts:54](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/constants.ts#L54)
+Defined in: [packages/rx-devtools/src/v2/constants.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/constants.ts#L54)
 
 单 session 终态 request ID 墓碑上限。
 

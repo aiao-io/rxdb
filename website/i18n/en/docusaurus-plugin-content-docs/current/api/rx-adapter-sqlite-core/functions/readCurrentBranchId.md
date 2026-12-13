@@ -4,7 +4,7 @@
 function readCurrentBranchId(tx, tableSet): Promise<string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L38)
+Defined in: [packages/rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L38)
 
 读当前分支 id（activated 优先，否则 main），供重建触发器使用。
 
@@ -23,7 +23,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:38](
 
 ## Throws
 
-[RxDBAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteError.md) 元数据缺列或读不到任何分支时抛出，让事务回滚
+[AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteError.md) 元数据缺列或读不到任何分支时抛出，让事务回滚
 
 ## Remarks
 

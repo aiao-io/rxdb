@@ -1,6 +1,6 @@
 # MergeBranchOptions
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:660](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L660)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:660](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L660)
 
 分支合并选项
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:660](https://githu
 deleteSource?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:671](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L671)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:671](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L671)
 
 合并后是否删除源分支
 
@@ -30,7 +30,7 @@ false;
 strategy?: MergeStrategy;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:665](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/sync-contract/VersionManager.interface.ts#L665)
+Defined in: [packages/rx/src/sync-contract/VersionManager.interface.ts:665](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/sync-contract/VersionManager.interface.ts#L665)
 
 合并策略
 

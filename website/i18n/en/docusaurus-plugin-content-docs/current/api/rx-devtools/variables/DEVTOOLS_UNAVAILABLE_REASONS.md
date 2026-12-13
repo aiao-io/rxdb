@@ -9,7 +9,7 @@ const DEVTOOLS_UNAVAILABLE_REASONS: readonly [
 ];
 ```
 
-Defined in: [rx-devtools/src/provider/descriptor.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/provider/descriptor.ts#L67)
+Defined in: [packages/rx-devtools/src/provider/descriptor.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/provider/descriptor.ts#L67)
 
 `kind: 'unavailable'` 时必须携带的共享 reason code。
 

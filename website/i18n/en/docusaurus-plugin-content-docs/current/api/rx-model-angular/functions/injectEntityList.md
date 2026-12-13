@@ -4,7 +4,7 @@
 function injectEntityList<T>(options?): InjectEntityListReturn<T>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:127](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-angular/src/headless/bindings.ts#L127)
+Defined in: [packages/rx-model-angular/src/headless/bindings.ts:127](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-angular/src/headless/bindings.ts#L127)
 
 注入响应式实体列表控制器；查询、排序、分页、记录与能力输入只同步真正变化的项。
 

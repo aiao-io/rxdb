@@ -1,6 +1,6 @@
 # ExplosionManifest
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:143](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L143)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:143](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L143)
 
 展开 manifest：上下文、命中头与发生项、用到的换算率、公式信息与算法版本。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:143](https://github.com/aia
 algorithmVersion: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L154)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:154](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L154)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:154](https://github.com/aia
 context: ResolutionContext;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:144](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L144)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:144](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L144)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:144](https://github.com/aia
 conversions: object[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L150)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L150)
 
 本次用到的换算（rate 为 null 表示同量纲标准系数）。
 
@@ -62,7 +62,7 @@ to: string;
 formulaGrammarVersion: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:153](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L153)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:153](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L153)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:153](https://github.com/aia
 formulaParams?: Record<string, string>;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L152)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L152)
 
 公式参数（调用方给过时记入，供审计）。
 
@@ -84,7 +84,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:152](https://github.com/aia
 headerIds: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L147)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:147](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L147)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:147](https://github.com/aia
 occurrenceIds: string[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:148](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L148)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:148](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L148)
 
 ---
 
@@ -104,7 +104,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:148](https://github.com/aia
 parentItemId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:145](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L145)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:145](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L145)
 
 ---
 
@@ -114,7 +114,7 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:145](https://github.com/aia
 parentRevisionId: string;
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:146](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L146)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:146](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L146)
 
 ---
 
@@ -124,4 +124,4 @@ Defined in: [rx-plugin-bom/src/quantity/explosion.ts:146](https://github.com/aia
 unresolved: UnresolvedAlternative[];
 ```
 
-Defined in: [rx-plugin-bom/src/quantity/explosion.ts:155](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/quantity/explosion.ts#L155)
+Defined in: [packages/rx-plugin-bom/src/quantity/explosion.ts:155](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/quantity/explosion.ts#L155)

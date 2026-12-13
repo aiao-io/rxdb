@@ -4,7 +4,7 @@
 function applyPatch<T>(current, patch): T;
 ```
 
-Defined in: [rx-admin/src/preferences/merge.ts:42](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/preferences/merge.ts#L42)
+Defined in: [packages/rx-admin/src/preferences/merge.ts:42](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/preferences/merge.ts#L42)
 
 深合并补丁：对象递归，数组与叶子整体替换，`undefined` 忽略，`null` 是有效值。
 

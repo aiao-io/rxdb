@@ -4,7 +4,7 @@
 function eq<F, V>(field, value): object;
 ```
 
-Defined in: [rx-plugin-board/src/query.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/query.ts#L16)
+Defined in: [packages/rx-plugin-board/src/query.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/query.ts#L16)
 
 `field = value` 规则（泛型收窄字段与值类型）。
 值只收字符串：看板按列过滤的字段全是 UUID / 文本，出现按数字、布尔或日期列查询的调用方时再放宽。

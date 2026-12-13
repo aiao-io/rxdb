@@ -63,10 +63,15 @@ const VERSION_CONSTANT_PATTERNS = {
     systemSchema: /export const RX_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/,
     changeCodec: /export const RX_CHANGE_CODEC_VERSION\s*=\s*(\d+)/
   },
-  rx: {
+  rxdb: {
     systemSchema: /export const RXDB_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/,
     changeCodec: /export const RXDB_CHANGE_CODEC_VERSION\s*=\s*(\d+)/
   }
+};
+
+const PROTOCOL_SURFACE_FILES = {
+  rx: ['src/AiaoRx.ts', 'src/rx-adapter.ts', 'src/AiaoRxAdapterPGlite.ts', 'src/AiaoRxAdapterSqliteBase.ts'],
+  rxdb: ['src/RxDB.ts', 'src/rxdb-adapter.ts', 'src/RxDBAdapterPGlite.ts', 'src/RxDBAdapterSqliteBase.ts']
 };
 
 const parseSourceVersionConstants = (schemaSource, codecSource, patterns) => {
@@ -427,11 +432,12 @@ const gitPreviousReleaseTag = (version, isTagInHistory) =>
 const gitTagSupportsProtocol = tag => {
   const core = gitTagCoreDirectory(tag);
   if (!core) return false;
+  const [coreFile, adapterFile, pgliteFile, sqliteFile] = PROTOCOL_SURFACE_FILES[core];
   return [
-    `packages/${core}/src/RxDB.ts`,
-    `packages/${core}/src/${core}-adapter.ts`,
-    `packages/${core}-adapter-pglite/src/RxDBAdapterPGlite.ts`,
-    `packages/${core}-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts`
+    `packages/${core}/${coreFile}`,
+    `packages/${core}/${adapterFile}`,
+    `packages/${core}-adapter-pglite/${pgliteFile}`,
+    `packages/${core}-adapter-sqlite-core/${sqliteFile}`
   ].every(file => gitTagHasFile(tag, file));
 };
 

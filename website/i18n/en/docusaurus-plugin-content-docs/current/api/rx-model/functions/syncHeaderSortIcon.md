@@ -4,7 +4,7 @@
 function syncHeaderSortIcon(table, click): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-operations.ts#L66)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-operations.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-operations.ts#L66)
 
 同步列头排序图标，不执行客户端排序
 

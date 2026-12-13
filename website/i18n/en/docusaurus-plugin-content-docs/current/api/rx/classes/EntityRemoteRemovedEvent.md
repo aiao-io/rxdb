@@ -1,6 +1,6 @@
 # EntityRemoteRemovedEvent
 
-Defined in: [rx/src/rx-events.ts:379](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L379)
+Defined in: [packages/rx/src/rx-events.ts:379](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L379)
 
 远程实体删除事件
 
@@ -12,13 +12,13 @@ Defined in: [rx/src/rx-events.ts:379](https://github.com/aiao-io/rx/blob/3fcb13b
 new EntityRemoteRemovedEvent(entities): EntityRemoteRemovedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:381](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L381)
+Defined in: [packages/rx/src/rx-events.ts:381](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L381)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities` | [`RxDBEntityRemoteRemovedEventData`](/api/rx/interfaces/RxDBEntityRemoteRemovedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
+| Parameter  | Type                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entities` | [`AiaoRxEntityRemoteRemovedEventData`](/api/rx/interfaces/AiaoRxEntityRemoteRemovedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
 
@@ -29,10 +29,10 @@ Defined in: [rx/src/rx-events.ts:381](https://github.com/aiao-io/rx/blob/3fcb13b
 ### entities \{#entities\}
 
 ```ts
-readonly entities: RxDBEntityRemoteRemovedEventData<EntityType>[];
+readonly entities: AiaoRxEntityRemoteRemovedEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:381](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L381)
+Defined in: [packages/rx/src/rx-events.ts:381](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L381)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rx/src/rx-events.ts:381](https://github.com/aiao-io/rx/blob/3fcb13b
 type: 'ENTITY_REMOTE_REMOVE' = ENTITY_REMOTE_REMOVE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:380](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L380)
+Defined in: [packages/rx/src/rx-events.ts:380](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L380)

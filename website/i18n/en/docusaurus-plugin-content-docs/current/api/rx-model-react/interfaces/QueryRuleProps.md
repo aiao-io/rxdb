@@ -1,6 +1,6 @@
 # QueryRuleProps
 
-Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L26)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:27](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L27)
 
 [QueryRule](/api/rx-model-react/functions/QueryRule.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:26](http
 errors?: ValidationError[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L32)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L33)
 
 校验错误列表。
 
@@ -24,7 +24,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:32](http
 fields: FieldMetadata[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L30)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:31](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L31)
 
 字段列表。
 
@@ -36,7 +36,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:30](http
 onRemove?: () => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L36)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:37](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L37)
 
 删除规则。
 
@@ -52,7 +52,7 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:36](http
 onUpdate?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L34)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:35](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L35)
 
 规则更新。
 
@@ -76,6 +76,6 @@ Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:34](http
 rule: UIRuleWithWhere;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-rule/query-rule.tsx:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L28)
+Defined in: [packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-rule/query-rule.tsx#L29)
 
 规则。

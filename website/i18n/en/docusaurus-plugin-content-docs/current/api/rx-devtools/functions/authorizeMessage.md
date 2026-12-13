@@ -4,7 +4,7 @@
 function authorizeMessage(type, capability): boolean;
 ```
 
-Defined in: [rx-devtools/src/v2/authorization.ts:147](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/authorization.ts#L147)
+Defined in: [packages/rx-devtools/src/v2/authorization.ts:147](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/authorization.ts#L147)
 
 判断一条消息类型在给定档位下是否可以收发。
 

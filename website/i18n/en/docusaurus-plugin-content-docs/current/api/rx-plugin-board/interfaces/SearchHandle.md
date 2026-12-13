@@ -2,7 +2,7 @@
 
 Defined in: packages/rx-plugin-search/dist/types.d.ts:78
 
-由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。
+由 `collection.search()` / `aiaoRx.search()` 返回的响应式句柄。
 
 订阅 `results$` 即触发查询管道；调用 [SearchHandle.destroy](#destroy) 释放所有内部订阅。
 框架绑定（Angular / React / Vue）会在生命周期末自动调用 `destroy()`。

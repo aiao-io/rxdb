@@ -1,6 +1,6 @@
 # FtsField
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:6](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L6)
+Defined in: [packages/rx-adapter-sqlite-core/src/fts5/types.ts:6](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L6)
 
 FTS5 字段描述符
 
@@ -12,7 +12,7 @@ FTS5 字段描述符
 readonly isArray: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:14](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L14)
+Defined in: [packages/rx-adapter-sqlite-core/src/fts5/types.ts:14](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L14)
 
 是否为 `StringArrayProperty`：
 
@@ -27,6 +27,6 @@ Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:14](https://github.com/aia
 readonly name: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/types.ts:8](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L8)
+Defined in: [packages/rx-adapter-sqlite-core/src/fts5/types.ts:8](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/fts5/types.ts#L8)
 
 字段列名（同时作为 FTS5 列名）

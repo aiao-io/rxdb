@@ -11,11 +11,11 @@ pnpm add @aiao/rx @aiao/rx-adapter-sqlite rxjs
 ## 用法
 
 ```typescript
-import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite';
+import { createSqliteClient, AiaoRxAdapterSqlite } from '@aiao/rx-adapter-sqlite';
 ```
 
 - `createSqliteClient`：创建 SQLite 客户端
-- `RxDBAdapterSqlite`：接入 `@aiao/rx` 的适配器实现
+- `AiaoRxAdapterSqlite`：接入 `@aiao/rx` 的适配器实现
 - `sqliteLoad` / `resetSqliteLoadCache`：WASM 加载与缓存控制
 - 类型：`SqliteOptions`、`SqliteLoadOptions`、`SqliteRepositoryConstructor` 等
 
@@ -47,20 +47,20 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite';
 
 ## Classes
 
-| Class                                                                              | Description                                                 |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [RxDBAdapterSqlite](/api/rx-adapter-sqlite/classes/RxDBAdapterSqlite.md)           | 基于官方 `@sqlite.org/sqlite-wasm` 的 RxDB 本地存储适配器。 |
-| [RxDBAdapterSqliteError](/api/rx-adapter-sqlite/classes/RxDBAdapterSqliteError.md) | RxDB SQLite 适配器错误类                                    |
-| [SqliteClient](/api/rx-adapter-sqlite/classes/SqliteClient.md)                     | 官方 sqlite-wasm 的 oo1 客户端。                            |
-| [SqliteRepository](/api/rx-adapter-sqlite/classes/SqliteRepository.md)             | 操作实体仓库                                                |
+| Class                                                                                  | Description                                                   |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [AiaoRxAdapterSqlite](/api/rx-adapter-sqlite/classes/AiaoRxAdapterSqlite.md)           | 基于官方 `@sqlite.org/sqlite-wasm` 的 AiaoRx 本地存储适配器。 |
+| [AiaoRxAdapterSqliteError](/api/rx-adapter-sqlite/classes/AiaoRxAdapterSqliteError.md) | AiaoRx SQLite 适配器错误类                                    |
+| [SqliteClient](/api/rx-adapter-sqlite/classes/SqliteClient.md)                         | 官方 sqlite-wasm 的 oo1 客户端。                              |
+| [SqliteRepository](/api/rx-adapter-sqlite/classes/SqliteRepository.md)                 | 操作实体仓库                                                  |
 
 ## Interfaces
 
-| Interface                                                                           | Description                                     |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [GenerateSqlResult](/api/rx-adapter-sqlite/interfaces/GenerateSqlResult.md)         | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
-| [RxDBAdapterSqliteBase](/api/rx-adapter-sqlite/interfaces/RxDBAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
-| [SqliteOfficialOptions](/api/rx-adapter-sqlite/interfaces/SqliteOfficialOptions.md) | 官方 sqlite-wasm 适配器的完整选项。             |
+| Interface                                                                               | Description                                     |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [AiaoRxAdapterSqliteBase](/api/rx-adapter-sqlite/interfaces/AiaoRxAdapterSqliteBase.md) | 与后端无关的 SQLite adapter 基类。              |
+| [GenerateSqlResult](/api/rx-adapter-sqlite/interfaces/GenerateSqlResult.md)             | SQL 生成结果：完整的 SQL 语句与可选的参数绑定。 |
+| [SqliteOfficialOptions](/api/rx-adapter-sqlite/interfaces/SqliteOfficialOptions.md)     | 官方 sqlite-wasm 适配器的完整选项。             |
 
 ## Type Aliases
 
@@ -89,15 +89,15 @@ import { createSqliteClient, RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite';
 
 ## References
 
-### resetSqliteOfficialLoadCache \{#resetsqliteofficialloadcache\}
+### AiaoRxAdapterSqliteOfficial \{#aiaorxadaptersqliteofficial\}
 
-Renames and re-exports [resetSqliteLoadCache](/api/rx-adapter-sqlite/functions/resetSqliteLoadCache.md)
+Renames and re-exports [AiaoRxAdapterSqlite](/api/rx-adapter-sqlite/classes/AiaoRxAdapterSqlite.md)
 
 ---
 
-### RxDBAdapterSqliteOfficial \{#rxdbadaptersqliteofficial\}
+### resetSqliteOfficialLoadCache \{#resetsqliteofficialloadcache\}
 
-Renames and re-exports [RxDBAdapterSqlite](/api/rx-adapter-sqlite/classes/RxDBAdapterSqlite.md)
+Renames and re-exports [resetSqliteLoadCache](/api/rx-adapter-sqlite/functions/resetSqliteLoadCache.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # DevToolsConnectorNegotiation
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L64)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L64)
 
 connector 协商机。
 
@@ -12,7 +12,7 @@ connector 协商机。
 readonly negotiatedVersion: number | null;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L70)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L70)
 
 与对端协商出的最高共同版本；无交集时为 `null`。
 
@@ -24,7 +24,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:70](https://github.com/
 readonly rejectedFrames: number;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L72)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L72)
 
 被状态机拒绝的帧数。
 
@@ -36,7 +36,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:72](https://github.com/
 readonly sessionId: string;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L68)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L68)
 
 本次 transport connection 的 session 身份，构造时即铸造。
 
@@ -48,7 +48,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:68](https://github.com/
 readonly state: DevToolsConnectorNegotiationState;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L66)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L66)
 
 当前状态。
 
@@ -60,7 +60,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:66](https://github.com/
 dispose(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L86)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L86)
 
 停止响应。
 
@@ -76,7 +76,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:86](https://github.com/
 receive(frame): void;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L84)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L84)
 
 处理一帧入站消息。
 
@@ -98,7 +98,7 @@ Defined in: [rx-devtools/src/v2/negotiation-connector.ts:84](https://github.com/
 start(): void;
 ```
 
-Defined in: [rx-devtools/src/v2/negotiation-connector.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/negotiation-connector.ts#L78)
+Defined in: [packages/rx-devtools/src/v2/negotiation-connector.ts:78](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/negotiation-connector.ts#L78)
 
 发出 eager legacy HANDSHAKE。
 

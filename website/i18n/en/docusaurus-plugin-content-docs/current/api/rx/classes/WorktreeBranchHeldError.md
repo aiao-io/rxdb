@@ -1,13 +1,13 @@
 # WorktreeBranchHeldError
 
-Defined in: [rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L218)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L218)
 
 分支已被可写检出位持有，主检出位不能再持有它。
 
 ## Remarks
 
 「一条分支至多被一个检出位持有」（US-314 设计指点 2，对应 git 的 `already used by worktree`）。
-`RxDBBranch.activeKey` 因此有三种值：`NULL` 是没人持有，[ACTIVE\_BRANCH\_KEY](/api/rx/variables/ACTIVE_BRANCH_KEY.md) 是主检出位持有，
+`AiaoRxBranch.activeKey` 因此有三种值：`NULL` 是没人持有，[ACTIVE\_BRANCH\_KEY](/api/rx/variables/ACTIVE_BRANCH_KEY.md) 是主检出位持有，
 其余都是某个可写检出位的持有键。持有键的形状归打开检出位的那一方定，这里只认「不是前两种」。
 
 唯一索引兜不住这一条：主检出位点亮一条分支时写的是哨兵，正好把持有键**覆盖**掉，索引里自始至终
@@ -19,7 +19,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-i
 
 ## Extends
 
-- [`RxDBError`](/api/rx/classes/RxDBError.md)
+- [`AiaoRxError`](/api/rx/classes/AiaoRxError.md)
 
 ## Constructors
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:218](https://github.com/aiao-i
 new WorktreeBranchHeldError(branchId, holderKey): WorktreeBranchHeldError;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L222)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L222)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-i
 
 #### Overrides
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`constructor`](/api/rx/classes/RxDBError.md#constructor)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`constructor`](/api/rx/classes/AiaoRxError.md#constructor)
 
 ## Properties
 
@@ -54,7 +54,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:222](https://github.com/aiao-i
 readonly branchId: string;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:224](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L224)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:224](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L224)
 
 被持有的分支 id
 
@@ -70,7 +70,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`cause`](/api/rx/classes/RxDBError.md#cause)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`cause`](/api/rx/classes/AiaoRxError.md#cause)
 
 ---
 
@@ -80,7 +80,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly code: "worktree_branch_held" = 'worktree_branch_held';
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:220](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L220)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:220](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L220)
 
 稳定错误码，恒为 `'worktree_branch_held'`；字面量的理由见 [AmbiguousActiveBranchError.code](/api/rx/classes/AmbiguousActiveBranchError.md#code)
 
@@ -92,7 +92,7 @@ Defined in: [rx/src/system/active-branch-guard.ts:220](https://github.com/aiao-i
 readonly holderKey: string;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:226](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L226)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:226](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L226)
 
 持有它的那个检出位写下的持有键
 
@@ -108,7 +108,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`message`](/api/rx/classes/RxDBError.md#message)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`message`](/api/rx/classes/AiaoRxError.md#message)
 
 ---
 
@@ -122,7 +122,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`name`](/api/rx/classes/RxDBError.md#name)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`name`](/api/rx/classes/AiaoRxError.md#name)
 
 ---
 
@@ -136,7 +136,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stack`](/api/rx/classes/RxDBError.md#stack)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stack`](/api/rx/classes/AiaoRxError.md#stack)
 
 ---
 
@@ -160,7 +160,7 @@ not capture any frames.
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`stackTraceLimit`](/api/rx/classes/RxDBError.md#stacktracelimit)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`stackTraceLimit`](/api/rx/classes/AiaoRxError.md#stacktracelimit)
 
 ## Methods
 
@@ -229,7 +229,7 @@ a();
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`captureStackTrace`](/api/rx/classes/RxDBError.md#capturestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`captureStackTrace`](/api/rx/classes/AiaoRxError.md#capturestacktrace)
 
 ---
 
@@ -243,7 +243,7 @@ static heldBy(
 ): WorktreeBranchHeldError | null;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:250](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L250)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:250](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L250)
 
 判 `branchId` 是不是在别人手里：没人持有、或持有的就是 `ownKey` 自己时返回 `null`，否则返回要抛的错。
 
@@ -298,7 +298,7 @@ https://v8.dev/docs/stack-trace-api#customizing-stack-traces
 
 #### Inherited from
 
-[`RxDBError`](/api/rx/classes/RxDBError.md).[`prepareStackTrace`](/api/rx/classes/RxDBError.md#preparestacktrace)
+[`AiaoRxError`](/api/rx/classes/AiaoRxError.md).[`prepareStackTrace`](/api/rx/classes/AiaoRxError.md#preparestacktrace)
 
 ---
 
@@ -312,7 +312,7 @@ static throwIfHeld(
 ): void;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:267](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/active-branch-guard.ts#L267)
+Defined in: [packages/rx/src/system/active-branch-guard.ts:267](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/active-branch-guard.ts#L267)
 
 持有 `branchId` 之前的检查：它在别人手里就抛，判定见 [WorktreeBranchHeldError.heldBy](#heldby)。
 

@@ -4,7 +4,7 @@
 const SUPPORT_LANGUAGES: readonly LanguageDescription[];
 ```
 
-Defined in: [code-editor/src/languages.ts:213](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor/src/languages.ts#L213)
+Defined in: [packages/code-editor/src/languages.ts:213](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor/src/languages.ts#L213)
 
 全部内置语言描述：上游 `@codemirror/language-data` 的语言，加上本仓覆盖的 15 个。
 

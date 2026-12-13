@@ -1,6 +1,6 @@
 # PermissionViolation
 
-Defined in: [rx/src/entity/entity-permissions.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L124)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:173](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L173)
 
 一条权限违规：哪个实体的哪个写操作被公开写入口拒绝
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:124](https://github.com/aiao-io
 readonly entity: string;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L128)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:177](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L177)
 
 实体名（元数据里的 `name`）
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/entity/entity-permissions.ts:128](https://github.com/aiao-io
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L126)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:175](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L175)
 
 实体所在命名空间
 
@@ -45,6 +45,6 @@ Defined in: [rx/src/entity/entity-permissions.ts:126](https://github.com/aiao-io
 readonly operation: EntityOperation;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:130](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L130)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:179](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L179)
 
 被拒绝的写操作

@@ -1,6 +1,6 @@
 # LifecycleScopeDisposedError
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L56)
+Defined in: [packages/utils/src/lifecycle/lifecycle-scope.interface.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L56)
 
 在已释放（`disposed`）或正在释放（`disposing`）的作用域上登记时抛出。
 
@@ -24,7 +24,7 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:56](https://github
 new LifecycleScopeDisposedError(message): LifecycleScopeDisposedError;
 ```
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L58)
+Defined in: [packages/utils/src/lifecycle/lifecycle-scope.interface.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L58)
 
 #### Parameters
 

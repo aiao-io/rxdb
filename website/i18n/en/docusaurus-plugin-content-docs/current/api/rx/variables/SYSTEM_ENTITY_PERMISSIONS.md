@@ -4,7 +4,7 @@
 const SYSTEM_ENTITY_PERMISSIONS: object;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L33)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:33](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L33)
 
 系统表的权限声明：三操作都只许系统写
 
@@ -30,5 +30,5 @@ readonly update: "system" = 'system';
 
 ## Remarks
 
-核心与插件贡献的系统表都必须显式写上它（或逐键等价的字面量），`RxDB.init()` 会逐表核对，
+核心与插件贡献的系统表都必须显式写上它（或逐键等价的字面量），`AiaoRx.init()` 会逐表核对，
 见 [assertSystemEntityPermissions](/api/rx/functions/assertSystemEntityPermissions.md)。

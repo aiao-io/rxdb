@@ -4,7 +4,7 @@
 function camelCase(str): string;
 ```
 
-Defined in: [utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/string/camelCase.ts#L25)
+Defined in: [packages/utils/src/string/camelCase.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/string/camelCase.ts#L25)
 
 将字符串转换为驼峰命名格式
 驼峰命名规则：首字母小写，后续每个单词首字母大写，单词间无分隔符

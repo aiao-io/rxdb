@@ -48,7 +48,7 @@ metadata: EntityMetadata;
 
 Defined in: packages/rx-model/dist/query-builder/utils/metadata-field-extractor.d.ts:14
 
-RxDB 实体元数据
+AiaoRx 实体元数据
 
 ---
 

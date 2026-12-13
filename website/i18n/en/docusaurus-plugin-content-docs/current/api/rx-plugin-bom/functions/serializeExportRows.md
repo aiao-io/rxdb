@@ -4,7 +4,7 @@
 function serializeExportRows(rows, meta): BomExportPayload;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:313](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L313)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:313](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L313)
 
 把各层行批序列化为导出体：按层分桶；行宽必须与契约列宽一致；十进制字段必须是规范
 十进制串（可空列 `null` 放行），非规范即抛、点名表与列——契约只产出可信的十进制文本。

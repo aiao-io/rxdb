@@ -1,6 +1,6 @@
 # WorkspaceFlushError
 
-Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L132)
+Defined in: [packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts:132](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts#L132)
 
 `flush()` 因部分草稿无法结构化克隆而失败。
 
@@ -11,7 +11,7 @@ RWS-FRESH-02：workspace 草稿存的是「用户正在编辑的实体」，字�
 
 这类失败**不影响同批其他草稿**：克隆预检发生在事务之外，坏记录进不了事务，
 其余草稿照常落盘。但调用方必须知道**是哪一条**，否则唯一的补救手段
-RxDBPluginWorkspace.discard 无从下手 —— 旧实现只 reject 出一个不带 key 的
+AiaoRxPluginWorkspace.discard 无从下手 —— 旧实现只 reject 出一个不带 key 的
 `DataCloneError`，调用方除了清空整个工作区别无办法。
 
 处置方式二选一：把 [cacheIds](#cacheids) 对应实体上的字段改成可克隆的值后重试，
@@ -29,7 +29,7 @@ RxDBPluginWorkspace.discard 无从下手 —— 旧实现只 reject 出一个不
 new WorkspaceFlushError(cacheIds, cause): WorkspaceFlushError;
 ```
 
-Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L140)
+Defined in: [packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts:140](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts#L140)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:140](https://github.
 readonly cacheIds: readonly `${string}:${string}:${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-workspace/src/RxDBPluginWorkspace.ts:134](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts#L134)
+Defined in: [packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts:134](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts#L134)
 
 未能落盘的草稿 —— 同批其余草稿已成功写入。
 

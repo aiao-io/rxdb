@@ -1,13 +1,13 @@
 # SwitchBranchEventBase
 
-Defined in: [rx/src/rx-events.ts:422](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L422)
+Defined in: [packages/rx/src/rx-events.ts:422](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L422)
 
 三个分支切换事件的共同载荷
 
 ## Remarks
 
 不带 `type`，因此它本身不是可派发的事件——`type` 由三个子类各自钉死，
-[RxDBEventMap](/api/rx/interfaces/RxDBEventMap.md) 的键靠的就是那个字面量类型。
+[AiaoRxEventMap](/api/rx/interfaces/AiaoRxEventMap.md) 的键靠的就是那个字面量类型。
 
 ## Extended by
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/rx-events.ts:422](https://github.com/aiao-io/rx/blob/3fcb13b
 new SwitchBranchEventBase(branchName): SwitchBranchEventBase;
 ```
 
-Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L423)
+Defined in: [packages/rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
@@ -43,6 +43,6 @@ Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/3fcb13b
 readonly branchName: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L425)
+Defined in: [packages/rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L425)
 
 分支名称

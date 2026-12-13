@@ -4,7 +4,7 @@
 function applyExternalEntityUpdate<T>(entity, patch): void;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L76)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L76)
 
 把外部事件的增量 patch 合并进缓存实体，且不记成用户的本地修改。
 

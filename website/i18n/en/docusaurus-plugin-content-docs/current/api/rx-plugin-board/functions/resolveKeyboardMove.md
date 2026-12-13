@@ -4,7 +4,7 @@
 function resolveKeyboardMove(columns, movedId, direction): CardDropTarget | null;
 ```
 
-Defined in: [rx-plugin-board/src/keyboard.ts:84](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/keyboard.ts#L84)
+Defined in: [packages/rx-plugin-board/src/keyboard.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/keyboard.ts#L84)
 
 Alt + 方向键移动目标：上下越过同列相邻的可见卡片，左右移到相邻列的同一行（相邻空列直接追加）。
 

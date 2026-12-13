@@ -1,10 +1,10 @@
 # useFindOne()
 
 ```ts
-function useFindOne<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
+function useFindOne<T>(EntityType, options): AiaoRxResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:186](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-react/src/hooks.ts#L186)
+Defined in: [packages/rx-react/src/hooks.ts:186](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-react/src/hooks.ts#L186)
 
 查找第一个匹配实体。
 
@@ -23,6 +23,6 @@ Defined in: [rx-react/src/hooks.ts:186](https://github.com/aiao-io/rx/blob/3fcb1
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt; \| `undefined`&gt;
 
 未匹配时 `value` 为 `undefined` 的查询资源。

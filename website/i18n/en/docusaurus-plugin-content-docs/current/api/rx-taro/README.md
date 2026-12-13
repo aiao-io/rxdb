@@ -69,7 +69,7 @@ import { taroMiniProgramRuntime } from '@aiao/rx-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();
 await prepareMiniProgramHostRuntime(host);
-// 之后按 adapter README 建库：new RxDBAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
+// 之后按 adapter README 建库：new AiaoRxAdapterWaSqliteMiniProgram(db, { moduleFactory, host, wasmRuntime })
 ```
 
 - 平台判断是 `process.env.TARO_ENV` 与字面量比较，Taro 构建期把它替换成常量，另一平台的分支连同它读的全局一起摇掉：

@@ -1,6 +1,6 @@
 # DevToolsEntityModel
 
-Defined in: [rx-devtools/src/types.ts:274](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L274)
+Defined in: [packages/rx-devtools/src/types.ts:274](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L274)
 
 传给 DevTools 的实体模型安全投影。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/types.ts:274](https://github.com/aiao-io/rx/blob/3f
 displayName?: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:275](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L275)
+Defined in: [packages/rx-devtools/src/types.ts:275](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L275)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rx-devtools/src/types.ts:275](https://github.com/aiao-io/rx/blob/3f
 fields: DevToolsEntityField[];
 ```
 
-Defined in: [rx-devtools/src/types.ts:276](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L276)
+Defined in: [packages/rx-devtools/src/types.ts:276](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L276)

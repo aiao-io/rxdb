@@ -1,12 +1,12 @@
 # useRepositoryQuery()
 
 ```ts
-function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
+function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): AiaoRxResource<RT>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L124)
+Defined in: [packages/rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L124)
 
-RxDB 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
+AiaoRx 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
 
 ## Type Parameters
 
@@ -27,9 +27,9 @@ RxDB 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`RT`&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;`RT`&gt;
 
-响应式资源，状态组合与生命周期契约见 [RxDBResource](/api/rx-vue/interfaces/RxDBResource.md)。
+响应式资源，状态组合与生命周期契约见 [AiaoRxResource](/api/rx-vue/interfaces/AiaoRxResource.md)。
 
 ## Throws
 

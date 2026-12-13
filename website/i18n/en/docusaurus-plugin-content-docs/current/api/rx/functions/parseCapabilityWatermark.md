@@ -1,10 +1,10 @@
 # parseCapabilityWatermark()
 
 ```ts
-function parseCapabilityWatermark(name): RxDBCapabilityClaim | undefined;
+function parseCapabilityWatermark(name): AiaoRxCapabilityClaim | undefined;
 ```
 
-Defined in: [rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/system/capability-watermark.ts#L90)
+Defined in: [packages/rx/src/system/capability-watermark.ts:90](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/system/capability-watermark.ts#L90)
 
 从迁移行名里读回能力认领
 
@@ -16,14 +16,14 @@ Defined in: [rx/src/system/capability-watermark.ts:90](https://github.com/aiao-i
 
 ## Returns
 
-\| [`RxDBCapabilityClaim`](/api/rx/interfaces/RxDBCapabilityClaim.md)
+\| [`AiaoRxCapabilityClaim`](/api/rx/interfaces/AiaoRxCapabilityClaim.md)
 \| `undefined`
 
 不带能力前缀时为 `undefined`
 
 ## Throws
 
-[MalformedRxDBCapabilityWatermarkError](/api/rx/classes/MalformedRxDBCapabilityWatermarkError.md) 带前缀但三段读不出来时
+[MalformedAiaoRxCapabilityWatermarkError](/api/rx/classes/MalformedAiaoRxCapabilityWatermarkError.md) 带前缀但三段读不出来时
 
 ## Remarks
 

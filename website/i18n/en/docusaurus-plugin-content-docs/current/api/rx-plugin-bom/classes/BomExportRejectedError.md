@@ -1,6 +1,6 @@
 # BomExportRejectedError
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:191](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L191)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:191](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L191)
 
 导出拒绝（截断 / 未解析结构、契约形状违约）。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:191](https://github.co
 new BomExportRejectedError(detail): BomExportRejectedError;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L192)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:192](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L192)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/export-contract.ts:192](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/export-contract.ts#L192)
+Defined in: [packages/rx-plugin-bom/src/resolve/export-contract.ts:192](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/export-contract.ts#L192)
 
 ---
 

@@ -4,7 +4,7 @@
 function normalizeCreateEntity(metadata, entity): EntityData;
 ```
 
-Defined in: [rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity.utils.ts#L361)
+Defined in: [packages/rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity.utils.ts#L361)
 
 规范化创建数据（过滤未赋值字段）。
 
@@ -23,7 +23,7 @@ Defined in: [rx/src/entity/entity.utils.ts:361](https://github.com/aiao-io/rx/bl
 
 ## Throws
 
-[RxDBError](/api/rx/classes/RxDBError.md) 外键关系缺少 `columnName` 时
+[AiaoRxError](/api/rx/classes/AiaoRxError.md) 外键关系缺少 `columnName` 时
 
 ## Remarks
 

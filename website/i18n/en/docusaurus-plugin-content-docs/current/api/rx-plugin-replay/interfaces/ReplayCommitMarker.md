@@ -1,6 +1,6 @@
 # ReplayCommitMarker
 
-Defined in: [rx-plugin-replay/src/types.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L73)
+Defined in: [packages/rx-plugin-replay/src/types.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L80)
 
 录像里的一个 commit 标记（`listCommitMarkers()`）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-replay/src/types.ts:73](https://github.com/aiao-io/rx/blo
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:78](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L78)
+Defined in: [packages/rx-plugin-replay/src/types.ts:85](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L85)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-replay/src/types.ts:78](https://github.com/aiao-io/rx/blo
 readonly commitId: string;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L77)
+Defined in: [packages/rx-plugin-replay/src/types.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L84)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-replay/src/types.ts:77](https://github.com/aiao-io/rx/blo
 readonly seq: number;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:74](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L74)
+Defined in: [packages/rx-plugin-replay/src/types.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L81)
 
 ---
 
@@ -42,6 +42,6 @@ Defined in: [rx-plugin-replay/src/types.ts:74](https://github.com/aiao-io/rx/blo
 readonly timestamp: number;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-replay/src/types.ts#L76)
+Defined in: [packages/rx-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-replay/src/types.ts#L83)
 
 标记事件的时间戳（epoch ms），即回放时间轴上的位置。

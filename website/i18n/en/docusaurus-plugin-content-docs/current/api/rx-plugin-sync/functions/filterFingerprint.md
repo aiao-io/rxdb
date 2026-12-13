@@ -4,7 +4,7 @@
 function filterFingerprint(filter): string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:332](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/scoped-sync.ts#L332)
+Defined in: [packages/rx-plugin-sync/src/scoped-sync.ts:332](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/scoped-sync.ts#L332)
 
 实体同步规则的指纹：规则变了，分区进度要重建
 

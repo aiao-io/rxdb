@@ -4,7 +4,7 @@
 function buildVersionedDomain(entities): VersionedDomain;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:426](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L426)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts:426](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L426)
 
 从实体登记算出版本化域
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:426](ht
 
 ## Throws
 
-RxDBError 某条登记报不出任何物理表名时
+AiaoRxError 某条登记报不出任何物理表名时
 
 ## Remarks
 
@@ -40,7 +40,7 @@ RxDBError 某条登记报不出任何物理表名时
 一条登记报不出任何名字时**抛**，见 normalizePhysicalTableNames。
 
 登记按**身份**（`namespace:entityName`）索引，另建一份裸名索引供只有实体名的调用点用
-（`RxDBAdapter.upsertMany()` 这一层的契约里没有命名空间）。裸名撞车时不挑一条当代表——
+（`AiaoRxAdapter.upsertMany()` 这一层的契约里没有命名空间）。裸名撞车时不挑一条当代表——
 挑哪条都得靠登记顺序，而顺序是 `config.entities` 的书写顺序，改一行无关代码就会换答案。
 撞车交由判定那一侧显式按「全体一致才作数」处理。
 

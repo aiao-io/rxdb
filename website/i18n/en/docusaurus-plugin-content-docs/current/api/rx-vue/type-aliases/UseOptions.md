@@ -8,7 +8,7 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T) | Ref<T> | ComputedRef<T>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-vue/src/hooks.ts#L23)
+Defined in: [packages/rx-vue/src/hooks.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-vue/src/hooks.ts#L23)
 
 查询选项的入参形态：可以是常量、getter、`Ref` 或 `ComputedRef`。
 

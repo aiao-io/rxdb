@@ -4,7 +4,7 @@
 const DEVTOOLS_TRANSFER_IDLE_TIMEOUT_MS: 15000;
 ```
 
-Defined in: [rx-devtools/src/v2/constants.ts:69](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/v2/constants.ts#L69)
+Defined in: [packages/rx-devtools/src/v2/constants.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/v2/constants.ts#L69)
 
 transfer 的 idle 时限，单位毫秒。
 

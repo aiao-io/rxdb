@@ -1,6 +1,6 @@
 # BoardWriteNotifier
 
-Defined in: [rx-plugin-board/src/write-notifier.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/write-notifier.ts#L20)
+Defined in: [packages/rx-plugin-board/src/write-notifier.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/write-notifier.ts#L20)
 
 写入事件通知器：三端绑定与测试订阅同一份事件流。
 
@@ -24,7 +24,7 @@ new BoardWriteNotifier(): BoardWriteNotifier;
 readonly events$: Observable<BoardWriteEvent>;
 ```
 
-Defined in: [rx-plugin-board/src/write-notifier.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/write-notifier.ts#L23)
+Defined in: [packages/rx-plugin-board/src/write-notifier.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/write-notifier.ts#L23)
 
 ## Methods
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-board/src/write-notifier.ts:23](https://github.com/aiao-i
 complete(): void;
 ```
 
-Defined in: [rx-plugin-board/src/write-notifier.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/write-notifier.ts#L29)
+Defined in: [packages/rx-plugin-board/src/write-notifier.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/write-notifier.ts#L29)
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-board/src/write-notifier.ts:29](https://github.com/aiao-i
 next(event): void;
 ```
 
-Defined in: [rx-plugin-board/src/write-notifier.ts:25](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/write-notifier.ts#L25)
+Defined in: [packages/rx-plugin-board/src/write-notifier.ts:25](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/write-notifier.ts#L25)
 
 #### Parameters
 

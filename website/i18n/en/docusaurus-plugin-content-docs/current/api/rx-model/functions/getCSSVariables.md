@@ -4,7 +4,7 @@
 function getCSSVariables(): CSSVariables;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:141](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-theme.ts#L141)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:141](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-theme.ts#L141)
 
 从 CSS 自定义属性读取 daisyUI 主题色
 

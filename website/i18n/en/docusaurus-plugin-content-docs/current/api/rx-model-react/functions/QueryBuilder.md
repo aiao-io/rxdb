@@ -4,9 +4,11 @@
 function QueryBuilder<T>(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:75](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L75)
+Defined in: [packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L81)
 
-Query Builder 主组件。
+@aiao/rx-model-react
+
+React 查询构建器组件库。
 
 ## Type Parameters
 
@@ -23,3 +25,21 @@ Query Builder 主组件。
 ## Returns
 
 `Element`
+
+## Description
+
+提供可视化的 AiaoRx 查询条件构建组件，支持：
+
+- 从 EntityMetadata 自动解析字段
+- 支持多种数据类型和操作符
+- AND/OR 条件组合
+- 最大 5 层嵌套
+- 实时验证
+
+## Example
+
+```tsx
+import { QueryBuilder } from '@aiao/rx-model-react';
+
+<QueryBuilder fields={fields} onQueryChange={query => console.log(query)} />;
+```

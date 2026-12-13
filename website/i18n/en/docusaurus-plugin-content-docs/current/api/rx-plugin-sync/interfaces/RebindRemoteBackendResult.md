@@ -1,6 +1,6 @@
 # RebindRemoteBackendResult
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L59)
+Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/remote-backend.ts#L65)
 
 `SyncManager.rebindRemoteBackend()` 的结果
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:59](https://github.com/aiao-io
 backendId: string;
 ```
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L61)
+Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:67](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/remote-backend.ts#L67)
 
 改绑到的远端身份
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:61](https://github.com/aiao-io
 previousBackendIds: string[];
 ```
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L63)
+Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:69](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/remote-backend.ts#L69)
 
 被换掉的旧身份（去重）；原本未绑定的记录不计入
 
@@ -36,6 +36,6 @@ Defined in: [rx-plugin-sync/src/remote-backend.ts:63](https://github.com/aiao-io
 rebound: number;
 ```
 
-Defined in: [rx-plugin-sync/src/remote-backend.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-sync/src/remote-backend.ts#L65)
+Defined in: [packages/rx-plugin-sync/src/remote-backend.ts:71](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-sync/src/remote-backend.ts#L71)
 
 拉取游标被清空并改绑的同步记录数

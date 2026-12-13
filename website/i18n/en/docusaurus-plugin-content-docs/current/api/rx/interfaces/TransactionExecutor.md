@@ -1,13 +1,13 @@
 # TransactionExecutor
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L43)
 
 一次事务的作用域句柄。
 
 ## Remarks
 
 **持有它 = 有权在该事务内执行；未持有 = 必须重新排队。**
-事务入口与正反例见 [RxDBAdapterLocalBase.transaction](/api/rx/classes/RxDBAdapterLocalBase.md#transaction)；事务回调不能等待 `entity.save()`。
+事务入口与正反例见 [AiaoRxAdapterLocalBase.transaction](/api/rx/classes/AiaoRxAdapterLocalBase.md#transaction)；事务回调不能等待 `entity.save()`。
 事务身份由**对象标识**表示，不再由适配器实例上的布尔环境态（`#transaction_lock`）推断。
 
 存在的理由：旧的布尔环境态跨 `await` 无法区分两类调用 —— 当时的事务体内嵌套
@@ -37,7 +37,7 @@ await adapter.transaction(async executor => {
 readonly id: string;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L50)
 
 事务标识，用于日志与断言。
 
@@ -53,7 +53,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:50](https://gi
 readonly state: TransactionExecutorState;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L53)
 
 生命周期状态。
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:53](https://gi
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L62)
 
 本事务落在哪一套业务表上：发起它的实例挂的那一套（US-314 可写检出位）
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:62](https://gi
 getRepository<T>(EntityType): IRepository<T>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L121)
 
 在本事务内取仓库。
 
@@ -135,17 +135,17 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L156)
 
 在本事务内应用压缩后的变更。
 
 #### Parameters
 
-| Parameter          | Type                                                                  | Description                            |
-| ------------------ | --------------------------------------------------------------------- | -------------------------------------- |
-| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)  | 压缩后的变更操作集合                   |
-| `localChanges?`    | `Omit`&lt;[`RxDBChange`](/api/rx/classes/RxDBChange.md), `"id"`&gt;[] | 需要一并写入本地 `RxDBChange` 表的记录 |
-| `disableTriggers?` | `boolean`                                                             | 是否禁用变更触发器（pull 等场景）      |
+| Parameter          | Type                                                                      | Description                              |
+| ------------------ | ------------------------------------------------------------------------- | ---------------------------------------- |
+| `actions`          | [`SwitchVersionActions`](/api/rx/interfaces/SwitchVersionActions.md)      | 压缩后的变更操作集合                     |
+| `localChanges?`    | `Omit`&lt;[`AiaoRxChange`](/api/rx/classes/AiaoRxChange.md), `"id"`&gt;[] | 需要一并写入本地 `AiaoRxChange` 表的记录 |
+| `disableTriggers?` | `boolean`                                                                 | 是否禁用变更触发器（pull 等场景）        |
 
 #### Returns
 
@@ -168,7 +168,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:156](https://g
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L95)
 
 在本事务内执行实体变更。
 
@@ -180,9 +180,9 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://gi
 
 #### Parameters
 
-| Parameter | Type                                                                    | Description  |
-| --------- | ----------------------------------------------------------------------- | ------------ |
-| `options` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt; | 批量变更集合 |
+| Parameter | Type                                                                        | Description  |
+| --------- | --------------------------------------------------------------------------- | ------------ |
+| `options` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`T`&gt; | 批量变更集合 |
 
 #### Returns
 
@@ -196,7 +196,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:95](https://gi
 query(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L70)
 
 在本事务内执行原始查询，不再入队。
 
@@ -219,7 +219,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:70](https://gi
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L139)
 
 在本事务内删除多个实体。
 
@@ -247,7 +247,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:139](https://g
 run<T>(fun): Promise<T>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L171)
 
 嵌套内层工作：复用本事务，不新开，也不入队。
 
@@ -280,7 +280,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:171](https://g
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L132)
 
 在本事务内保存多个实体。
 
@@ -313,7 +313,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:132](https://g
 tableRef(EntityType): string;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
+Defined in: [packages/rx/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/transaction/transaction-executor.interface.ts#L88)
 
 把实体解析成本后端的**物理表引用**，已按方言加好引号，可直接拼进 SQL。
 
@@ -332,7 +332,7 @@ Defined in: [rx/src/transaction/transaction-executor.interface.ts:88](https://gi
 #### Remarks
 
 `metadata.tableName` 是**逻辑**表名，不是任何后端的物理表名：PGlite 把 `namespace`
-建成 schema（`"rxdb"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
+建成 schema（`"rx"."rxdb_commit_capability"`），SQLite 家族把它拼成表名前缀
 （`"rxdb$rxdb_commit_capability"`）。拿 `tableName` 直接拼 SQL 在**两边都**找不到表。
 
 命名规则属于适配器，不属于本包 —— 所以由 executor 回答，而不是在 `packages/rx`

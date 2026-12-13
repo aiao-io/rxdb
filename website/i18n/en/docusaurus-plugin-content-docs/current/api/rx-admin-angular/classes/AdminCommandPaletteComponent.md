@@ -1,9 +1,12 @@
 # AdminCommandPaletteComponent
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:27](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L27)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:41](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L41)
 
 命令面板：聚合菜单、命令与应用注册的来源（如全文搜索），键盘上下选择、回车执行。
-以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。
+
+ui-sdk 模态对话框承载 Command：输入框是 combobox、结果是 listbox，高亮、`aria-activedescendant`、方向键循环与输入法组合保护由
+Command 负责。查询、过滤、分组、最近使用与异步来源仍由面板模型（`shell.palette`）负责，所以 Command 关闭自己的过滤
+（`[filter]="false"`），查询文字经 `[query]` / `(queryChange)` 与模型同步，执行时按条目取值找回它在模型里的序号。
 
 ## Constructors
 
@@ -13,7 +16,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:27](https
 new AdminCommandPaletteComponent(): AdminCommandPaletteComponent;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:37](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L37)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:56](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L56)
 
 #### Returns
 
@@ -27,7 +30,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:37](https
 protected readonly Search: typeof LucideSearch = LucideSearch;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:35](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L35)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:54](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L54)
 
 ---
 
@@ -37,7 +40,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:35](https
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:32](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L32)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:51](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L51)
 
 ---
 
@@ -47,7 +50,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:32](https
 protected readonly state: Signal<PaletteState>;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L34)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:53](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L53)
 
 ---
 
@@ -57,7 +60,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:34](https
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:33](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L33)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L52)
 
 翻译外壳文案。
 
@@ -74,37 +77,26 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:33](https
 
 ## Methods
 
-### choose() \{#choose\}
+### entryValue() \{#entryvalue\}
 
 ```ts
-protected choose(entry): void;
+protected entryValue(groupId, itemId): string;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L76)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L72)
+
+条目在面板里的取值：分组标识加条目标识，同一条目出现在两个分组时也不重复。
 
 #### Parameters
 
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `entry`   | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
+| Parameter | Type     |
+| --------- | -------- |
+| `groupId` | `string` |
+| `itemId`  | `string` |
 
 #### Returns
 
-`void`
-
----
-
-### close() \{#close\}
-
-```ts
-protected close(): void;
-```
-
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:44](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L44)
-
-#### Returns
-
-`void`
+`string`
 
 ---
 
@@ -114,7 +106,7 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:44](https
 protected groupLabel(group): string | undefined;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L68)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:89](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L89)
 
 #### Parameters
 
@@ -128,33 +120,13 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:68](https
 
 ---
 
-### hover() \{#hover\}
-
-```ts
-protected hover(entry): void;
-```
-
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L72)
-
-#### Parameters
-
-| Parameter | Type                                                       |
-| --------- | ---------------------------------------------------------- |
-| `entry`   | [`PaletteEntry`](/api/rx-admin/interfaces/PaletteEntry.md) |
-
-#### Returns
-
-`void`
-
----
-
 ### iconOf() \{#iconof\}
 
 ```ts
 protected iconOf(entry): LucideIconInput | undefined;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:80](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L80)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:93](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L93)
 
 #### Parameters
 
@@ -168,19 +140,19 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:80](https
 
 ---
 
-### onBackdropClick() \{#onbackdropclick\}
+### onAction() \{#onaction\}
 
 ```ts
-protected onBackdropClick(event): void;
+protected onAction(value): void;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:48](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L48)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:84](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L84)
 
 #### Parameters
 
-| Parameter | Type         |
-| --------- | ------------ |
-| `event`   | `MouseEvent` |
+| Parameter | Type     |
+| --------- | -------- |
+| `value`   | `string` |
 
 #### Returns
 
@@ -188,19 +160,20 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:48](https
 
 ---
 
-### onKeyDown() \{#onkeydown\}
+### onOpenChange() \{#onopenchange\}
 
 ```ts
-protected onKeyDown(event): void;
+protected onOpenChange(event): void;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:56](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L56)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L76)
 
 #### Parameters
 
-| Parameter | Type            |
-| --------- | --------------- |
-| `event`   | `KeyboardEvent` |
+| Parameter     | Type                      |
+| ------------- | ------------------------- |
+| `event`       | \{ `value`: `boolean`; \} |
+| `event.value` | `boolean`                 |
 
 #### Returns
 
@@ -211,16 +184,16 @@ Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:56](https
 ### onQuery() \{#onquery\}
 
 ```ts
-protected onQuery(event): void;
+protected onQuery(query): void;
 ```
 
-Defined in: [rx-admin-angular/src/palette/command-palette.component.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin-angular/src/palette/command-palette.component.ts#L52)
+Defined in: [packages/rx-admin-angular/src/palette/command-palette.component.ts:80](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin-angular/src/palette/command-palette.component.ts#L80)
 
 #### Parameters
 
-| Parameter | Type    |
-| --------- | ------- |
-| `event`   | `Event` |
+| Parameter | Type     |
+| --------- | -------- |
+| `query`   | `string` |
 
 #### Returns
 

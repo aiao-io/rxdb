@@ -1,10 +1,10 @@
 # useCountAncestors()
 
 ```ts
-function useCountAncestors<T>(EntityType, options): RxDBResource<number>;
+function useCountAncestors<T>(EntityType, options): AiaoRxResource<number>;
 ```
 
-Defined in: [rx-plugin-tree-vue/src/use-tree.ts:77](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree-vue/src/use-tree.ts#L77)
+Defined in: [packages/rx-plugin-tree-vue/src/use-tree.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree-vue/src/use-tree.ts#L77)
 
 统计树形结构下的祖先实体数
 
@@ -23,6 +23,6 @@ Defined in: [rx-plugin-tree-vue/src/use-tree.ts:77](https://github.com/aiao-io/r
 
 ## Returns
 
-[`RxDBResource`](/api/rx-vue/interfaces/RxDBResource.md)&lt;`number`&gt;
+[`AiaoRxResource`](/api/rx-vue/interfaces/AiaoRxResource.md)&lt;`number`&gt;
 
 包含统计数的响应式资源对象

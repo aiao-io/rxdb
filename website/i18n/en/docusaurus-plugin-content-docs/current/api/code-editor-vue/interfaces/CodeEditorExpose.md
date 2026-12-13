@@ -1,6 +1,6 @@
 # CodeEditorExpose
 
-Defined in: [code-editor-vue/src/code-editor.types.ts:166](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-vue/src/code-editor.types.ts#L166)
+Defined in: [packages/code-editor-vue/src/code-editor.types.ts:166](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor-vue/src/code-editor.types.ts#L166)
 
 `defineExpose` 暴露给模板 ref 的命令式 API。
 
@@ -17,7 +17,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:166](https://github.com/ai
 readonly host: HTMLDivElement | null;
 ```
 
-Defined in: [code-editor-vue/src/code-editor.types.ts:170](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-vue/src/code-editor.types.ts#L170)
+Defined in: [packages/code-editor-vue/src/code-editor.types.ts:170](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor-vue/src/code-editor.types.ts#L170)
 
 宿主 `div` 元素（CodeMirror 挂载所在的容器），未挂载或已卸载时为 null。
 
@@ -29,7 +29,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:170](https://github.com/ai
 readonly view: EditorView | null;
 ```
 
-Defined in: [code-editor-vue/src/code-editor.types.ts:168](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-vue/src/code-editor.types.ts#L168)
+Defined in: [packages/code-editor-vue/src/code-editor.types.ts:168](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor-vue/src/code-editor.types.ts#L168)
 
 底层 CodeMirror EditorView，未挂载或已卸载时为 null。
 
@@ -41,7 +41,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:168](https://github.com/ai
 blur(): void;
 ```
 
-Defined in: [code-editor-vue/src/code-editor.types.ts:172](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-vue/src/code-editor.types.ts#L172)
+Defined in: [packages/code-editor-vue/src/code-editor.types.ts:172](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor-vue/src/code-editor.types.ts#L172)
 
 移开键盘焦点；未挂载时是空操作。
 
@@ -57,7 +57,7 @@ Defined in: [code-editor-vue/src/code-editor.types.ts:172](https://github.com/ai
 focus(): void;
 ```
 
-Defined in: [code-editor-vue/src/code-editor.types.ts:174](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/code-editor-vue/src/code-editor.types.ts#L174)
+Defined in: [packages/code-editor-vue/src/code-editor.types.ts:174](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/code-editor-vue/src/code-editor.types.ts#L174)
 
 把键盘焦点交给编辑器内容区域；未挂载时是空操作。
 

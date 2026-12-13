@@ -1,6 +1,6 @@
 # DevToolsBinaryValue
 
-Defined in: [rx-devtools/src/serializer.ts:16](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L16)
+Defined in: [packages/rx-devtools/src/serializer.ts:16](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L16)
 
 仅供 DevTools wire protocol 使用的二进制表示。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/serializer.ts:16](https://github.com/aiao-io/rx/blo
 $rxdb: 1;
 ```
 
-Defined in: [rx-devtools/src/serializer.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L17)
+Defined in: [packages/rx-devtools/src/serializer.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L17)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-devtools/src/serializer.ts:17](https://github.com/aiao-io/rx/blo
 byteLength: number;
 ```
 
-Defined in: [rx-devtools/src/serializer.ts:21](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L21)
+Defined in: [packages/rx-devtools/src/serializer.ts:21](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L21)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-devtools/src/serializer.ts:21](https://github.com/aiao-io/rx/blo
 encoding: 'base64url';
 ```
 
-Defined in: [rx-devtools/src/serializer.ts:19](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L19)
+Defined in: [packages/rx-devtools/src/serializer.ts:19](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L19)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rx-devtools/src/serializer.ts:19](https://github.com/aiao-io/rx/blo
 type: 'binary';
 ```
 
-Defined in: [rx-devtools/src/serializer.ts:18](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L18)
+Defined in: [packages/rx-devtools/src/serializer.ts:18](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L18)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rx-devtools/src/serializer.ts:18](https://github.com/aiao-io/rx/blo
 value: string;
 ```
 
-Defined in: [rx-devtools/src/serializer.ts:20](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/serializer.ts#L20)
+Defined in: [packages/rx-devtools/src/serializer.ts:20](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/serializer.ts#L20)

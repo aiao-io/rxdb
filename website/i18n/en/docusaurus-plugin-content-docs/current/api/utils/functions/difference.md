@@ -4,7 +4,7 @@
 function difference<T>(array1, array2): T[];
 ```
 
-Defined in: [utils/src/array/difference.ts:30](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/utils/src/array/difference.ts#L30)
+Defined in: [packages/utils/src/array/difference.ts:30](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/utils/src/array/difference.ts#L30)
 
 计算两个数组的差异，返回仅存在于第一个数组中且不在第二个数组中的元素
 元素比较使用严格相等运算符 (===)，因此对象仅在引用相同时被视为相等

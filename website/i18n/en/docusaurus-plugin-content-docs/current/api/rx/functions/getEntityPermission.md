@@ -4,7 +4,7 @@
 function getEntityPermission(metadata, operation): EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:46](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/entity/entity-permissions.ts#L46)
+Defined in: [packages/rx/src/entity/entity-permissions.ts:46](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/entity/entity-permissions.ts#L46)
 
 读取实体对某个写操作的权限
 

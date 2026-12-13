@@ -1,6 +1,6 @@
 # BomConfigError
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L23)
+Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L23)
 
 配置违约（US-517）：保存期引用校验发现未知特征 / 值等。
 
@@ -20,7 +20,7 @@ Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:23](https://github.co
 new BomConfigError(subject, detail): BomConfigError;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:24](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L24)
+Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:24](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L24)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:28](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L28)
+Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:28](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L28)
 
 具体说明（如「未知特征「颜色」（第 1 行第 1 列）」）。
 
@@ -113,7 +113,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly subject: string;
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/config-condition.ts#L26)
+Defined in: [packages/rx-plugin-bom/src/resolve/config-condition.ts:26](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/config-condition.ts#L26)
 
 违约点（如「条件 颜色=红」）。
 

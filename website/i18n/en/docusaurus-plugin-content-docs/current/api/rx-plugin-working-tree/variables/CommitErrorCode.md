@@ -4,7 +4,7 @@
 const CommitErrorCode: object;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
+Defined in: [packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
 
 提交能力的稳定错误码
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https:/
 readonly ambiguous_active_branch: "ambiguous_active_branch" = 'ambiguous_active_branch';
 ```
 
-发现 `RxDBBranch.activated` 有多行为真。
+发现 `AiaoRxBranch.activated` 有多行为真。
 
 #### Remarks
 
@@ -35,7 +35,7 @@ readonly ambiguous_active_branch: "ambiguous_active_branch" = 'ambiguous_active_
 readonly branch_not_materializable: "branch_not_materializable" = 'branch_not_materializable';
 ```
 
-首次启用迁移时，某个**本地**分支无法沿 `RxDBChange` 链无缺口物化。
+首次启用迁移时，某个**本地**分支无法沿 `AiaoRxChange` 链无缺口物化。
 
 #### Remarks
 
@@ -132,7 +132,7 @@ QueryCache 实体与其余实体混进了同一个事务单元。
 QueryCache 实体先写远端再落可丢弃缓存；同批只会得到「一半进了本地事务、一半先去了远端」。
 关闭变更日志的实体虽然也是 untracked，但与版本化实体同走本地事务，不在被拒之列。
 
-承载者是既有的 `RxDBMixedVersionedCacheTransactionError`，它先于本模块存在。
+承载者是既有的 `AiaoRxMixedVersionedCacheTransactionError`，它先于本模块存在。
 `origin='remote_sync'` **不是** untracked——来源不改变是否被捕获。
 
 ### no\_active\_branch \{#no_active_branch\}

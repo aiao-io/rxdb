@@ -4,7 +4,7 @@
 const DECIMAL_FIELDS: readonly string[];
 ```
 
-Defined in: [rx-plugin-bom/src/resolve/import-contract.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/resolve/import-contract.ts#L62)
+Defined in: [packages/rx-plugin-bom/src/resolve/import-contract.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/resolve/import-contract.ts#L62)
 
 十进制字段清单（US-511 十进制值合同）：出现在记录里就必须是字符串，收到 JSON number 即拒绝
 （AC#14——精度已在调用方的解析里丢失，不能装作没丢）；`null` 放行（可空字段）。

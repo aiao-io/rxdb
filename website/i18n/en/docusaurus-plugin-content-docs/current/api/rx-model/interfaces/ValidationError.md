@@ -1,6 +1,6 @@
 # ValidationError
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L72)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L72)
 
 验证错误项
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:72](https
 field: string;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L76)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L76)
 
 字段名
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:76](https
 message: string;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L86)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L86)
 
 错误消息
 
@@ -36,6 +36,6 @@ Defined in: [rx-model/src/query-builder/models/validation.interface.ts:86](https
 rule: string;
 ```
 
-Defined in: [rx-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/models/validation.interface.ts#L81)
+Defined in: [packages/rx-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/models/validation.interface.ts#L81)
 
 规则名

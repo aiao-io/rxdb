@@ -4,7 +4,7 @@ sidebar_label: 'WorkingTreeSuccessState⟨T⟩'
 
 # WorkingTreeSuccessState`<T>`
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:58](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L58)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L60)
 
 调用成功，`value` 是它的返回值。
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:58](https://
 readonly phase: "success";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L60)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L62)
 
 判别位
 
@@ -34,6 +34,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://
 readonly value: T;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L63)
+Defined in: [packages/rx-plugin-working-tree/src/working-tree/async-state.ts:65](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L65)
 
 原样的返回值；`CommitResult.ok === false` 的冲突也走这里

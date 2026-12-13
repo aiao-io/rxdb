@@ -4,11 +4,11 @@
 function generate_trigger_sql(entityMetadata, options): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/trigger\_sql.ts:94](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-pglite/src/table/trigger_sql.ts#L94)
+Defined in: [packages/rx-adapter-pglite/src/table/trigger\_sql.ts:94](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-pglite/src/table/trigger_sql.ts#L94)
 
 生成 PostgreSQL 触发器 SQL
 
-为实体表生成 INSERT/UPDATE/DELETE 触发器,自动记录所有数据变更到 RxDBChange 表
+为实体表生成 INSERT/UPDATE/DELETE 触发器,自动记录所有数据变更到 AiaoRxChange 表
 PostgreSQL 触发器需要先创建触发器函数,然后创建触发器本身
 
 transactionId 优先读取事务局部 setting，事务提交或回滚后自动失效。

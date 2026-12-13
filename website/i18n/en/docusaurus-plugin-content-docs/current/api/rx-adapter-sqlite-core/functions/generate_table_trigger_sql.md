@@ -4,7 +4,7 @@
 function generate_table_trigger_sql(entityMetadata, options): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:52](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L52)
+Defined in: [packages/rx-adapter-sqlite-core/src/table/trigger\_sql.ts:52](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L52)
 
 生成表的触发器
 

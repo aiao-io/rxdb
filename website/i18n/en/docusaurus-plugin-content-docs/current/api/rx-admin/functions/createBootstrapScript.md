@@ -4,7 +4,7 @@
 function createBootstrapScript(options): string;
 ```
 
-Defined in: [rx-admin/src/bootstrap.ts:17](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-admin/src/bootstrap.ts#L17)
+Defined in: [packages/rx-admin/src/bootstrap.ts:17](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-admin/src/bootstrap.ts#L17)
 
 生成放在 `<head>` 里的内联脚本：在 JS 包加载之前就把已保存的主题、主色、圆角、字号与灰 / 弱色模式
 写到 `<html>` 上，避免首屏闪烁。逻辑与外壳 `attach()` 写入的结果一致（有对拍测试守着）。

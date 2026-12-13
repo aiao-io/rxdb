@@ -1,10 +1,10 @@
 # useFindDescendants()
 
 ```ts
-function useFindDescendants<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
+function useFindDescendants<T>(EntityType, options): AiaoRxResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-tree-react/src/use-tree.ts:23](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-tree-react/src/use-tree.ts#L23)
+Defined in: [packages/rx-plugin-tree-react/src/use-tree.ts:23](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-tree-react/src/use-tree.ts#L23)
 
 查找树实体的全部后代。
 
@@ -23,6 +23,6 @@ Defined in: [rx-plugin-tree-react/src/use-tree.ts:23](https://github.com/aiao-io
 
 ## Returns
 
-[`RxDBResource`](/api/rx-react/interfaces/RxDBResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
+[`AiaoRxResource`](/api/rx-react/interfaces/AiaoRxResource.md)&lt;`InstanceType`&lt;`T`&gt;[]&gt;
 
 后代实体数组的查询资源。

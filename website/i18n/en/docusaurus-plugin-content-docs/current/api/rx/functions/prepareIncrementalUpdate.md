@@ -4,7 +4,7 @@
 function prepareIncrementalUpdate<T, RT>(task, data): IncrementalUpdateContext<T>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/query/merge-update.utils.ts#L289)
+Defined in: [packages/rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/query/merge-update.utils.ts#L289)
 
 为一批 UPDATE 事件准备增量合并上下文。
 
@@ -27,10 +27,10 @@ Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/
 
 ## Parameters
 
-| Parameter | Type                                                                                                    | Description                                               |
-| --------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `task`    | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt;                                            | 正在合并的查询任务；`task.options.where` 为空时视为全匹配 |
-| `data`    | [`RxDBEntityLocalUpdatedEventData`](/api/rx/interfaces/RxDBEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | 本批本地 UPDATE 事件                                      |
+| Parameter | Type                                                                                                        | Description                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `task`    | [`QueryTask`](/api/rx/classes/QueryTask.md)&lt;`T`, `RT`&gt;                                                | 正在合并的查询任务；`task.options.where` 为空时视为全匹配 |
+| `data`    | [`AiaoRxEntityLocalUpdatedEventData`](/api/rx/interfaces/AiaoRxEntityLocalUpdatedEventData.md)&lt;`T`&gt;[] | 本批本地 UPDATE 事件                                      |
 
 ## Returns
 

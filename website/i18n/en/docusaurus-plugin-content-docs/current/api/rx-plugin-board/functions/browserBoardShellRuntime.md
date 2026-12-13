@@ -4,7 +4,7 @@
 function browserBoardShellRuntime(): BoardShellRuntime;
 ```
 
-Defined in: [rx-plugin-board/src/board-shell.ts:139](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-board/src/board-shell.ts#L139)
+Defined in: [packages/rx-plugin-board/src/board-shell.ts:139](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-board/src/board-shell.ts#L139)
 
 浏览器能力：`localStorage`、Web Locks、IndexedDB 库名列表、`storage` 事件与整页重载。
 

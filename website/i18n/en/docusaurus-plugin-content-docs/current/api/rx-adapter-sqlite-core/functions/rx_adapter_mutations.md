@@ -4,7 +4,7 @@
 function rx_adapter_mutations<T>(adapter, mutations): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/rx\_adapter\_mutations.ts:29](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/rx_adapter_mutations.ts#L29)
+Defined in: [packages/rx-adapter-sqlite-core/src/rx\_adapter\_mutations.ts:29](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/rx_adapter_mutations.ts#L29)
 
 ## Type Parameters
 
@@ -14,10 +14,10 @@ Defined in: [rx-adapter-sqlite-core/src/rx\_adapter\_mutations.ts:29](https://gi
 
 ## Parameters
 
-| Parameter   | Type                                                                                    |
-| ----------- | --------------------------------------------------------------------------------------- |
-| `adapter`   | [`RxDBAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/RxDBAdapterSqliteBase.md) |
-| `mutations` | [`RxDBMutationsMap`](/api/rx/interfaces/RxDBMutationsMap.md)&lt;`T`&gt;                 |
+| Parameter   | Type                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `adapter`   | [`AiaoRxAdapterSqliteBase`](/api/rx-adapter-sqlite-core/classes/AiaoRxAdapterSqliteBase.md) |
+| `mutations` | [`AiaoRxMutationsMap`](/api/rx/interfaces/AiaoRxMutationsMap.md)&lt;`T`&gt;                 |
 
 ## Returns
 

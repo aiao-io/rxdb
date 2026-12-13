@@ -1,27 +1,27 @@
 # AdapterFactory
 
 ```ts
-type AdapterFactory = (rxDB) => Promise<IRxDBAdapter> | IRxDBAdapter;
+type AdapterFactory = (aiaoRx) => Promise<IAiaoRxAdapter> | IAiaoRxAdapter;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:1217](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-adapter.ts#L1217)
+Defined in: [packages/rx/src/rx-adapter.ts:1217](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-adapter.ts#L1217)
 
-适配器工厂：`RxDB.adapter()` 登记的就是它，而不是已经建好的适配器实例
+适配器工厂：`AiaoRx.adapter()` 登记的就是它，而不是已经建好的适配器实例
 
 ## Parameters
 
-| Parameter | Type                              |
-| --------- | --------------------------------- |
-| `rxDB`    | [`RxDB`](/api/rx/classes/RxDB.md) |
+| Parameter | Type                                  |
+| --------- | ------------------------------------- |
+| `aiaoRx`  | [`AiaoRx`](/api/rx/classes/AiaoRx.md) |
 
 ## Returns
 
-\| `Promise`&lt;[`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)&gt;
-\| [`IRxDBAdapter`](/api/rx/interfaces/IRxDBAdapter.md)
+\| `Promise`&lt;[`IAiaoRxAdapter`](/api/rx/interfaces/IAiaoRxAdapter.md)&gt;
+\| [`IAiaoRxAdapter`](/api/rx/interfaces/IAiaoRxAdapter.md)
 
 ## Remarks
 
-登记工厂而非实例，是为了让适配器的构造推迟到 `RxDB.connect()`——建实例往往要打开文件、
+登记工厂而非实例，是为了让适配器的构造推迟到 `AiaoRx.connect()`——建实例往往要打开文件、
 申请 OPFS 句柄、加载 WASM，这些都不该在模块求值期发生。
 
 返回值允许同步也允许 `Promise`，于是需要 `await import()` 懒加载 WASM 的适配器

@@ -1,6 +1,6 @@
 # EntityRemoteCreatedEvent
 
-Defined in: [rx/src/rx-events.ts:367](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L367)
+Defined in: [packages/rx/src/rx-events.ts:367](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L367)
 
 远程实体创建事件
 
@@ -12,13 +12,13 @@ Defined in: [rx/src/rx-events.ts:367](https://github.com/aiao-io/rx/blob/3fcb13b
 new EntityRemoteCreatedEvent(entities): EntityRemoteCreatedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L369)
+Defined in: [packages/rx/src/rx-events.ts:369](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L369)
 
 #### Parameters
 
-| Parameter  | Type                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entities` | [`RxDBEntityRemoteCreatedEventData`](/api/rx/interfaces/RxDBEntityRemoteCreatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
+| Parameter  | Type                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `entities` | [`AiaoRxEntityRemoteCreatedEventData`](/api/rx/interfaces/AiaoRxEntityRemoteCreatedEventData.md)&lt;[`EntityType`](/api/rx/type-aliases/EntityType.md)&gt;[] |
 
 #### Returns
 
@@ -29,10 +29,10 @@ Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/3fcb13b
 ### entities \{#entities\}
 
 ```ts
-readonly entities: RxDBEntityRemoteCreatedEventData<EntityType>[];
+readonly entities: AiaoRxEntityRemoteCreatedEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L369)
+Defined in: [packages/rx/src/rx-events.ts:369](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L369)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rx/src/rx-events.ts:369](https://github.com/aiao-io/rx/blob/3fcb13b
 type: 'ENTITY_REMOTE_CREATE' = ENTITY_REMOTE_CREATE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:368](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx/src/rx-events.ts#L368)
+Defined in: [packages/rx/src/rx-events.ts:368](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx/src/rx-events.ts#L368)

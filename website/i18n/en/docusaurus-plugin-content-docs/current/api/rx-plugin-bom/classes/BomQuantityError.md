@@ -1,6 +1,6 @@
 # BomQuantityError
 
-Defined in: [rx-plugin-bom/src/types.ts:149](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L149)
+Defined in: [packages/rx-plugin-bom/src/types.ts:149](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L149)
 
 数量语义违约（US-511）：缺换算率 / 量纲不兼容、阶梯越界、公式错误、除零、负结果等，
 一律整次拒绝，不跳过该行、不部分产出。
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-bom/src/types.ts:149](https://github.com/aiao-io/rx/blob/
 new BomQuantityError(detail, path?): BomQuantityError;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:150](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L150)
+Defined in: [packages/rx-plugin-bom/src/types.ts:150](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L150)
 
 #### Parameters
 
@@ -56,7 +56,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:152](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L152)
+Defined in: [packages/rx-plugin-bom/src/types.ts:152](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L152)
 
 违约点描述（含公式 / 参数名 / 缺失换算率等）。
 
@@ -96,7 +96,7 @@ Defined in: node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb141
 readonly path: string[] = [];
 ```
 
-Defined in: [rx-plugin-bom/src/types.ts:154](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-plugin-bom/src/types.ts#L154)
+Defined in: [packages/rx-plugin-bom/src/types.ts:154](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-plugin-bom/src/types.ts#L154)
 
 违约所在路径（物料 id 序列；公式 / 换算错误点名用）。
 

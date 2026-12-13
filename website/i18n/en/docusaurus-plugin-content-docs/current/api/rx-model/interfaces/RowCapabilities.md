@@ -1,6 +1,6 @@
 # RowCapabilities
 
-Defined in: [rx-model/src/entity-capabilities.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L64)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L73)
 
 一行能不能编辑、能不能删除，不能时的原因
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:64](https://github.com/aiao-io/
 readonly canDelete: boolean;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L68)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:77](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L77)
 
 这一行可删除
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:68](https://github.com/aiao-io/
 readonly canEdit: boolean;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:66](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L66)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:75](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L75)
 
 这一行可编辑；否则行只读、详情以查看模式打开
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:66](https://github.com/aiao-io/
 readonly deleteReason?: CapabilityDeniedReason;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:72](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L72)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:81](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L81)
 
 不可删除的原因；可删除时没有
 
@@ -48,6 +48,6 @@ Defined in: [rx-model/src/entity-capabilities.ts:72](https://github.com/aiao-io/
 readonly editReason?: CapabilityDeniedReason;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:70](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-capabilities.ts#L70)
+Defined in: [packages/rx-model/src/entity-capabilities.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-capabilities.ts#L79)
 
 不可编辑的原因；可编辑时没有

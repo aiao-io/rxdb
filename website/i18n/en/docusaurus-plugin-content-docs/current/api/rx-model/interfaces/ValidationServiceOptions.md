@@ -1,6 +1,6 @@
 # ValidationServiceOptions
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:62](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L62)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L62)
 
 校验服务选项
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:62](https
 customRules?: ValidationRule[];
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:68](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L68)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L68)
 
 自定义校验规则
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:68](https
 i18n?: ModelI18n;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:64](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L64)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L64)
 
 文案运行时。
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:64](https
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:73](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L73)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:73](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L73)
 
 操作符注册表
 
@@ -48,7 +48,7 @@ Defined in: [rx-model/src/query-builder/services/validation.service.ts:73](https
 useBuiltinRules?: boolean;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:79](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/query-builder/services/validation.service.ts#L79)
+Defined in: [packages/rx-model/src/query-builder/services/validation.service.ts:79](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/query-builder/services/validation.service.ts#L79)
 
 是否启用内置校验规则
 

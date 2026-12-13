@@ -4,7 +4,7 @@
 function shouldUsePreparedStatementPath(sql): boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:34](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L34)
+Defined in: [packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts:34](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L34)
 
 判断是否应当走 prepared statement 路径（而非批量 exec）。
 

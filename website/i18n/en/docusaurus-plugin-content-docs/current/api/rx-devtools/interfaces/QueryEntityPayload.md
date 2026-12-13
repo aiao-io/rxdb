@@ -1,6 +1,6 @@
 # QueryEntityPayload
 
-Defined in: [rx-devtools/src/types.ts:298](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L298)
+Defined in: [packages/rx-devtools/src/types.ts:298](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L298)
 
 实体查询命令参数。
 
@@ -12,7 +12,7 @@ Defined in: [rx-devtools/src/types.ts:298](https://github.com/aiao-io/rx/blob/3f
 entityName: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:299](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L299)
+Defined in: [packages/rx-devtools/src/types.ts:299](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L299)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-devtools/src/types.ts:299](https://github.com/aiao-io/rx/blob/3f
 limit?: number;
 ```
 
-Defined in: [rx-devtools/src/types.ts:312](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L312)
+Defined in: [packages/rx-devtools/src/types.ts:312](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L312)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-devtools/src/types.ts:312](https://github.com/aiao-io/rx/blob/3f
 namespace?: string;
 ```
 
-Defined in: [rx-devtools/src/types.ts:311](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-devtools/src/types.ts#L311)
+Defined in: [packages/rx-devtools/src/types.ts:311](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-devtools/src/types.ts#L311)
 
 实体所属 namespace。
 

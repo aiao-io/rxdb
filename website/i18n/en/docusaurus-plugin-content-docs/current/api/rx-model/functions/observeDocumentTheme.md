@@ -4,7 +4,7 @@
 function observeDocumentTheme(onChange): () => void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:115](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/vtable/table-theme.ts#L115)
+Defined in: [packages/rx-model/src/entity-table/vtable/table-theme.ts:115](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/vtable/table-theme.ts#L115)
 
 观察文档主题变化：根节点的 `data-theme`、内联 `style`（运行时覆盖的主色 / 圆角写在这里），
 以及在没有显式 `data-theme` 时系统明暗的变化。

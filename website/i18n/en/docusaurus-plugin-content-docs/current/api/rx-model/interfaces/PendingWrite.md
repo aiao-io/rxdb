@@ -1,6 +1,6 @@
 # PendingWrite
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:57](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L57)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:58](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L58)
 
 剪贴板/批量写入的待提交操作
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:57](https://github.com/aiao
 col: number;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:59](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L59)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:60](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L60)
 
 目标列索引
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:59](https://github.com/aiao
 field: string;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:65](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L65)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:66](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L66)
 
 目标列字段名
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:65](https://github.com/aiao
 record: EntityTableRecord;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:67](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L67)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:68](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L68)
 
 目标行记录快照（写入时刻）
 
@@ -48,7 +48,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:67](https://github.com/aiao
 row: number;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:61](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L61)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:62](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L62)
 
 目标行索引
 
@@ -60,6 +60,6 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:61](https://github.com/aiao
 value: unknown;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:63](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model/src/entity-table/interfaces.ts#L63)
+Defined in: [packages/rx-model/src/entity-table/interfaces.ts:64](https://github.com/aiao-io/rxdb/blob/34e5c82cbd516ffc86770e7c8d26e8b6ddf3fcaa/packages/rx-model/src/entity-table/interfaces.ts#L64)
 
 待写入的值
