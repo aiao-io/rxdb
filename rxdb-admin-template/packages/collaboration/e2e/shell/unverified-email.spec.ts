@@ -22,7 +22,9 @@ import {
  * 真实的验证码登录会把邮箱重新标为已验证，所以账号都在登录之后由夹具改成未验证（`/__email-confirmed`，本机一次性栈与已部署目标都提供）。
  * - AC#6：重新确认身份（联网刷新、重开浏览器）时会话层拒绝邮箱未验证的会话、回到登录页，此设备上不再有这个账号的会话，工作台副本锁定
  *   （副本与未推送的修改留在此设备上）；用验证码重新登录即重新验证，回到工作台，副本解锁，成员行与权限不变。「重开浏览器」是关掉整个
- *   浏览器（持久化的资料目录）、再用同一个目录启动：本机存储都在，内存里的状态都没了。
+ *   浏览器（持久化的资料目录）、再用同一个目录启动：本机存储都在，内存里的状态都没了。登录页上没有账号菜单、打不开「此设备上的数据」：
+ *   刷新与重开之后读那一行所依据的本机分支记录（全部锁定）；验证码登录之后、读到工作台清单（确认仍有权限）之前打开它，那一行为已锁定，
+ *   进入工作台之后恢复正常。
  * - AC#9：会话尚未重新确认的这一段。打开过工作台的一人按失去查看权处理：无权访问页，副本锁定，未推送的修改保留，导不出；还没有进入过
  *   工作台的另一人（登录之后外壳要先读到工作台清单才进入工作台，这一读在邮箱改成未验证之前一直扣着，此设备上没有他的副本）停在
  *   「还不是成员」页；两人都看不到工作台数据；刷新之后回到登录页。
@@ -96,6 +98,25 @@ function unpushedOnDevice(page: Page): Promise<number> {
   );
 }
 /**
+ * 此设备上这个账号的分支记录各自锁没锁（本机分支账本；「此设备上的数据」里工作台副本那一行按它显示，任一锁定即已锁定）。登录页上
+ * 没有账号菜单、打不开那个对话框，刷新与重开之后读它。
+ */
+function branchLocks(page: Page, userId: string): Promise<boolean[]> {
+  return page.evaluate(
+    id =>
+      Object.keys(localStorage)
+        .filter(key => key.startsWith(`admin-collaboration-branch-v1:${JSON.stringify([id]).slice(0, -1)},`))
+        .map(key => (JSON.parse(localStorage.getItem(key)!) as { locked: boolean }).locked),
+    userId
+  );
+}
+/** 此设备上这个账号的分支记录（至少一条）全都锁着，或全都没锁。 */
+async function expectBranchesLocked(page: Page, userId: string, locked: boolean) {
+  const locks = await branchLocks(page, userId);
+  expect(locks.length).toBeGreaterThan(0);
+  expect(locks).toEqual(locks.map(() => locked));
+}
+/**
  * 扣住页面读工作台清单（`admin_workspaces` 的 GET）：登录之后外壳要先读到它才进入工作台（首次载入、建副本），扣住期间此设备上没有
  * 这个账号的副本。放行之后扣着的与之后的读取照常发出。
  */
@@ -144,14 +165,16 @@ test('邮箱在登录之后被改成未验证：联网刷新与重开浏览器�
     await expect(pushable(first)).toHaveText('1');
     const before = await membershipOf(first, fixture, account.id);
     expect(before).toHaveLength(1);
+    await expectBranchesLocked(first, account.id, false);
     await setEmailConfirmed(request, account.id, false);
-    // 联网刷新：会话层重新确认身份时拒绝，回到登录页；副本锁定（此设备上不再有这个账号的会话），副本与未推送的修改留在此设备上
+    // 联网刷新：会话层重新确认身份时拒绝，回到登录页；副本按会话失效锁定（此设备上不再有这个账号的会话），副本与未推送的修改留在此设备上
     await first.reload();
     await expectLoginPage(first);
     await expect(first.locator('body')).not.toContainText('失效之前');
     expect(await sessionRecords(first)).toEqual([]);
     expect(await unpushedOnDevice(first)).toBe(1);
-    // 重开浏览器：关掉整个浏览器，再用同一个资料目录启动
+    await expectBranchesLocked(first, account.id, true);
+    // 重开浏览器：关掉整个浏览器，再用同一个资料目录启动；副本仍锁着
     await device.context.close();
     device = await launch();
     const reopened = device.page;
@@ -159,8 +182,19 @@ test('邮箱在登录之后被改成未验证：联网刷新与重开浏览器�
     await expectLoginPage(reopened);
     await expect(reopened.locator('body')).not.toContainText('失效之前');
     expect(await sessionRecords(reopened)).toEqual([]);
-    // 验证码登录本身重新验证了邮箱：回到工作台，副本解锁，未推送的修改仍在原分支上
+    expect(await unpushedOnDevice(reopened)).toBe(1);
+    await expectBranchesLocked(reopened, account.id, true);
+    // 验证码登录本身重新验证了邮箱。读工作台清单那一读先扣着（还没确认仍有权限）：不进入工作台，「此设备上的数据」里副本仍是已锁定
+    const releaseDirectory = await holdDirectory(reopened);
     await submitLogin(reopened, await freshOtp(request, account));
+    await expect(accountMenu(reopened)).toContainText(account.email, { timeout: 15_000 });
+    await expect(reopened.getByTestId('space-entities')).toHaveCount(0);
+    await openDeviceData(reopened);
+    await expect(workbenchCopy(reopened)).toHaveAttribute('data-state', 'locked');
+    await expect(workbenchCopy(reopened)).toHaveAttribute('data-unpushed', '1');
+    await closeDeviceData(reopened);
+    // 放行：确认仍有权限，回到工作台，副本解锁，未推送的修改仍在原分支上
+    releaseDirectory();
     await enterWorkbench(reopened);
     await expect(pushable(reopened)).toHaveText('1', { timeout: 30_000 });
     await expectList(reopened, '资产分类', 'name', ['失效之前']);
