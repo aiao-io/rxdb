@@ -135,7 +135,7 @@ const maxQuantity = 999;
           data-testid="checkout-dialog"
           role="dialog"
         >
-          <h3 class="text-lg font-semibold" id="checkout-title">{{ t('checkout.title') }}</h3>
+          <h2 class="text-lg font-semibold" id="checkout-title">{{ t('checkout.title') }}</h2>
           <ul class="my-3 space-y-1">
             @for (line of summary().checkout; track line.productId) {
               <li class="flex justify-between gap-2" data-testid="checkout-line">

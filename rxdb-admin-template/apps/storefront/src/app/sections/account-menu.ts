@@ -40,70 +40,65 @@ const failureKeys: Readonly<Record<LoginFailure, string>> = {
     }
     @if (store.loginPrompt() !== 'closed') {
       <div class="modal modal-open" role="presentation">
-        <form
-          class="modal-box flex flex-col gap-3"
-          (submit)="submit($event)"
-          aria-labelledby="login-title"
-          aria-modal="true"
-          data-testid="login-dialog"
-          role="dialog"
-        >
-          <h3 class="text-lg font-semibold" id="login-title">{{ t('login.title') }}</h3>
-          @if (store.loginPrompt() === 'add-to-cart') {
-            <p class="alert alert-info" data-testid="login-for-cart" role="status">{{ t('catalog.signInToAdd') }}</p>
-          }
-          <p class="text-base-content/70 text-sm">{{ t('login.hint') }}</p>
-          <label class="flex flex-col gap-1">
-            <span>{{ t('login.email') }}</span>
-            <span class="flex gap-2">
+        <div class="modal-box" aria-labelledby="login-title" aria-modal="true" data-testid="login-dialog" role="dialog">
+          <form class="flex flex-col gap-3" (submit)="submit($event)">
+            <h2 class="text-lg font-semibold" id="login-title">{{ t('login.title') }}</h2>
+            @if (store.loginPrompt() === 'add-to-cart') {
+              <p class="alert alert-info" data-testid="login-for-cart" role="status">{{ t('catalog.signInToAdd') }}</p>
+            }
+            <p class="text-base-content/70 text-sm">{{ t('login.hint') }}</p>
+            <label class="flex flex-col gap-1">
+              <span>{{ t('login.email') }}</span>
+              <span class="flex gap-2">
+                <input
+                  class="input w-full"
+                  [value]="email()"
+                  (input)="email.set(valueOf($event))"
+                  autocomplete="email"
+                  data-testid="login-email"
+                  required
+                  type="email"
+                />
+                <button
+                  class="btn"
+                  [disabled]="busy() || !email().trim()"
+                  (click)="sendCode()"
+                  data-testid="login-send"
+                  type="button"
+                >
+                  {{ t('login.sendCode') }}
+                </button>
+              </span>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span>{{ t('login.code') }}</span>
               <input
                 class="input w-full"
-                [value]="email()"
-                (input)="email.set(valueOf($event))"
-                autocomplete="email"
-                data-testid="login-email"
+                [value]="code()"
+                (input)="code.set(valueOf($event))"
+                autocomplete="one-time-code"
+                data-testid="login-code"
+                inputmode="numeric"
                 required
-                type="email"
+                type="text"
               />
-              <button
-                class="btn"
-                [disabled]="busy() || !email().trim()"
-                (click)="sendCode()"
-                data-testid="login-send"
-                type="button"
-              >
-                {{ t('login.sendCode') }}
+            </label>
+            @if (codeSent()) {
+              <p class="text-success text-sm" role="status">{{ t('login.codeSent') }}</p>
+            }
+            @if (failure(); as reason) {
+              <p class="text-error text-sm" data-testid="login-error" role="alert">{{ t(failureKey(reason)) }}</p>
+            }
+            <div class="modal-action">
+              <button class="btn" (click)="close()" data-testid="login-close" type="button">
+                {{ t('common.close') }}
               </button>
-            </span>
-          </label>
-          <label class="flex flex-col gap-1">
-            <span>{{ t('login.code') }}</span>
-            <input
-              class="input w-full"
-              [value]="code()"
-              (input)="code.set(valueOf($event))"
-              autocomplete="one-time-code"
-              data-testid="login-code"
-              inputmode="numeric"
-              required
-              type="text"
-            />
-          </label>
-          @if (codeSent()) {
-            <p class="text-success text-sm" role="status">{{ t('login.codeSent') }}</p>
-          }
-          @if (failure(); as reason) {
-            <p class="text-error text-sm" data-testid="login-error" role="alert">{{ t(failureKey(reason)) }}</p>
-          }
-          <div class="modal-action">
-            <button class="btn" (click)="close()" data-testid="login-close" type="button">
-              {{ t('common.close') }}
-            </button>
-            <button class="btn btn-primary" [disabled]="busy()" data-testid="login-verify" type="submit">
-              {{ t('login.verify') }}
-            </button>
-          </div>
-        </form>
+              <button class="btn btn-primary" [disabled]="busy()" data-testid="login-verify" type="submit">
+                {{ t('login.verify') }}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     }
     @if (loss(); as items) {
@@ -115,7 +110,7 @@ const failureKeys: Readonly<Record<LoginFailure, string>> = {
           data-testid="logout-dialog"
           role="alertdialog"
         >
-          <h3 class="text-lg font-semibold" id="logout-title">{{ t('logout.title') }}</h3>
+          <h2 class="text-lg font-semibold" id="logout-title">{{ t('logout.title') }}</h2>
           <ul class="my-3 list-inside list-disc" data-testid="logout-loss">
             @if (items.cartChanges) {
               <li data-testid="logout-cart">{{ t('logout.cartChanges', { count: items.cartChanges }) }}</li>

@@ -100,7 +100,7 @@ const statusTone: Readonly<Record<OrderView['status'], string>> = {
           data-testid="cancel-dialog"
           role="dialog"
         >
-          <h3 class="text-lg font-semibold" id="cancel-title">{{ t('orders.cancelTitle') }}</h3>
+          <h2 class="text-lg font-semibold" id="cancel-title">{{ t('orders.cancelTitle') }}</h2>
           <p class="my-3">{{ order.number ? t('orders.number', { number: order.number }) : '' }}</p>
           <p class="text-base-content/70 text-sm">{{ t('orders.cancelBody') }}</p>
           <div class="modal-action">
