@@ -19,13 +19,13 @@ tags: [collaboration, working-tree, commit, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 2（对应 V5 的补充观测）。根 [epic-006](../../epics/epic-006-working-tree-commits.md) 的非目标把「暂存区与任何形式的选择性提交」列为已裁决，本故事只立「超限拆分」（Admin D-23）：调用方只给上限，不挑子集。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 2（对应 V5 的补充观测）。根 [epic-006](../../epics/epic-006-working-tree-commits.md) 的非目标把「暂存区与任何形式的选择性提交」列为已裁决，本故事只立「超限拆分」（Admin D-23）：调用方只给上限，不挑子集。
 
 ## Admin 踩到的症状
 
-- 单个版本的上限是 Admin 协作包的两条限制：[`maxChanges`](../../../rxdb-admin-template/packages/collaboration/src/records.ts)（10000 项变更）与 [`requestBodyLimit`](../../../rxdb-admin-template/packages/collaboration/src/commit.ts)（单个请求体 4 MiB）。超过任一条，这次推送被服务端拒绝。
+- 单个版本的上限是 Admin 协作包的两条限制：[`maxChanges`](../../../rx-admin-template/packages/collaboration/src/records.ts)（10000 项变更）与 [`requestBodyLimit`](../../../rx-admin-template/packages/collaboration/src/commit.ts)（单个请求体 4 MiB）。超过任一条，这次推送被服务端拒绝。
 - V6 实测（1 万条记录的资产样例）：每条改全部可编辑字段时约 3600 条就先撞 4 MiB，5000 条一档请求体 5.30 MiB 被拒。
-- 平台的 `commit(message)` 只能提交整棵工作树（epic-006「commit 取整棵工作树」），超限时没有出路。[ADMIN-US-229](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-229-explicit-push.md)（显式推送）、[ADMIN-US-239](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)（导入本机数据）、[ADMIN-US-261](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-261-direct-push-to-main.md)（直接推送）、[ADMIN-US-267](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)（迁入个人空间）都会碰到。
+- 平台的 `commit(message)` 只能提交整棵工作树（epic-006「commit 取整棵工作树」），超限时没有出路。[ADMIN-US-229](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-229-explicit-push.md)（显式推送）、[ADMIN-US-239](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)（导入本机数据）、[ADMIN-US-261](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-261-direct-push-to-main.md)（直接推送）、[ADMIN-US-267](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)（迁入个人空间）都会碰到。
 
 ## 平台交付前 Admin 的做法
 
@@ -94,5 +94,5 @@ tags: [collaboration, working-tree, commit, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 2；[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V6
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 2；[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md) V6
 - [epic-006 非目标](../../epics/epic-006-working-tree-commits.md#非目标)：暂存区与选择性提交（已裁决）

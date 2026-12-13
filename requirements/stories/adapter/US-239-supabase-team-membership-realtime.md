@@ -28,7 +28,7 @@ tags: [adapter, supabase, membership, realtime, presence]
 
 1. **平台的成员管理只在演示 SQL 里。** [`catalog-demo.sql`](../../../apps/dev-rx-supabase/supabase/catalog-demo.sql) 的成员表（`permissions text[]`）、自助加入只得 `read`、`demo_set_member_permissions`（要 `manage`、锁租户行、拒绝撤掉最后一个管理员）与 `demo_leave_tenant`；没有邀请。演示的函数是 SECURITY INVOKER、成员能读自己的成员行，[Supabase 适配器文档](../../../website/docs/adapters/supabase.md)写的却是 SECURITY DEFINER 帮助函数、成员表不对客户端授权——两处口径不一。
 2. **实时只有日志通知。** 适配器只订阅日志同步的变更通知（`rxdb:changes` 与各分区的主题，由触发器 `rxdb_change_broadcast` 发出）；没有业务事件，也没有在线成员。
-3. **Admin 协作包都有。** 邀请（令牌摘要、绑定服务端规范化的已验证邮箱、原子消费、重发即撤销旧版本，Admin C01）、权限代次（撤权使已有批准失效）、私有频道 `collab:<team>:<app>`（`realtime.messages` 上按成员授权，服务端只能经 `admin_private.broadcast()` 发 `changed` / `revoked`）、Presence。成员命令在领域引擎里与批准、合并按同一锁顺序裁决（[`membership.ts`](../../../rxdb-admin-template/packages/collaboration/src/server/membership.ts)）。
+3. **Admin 协作包都有。** 邀请（令牌摘要、绑定服务端规范化的已验证邮箱、原子消费、重发即撤销旧版本，Admin C01）、权限代次（撤权使已有批准失效）、私有频道 `collab:<team>:<app>`（`realtime.messages` 上按成员授权，服务端只能经 `admin_private.broadcast()` 发 `changed` / `revoked`）、Presence。成员命令在领域引擎里与批准、合并按同一锁顺序裁决（[`membership.ts`](../../../rx-admin-template/packages/collaboration/src/server/membership.ts)）。
 
 ## 范围边界
 
@@ -70,5 +70,5 @@ tags: [adapter, supabase, membership, realtime, presence]
 ## References
 
 - [US-234 Supabase 租户内成员权限](US-234-supabase-tenant-member-permissions.md)
-- [Admin 协作契约 C01](../../../rxdb-admin-template/requirements/collaboration-contract.md)
-- [ADMIN-US-219 协作读取、实时与身份校验改用 Supabase 原生能力](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-219-supabase-native-read-realtime.md)
+- [Admin 协作契约 C01](../../../rx-admin-template/requirements/collaboration-contract.md)
+- [ADMIN-US-219 协作读取、实时与身份校验改用 Supabase 原生能力](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-219-supabase-native-read-realtime.md)

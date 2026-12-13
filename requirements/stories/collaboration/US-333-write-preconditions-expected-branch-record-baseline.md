@@ -19,7 +19,7 @@ tags: [collaboration, working-tree, branch, write-precondition, concurrency, adm
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 24「写入前置条件：预期分支与记录基线」（不验证，评审后追加）。来源是 Admin 的 [D-29](../../../rxdb-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 1 项与契约 [C13](../../../rxdb-admin-template/requirements/collaboration-contract.md#多标签页写入)「多标签页写入」：多个标签页照常并行编辑，写到别的分支或本机主干镜像是写入错误，不让用户经冲突界面补救；保存不静默覆盖基线之后的修改。落库边界内的核对只有平台做得到，所以本故事是 [ADMIN-US-250](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（本机一致性保护）的发布前置：本故事与 [US-547](../domain/US-547-entity-form-write-conflict.md)（表单一侧的冲突呈现）交付之前，250 的落点与冲突 AC 不转通过，也不降级为同一时刻只有一个标签页可编辑。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 24「写入前置条件：预期分支与记录基线」（不验证，评审后追加）。来源是 Admin 的 [D-29](../../../rx-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 1 项与契约 [C13](../../../rx-admin-template/requirements/collaboration-contract.md#多标签页写入)「多标签页写入」：多个标签页照常并行编辑，写到别的分支或本机主干镜像是写入错误，不让用户经冲突界面补救；保存不静默覆盖基线之后的修改。落库边界内的核对只有平台做得到，所以本故事是 [ADMIN-US-250](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（本机一致性保护）的发布前置：本故事与 [US-547](../domain/US-547-entity-form-write-conflict.md)（表单一侧的冲突呈现）交付之前，250 的落点与冲突 AC 不转通过，也不降级为同一时刻只有一个标签页可编辑。
 
 与相邻故事的分工：
 
@@ -103,12 +103,12 @@ tags: [collaboration, working-tree, branch, write-precondition, concurrency, adm
 
 - AC#1～AC#12：[`workingTreeWritePreconditionsConformanceSuite`](../../../packages/rx-plugin-working-tree/src/working-tree/testing/write-preconditions.suite.ts)，六个后端的 `working-tree-commit-conformance.spec.ts` 同库调用。复验：`pnpm nx test rx-adapter-<sqlite|sqlite-wasm|wa-sqlite|sqliteai|electron|pglite> src/__tests__/working-tree-commit-conformance.spec.ts`
 - 判据的每条分支（分支标识与激活次数、`branchId: null`、同值不算冲突、簿记字段不比、删除比全部字段、`missing`、按实体一次读）：[`write-preconditions.spec.ts`](../../../packages/rx-plugin-working-tree/src/__tests__/working-tree/write-preconditions.spec.ts)，`pnpm nx test rx-plugin-working-tree`
-- 核心写入口（不表态不开事务、核对排在业务写之前且同一个 executor、没启用提交能力时拒绝）：[`write-preconditions.spec.ts`](../../../packages/rx/src/__tests__/entity/write-preconditions.spec.ts)，`pnpm nx test rxdb`
+- 核心写入口（不表态不开事务、核对排在业务写之前且同一个 executor、没启用提交能力时拒绝）：[`write-preconditions.spec.ts`](../../../packages/rx/src/__tests__/entity/write-preconditions.spec.ts)，`pnpm nx test rx`
 - AC#7、AC#11：同一行先后修改不同字段，合并后的值违反双列 CHECK，返回 `RxDBCheckViolationError`。同一套件读回业务行、日志与工作树状态，再实际执行撤销，确认它只撤掉上一笔成功写入。复验命令同上。
 - AC#10 另由既有提交、捕获、切换窗口套件不改断言在六个后端通过。
 - AC#13：三端 `EntityDetail` 经 `@aiao/rx-model` 的 `EntityWriteGuard` 带前置条件写入，接住两类错误；错误类型取自本插件（`import type`，运行时按 `name` 判别），三端同名同断言的组件用例见 [US-547](../domain/US-547-entity-form-write-conflict.md) 的验收证据。
 - AC#4：一致性套件从第二个库导出后续提交，在主干镜像窗口先验证旧预期分支令牌被拒，再用真实 `importCommits()` 快进主干。核对镜像无条目、主干头与导入版本相同、回到原分支用新令牌能保存且不改变主干。
-- AC#14、AC#15：[Admin 的双标签页用例](../../../rxdb-admin-template/packages/collaboration/e2e/shell/multi-tab-preconditions.spec.ts) 在三端的 sqlite-wasm 主线程 IndexedDB 库上，打开同一账号的两个页面。一方进入拉取、切换或甲 → 乙 → 甲，另一方用旧令牌写入，最后逐分支读取记录，核对成功的只在甲上、被拒的没有落库。复验入口为 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- e2e/shell/multi-tab-preconditions.spec.ts --grep 'AC#8|AC#9'`。
+- AC#14、AC#15：[Admin 的双标签页用例](../../../rx-admin-template/packages/collaboration/e2e/shell/multi-tab-preconditions.spec.ts) 在三端的 sqlite-wasm 主线程 IndexedDB 库上，打开同一账号的两个页面。一方进入拉取、切换或甲 → 乙 → 甲，另一方用旧令牌写入，最后逐分支读取记录，核对成功的只在甲上、被拒的没有落库。复验入口为 `pnpm nx run rx-admin-template-fullstack-e2e:e2e -- e2e/shell/multi-tab-preconditions.spec.ts --grep 'AC#8|AC#9'`。
 
 ## 技术笔记
 
@@ -138,7 +138,7 @@ tags: [collaboration, working-tree, branch, write-precondition, concurrency, adm
 
 ## References
 
-- [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 24
-- [Admin D-29](../../../rxdb-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口)、[契约 C13](../../../rxdb-admin-template/requirements/collaboration-contract.md#c13多标签页写入待确认请求与本机库下线)、[需求深度评审](../../../rxdb-admin-template/requirements/plans/requirements-review-2026-12-06.md)
-- [ADMIN-US-250 本机一致性保护](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：发布前置
+- [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 24
+- [Admin D-29](../../../rx-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口)、[契约 C13](../../../rx-admin-template/requirements/collaboration-contract.md#c13多标签页写入待确认请求与本机库下线)、[需求深度评审](../../../rx-admin-template/requirements/plans/requirements-review-2026-12-06.md)
+- [ADMIN-US-250 本机一致性保护](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：发布前置
 - [US-323 切换分支进行中发起的写入不静默丢失](US-323-switch-branch-writes-never-lost.md)、[US-332 拉取不再切到主干镜像](US-332-import-into-inactive-branch-or-branch-write-guard.md)、[US-547 实体表单的写入冲突](../domain/US-547-entity-form-write-conflict.md)

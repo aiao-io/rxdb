@@ -89,7 +89,7 @@ capabilities: []
 | A    | `aiao-desktop/apps/web/src/app/services/file-system.ts`   | 写路径串行化                             |
 | A    | `aiao-desktop/apps/web/src/app/vm/virtual-machine.ts`     | 虚拟机镜像按标签页分区                   |
 | B    | `aiao-desktop/apps/web/src/app/services/file-system.ts`   | 写入广播                                 |
-| B    | `aiao-desktop/apps/web/src/app/disk/rxdb-disk-store.ts`   | 索引失效重建                             |
+| B    | `aiao-desktop/apps/web/src/app/disk/rx-disk-store.ts`     | 索引失效重建                             |
 | B    | `aiao-desktop/apps/web/src/app/data/desktop-database.ts`  | 连接与广播接线                           |
 | B    | `aiao-desktop/apps/web/src/app/apps/textedit/textedit.ts` | 保存已打开文件时，目标不存在则失败并提示 |
 | A、B | `aiao-desktop/apps/e2e/src/smoke.mjs`                     | 多页检查项（夹具见 ADESK-US-008）        |

@@ -53,7 +53,7 @@ story YAML 是状态真相源，`dependsOn` 只表示应用内的硬依赖，`ca
 - `aiao-model-design/requirements/` — 当前范围、故事、决策、派生视图与模板。
 - `scripts/audit/app-requirements.mjs` — 按前缀参数化的应用需求门禁。
 - `aiao-model-design/scripts/check-requirements.mjs` / `check-requirements.spec.mjs` — 本应用门禁入口与夹具测试。
-- `apps/rxdb-admin-template-react/scripts/check-requirements.mjs` — Admin 门禁改为绑定 `ADMIN` 前缀的包装。
+- `apps/rx-admin-template-react/scripts/check-requirements.mjs` — Admin 门禁改为绑定 `ADMIN` 前缀的包装。
 - `aiao-model-design/project.json` — `requirements-check` / `requirements-test` 目标。
 
 ## References

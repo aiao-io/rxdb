@@ -1,23 +1,23 @@
 ---
 id: MEDIA-US-307
 product: aiao-media
-title: rxdb-model 驱动后台配置编辑
+title: rx-model 驱动后台配置编辑
 status: In Review
 priority: High
 epic: MEDIA-EPIC-004
 created: 2026-11-15
 updated: 2026-11-16
 dependsOn: [MEDIA-US-208, MEDIA-US-306]
-tags: [rxdb, rxdb-model, admin, angular, forms]
+tags: [rxdb, rx-model, admin, angular, forms]
 ---
 
-# 用户故事：rxdb-model 驱动后台配置编辑
+# 用户故事：rx-model 驱动后台配置编辑
 
 ## 作为/我想要/以便
 
 **作为** 平台管理员
 
-**我想要** 使用 `rxdb-model` 的列表、详情、表单和表格组件查看与编辑后台配置
+**我想要** 使用 `rx-model` 的列表、详情、表单和表格组件查看与编辑后台配置
 
 **以便** 配置页面共享 RxDB 实体模型，支持离线编辑、校验、撤销和同步，不再维护一套手写远端状态机
 
@@ -46,7 +46,7 @@ tags: [rxdb, rxdb-model, admin, angular, forms]
 | 1   | 领域实体 schema 和 repository 已注册 | 打开配置列表、详情和编辑页       | 页面通过 RxDB repository 读取；不再以 Worker API 响应作为唯一状态源 | ✅   |
 | 2   | 管理员打开模板或策略编辑页           | 修改字段并保存                   | 本地实体立即更新，校验错误可见，变更进入 working-tree               | ✅   |
 | 3   | 浏览器暂时断网                       | 查看和编辑已同步配置             | 已有数据可查看；允许的本地编辑不会丢失，恢复网络后进入同步队列      | ✅   |
-| 4   | 配置字段为空、格式错误或超过限制     | 提交表单                         | `rxdb-model` 和实体 schema 提供明确错误；无效值不进入已提交状态     | ✅   |
+| 4   | 配置字段为空、格式错误或超过限制     | 提交表单                         | `rx-model` 和实体 schema 提供明确错误；无效值不进入已提交状态       | ✅   |
 | 5   | 另一个客户端先修改同一配置           | 当前管理员提交旧 revision        | 保存被 CAS/冲突策略拒绝或进入冲突态；页面显示可恢复信息，不静默覆盖 | ✅   |
 | 6   | 当前账号无管理员权限或已撤权         | 打开或保存管理配置               | Supabase RLS/RPC 拒绝；页面不展示可操作的特权控件                   | ✅   |
 | 7   | Admin 刷新或重新打开页面             | 恢复列表、筛选、详情和未提交状态 | 本地 RxDB 状态可恢复；不会因为页面刷新丢失已保存的本地变更          | ✅   |
@@ -76,7 +76,7 @@ tags: [rxdb, rxdb-model, admin, angular, forms]
 
 相关公共包为 [@aiao/rx-model](../../../../packages/rx-model/README.md) 和 [@aiao/rx-model-angular](../../../../packages/rx-model-angular/README.md)。当前 Admin 主要由 [admin-console.ts](../../../apps/admin/src/app/admin-console.ts) 手写 signals、模板和远端请求状态；迁移时先把模板、策略和平台模型抽成 RxDB entity，再接入 Entity List/Detail/Form。
 
-`rxdb-model` 只负责模型驱动的显示、编辑和交互，不改变 Supabase RLS、RPC 或 Edge Function 的权限边界。
+`rx-model` 只负责模型驱动的显示、编辑和交互，不改变 Supabase RLS、RPC 或 Edge Function 的权限边界。
 
 ## 实现文件
 
@@ -87,7 +87,7 @@ tags: [rxdb, rxdb-model, admin, angular, forms]
 
 ## References
 
-- [架构评审](../../plans/supabase-first-architecture-review-20261115.md#71-使用-rxdb-model-做后台显示和编辑)
+- [架构评审](../../plans/supabase-first-architecture-review-20261115.md#71-使用-rx-model-做后台显示和编辑)
 - [MEDIA-US-208 Supabase 后台直连与特权 Edge Function 边界](../account/MEDIA-US-208-supabase-admin-boundary.md)
 - [MEDIA-US-306 后台服务 RxDB 双向同步](MEDIA-US-306-backend-rxdb-sync.md)
 - [需求约定](../../CONVENTIONS.md)

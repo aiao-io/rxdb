@@ -19,11 +19,11 @@ tags: [framework, angular, react, vue, branch, tri-framework, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 12（不验证；三端对称）。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 12（不验证；三端对称）。
 
 ## Admin 踩到的症状
 
-[ADMIN-US-227](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（同步工作台内核与三端绑定）与 [ADMIN-US-249](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)（工作分支与分支芯片）要在三端调用建分支、删分支、对比分支并订阅分支列表。平台三端绑定没有这几样，Admin 只能在产品内核里统一封装，再自带三端薄绑定。
+[ADMIN-US-227](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（同步工作台内核与三端绑定）与 [ADMIN-US-249](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)（工作分支与分支芯片）要在三端调用建分支、删分支、对比分支并订阅分支列表。平台三端绑定没有这几样，Admin 只能在产品内核里统一封装，再自带三端薄绑定。
 
 ## 平台交付前 Admin 的做法
 
@@ -67,5 +67,5 @@ tags: [framework, angular, react, vue, branch, tri-framework, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 12
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 12
 - [US-306 工作树与提交操作](../collaboration/US-306-working-tree-commits.md)：三框架工作树交互面

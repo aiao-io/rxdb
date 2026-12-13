@@ -100,7 +100,7 @@
       "path": "./packages/rx-plugin-storage"
     },
     {
-      "path": "./apps/rxdb-devtools-extension"
+      "path": "./apps/rx-devtools-extension"
     },
     {
       "path": "./packages/rx-adapter-sqlite-core"
@@ -175,10 +175,10 @@
       "path": "./packages/rx-adapter-http"
     },
     {
-      "path": "./modules/rxdb-devtools-panel"
+      "path": "./modules/rx-devtools-panel"
     },
     {
-      "path": "./apps/rxdb-devtools-extension-e2e"
+      "path": "./apps/rx-devtools-extension-e2e"
     },
     {
       "path": "./modules/recipes-domain"
@@ -259,7 +259,7 @@
       "path": "./apps/dev-rx-board"
     },
     {
-      "path": "./rxdb-admin-template/apps/react"
+      "path": "./rx-admin-template/apps/react"
     },
     {
       "path": "./packages/rx-i18n"
@@ -295,13 +295,13 @@
       "path": "./apps/dev-rx-p2p"
     },
     {
-      "path": "./rxdb-admin-template/apps/vue"
+      "path": "./rx-admin-template/apps/vue"
     },
     {
-      "path": "./rxdb-admin-template/apps/angular"
+      "path": "./rx-admin-template/apps/angular"
     },
     {
-      "path": "./rxdb-admin-template/packages/collaboration"
+      "path": "./rx-admin-template/packages/collaboration"
     },
     {
       "path": "./aiao-model-design/apps/agent"

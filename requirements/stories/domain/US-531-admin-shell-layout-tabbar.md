@@ -34,7 +34,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - 页签栏：随路由生成页签；点击切换、关闭、固定、拖拽与 Shift+方向键排序、中键关闭、滚轮横向滚动、切换页面时自动滚到当前页签、末尾的「更多页签」菜单（只列出没有完整显示的页签，2026-12-11 取代了原先列出全部页签的访问历史菜单）；右键菜单含关闭 / 刷新 / 固定 / 新窗口 /
   关闭左侧 / 关闭右侧 / 关闭其他 / 关闭全部 / 内容最大化；持久化模式 `off` / `session` / `local`；样式 `chrome` / `plain` / `card` / `brisk`。
 - 刷新当前页重新挂载页面内容；内容最大化隐藏顶栏、侧栏与页脚。
-- Angular / React / Vue 同功能；`rxdb-admin-template/apps/react` 接入并以 `rxdb-admin-template/apps/react-e2e` 完成组合验收。
+- Angular / React / Vue 同功能；`rx-admin-template/apps/react` 接入并以 `rx-admin-template/apps/react-e2e` 完成组合验收。
 
 ### Out of Scope
 
@@ -65,7 +65,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - 页签栏的横向溢出由 [`bindTabbarOverflow`](../../../packages/rx-admin/src/tabs/tabbar-overflow.ts) 统一处理，三端各调用一次：当前页签变了（切换页面、打开新页签）或列表自身尺寸变了（窗口、侧栏、偏好面板、「更多页签」按钮出现）就把当前页签滚到完整可见处，当前页签没变时不动，用户用滚轮滚出的位置不会被拉回；
   同时按页签顺序报告被视口裁掉（部分露出也算）的页签键，三端据此渲染「更多页签」，没有被裁掉的页签时不渲染按钮。「更多页签」与「记录访问历史」偏好无关，后者只决定关闭当前页签时回到哪里。
   点菜单条目时三端还会调用返回句柄的 `reveal(key)`：被点的页签可能正是当前页签（被滚轮滚出了视口），切换页面不会产生任何变化，只能直接把它滚回来。
-- 页签键默认是去掉查询串、哈希与末尾斜杠的路径（每个路径一个页签）。外壳选项 `tabKey`（`AdminShellOptions.tabKey`，传给 `TabsStore` 的 `keyOf`）可以把地址映射成别的键：映射到同一个键的地址共用一个页签，页签记着最近一次访问的地址与标题，点页签回到那里（rxdb-admin-template 的「我的修改」页把历史页签 `/my-changes/history` 并进 `/my-changes`，2026-12-11）；菜单高亮与标题仍按路径前缀匹配，不受它影响。
+- 页签键默认是去掉查询串、哈希与末尾斜杠的路径（每个路径一个页签）。外壳选项 `tabKey`（`AdminShellOptions.tabKey`，传给 `TabsStore` 的 `keyOf`）可以把地址映射成别的键：映射到同一个键的地址共用一个页签，页签记着最近一次访问的地址与标题，点页签回到那里（rx-admin-template 的「我的修改」页把历史页签 `/my-changes/history` 并进 `/my-changes`，2026-12-11）；菜单高亮与标题仍按路径前缀匹配，不受它影响。
 - 「刷新」重新挂载页面内容：React / Vue 用 `key`，Angular 的 `<ng-content>` 无法重建，需要把路由出口放进 `*adminPage` 模板由布局重建实例。
 - 页面进入动画会在短时间内位移内容区；对画布内元素按页面坐标换算点击位置的测试必须先等动画结束。
 
@@ -74,15 +74,15 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - `packages/rx-admin/src/layout/`、`src/tabs/`、`src/shell/` — 布局推导、菜单、瞬时界面状态、页签。
 - `packages/rx-admin/admin.css` — 布局、侧栏图标轨、移动抽屉、页签栏、页脚与动画。
 - `packages/rx-admin-{react,vue,angular}/src/layout/`、`src/tabbar/` — 三端布局、侧栏、顶栏、菜单树、页签栏与右键菜单。
-- `rxdb-admin-template/apps/react/src/app/app.tsx`、`src/app/shell/workbench-menu.tsx` — 工作台的菜单与外壳接入。
-- `rxdb-admin-template/apps/react-e2e/src/admin-shell.spec.ts`、`workbench.spec.ts`、`admin-shell.a11y.spec.ts` — 布局、移动端抽屉、页签与 a11y 验收。
+- `rx-admin-template/apps/react/src/app/app.tsx`、`src/app/shell/workbench-menu.tsx` — 工作台的菜单与外壳接入。
+- `rx-admin-template/apps/react-e2e/src/admin-shell.spec.ts`、`workbench.spec.ts`、`admin-shell.a11y.spec.ts` — 布局、移动端抽屉、页签与 a11y 验收。
 
 ## 验收证据
 
 - 核心单测：[布局推导](../../../packages/rx-admin/src/__tests__/layout/layout-state.spec.ts)、[页签](../../../packages/rx-admin/src/__tests__/tabs/tabs-store.spec.ts)、[页签栏溢出与自动滚动](../../../packages/rx-admin/src/__tests__/tabs/tabbar-overflow.spec.ts)。
 - 三端组件单测：[React 布局](../../../packages/rx-admin-react/src/__tests__/layout.spec.tsx)与[页签栏](../../../packages/rx-admin-react/src/__tests__/tabbar.spec.tsx)，
   [Vue](../../../packages/rx-admin-vue/src/__tests__/layout.spec.ts)，[Angular](../../../packages/rx-admin-angular/src/__tests__/layout.spec.ts)，用例标题一一对应。
-- 真实工作台：[外壳验收](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts)（布局切换、图标轨、页签）、[移动端抽屉](../../../rxdb-admin-template/packages/collaboration/e2e/app/workbench.spec.ts)与 [a11y 走查](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)。
+- 真实工作台：[外壳验收](../../../rx-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts)（布局切换、图标轨、页签）、[移动端抽屉](../../../rx-admin-template/packages/collaboration/e2e/app/workbench.spec.ts)与 [a11y 走查](../../../rx-admin-template/packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)。
 
 ## References
 

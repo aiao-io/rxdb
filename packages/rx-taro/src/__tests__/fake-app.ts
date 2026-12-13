@@ -21,7 +21,7 @@ function writePackage(dir: string, packageJson: object, files: Record<string, st
  * @returns app 根目录
  */
 export function createFakeApp(): string {
-  const appRoot = mkdtempSync(join(tmpdir(), 'rxdb-taro-app-'));
+  const appRoot = mkdtempSync(join(tmpdir(), 'rx-taro-app-'));
   const adapterDir = join(appRoot, 'node_modules/@aiao/rx-adapter-miniprogram');
   writePackage(appRoot, { name: 'fake-app' }, {});
   writePackage(

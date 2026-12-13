@@ -26,7 +26,7 @@ tags: [framework, rx-model, tri-framework, form, validation, accessibility]
 
 源码核对：
 
-- [`Asset` 的实体元数据](../../../rxdb-admin-template/apps/angular/src/app/entities/asset-entities.ts)声明
+- [`Asset` 的实体元数据](../../../rx-admin-template/apps/angular/src/app/entities/asset-entities.ts)声明
   `name` 的 `displayName: '名称'`、`unique: true`、`required: true`，具备生成属性文案的业务信息。
 - [`EntityDetail.#saveErrorMessage`](../../../packages/rx-model-angular/src/entity-detail/entity-detail.ts)、
   [React `saveErrorMessage`](../../../packages/rx-model-react/src/entity-detail/entity-detail.tsx) 和

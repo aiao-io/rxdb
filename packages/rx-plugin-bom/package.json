@@ -1,14 +1,14 @@
 {
   "name": "@aiao/rx-plugin-bom",
   "version": "0.0.26",
-  "description": "BOM (bill of materials) domain entities, write-protocol triggers and decimal quantity contract for Aiao RxDB.",
+  "description": "BOM (bill of materials) domain entities, write-protocol triggers and decimal quantity contract for AiaoRX.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "bom",
     "bill-of-materials",
     "ebom",

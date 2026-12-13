@@ -19,13 +19,13 @@ tags: [collaboration, working-tree, multi-tab, sqlite-wasm, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 4（对应 V3）。V3 在产品加上 Web Locks 互斥与广播后重读之后通过，所以本故事只补证据，不扩成激活分支变更通知。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 4（对应 V3）。V3 在产品加上 Web Locks 互斥与广播后重读之后通过，所以本故事只补证据，不扩成激活分支变更通知。
 
 ## Admin 踩到的症状
 
 - **不加协调时（V3）。** 同一浏览器上下文的两个页面开同一个空间库、停在同一条分支：甲拉取与切换 200 轮，乙持续保存。甲 161 轮报 `database is locked`；乙 41 条写错分支、39 条丢失、329 条被拒。
 - **加上协调之后（V3）。** 327 条保存零例写错分支、零丢失、零拒绝；乙不刷新即读到甲切换后的分支；广播回执往返中位 25 毫秒、最长 104 毫秒。
-- 平台没有这条路径的任何浏览器级用例，Admin 的结论只在自己的验证套件里；[ADMIN-US-227](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-237](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-250](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 都建在它上面。
+- 平台没有这条路径的任何浏览器级用例，Admin 的结论只在自己的验证套件里；[ADMIN-US-227](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-237](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-250](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 都建在它上面。
 
 ## 平台交付前 Admin 的做法
 
@@ -75,5 +75,5 @@ tags: [collaboration, working-tree, multi-tab, sqlite-wasm, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 4；[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V3
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 4；[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md) V3
 - [US-314 可写检出位](US-314-writable-worktrees.md)、[US-241 sqlite-wasm 跨连接写入等待](../adapter/US-241-sqlite-wasm-cross-connection-write-wait.md)

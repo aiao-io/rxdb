@@ -11,7 +11,7 @@
 | `@aiao/rxdb-{model,admin,i18n}` 及其 `-angular/-react/-vue` 绑定 | `@aiao/rx-{model,admin,i18n}` 及其 `-angular/-react/-vue` 绑定 |
 | `@aiao/rxdb-{client-generator,devtools,taro,test}`               | `@aiao/rx-{client-generator,devtools,taro,test}`               |
 
-Admin 模板 `@aiao/rxdb-admin-template-*`、`rxdb-devtools-extension` 和内部模块 `@modules/rxdb-devtools-panel` 沿用各自的包名。`@aiao/rxdb-adapter-desktop` 用户按[桌面适配器拆分](/migration/desktop-split.md)选择 Electron 或 Tauri 包。
+仓库内的私有项目也一并改了名，不发布到 npm：Admin 模板 `@aiao/rxdb-admin-template-*` 改为 `@aiao/rx-admin-template-*`，DevTools 扩展 `rxdb-devtools-extension` 改为 `rx-devtools-extension`，内部模块 `@modules/rxdb-devtools-panel` 改为 `@modules/rx-devtools-panel`。只有克隆仓库、在脚本或 CI 里引用旧项目名与旧目录的用户需要同步改名。`@aiao/rxdb-adapter-desktop` 用户按[桌面适配器拆分](/migration/desktop-split.md)选择 Electron 或 Tauri 包。
 
 ## 迁移步骤
 

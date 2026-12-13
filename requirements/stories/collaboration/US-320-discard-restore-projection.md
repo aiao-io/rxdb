@@ -56,7 +56,7 @@ evidence: ./US-319-evidence.md
 ## 技术笔记
 
 - 本故事跨过的 v1 边界：discard 只回滚逻辑工作树，`restore()` 只写条目与会话行，投影重写只能经 `mergeChanges` / `switchBranch` 两个已登记的原语。跨过这条线的回写登记为受信调用点 #15 / #16，epic-006「受信调用点登记表」、意图枚举与漂移用例随之更新。
-- 首个使用方是 [ADMIN-US-221](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md) 的「放弃草稿」。
+- 首个使用方是 [ADMIN-US-221](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md) 的「放弃草稿」。
 
 ## 实现文件
 

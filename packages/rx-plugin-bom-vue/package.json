@@ -1,14 +1,14 @@
 {
   "name": "@aiao/rx-plugin-bom-vue",
   "version": "0.0.26",
-  "description": "Vue bindings and components for the Aiao RxDB BOM plugin.",
+  "description": "Vue bindings and components for the AiaoRX BOM plugin.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "vue",
     "tree",
     "hierarchy",

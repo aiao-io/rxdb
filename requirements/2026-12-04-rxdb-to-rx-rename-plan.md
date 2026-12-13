@@ -1,16 +1,17 @@
 # rxdb → rx 重命名迁移方案
 
-> 2026-12-04 立项 · 当前分支 `rx-version` · 2026-12-12 复核 · 本地验收与发布切换进行中
+> 2026-12-04 立项 · 当前分支 `rx-version` · 2026-12-13 复核 · 本地验收与发布切换进行中
 >
 > 对外品牌为 AiaoRX，包名、Nx 项目名和域名采用 `rx` 前缀。公开 `Rx*` API 和已落盘数据的兼容要求见 §3。
 
 ## 当前分支执行记录
 
 - `rx-version` 对应 PR #267。包、应用、仓库配置和站点代码的改名已落地。合入 `origin/main` 的 `d66570586c` 后，BOM 四包和下游工作区也使用了新的 `@aiao/rx-plugin-bom*` 包名。
-- 阶段 B/E 交付记录将 `rxdb-admin-template-*`、`rxdb-devtools-extension` 及其 e2e 和 `modules/rxdb-devtools-panel` 列为豁免。`rxdb:*` 能力键、桌面 IPC、SQL 持久化对象、上游 RxDB 引用和历史证据按 §8.6 核查。
+- 2026-12-13 补改名：原列为阶段 B/E 豁免的 `rxdb-admin-template` 产品根（Nx 项目 `rx-admin-template`、`-angular`、`-react`、`-vue`、`-fullstack-e2e`，包名 `@aiao/rx-admin-template-*` 与 `@rx-admin-template/collaboration`）、`apps/rx-devtools-extension`（含 e2e）和 `modules/rx-devtools-panel`（含 tsconfig 别名）已改名，不再豁免。仍保留旧名的是落盘或跨进程的标识符：`rxdb-admin.my-changes.*`、`rxdb-devtools-theme`、`rxdb-admin-schema-version`、`rxdb_caller_grants` 迁移文件名、`rxdb:*` 能力键、桌面 IPC、SQL 持久化对象，以及上游 RxDB 引用和历史证据，按 §8.6 核查。
+- 尚未拍板、仍保留旧名的两类：Angular 选择器与 CSS 类的 `rxdb` 前缀（`rx-angular` 等包的 ESLint 前缀规则也是 `rxdb`，见 §8.1-5），以及 aiao-media、aiao-desktop 产品内部带 `rxdb` 的文件名与局部变量（见 §8.5-26、27）。
 - `v0.0.28` 的系统 schema 和 change codec 为 7 和 1，候选源码为 9 和 1。迁移发布门禁按 Git 标签自己的包目录读取历史常量和协议文件，覆盖从 `@aiao/rxdb` 到 `@aiao/rx` 的桥接。
 - npm registry 的 63 个候选新包都返回 404。`v0.0.28` 中有 46 个旧包对应新包，46 个指定旧版本的元数据均有 tarball shasum。GitHub 的仓库仍为 `aiao-io/rxdb`。新旧站点首页均返回 200，线上迁移页和 301 仍待部署验收。
-- `packages/` 的 69 份包清单里已无 `@aiao/rxdb` 前缀。BOM 打包报告按改名后的产物重生成，五个入口均通过体积预算。仍使用旧名的 Admin 模板和 DevTools 静态资源属于 §2 的应用豁免。
+- `packages/` 的 69 份包清单里已无 `@aiao/rxdb` 前缀。BOM 打包报告按改名后的产物重生成，五个入口均通过体积预算。Admin 模板和 DevTools 的补改名见上一组记录。
 - 本机通过 49 条迁移发布门禁测试、680 条脚本测试和 43 条 Tauri DevTools 原生冒烟。API 面与包组合审计通过。与 `origin/main` 对照的 11 组三框架、33 份公开 API 基线在常量名归一后相同。
 - `website:build` 生成了中英文迁移页。英文 API 快照更新 228 页、新增 292 个文件，含 BOM 四包。`rx-plugin-bom:test` 单独复跑通过 1565 条。React 旧选择器断言修正后复验通过。中英文源码定位以对应 Git 树校验，站点脚本测试通过 108 条。全量门禁仍需完成。
 - Graphify 已重建本地代码图 `graphify-out/graph.json`，含 141,825 个节点和 294,065 条边。本次生成未做社区聚类。
@@ -57,14 +58,14 @@
 
 apps/（nx 项目名与目录）：
 
-| 家族          | 旧                                                                                                                                   | 新                        | 数量 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- | ---- |
-| 演示 app      | `dev-rxdb-*`（angular / board / electron / http / http-server / miniprogram 系 / p2p / react / supabase / tauri / vue，含全部 -e2e） | `dev-rx-*`                | 24   |
-| Admin 模板    | `rxdb-admin-template-*`（三框架 + e2e）                                                                                              | 保留旧名（阶段 B/E 豁免） | 6    |
-| DevTools 扩展 | `rxdb-devtools-extension`（-e2e）                                                                                                    | 保留旧名（阶段 B/E 豁免） | 2    |
-| 不动          | `aiao-vscode`、`aiao-vscode-e2e`                                                                                                     | 仅改内部 imports          | 2    |
+| 家族          | 旧                                                                                                                                   | 新                                            | 数量 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | ---- |
+| 演示 app      | `dev-rxdb-*`（angular / board / electron / http / http-server / miniprogram 系 / p2p / react / supabase / tauri / vue，含全部 -e2e） | `dev-rx-*`                                    | 24   |
+| Admin 模板    | `rxdb-admin-template*`（产品根、三框架、fullstack-e2e）                                                                              | `rx-admin-template*`（2026-12-13 补改名）     | 5    |
+| DevTools 扩展 | `rxdb-devtools-extension`（-e2e）                                                                                                    | `rx-devtools-extension*`（2026-12-13 补改名） | 2    |
+| 不动          | `aiao-vscode`、`aiao-vscode-e2e`                                                                                                     | 仅改内部 imports                              | 2    |
 
-**内部模块豁免**：保留 `modules/rxdb-devtools-panel` 的目录和项目名。
+**内部模块**：`modules/rxdb-devtools-panel` 随扩展改为 `modules/rx-devtools-panel`，项目名和 tsconfig 别名同步为 `rx-devtools-panel`、`@modules/rx-devtools-panel`。
 
 **API 不动**：Rx 前缀的类名、方法、导出保持原样——这是选 rx 的最大收益，否则换成任何其他名字都要面对"产品改名 + 全 API 改名"双重成本。
 
@@ -132,7 +133,7 @@ apps/（nx 项目名与目录）：
 
 ### 阶段 B：apps/ 与 nx 项目名
 
-- 24 个 `dev-rxdb-*` 项目迁至 `dev-rx-*`，同步目录、Nx 项目名、e2e 目标和 imports。8 个 Admin 模板及 DevTools 扩展项目沿用 §2 的豁免。
+- 24 个 `dev-rxdb-*` 项目迁至 `dev-rx-*`，同步目录、Nx 项目名、e2e 目标和 imports。Admin 模板（5 个 Nx 项目）、DevTools 扩展（2 个）和 DevTools 面板模块于 2026-12-13 补改名，见 §2。
 - `aiao-vscode` / `aiao-vscode-e2e` 只改 imports
 - 门禁：`nx affected lint test build`
 
@@ -189,7 +190,7 @@ apps/（nx 项目名与目录）：
 
 - [ ] `pnpm test-all` 全绿（与基线对比，无新增失败）
 - [x] 核对三框架公开 API（tri-framework-check）。11 组与 `origin/main` 对照一致。
-- [ ] 按 §8.6 复核旧名命中。豁免包括迁移文档与旧包映射、公开 API 名、已落盘标识符、运行时协议、§2 的应用与模块和历史证据。
+- [ ] 按 §8.6 复核旧名命中。豁免包括迁移文档与旧包映射、公开 API 名、已落盘标识符、运行时协议和历史证据。
 - [ ] `@aiao/rx` 全系发布成功；`@aiao/rxdb` 全系 deprecated 且提示指向新名；打了 v 标签
 - [ ] 文档站 rx.aiao.io 可访问，旧域名 301
 - [ ] 下游产品（desktop / model-design 等）升级后 e2e 通过

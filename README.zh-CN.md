@@ -162,7 +162,7 @@ aiao/
 | 能力                       | 包族 / 目录                                                            |
 | -------------------------- | ---------------------------------------------------------------------- |
 | Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
-| 核心与框架绑定             | `rxdb`、`rx-{angular,react,vue}`                                       |
+| 核心与框架绑定             | `rx`、`rx-{angular,react,vue}`                                         |
 | 存储与加密                 | `rx-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)    |
 | 实体 UI 与 Headless        | `rx-model`、`rx-model-{angular,react,vue}`                             |
 | 后台外壳                   | `rx-admin`、`rx-admin-{angular,react,vue}`                             |
@@ -242,14 +242,14 @@ pnpm nx serve dev-rx-vue
 | 示例               | 启动方式                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------- |
 | 单人任务看板       | `pnpm nx serve dev-rx-board`                                                              |
-| Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                               |
-| React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                 |
-| Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                   |
+| Angular 后台模板   | `pnpm nx serve rx-admin-template-angular`                                                 |
+| React 后台模板     | `pnpm nx serve rx-admin-template-react`                                                   |
+| Vue 后台模板       | `pnpm nx serve rx-admin-template-vue`                                                     |
 | P2P 会话与文件共享 | `pnpm nx serve dev-rx-p2p`，认证与本地服务配置见[应用说明](apps/dev-rx-p2p/README.md)     |
 | HTTP 同步          | 分别运行 `pnpm nx serve dev-rx-http-server` 与 `pnpm nx serve dev-rx-http`                |
 | Supabase 同步      | `pnpm nx serve dev-rx-supabase`，服务配置见[应用说明](apps/dev-rx-supabase/README.md)     |
 | Electron / Tauri   | `pnpm nx serve dev-rx-electron` / `pnpm nx serve dev-rx-tauri`，宿主要求见对应应用 README |
-| 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                   |
+| 浏览器调试扩展     | `pnpm nx serve rx-devtools-extension`                                                     |
 | 文档站             | `pnpm nx serve website`                                                                   |
 
 ### 提交前检查
@@ -258,9 +258,9 @@ pnpm nx serve dev-rx-vue
 
 ```bash
 # 针对核心包开发；其他项目替换项目名
-pnpm nx test rxdb --watch
-pnpm nx run rxdb:lint
-pnpm nx run rxdb:typecheck
+pnpm nx test rx --watch
+pnpm nx run rx:lint
+pnpm nx run rx:typecheck
 
 # 按受影响项目执行提交前门禁
 pnpm test-all

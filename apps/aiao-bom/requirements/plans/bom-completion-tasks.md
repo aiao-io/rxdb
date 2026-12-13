@@ -23,9 +23,9 @@
 复验命令：
 
 ```bash
-NX_DAEMON=false NX_NO_CLOUD=true pnpm nx test rxdb --skipNxCache --skipRemoteCache --output-style=static
+NX_DAEMON=false NX_NO_CLOUD=true pnpm nx test rx --skipNxCache --skipRemoteCache --output-style=static
 NX_DAEMON=false NX_NO_CLOUD=true pnpm nx test rx-plugin-bom --skipNxCache --skipRemoteCache --output-style=static
-NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t lint typecheck build --projects=rxdb,rx-plugin-bom --parallel=1 --skipRemoteCache --output-style=static
+NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t lint typecheck build --projects=rx,rx-plugin-bom --parallel=1 --skipRemoteCache --output-style=static
 NX_DAEMON=false NX_NO_CLOUD=true pnpm nx run-many -t audit-package-graph audit-api-surface audit-requirements --projects=@aiao/source --parallel=1 --skipRemoteCache --output-style=static
 ```
 

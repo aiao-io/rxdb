@@ -126,9 +126,9 @@ pnpm nx serve dev-rx-vue
 Other useful examples include the [BOM workbench](apps/aiao-bom/README.md), the Admin templates, the Board demo, the P2P demo, the HTTP and Supabase demos, the Electron and Tauri hosts, and the DevTools extension.
 
 ```sh
-pnpm nx serve rxdb-admin-template-angular
-pnpm nx serve rxdb-admin-template-react
-pnpm nx serve rxdb-admin-template-vue
+pnpm nx serve rx-admin-template-angular
+pnpm nx serve rx-admin-template-react
+pnpm nx serve rx-admin-template-vue
 pnpm nx serve website
 ```
 

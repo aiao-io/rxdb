@@ -41,7 +41,7 @@ apps/<app>/
     └── code-scanning/
 ```
 
-多个 Nx 应用共同组成一个产品时，使用产品根目录统一管理产品需求。产品目录位于仓库根，与 `apps/`、`packages/`、`requirements/` 同级，例如 `rxdb-admin-template/`；成员应用放在产品自己的 `apps/` 下：
+多个 Nx 应用共同组成一个产品时，使用产品根目录统一管理产品需求。产品目录位于仓库根，与 `apps/`、`packages/`、`requirements/` 同级，例如 `rx-admin-template/`；成员应用放在产品自己的 `apps/` 下：
 
 ```text
 <product>/
@@ -197,6 +197,6 @@ type:e2e
 
 具体产品的应用需求应位于对应产品根目录的 `requirements/`，由产品自己的需求前缀管理。
 
-[AiaoRX Admin Template](../rxdb-admin-template/README.md) 是多应用产品的落地示例：三端共用 `ADMIN-*` 需求和产品根门禁，应用测试依赖同一产品任务，并对需求副本和 affected 范围进行校验。需求统一验收记录见 [产品迁移验证](../rxdb-admin-template/requirements/plans/product-requirements-verification.md)。
+[AiaoRX Admin Template](../rx-admin-template/README.md) 是多应用产品的落地示例：三端共用 `ADMIN-*` 需求和产品根门禁，应用测试依赖同一产品任务，并对需求副本和 affected 范围进行校验。需求统一验收记录见 [产品迁移验证](../rx-admin-template/requirements/plans/product-requirements-verification.md)。
 
 当前 Aiao Media 的应用需求位于 [`aiao-media/requirements/`](../aiao-media/requirements/)，是本办法的一个应用级实践示例；它的业务状态和验收仍由 `MEDIA-US-*` story 管理。

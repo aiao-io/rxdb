@@ -52,9 +52,9 @@ pnpm nx serve dev-rx-vue
 Other useful targets include the Admin templates, the Board and P2P demos, the HTTP and Supabase examples, the Electron and Tauri hosts, and the documentation site.
 
 ```sh
-pnpm nx serve rxdb-admin-template-angular
-pnpm nx serve rxdb-admin-template-react
-pnpm nx serve rxdb-admin-template-vue
+pnpm nx serve rx-admin-template-angular
+pnpm nx serve rx-admin-template-react
+pnpm nx serve rx-admin-template-vue
 pnpm nx serve website
 ```
 

@@ -47,7 +47,7 @@ export const E2E_GROUPS = [
       'dev-rx-http-e2e',
       'dev-rx-board-e2e',
       'dev-rx-supabase-e2e',
-      'rxdb-devtools-extension-e2e',
+      'rx-devtools-extension-e2e',
       'dev-rx-p2p-e2e'
     ]
   },
@@ -58,7 +58,7 @@ export const E2E_GROUPS = [
   }
 ];
 
-const ADMIN_FULLSTACK_PROJECT = 'rxdb-admin-template-fullstack-e2e';
+const ADMIN_FULLSTACK_PROJECT = 'rx-admin-template-fullstack-e2e';
 const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
 
 const adminFullstackJobs = () =>
@@ -84,7 +84,7 @@ const shortName = project => project.replace(/^dev-rx-/, '').replace(/-e2e$/, ''
 
 /**
  * 组内各短名再剥掉共有的 `xxx-` 前缀：admin 组显示成 `angular, react, vue`，
- * 而不是三遍 `rxdb-admin-template-`。没有共有前缀时原样返回。
+ * 而不是三遍 `rx-admin-template-`。没有共有前缀时原样返回。
  * @param {string[]} names
  * @returns {string[]}
  */

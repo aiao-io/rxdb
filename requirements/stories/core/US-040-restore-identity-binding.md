@@ -73,9 +73,9 @@ tags: [core, backup, identity, sqlite, pglite]
 - AC#1、#5：[`shared-backup-failure.suite.ts`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-failure.suite.ts) 的 `rejects an archive bound to another identity (US-040)`，六个 SQLite 系后端都跑。
 - AC#2～#5：[`shared-backup-roundtrip.suite.ts`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-roundtrip.suite.ts) 的 `identity binding (US-040)`。
 - AC#6：PGlite 的 [`backup-identity.spec.ts`](../../../packages/rx-adapter-pglite/src/__tests__/backup/backup-identity.spec.ts) 覆盖 AC#1～#4；桌面 host 的 [`electron-pglite-restore.spec.ts`](../../../packages/rx-adapter-electron/src/__tests__/backup/electron-pglite-restore.spec.ts) 的 `restoreElectronPGliteDatabase identity binding (US-040)` 覆盖 AC#1、#2。
-- 业务验收：Admin 的 [ADMIN-US-222](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) AC#7，三端 e2e 里同一账号在另一个浏览器恢复成功，别的账号恢复被拒、自己的库不变。
+- 业务验收：Admin 的 [ADMIN-US-222](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) AC#7，三端 e2e 里同一账号在另一个浏览器恢复成功，别的账号恢复被拒、自己的库不变。
 
-复验：`pnpm nx run-many -t test --projects=rxdb,rx-adapter-sqlite-core,rx-adapter-wa-sqlite,rx-adapter-sqlite-wasm,rx-adapter-sqlite,rx-adapter-sqliteai,rx-adapter-pglite,rx-adapter-electron`（SQLite 系后端并行跑时浏览器 worker 用例可能超时，失败的单独复跑）。
+复验：`pnpm nx run-many -t test --projects=rx,rx-adapter-sqlite-core,rx-adapter-wa-sqlite,rx-adapter-sqlite-wasm,rx-adapter-sqlite,rx-adapter-sqliteai,rx-adapter-pglite,rx-adapter-electron`（SQLite 系后端并行跑时浏览器 worker 用例可能超时，失败的单独复跑）。
 
 ## 技术笔记
 
@@ -94,4 +94,4 @@ tags: [core, backup, identity, sqlite, pglite]
 ## References
 
 - [US-035 每个身份一个本地库](US-035-identity-bound-local-database.md)
-- [ADMIN-US-222 本机库按账号隔离](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md)
+- [ADMIN-US-222 本机库按账号隔离](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md)

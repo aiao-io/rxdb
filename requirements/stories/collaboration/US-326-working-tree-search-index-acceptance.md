@@ -19,11 +19,11 @@ tags: [collaboration, working-tree, search, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 6（对应 V8）。V8 通过，本故事登记 Admin 的实测并承接平台层的组合验收；搜索存量回填阻塞连接（缺口 22）按 V8 的回填耗时不立项，依据见下。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 6（对应 V8）。V8 通过，本故事登记 Admin 的实测并承接平台层的组合验收；搜索存量回填阻塞连接（缺口 22）按 V8 的回填耗时不立项，依据见下。
 
 ## 价值待证
 
-Admin 今天踩不到失败：V8 通过，ADMIN-US-247 不因它阻塞。唯一的使用方 [ADMIN-US-247](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)（团队空间搜索与概览）在 Admin 侧本身仍是价值待证。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
+Admin 今天踩不到失败：V8 通过，ADMIN-US-247 不因它阻塞。唯一的使用方 [ADMIN-US-247](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)（团队空间搜索与概览）在 Admin 侧本身仍是价值待证。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
 
 **解锁条件**：ADMIN-US-247 解锁排期，或出现第二个在启用提交能力的库上装搜索的使用方。
 
@@ -36,7 +36,7 @@ sqlite-wasm 主线程 + IndexedDB，1 万条记录的空间库装 `rxDBPluginSea
 - 存量回填 788 毫秒，在连接时完成。缺口 22「搜索存量回填阻塞连接」据此不立项：万条量级的回填在一秒以内，连接等待可以接受；产品在 ADMIN-US-247 AC#6 里写明建立索引期间的提示与安装失败时的出路。
 - 部分实体已建好全文索引时，不装插件打开、写一条、再带插件重开不报错，期间的写入也搜得到。
 
-复验：`pnpm nx run rxdb-admin-template-fullstack-e2e:validation -- e2e/validation/v8-search-activity.spec.ts`（Admin 的验证项目），数据在 Admin 的 `requirements/plans/evidence/sync-workbench-validation/v8-search-activity.json`。
+复验：`pnpm nx run rx-admin-template-fullstack-e2e:validation -- e2e/validation/v8-search-activity.spec.ts`（Admin 的验证项目），数据在 Admin 的 `requirements/plans/evidence/sync-workbench-validation/v8-search-activity.json`。
 
 ## 现状
 
@@ -82,5 +82,5 @@ sqlite-wasm 主线程 + IndexedDB，1 万条记录的空间库装 `rxDBPluginSea
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 6、缺口 22；[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V8
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 6、缺口 22；[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md) V8
 - [US-314 可写检出位](US-314-writable-worktrees.md)：全文检索按表集

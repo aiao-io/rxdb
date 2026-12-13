@@ -48,7 +48,7 @@ owner: jimmy
 - [x] 不切换 active 分支就能只读查看任一分支或可达提交的完整数据（[US-313](../stories/collaboration/US-313-read-only-checkout.md)，场景二）
 - [x] 多个标签页各自检出可写的分支（[US-314](../stories/collaboration/US-314-writable-worktrees.md)）；已交付不等于后台写入场景已立项
 
-Admin 同步工作台暴露的平台缺口（Admin [ADMIN-US-226](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项；标「价值待证」的留在立项池）：
+Admin 同步工作台暴露的平台缺口（Admin [ADMIN-US-226](../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项；标「价值待证」的留在立项池）：
 
 - [x] 切换分支进行中发起的写入不静默丢失、不串到别的分支（[US-323](../stories/collaboration/US-323-switch-branch-writes-never-lost.md)，本轮修复）
 - [ ] 拉取不再切到主干镜像：导入提交到非激活分支，或分支级写保护（[US-332](../stories/collaboration/US-332-import-into-inactive-branch-or-branch-write-guard.md)，立项池）
@@ -1074,8 +1074,8 @@ US-312 提供分支对比与合并覆盖预览，US-313 提供完整只读数据
 
 ### Admin 场景的准入评审
 
-Admin 的 [ADMIN-US-260](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（同一用户用可写检出位并行编辑多个分支）按本 Epic 的准入条件发起评审；
-Admin D-22 把它列为工作树的三项前置之一，另两项由 [ADMIN-US-226](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V10 在浏览器里实测。
+Admin 的 [ADMIN-US-260](../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（同一用户用可写检出位并行编辑多个分支）按本 Epic 的准入条件发起评审；
+Admin D-22 把它列为工作树的三项前置之一，另两项由 [ADMIN-US-226](../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V10 在浏览器里实测。
 
 | 项                                      | 结论         | 依据                                                                                                                                                                                                  |
 | --------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -66,12 +66,12 @@ owner 批准的列表字段配置、排序和分组切片见
 owner 批准的后台外壳（偏好中心、布局与页签栏、快捷键 / 命令面板 / 扩展、顶栏部件 / 锁屏 / 通用设置）见
 [US-530](../stories/domain/US-530-admin-shell-preferences-appearance.md)～
 [US-533](../stories/domain/US-533-admin-shell-widgets-lock-general.md)。它落在新包族 `@aiao/rx-admin`（无头核心）与
-`-react` / `-vue` / `-angular` 三端壳，`rxdb-admin-template/apps/react` 是它的领域测试应用。外壳与路由库无关，
+`-react` / `-vue` / `-angular` 三端壳，`rx-admin-template/apps/react` 是它的领域测试应用。外壳与路由库无关，
 首版 US-526～529 的范围保持各自 story 定义。
 
 ## Admin 同步工作台需要的扩展位
 
-Admin 的同步、空间与分支体验重做（[ADMIN-US-226](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项）在三端 `EntityList` 与 `AdminLayout` 上缺三处扩展位：
+Admin 的同步、空间与分支体验重做（[ADMIN-US-226](../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项）在三端 `EntityList` 与 `AdminLayout` 上缺三处扩展位：
 外部只读入参、撤销开关与行装饰位（[US-542](../stories/domain/US-542-entity-list-external-readonly-undo-row-decoration.md)），顶栏在弹性占位之前的扩展位（[US-543](../stories/domain/US-543-admin-layout-header-leading-slot.md)），
 外壳右侧面板插槽（[US-544](../stories/domain/US-544-admin-shell-right-panel-slot.md)）；2026-12-01 Admin 的 D-26 又提出底部状态栏插槽（[US-545](../stories/domain/US-545-admin-layout-status-bar-slot.md)）。Admin 的 D-25、D-26 之后，US-543、US-544 不再被 Admin 需要（空间切换器取消，分支芯片移到状态栏，同步中心改为页面）。四条都三端对称、不阻塞 Admin：Admin 各有不依赖平台交付的做法（写在各故事里）。
 2026-12-06 的需求评审与 Admin 的 D-29 又提出两处：EntityList 行内操作的键盘入口（[US-546](../stories/domain/US-546-entity-list-row-actions-keyboard.md)，只读成员与审核者只用键盘打不开记录详情，Admin ADMIN-US-238 AC#3 的前置），
@@ -81,8 +81,8 @@ Admin 的同步、空间与分支体验重做（[ADMIN-US-226](../../rxdb-admin-
 
 ## 应用模板孵化
 
-`rxdb-admin-template` 产品由 Angular、React、Vue 三个应用共同组成，在 `rxdb-admin-template` 统一管理需求。应用配置、业务替换、页面扩展与产品验收使用独立的
-[ADMIN 故事与路线图](../../rxdb-admin-template/requirements/README.md)；本 Epic 继续维护可复用平台能力，
+`rx-admin-template` 产品由 Angular、React、Vue 三个应用共同组成，在 `rx-admin-template` 统一管理需求。应用配置、业务替换、页面扩展与产品验收使用独立的
+[ADMIN 故事与路线图](../../rx-admin-template/requirements/README.md)；本 Epic 继续维护可复用平台能力，
 不继承或代替应用故事状态。当前应用批次不实施独立复制或发行，完整应用生成与发布模板仍不在本 Epic 范围内。
 
 ## 价值待证（整个 Epic）

@@ -76,9 +76,9 @@ US-217 已交付的契约（证据见其[阶段 A / B 验收记录](../adapter/U
 **已知限制**：备份归档先在页面内存里拼成 Blob 再交给浏览器下载，库大到超出标签页可用内存时备份会失败。
 引擎的 `backup(sink)` 本身是流式的；工作台首版只提供 Blob 下载，流式写盘与相应浏览器范围需另行验证。
 
-**验收证据位置的后续变化**：本故事的证据指向 Admin 工作台库的备份页与 `rxdb-admin-template/apps/react-e2e/src/backup-restore.spec.ts`（见 References）。
-Admin 的 [ADMIN-US-267](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 步骤二（工作台库下线，备份入口改到它注册的个人空间备份页）
-与 [ADMIN-US-268](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（备份恢复与云端核对）交付后，这些证据的位置会变；
+**验收证据位置的后续变化**：本故事的证据指向 Admin 工作台库的备份页与 `rx-admin-template/apps/react-e2e/src/backup-restore.spec.ts`（见 References）。
+Admin 的 [ADMIN-US-267](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 步骤二（工作台库下线，备份入口改到它注册的个人空间备份页）
+与 [ADMIN-US-268](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（备份恢复与云端核对）交付后，这些证据的位置会变；
 新位置由这两条故事交付时回填到本故事的 References，AC 的含义不变。在那之前 References 里的入口仍是当前证据。
 
 ## 价值待证
@@ -89,8 +89,8 @@ Admin 的 [ADMIN-US-267](../../../rxdb-admin-template/requirements/stories/colla
 
 ## 实现文件
 
-- `rxdb-admin-template/apps/react/` — 备份 / 恢复入口与失败语义接线（随 US-526 的应用壳）
-- `rxdb-admin-template/apps/react-e2e/` — 备份 → 独立环境恢复的端到端用例
+- `rx-admin-template/apps/react/` — 备份 / 恢复入口与失败语义接线（随 US-526 的应用壳）
+- `rx-admin-template/apps/react-e2e/` — 备份 → 独立环境恢复的端到端用例
 
 ## References
 

@@ -2,7 +2,7 @@
 
 **日期**：2026-11-15
 
-**范围**：`@aiao/rxdb-model-{angular,react,vue}`、`@aiao/rxdb-plugin-working-tree-{angular,react,vue}`。
+**范围**：`@aiao/rx-model-{angular,react,vue}`、`@aiao/rx-plugin-working-tree-{angular,react,vue}`。
 
 **检查方式**：逐一读取六个适配包的 `src/index.ts`，比较运行时入口、类型入口和核心包透传；Aiao Media Admin 的 Angular 私有页面不作为公共包对称性缺口。
 
@@ -27,7 +27,7 @@
 
 🟢 **通过**。公共包的共享类型和能力均有三端入口；Angular 的 `Component` 后缀属于 Angular 组件约定，React/Vue 使用组件名或组合式入口，未发现单端缺失。
 
-Aiao Media 的 `apps/admin` 是独立 Angular 产品，因此 `AdminConfigModelComponent`、Admin 配置状态文案和 Supabase client 接线属于应用私有实现，不要求在 React/Vue 产品中复制。公共领域实体仍从 `@aiao-media/domain` 注册，公共 `rxdb-model` 和 working-tree 适配层保持三端对称。
+Aiao Media 的 `apps/admin` 是独立 Angular 产品，因此 `AdminConfigModelComponent`、Admin 配置状态文案和 Supabase client 接线属于应用私有实现，不要求在 React/Vue 产品中复制。公共领域实体仍从 `@aiao-media/domain` 注册，公共 `rx-model` 和 working-tree 适配层保持三端对称。
 
 ## 仍需验证
 

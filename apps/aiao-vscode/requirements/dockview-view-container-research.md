@@ -125,15 +125,15 @@ interface WorkbenchLayout extends SerializedDockview {
 
 ## 现有代码需要改哪里
 
-| 位置                                                                                           | 现状与改动                                                                                                                                                          |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [workbench-layout.ts](../src/workbench/workbench-layout.ts)                                    | `.wb-side` 内的文件、搜索和 Git 视图是固定 DOM；为可独立布局的视图容器提供稳定挂载点                                                                                |
-| [workbench-explorer-view.ts](../src/workbench/workbench-explorer-view.ts)                      | `createExplorerPane()` 只创建折叠区块 DOM；把区块标题适配到 Paneview，正文保留独立实例                                                                              |
-| [mount.ts](../src/workbench/mount.ts)                                                          | `renderFiles()` 调用 `tree.replaceChildren()` 重建区块；改成更新稳定正文，避免重建布局壳；文件树的键盘、拖文件、重命名绑定应随正文迁移                              |
-| [workbench-dockview.ts](../src/workbench/workbench-dockview.ts)                                | `hosts` 目前只有整个 `sidebar` 和固定工具；加入视图注册与迁移。沿用 `program()` 抑制中间移除事件，避免 `onDidRemovePanel` 的异步 `stash()` 把刚移回侧栏的内容又搬走 |
-| 同上：`createGroupActions()`、`toggleTools()`                                                  | `isToolGroup()` 要求组内全部是固定四种工具；混入大纲后会失去底部样式和组按钮。整体开合也只处理四种工具，需要明确容器成员和可移动视图的显隐规则                      |
-| [workbench-layout-state.ts](../src/workbench/workbench-layout-state.ts)                        | 保留侧栏壳只待在左侧的规则，增加已注册视图 ID、嵌套 Paneview 及跨容器唯一性校验；不要把可移动视图当作整个 `sidebar` 过滤掉                                          |
-| [catalog.ts](../src/workbench/catalog.ts)、[rxdb-catalog.ts](../src/workbench/rxdb-catalog.ts) | 当前写入接口只接受 `SerializedDockview`；扩展布局类型与迁移，覆盖普通目录和 RxDB 目录实现                                                                           |
+| 位置                                                                                       | 现状与改动                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [workbench-layout.ts](../src/workbench/workbench-layout.ts)                                | `.wb-side` 内的文件、搜索和 Git 视图是固定 DOM；为可独立布局的视图容器提供稳定挂载点                                                                                |
+| [workbench-explorer-view.ts](../src/workbench/workbench-explorer-view.ts)                  | `createExplorerPane()` 只创建折叠区块 DOM；把区块标题适配到 Paneview，正文保留独立实例                                                                              |
+| [mount.ts](../src/workbench/mount.ts)                                                      | `renderFiles()` 调用 `tree.replaceChildren()` 重建区块；改成更新稳定正文，避免重建布局壳；文件树的键盘、拖文件、重命名绑定应随正文迁移                              |
+| [workbench-dockview.ts](../src/workbench/workbench-dockview.ts)                            | `hosts` 目前只有整个 `sidebar` 和固定工具；加入视图注册与迁移。沿用 `program()` 抑制中间移除事件，避免 `onDidRemovePanel` 的异步 `stash()` 把刚移回侧栏的内容又搬走 |
+| 同上：`createGroupActions()`、`toggleTools()`                                              | `isToolGroup()` 要求组内全部是固定四种工具；混入大纲后会失去底部样式和组按钮。整体开合也只处理四种工具，需要明确容器成员和可移动视图的显隐规则                      |
+| [workbench-layout-state.ts](../src/workbench/workbench-layout-state.ts)                    | 保留侧栏壳只待在左侧的规则，增加已注册视图 ID、嵌套 Paneview 及跨容器唯一性校验；不要把可移动视图当作整个 `sidebar` 过滤掉                                          |
+| [catalog.ts](../src/workbench/catalog.ts)、[rx-catalog.ts](../src/workbench/rx-catalog.ts) | 当前写入接口只接受 `SerializedDockview`；扩展布局类型与迁移，覆盖普通目录和 RxDB 目录实现                                                                           |
 
 这里研究的是承载交互。大纲的数据生成、时间线的数据来源属于独立业务能力；本次验证使用带输入框的内容视图，没有实现这两项业务。
 

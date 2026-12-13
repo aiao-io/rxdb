@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 立项
 
-2026-11-28 owner 定方向：连 Supabase 走平台标准逻辑，平台缺的补成可复用能力。具名使用方是 Admin 团队库：每个「用户 × 团队 × 应用」一个本地库，实体 `SyncType.None`，共享数据只经服务端命令与 PR 合并改变（Admin D-06、协作契约 C06），它的 Supabase 项目里没有 `rxdb_change`。Admin 接入由 [ADMIN-US-224](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 承接。
+2026-11-28 owner 定方向：连 Supabase 走平台标准逻辑，平台缺的补成可复用能力。具名使用方是 Admin 团队库：每个「用户 × 团队 × 应用」一个本地库，实体 `SyncType.None`，共享数据只经服务端命令与 PR 合并改变（Admin D-06、协作契约 C06），它的 Supabase 项目里没有 `rxdb_change`。Admin 接入由 [ADMIN-US-224](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 承接。
 
 ## 现状
 

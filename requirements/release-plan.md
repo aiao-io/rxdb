@@ -27,7 +27,7 @@
 
 源码常量 `RX_SYSTEM_SCHEMA_VERSION`（`packages/rx/src/system/migration.ts`）为 **9**：9 号水位给 `RxDBSync` 补可空列 `remoteBackendId`，
 记下游标所属的远端身份；该常量的 TSDoc 写明 8 尚未发布也照样抬号。下表各处仍写「源码 8」「7→8」，与常量不一致。
-Admin [ADMIN-US-226](../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项时登记，**由平台负责人改正**：
+Admin [ADMIN-US-226](../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项时登记，**由平台负责人改正**：
 下一次迁移发布的跨度、`release.systemSchemaUpgrade` 的注记与发布说明按常量重写，各处一并改。
 
 | 位置                                                                                                         | 现写                 |

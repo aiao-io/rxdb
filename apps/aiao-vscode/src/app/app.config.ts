@@ -7,7 +7,7 @@ import {
   type ApplicationConfig
 } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
-import { setupRxDB } from './rxdb-config';
+import { setupRxDB } from './rx-config';
 
 export const appConfig: ApplicationConfig = {
   providers: [

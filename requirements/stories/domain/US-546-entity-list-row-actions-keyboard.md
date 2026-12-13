@@ -19,7 +19,7 @@ tags: [domain, admin-framework, rx-model, entity-list, accessibility, tri-framew
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 25「EntityList 行内操作的键盘入口」（不验证，评审后追加；三端对称）。来源是 [ADMIN-US-238](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) AC#3 的验收记录，以及 [需求深度评审](../../../rxdb-admin-template/requirements/plans/requirements-review-2026-12-06.md)里「只读详情的键盘入口是实际阻塞，没有进入依赖治理」一节：评审时根需求里没有对应故事，238 的平台能力引用里也没有这一前置。产品已定记为平台缺口、不在产品侧做替代实现。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 25「EntityList 行内操作的键盘入口」（不验证，评审后追加；三端对称）。来源是 [ADMIN-US-238](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) AC#3 的验收记录，以及 [需求深度评审](../../../rx-admin-template/requirements/plans/requirements-review-2026-12-06.md)里「只读详情的键盘入口是实际阻塞，没有进入依赖治理」一节：评审时根需求里没有对应故事，238 的平台能力引用里也没有这一前置。产品已定记为平台缺口、不在产品侧做替代实现。
 
 ## Admin 踩到的症状
 
@@ -86,7 +86,7 @@ ADMIN-US-238 AC#3 的验收记录：只读成员与审核者用键盘走一遍�
 | 9       | 三端既有 `EntityTable` / `EntityList` 组件用例全绿；三端 e2e `entity-model.spec.ts`、`entity-access.spec.ts`、`entity-model-parity.spec.ts`、`entity-list-sort.spec.ts`                                                                                                                     | `pnpm nx e2e dev-rx-{angular,react,vue}-e2e -- src/entity-model.spec.ts src/entity-access.spec.ts src/entity-model-parity.spec.ts src/entity-list-sort.spec.ts --workers=2` |
 | 10      | 三端同名用例块与同一份 e2e 副本（`scripts/audit/e2e-spec-copies.mjs` 登记）；三端 API 基线同步新增同一组导出                                                                                                                                                                                | `pnpm audit:e2e-spec-copies`；`pnpm audit:api-surface`                                                                                                                      |
 
-AC#3、AC#11 由 Admin 的 [space-entities.spec.ts](../../../rxdb-admin-template/packages/collaboration/e2e/shell/space-entities.spec.ts) 覆盖。只读成员与审核者分别用键盘定位已知记录、打开只读详情、关闭并找回同一行的焦点。用例在三端各跑中英文，复验入口为 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- e2e/shell/space-entities.spec.ts --grep '只读成员与审核者只用键盘'`。
+AC#3、AC#11 由 Admin 的 [space-entities.spec.ts](../../../rx-admin-template/packages/collaboration/e2e/shell/space-entities.spec.ts) 覆盖。只读成员与审核者分别用键盘定位已知记录、打开只读详情、关闭并找回同一行的焦点。用例在三端各跑中英文，复验入口为 `pnpm nx run rx-admin-template-fullstack-e2e:e2e -- e2e/shell/space-entities.spec.ts --grep '只读成员与审核者只用键盘'`。
 
 ## 键盘与 DOM 契约
 
@@ -119,8 +119,8 @@ AC#3、AC#11 由 Admin 的 [space-entities.spec.ts](../../../rxdb-admin-template
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 25
-- [ADMIN-US-238 工作台的实体页](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：AC#3
-- [需求深度评审](../../../rxdb-admin-template/requirements/plans/requirements-review-2026-12-06.md)
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 25
+- [ADMIN-US-238 工作台的实体页](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：AC#3
+- [需求深度评审](../../../rx-admin-template/requirements/plans/requirements-review-2026-12-06.md)
 - [US-542 EntityList 外部只读入参、撤销开关与行装饰位](US-542-entity-list-external-readonly-undo-row-decoration.md)
 - [US-029 按作用域的成员写权限](../core/US-029-rbac-owner-role-permission.md)：按行派生与 `_readonly`

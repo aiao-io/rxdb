@@ -19,9 +19,9 @@ tags: [domain, admin-framework, rx-model, entity-detail, write-conflict, tri-fra
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 24「写入前置条件：预期分支与记录基线」在表单一侧的部分（不验证，评审后追加；三端对称）。来源是 Admin 的 [D-29](../../../rxdb-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 1 项与契约 [C13](../../../rxdb-admin-template/requirements/collaboration-contract.md#多标签页写入)「多标签页写入」：同一字段被改成不同的值是冲突，保留输入，并同时给出原值、当前值与我的修改；同一记录的不同字段只在能安全合并时自动合并；不能安全写入时明确拒绝并保留输入；写错分支是写入错误，不经冲突界面补救。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 24「写入前置条件：预期分支与记录基线」在表单一侧的部分（不验证，评审后追加；三端对称）。来源是 Admin 的 [D-29](../../../rx-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 1 项与契约 [C13](../../../rx-admin-template/requirements/collaboration-contract.md#多标签页写入)「多标签页写入」：同一字段被改成不同的值是冲突，保留输入，并同时给出原值、当前值与我的修改；同一记录的不同字段只在能安全合并时自动合并；不能安全写入时明确拒绝并保留输入；写错分支是写入错误，不经冲突界面补救。
 
-依赖 [US-333](../collaboration/US-333-write-preconditions-expected-branch-record-baseline.md) 的错误类型：没有写入前置条件，表单就拿不到「基线已变」与「预期分支不符」这两种可辨识的拒绝，也就没有可呈现的冲突。两者一起是 [ADMIN-US-250](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（本机一致性保护）的发布前置。
+依赖 [US-333](../collaboration/US-333-write-preconditions-expected-branch-record-baseline.md) 的错误类型：没有写入前置条件，表单就拿不到「基线已变」与「预期分支不符」这两种可辨识的拒绝，也就没有可呈现的冲突。两者一起是 [ADMIN-US-250](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（本机一致性保护）的发布前置。
 
 ## Admin 踩到的症状
 
@@ -80,7 +80,7 @@ tags: [domain, admin-framework, rx-model, entity-detail, write-conflict, tri-fra
 - AC#1～AC#9：三端同名同断言的真实组件用例 `rx-model-{react,angular,vue}/src/__tests__/entity-detail/entity-detail.write-conflict.real.spec.*`。库是内存适配器，写入前置条件能力由同目录 `testing/write-precondition-capability.ts` 装上：预期分支是一枚可切换的令牌，记录基线交给能力插件真实的 `assertWorkingTreeWritePreconditions` 判；「另一个标签页」直接改内存表里的那一行。真实后端上的落库核对由 US-333 的六后端一致性套件覆盖。复验：`pnpm nx test rx-model-react`、`pnpm nx test rx-model-angular`、`pnpm nx test rx-model-vue`
 - 判定与词条的无头层（带什么前置条件、拒绝怎么分流、冲突区呈现、选定后带新基线、再次被拒保留选择、分支不符的两种提示）：[`write-conflict.spec.ts`](../../../packages/rx-model/src/__tests__/entity-detail/write-conflict.spec.ts)，`pnpm nx test rx-model`
 - AC#10：判定只有 [`EntityWriteGuard`](../../../packages/rx-model/src/entity-detail/write-conflict.ts) 一份；三端冲突区组件结构、文案与 testid 一致（`entity-write-conflict.tsx`、`entity-write-conflict.ts`、`EntityWriteConflict.vue`），用例名与断言逐条相同。
-- AC#9、AC#11 另见 Admin 的 [multi-tab-preconditions.spec.ts](../../../rxdb-admin-template/packages/collaboration/e2e/shell/multi-tab-preconditions.spec.ts)。三端以中文和英文验证两个标签页的写入。冲突时核对输入保留、焦点、字段名和三个值的标签、保存按钮状态、键盘选择与实际落库值，并用 axe 扫描冲突区。复验命令为 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- e2e/shell/multi-tab-preconditions.spec.ts --grep 'AC#16'`。
+- AC#9、AC#11 另见 Admin 的 [multi-tab-preconditions.spec.ts](../../../rx-admin-template/packages/collaboration/e2e/shell/multi-tab-preconditions.spec.ts)。三端以中文和英文验证两个标签页的写入。冲突时核对输入保留、焦点、字段名和三个值的标签、保存按钮状态、键盘选择与实际落库值，并用 axe 扫描冲突区。复验命令为 `pnpm nx run rx-admin-template-fullstack-e2e:e2e -- e2e/shell/multi-tab-preconditions.spec.ts --grep 'AC#16'`。
 
 ## 技术笔记
 
@@ -104,8 +104,8 @@ tags: [domain, admin-framework, rx-model, entity-detail, write-conflict, tri-fra
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 24
-- [Admin D-29](../../../rxdb-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口)、[契约 C13](../../../rxdb-admin-template/requirements/collaboration-contract.md#c13多标签页写入待确认请求与本机库下线)
-- [ADMIN-US-250 本机一致性保护](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：发布前置
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 24
+- [Admin D-29](../../../rx-admin-template/requirements/decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口)、[契约 C13](../../../rx-admin-template/requirements/collaboration-contract.md#c13多标签页写入待确认请求与本机库下线)
+- [ADMIN-US-250 本机一致性保护](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：发布前置
 - [US-333 写入前置条件](../collaboration/US-333-write-preconditions-expected-branch-record-baseline.md)：错误类型的来源
 - [US-542 EntityList 外部只读入参、撤销开关与行装饰位](US-542-entity-list-external-readonly-undo-row-decoration.md)

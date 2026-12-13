@@ -19,7 +19,7 @@ tags: [domain, admin-framework, admin-shell, layout, tri-framework, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 23（不验证；三端对称，非阻塞）。来源是 Admin 的 [D-26](../../../rxdb-admin-template/requirements/decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 第 4 项（2026-12-01）。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 23（不验证；三端对称，非阻塞）。来源是 Admin 的 [D-26](../../../rx-admin-template/requirements/decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 第 4 项（2026-12-01）。
 
 ## Admin 踩到的症状
 
@@ -27,7 +27,7 @@ Admin 进入工作台后顶栏右侧有约 14 个控件。D-26 把分支芯片�
 
 ## 平台交付前 Admin 的做法
 
-分支芯片与状态标识留在顶栏（[ADMIN-US-227](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-249](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)），不做替代实现；平台交付后改挂状态栏，部件本身不变。
+分支芯片与状态标识留在顶栏（[ADMIN-US-227](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-249](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)），不做替代实现；平台交付后改挂状态栏，部件本身不变。
 
 ## 范围边界
 
@@ -88,10 +88,10 @@ pnpm nx test rx-admin-angular
 
 三端用例在各自 `layout.spec` 的「状态栏」用例组里，标题一一对应（个别框架特有的用例除外）：[React](../../../packages/rx-admin-react/src/__tests__/layout.spec.tsx)、[Vue](../../../packages/rx-admin-vue/src/__tests__/layout.spec.ts)、[Angular](../../../packages/rx-admin-angular/src/__tests__/layout.spec.ts)；核心判定在[布局推导](../../../packages/rx-admin/src/__tests__/layout/layout-state.spec.ts)的「状态栏」用例组与[外壳](../../../packages/rx-admin/src/__tests__/shell/shell.spec.ts)的派生状态。
 
-三端浏览器分别以中文和英文运行 [status-bar.spec.ts](../../../rxdb-admin-template/packages/collaboration/e2e/shell/status-bar.spec.ts)。
+三端浏览器分别以中文和英文运行 [status-bar.spec.ts](../../../rx-admin-template/packages/collaboration/e2e/shell/status-bar.spec.ts)。
 
 ```bash
-pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- e2e/shell/status-bar.spec.ts
+pnpm nx run rx-admin-template-fullstack-e2e:e2e -- e2e/shell/status-bar.spec.ts
 ```
 
 - AC#1：单测覆盖双侧、单侧、空插槽与内容动态装卸。浏览器测量状态栏贴住底边、分支芯片在左、同步状态与上次检查时间在右。

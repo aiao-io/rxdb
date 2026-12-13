@@ -29,9 +29,9 @@ pnpm nx serve dev-rx-vue
 pnpm nx serve dev-rx-board
 
 # 三框架后台模板
-pnpm nx serve rxdb-admin-template-angular
-pnpm nx serve rxdb-admin-template-react
-pnpm nx serve rxdb-admin-template-vue
+pnpm nx serve rx-admin-template-angular
+pnpm nx serve rx-admin-template-react
+pnpm nx serve rx-admin-template-vue
 
 # P2P 会话与文件共享验证
 pnpm nx serve dev-rx-p2p

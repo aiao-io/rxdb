@@ -64,7 +64,7 @@ evidence: ./US-319-evidence.md
 
 - 导入之外的路径不变：本地 `commit()` 的提交 ID 在本地生成、父提交只取当前 HEAD、不伪造远端作者；`BranchMaterializationSource` 的物化只写一个无父的 `branch_baseline`、不带提交历史；远端同步拉下的变化仍以 `remote_sync` 来源进工作树。带提交身份的远端历史只经 `importCommits()` 进入。
 - 受信写意图 `remote_commit_import` 按 epic-006「受信调用点登记表」登记为 #17，意图枚举与漂移用例随之更新。
-- 首个使用方 [ADMIN-US-221](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md) 的服务端提交协议已对齐 `CommitChangeSet` 形状（ADMIN-US-218 切片 C），提交 ID 同为 UUIDv7、指纹同为 SHA-256。
+- 首个使用方 [ADMIN-US-221](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md) 的服务端提交协议已对齐 `CommitChangeSet` 形状（ADMIN-US-218 切片 C），提交 ID 同为 UUIDv7、指纹同为 SHA-256。
 
 ## 实现文件
 
@@ -86,4 +86,4 @@ evidence: ./US-319-evidence.md
 
 - [epic-014](../../epics/epic-014-commit-graph-remote-exchange.md)
 - [epic-006](../../epics/epic-006-working-tree-commits.md)
-- [Admin 协作后端收敛实施计划](../../../rxdb-admin-template/requirements/plans/collaboration-convergence-tasks.md)
+- [Admin 协作后端收敛实施计划](../../../rx-admin-template/requirements/plans/collaboration-convergence-tasks.md)

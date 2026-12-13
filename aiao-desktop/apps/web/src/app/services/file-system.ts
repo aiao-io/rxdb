@@ -60,7 +60,7 @@ import {
 } from '../disk/file-operations';
 import { LOFI_SAMPLE_PATH, upgradeMediaSamples } from '../disk/media-samples';
 import { ProtectedDiskStore } from '../disk/protected-store';
-import { BLOB_DIR, RxdbDiskStore } from '../disk/rxdb-disk-store';
+import { BLOB_DIR, RxdbDiskStore } from '../disk/rx-disk-store';
 import { TAGS_KEY, TagColor, TagsMap, tagsOf as diskTagsOf, migrateTags, parseTagsMap, withTags } from '../disk/tags';
 import { USER_PROFILE } from '../shared/user-profile';
 import { ApplicationCatalog } from './application-catalog';

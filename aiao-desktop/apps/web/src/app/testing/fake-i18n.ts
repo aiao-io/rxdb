@@ -14,7 +14,7 @@ const enCatalog = new I18n({
 /** 纯函数 spec 的英文目录翻译入口（FinderTranslate 等 `t` 参数直接传它）。 */
 export const desktopTestTranslate = (key: string, params?: Record<string, unknown>): string => enCatalog.t(key, params);
 
-/** 单测的假 I18n 运行时：响应式源齐全、翻译与格式化方法都是 spy（对齐 rxdb-i18n-angular 包自己的测试桩写法）。 */
+/** 单测的假 I18n 运行时：响应式源齐全、翻译与格式化方法都是 spy（对齐 rx-i18n-angular 包自己的测试桩写法）。 */
 export function createFakeI18n(locale = 'en'): I18n {
   const locale$ = new BehaviorSubject(locale);
   const fake = {

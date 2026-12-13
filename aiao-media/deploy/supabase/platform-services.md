@@ -24,6 +24,6 @@
 
 首次启用同步仍需确认本机数据范围，原图上传另行确认。草稿、作品信息与旧版公开配置继续兼容；账号会话、设备任务令牌、本机路径和文件句柄不进入同步或备份。
 
-结构化数据继续使用 `rxdb-adapter-supabase`、history 与 sync 插件；原图通过统一平台项目的私有 `aiao-media-images` Storage 上传、下载并校验 SHA-256。每个账号的工作区由 `media_ensure_workspace` 建立，表与私有 Storage 的 RLS 使用 `auth.uid()` 和工作区归属隔离用户。上线前验证两个普通账号之间无法读取、修改或下载对方数据；管理员权限不替代用户数据授权。
+结构化数据继续使用 `rx-adapter-supabase`、history 与 sync 插件；原图通过统一平台项目的私有 `aiao-media-images` Storage 上传、下载并校验 SHA-256。每个账号的工作区由 `media_ensure_workspace` 建立，表与私有 Storage 的 RLS 使用 `auth.uid()` 和工作区归属隔离用户。上线前验证两个普通账号之间无法读取、修改或下载对方数据；管理员权限不替代用户数据授权。
 
 正式验收分别记录迁移、公开配置、模型目录、后台发放、真实账号三画幅、积分流水、刷新续接与精确下载，再验证公众邮件和 Web/Tauri 跨设备原图。本地 fixture、dry-run 和账号字段齐全不替代正式证据。

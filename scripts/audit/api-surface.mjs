@@ -180,7 +180,7 @@ function isTypeOnlyAliasDeclaration(declaration) {
 /**
  * 用 TypeScript 编译器解析入口文件真实可见的导出，返回 `{ name, kind }[]`。
  * kind: 'type' | 'value' | 'both'
- * @param {string} entryFile 入口路径（如 packages/rxdb-core/src/index.ts）
+ * @param {string} entryFile 入口路径（如 packages/rx/src/index.ts）
  * @param {string} srcDir 同包 src/ 目录，用于加载 .d.ts ambient 声明
  */
 export function extractExports(entryFile, srcDir) {

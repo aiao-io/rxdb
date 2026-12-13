@@ -39,7 +39,7 @@ export default defineConfig(({ mode }) => ({
       {
         extends: true,
         test: {
-          name: 'rxdb-model-designer',
+          name: 'rx-model-designer',
           environment: 'happy-dom',
           include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
           exclude: [...configDefaults.exclude, ...INTEGRATION_TESTS],
@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => ({
       {
         extends: true,
         test: {
-          name: 'rxdb-model-designer-integration',
+          name: 'rx-model-designer-integration',
           environment: 'node',
           include: INTEGRATION_TESTS
         }

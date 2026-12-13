@@ -1894,7 +1894,7 @@ importers:
 
   apps/dev-rx-vue-e2e: {}
 
-  apps/rxdb-devtools-extension:
+  apps/rx-devtools-extension:
     dependencies:
       '@aiao/rx-devtools':
         specifier: workspace:*
@@ -1955,7 +1955,7 @@ importers:
         specifier: ^1.2.4
         version: 1.2.4(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  apps/rxdb-devtools-extension-e2e: {}
+  apps/rx-devtools-extension-e2e: {}
 
   benchmarks:
     dependencies:
@@ -3793,7 +3793,7 @@ importers:
         specifier: ^1.3.0
         version: 1.3.0
 
-  rxdb-admin-template/apps/angular:
+  rx-admin-template/apps/angular:
     dependencies:
       '@aiao/rx':
         specifier: workspace:*
@@ -3855,7 +3855,7 @@ importers:
       '@lucide/angular':
         specifier: 1.82.0
         version: 1.82.0(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.2))
-      '@rxdb-admin-template/collaboration':
+      '@rx-admin-template/collaboration':
         specifier: workspace:*
         version: link:../../packages/collaboration
       rxjs:
@@ -3875,7 +3875,7 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  rxdb-admin-template/apps/react:
+  rx-admin-template/apps/react:
     dependencies:
       '@aiao/rx':
         specifier: workspace:*
@@ -3919,7 +3919,7 @@ importers:
       '@aiao/rx-test':
         specifier: workspace:*
         version: link:../../../packages/rx-test
-      '@rxdb-admin-template/collaboration':
+      '@rx-admin-template/collaboration':
         specifier: workspace:*
         version: link:../../packages/collaboration
       lucide-react:
@@ -3939,7 +3939,7 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  rxdb-admin-template/apps/vue:
+  rx-admin-template/apps/vue:
     dependencies:
       '@aiao/rx':
         specifier: workspace:*
@@ -3986,7 +3986,7 @@ importers:
       '@lucide/vue':
         specifier: ^1.82.0
         version: 1.82.0(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
-      '@rxdb-admin-template/collaboration':
+      '@rx-admin-template/collaboration':
         specifier: workspace:*
         version: link:../../packages/collaboration
       rxjs:
@@ -4012,7 +4012,7 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  rxdb-admin-template/packages/collaboration:
+  rx-admin-template/packages/collaboration:
     dependencies:
       '@aiao/rx':
         specifier: workspace:*

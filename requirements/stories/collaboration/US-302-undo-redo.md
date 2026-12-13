@@ -59,7 +59,7 @@ tags: [collaboration, undo]
 
 ## 清空撤销会话在刷新后的效果（Admin 场景）
 
-Admin [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V7（平台缺口 5）在 sqlite-wasm 主线程 + IndexedDB、启用提交能力的库上验证了
+Admin [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V7（平台缺口 5）在 sqlite-wasm 主线程 + IndexedDB、启用提交能力的库上验证了
 [`VersionManager.resetSessionState()`](../../../packages/rx-plugin-history/src/VersionManager.ts) 在刷新之后是否仍然有效。缺口 5 据此不立新故事，结论登记在这里：
 
 - **单个标签页**：导入、存版本、切分支之后各清一次，刷新后在当前分支与编辑所在分支上都没有可撤销的步骤。
@@ -67,7 +67,7 @@ Admin [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collabora
 - **用法结论**：要让某一步之前的历史不可撤销，必须「那一步之后清，并且每次打开库之后也清一次」。只在那一步之后清，在有别的标签页开着时不够。
 - **原因（推断，读源码，与实测一致）**：`resetSessionState()` 调 [`HistoryManager.clearAllUndoHistory()`](../../../packages/rx-plugin-history/src/HistoryManager.ts)，清的是内存里的撤销会话；撤销边界取 `rxdb.firstConnectedAt`，[`RxDBTabsGateway`](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 经 Leader 把它告诉后开的标签页并取最早值，一直开着的标签页让刷新后的标签页拿回更早的边界。
 
-复验：`pnpm nx run rxdb-admin-template-fullstack-e2e:validation -- e2e/validation/v7-undo-boundary.spec.ts`（Admin 的验证项目；数据与结论见 Admin 的[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md)）。
+复验：`pnpm nx run rx-admin-template-fullstack-e2e:validation -- e2e/validation/v7-undo-boundary.spec.ts`（Admin 的验证项目；数据与结论见 Admin 的[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md)）。
 
 ## 实现文件
 

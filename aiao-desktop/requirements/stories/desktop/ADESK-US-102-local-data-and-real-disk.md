@@ -86,7 +86,7 @@ Git 验收对应 `disk-terminal` 组的 `diskState.gitCommandsWork`、`diskState
 
 ## 技术笔记
 
-- 写操作经 [file-system.ts](../../../apps/web/src/app/services/file-system.ts) 的串行队列进入 [rxdb-disk-store.ts](../../../apps/web/src/app/disk/rxdb-disk-store.ts)：先写文件体、再写行，行写失败就删掉刚写的文件体。界面读的那棵树由 `DesktopFile` 的活查询组装，谁改了文件行，Finder、桌面与 Dock 都跟着变。
+- 写操作经 [file-system.ts](../../../apps/web/src/app/services/file-system.ts) 的串行队列进入 [rx-disk-store.ts](../../../apps/web/src/app/disk/rx-disk-store.ts)：先写文件体、再写行，行写失败就删掉刚写的文件体。界面读的那棵树由 `DesktopFile` 的活查询组装，谁改了文件行，Finder、桌面与 Dock 都跟着变。
 - 种子内容在 [disk-seed.ts](../../../apps/web/src/app/disk/disk-seed.ts) 与 [seed-text.ts](../../../apps/web/src/app/disk/seed-text.ts)；图片由 [photo-encoder.ts](../../../apps/web/src/app/services/photo-encoder.ts) 把 Finder 缩略图用的同一套插画渲染成 PNG / JPEG。
 - 终端：[virtual-machine.ts](../../../apps/web/src/app/vm/virtual-machine.ts) 管理共用的虚拟机，[disk-vm-sync.ts](../../../apps/web/src/app/vm/disk-vm-sync.ts) 负责双向同步，[shell-patch.ts](../../../apps/web/src/app/vm/shell-patch.ts) 与 [coreutils.ts](../../../apps/web/src/app/vm/coreutils.ts) 是 shell 补丁与补充命令。
 - 桌面账号的显示名与短用户名定义在 [user-profile.ts](../../../apps/web/src/app/shared/user-profile.ts)。短用户名决定磁盘主目录与终端环境；旧库改名由 `upgrade-legacy` 组的 `upgradeLegacy.legacyHomeRenamed` 验收，复制文件或清空浏览器存储不是升级步骤。

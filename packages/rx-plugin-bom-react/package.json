@@ -1,14 +1,14 @@
 {
   "name": "@aiao/rx-plugin-bom-react",
   "version": "0.0.26",
-  "description": "React bindings and components for the Aiao RxDB BOM plugin.",
+  "description": "React bindings and components for the AiaoRX BOM plugin.",
   "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
     "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
-    "rxdb",
+    "rx",
     "react",
     "tree",
     "hierarchy",

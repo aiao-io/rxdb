@@ -85,7 +85,7 @@ import { createBootstrapScript } from '@aiao/rx-admin';
 createBootstrapScript({ storageKey: 'aiao.workbench.preferences' });
 ```
 
-建议在应用单测里断言 `index.html` 含有这段脚本，防止存储键或逻辑漂移（`rxdb-admin-template/apps/react` 的 `workbench-shell.spec.ts` 是现成写法）。
+建议在应用单测里断言 `index.html` 含有这段脚本，防止存储键或逻辑漂移（`rx-admin-template/apps/react` 的 `workbench-shell.spec.ts` 是现成写法）。
 
 ## 主题
 

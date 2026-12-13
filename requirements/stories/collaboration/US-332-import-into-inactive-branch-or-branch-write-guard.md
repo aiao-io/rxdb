@@ -19,7 +19,7 @@ tags: [collaboration, working-tree, branch, import, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 1「导入提交到非激活分支或分支级写保护」（对应验证 V2、V4）中不阻塞 Admin 的那一半。阻塞的那一半（切换进行中的写入不丢）由 [US-323](US-323-switch-branch-writes-never-lost.md) 在本轮修复；本故事产品负责人未排进本轮。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 1「导入提交到非激活分支或分支级写保护」（对应验证 V2、V4）中不阻塞 Admin 的那一半。阻塞的那一半（切换进行中的写入不丢）由 [US-323](US-323-switch-branch-writes-never-lost.md) 在本轮修复；本故事产品负责人未排进本轮。
 
 ## Admin 踩到的症状
 
@@ -73,5 +73,5 @@ tags: [collaboration, working-tree, branch, import, admin]
 
 ## References
 
-- [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 1、V2、V4
+- [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 1、V2、V4
 - [US-323 切换分支进行中发起的写入不静默丢失](US-323-switch-branch-writes-never-lost.md)、[US-319 导入远端提交](US-319-remote-commit-import.md)

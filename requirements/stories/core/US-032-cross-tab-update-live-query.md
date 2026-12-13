@@ -91,7 +91,7 @@ tags: [core, reactive-query, cross-tab, bug]
 
 ## 验收入口
 
-- 核心 `merge_update.spec.ts` 覆盖缺失属性、查询条件及同批补丁合并；通过 `pnpm nx test rxdb --coverage` 复验，核心覆盖率门槛为 90%。
+- 核心 `merge_update.spec.ts` 覆盖缺失属性、查询条件及同批补丁合并；通过 `pnpm nx test rx --coverage` 复验，核心覆盖率门槛为 90%。
 - wa-sqlite 的 `live-query-cross-connection.spec.ts` 覆盖真实双连接与「只改条件不读的列不重数」；
   primeCache 变体持续持有残缺实体，验证残缺缓存分支。
 - 树插件的 `merge_tree_update.browser.spec.ts` 覆盖树查询补丁接线；graph、history、sqlite-core、wa-sqlite 与 PGlite 的任务验证共享查询路径兼容性。

@@ -19,13 +19,13 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 8「可写检出位在 Admin 场景的准入评审与存储组合证据」（对应 V10）。准入评审的结论记在 [epic-006](../../epics/epic-006-working-tree-commits.md#admin-场景的准入评审)；存储组合证据的失败立为本故事，并从 [US-314](../collaboration/US-314-writable-worktrees.md) 链接过来。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 8「可写检出位在 Admin 场景的准入评审与存储组合证据」（对应 V10）。准入评审的结论记在 [epic-006](../../epics/epic-006-working-tree-commits.md#admin-场景的准入评审)；存储组合证据的失败立为本故事，并从 [US-314](../collaboration/US-314-writable-worktrees.md) 链接过来。
 
 ## Admin 踩到的症状
 
 - **主检出位 + 可写检出位（V10）。** 同一浏览器上下文的两个页面，一个挂主检出位、一个挂可写检出位，各自写入、存版本、切分支，主检出位同时拉取：成功的写入都留在各自的分支上、互不改动，但两条连接争同一个库文件的写锁，主检出位 20 轮里 10 轮、可写检出位 20 轮里 17 轮以 `database is locked` 失败（失败语句含触发器建表与激活版本号的 `UPDATE`）。
 - **两个标签页共用主检出位、不加协调（V3）。** 甲 161 轮报 `database is locked`。
-- **受阻的产品故事。** [ADMIN-US-260](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（工作树并行编辑）本轮不交付并标 Blocked，产品负责人已确认；共用主检出位的多标签页靠 [ADMIN-US-250](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 的跨标签页锁把写入串行起来才避开。
+- **受阻的产品故事。** [ADMIN-US-260](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（工作树并行编辑）本轮不交付并标 Blocked，产品负责人已确认；共用主检出位的多标签页靠 [ADMIN-US-250](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 的跨标签页锁把写入串行起来才避开。
 
 ## 平台交付前 Admin 的做法
 
@@ -70,7 +70,7 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收入口为 `pnpm nx run rxdb-admin-template-fullstack-e2e:validation --args='e2e/validation/v10-worktree.spec.ts'` 与 `pnpm nx test rx-adapter-sqlite-wasm`。
+验收入口为 `pnpm nx run rx-admin-template-fullstack-e2e:validation --args='e2e/validation/v10-worktree.spec.ts'` 与 `pnpm nx test rx-adapter-sqlite-wasm`。
 
 - AC#1、AC#2 覆盖两个页面分别挂主检出位与可写检出位、以及两个页面共用主检出位。两类同时写入各跑 20 轮，分支与业务行按预期保存。
 - AC#3 在一页开启写事务并写入关联数据，另一页请求在等待结束后收到 `lock_timeout`。释放后检查业务数据、工作树条目和变更日志仅包含持锁方的修改，重试能写入。
@@ -84,9 +84,9 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 - `packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts` — 主线程 IndexedDB 的锁等待配置和类型化错误
 - `packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — 事务序幕重试
-- `rxdb-admin-template/packages/collaboration/e2e/validation/v10-worktree.spec.ts` — 两页并发与超时的浏览器验证
+- `rx-admin-template/packages/collaboration/e2e/validation/v10-worktree.spec.ts` — 两页并发与超时的浏览器验证
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 8；[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V3、V10
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 8；[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md) V3、V10
 - [US-314 可写检出位](../collaboration/US-314-writable-worktrees.md)、[US-325 多标签页共用主检出位的浏览器级证据](../collaboration/US-325-multi-tab-main-checkout-browser-evidence.md)

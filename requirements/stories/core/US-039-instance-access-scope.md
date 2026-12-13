@@ -29,12 +29,12 @@ INVEST 检查清单:
 
 ## 立项
 
-[US-029](US-029-rbac-owner-role-permission.md) 把「全局作用域（不随行变化的固定作用域）」放在范围外，写明「出现具名使用方时追加」。2026-11-28 具名使用方出现：Admin 团队库。owner 同日定方向，Admin 连 Supabase 走平台标准逻辑，平台缺的补成可复用能力；Admin 接入由 [ADMIN-US-224](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 承接。
+[US-029](US-029-rbac-owner-role-permission.md) 把「全局作用域（不随行变化的固定作用域）」放在范围外，写明「出现具名使用方时追加」。2026-11-28 具名使用方出现：Admin 团队库。owner 同日定方向，Admin 连 Supabase 走平台标准逻辑，平台缺的补成可复用能力；Admin 接入由 [ADMIN-US-224](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 承接。
 
 ## 现状
 
 1. **作用域只能来自行属性。** US-029 的声明要求 `access.scope.property` 指向实体上已声明、`string` / `uuid`、不可空的普通属性，行的作用域键 = `prefix` + 属性值；不满足在配置期报错，引擎不自动补列。
-2. **Admin 团队库整库属于一个团队。** 团队库按 [`teamDatabaseName()`](../../../rxdb-admin-template/packages/collaboration/src/client/team-database.ts) 的「用户 × 团队 × 应用」分库，实体是应用业务实体的克隆（资产分类、资产、维护记录），没有团队列；给它们加列会进入协作的 schema 清单与三端默认表格。
+2. **Admin 团队库整库属于一个团队。** 团队库按 [`teamDatabaseName()`](../../../rx-admin-template/packages/collaboration/src/client/team-database.ts) 的「用户 × 团队 × 应用」分库，实体是应用业务实体的克隆（资产分类、资产、维护记录），没有团队列；给它们加列会进入协作的 schema 清单与三端默认表格。
 3. **于是 Admin 手写了权限显隐。** 团队任务编辑用的三端 `EntityList` 只收命名空间、实体名与未保存回调，资产实体没有声明 `permissions` / `access`，每一行都可编辑；真正的拦截是「打开任务要求是作者且有 `edit`」与服务端上传时的校验，协作界面另按内存里的成员列表判 `hasPermission()`（旧的 `workspace-view.ts`，已随共享工作台改版下线），离线没有可用的权限记录。
 
 ## 范围边界
@@ -78,7 +78,7 @@ INVEST 检查清单:
 - AC#7：US-029 的契约用例不改断言、全部通过：核心 `entity-access-enforcement.spec.ts`、`entity-access-declaration.spec.ts`（读出的作用域多了 `kind: 'property'`，断言随之补上这一键），PGlite 与六个 SQLite 系后端的「规则形式的写权限（US-029）」。
 - AC#8：同一组库级作用域契约用例在 PGlite（[`entity-access-rules.spec.ts`](../../../packages/rx-adapter-pglite/src/__tests__/entity-access-rules.spec.ts) 文末）与 SQLite 系共享套件（[`shared-entity-access-rules.suite.ts`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-entity-access-rules.suite.ts) 的「库级作用域的写权限（US-039）」）上通过：wa-sqlite、sqlite-wasm、sqlite（Node）、sqliteai、electron、tauri（Rust 宿主）。断言库里的行原样、没有新的变更日志；PGlite 另有重排。
 
-复验：`pnpm nx run rxdb:test -- src/__tests__/entity/entity-database-scope.spec.ts`；`pnpm nx run rx-model:test`；`pnpm nx run rx-model-{react,angular,vue}:test -- src/__tests__/entity-list/entity-list.real.spec.*`（Angular / Vue 是 `.ts`，React 是 `.tsx`）；`pnpm nx run rx-adapter-pglite:test -- src/__tests__/entity-access-rules.spec.ts`；各 SQLite 系后端 `pnpm nx run rx-adapter-<后端>:test -- src/__tests__/setup.spec.ts -t "US-029|US-039"`，tauri 为 `pnpm nx run rx-adapter-tauri:test-conformance -- conformance/setup.spec.ts -t "US-029|US-039"`；Supabase 一侧 `pnpm nx run rx-adapter-supabase:test-identity-grants-only-stack`。
+复验：`pnpm nx run rx:test -- src/__tests__/entity/entity-database-scope.spec.ts`；`pnpm nx run rx-model:test`；`pnpm nx run rx-model-{react,angular,vue}:test -- src/__tests__/entity-list/entity-list.real.spec.*`（Angular / Vue 是 `.ts`，React 是 `.tsx`）；`pnpm nx run rx-adapter-pglite:test -- src/__tests__/entity-access-rules.spec.ts`；各 SQLite 系后端 `pnpm nx run rx-adapter-<后端>:test -- src/__tests__/setup.spec.ts -t "US-029|US-039"`，tauri 为 `pnpm nx run rx-adapter-tauri:test-conformance -- conformance/setup.spec.ts -t "US-029|US-039"`；Supabase 一侧 `pnpm nx run rx-adapter-supabase:test-identity-grants-only-stack`。
 
 ## 技术笔记
 
@@ -88,7 +88,7 @@ INVEST 检查清单:
 - 落地的键名：实例 `RxDBOptions.access: { scope: 'team:<teamId>' }`，实体 `access: { scope: 'database' }`，读出时 `getEntityAccessScope()` 按 `kind` 区分（`property` / `database`，公开面上是 `EntityPropertyAccessScope` / `EntityDatabaseAccessScope`）。改成联合是故意的：读作用域的每一处都得处理两种写法，编译不过就漏不掉（CHANGELOG Breaking）。作用域键经 `rxdb.grants.databaseScope` 交给写入口的判定（`GrantSnapshotSource.databaseScope`）与界面派生（`EntityCapabilityContext.databaseScope`）。
 - 实例那一侧的校验：`EntityManager.init()` 把 `rx.config` 作为 `validateEntityMetadataSet()` 的第五个参数传进去；不传（只校验装饰器声明）时不判实例。
 - 仍只支持本地主端：库级作用域不读前像，本可以放开 remote-only 与 QueryCache，但没有使用方，按 US-029 的限制保留。
-- AC#5 为什么落在组件层：dev-rxdb 三端应用的实体来自 `@aiao/rx-test` 的共享清单，几十个测试实例都注册它；往里加一个取库级作用域的实体，这些实例都得给 `access.scope`，否则 `init()` 报错。三端的真实组件用例覆盖了同一组可见行为；第一个真实使用方 Admin 团队库（ADMIN-US-224）在三端应用里跑 e2e：2026-11-29 已在只装 Admin 产品迁移的一次性 Supabase 栈上通过，作用域键是真实的团队应用（`team:<团队>:app:<应用>`，来自产品迁移的 `rxdb_caller_grants()`），三端 `EntityList` 按团队库的快照显隐，授权未知时写入口全关、离线重开沿用快照（见 ADMIN-US-224 的验收证据）。
+- AC#5 为什么落在组件层：dev-rx 三端应用的实体来自 `@aiao/rx-test` 的共享清单，几十个测试实例都注册它；往里加一个取库级作用域的实体，这些实例都得给 `access.scope`，否则 `init()` 报错。三端的真实组件用例覆盖了同一组可见行为；第一个真实使用方 Admin 团队库（ADMIN-US-224）在三端应用里跑 e2e：2026-11-29 已在只装 Admin 产品迁移的一次性 Supabase 栈上通过，作用域键是真实的团队应用（`team:<团队>:app:<应用>`，来自产品迁移的 `rxdb_caller_grants()`），三端 `EntityList` 按团队库的快照显隐，授权未知时写入口全关、离线重开沿用快照（见 ADMIN-US-224 的验收证据）。
 
 ## 实现文件
 

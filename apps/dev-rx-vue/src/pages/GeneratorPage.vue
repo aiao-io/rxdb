@@ -53,7 +53,7 @@ function download() {
   const bytes = new Uint8Array(zipped.length);
   bytes.set(zipped);
   const blob = new Blob([bytes.buffer], { type: 'application/zip' });
-  downloadFile('rxdb-client.zip', blob);
+  downloadFile('rx-client.zip', blob);
 }
 </script>
 

@@ -158,13 +158,13 @@ test('未构建工作区包时仍能加载应用 Vite 配置并生成首屏主�
   const { loadConfigFromFile } = await import('vite');
   const workspaceRoot = resolve(import.meta.dirname, '..');
   const rootDir = mkdtempSync(join(tmpdir(), 'check-workspace-vite-'));
-  const appDir = join(rootDir, 'rxdb-admin-template', 'apps', 'react');
+  const appDir = join(rootDir, 'rx-admin-template', 'apps', 'react');
   const adminDir = join(appDir, 'node_modules', '@aiao', 'rx-admin');
   const files = [
-    'rxdb-admin-template/apps/react/vite.config.mts',
-    'rxdb-admin-template/apps/react/app-html-plugin.ts',
-    'rxdb-admin-template/apps/react/src/app/app-config.ts',
-    'rxdb-admin-template/apps/react/app.config.json',
+    'rx-admin-template/apps/react/vite.config.mts',
+    'rx-admin-template/apps/react/app-html-plugin.ts',
+    'rx-admin-template/apps/react/src/app/app-config.ts',
+    'rx-admin-template/apps/react/app.config.json',
     'packages/rx-admin/src/bootstrap.ts'
   ];
 

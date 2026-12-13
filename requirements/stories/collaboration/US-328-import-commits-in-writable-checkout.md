@@ -19,11 +19,11 @@ tags: [collaboration, working-tree, worktree, import, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 9「可写检出位内导出上传的验证与导入提交」（对应 V10）。导出上传一半已由 V10 验证：可写检出位里 `exportCommits()` 导出的版本经 Admin 命令入口上传，服务端接受，不立项。本故事只立导入一半。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 9「可写检出位内导出上传的验证与导入提交」（对应 V10）。导出上传一半已由 V10 验证：可写检出位里 `exportCommits()` 导出的版本经 Admin 命令入口上传，服务端接受，不立项。本故事只立导入一半。
 
 ## 价值待证
 
-唯一的使用方 [ADMIN-US-260](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（工作树并行编辑）本轮不交付：V10 不通过，产品负责人已确认，入口不出现。Admin 原设计按「回主工作树拉取」，今天没有用户踩到这条路径。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
+唯一的使用方 [ADMIN-US-260](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（工作树并行编辑）本轮不交付：V10 不通过，产品负责人已确认，入口不出现。Admin 原设计按「回主工作树拉取」，今天没有用户踩到这条路径。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
 
 **解锁条件**：ADMIN-US-260 重新排期（前置为 [US-241](../adapter/US-241-sqlite-wasm-cross-connection-write-wait.md) 交付与 epic-006 的 Admin 场景准入评审通过），且产品仍要在工作树里拉取。
 
@@ -73,5 +73,5 @@ tags: [collaboration, working-tree, worktree, import, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 9；[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V10
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 9；[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md) V10
 - [US-319 导入远端提交](US-319-remote-commit-import.md)、[US-314 可写检出位](US-314-writable-worktrees.md)

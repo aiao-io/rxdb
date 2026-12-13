@@ -19,11 +19,11 @@ tags: [adapter, storage, device-data, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 18（不验证，非阻塞）。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 18（不验证，非阻塞）。
 
 ## Admin 踩到的症状
 
-[ADMIN-US-234](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-234-device-only-content-protection.md) 的「此设备上的数据」要列出各空间副本的占用，平台没有按库读取占用的入口，用户分不出哪个空间占得多、移除哪个能腾出空间。
+[ADMIN-US-234](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-234-device-only-content-protection.md) 的「此设备上的数据」要列出各空间副本的占用，平台没有按库读取占用的入口，用户分不出哪个空间占得多、移除哪个能腾出空间。
 
 ## 平台交付前 Admin 的做法
 
@@ -69,5 +69,5 @@ tags: [adapter, storage, device-data, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 18
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 18
 - [US-042 从此设备移除此账户数据](../core/US-042-remove-account-data-from-device.md)

@@ -2,7 +2,7 @@
 
 - 评审日期：2026-11-15
 - 状态：Proposed
-- 范围：认证、注册、图片 Storage、后台管理、后台 RxDB 同步、`rxdb-model`、分支与提交同步、生成任务队列
+- 范围：认证、注册、图片 Storage、后台管理、后台 RxDB 同步、`rx-model`、分支与提交同步、生成任务队列
 - 评审目标：减少 Cloudflare 业务代理层，保留必要的特权和长任务边界
 
 ## 评审结论
@@ -15,7 +15,7 @@
 | 4    | 后台直接调用 Supabase                | ✅ 有条件可行                | 业务表、受保护 view、普通 RPC 直接调用 Supabase；Auth Admin API、封禁/解禁用户、`service_role`/secret 操作必须经过 Edge Function。                        |
 | 5    | 队列使用 Supabase PGMQ               | ✅ 技术可行，⚠️ 暂不直接替换 | 立即做 PoC。PGMQ 适合作为任务调度层，但不能替代任务状态、结果存储、幂等和长任务消费者。当前 Durable Object 继续保留，PoC 通过后再决定切换。               |
 | 6    | 后台服务也使用 RxDB 同步             | ✅ 可行，建议采用            | 后台 Node 服务运行本地 RxDB，通过 `@aiao/rx-adapter-supabase` 和 `@aiao/rx-plugin-sync` 与 Supabase 双向同步；同步身份使用普通 JWT，不使用 service role。 |
-| 7.1  | 使用 `rxdb-model` 做后台显示和编辑   | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rxdb-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                  |
+| 7.1  | 使用 `rx-model` 做后台显示和编辑     | ✅ 可行，建议采用            | Admin 领域实体统一接入 `rx-model`，让列表、详情、表单、校验、撤销和本地编辑都走 RxDB。                                                                    |
 | 7.2  | 使用 RxDB 分支和提交逻辑同步配置变更 | ✅ 可行，⚠️ 需要领域投影     | 业务变更和分支元数据已有同步能力；完整 `Commit`/`CommitChangeSet` 图不能直接依赖普通同步，需要新增领域级 commit projection 和后台应用协议。               |
 
 最终建议是：**Supabase 负责 Auth、业务数据、RLS、Storage、普通 RPC 和未来的 PGMQ；RxDB 负责前端与后台的本地数据模型、离线读写、同步、分支和提交；Edge Function 只承载 Auth Admin、封禁用户以及所有 service role/secret 操作；Cloudflare/Node 只保留长任务、provider secret 和任务消费者边界。**
@@ -330,7 +330,7 @@ PGMQ 适合以下触发条件：
 
 ```text
 Admin Angular
-  └── rxdb-model
+  └── rx-model
         └── Admin RxDB
               ├── local adapter: PGlite / SQLite
               ├── history
@@ -396,7 +396,7 @@ Backend RxDB service
 
 这样可以让后台服务与前端共享业务模型和同步协议，同时避免把 RxDB 内部实现细节暴露成公共数据库契约。
 
-## 7.1 使用 `rxdb-model` 做后台显示和编辑
+## 7.1 使用 `rx-model` 做后台显示和编辑
 
 **结论：✅ 采用。Admin 的领域编辑不再维护一套手写表单状态机。**
 
@@ -432,7 +432,7 @@ Angular 侧已有 `EntityListComponent`、`EntityDetailComponent`、`EntityFormC
 - revision/CAS 字段；
 - `createdBy`、`updatedBy`、时间戳；
 - 分支上下文字段或可解析的 `branchId`；
-- `rxdb-model` 可识别的字段描述、关系和校验。
+- `rx-model` 可识别的字段描述、关系和校验。
 
 ### Admin 目标调用链
 
@@ -457,7 +457,7 @@ EntityList / EntityTable
 
 边界：
 
-- `rxdb-model` 负责显示、编辑和交互，不负责绕过 Supabase 权限；
+- `rx-model` 负责显示、编辑和交互，不负责绕过 Supabase 权限；
 - 业务写入仍受本地 schema、同步协议、RLS、RPC 和审计约束；
 - Auth 用户列表、封禁、Auth Admin API 继续由 Edge Function 提供专用动作；
 - 不能为了让表单好用而把 service role key 或管理密钥放入 Admin bundle。
@@ -478,7 +478,7 @@ EntityList / EntityTable
 
 ```text
 Admin RxDB 本地编辑
-  └── rxdb-model
+  └── rx-model
         └── RxDB entity save/update
               └── working-tree 捕获
                     └── db.workingTree.commit(message)
@@ -486,7 +486,7 @@ Admin RxDB 本地编辑
                           ├── 生成 MediaConfigCommit 投影
                           └── 生成 MediaConfigCommitChange 投影
                                   ↓
-                         rxdb-plugin-sync 推送
+                         rx-plugin-sync 推送
                                   ↓
                          Supabase 业务表 / commit projection 表
                                   ↓
@@ -607,7 +607,7 @@ CommitSyncAdapter
 | 普通业务写入  | Worker 参数校验后调用 RPC          | 浏览器 JWT + `auth.uid()` RPC             | 业务路径短，审计集中        | 不能再信任客户端 actor                    |
 | 前端本地数据  | 前端 RxDB                          | 前端 RxDB + Supabase sync                 | 保持 local-first            | 需要统一实体 schema                       |
 | 后台服务数据  | 手写 API/缓存状态                  | 后台 Node RxDB + Supabase sync            | 前后端共享模型和同步协议    | 后台进程需要本地库、游标和身份            |
-| Admin UI      | 手写 signals、模板和请求状态       | `rxdb-model` + RxDB repository            | 显示、编辑、撤销、提交统一  | 需要领域实体和组件迁移                    |
+| Admin UI      | 手写 signals、模板和请求状态       | `rx-model` + RxDB repository              | 显示、编辑、撤销、提交统一  | 需要领域实体和组件迁移                    |
 | 配置变更      | 业务 API 写配置                    | branch + working-tree + commit projection | 配置和变更记录一起同步      | 需要 projection、fingerprint 和 apply RPC |
 | 生成任务      | Durable Object SQLite + alarm + R2 | 初期保留；未来可 PGMQ + Node consumer     | 当前任务协议稳定            | PGMQ PoC、消费者、幂等和监控              |
 | secret 边界   | Worker/Node                        | Edge Function/Worker/Node                 | 边界更清晰                  | 多运行时部署治理                          |
@@ -625,7 +625,7 @@ flowchart LR
   EF --> AA[Auth Admin API]
   EF --> PRIV[封禁 / service role / 特权 RPC]
 
-  U --> AR[Admin RxDB + rxdb-model]
+  U --> AR[Admin RxDB + rx-model]
   AR <--> SYNC[RxDB Sync]
   SYNC <--> DB
   SYNC <--> RT[Supabase Realtime]
@@ -654,7 +654,7 @@ flowchart LR
 - Admin 普通业务表和普通 RPC 直接调用 Supabase；
 - Auth Admin API、封禁/解禁、secret/service role 操作只能在 Edge Function；
 - 前端和后台服务都运行 RxDB 同步，不各自维护一套 CRUD 状态机；
-- `rxdb-model` 负责后台配置显示和编辑；
+- `rx-model` 负责后台配置显示和编辑；
 - working-tree、分支和提交投影负责配置变更的可追踪同步；
 - 当前生成任务继续由 Durable Object + R2 承担；
 - PGMQ 作为未来任务调度层，通过 PoC 后再切换；
@@ -688,12 +688,12 @@ flowchart LR
 5. Admin 改为直接调用 Auth、PostgREST/RPC 和 Edge Function；
 6. Worker `/api/admin/*` 灰度后删除。
 
-### 阶段四：建立后台 RxDB 同步节点和 `rxdb-model` Admin
+### 阶段四：建立后台 RxDB 同步节点和 `rx-model` Admin
 
 1. 先定义共享领域实体和 Supabase 表 schema；
 2. 为业务实体补齐 RLS、revision/CAS、创建者、更新者和 workspace 字段；
 3. Admin 接入 RxDB Supabase sync 和 working-tree；
-4. Admin 配置页迁移到 `rxdb-model-angular`；
+4. Admin 配置页迁移到 `rx-model-angular`；
 5. Node 后台服务接入本地 RxDB、同步、分支和 Realtime；
 6. 用同一套实体读写和冲突规则验证前端、后台和离线场景。
 
@@ -729,14 +729,14 @@ PoC 必须与当前 Durable Object 并行，不能先删除现有实现。至少
 - **第 4 点：直接采纳，但必须分层。** 业务表和普通 RPC 直连 Supabase；Auth Admin API、封禁/解禁和 service role 操作全部经过 Edge Function。
 - **第 5 点：立即研究，分阶段采用。** PGMQ 可以成为统一任务调度层，但当前不能作为 Durable Object 的无条件替代。
 - **第 6 点：直接采纳。** 后台服务必须使用 RxDB 同步，使用普通 JWT 和 RLS；特权操作调用 Edge Function。
-- **第 7.1 点：直接采纳。** `rxdb-model` 作为 Admin 配置显示和编辑层，避免手写第二套状态系统。
+- **第 7.1 点：直接采纳。** `rx-model` 作为 Admin 配置显示和编辑层，避免手写第二套状态系统。
 - **第 7.2 点：采纳领域级投影。** 使用 RxDB 分支、working-tree 和 commit 生成可同步的配置提交记录；完整内部 commit graph 另行设计，不直接暴露系统表。
 
-架构研究已经转成可验收用户故事，并在 2026-11-15 进入实施：普通业务直连、特权 Edge Function、后台 RxDB、`rxdb-model` 配置入口、领域级 commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 已有代码与包级测试证据；真实 Supabase、Realtime、Playwright、双区域和生产切换仍待验收：
+架构研究已经转成可验收用户故事，并在 2026-11-15 进入实施：普通业务直连、特权 Edge Function、后台 RxDB、`rx-model` 配置入口、领域级 commit projection、原子 apply/回滚 RPC 和 PGMQ PoC 已有代码与包级测试证据；真实 Supabase、Realtime、Playwright、双区域和生产切换仍待验收：
 
 - [MEDIA-US-208 Supabase 后台直连与特权 Edge Function 边界](../stories/account/MEDIA-US-208-supabase-admin-boundary.md)
 - [MEDIA-US-306 后台服务 RxDB 双向同步](../stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)
-- [MEDIA-US-307 `rxdb-model` 驱动后台配置编辑](../stories/local-first/MEDIA-US-307-admin-rxdb-model.md)
+- [MEDIA-US-307 `rx-model` 驱动后台配置编辑](../stories/local-first/MEDIA-US-307-admin-rxdb-model.md)
 - [MEDIA-US-308 配置分支提交与后台应用同步](../stories/local-first/MEDIA-US-308-config-branch-commit-sync.md)
 - [MEDIA-US-110 PGMQ 生成任务队列 PoC](../stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md)
 

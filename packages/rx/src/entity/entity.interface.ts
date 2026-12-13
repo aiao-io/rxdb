@@ -142,7 +142,7 @@ export type EntityData = Record<string, unknown>;
  * 实体基础类型
  *
  * 表示"继承自 {@link EntityBase} 的所有实体类"的公共形状；
- * 主要给 {@link rxdb-adapter} 内部的工厂在拿不到具体实体类、又必须构造
+ * 主要给 {@link rx-adapter} 内部的工厂在拿不到具体实体类、又必须构造
  * `IRepository` 时使用。绝大多数业务代码应直接用 {@link EntityType}。
  */
 export type EntityBaseType = IEntityStaticType & (new (...args: never[]) => IEntity);

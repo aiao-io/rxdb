@@ -18,7 +18,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-taro',
+          bundleName: 'rx-taro',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -48,7 +48,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-taro',
+    name: 'rx-taro',
     watch: false,
     globals: true,
     environment: 'node',

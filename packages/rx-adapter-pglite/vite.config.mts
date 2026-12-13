@@ -94,7 +94,7 @@ export default defineConfig(() => {
     },
     plugins: [
       {
-        name: 'rxdb-test-legacy-decorators',
+        name: 'rx-test-legacy-decorators',
         enforce: 'pre',
         async transform(code, id) {
           if (!id.startsWith(rxdbTestRoot) || !id.endsWith('.ts')) return;

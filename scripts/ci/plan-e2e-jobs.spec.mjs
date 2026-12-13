@@ -165,7 +165,7 @@ test('CLI 拒绝不是 true/false 的 --desktop —— 打错字不能静默跳�
 });
 
 test('管理台全栈为三端中英文各排齐分片，其他 E2E 保持独立', () => {
-  const fullstack = 'rxdb-admin-template-fullstack-e2e';
+  const fullstack = 'rx-admin-template-fullstack-e2e';
   const { include } = plan([fullstack, 'solo-e2e']);
   const jobs = include.filter(job => job.projects === fullstack);
   assert.equal(jobs.length, 18);

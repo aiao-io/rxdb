@@ -19,11 +19,11 @@ tags: [collaboration, worktree, multi-tab, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 21（不验证，非阻塞）。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 21（不验证，非阻塞）。
 
 ## 价值待证
 
-唯一的使用方 [ADMIN-US-260](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（工作树并行编辑）本轮不交付（V10 不通过，产品负责人已确认），今天没有用户踩到。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
+唯一的使用方 [ADMIN-US-260](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（工作树并行编辑）本轮不交付（V10 不通过，产品负责人已确认），今天没有用户踩到。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
 
 **解锁条件**：ADMIN-US-260 重新排期（前置为 [US-241](../adapter/US-241-sqlite-wasm-cross-connection-write-wait.md) 交付与 epic-006 的 Admin 场景准入评审通过）。
 
@@ -68,5 +68,5 @@ tags: [collaboration, worktree, multi-tab, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 21
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 21
 - [US-314 可写检出位](US-314-writable-worktrees.md)：Web Lock 控制认领，别人持有时报 `in_use`

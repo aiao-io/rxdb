@@ -30,7 +30,7 @@ import type { GitHubService } from '../workbench/git/github/github-service.js';
 import { createGitHubService } from '../workbench/git/github/github-service.js';
 import { loadMonacoEditor } from '../workbench/monaco-loader.js';
 import { mountWorkbench, type WorkbenchHandle } from '../workbench/mount.js';
-import { createRxDBWorkbenchCatalog } from '../workbench/rxdb-catalog.js';
+import { createRxDBWorkbenchCatalog } from '../workbench/rx-catalog.js';
 import { ORBIT_CLIENT } from './orbit-embedding';
 
 const CATALOG_TIMEOUT_MS = 10000;

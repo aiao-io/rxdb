@@ -22,7 +22,7 @@ US-217 AC#1～#10 与 US-218 AC#3～#10 逐条关闭，两条故事由 In Progre
 
 ## 2026-12-06 冻结 `15ad5e31d` 的产品门禁（未通过）
 
-固定 Web `main-KGZ43KY7.js` 的 652 个文件及 Aiao Code 构建，串行 `aiao-desktop:verify` 退出 **1**（92 分 12 秒，73 项执行任务中 30 项命中本机缓存）。主冒烟 **76/80**：游戏及三组音频失败，夹具、初始工作区与 Aiao Code 文件组通过。网关浏览器 **9/10**：回环工作树采集至 DOM 的 30 次保守 P95 为 **807 ms**，超过 500 ms；回显恢复 **3/4**、工作台宿主页 **4/5**，两路 Pull 断言均收到 `Fetched origin` 而非 `Pulled`，未确定根因。产物在产品门禁前后字节一致。113 个项目的[串行 affected](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)退出 **1**：`rxdb-plugin-replay:coverage` 两项超过 30 秒，315 个任务未运行（含桌面 E2E）；不把后续定向对照算作本轮通过。[冻结候选回执](evidence/2026-12-06/frozen-15ad5e31d-product-gate.json)。
+固定 Web `main-KGZ43KY7.js` 的 652 个文件及 Aiao Code 构建，串行 `aiao-desktop:verify` 退出 **1**（92 分 12 秒，73 项执行任务中 30 项命中本机缓存）。主冒烟 **76/80**：游戏及三组音频失败，夹具、初始工作区与 Aiao Code 文件组通过。网关浏览器 **9/10**：回环工作树采集至 DOM 的 30 次保守 P95 为 **807 ms**，超过 500 ms；回显恢复 **3/4**、工作台宿主页 **4/5**，两路 Pull 断言均收到 `Fetched origin` 而非 `Pulled`，未确定根因。产物在产品门禁前后字节一致。113 个项目的[串行 affected](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)退出 **1**：`rx-plugin-replay:coverage` 两项超过 30 秒，315 个任务未运行（含桌面 E2E）；不把后续定向对照算作本轮通过。[冻结候选回执](evidence/2026-12-06/frozen-15ad5e31d-product-gate.json)。
 
 ## 2026-12-06 冻结产物完整摘要与同机回显复验
 
@@ -46,11 +46,11 @@ US-217 AC#1～#10 与 US-218 AC#3～#10 逐条关闭，两条故事由 In Progre
 
 固定同一 `5a414d373`，对同一冻结 Web 复跑完整 Chromium、虚拟音频及真实游戏：**79/80**、全部单次、零页面错误，退出 **1**（24 分 15 秒）。原四个失败组本轮均通过；唯一失败是备份组 10 秒内没有收到浏览器文件选择器事件，无法从原日志区分是哪次打开，不能认定产品根因。工具源码与 652 个产物文件前后一致；不把两份报告的通过项拼成全绿。[修后完整回执](evidence/2026-12-06/frozen-web-complete-chromium-after-focus-fix.json)。
 
-冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
+冻结 `15ad5e31d` 的 `rx-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
 
 ## 2026-12-06 Tauri 适配器恢复真实类型门禁
 
-串行产品门禁暴露 `rxdb-adapter-tauri:typecheck` 只打印禁用提示并退出 0，一致性套件的 `noEmit` 使整个包没有进入 TypeScript 编译。移除此覆盖后，统一使用仓库声明输出策略，测试配置的输出仍留在 `out-tsc/conformance`。同一个临时类型错误在旧门禁退出 0、修后被 `TS2322` 拒绝；移除探针后实际编译通过，`nx sync:check` 通过。未修改正式宿主和测试运行方式，也未把旧聚合算作已执行类型检查。[正反回执](evidence/2026-12-06/tauri-adapter-conformance-typecheck-gate.json)。
+串行产品门禁暴露 `rx-adapter-tauri:typecheck` 只打印禁用提示并退出 0，一致性套件的 `noEmit` 使整个包没有进入 TypeScript 编译。移除此覆盖后，统一使用仓库声明输出策略，测试配置的输出仍留在 `out-tsc/conformance`。同一个临时类型错误在旧门禁退出 0、修后被 `TS2322` 拒绝；移除探针后实际编译通过，`nx sync:check` 通过。未修改正式宿主和测试运行方式，也未把旧聚合算作已执行类型检查。[正反回执](evidence/2026-12-06/tauri-adapter-conformance-typecheck-gate.json)。
 
 ## 2026-12-06 同产物 Pull 回显复验
 

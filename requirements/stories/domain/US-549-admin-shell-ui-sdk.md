@@ -67,7 +67,7 @@ tags: [domain, admin-framework, rx-admin, ui-sdk, menu, dialog, drawer, command,
 - AC#4、AC#5：三端 `palette-lock.spec.*`。
 - AC#6：三端 `preferences-drawer.spec.*`。
 - AC#7：`pnpm nx run-many -t lint typecheck build --projects=rx-admin,rx-admin-react,rx-admin-angular,rx-admin-vue --parallel=1`。
-- AC#8：还没有证据。外壳在 OTP 登录与协作命令服务之后，本次只起了前端，过不了登录页；happy-dom 也证明不了菜单打开时的初始焦点、弹层定位、抽屉动画与锁屏遮罩的实际外观。`rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts`、`shell/preferences-dock.spec.ts` 已按新 DOM 改写（移动端抽屉改看 `role=dialog`），但没有跑过。
+- AC#8：还没有证据。外壳在 OTP 登录与协作命令服务之后，本次只起了前端，过不了登录页；happy-dom 也证明不了菜单打开时的初始焦点、弹层定位、抽屉动画与锁屏遮罩的实际外观。`rx-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts`、`shell/preferences-dock.spec.ts` 已按新 DOM 改写（移动端抽屉改看 `role=dialog`），但没有跑过。
 
 ## 技术笔记
 

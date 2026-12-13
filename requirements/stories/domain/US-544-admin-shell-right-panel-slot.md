@@ -19,11 +19,11 @@ tags: [domain, admin-framework, admin-shell, layout, tri-framework, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 17（不验证；三端对称，非阻塞）。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 17（不验证；三端对称，非阻塞）。
 
 ## Admin 踩到的症状
 
-[ADMIN-US-231](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-231-sync-center.md) 的同步中心宽屏时要占右侧一栏，三端 `AdminLayout` 没有右侧面板插槽，外壳级没有它的位置。
+[ADMIN-US-231](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-231-sync-center.md) 的同步中心宽屏时要占右侧一栏，三端 `AdminLayout` 没有右侧面板插槽，外壳级没有它的位置。
 
 ## 平台交付前 Admin 的做法
 
@@ -65,5 +65,5 @@ React [`AdminLayoutProps`](../../../packages/rx-admin-react/src/layout/admin-lay
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 17
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 17
 - [US-530 后台外壳偏好中心](US-530-admin-shell-preferences-appearance.md)、[US-531 后台外壳布局](US-531-admin-shell-layout-tabbar.md)

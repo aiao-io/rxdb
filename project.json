@@ -180,9 +180,9 @@
         "{workspaceRoot}/modules/demo-i18n/*.ts",
         "{workspaceRoot}/packages/rx-admin/src/i18n/**/*",
         "{workspaceRoot}/packages/rx-model/src/messages.ts",
-        "{workspaceRoot}/apps/rxdb-admin-template-*/src/app/i18n/**/*",
+        "{workspaceRoot}/rx-admin-template/apps/*/src/app/i18n/**/*",
         "{workspaceRoot}/benchmarks/src/i18n/messages.ts",
-        "{workspaceRoot}/modules/rxdb-devtools-panel/src/i18n/messages.ts",
+        "{workspaceRoot}/modules/rx-devtools-panel/src/i18n/messages.ts",
         "{workspaceRoot}/packages/rx-plugin-board/src/i18n/messages.ts"
       ],
       "options": {

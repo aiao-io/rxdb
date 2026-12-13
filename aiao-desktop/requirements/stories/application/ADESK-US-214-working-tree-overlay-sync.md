@@ -82,7 +82,7 @@ capabilities: []
 
 - overlay 的文档粒度是「仓库 + 路径」，本地 RxDB 持有 overlay 集合；网关通过快照、版本增量与回执协议提供远程状态；桌面侧存进既有本地 SQLite（`DesktopFile` 之外的新集合，不进入 Finder 的虚拟磁盘投影）。
 - 远程端捕获以 git 为真相源：未提交变更由 `git status --porcelain=v2` + `git hash-object` + `git rev-parse HEAD:<path>` 得出，不依赖文件系统事件；即时反馈可辅以会话转录中的文件写入事件，但 overlay 行的最终内容一律以工作树字节为准。协议第一期冻结「仓库 + 路径 + 版本 + 全内容」（增量 diff 二期再议）。
-- **内容字节不进文档与变更日志**：本 fork 的变更日志 append-only、无 purge/compaction API，内容进日志就无法兑现「提交后清理」。元数据走同步，内容经外置载荷通道按需传输（`rxdb-plugin-p2p` 的 files 协议形态：manifest + 字节区间拉取）。
+- **内容字节不进文档与变更日志**：本 fork 的变更日志 append-only、无 purge/compaction API，内容进日志就无法兑现「提交后清理」。元数据走同步，内容经外置载荷通道按需传输（`rx-plugin-p2p` 的 files 协议形态：manifest + 字节区间拉取）。
 - 提交检测以 HEAD/索引变化为准：每轮心跳对每行 overlay 比对「新 HEAD 树中该路径 blob oid == overlay 内容 oid」，相等即判已提交；blob-oid 判定对 rebase/amend 稳健。清理是软删 + 定期清扫；删除同步先推后删，避免 LWW 下先删后推的复活时序。**任一端提交只推进本端 HEAD**，跨端以 git pull/push 交接；本地端清理心跳由桌面运行、远程端由网关运行。跨端复活抑制：清理时记录「已清理路径 + 内容 oid」，远程 HEAD 未前进且工作树字节未变时不重新捕获该路径。
 - 仓库身份：`repoId` 按规范化 origin URL + 分支派生；远程工作树与本地 GitHub 工作台条目 / Aiao Code 项目的配对走同一身份。无 GitHub 远端的远程仓库拒收同步并提示（Q9 拍板，2026-12-03）。Aiao Code 的 github: 虚拟仓库会话（[US-406](../../../../apps/aiao-vscode/requirements/stories/US-406-github-remote-repositories.md)，提交直写 GitHub API、不推进远程机器 HEAD）不在本故事的清理判定范围内，回显目标会话资格见 [US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)。
 - 远程捕获范围受网关第二道闸约束（[ADESK-US-213](ADESK-US-213-remote-coding-client.md) AC#8 的目录白名单与敏感路径黑名单）：越界路径不捕获、不写入。

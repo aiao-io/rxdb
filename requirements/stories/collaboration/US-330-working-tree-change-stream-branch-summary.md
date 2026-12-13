@@ -19,12 +19,12 @@ tags: [collaboration, working-tree, branch, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 11（不验证；计数重算耗时由 ADMIN-US-227 自测）。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 11（不验证；计数重算耗时由 ADMIN-US-227 自测）。
 
 ## Admin 踩到的症状
 
-- 工作树状态只在命令之后更新，[ADMIN-US-227](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 的内核要在每次本机写入与命令之后重读状态，[ADMIN-US-231](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-231-sync-center.md) 按实体聚合的未推送条数并入同一次重算。
-- 没有全部分支的汇总：仅在此设备的分支名称与各分支的未推送数只存在 Admin 自己的本机记录（`localStorage`）里。只清掉了记录、库还在时，[ADMIN-US-249](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) 只能把带修改的当前分支原地找回，其他分支上只在库里的修改不再列出（Admin 计划「风险」一节）。[ADMIN-US-253](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-253-branch-management.md) 的分支列表同样依赖这份记录。
+- 工作树状态只在命令之后更新，[ADMIN-US-227](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 的内核要在每次本机写入与命令之后重读状态，[ADMIN-US-231](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-231-sync-center.md) 按实体聚合的未推送条数并入同一次重算。
+- 没有全部分支的汇总：仅在此设备的分支名称与各分支的未推送数只存在 Admin 自己的本机记录（`localStorage`）里。只清掉了记录、库还在时，[ADMIN-US-249](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) 只能把带修改的当前分支原地找回，其他分支上只在库里的修改不再列出（Admin 计划「风险」一节）。[ADMIN-US-253](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-253-branch-management.md) 的分支列表同样依赖这份记录。
 
 ## 平台交付前 Admin 的做法
 
@@ -74,5 +74,5 @@ tags: [collaboration, working-tree, branch, admin]
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 11
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 11
 - [US-106 三端绑定包装分支命令](../framework/US-106-tri-framework-branch-hooks.md)

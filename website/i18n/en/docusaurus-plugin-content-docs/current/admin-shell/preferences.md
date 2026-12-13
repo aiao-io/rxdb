@@ -85,7 +85,7 @@ import { createBootstrapScript } from '@aiao/rx-admin';
 createBootstrapScript({ storageKey: 'aiao.workbench.preferences' });
 ```
 
-Assert in your app's unit tests that `index.html` contains this script, to prevent storage-key or logic drift (`workbench-shell.spec.ts` in `apps/rxdb-admin-template-react` is a ready-made example).
+Assert in your app's unit tests that `index.html` contains this script, to prevent storage-key or logic drift (`workbench-shell.spec.ts` in `apps/rx-admin-template-react` is a ready-made example).
 
 ## Themes
 

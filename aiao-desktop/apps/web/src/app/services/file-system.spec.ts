@@ -13,7 +13,7 @@ import { DESKTOP, DISK_ROOTS, DiskPath, HOME, TRASH } from '../disk/disk-path';
 import { DiskError } from '../disk/disk-store';
 import { SEED_VERSION } from '../disk/disk-volume';
 import { infoPlist, parseInfoPlist } from '../disk/formats/plist';
-import { RxdbDiskStore } from '../disk/rxdb-disk-store';
+import { RxdbDiskStore } from '../disk/rx-disk-store';
 import { configureServices } from '../testing/angular';
 import { stubLocks } from '../testing/browser';
 import {

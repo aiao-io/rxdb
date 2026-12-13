@@ -53,8 +53,8 @@
 
 ## 多应用产品接线示例
 
-[AiaoRX Admin Template 产品](../../rxdb-admin-template/README.md) 把三端应用与三个 E2E 放入产品 `rxdb-admin-template/apps/`，共用产品 `requirements/` 和 `scripts/`。成员保留现有 Nx 项目名，产品内不嵌套第二个 Nx workspace。
+[AiaoRX Admin Template 产品](../../rx-admin-template/README.md) 把三端应用与三个 E2E 放入产品 `rx-admin-template/apps/`，共用产品 `requirements/` 和 `scripts/`。成员保留现有 Nx 项目名，产品内不嵌套第二个 Nx workspace。
 
 产品治理项目提供 `requirements-check` 和 `requirements-test`。成员应用通过显式项目依赖加入产品影响范围，同名目标依赖产品任务，应用 `test` 再依赖这些入口。一次任务图内共享实际门禁执行；需求变更应能通过 `nx affected` 找到全部成员及对应 E2E。
 
-迁移时保留原故事编号、状态和历史证据，更新根入口、成员应用 README、源码/测试链接及当前门禁命令。加入拒绝子应用需求副本的负例，防止需求再次分散。实际验证见 [产品迁移验收](../../rxdb-admin-template/requirements/plans/product-requirements-verification.md)。
+迁移时保留原故事编号、状态和历史证据，更新根入口、成员应用 README、源码/测试链接及当前门禁命令。加入拒绝子应用需求副本的负例，防止需求再次分散。实际验证见 [产品迁移验收](../../rx-admin-template/requirements/plans/product-requirements-verification.md)。

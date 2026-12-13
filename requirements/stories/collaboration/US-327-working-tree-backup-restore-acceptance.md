@@ -19,11 +19,11 @@ tags: [collaboration, working-tree, backup, restore, admin]
 
 ## 立项
 
-[ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 7（对应 V9 与 ADMIN-US-268 的五项补充观测）。V9 通过，本故事登记 Admin 的实测并承接平台层的组合验收。
+[ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口 7（对应 V9 与 ADMIN-US-268 的五项补充观测）。V9 通过，本故事登记 Admin 的实测并承接平台层的组合验收。
 
 ## 价值待证
 
-Admin 今天踩不到失败：V9 通过，ADMIN-US-268 不因它阻塞。唯一的使用方 [ADMIN-US-268](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（备份恢复与云端核对）在 Admin 侧本身仍是价值待证，所在阶段 8 需产品负责人单独确认。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
+Admin 今天踩不到失败：V9 通过，ADMIN-US-268 不因它阻塞。唯一的使用方 [ADMIN-US-268](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（备份恢复与云端核对）在 Admin 侧本身仍是价值待证，所在阶段 8 需产品负责人单独确认。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
 
 **解锁条件**：ADMIN-US-268 解锁排期，或出现第二个要备份版本库的使用方。Admin 的 D-29（2026-12-06）之后 ADMIN-US-268 收窄为导出与云端重建、不做文件恢复，Admin 不再是使用方，本故事只等第二个使用方。
 
@@ -38,7 +38,7 @@ sqlite-wasm 主线程 + IndexedDB，三条分支（已存版本与未存修改�
 - 补充观测四：恢复出的库再次打开时 `enableIfEmpty()` 返回 `already_enabled`，分支不变。
 - 补充观测五：300 条记录的归档 403800 字节，导出前后 JS 堆读数无变化（Chromium 只给粗粒度读数）。
 
-复验：`pnpm nx run rxdb-admin-template-fullstack-e2e:validation -- e2e/validation/v9-backup-restore.spec.ts`（Admin 的验证项目），数据在 Admin 的 `requirements/plans/evidence/sync-workbench-validation/v9-backup-restore.json`。
+复验：`pnpm nx run rx-admin-template-fullstack-e2e:validation -- e2e/validation/v9-backup-restore.spec.ts`（Admin 的验证项目），数据在 Admin 的 `requirements/plans/evidence/sync-workbench-validation/v9-backup-restore.json`。
 
 ## 现状
 
@@ -88,5 +88,5 @@ sqlite-wasm 主线程 + IndexedDB，三条分支（已存版本与未存修改�
 
 ## References
 
-- [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 7；[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V9
+- [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)：缺口 7；[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md) V9
 - [US-217 本地数据库一致性备份与恢复](../adapter/US-217-local-database-backup-restore.md)、[US-040 恢复归档时核对身份绑定](../core/US-040-restore-identity-binding.md)

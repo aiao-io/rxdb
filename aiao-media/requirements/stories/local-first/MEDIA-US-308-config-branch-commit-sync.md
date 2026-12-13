@@ -99,5 +99,5 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 - [架构评审](../../plans/supabase-first-architecture-review-20261115.md#72-rxdb-分支提交和后台同步)
 - [MEDIA-US-306 后台服务 RxDB 双向同步](MEDIA-US-306-backend-rxdb-sync.md)
-- [MEDIA-US-307 rxdb-model 驱动后台配置编辑](MEDIA-US-307-admin-rxdb-model.md)
+- [MEDIA-US-307 rx-model 驱动后台配置编辑](MEDIA-US-307-admin-rxdb-model.md)
 - [需求约定](../../CONVENTIONS.md)

@@ -170,11 +170,11 @@ TDD：新增四项原字节回归在旧实现下全部失败，复现 200/409 �
 
 - 原始四任务并发运行出现 worker/构建资源失败，按仓库规则改为单个 Nx 任务、最多两个 Vitest worker 串行复验；目标集合、默认基线与缓存策略继续读取当前 `package.json#test-all`，未删减检查或排除项目。该结果不替原始四并发配置作通过结论。
 - 首次串行运行停在 `@aiao-media/product:lint`：`eslint .` 扫描了 Git 已忽略的 API Node 构建目录，产生 959 个错误和 71 个警告。在根 ESLint 全局忽略中仅补充 `aiao-media/apps/api/dist-node`，随后产品根 lint 零警告通过；没有屏蔽源码诊断。
-- 第二轮串行门禁仅 `dev-rxdb-react-e2e:e2e` 失败：222 项通过、3 项在首屏缺少看板卡片或标题。本地配置默认八个 Playwright worker，已改为两个，与 Angular 示例一致；保留原断言、超时和重试策略，完整目标在两个 worker 下 225/225 通过（约 6.5 分钟）。Vue 示例此前也使用本地八个 worker，同步收口为两个，最终全仓门禁中完整 208/208 通过（约 4.6 分钟）。
+- 第二轮串行门禁仅 `dev-rx-react-e2e:e2e` 失败：222 项通过、3 项在首屏缺少看板卡片或标题。本地配置默认八个 Playwright worker，已改为两个，与 Angular 示例一致；保留原断言、超时和重试策略，完整目标在两个 worker 下 225/225 通过（约 6.5 分钟）。Vue 示例此前也使用本地八个 worker，同步收口为两个，最终全仓门禁中完整 208/208 通过（约 4.6 分钟）。
 - 最新产物核对发现桌面构建复用了旧缓存：Web 主入口已包含卡片身份修复，桌面仍是旧实现；仅指定该 Web 源码为变更时，affected 不包含桌面。桌面 `build.inputs` 补齐共享 Web 源码、资源、TS 配置和同组公开账号构建参数。单文件 affected 复验已包含桌面，`aiao-media-desktop:build` 和 24 个依赖通过，实际桌面主入口包含同一修复。该轮桌面首屏 623.45 kB，510 kB 预警保留。
-- 随后一轮全仓检查仅 Electron 备份内存峰值失败，较当轮阈值高约 2.36 MiB；当时与正式覆盖率进程有重叠。停止其他测试后，原代码与原阈值的 `rxdb-adapter-electron:test-memory` 独立复验 2 文件、2/2 通过（约 130 秒）。后续全仓与账号/覆盖率浏览器进程顺序执行，保留这次失败记录。
+- 随后一轮全仓检查仅 Electron 备份内存峰值失败，较当轮阈值高约 2.36 MiB；当时与正式覆盖率进程有重叠。停止其他测试后，原代码与原阈值的 `rx-adapter-electron:test-memory` 独立复验 2 文件、2/2 通过（约 130 秒）。后续全仓与账号/覆盖率浏览器进程顺序执行，保留这次失败记录。
 - 作用域实现的串行全仓门禁通过：沿用 `package.json#test-all` 的八类目标、默认 `main` 基线和缓存策略，仅将唯一并行参数收口为一个 Nx 任务；118 个项目与其 38 个依赖任务，共 487 个任务成功，耗时 26 分 43 秒，415/487 命中缓存（85%）。PGlite 195 文件、1674/1674，Supabase 46 文件、664/664；此前的 Electron 内存原代码隔离通过结果被本轮正常缓存采用。
-- Nx 仍标记四个历史 flaky 目标：`rxdb-plugin-board:test-browser`、`rxdb-plugin-board:coverage`、`rxdb-adapter-electron:test-memory`、`rxdb-adapter-electron:test`；本轮均成功，保留稳定性提示。作用域源码再次变化后，Web 和独立桌面正常构建的主入口均包含 `visibilityScope`，没有复用此前的旧桌面实现。
+- Nx 仍标记四个历史 flaky 目标：`rx-plugin-board:test-browser`、`rx-plugin-board:coverage`、`rx-adapter-electron:test-memory`、`rx-adapter-electron:test`；本轮均成功，保留稳定性提示。作用域源码再次变化后，Web 和独立桌面正常构建的主入口均包含 `visibilityScope`，没有复用此前的旧桌面实现。
 - 随后的异步弹窗焦点修复按同一 `test-all` 目标集合做增量复验：4 个受影响项目及其 57 个依赖任务，共 70 个任务通过，耗时 6 分 46 秒，43/70 命中缓存（61%）；没有删减目标或增加排除项。UI/数据测试 54 文件、943/943，真实浏览器测试 5 文件、47/47，常规 Chromium E2E 59/59（约 3.7 分钟）；Web、E2E、桌面与产品根 lint/typecheck 均通过。
 - 两次共享 Web 源码修复后，独立桌面均通过正常构建更新；最终 Web 与桌面各一个主入口同时包含 `visibilityScope` 和删除预览核对前捕获触发元素的实现。首屏分别为 621.85 kB 和 623.71 kB，510 kB 预算预警保留；此证据不替代原生 Web/Tauri 联验、签名或安装验收。
 - 最终 `aiao-media:deploy-check` 35 个任务通过（29/35 缓存命中），59 个离线资源摘要与 75 文件发布扫描通过，离线 shell 为 `dbb922f706a5`；部署仅执行 dry-run，未发布。
