@@ -27,13 +27,13 @@
 覆盖登记来自 `scripts/ai-review/ai-review.mjs status`，没有手动编辑覆盖状态文件。
 
 - 必审单元：6996
-- 已覆盖：292
-- 尚未覆盖：6704
-- 尚未覆盖代码行：1357241
+- 已覆盖：451
+- 尚未覆盖：6545
+- 尚未覆盖代码行：1344344
 - 被工具排除：379 个二进制文件
 - 全范围 `complete`：`false`
 
-已覆盖表示实际阅读并核对了冻结快照中的源码、配置或测试文件。`domain` 与 `rxdb-plugin-working-tree` 已完成本轮清单，其他项目按表格和剩余清单持续补审。未覆盖单元没有被标记为通过，也没有使用空的 `findings: []` 代替阅读。
+已覆盖表示实际阅读并核对了冻结快照中的源码、配置或测试文件。`domain`、`rxdb`、`rxdb-model`、`rxdb-adapter-pglite` 与 `rxdb-plugin-working-tree` 已完成本轮清单，其他项目按表格和剩余清单持续补审。未覆盖单元没有被标记为通过，也没有使用空的 `findings: []` 代替阅读。
 
 ## 已登记问题
 
@@ -54,8 +54,11 @@
 - [RV-01a270b2634d7805b747d67e7a5229cf](aiao-media-api/RV-01a270b2634d7805b747d67e7a5229cf-minimax-path-trailing-slash.md)
   - 项目：`aiao-media-api`
   - MiniMax 配置允许尾斜杠路径，但 native 协议判断不兼容，TTS 与 ASR 请求可能走错误协议。
+- [RV-01a271b496bd72f29dceb657fae8760b](rxdb-adapter-pglite/RV-01a271b496bd72f29dceb657fae8760b-pglite-unique-violation-normalization.md)
+  - 项目：`rxdb-adapter-pglite`
+  - PGlite 唯一冲突仍抛原始 `23505` 错误，`rxdb-model` 无法按属性定位重复字段。
 
-四条记录均已关联 Draft PR #275。
+五条记录均已关联 Draft PR #275。
 
 ## 分项目和包进度
 
@@ -76,14 +79,22 @@
 | `rxdb-plugin-bom` | 7 / 200 | 193 | 否 | 已核对插件安装、DDL 指纹、可达系统、BOM 视图状态 |
 | `bom-workspace` | 4 / 94 | 90 | 否 | 已核对数据库接线、迁移页面、URL 状态同步 |
 | `aiao-bom` | 8 / 230 | 222 | 否 | 已核对草稿、版本、快照、查询索引与场景批处理核心 |
-| `rxdb` | 0 / 75 | 75 | 否 | 尚未覆盖 |
-| `rxdb-model` | 0 / 56 | 56 | 否 | 尚未覆盖 |
+| `rxdb` | 75 / 75 | 0 | 是 | 已完成核心写入、仓储、实体管理、约束漂移、引导指纹、身份绑定与测试核对 |
+| `rxdb-model` | 56 / 56 | 0 | 是 | 已完成实体详情、保存错误、表单校验与跨框架模型层核对 |
+| `rxdb-adapter-pglite` | 28 / 28 | 0 | 是 | 已完成适配器、仓储、备份恢复、版本切换、工作树、事务与测试核对，登记 1 个 P2 |
 | `rxdb-plugin-working-tree` | 88 / 88 | 0 | 是 | 已完成源码、测试、公开入口、交换子路径、构建配置与 README 核对，未发现新增问题 |
 | `rxdb-admin-template` | 0 / 323 | 323 | 否 | 尚未覆盖 |
 | `aiao-desktop` | 0 / 1096 | 1096 | 否 | 尚未覆盖 |
 | `aiao-desktop-web` | 0 / 1071 | 1071 | 否 | 尚未覆盖 |
 | `aiao-desktop-gateway` | 18 / 18 | 0 | 是 | 已完成源码与测试核对 |
 | `api-contracts` | 40 / 40 | 0 | 是 | 已完成源码与测试核对 |
+
+## PGlite 评审结论
+
+- 唯一冲突已用真实内存 PGlite 验证。重复 `unique: true` 属性时返回原始 SQLSTATE `23505` 错误，未归一为 `RxDBUniqueViolationError`，已登记 `RV-01a271b496bd72f29dceb657fae8760b`。
+- 存储声明检查已用真实内存 PGlite 验证，4 个检查用例通过，未复现 `pg_get_expr` 类型转换造成的伪漂移。
+- 工作树改组路径中的 `sortOrder` 会在冲突字段规划后由目标组重新计算。当前 US-333 的冲突语义只比较调用方明确写入的字段，因此暂不登记问题。
+- 本包 28 个必审单元均已覆盖，当前没有剩余未读单元。
 
 ## 其余受影响项目
 
@@ -115,7 +126,6 @@
 - `e2e-parity` 2
 - `orbit` 16
 - `rxdb-adapter-electron` 7
-- `rxdb-adapter-pglite` 28
 - `rxdb-adapter-sqlite` 3
 - `rxdb-adapter-sqlite-core` 34
 - `rxdb-adapter-sqlite-wasm` 27
@@ -186,6 +196,9 @@ pnpm nx run rxdb-model:typecheck --output-style=static
 pnpm nx run rxdb:test --output-style=static
 pnpm nx run rxdb:lint --output-style=static
 pnpm nx run rxdb:typecheck --output-style=static
+pnpm nx run rxdb-adapter-pglite:test --output-style=static
+pnpm nx run rxdb-adapter-pglite:lint --output-style=static
+pnpm nx run rxdb-adapter-pglite:typecheck --output-style=static
 pnpm nx run bom-workspace:test --output-style=static
 pnpm nx run bom-workspace:lint --output-style=static
 pnpm nx run bom-workspace:typecheck --output-style=static
@@ -203,6 +216,8 @@ pnpm nx run bom-workspace:build --output-style=static
 工作树包测试结果。
 
 - `rxdb-plugin-working-tree:test`：94 个测试文件通过，1585/1585 测试通过，语句覆盖率 95.88%、分支覆盖率 90.47%、函数覆盖率 97.49%、行覆盖率 97.00%
+- `rxdb-adapter-pglite:test`：Node 专项 22/22 通过，Chromium 模式 205 个测试文件、1810/1810 通过，类型检查无错误。
+- `rxdb-adapter-pglite` 的存储声明专项测试：4/4 通过。唯一冲突专项探针按预期暴露了当前缺口，临时断言 `RxDBUniqueViolationError` 失败，临时文件已清理。
 - Nx 将该任务标记为 flaky，但任务本身已通过，当前没有把并发标记当成业务失败
 
 本轮模型设计测试结果。
