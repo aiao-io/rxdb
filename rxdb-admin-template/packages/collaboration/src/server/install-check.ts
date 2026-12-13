@@ -12,7 +12,10 @@ import type { InstallConnection } from './install.js';
  * - 访客、登录账号与专用角色能执行的函数、对每张表与视图的权限与基线一致；
  * - 每张表与视图上的触发器（含产品挂在平台日志表上的 `admin_reject_branch_log`、`admin_guard_pushed_log`）在、生效、调用的函数
  *   与触发时机不变；
- * - 每张表的行级安全开关与策略（含 Realtime 消息表上的频道策略）与基线一致。
+ * - 每张表的行级安全开关与策略（含 Realtime 消息表上的频道策略）与基线一致；
+ * - 种子数据（AC#2）：平台登记表 `rxdb_sync_entity` 里的同步登记与基线一致，多出来的登记（测试夹具与 demo 的 SQL 登记的实体）
+ *   逐个报出；没被安装集登记的实体在平台日志表与变更历史表里留下的行（demo 的种子数据经同步触发器写进去的）逐表、逐实体报出行数。
+ *   夹具与 demo 的表删掉之后这些行仍在平台的系统表里，所以单独核对。这一类偏差以 `seed ` 开头。
  * 有偏差时逐表、逐函数、逐角色指出；空列表才算通过。
  *
  * 基线随安装集变化（新增迁移或平台 SQL 升级）：重新生成见协作包 README（集成用例 `install.integration.spec.ts`
@@ -55,6 +58,11 @@ export interface PolicyEntry {
   using: string | null;
   check: string | null;
 }
+/** 平台登记表里的一条同步登记：实体映射的表（「命名空间.表」）与分区列。 */
+export interface RegistrationEntry {
+  table: string;
+  bucketColumn: string | null;
+}
 /** 安装集的快照（基线与实际用同一个形状）。 */
 export interface InstallSnapshot {
   functions: Record<string, FunctionEntry>;
@@ -64,6 +72,19 @@ export interface InstallSnapshot {
   policies: Record<string, PolicyEntry>;
   /** 产品覆盖的三个函数的定义摘要（md5）。 */
   overrides: Record<string, string>;
+  /** 平台登记表 `rxdb_sync_entity` 里的同步登记，键是「命名空间.实体」：安装集登记的就是产品迁移经辅助步骤登记的那几个实体。 */
+  registrations: Record<string, RegistrationEntry>;
+}
+/**
+ * 种子行：一个没被安装集登记的实体在平台日志表或变更历史表里留下的行数（测试夹具、demo 的 SQL 或手工写进去的数据）。
+ * 只在核对时按基线的登记读，不进基线。
+ */
+export interface SeedRows {
+  /** 平台表：`rxdb_change` 或 `rxdb_change_history`。 */
+  table: string;
+  /** 「命名空间.实体」。 */
+  entity: string;
+  rows: number;
 }
 /** 登记的基线：快照加一段说明。 */
 export interface InstallBaseline extends InstallSnapshot {
@@ -71,6 +92,17 @@ export interface InstallBaseline extends InstallSnapshot {
 }
 
 const sorted = (values: Iterable<string>) => [...values].sort();
+/** SQL 字符串字面量（标准字符串：单引号成对写）。 */
+const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
+/** 平台的某张系统表在不在（空库、平台对象装到一半的库上没有）。 */
+async function platformTable(connection: InstallConnection, table: string): Promise<boolean> {
+  const { rows } = await connection.query(
+    `SELECT pg_catalog.to_regclass(${literal(`public.${table}`)}) IS NOT NULL AS present`
+  );
+  return rows[0]?.['present'] === true;
+}
+/** 按实体记行的平台表：同步日志与远端变更历史。 */
+const entityRowTables = Object.freeze(['rxdb_change', 'rxdb_change_history']);
 
 /** 读取库里 `public` 的安装集快照（以迁移所有者连接执行，只读目录）。 */
 export async function captureInstallSet(connection: InstallConnection): Promise<InstallSnapshot> {
@@ -145,13 +177,56 @@ export async function captureInstallSet(connection: InstallConnection): Promise<
     WHERE p.pronamespace = 'public'::regnamespace
       AND p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets', 'rxdb_caller_can_edit')`);
   for (const row of overrideRows.rows) overrides[String(row['signature'])] = String(row['digest']);
+  const registrations: Record<string, RegistrationEntry> = {};
+  if (await platformTable(connection, 'rxdb_sync_entity')) {
+    const registrationRows = await connection.query(`
+      SELECT e.namespace || '.' || e.entity AS key, e.namespace || '.' || e."tableName" AS "table", e."bucketColumn" AS bucket
+      FROM public.rxdb_sync_entity e`);
+    for (const row of registrationRows.rows)
+      registrations[String(row['key'])] = {
+        table: String(row['table']),
+        bucketColumn: (row['bucket'] as string | null) ?? null
+      };
+  }
   return {
     functions: sortKeys(functions),
     relations: sortKeys(relations),
     triggers: sortKeys(triggers),
     policies: sortKeys(policies),
-    overrides
+    overrides,
+    registrations: sortKeys(registrations)
   };
+}
+
+/**
+ * 读平台日志表与变更历史表里没被安装集登记的实体留下的行（`registered` 是基线登记的「命名空间.实体」）。两张表都有以命名空间、
+ * 实体开头的索引：沿索引逐个跳到下一个实体，只给没登记的实体计行数，不扫整张日志表。
+ */
+export async function captureSeedRows(
+  connection: InstallConnection,
+  registered: readonly string[]
+): Promise<SeedRows[]> {
+  const seeds: SeedRows[] = [];
+  for (const table of entityRowTables) {
+    if (!(await platformTable(connection, table))) continue;
+    const { rows } = await connection.query(`
+      WITH RECURSIVE entities AS (
+        (SELECT t.namespace, t.entity FROM public.${table} t ORDER BY t.namespace, t.entity LIMIT 1)
+        UNION ALL
+        SELECT next.namespace, next.entity FROM entities e CROSS JOIN LATERAL (
+          SELECT t.namespace, t.entity FROM public.${table} t
+          WHERE (t.namespace, t.entity) > (e.namespace, e.entity)
+          ORDER BY t.namespace, t.entity LIMIT 1
+        ) next
+      )
+      SELECT e.namespace || '.' || e.entity AS entity,
+        (SELECT pg_catalog.count(*) FROM public.${table} t WHERE t.namespace = e.namespace AND t.entity = e.entity) AS rows
+      FROM entities e
+      WHERE NOT (${literal(JSON.stringify(registered))}::jsonb ? (e.namespace || '.' || e.entity))
+      ORDER BY 1`);
+    for (const row of rows) seeds.push({ table, entity: String(row['entity']), rows: Number(row['rows']) });
+  }
+  return seeds;
 }
 
 function sortKeys<T>(record: Record<string, T>): Record<string, T> {
@@ -237,13 +312,43 @@ function comparePolicies(baseline: InstallSnapshot, actual: InstallSnapshot, out
   for (const key of Object.keys(actual.policies)) if (!baseline.policies[key]) out.push(`extra policy ${key}`);
 }
 
-/** 比对快照与基线，返回逐条偏差；空数组表示通过。 */
-export function compareInstallSet(baseline: InstallSnapshot, actual: InstallSnapshot): string[] {
+const describeRegistration = (entry: RegistrationEntry) =>
+  `table ${entry.table}, bucket column ${entry.bucketColumn ?? 'none'}`;
+
+function compareRegistrations(baseline: InstallSnapshot, actual: InstallSnapshot, out: string[]): void {
+  for (const [key, expected] of Object.entries(baseline.registrations)) {
+    const found = actual.registrations[key];
+    if (!found) out.push(`missing sync registration ${key} on table ${expected.table}`);
+    else if (found.table !== expected.table || found.bucketColumn !== expected.bucketColumn)
+      out.push(
+        `sync registration ${key} differs from the baseline (${describeRegistration(found)} instead of ${describeRegistration(expected)})`
+      );
+  }
+  for (const [key, found] of Object.entries(actual.registrations))
+    if (!baseline.registrations[key])
+      out.push(
+        `seed sync registration ${key} on table ${found.table} (not in the install set: test fixtures, demo SQL or made by hand)`
+      );
+}
+
+/**
+ * 比对快照与基线，返回逐条偏差；空数组表示通过。`seeds` 是 {@link captureSeedRows} 按这份基线读到的种子行。
+ */
+export function compareInstallSet(
+  baseline: InstallSnapshot,
+  actual: InstallSnapshot,
+  seeds: readonly SeedRows[] = []
+): string[] {
   const out: string[] = [];
   compareFunctions(baseline, actual, out);
   compareRelations(baseline, actual, out);
   compareTriggers(baseline, actual, out);
   comparePolicies(baseline, actual, out);
+  compareRegistrations(baseline, actual, out);
+  for (const seed of seeds)
+    out.push(
+      `seed rows in ${seed.table} for ${seed.entity}: ${seed.rows} (entity not registered by the install set: test fixtures, demo SQL or made by hand)`
+    );
   return out;
 }
 
@@ -267,7 +372,9 @@ export async function readInstallBaseline(file?: string): Promise<InstallBaselin
   return JSON.parse(await readFile(file ?? (await installBaselineFile()), 'utf8')) as InstallBaseline;
 }
 
-/** 安装集核对：按登记的基线比对库里的安装集，返回逐条偏差（空数组表示通过）。 */
+/** 安装集核对：按登记的基线比对库里的安装集与种子数据，返回逐条偏差（空数组表示通过）。 */
 export async function verifyInstallSet(connection: InstallConnection, baseline?: InstallBaseline): Promise<string[]> {
-  return compareInstallSet(baseline ?? (await readInstallBaseline()), await captureInstallSet(connection));
+  const expected = baseline ?? (await readInstallBaseline());
+  const actual = await captureInstallSet(connection);
+  return compareInstallSet(expected, actual, await captureSeedRows(connection, Object.keys(expected.registrations)));
 }

@@ -78,6 +78,10 @@ const integrationReads: [string, string[]][] = [
   ['数据模式清单（schema.testing.ts、catalog-publish 读取）', [`${product}/schema/**/*`]],
   ['平台 SQL（安装清单的 docker/sql：01、02、04 与 production/ 下的权限脚本）', ['{workspaceRoot}/docker/sql/**/*']],
   [
+    'demo 的 SQL（install.integration 在一次性库的回滚事务里执行 dev-rxdb-supabase 的两份 demo，核对种子数据，ADMIN-US-281 AC#2）',
+    ['{workspaceRoot}/apps/dev-rxdb-supabase/supabase/**/*']
+  ],
+  [
     '开发种子与部署路径（e2e-fixtures.integration 导入夹具脚本 scripts/e2e-fixtures.mjs，它导入 scripts/dev/accounts.mjs，后者再导入 paths.mjs）',
     [`${product}/scripts/dev/**/*`, `${product}/deploy/scripts/lib/paths.mjs`]
   ]
