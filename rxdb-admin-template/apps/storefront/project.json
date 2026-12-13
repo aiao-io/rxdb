@@ -143,9 +143,28 @@
         }
       ]
     },
+    "admin-isolation-check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template/apps/storefront",
+        "command": "node --test scripts/check-admin-isolation.spec.mjs"
+      },
+      "metadata": {
+        "description": "ADMIN-US-283 AC#11: no admin app (rxdb-admin-template-angular/react/vue) depends on or bundles the storefront, judged on the Nx project graph (transitive) plus the admin apps' target options and root config files; runs with every storefront test, whose inputs include the admin apps and the collaboration package so that an edit there selects it under task-level affected"
+      }
+    },
     "test": {
       "executor": "nx:run-commands",
-      "dependsOn": ["^build", "requirements-check", "requirements-test"],
+      "dependsOn": ["^build", "requirements-check", "requirements-test", "admin-isolation-check"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/rxdb-admin-template/apps/angular/**/*",
+        "{workspaceRoot}/rxdb-admin-template/apps/react/**/*",
+        "{workspaceRoot}/rxdb-admin-template/apps/vue/**/*",
+        "{workspaceRoot}/rxdb-admin-template/packages/**/*"
+      ],
       "options": {
         "cwd": "rxdb-admin-template/apps/storefront",
         "command": "vitest run --config vitest.config.mts",

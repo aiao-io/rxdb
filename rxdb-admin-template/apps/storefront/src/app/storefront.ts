@@ -22,6 +22,7 @@ import { PublishedCatalogItem, type CheckoutLine, type PendingOperation } from '
 import { logoutLoss, type LogoutLoss } from './model/logout-guard';
 import { cartRejectionNotice, operationRejectionNotice, rejectedProductName, type Notice } from './model/notices';
 import {
+  committedCheckout,
   settleApplied,
   submitQueued,
   type CommandTransport,
@@ -48,8 +49,19 @@ export interface StorefrontNotice {
   readonly operationId?: string;
 }
 
-/** 打开着的用户库：库、实体类、库名、身份与账号。 */
-type OpenUser = UserDatabase & { readonly name: string; readonly identity: RxDBIdentity; readonly userId: UUID };
+/** 打开着的用户库：库、实体类、库名、身份、账号与邮箱。 */
+type OpenUser = UserDatabase & {
+  readonly name: string;
+  readonly identity: RxDBIdentity;
+  readonly userId: UUID;
+  readonly email: string;
+};
+
+/**
+ * 加入购物车的结果：`sign-in` 没登录，记下这件商品、登录之后自动加入；`added` 已加入；`unavailable` 购物车密钥还没取到；
+ * `pending-order` 这件商品进了还在提交中的订单，提交前不能改（ADMIN-US-286 AC#15）。
+ */
+export type AddToCartResult = 'added' | 'sign-in' | 'unavailable' | 'pending-order';
 
 /** 本机存储里的键（前缀见 `app.config.json`）。 */
 const storageKeys = {
@@ -112,7 +124,6 @@ const recordOf = (operation: PendingOperation): OperationRecord => ({
  */
 @Injectable({ providedIn: 'root' })
 export class Storefront {
-  #config?: PublicConfig;
   #visitor?: RxDB;
   #session?: SupabaseSession;
   #user?: OpenUser;
@@ -124,6 +135,10 @@ export class Storefront {
   #noticeSeq = 0;
   /** 正在取的购物车密钥：同时要它的几处（登录之后补加入的商品、自动同步）共用一次，不重复写本机记录。 */
   #cartKeyRequest?: Promise<string | null>;
+  /** 首次打开却连不上时挂着的重试（联网恢复、定时）：撤掉它。 */
+  #cancelStartRetry?: () => void;
+  /** 进了还在提交中的订单的商品（按商品标识，值是结算时的快照）。 */
+  readonly #pendingLines = computed(() => pendingCheckoutLines(this.operations()));
 
   /** 整页的阶段。 */
   readonly phase = signal<StorefrontPhase>('starting');
@@ -155,12 +170,14 @@ export class Storefront {
   /** 登录框：关着、打开、因为访客点了「加入购物车」而打开（写明要先登录）。 */
   readonly loginPrompt = signal<'closed' | 'open' | 'add-to-cart'>('closed');
 
+  /** 进了还在提交中的订单的商品：购物车里这些行与商品区的「加入购物车」在提交前都不能用（ADMIN-US-286 AC#15）。 */
+  readonly checkoutProducts = computed<ReadonlySet<string>>(() => new Set(this.#pendingLines().keys()));
   /** 购物车区。 */
   readonly cart = computed(() =>
     cartView(
       this.cartRows(),
       new Map(this.products().map(product => [product.id, product])),
-      pendingCheckoutLines(this.operations()),
+      this.#pendingLines(),
       this.catalogSyncedAt() !== null,
       this.knownNames()
     )
@@ -180,23 +197,12 @@ export class Storefront {
   ]);
 
   /**
-   * 启动；只调用一次。失败不抛出，阶段与状态写明原因。
+   * 启动；只调用一次。失败不抛出，阶段与状态写明原因。首次打开却连不上时，联网恢复与每个定时周期自动重试，不用刷新页面
+   * （ADMIN-US-283 AC#5）。
    */
   async start(): Promise<void> {
-    try {
-      this.#config = await loadPublicConfig({
-        path: appConfig.configPath,
-        cacheKey: storageKeys.config,
-        fetch: path => fetch(path, { headers: { accept: 'application/json' } }),
-        storage: localStorage,
-        online: () => navigator.onLine
-      });
-    } catch (error) {
-      this.phase.set(error instanceof PublicConfigError ? error.reason : 'misconfigured');
-      if (!(error instanceof PublicConfigError)) console.error(error);
-      return;
-    }
-    const config = this.#config;
+    const config = await this.#loadConfig();
+    if (!config) return;
     const visitorSession = createVisitorSession(config, appConfig.storagePrefix);
     this.#visitor = createVisitorDatabase(appConfig.visitorDbName, config, async () => {
       await visitorSession.start();
@@ -226,17 +232,19 @@ export class Storefront {
   }
 
   /**
-   * 把一件公开商品加入购物车（ADMIN-US-285 AC#1、AC#2）：已经在购物车里就数量加一。
+   * 把一件公开商品加入购物车（ADMIN-US-285 AC#1、AC#2）：已经在购物车里就数量加一。进了还在提交中的订单的商品不加
+   * （ADMIN-US-286 AC#15）。
    *
    * @param productId - 公开商品的记录标识
-   * @returns `sign-in`：没登录，记下这件商品，登录之后自动加入；`added`：已加入；`unavailable`：购物车密钥还没取到
+   * @returns 结果，见 {@link AddToCartResult}
    */
-  async addToCart(productId: string): Promise<'added' | 'sign-in' | 'unavailable'> {
+  async addToCart(productId: string): Promise<AddToCartResult> {
     const user = this.#user;
     if (!user) {
       sessionStorage.setItem(storageKeys.pendingAdd, productId);
       return 'sign-in';
     }
+    if ((await this.#productsInCheckout(user)).has(productId)) return 'pending-order';
     const key = await this.#cartKey(user);
     if (!key) {
       this.cartKeyMissing.set(true);
@@ -264,7 +272,8 @@ export class Storefront {
   }
 
   /**
-   * 改购物车一行的数量（ADMIN-US-285 AC#2）：页面立即生效，去抖之后自动同步。
+   * 改购物车一行的数量（ADMIN-US-285 AC#2）：页面立即生效，去抖之后自动同步。进了还在提交中的订单的行不改
+   * （ADMIN-US-286 AC#15）。
    *
    * @param rowId - 购物车行
    * @param quantity - 新数量（服务端另有上限，超出的被拒并给一句提示）
@@ -272,7 +281,7 @@ export class Storefront {
   async setQuantity(rowId: string, quantity: number): Promise<void> {
     const user = this.#user;
     if (!user || !Number.isInteger(quantity) || quantity < 1) return;
-    const row = await this.#cartRow(user, rowId);
+    const row = await this.#editableCartRow(user, rowId);
     if (!row || row.quantity === quantity) return;
     row.quantity = quantity;
     await row.save();
@@ -280,14 +289,14 @@ export class Storefront {
   }
 
   /**
-   * 移除购物车的一行（含已下架的）。
+   * 移除购物车的一行（含已下架的）；进了还在提交中的订单的行不移除（ADMIN-US-286 AC#15）。
    *
    * @param rowId - 购物车行
    */
   async removeLine(rowId: string): Promise<void> {
     const user = this.#user;
     if (!user) return;
-    const row = await this.#cartRow(user, rowId);
+    const row = await this.#editableCartRow(user, rowId);
     if (!row) return;
     await row.remove();
     this.#autoSync?.localChanged();
@@ -374,40 +383,78 @@ export class Storefront {
     if (!user) return null;
     await this.#autoSync?.request('action');
     const unsynced = await firstValueFrom(user.rxdb.versionManager.pushableCount$);
-    return logoutLoss(unsynced, this.operations());
+    const operations = await this.#operationStore(user).list();
+    return logoutLoss(unsynced, operations, await this.#placedOrderIds(user));
   }
 
   /**
    * 退出（确认之后）：关掉并删除此设备上这个账号的用户库，再退出登录；会话层发出身份变化，整页重新载入成访客。
    *
-   * @returns 用户库没删掉时为 false（仍然退出登录，页面给一句提示）
+   * @remarks
+   * 用户库删不掉（例如别的标签页还开着它）时不退出登录：重新打开这个库，页面照旧可用，给一句「退出没有完成，请稍后重试」，
+   * 免得登录退了、这个账号的购物车与订单却留在此设备上（ADMIN-US-285 AC#9）。
+   *
+   * @returns 用户库没删掉、没有退出时为 false
    */
   async logout(): Promise<boolean> {
     const session = this.#session;
     const user = this.#user;
     if (!session) return true;
-    let dropped = true;
-    if (user) {
-      this.#user = undefined;
-      for (const subscription of this.#userSubscriptions.splice(0)) subscription.unsubscribe();
-      try {
-        await user.rxdb.destroy();
-        await dropUserDatabase(user.name, user.identity);
-      } catch (error) {
-        console.error('[storefront] the user database could not be removed', error);
-        dropped = false;
-      }
+    if (user && !(await this.#dropUser(user))) {
+      this.#notify({ key: 'logout.failed' });
+      return false;
     }
     await session.signOut();
-    return dropped;
+    return true;
   }
 
   /** 释放（页面卸载）。 */
   destroy(): void {
+    this.#cancelStartRetry?.();
     this.#autoSync?.stop();
     for (const subscription of [...this.#subscriptions.splice(0), ...this.#userSubscriptions.splice(0)])
       subscription.unsubscribe();
     this.#session?.dispose();
+  }
+
+  /** 读公开配置；读不到时写明阶段，首次打开却连不上的另挂上重试（ADMIN-US-283 AC#5）。 */
+  async #loadConfig(): Promise<PublicConfig | null> {
+    try {
+      return await loadPublicConfig({
+        path: appConfig.configPath,
+        cacheKey: storageKeys.config,
+        fetch: path => fetch(path, { headers: { accept: 'application/json' } }),
+        storage: localStorage,
+        online: () => navigator.onLine
+      });
+    } catch (error) {
+      if (!(error instanceof PublicConfigError)) {
+        console.error(error);
+        this.phase.set('misconfigured');
+        return null;
+      }
+      this.phase.set(error.reason);
+      if (error.reason === 'first-open-offline') this.#retryStartLater();
+      return null;
+    }
+  }
+
+  /**
+   * 首次打开却连不上（从没读到过公开配置）：联网恢复时、以及页面开着时每个定时周期重试启动一次，连上之后照常载入，
+   * 不用刷新页面。在线却连不上服务时没有联网事件，靠定时。
+   */
+  #retryStartLater(): void {
+    const retry = () => {
+      this.#cancelStartRetry?.();
+      void this.start();
+    };
+    const timer = setInterval(retry, appConfig.syncIntervalSeconds * 1000);
+    window.addEventListener('online', retry);
+    this.#cancelStartRetry = () => {
+      this.#cancelStartRetry = undefined;
+      clearInterval(timer);
+      window.removeEventListener('online', retry);
+    };
   }
 
   async #openUser(userId: UUID, email: string, identity: RxDBIdentity): Promise<void> {
@@ -416,7 +463,7 @@ export class Storefront {
     const name = session.databaseName(appConfig.userDbName, { maxBytes: SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES });
     const database = createUserDatabase(name, identity, async () => session.client);
     await database.rxdb.connect(LOCAL_ADAPTER);
-    this.#user = { ...database, name, identity, userId };
+    this.#user = { ...database, name, identity, userId, email };
     this.account.set({ id: userId, email });
     this.#watchUser(this.#user);
     this.cartKeyMissing.set((await this.#storedCartKey(this.#user)) === null);
@@ -528,8 +575,43 @@ export class Storefront {
       });
     const applied = (await store.list()).filter(operation => operation.state === 'applied').map(item => item.id);
     assertSynced(await user.rxdb.syncManager.pull({ fetchAll: true }));
-    await settleApplied(store, applied);
+    // 回执丢了、订单副本却已经拉回来的结算：服务端已经生效，与已生效的一并清掉，不再重提（ADMIN-US-286 AC#9）
+    const placed = await this.#placedOrderIds(user);
+    const committed = (await store.list()).filter(operation => committedCheckout(operation, placed));
+    await settleApplied(store, [...applied, ...committed.map(operation => operation.id)]);
     if (unreachable !== undefined) throw unreachable;
+  }
+
+  /** 用户库里已有订单副本的订单。 */
+  async #placedOrderIds(user: OpenUser): Promise<ReadonlySet<string>> {
+    const orders = await firstValueFrom(
+      user.rxdb.entityManager.getRepository(user.entities.MyOrder).findAll({ where: ALL })
+    );
+    return new Set(orders.map(order => order.id));
+  }
+
+  /** 进了还在提交中的订单的商品：读用户库里的待提交操作（不等页面的信号更新）。 */
+  async #productsInCheckout(user: OpenUser): Promise<ReadonlySet<string>> {
+    return new Set(pendingCheckoutLines(await this.#operationStore(user).list()).keys());
+  }
+
+  /**
+   * 关掉并删除用户库。删不掉时重新打开它（仍是这个账号），页面照旧可用。
+   *
+   * @returns 删掉了为 true
+   */
+  async #dropUser(user: OpenUser): Promise<boolean> {
+    this.#user = undefined;
+    for (const subscription of this.#userSubscriptions.splice(0)) subscription.unsubscribe();
+    try {
+      await user.rxdb.destroy();
+      await dropUserDatabase(user.name, user.identity);
+      return true;
+    } catch (error) {
+      console.error('[storefront] the user database could not be removed; staying signed in', error);
+      await this.#openUser(user.userId, user.email, user.identity);
+      return false;
+    }
   }
 
   /**
@@ -648,12 +730,15 @@ export class Storefront {
     return record?.key ?? null;
   }
 
-  async #cartRow(user: OpenUser, rowId: string) {
-    return firstValueFrom(
+  /** 可以改的购物车行：不存在、或它的商品进了还在提交中的订单时为 undefined。 */
+  async #editableCartRow(user: OpenUser, rowId: string) {
+    const row = await firstValueFrom(
       user.rxdb.entityManager
         .getRepository(user.entities.CartItem)
         .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: asUuid(rowId) }] } })
     );
+    if (!row || (await this.#productsInCheckout(user)).has(row.productId)) return undefined;
+    return row;
   }
 
   /** 登录之前点过「加入购物车」的那件商品：登录（整页重新载入）之后自动加入（ADMIN-US-285 AC#1）。 */

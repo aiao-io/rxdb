@@ -126,6 +126,18 @@ export const isOutstanding = (operation: Pick<OperationRecord, 'state'>): boolea
   operation.state === 'queued' || operation.state === 'sending';
 
 /**
+ * 回执丢了的结算（ADMIN-US-286 AC#9）：提交时连接断在服务端提交之后，这一条回到了排队，而拉取已经带回了它的订单副本。
+ * 订单标识只属于这一次结算，副本在就说明服务端已经生效：它不再是待提交的——拉取之后清掉、不再重提，退出时也不算会丢失。
+ *
+ * @param operation - 一条操作
+ * @param placedOrderIds - 用户库里已有订单副本的订单
+ */
+export const committedCheckout = (
+  operation: Pick<OperationRecord, 'kind' | 'state' | 'orderId'>,
+  placedOrderIds: ReadonlySet<string>
+): boolean => operation.kind === 'checkout' && isOutstanding(operation) && placedOrderIds.has(operation.orderId);
+
+/**
  * 按记下的顺序提交排队中的下单与取消（ADMIN-US-286 AC#15、AC#21～AC#23）。
  *
  * @remarks

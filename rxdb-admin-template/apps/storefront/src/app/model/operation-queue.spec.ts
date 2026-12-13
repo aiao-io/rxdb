@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   CommandUnreachableError,
+  committedCheckout,
   settleApplied,
   submitOutcomeOf,
   submitQueued,
@@ -191,5 +192,18 @@ describe('待提交的下单与取消（ADMIN-US-286 AC#15、AC#21～AC#23）', 
     expect(transport.placeOrder).not.toHaveBeenCalled();
     await settleApplied(store, ['op1']);
     expect([...records.keys()]).toEqual(['op2']);
+  });
+
+  it('回执丢了的结算（ADMIN-US-286 AC#9）：服务端已生效、订单副本已拉回来的那条不再算待提交；取消与别的结算照旧', () => {
+    const placed = new Set(['order-op1', 'order-op3']);
+    expect(committedCheckout(operation('op1'), placed)).toBe(true);
+    expect(committedCheckout(operation('op1', { state: 'sending' }), placed)).toBe(true);
+    // 订单副本还没拉回来：仍是待提交
+    expect(committedCheckout(operation('op2'), placed)).toBe(false);
+    // 取消本来就指向已有的订单
+    expect(committedCheckout(operation('op3', { kind: 'cancel' }), placed)).toBe(false);
+    // 已生效与被拒的不是待提交的
+    expect(committedCheckout(operation('op1', { state: 'applied' }), placed)).toBe(false);
+    expect(committedCheckout(operation('op1', { state: 'rejected' }), placed)).toBe(false);
   });
 });
