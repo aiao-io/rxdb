@@ -471,7 +471,13 @@ test(
       const context = await browser.newContext({ baseURL });
       const page = await context.newPage();
       await page.goto(path);
-      await expect(page, path).toHaveURL(new RegExp(`/login\\?redirect=${encodeURIComponent(path)}$`));
+      // 登录页的地址带着原地址：比对解码之后的 redirect 参数（Vue Router 的查询串不转义 /，React 与 Angular 转义成 %2F，都是同一个地址）
+      await expect
+        .poll(() => {
+          const url = new URL(page.url());
+          return [url.pathname, url.searchParams.get('redirect')];
+        }, path)
+        .toEqual(['/login', path]);
       await expect(page.getByLabel(t('验证码'), { exact: true })).toBeVisible();
       await expect(page.getByTestId('space-entities')).toHaveCount(0);
       await submitLogin(page, await freshOtp(request, account));
