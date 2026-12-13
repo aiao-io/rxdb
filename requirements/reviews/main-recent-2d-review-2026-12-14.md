@@ -227,6 +227,11 @@ pnpm nx run bom-workspace:build --output-style=static
 - Web 覆盖率为语句 87.96%、分支 82.42%、函数 84.01%、行 89.66%
 - API 覆盖率为语句 100%、分支 97.53%、函数 100%、行 100%
 
+## PR 检查状态
+
+- 本次推送后 CodeQL、dependency review 和 PR 检查已重新排队，PR 继续保持 Draft。
+- 之前的 CI gate 运行 `49171882095` 在 Draft PR 的 `setup` 阶段失败，后续 lint、build、test、e2e 任务被跳过，日志没有显示业务测试断言失败。当前仍保留 Draft，因此该检查结果不能当作完整 CI 通过。
+
 ## 限制和后续
 
 - 评审基于冻结快照 `f291a9f5978706ad18a54c3488e35c8df93b8057`。GitHub fetch 曾出现 HTTP/2 framing error，后续继续使用该快照，避免把远端变动混入当前结论。
