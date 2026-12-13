@@ -72,7 +72,7 @@ export type OrderChange =
   | {
       readonly type: 'update';
       readonly baseRevision: number;
-      /** 改的字段；`status` 只对成员建的订单生效（不受状态机约束），用户订单的改单带着它由服务端拒绝 */
+      /** 改的字段；`status` 只对成员建的订单生效（不受状态机约束，靠修订号裁决并发），用户订单的改单带着它由服务端拒绝 */
       readonly order?: { readonly number?: string; readonly amount?: number; readonly status?: OrderStatus };
       readonly items?: { readonly upsert?: readonly OrderItemInput[]; readonly delete?: readonly string[] };
     }
@@ -217,8 +217,11 @@ export interface OrderRevision {
   readonly id: string;
   /** 改单的订单；被拒的是建单时为 null（保存时新建一张） */
   readonly orderId: string | null;
-  /** 表单的初值：建单是记下时的内容，改单是被拒的改法叠在页面上此刻的订单上 */
-  readonly draft: OrderDraft;
+  /**
+   * 表单的初值：建单是记下时的内容，改单是被拒的改法叠在页面上此刻的订单上（被拒的改单带着状态时连同状态；表单没有状态这一项，
+   * 保存时照样记下它，见 {@link OrderBook.revise}）
+   */
+  readonly draft: OrderUpdateDraft;
 }
 
 /** 一次推送的汇总（按操作）：已生效、被拒、结果待确认各几个，以及推送有没有中途停下、为什么。 */
@@ -298,8 +301,9 @@ export interface OrderDraft {
 }
 
 /**
- * 改单的输入：表单给的订单号、金额与订单项（给出的是改完之后的全部），加上可选的状态。状态只对成员建的订单生效：成员建的订单不受
- * 状态机约束（ADMIN-US-287），改单可以把它改成四种中的任何一种；界面不给这个入口，经订单簿绕过界面记下的照样推送，用户订单的改单
+ * 改单的输入：表单给的订单号、金额与订单项（给出的是改完之后的全部），加上可选的状态。状态只对成员建的订单生效：成员建的订单的改单
+ * 不受状态机约束（ADMIN-US-287），可以把状态改成四种中的任何一种，并发靠改单带着的修订号裁决（旧的被拒）；确认、完成、取消与处理备注
+ * 不带修订号，对两种来源都按状态机（{@link transitionTarget}）。界面不给改状态的入口，经订单簿绕过界面记下的照样推送，用户订单的改单
  * 带着状态由服务端拒绝。
  */
 export interface OrderUpdateDraft extends OrderDraft {
@@ -319,8 +323,8 @@ const stronger = (a: OrderView['marker'], b: OrderView['marker']) =>
   markerRank.indexOf(a) <= markerRank.indexOf(b) ? a : b;
 
 /**
- * 用户订单的状态机：状态动作之后的状态；动作在当前状态下不合规时为 null（备注不改状态）。订单页按它显隐状态动作与处理备注的入口
- * （两种来源一样）；叠加与裁决按来源，见 {@link orderTransitionTarget}。
+ * 状态机：状态动作之后的状态；动作在当前状态下不合规时为 null（备注不改状态）。两种来源一样（与服务端的订单命令同一套规则，迁移
+ * `202612130284_orders.sql`）：状态动作不带修订号，状态机是它们唯一的并发裁决。订单页按它显隐状态动作与处理备注的入口，叠加按它。
  *
  * @param status - 当前状态
  * @param type - 动作
@@ -336,29 +340,6 @@ export function transitionTarget(status: OrderStatus, type: OrderTransition): Or
       : status
     : null
   );
-}
-
-/** 状态动作的目标状态（成员建的订单从任何状态都到这里）。 */
-const actionTargets: Readonly<Record<Exclude<OrderTransition, 'note'>, OrderStatus>> = {
-  confirm: 'confirmed',
-  complete: 'completed',
-  cancel: 'cancelled'
-};
-
-/**
- * 一张订单上状态动作之后的状态，按来源（与服务端的订单命令同一套规则，迁移 `202612130284_orders.sql`）：用户订单按状态机
- * （{@link transitionTarget}），不合规时为 null；成员建的订单不受状态机约束（ADMIN-US-287），从任何状态都到动作的目标状态，备注不改状态。
- *
- * @param order - 订单的来源与当前状态
- * @param type - 动作
- * @returns 动作之后的状态；不合规时为 null
- */
-export function orderTransitionTarget(
-  order: Pick<OrderRecord, 'source' | 'status'>,
-  type: OrderTransition
-): OrderStatus | null {
-  if (order.source === 'customer') return transitionTarget(order.status, type);
-  return type === 'note' ? order.status : actionTargets[type];
 }
 
 /** 叠操作时的可变订单。 */
@@ -389,7 +370,7 @@ function applyChange(views: Map<string, Draft>, operation: OrderOperationRecord)
     view.items = mergedItems(view.items, orderId, change.items);
     return;
   }
-  view.status = orderTransitionTarget(view, change.type) ?? view.status;
+  view.status = transitionTarget(view.status, change.type) ?? view.status;
   if (change.note !== undefined) view.note = change.note.trim() || null;
 }
 
@@ -483,7 +464,7 @@ function rejectedOf(snapshot: OrderSnapshot, orders: readonly OrderView[]): Reje
 
 /**
  * 一个被拒的操作重新编辑时的表单初值：建单取记下时的内容（订单项去掉标识，保存时另生成）；改单要那张订单还在页面上、是成员建的，
- * 取被拒的改法叠在它此刻的样子上（拉取之后就是云端最新的）。状态动作、处理备注与删除没有表单，只能核对。
+ * 取被拒的改法叠在它此刻的样子上（拉取之后就是云端最新的），被拒的改法带着状态时连同状态。状态动作、处理备注与删除没有表单，只能核对。
  */
 function revisionOf(operation: OrderOperationRecord, orders: readonly OrderView[]): OrderRevision | null {
   const { change, orderId } = operation;
@@ -494,7 +475,7 @@ function revisionOf(operation: OrderOperationRecord, orders: readonly OrderView[
   const view = orders.find(order => order.id === orderId);
   // 云端已不存在的订单：拉取之前页面上还有它，改了再推送只会再被拒一次
   if (change.type !== 'update' || !view || view.source !== 'member' || operation.reason === 'not_found') return null;
-  const draft: OrderDraft = {
+  const draft: OrderUpdateDraft = {
     number: change.order?.number ?? view.number,
     amount: change.order?.amount ?? view.amount,
     items: mergedItems(view.items, orderId, change.items).map(({ id, name, unitPrice, quantity }) => ({
@@ -502,7 +483,8 @@ function revisionOf(operation: OrderOperationRecord, orders: readonly OrderView[
       name,
       unitPrice,
       quantity
-    }))
+    })),
+    ...(change.order?.status !== undefined && { status: change.order.status })
   };
   return { id: operation.id, orderId, draft };
 }
@@ -614,8 +596,8 @@ export class OrderBook {
 
   /**
    * 修改一张成员建的订单：订单号、金额与订单项（给出的订单项是改完之后的全部；与页面上现有的比对出新增、修改与删除），以及状态
-   * （不受状态机约束，见 {@link OrderUpdateDraft}）。界面只对成员建的订单给出修改入口、不给改状态的入口，这里不拦：裁决在服务端
-   * （绕过界面记下的用户订单的改单照样推送、由服务端拒绝，ADMIN-US-287 AC#5）。
+   * （不受状态机约束、带着修订号，见 {@link OrderUpdateDraft}）。界面只对成员建的订单给出修改入口、不给改状态的入口，这里不拦：
+   * 裁决在服务端（绕过界面记下的用户订单的改单照样推送、由服务端拒绝，ADMIN-US-287 AC#5）。
    *
    * @param orderId - 订单
    * @param draft - 改完之后的订单号、金额与订单项，可选的状态
@@ -638,19 +620,23 @@ export class OrderBook {
 
   /**
    * 从被拒清单重新编辑之后保存：被拒的是建单时新建一张（新的订单标识），是改单时按页面上此刻的订单记下改单（带着此刻的修订号）；
-   * 记下之后把被拒的那一项移出清单。没有改动的改单不记操作，只移出清单。
+   * 记下之后把被拒的那一项移出清单。没有改动的改单不记操作，只移出清单。被拒的改单带着状态时，表单（没有状态这一项）交回的内容
+   * 不带状态，照样按被拒的状态记下，不悄悄丢掉。
    *
    * @param id - 被拒的操作
-   * @param draft - 改正之后的订单号、金额与订单项
+   * @param draft - 改正之后的订单号、金额与订单项；不带状态时沿用被拒的改单里的
    * @returns 记下操作的订单
    * @throws `invalid`：这一项不能重新编辑（{@link OrderBook.revision} 为 null）；`forbidden`：没有编辑权
    */
-  revise(id: string, draft: OrderDraft): Promise<string> {
+  revise(id: string, draft: OrderUpdateDraft): Promise<string> {
     return this.#enqueue(async () => {
       const revision = this.revision(id);
       demand(revision, 'invalid', '这个被拒的操作不能重新编辑');
       const orderId = revision.orderId ?? this.#uuid();
-      const change = revision.orderId ? this.#updateChange(orderId, draft) : this.#createChange(draft);
+      const change =
+        revision.orderId ?
+          this.#updateChange(orderId, { ...draft, status: draft.status ?? revision.draft.status })
+        : this.#createChange(draft);
       if (change) await this.#recordNow(orderId, change);
       await this.#deps.store.removeOperations([id]);
       await this.#load();
@@ -670,8 +656,8 @@ export class OrderBook {
   }
 
   /**
-   * 状态动作或处理备注：确认、完成、取消，或只写处理备注。用户订单的状态机由界面显隐入口、服务端裁决（成员建的订单不受它约束，
-   * 见 {@link orderTransitionTarget}），这里不拦。
+   * 状态动作或处理备注：确认、完成、取消，或只写处理备注。状态机（两种来源一样，{@link transitionTarget}）由界面显隐入口、服务端裁决，
+   * 这里不拦。
    *
    * @param orderId - 订单
    * @param type - 动作

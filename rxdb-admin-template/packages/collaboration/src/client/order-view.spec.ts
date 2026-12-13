@@ -464,10 +464,10 @@ describe('被拒的建单改正之后再推送（ADMIN-US-284 AC#23、AC#16）',
     ]);
   });
 
-  it('用户订单的状态动作被拒只能核对，没有重新编辑', async () => {
+  it('状态动作被拒只能核对，没有重新编辑', async () => {
     const server = new FakeOrderServer();
-    // 状态动作被拒只会发生在用户订单上：成员建的订单不受状态机约束（ADMIN-US-287）
-    const order = server.seed({ id: testUuid(), number: 'Z-1', status: 'confirmed', source: 'customer' });
+    // 成员建的订单：状态动作同用户订单一样按状态机裁决（ADMIN-US-287，契约 C14）
+    const order = server.seed({ id: testUuid(), number: 'Z-1', status: 'confirmed' });
     const store = new MemoryOrderStore(server);
     await store.pull();
     await mount({ server, store });

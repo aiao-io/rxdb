@@ -1,11 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  OrderBook,
-  orderTransitionTarget,
-  overlayOrders,
-  transitionTarget,
-  type OrderBookDependencies
-} from './order-book.js';
+import { OrderBook, overlayOrders, transitionTarget, type OrderBookDependencies } from './order-book.js';
 import { FakeOrderServer, MemoryOrderStore, testUuid } from './order.testing.js';
 
 /**
@@ -561,11 +555,42 @@ describe('从被拒清单重新编辑（AC#9、AC#20、AC#23）', () => {
     expect(server.orders.get(id)).toMatchObject({ number: 'Q-1a', amount: 30, revision: 3 });
   });
 
-  it('用户订单的状态动作、云端已不存在的订单与用户订单的改单被拒：只能核对，不能重新编辑', async () => {
+  it('被拒的改单带着状态（已被他人修改）：重新编辑的初值带着被拒的状态；表单里没有状态这一项，保存时照样记下状态的变化，推送生效', async () => {
+    const server = new FakeOrderServer();
+    const member = server.seed({ id: testUuid(), number: 'S-1', amount: 5, status: 'completed' });
+    const { book, store } = setup({ server });
+    await store.pull();
+    await book.reload();
+    // 界面没有改状态的入口：经订单簿的改单记下（绕过界面）
+    await book.update(member.id, { number: 'S-1', amount: 5, items: [], status: 'pending' });
+    server.orders.set(member.id, { ...server.orders.get(member.id)!, number: 'S-1a', revision: 2 });
+    await book.push();
+    const [rejected] = book.state.rejected;
+    expect(rejected).toMatchObject({ type: 'update', reason: 'stale', revisable: true });
+    await book.pull();
+    const revision = book.revision(rejected.id)!;
+    expect(revision).toEqual({
+      id: rejected.id,
+      orderId: member.id,
+      draft: { number: 'S-1a', amount: 5, items: [], status: 'pending' }
+    });
+    // 表单只有订单号、金额与订单项：保存时交回的内容不带状态
+    const form = { number: revision.draft.number, amount: revision.draft.amount, items: revision.draft.items };
+    await book.revise(rejected.id, form);
+    expect(book.state.rejected).toEqual([]);
+    expect(
+      store.operations.filter(operation => operation.state === 'pending').map(operation => operation.change)
+    ).toEqual([{ type: 'update', baseRevision: 2, order: { status: 'pending' } }]);
+    expect(book.state.orders[0]).toMatchObject({ number: 'S-1a', status: 'pending', marker: 'unpushed' });
+    expect(await book.push()).toMatchObject({ applied: 1, rejected: 0 });
+    expect(server.orders.get(member.id)).toMatchObject({ number: 'S-1a', status: 'pending', revision: 3 });
+  });
+
+  it('状态动作、删除、云端已不存在的订单与用户订单的改单被拒：只能核对，不能重新编辑', async () => {
     const server = new FakeOrderServer();
     const gone = server.seed({ id: testUuid(), number: 'R-1' });
-    // 状态动作被拒只会发生在用户订单上：成员建的订单不受状态机约束（ADMIN-US-287）
-    const done = server.seed({ id: testUuid(), number: 'R-2', status: 'completed', source: 'customer' });
+    // 成员建的订单：状态动作同用户订单一样按状态机裁决，已完成的不能取消
+    const done = server.seed({ id: testUuid(), number: 'R-2', status: 'completed' });
     const customer = server.seed({ id: testUuid(), number: 'R-3', source: 'customer' });
     const { book, store } = setup({ server });
     await store.pull();
@@ -644,7 +669,7 @@ describe('订单管理（ADMIN-US-287）', () => {
     expect(server.orders.has(cancelled.id)).toBe(false);
   });
 
-  it('用户订单的状态机：确认只对待处理、完成只对已确认、取消与备注只对待处理与已确认', () => {
+  it('状态机（两种来源一样）：确认只对待处理、完成只对已确认、取消与备注只对待处理与已确认', () => {
     expect(transitionTarget('pending', 'confirm')).toBe('confirmed');
     expect(transitionTarget('confirmed', 'confirm')).toBeNull();
     expect(transitionTarget('confirmed', 'complete')).toBe('completed');
@@ -655,22 +680,7 @@ describe('订单管理（ADMIN-US-287）', () => {
     expect(transitionTarget('cancelled', 'note')).toBeNull();
   });
 
-  it('状态动作之后的状态按来源：用户订单按状态机；成员建的订单不受状态机约束，从任何状态都到动作的目标状态，备注不改状态', () => {
-    const statuses = ['pending', 'confirmed', 'completed', 'cancelled'] as const;
-    for (const status of statuses) {
-      const member = { source: 'member', status } as const;
-      expect(orderTransitionTarget(member, 'confirm'), status).toBe('confirmed');
-      expect(orderTransitionTarget(member, 'complete'), status).toBe('completed');
-      expect(orderTransitionTarget(member, 'cancel'), status).toBe('cancelled');
-      expect(orderTransitionTarget(member, 'note'), status).toBe(status);
-      for (const type of ['confirm', 'complete', 'cancel', 'note'] as const)
-        expect(orderTransitionTarget({ source: 'customer', status }, type), `${status} ${type}`).toBe(
-          transitionTarget(status, type)
-        );
-    }
-  });
-
-  it('成员建的订单不受状态机约束（AC#5）：改单记下状态的变化，把已完成的改回待处理；已取消的也能确认，已完成的也能写备注；页面随之显示，推送都生效，拉取之后与服务端一致', async () => {
+  it('成员建的订单（AC#5）：改单（带修订号）可以把状态改成四种中的任何一种，把已完成的改回待处理；状态动作与处理备注照样按状态机，已完成的再确认在本机不改状态、推送按状态规则被拒', async () => {
     const server = new FakeOrderServer();
     const member = server.seed({ id: testUuid(), number: 'M-1', amount: 5, status: 'completed' });
     const { book, store } = setup({ server });
@@ -683,16 +693,61 @@ describe('订单管理（ADMIN-US-287）', () => {
     // 状态没变时不记操作
     await book.update(member.id, { number: 'M-1', amount: 5, items: [], status: 'pending' });
     expect(store.operations).toHaveLength(1);
-    await book.transition(member.id, 'cancel');
-    await book.transition(member.id, 'confirm', '重新确认');
-    expect(book.state.orders[0]).toMatchObject({ status: 'confirmed', note: '重新确认' });
-    await book.transition(member.id, 'complete');
-    await book.transition(member.id, 'note', '已完成也能写');
-    expect(book.state.orders[0]).toMatchObject({ status: 'completed', note: '已完成也能写' });
-    expect(await book.push()).toEqual({ applied: 5, rejected: 0, unconfirmed: 0, stopped: null });
-    expect(server.orders.get(member.id)).toMatchObject({ status: 'completed', note: '已完成也能写', revision: 6 });
+    await book.update(member.id, { number: 'M-1', amount: 5, items: [], status: 'cancelled' });
+    await book.update(member.id, { number: 'M-1', amount: 5, items: [], status: 'confirmed' });
+    expect(store.operations.map(operation => operation.change)).toMatchObject([
+      { baseRevision: 1 },
+      { baseRevision: 2, order: { status: 'cancelled' } },
+      { baseRevision: 3, order: { status: 'confirmed' } }
+    ]);
+    await book.transition(member.id, 'complete', '已发货');
+    expect(book.state.orders[0]).toMatchObject({ status: 'completed', note: '已发货' });
+    expect(await book.push()).toEqual({ applied: 4, rejected: 0, unconfirmed: 0, stopped: null });
+    expect(server.orders.get(member.id)).toMatchObject({ status: 'completed', note: '已发货', revision: 5 });
     await book.pull();
-    expect(book.state.orders[0]).toMatchObject({ status: 'completed', note: '已完成也能写', marker: 'none' });
+    expect(book.state.orders[0]).toMatchObject({ status: 'completed', note: '已发货', marker: 'none' });
+
+    // 已完成的成员订单上确认：本机叠加同样按状态机（状态不变），推送按状态规则被拒，服务端不变
+    await book.transition(member.id, 'confirm');
+    expect(book.state.orders[0]).toMatchObject({ status: 'completed', marker: 'unpushed' });
+    expect(await book.push()).toMatchObject({ applied: 0, rejected: 1 });
+    expect(book.state.rejected).toMatchObject([
+      { type: 'confirm', reason: 'state', message: '只有待处理的订单能确认', revisable: false }
+    ]);
+    expect(server.orders.get(member.id)).toMatchObject({ status: 'completed', revision: 5 });
+  });
+
+  it('两人同时处理同一张成员建的订单（契约 C14）：先到的生效；后到的确认按状态机被拒并写明原因，后到的改状态（旧修订号）按已被他人修改被拒，先到的处理不被覆盖', async () => {
+    const server = new FakeOrderServer();
+    const member = server.seed({ id: testUuid(), number: 'M-3' });
+    server.permissions.set('other', ['read', 'edit']);
+    const first = setup({ server });
+    const second = setup({ server });
+    const other = setup({ user: 'other', server });
+    for (const device of [first, second, other]) {
+      await device.store.pull();
+      await device.book.reload();
+    }
+    // 两台设备离线时基于待处理（修订号 1）各记下一个操作：一个确认，一个把状态改成已取消
+    await first.book.transition(member.id, 'confirm');
+    await second.book.update(member.id, { number: 'M-3', amount: 0, items: [], status: 'cancelled' });
+    // 另一名成员先确认、再完成，先推送
+    server.caller = 'other';
+    await other.book.transition(member.id, 'confirm');
+    await other.book.transition(member.id, 'complete');
+    expect(await other.book.push()).toMatchObject({ applied: 2, rejected: 0 });
+    expect(server.orders.get(member.id)).toMatchObject({ status: 'completed', revision: 3 });
+
+    server.caller = 'editor';
+    expect(await first.book.push()).toMatchObject({ applied: 0, rejected: 1 });
+    expect(first.book.state.rejected).toMatchObject([
+      { type: 'confirm', reason: 'state', message: '只有待处理的订单能确认', revisable: false }
+    ]);
+    expect(await second.book.push()).toMatchObject({ applied: 0, rejected: 1 });
+    expect(second.book.state.rejected).toMatchObject([
+      { type: 'update', reason: 'stale', message: '这张订单已被他人修改', revisable: true }
+    ]);
+    expect(server.orders.get(member.id)).toMatchObject({ status: 'completed', revision: 3, updatedBy: 'other' });
   });
 
   it('用户订单的改单带着状态（绕过界面把已确认的改回待处理）：本机先叠上，推送被拒（不合规则）并写明原因、进被拒清单，订单回到云端的状态', async () => {
