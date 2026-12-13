@@ -185,10 +185,13 @@ describe('起点判定（AC#11）', () => {
   it('public 里已有别的对象（不是空库）：停止并报告，不执行平台脚本，访客与登录角色对它没有多出权限（安全评审）', async () => {
     await main.pool.query('CREATE TABLE public.biz_secret (id int PRIMARY KEY, secret text)');
     await main.pool.query('REVOKE ALL ON public.biz_secret FROM PUBLIC, anon, authenticated');
+    // 名字以 rxdb_ 开头的业务表同样算别的对象：只豁免平台自己的六张系统表（安全评审复核）
+    await main.pool.query('CREATE TABLE public.rxdb_business (id int PRIMARY KEY)');
     try {
       const point = await detectStartPoint(main.pool);
       expect(point.kind).toBe('occupied');
       expect(point.evidence.join('; ')).toContain('biz_secret');
+      expect(point.evidence.join('; ')).toContain('rxdb_business');
       const refused = await installOn(main.pool).catch((error: unknown) => error);
       expect(refused).toBeInstanceOf(InstallRefused);
       expect((refused as Error).message).toContain('public is not empty');
@@ -197,7 +200,7 @@ describe('起点判定（AC#11）', () => {
       );
       expect(rows[0]).toEqual({ anon: false, clean: true });
     } finally {
-      await main.pool.query('DROP TABLE public.biz_secret');
+      await main.pool.query('DROP TABLE public.biz_secret, public.rxdb_business');
     }
     expect((await detectStartPoint(main.pool)).kind).toBe('empty');
   });

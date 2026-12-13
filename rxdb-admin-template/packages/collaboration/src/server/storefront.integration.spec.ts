@@ -540,4 +540,43 @@ describe('安全评审的回归', () => {
     expect(forged).toBeInstanceOf(Error);
     expect((forged as Error).message).toContain('log branches other than main');
   });
+
+  it('推送期间写下的日志只收调用者自己的购物车：伪造公开商品、别人的购物车或工作台订单的删除日志被拒（安全评审复核）', async () => {
+    /** 在推送的事务上下文里（rxdb_mutations 设置 rxdb.sync_enabled）以某个账号写一条日志，与平台推送入口的落库路径相同。 */
+    const pushedLog = async (who: Identity, entity: string, bucket: string, entityId: string) => {
+      const client = await db.pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(
+          "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true), set_config('rxdb.sync_enabled', 'true', true)",
+          [JSON.stringify({ sub: who.id, role: 'authenticated', aud: 'authenticated' }), who.id]
+        );
+        await client.query(
+          `INSERT INTO public.rxdb_change (namespace, entity, "entityId", type, bucket, "branchId") VALUES ('public', $1, $2, 'DELETE', $3, 'main')`,
+          [entity, entityId, bucket]
+        );
+        return 'ok';
+      } catch (error) {
+        return (error as Error).message;
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    };
+    const own = `user:${alice.id}`;
+    expect(await pushedLog(alice, 'PublishedCatalogItem', 'public', products.lamp)).toContain("caller's own cart");
+    expect(await pushedLog(alice, 'CartItem', `user:${bob.id}`, randomUUID())).toContain("caller's own cart");
+    expect(
+      await pushedLog(alice, 'AdminOrder', `team:${workspace.teamId}:app:${workspace.appId}`, randomUUID())
+    ).toContain("caller's own cart");
+    expect(await pushedLog(alice, 'CartItem', own, randomUUID())).toBe('ok');
+    // 推送之外（数据库自己的触发器与命令）不受影响：上面的下单、取消与成员处理都写了公开投影之外的日志
+    const outside = await db.pool
+      .query(
+        `INSERT INTO public.rxdb_change (namespace, entity, "entityId", type, bucket, "branchId") VALUES ('public', 'PublishedCatalogItem', $1, 'UPDATE', 'public', 'main') RETURNING id`,
+        [randomUUID()]
+      )
+      .then(result => result.rowCount);
+    expect(outside).toBe(1);
+  });
 });

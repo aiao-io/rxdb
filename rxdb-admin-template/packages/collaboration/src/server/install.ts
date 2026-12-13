@@ -125,7 +125,7 @@ async function inventory(connection: InstallConnection): Promise<Inventory> {
       ARRAY(
         SELECT c.relname::text FROM pg_catalog.pg_class c
         WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'v', 'm', 'p', 'S', 'f')
-          AND c.relname NOT LIKE 'rxdb\\_%'
+          AND c.relname NOT IN (${quote(platformTables)}, 'rxdb_change_id_seq', 'rxdb_change_history_id_seq')
           AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e')
         UNION ALL
         SELECT p.proname::text || '()' FROM pg_catalog.pg_proc p

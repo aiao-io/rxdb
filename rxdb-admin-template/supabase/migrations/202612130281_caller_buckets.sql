@@ -131,4 +131,42 @@ REVOKE ALL ON FUNCTION admin_private.reject_branch_log() FROM PUBLIC, anon, auth
 CREATE OR REPLACE TRIGGER admin_reject_branch_log BEFORE INSERT OR UPDATE ON public.rxdb_change
   FOR EACH ROW WHEN (NEW."branchId" IS DISTINCT FROM 'main') EXECUTE FUNCTION admin_private.reject_branch_log();
 
+-- 推送入口写下的日志只收调用者自己的购物车（安全评审复核）：平台的推送对「删除一条不存在的行」照样记日志，实体与分区取自客户端，
+-- 任何登录账号都能借它往 public、别的工作台或别人的个人分区写一条删除，让拉取主干的客户端删掉还在的商品或订单。推送期间
+-- （rxdb_mutations 在事务内设置 rxdb.sync_enabled）写下的日志，Admin 只认一种：public 命名空间的 CartItem、调用者自己的 user: 分区；
+-- 推送写下的删除另计入购物车的写入次数（与增改共用每分钟的上限）。数据库自己的触发器与命令写下的日志不经推送，不受影响。
+CREATE OR REPLACE FUNCTION admin_private.guard_pushed_log()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_limit integer;
+  v_writes integer;
+BEGIN
+  IF pg_catalog.current_setting('rxdb.sync_enabled', true) IS NULL
+    OR pg_catalog.current_setting('rxdb.sync_enabled', true) NOT IN ('true', 'false') THEN
+    RETURN NEW;
+  END IF;
+  IF auth.uid() IS NULL OR NEW.namespace IS DISTINCT FROM 'public' OR NEW.entity IS DISTINCT FROM 'CartItem'
+    OR NEW.bucket IS DISTINCT FROM 'user:' || auth.uid()::text THEN
+    RAISE EXCEPTION 'pushed changes may only touch the caller''s own cart' USING ERRCODE = '42501';
+  END IF;
+  IF NEW.type = 'DELETE' AND pg_catalog.to_regclass('admin_private.cart_limits') IS NOT NULL THEN
+    PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('admin-cart:' || auth.uid()::text, 0));
+    EXECUTE 'SELECT max_writes_per_minute FROM admin_private.cart_limits WHERE singleton' INTO v_limit;
+    EXECUTE 'INSERT INTO admin_private.cart_writes AS w (user_id, window_start, writes)
+      VALUES ($1, pg_catalog.date_trunc(''minute'', pg_catalog.now()), 1)
+      ON CONFLICT (user_id) DO UPDATE SET
+        writes = CASE WHEN w.window_start = EXCLUDED.window_start THEN w.writes + 1 ELSE 1 END,
+        window_start = EXCLUDED.window_start
+      RETURNING w.writes' INTO v_writes USING auth.uid();
+    IF v_writes > v_limit THEN
+      RAISE EXCEPTION 'cart writes are limited to % per minute', v_limit USING ERRCODE = '42501', DETAIL = 'cart-rate';
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.guard_pushed_log() FROM PUBLIC, anon, authenticated;
+CREATE OR REPLACE TRIGGER admin_guard_pushed_log BEFORE INSERT ON public.rxdb_change
+  FOR EACH ROW EXECUTE FUNCTION admin_private.guard_pushed_log();
+
 COMMIT;

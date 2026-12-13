@@ -208,7 +208,11 @@ export function fixtureService(options) {
     for (let index = 0; index < extraCount; index++)
       extra.push(await createAccount(`outsider${index + 1}-${suffix}@example.test`));
     const label = protection === 'none' ? '无需审核' : '需要审核';
-    const workbench = { teamId: randomUUID(), appId: 'assets', name: `${label}-${suffix.slice(0, 8)}` };
+    // `?deployed=1`：这个工作台成为栈上「部署的那一个」（按团队标识与应用标识排序的第一个，契约 C12，ADMIN-US-282）。商品只发布它的、
+    // 用户下的订单也落进它：团队标识以 `0000-` 开头（排在任何 UUID 之前），后面是递减的计数，越晚建的越靠前
+    const teamId =
+      params.get('deployed') === '1' ? `0000-deployed-${String(1e13 - Date.now()).padStart(13, '0')}` : randomUUID();
+    const workbench = { teamId, appId: 'assets', name: `${label}-${suffix.slice(0, 8)}` };
     teams.push(workbench.teamId);
     await options.repository.initialize({
       ...workbench,

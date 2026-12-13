@@ -76,23 +76,30 @@ test('管理员在商品页新增一条公开、一条内部商品，推送并�
   baseURL
 }) => {
   test.setTimeout(180_000);
-  const fixture = await roleFixture(page.request, 0, 'none');
+  // 商品只发布部署的那一个工作台的（三端各跑一遍，品名各不相同）
+  const fixture = await roleFixture(page.request, 0, 'none', 'current', true);
+  const tag = fixture.workbench.name.slice(-8);
+  const [lamp, sample] = [`台灯-${tag}`, `样品-${tag}`];
   await login(page, fixture.accounts.admin);
   await enterWorkbench(page);
   await createTask(page, '上架');
   await openCatalog(page);
-  await addProduct(page, { name: '台灯', category: '家居', price: '99', cost: '40' }, 'public');
-  await addProduct(page, { name: '样品', category: '家居', price: '10', cost: '3' });
+  await addProduct(page, { name: lamp, category: '家居', price: '99', cost: '40' }, 'public');
+  await addProduct(page, { name: sample, category: '家居', price: '10', cost: '3' });
   await pushBranch(page);
   const beforeMerge = await gateway(page.request, fixture, 'published_catalog_items?select=name');
-  expect((beforeMerge.body as { name: string }[]).map(row => row.name)).not.toContain('台灯');
+  expect((beforeMerge.body as { name: string }[]).map(row => row.name)).not.toContain(lamp);
   await mergeToMain(page);
   const main = await mainRecords(page, fixture, fixture.workbench);
-  expect(main).toContain('台灯');
-  expect(main).toContain('样品');
-  const published = await gateway(page.request, fixture, 'published_catalog_items?select=*&name=in.(台灯,样品)');
+  expect(main).toContain(lamp);
+  expect(main).toContain(sample);
+  const published = await gateway(
+    page.request,
+    fixture,
+    `published_catalog_items?select=*&name=in.(${lamp},${sample})`
+  );
   expect(published.status).toBe(200);
-  expect((published.body as Record<string, unknown>[]).map(row => row['name'])).toEqual(['台灯']);
+  expect((published.body as Record<string, unknown>[]).map(row => row['name'])).toEqual([lamp]);
   expect(Object.keys((published.body as Record<string, unknown>[])[0]).sort()).toEqual(
     ['category', 'createdAt', 'createdBy', 'id', 'name', 'price', 'rxdb_bucket', 'updatedAt', 'updatedBy'].sort()
   );
@@ -108,7 +115,7 @@ test('管理员在商品页新增一条公开、一条内部商品，推送并�
         timeout: 15_000
       }
     )
-    .toEqual(['台灯:40', '样品:3']);
+    .toEqual([`${lamp}:40`, `${sample}:3`]);
   await expect(editor(viewer.page).getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
   await viewer.context.close();
 });

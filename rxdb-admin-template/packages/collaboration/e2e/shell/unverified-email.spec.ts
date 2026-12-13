@@ -58,7 +58,8 @@ test('邮箱在登录之后被改成未验证：刷新与重开都回到登录�
   await expectLoginPage(reopened);
   await login(reopened, await freshOtp(page.request, editorAccount));
   await enterWorkbench(reopened);
-  await expect(reopened.getByTestId('space-entities')).toBeVisible();
+  await reopened.locator('[data-testid="space-entity-nav-link"][href$="/entities/assets/AssetCategory"]').click();
+  await expect(reopened.getByTestId('space-entities')).toBeVisible({ timeout: 30_000 });
   const after = await rows<{ permissions: string[]; generation: number }>(
     reopened,
     fixture,
