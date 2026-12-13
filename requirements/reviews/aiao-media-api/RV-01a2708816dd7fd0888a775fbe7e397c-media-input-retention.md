@@ -4,7 +4,13 @@ title: '孤立的媒体输入对象没有自动清理，过期引用不会回收
 project: 'aiao-media-api'
 status: Open
 severity: 'P2'
-anchors: ['aiao-media/apps/api/src/media-input-api.ts#uploadMediaInput', 'aiao-media/apps/api/src/media-input-api.ts#readMediaInput', 'aiao-media/apps/api/src/relay-task.ts#cleanupInput', 'aiao-media/apps/api/wrangler.json']
+anchors:
+  [
+    'aiao-media/apps/api/src/media-input-api.ts#uploadMediaInput',
+    'aiao-media/apps/api/src/media-input-api.ts#readMediaInput',
+    'aiao-media/apps/api/src/relay-task.ts#cleanupInput',
+    'aiao-media/apps/api/wrangler.json'
+  ]
 affected_projects: []
 related_findings: []
 found_on_branch: 'refs/heads/codex/review-main-2d-20261213'

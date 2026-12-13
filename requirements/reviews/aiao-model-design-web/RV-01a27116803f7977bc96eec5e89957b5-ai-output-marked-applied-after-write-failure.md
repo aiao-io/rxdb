@@ -4,7 +4,11 @@ title: 'AI 工具写入失败后仍被记为已应用，刷新或重试会永久
 project: 'aiao-model-design-web'
 status: Open
 severity: 'P1'
-anchors: ['aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts#AgentConversationService.#apply', 'aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts#AgentConversationService.#enqueue']
+anchors:
+  [
+    'aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts#AgentConversationService.#apply',
+    'aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts#AgentConversationService.#enqueue'
+  ]
 affected_projects: ['aiao-model-design']
 related_findings: []
 found_on_branch: 'refs/heads/codex/review-main-2d-20261213'

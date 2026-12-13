@@ -4,7 +4,14 @@ title: 'PGlite 唯一约束冲突未归一，模型层无法定位重复字段'
 project: 'rxdb-adapter-pglite'
 status: Open
 severity: 'P2'
-anchors: ['packages/rxdb-adapter-pglite/src/repository/PGliteRepository.ts#PGliteRepository.create', 'packages/rxdb-adapter-pglite/src/repository/PGliteRepository.ts#PGliteRepository.update', 'packages/rxdb-adapter-sqlite-core/src/repository/SqliteRepository.ts#SqliteRepository.#normalizeWriteError', 'packages/rxdb-model/src/entity-detail/save-error.ts#saveErrorMessage', 'requirements/stories/framework/US-105-form-field-error-feedback.md#范围边界']
+anchors:
+  [
+    'packages/rxdb-adapter-pglite/src/repository/PGliteRepository.ts#PGliteRepository.create',
+    'packages/rxdb-adapter-pglite/src/repository/PGliteRepository.ts#PGliteRepository.update',
+    'packages/rxdb-adapter-sqlite-core/src/repository/SqliteRepository.ts#SqliteRepository.#normalizeWriteError',
+    'packages/rxdb-model/src/entity-detail/save-error.ts#saveErrorMessage',
+    'requirements/stories/framework/US-105-form-field-error-feedback.md#范围边界'
+  ]
 affected_projects: ['rxdb-model']
 related_findings: []
 found_on_branch: 'refs/heads/codex/review-main-2d-20261213'

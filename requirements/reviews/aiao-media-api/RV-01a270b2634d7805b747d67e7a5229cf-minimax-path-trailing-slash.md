@@ -4,7 +4,13 @@ title: 'MiniMax 原生接口路径允许尾斜杠但 native 协议判断会失�
 project: 'aiao-media-api'
 status: Open
 severity: 'P2'
-anchors: ['aiao-media/apps/api/src/media-provider.ts#nativeMiniMaxSpeech', 'aiao-media/apps/api/src/media-provider.ts#nativeMiniMaxAsr', 'aiao-media/apps/api/src/media-capabilities.ts#pathValue', 'aiao-media/apps/admin/src/app/admin-capability-editor.ts#submit']
+anchors:
+  [
+    'aiao-media/apps/api/src/media-provider.ts#nativeMiniMaxSpeech',
+    'aiao-media/apps/api/src/media-provider.ts#nativeMiniMaxAsr',
+    'aiao-media/apps/api/src/media-capabilities.ts#pathValue',
+    'aiao-media/apps/admin/src/app/admin-capability-editor.ts#submit'
+  ]
 affected_projects: ['aiao-media-admin', 'aiao-media']
 related_findings: []
 found_on_branch: 'refs/heads/codex/review-main-2d-20261213'

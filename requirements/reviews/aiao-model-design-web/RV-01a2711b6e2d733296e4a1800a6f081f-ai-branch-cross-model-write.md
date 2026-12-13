@@ -4,7 +4,13 @@ title: '未决 AI 分支没有绑定或阻止模型切换，跨模型操作会�
 project: 'aiao-model-design-web'
 status: Open
 severity: 'P1'
-anchors: ['aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts#AgentConversationService.#ensureBranch', 'aiao-model-design/apps/web/src/app/model-designer/services/ai-branch.service.ts#AiBranchService.forkAiBranch', 'aiao-model-design/apps/web/src/app/model-designer/designer.component.ts#DesignerComponent.onModelSelected', 'aiao-model-design/apps/web/src/app/model-designer/services/ai-operation-guard.service.ts#AiOperationGuardService']
+anchors:
+  [
+    'aiao-model-design/apps/web/src/app/model-designer/services/agent-conversation.service.ts#AgentConversationService.#ensureBranch',
+    'aiao-model-design/apps/web/src/app/model-designer/services/ai-branch.service.ts#AiBranchService.forkAiBranch',
+    'aiao-model-design/apps/web/src/app/model-designer/designer.component.ts#DesignerComponent.onModelSelected',
+    'aiao-model-design/apps/web/src/app/model-designer/services/ai-operation-guard.service.ts#AiOperationGuardService'
+  ]
 affected_projects: ['aiao-model-design']
 related_findings: []
 found_on_branch: 'refs/heads/codex/review-main-2d-20261213'
