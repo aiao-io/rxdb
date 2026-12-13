@@ -3936,6 +3936,37 @@ describe('联网提示（ADMIN-US-252）', () => {
     expect(workbench.reconnect?.pushable).toBe(3);
   });
 
+  it('同一次恢复联网里有两次重连在途（浏览器连发 online 事件）：先完成的那次出提示，关闭之后后完成的那次不再把它弹回来；下一次离线到在线照常再出（AC#9）', async () => {
+    const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
+    vi.stubGlobal('navigator', { onLine: true });
+    const confirms: (() => void)[] = [];
+    controller.reconnect.mockImplementation(
+      () =>
+        new Promise<void>(resolve => {
+          confirms.push(() => {
+            controller.online = true;
+            controller.changed();
+            resolve();
+          });
+        })
+    );
+    events.dispatchEvent(new Event('online'));
+    events.dispatchEvent(new Event('online'));
+    await flush();
+    expect(confirms).toHaveLength(2);
+    confirms[0]();
+    await vi.waitFor(() => expect(workbench.reconnect?.pushable).toBe(2));
+    workbench.dismissReconnect();
+    expect(workbench.reconnect).toBeNull();
+    confirms[1]();
+    await flush();
+    expect(workbench.reconnect).toBeNull();
+    controller.reconnect.mockImplementation(async () => undefined);
+    await goOffline(controller, events);
+    await goOnline(controller, events);
+    await vi.waitFor(() => expect(workbench.reconnect?.pushable).toBe(2));
+  });
+
   it('同一工作台的另一个标签页关闭了提示：经 storage 事件一并收起，不各弹一次（AC#3）', async () => {
     const storage = memoryStorage();
     const { workbench, controller, events } = await offlineOnLocal(['a'], storage);

@@ -624,6 +624,11 @@ export class SyncWorkbench {
    * null
    */
   #reconnectKey: string | null = null;
+  /**
+   * 控制器上次被看到离线之后已经出过联网提示（ADMIN-US-252 AC#9）：同一次离线到在线的转换只出一次。浏览器连发 `online` 事件时会有两次
+   * 重连在途，后完成的那次不能把已关闭的提示再弹回来；控制器再次离线时清掉。
+   */
+  #reconnectRaised = false;
   /** 浏览器报告在线、而云端没确认（会话层仍离线）时的下一次重连（ADMIN-US-252 AC#9） */
   #retryTimer: ReturnType<typeof setTimeout> | undefined;
   /** 下一次重连前等待的毫秒数：每次没连上翻倍，至多 {@link retryLimitMs} */
@@ -1698,6 +1703,7 @@ export class SyncWorkbench {
   #attach(controller: CollaborationController): () => void {
     const { events, visibility, session } = this.#deps;
     const changed = () => {
+      if (!controller.online) this.#reconnectRaised = false;
       this.#followAttention(controller);
       this.#followQuota(controller);
       this.#followLocalCopy(controller);
@@ -1822,7 +1828,8 @@ export class SyncWorkbench {
    */
   #raiseReconnect(controller: CollaborationController): void {
     const key = reconnectStorageKey(controller);
-    if (!key || !this.#pushable || this.#access.feature('push').state !== 'available') return;
+    if (this.#reconnectRaised || !key || !this.#pushable || this.#access.feature('push').state !== 'available') return;
+    this.#reconnectRaised = true;
     this.#deps.storage.setItem(key, 'open');
     this.#reconnectKey = key;
     this.#publish();
@@ -1866,6 +1873,7 @@ export class SyncWorkbench {
     this.#pullableSpace = '';
     this.#checkedAt = null;
     this.#reconnectKey = null;
+    this.#reconnectRaised = false;
     clearTimeout(this.#retryTimer);
     this.#retryDelay = retryFirstMs;
   }
