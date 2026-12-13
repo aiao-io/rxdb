@@ -1,0 +1,641 @@
+import { type RxDB, type RxDBIdentity, type UUID } from '@aiao/rxdb';
+import { SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES } from '@aiao/rxdb-adapter-sqlite-wasm';
+import type { SupabaseSession } from '@aiao/rxdb-adapter-supabase/session';
+import { computed, Injectable, signal } from '@angular/core';
+import { filter, firstValueFrom, pairwise, startWith, type Subscription } from 'rxjs';
+import { appConfig } from './app-config';
+import {
+  createUserDatabase,
+  createVisitorDatabase,
+  dropUserDatabase,
+  LOCAL_ADAPTER,
+  REMOTE_ADAPTER,
+  type SessionClient,
+  type UserDatabase
+} from './data/databases';
+import { prepareStorefrontShell } from './data/offline-shell';
+import { loadPublicConfig, PublicConfigError, type PublicConfig } from './data/public-config';
+import { createStorefrontSession, createVisitorSession, loginFailureOf, type LoginFailure } from './data/session';
+import { cartRowId } from './model/cart-row-id';
+import { cartView, type CartRow, type CatalogProduct } from './model/cart-view';
+import { PublishedCatalogItem, type CheckoutLine, type PendingOperation } from './model/entities';
+import { logoutLoss, type LogoutLoss } from './model/logout-guard';
+import { cartRejectionNotice, operationRejectionNotice, rejectedProductName, type Notice } from './model/notices';
+import {
+  settleApplied,
+  submitQueued,
+  type CommandTransport,
+  type OperationRecord,
+  type OperationStore
+} from './model/operation-queue';
+import { ordersView, pendingCheckoutLines, type OrderReplica } from './model/orders-view';
+import { asUuid } from './model/uuid';
+import { AutoSync, type AutoSyncStatus } from './sync/auto-sync';
+
+/** 整页的阶段：启动中、可用、首次打开却连不上（需要联网）、部署没配好。 */
+export type StorefrontPhase = 'starting' | 'ready' | 'first-open-offline' | 'misconfigured';
+
+/** 登录的账号。 */
+export interface StorefrontAccount {
+  readonly id: string;
+  readonly email: string;
+}
+
+/** 页面上的一条提示：一句话，可以关掉；被拒的下单与取消带着操作标识，关掉时一并清掉那条操作。 */
+export interface StorefrontNotice {
+  readonly id: string;
+  readonly notice: Notice;
+  readonly operationId?: string;
+}
+
+/** 打开着的用户库：库、实体类、库名、身份与账号。 */
+type OpenUser = UserDatabase & { readonly name: string; readonly identity: RxDBIdentity; readonly userId: UUID };
+
+/** 本机存储里的键（前缀见 `app.config.json`）。 */
+const storageKeys = {
+  config: `${appConfig.storagePrefix}.public-config`,
+  catalogSyncedAt: `${appConfig.storagePrefix}.catalog-synced-at`,
+  productNames: `${appConfig.storagePrefix}.product-names`,
+  pendingAdd: `${appConfig.storagePrefix}.pending-add`
+};
+
+const ALL = { combinator: 'and' as const, rules: [] };
+
+/** 同步结果里的失败：平台把逐仓库的失败放在 `failures` 里，不一定抛错。 */
+function assertSynced(result: { readonly failures: readonly { readonly error?: unknown }[]; readonly error?: Error }) {
+  if (result.error) throw result.error;
+  const failure = result.failures[0];
+  if (failure) throw failure.error instanceof Error ? failure.error : new Error('Synchronisation failed.');
+}
+
+function readNumber(key: string): number | null {
+  const value = Number(localStorage.getItem(key));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function readNames(): Map<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(storageKeys.productNames) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return new Map();
+    return new Map(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+  } catch {
+    return new Map();
+  }
+}
+
+const recordOf = (operation: PendingOperation): OperationRecord => ({
+  id: operation.id,
+  kind: operation.kind,
+  state: operation.state,
+  orderId: operation.orderId,
+  key: operation.key,
+  initiator: operation.initiator,
+  queuedAt: operation.queuedAt,
+  lines: operation.lines ?? [],
+  reason: operation.reason ?? null,
+  reasonText: operation.reasonText ?? null,
+  productId: operation.productId ?? null,
+  number: operation.number ?? null
+});
+
+/**
+ * 用户端的数据与动作（ADMIN-US-283、ADMIN-US-285、ADMIN-US-286）：访客库、登录会话、用户库与自动同步都在这里，页面只读它的信号、
+ * 调它的动作。
+ *
+ * @remarks
+ * - 启动：读公开配置（离线时用缓存）→ 打开访客库的本地部分（离线可看）→ 启动登录会话（离线时沿用本机记录）→ 登录了就打开这个
+ *   身份的用户库 → 开始自动同步，并注册离线外壳。
+ * - 自动同步的一轮：访客库拉取公开商品；登录了另推送购物车（被拒的给一句提示，本机已回到云端的状态）、按顺序提交待提交的下单与取消、
+ *   拉取个人分区，最后清掉已生效的操作。页面没有任何同步入口。
+ * - 身份变了（在这一页或别的页登录、退出、换号）整页重新载入，按新身份打开它自己的库。
+ */
+@Injectable({ providedIn: 'root' })
+export class Storefront {
+  #config?: PublicConfig;
+  #visitor?: RxDB;
+  #session?: SupabaseSession;
+  #user?: OpenUser;
+  #autoSync?: AutoSync;
+  /** 页面级的订阅（公开商品、身份变化）。 */
+  readonly #subscriptions: Subscription[] = [];
+  /** 用户库的订阅：退出时先撤掉。 */
+  readonly #userSubscriptions: Subscription[] = [];
+  #noticeSeq = 0;
+
+  /** 整页的阶段。 */
+  readonly phase = signal<StorefrontPhase>('starting');
+  /** 公开商品（访客库）。 */
+  readonly products = signal<readonly CatalogProduct[]>([]);
+  /** 公开商品的内容时间（最近一次成功同步）；这台设备上从没同步过时为 null。 */
+  readonly catalogSyncedAt = signal<number | null>(readNumber(storageKeys.catalogSyncedAt));
+  /** 自动同步的状态。 */
+  readonly sync = signal<AutoSyncStatus>({
+    running: false,
+    offline: !navigator.onLine,
+    unreachable: false,
+    lastSuccessAt: null
+  });
+  /** 登录的账号；访客为 null。 */
+  readonly account = signal<StorefrontAccount | null>(null);
+  /** 购物车行（用户库）。 */
+  readonly cartRows = signal<readonly CartRow[]>([]);
+  /** 订单副本（用户库）。 */
+  readonly orderReplicas = signal<readonly OrderReplica[]>([]);
+  /** 待提交的下单与取消（用户库，只在本机）。 */
+  readonly operations = signal<readonly OperationRecord[]>([]);
+  /** 购物车密钥还没取到（第一次使用购物车需要联网）。 */
+  readonly cartKeyMissing = signal(false);
+  /** 页面上的提示。 */
+  readonly transientNotices = signal<readonly StorefrontNotice[]>([]);
+  /** 这台设备上见过的商品名：已下架的行仍写明是哪一件。 */
+  readonly knownNames = signal<ReadonlyMap<string, string>>(readNames());
+  /** 登录框：关着、打开、因为访客点了「加入购物车」而打开（写明要先登录）。 */
+  readonly loginPrompt = signal<'closed' | 'open' | 'add-to-cart'>('closed');
+
+  /** 购物车区。 */
+  readonly cart = computed(() =>
+    cartView(
+      this.cartRows(),
+      new Map(this.products().map(product => [product.id, product])),
+      pendingCheckoutLines(this.operations()),
+      this.catalogSyncedAt() !== null,
+      this.knownNames()
+    )
+  );
+  /** 「我的订单」区。 */
+  readonly orders = computed(() => ordersView(this.orderReplicas(), this.operations()));
+  /** 全部提示：页面上的一次性提示加上被拒的下单与取消（留到用户关掉）。 */
+  readonly notices = computed<readonly StorefrontNotice[]>(() => [
+    ...this.operations()
+      .filter(operation => operation.state === 'rejected')
+      .map(operation => ({
+        id: `operation:${operation.id}`,
+        operationId: operation.id,
+        notice: operationRejectionNotice(operation, rejectedProductName(operation, this.knownNames()))
+      })),
+    ...this.transientNotices()
+  ]);
+
+  /**
+   * 启动；只调用一次。失败不抛出，阶段与状态写明原因。
+   */
+  async start(): Promise<void> {
+    try {
+      this.#config = await loadPublicConfig({
+        path: appConfig.configPath,
+        cacheKey: storageKeys.config,
+        fetch: path => fetch(path, { headers: { accept: 'application/json' } }),
+        storage: localStorage,
+        online: () => navigator.onLine
+      });
+    } catch (error) {
+      this.phase.set(error instanceof PublicConfigError ? error.reason : 'misconfigured');
+      if (!(error instanceof PublicConfigError)) console.error(error);
+      return;
+    }
+    const config = this.#config;
+    const visitorSession = createVisitorSession(config, appConfig.storagePrefix);
+    this.#visitor = createVisitorDatabase(appConfig.visitorDbName, config, async () => {
+      await visitorSession.start();
+      return visitorSession.client;
+    });
+    await this.#visitor.connect(LOCAL_ADAPTER);
+    this.#watchCatalog(this.#visitor);
+    this.#session = createStorefrontSession(config, appConfig.storagePrefix);
+    const snapshot = await this.#session.start();
+    if (snapshot.status === 'signed-in' && snapshot.user?.email && snapshot.identity)
+      await this.#openUser(asUuid(snapshot.user.id), snapshot.user.email, snapshot.identity);
+    // 身份变了（这一页或别的页登录、退出、换号）：整页重新载入，按新身份打开它自己的库
+    this.#subscriptions.push(this.#session.identityChange$.subscribe(() => location.reload()));
+    this.#autoSync = new AutoSync(trigger => this.#round(trigger === 'online'), {
+      intervalMs: appConfig.syncIntervalSeconds * 1000,
+      debounceMs: 800,
+      environment: { document, window, online: () => navigator.onLine, now: () => Date.now() },
+      lastSuccessAt: this.catalogSyncedAt(),
+      onError: error => console.warn('[storefront] sync round failed', error)
+    });
+    this.sync.set(this.#autoSync.status);
+    this.#autoSync.subscribe(status => this.sync.set(status));
+    this.phase.set('ready');
+    this.#autoSync.start();
+    void this.#applyPendingAdd();
+    void prepareStorefrontShell().catch((error: unknown) => console.warn('[storefront] offline shell', error));
+  }
+
+  /**
+   * 把一件公开商品加入购物车（ADMIN-US-285 AC#1、AC#2）：已经在购物车里就数量加一。
+   *
+   * @param productId - 公开商品的记录标识
+   * @returns `sign-in`：没登录，记下这件商品，登录之后自动加入；`added`：已加入；`unavailable`：购物车密钥还没取到
+   */
+  async addToCart(productId: string): Promise<'added' | 'sign-in' | 'unavailable'> {
+    const user = this.#user;
+    if (!user) {
+      sessionStorage.setItem(storageKeys.pendingAdd, productId);
+      return 'sign-in';
+    }
+    const key = await this.#cartKey(user);
+    if (!key) {
+      this.cartKeyMissing.set(true);
+      return 'unavailable';
+    }
+    const id = await cartRowId(key, productId);
+    const repository = user.rxdb.entityManager.getRepository(user.entities.CartItem);
+    const existing = await firstValueFrom(
+      repository.findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: id }] } })
+    );
+    if (existing) {
+      existing.quantity = existing.quantity + 1;
+      await existing.save();
+    } else {
+      const created = user.rxdb.entityManager.instantiate(user.entities.CartItem, {
+        id,
+        userId: user.userId,
+        productId: asUuid(productId),
+        quantity: 1
+      });
+      await created.save();
+    }
+    this.#autoSync?.localChanged();
+    return 'added';
+  }
+
+  /**
+   * 改购物车一行的数量（ADMIN-US-285 AC#2）：页面立即生效，去抖之后自动同步。
+   *
+   * @param rowId - 购物车行
+   * @param quantity - 新数量（服务端另有上限，超出的被拒并给一句提示）
+   */
+  async setQuantity(rowId: string, quantity: number): Promise<void> {
+    const user = this.#user;
+    if (!user || !Number.isInteger(quantity) || quantity < 1) return;
+    const row = await this.#cartRow(user, rowId);
+    if (!row || row.quantity === quantity) return;
+    row.quantity = quantity;
+    await row.save();
+    this.#autoSync?.localChanged();
+  }
+
+  /**
+   * 移除购物车的一行（含已下架的）。
+   *
+   * @param rowId - 购物车行
+   */
+  async removeLine(rowId: string): Promise<void> {
+    const user = this.#user;
+    if (!user) return;
+    const row = await this.#cartRow(user, rowId);
+    if (!row) return;
+    await row.remove();
+    this.#autoSync?.localChanged();
+  }
+
+  /**
+   * 结算（ADMIN-US-286 AC#1、AC#15）：按页面上确认的明细记进待提交队列，立即请求一轮同步——在线时这一轮先推送购物车、
+   * 再提交订单；离线时订单留在队列里，联网后自动提交。
+   *
+   * @param lines - 页面上确认的明细（当前公开的行，单价是页面上的售价）
+   */
+  async checkout(lines: readonly CheckoutLine[]): Promise<void> {
+    const user = this.#user;
+    if (!user || lines.length === 0) return;
+    const orderId = crypto.randomUUID();
+    await this.#enqueue(user, { kind: 'checkout', orderId, key: orderId, lines: [...lines] });
+  }
+
+  /**
+   * 取消自己待处理的订单（ADMIN-US-286 AC#10、AC#15、AC#22）：同样记进队列再提交。
+   *
+   * @param orderId - 订单
+   */
+  async cancelOrder(orderId: string): Promise<void> {
+    const user = this.#user;
+    if (!user) return;
+    await this.#enqueue(user, { kind: 'cancel', orderId, key: crypto.randomUUID(), lines: [] });
+  }
+
+  /**
+   * 关掉一条提示；被拒的下单或取消随之从本机清掉。
+   *
+   * @param notice - 提示
+   */
+  async dismiss(notice: StorefrontNotice): Promise<void> {
+    if (!notice.operationId) {
+      this.transientNotices.update(list => list.filter(item => item.id !== notice.id));
+      return;
+    }
+    const user = this.#user;
+    if (user) await this.#operationStore(user).remove(notice.operationId);
+  }
+
+  /**
+   * 发邮箱验证码。
+   *
+   * @param email - 邮箱
+   * @returns 失败的原因；成功时为 null
+   */
+  async sendCode(email: string): Promise<LoginFailure | null> {
+    const session = this.#session;
+    if (!session) return 'offline';
+    if (!navigator.onLine) return 'offline';
+    const { error } = await session.client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    return error ? loginFailureOf(error) : null;
+  }
+
+  /**
+   * 用验证码登录。成功之后会话层发出身份变化，整页重新载入、打开这个账号的用户库。
+   *
+   * @param email - 邮箱
+   * @param code - 验证码
+   * @returns 失败的原因；成功时为 null
+   */
+  async verify(email: string, code: string): Promise<LoginFailure | null> {
+    const session = this.#session;
+    if (!session || !navigator.onLine) return 'offline';
+    try {
+      await session.signIn(auth => auth.verifyOtp({ email, token: code, type: 'email' }));
+      return null;
+    } catch (error) {
+      return loginFailureOf(error);
+    }
+  }
+
+  /**
+   * 退出之前要说明会丢失的东西（ADMIN-US-285 AC#9、ADMIN-US-286 AC#23）：在线时先自动同步一轮，再数还没同步上去的购物车修改
+   * 与待提交的下单、取消。
+   *
+   * @returns 要确认时是会丢失的东西；不用确认时为 null
+   */
+  async logoutCheck(): Promise<LogoutLoss | null> {
+    const user = this.#user;
+    if (!user) return null;
+    await this.#autoSync?.request('action');
+    const unsynced = await firstValueFrom(user.rxdb.versionManager.pushableCount$);
+    return logoutLoss(unsynced, this.operations());
+  }
+
+  /**
+   * 退出（确认之后）：关掉并删除此设备上这个账号的用户库，再退出登录；会话层发出身份变化，整页重新载入成访客。
+   *
+   * @returns 用户库没删掉时为 false（仍然退出登录，页面给一句提示）
+   */
+  async logout(): Promise<boolean> {
+    const session = this.#session;
+    const user = this.#user;
+    if (!session) return true;
+    let dropped = true;
+    if (user) {
+      this.#user = undefined;
+      for (const subscription of this.#userSubscriptions.splice(0)) subscription.unsubscribe();
+      try {
+        await user.rxdb.destroy();
+        await dropUserDatabase(user.name, user.identity);
+      } catch (error) {
+        console.error('[storefront] the user database could not be removed', error);
+        dropped = false;
+      }
+    }
+    await session.signOut();
+    return dropped;
+  }
+
+  /** 释放（页面卸载）。 */
+  destroy(): void {
+    this.#autoSync?.stop();
+    for (const subscription of [...this.#subscriptions.splice(0), ...this.#userSubscriptions.splice(0)])
+      subscription.unsubscribe();
+    this.#session?.dispose();
+  }
+
+  async #openUser(userId: UUID, email: string, identity: RxDBIdentity): Promise<void> {
+    const session = this.#session;
+    if (!session) return;
+    const name = session.databaseName(appConfig.userDbName, { maxBytes: SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES });
+    const database = createUserDatabase(name, identity, async () => session.client);
+    await database.rxdb.connect(LOCAL_ADAPTER);
+    this.#user = { ...database, name, identity, userId };
+    this.account.set({ id: userId, email });
+    this.#watchUser(this.#user);
+    this.cartKeyMissing.set((await this.#storedCartKey(this.#user)) === null);
+  }
+
+  #watchCatalog(visitor: RxDB): void {
+    this.#subscriptions.push(
+      visitor.entityManager
+        .getRepository(PublishedCatalogItem)
+        .findAll({ where: ALL, orderBy: [{ field: 'name', sort: 'asc' }] })
+        .subscribe(items => {
+          const products = items.map(item => ({
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            price: Number(item.price)
+          }));
+          this.products.set(products);
+          this.#remember(products);
+        })
+    );
+  }
+
+  #watchUser(user: UserDatabase): void {
+    const { rxdb, entities } = user;
+    this.#userSubscriptions.push(
+      rxdb.entityManager
+        .getRepository(entities.CartItem)
+        .findAll({ where: ALL })
+        .subscribe(rows =>
+          this.cartRows.set(
+            rows.map(row => ({
+              id: row.id,
+              productId: row.productId,
+              quantity: row.quantity,
+              createdAt: new Date(row.createdAt)
+            }))
+          )
+        ),
+      rxdb.entityManager
+        .getRepository(entities.MyOrder)
+        .findAll({ where: ALL })
+        .subscribe(orders =>
+          this.orderReplicas.set(
+            orders.map(order => ({
+              id: order.id,
+              number: order.number,
+              amount: Number(order.amount),
+              status: order.status,
+              note: order.note ?? null,
+              items: Array.isArray(order.items) ? order.items : [],
+              placedAt: new Date(order.placedAt)
+            }))
+          )
+        ),
+      rxdb.entityManager
+        .getRepository(entities.PendingOperation)
+        .findAll({ where: ALL, orderBy: [{ field: 'queuedAt', sort: 'asc' }] })
+        .subscribe(operations => this.operations.set(operations.map(recordOf))),
+      // 实时通知（登录的用户加入了自己个人分区与公开分区的私有频道）：待拉数涨了就同步一轮
+      rxdb.versionManager.pullableCount$
+        .pipe(
+          startWith(0),
+          pairwise(),
+          filter(([before, after]) => after > before)
+        )
+        .subscribe(() => this.#autoSync?.notify())
+    );
+  }
+
+  /** 一轮自动同步：访客库与用户库各自失败都不影响另一个，有一个失败这一轮就算失败（暂时连不上）。 */
+  async #round(reconnect: boolean): Promise<void> {
+    const failures: unknown[] = [];
+    await this.#visitorRound().catch((error: unknown) => failures.push(error));
+    const user = this.#user;
+    if (user) await this.#userRound(user, reconnect).catch((error: unknown) => failures.push(error));
+    if (failures.length) throw failures[0];
+  }
+
+  async #visitorRound(): Promise<void> {
+    const visitor = this.#visitor;
+    if (!visitor) return;
+    await visitor.connect(REMOTE_ADAPTER);
+    assertSynced(await visitor.syncManager.pullRepository('public', 'PublishedCatalogItem', { fetchAll: true }));
+    const now = Date.now();
+    localStorage.setItem(storageKeys.catalogSyncedAt, String(now));
+    this.catalogSyncedAt.set(now);
+  }
+
+  async #userRound(user: OpenUser, reconnect: boolean): Promise<void> {
+    const session = this.#session;
+    if (reconnect && session && !session.snapshot.online) await session.reconnect();
+    await user.rxdb.connect(REMOTE_ADAPTER);
+    if (this.cartKeyMissing()) this.cartKeyMissing.set((await this.#cartKey(user)) === null);
+    // 推送之前记下行与商品的对应：被拒的新增行推送之后就从本机消失了
+    const products = new Map(this.cartRows().map(row => [row.id, row.productId]));
+    const startedAt = Date.now();
+    const pushed = await user.rxdb.syncManager.pushRepository('public', 'CartItem');
+    if (pushed.rejected > 0) this.#reportCartRejections(user.rxdb, products, startedAt);
+    assertSynced(pushed);
+    const store = this.#operationStore(user);
+    let unreachable: unknown;
+    if (session)
+      await submitQueued(store, this.#transport(session)).catch((error: unknown) => {
+        unreachable = error;
+      });
+    const applied = (await store.list()).filter(operation => operation.state === 'applied').map(item => item.id);
+    assertSynced(await user.rxdb.syncManager.pull({ fetchAll: true }));
+    await settleApplied(store, applied);
+    if (unreachable) throw unreachable;
+  }
+
+  /** 推送里被服务端按记录拒绝的购物车改动：本机已回到云端的状态（平台对齐），这里每处给一句写明原因的提示。 */
+  #reportCartRejections(rxdb: RxDB, products: ReadonlyMap<string, string>, since: number): void {
+    const names = this.knownNames();
+    const notices = rxdb.syncState.snapshot.lastRejections
+      .filter(rejection => rejection.entity === 'CartItem' && rejection.at.getTime() >= since - 1000)
+      .map(rejection => {
+        const productId = products.get(rejection.entityId);
+        return cartRejectionNotice(rejection, productId ? (names.get(productId) ?? null) : null);
+      });
+    for (const notice of notices) this.#notify(notice);
+  }
+
+  #notify(notice: Notice): void {
+    const id = `notice:${++this.#noticeSeq}`;
+    this.transientNotices.update(list => [...list, { id, notice }]);
+  }
+
+  async #enqueue(
+    user: OpenUser,
+    operation: Pick<OperationRecord, 'kind' | 'orderId' | 'key'> & { readonly lines: CheckoutLine[] }
+  ): Promise<void> {
+    const created = user.rxdb.entityManager.instantiate(user.entities.PendingOperation, {
+      ...operation,
+      state: 'queued',
+      initiator: user.userId,
+      queuedAt: Date.now(),
+      reason: null,
+      reasonText: null,
+      productId: null,
+      number: null
+    });
+    await created.save();
+    await this.#autoSync?.request('action');
+  }
+
+  #operationStore(user: OpenUser): OperationStore {
+    const repository = user.rxdb.entityManager.getRepository(user.entities.PendingOperation);
+    const find = (id: string) =>
+      firstValueFrom(
+        repository.findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: asUuid(id) }] } })
+      );
+    return {
+      list: async () =>
+        (await firstValueFrom(repository.findAll({ where: ALL, orderBy: [{ field: 'queuedAt', sort: 'asc' }] }))).map(
+          recordOf
+        ),
+      update: async (id, patch) => {
+        const operation = await find(id);
+        if (!operation) return;
+        Object.assign(operation, patch);
+        await operation.save();
+      },
+      remove: async id => {
+        const operation = await find(id);
+        if (operation) await operation.remove();
+      }
+    };
+  }
+
+  #transport(session: SupabaseSession): CommandTransport {
+    const client: SessionClient = session.client;
+    return {
+      placeOrder: async order => client.rpc('storefront_place_order', { p_order: order }),
+      cancelOrder: async command => client.rpc('storefront_cancel_order', { p_command: command })
+    };
+  }
+
+  /** 这个账号的购物车密钥：先读用户库里存着的；没有就在线向服务端取一次、存进用户库。离线又没存过时为 null。 */
+  async #cartKey(user: OpenUser): Promise<string | null> {
+    const stored = await this.#storedCartKey(user);
+    if (stored) return stored;
+    if (!navigator.onLine || !this.#session) return null;
+    const { data, error } = await this.#session.client.rpc('storefront_cart_key');
+    if (error || typeof data !== 'string') return null;
+    const record = user.rxdb.entityManager.instantiate(user.entities.CartKey, { id: user.userId, key: data });
+    await record.save();
+    this.cartKeyMissing.set(false);
+    return data;
+  }
+
+  async #storedCartKey(user: OpenUser): Promise<string | null> {
+    const record = await firstValueFrom(
+      user.rxdb.entityManager
+        .getRepository(user.entities.CartKey)
+        .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: user.userId }] } })
+    );
+    return record?.key ?? null;
+  }
+
+  async #cartRow(user: OpenUser, rowId: string) {
+    return firstValueFrom(
+      user.rxdb.entityManager
+        .getRepository(user.entities.CartItem)
+        .findOne({ where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: asUuid(rowId) }] } })
+    );
+  }
+
+  /** 登录之前点过「加入购物车」的那件商品：登录（整页重新载入）之后自动加入（ADMIN-US-285 AC#1）。 */
+  async #applyPendingAdd(): Promise<void> {
+    const productId = sessionStorage.getItem(storageKeys.pendingAdd);
+    if (!productId || !this.#user) return;
+    sessionStorage.removeItem(storageKeys.pendingAdd);
+    await this.addToCart(productId);
+  }
+
+  #remember(products: readonly CatalogProduct[]): void {
+    if (!products.length) return;
+    const names = new Map(this.knownNames());
+    for (const product of products) names.set(product.id, product.name);
+    this.knownNames.set(names);
+    localStorage.setItem(storageKeys.productNames, JSON.stringify(Object.fromEntries(names)));
+  }
+}
