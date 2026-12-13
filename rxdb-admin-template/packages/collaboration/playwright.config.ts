@@ -64,7 +64,12 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
         })),
         // 用户端：一端、中英文各一遍（ADMIN-US-283 AC#12、ADMIN-US-285 AC#16、ADMIN-US-286 AC#19）
         { name: 'storefront', testMatch: storefrontOnly, use: { baseURL: local(6) } },
-        { name: 'storefront-en', testMatch: storefrontOnly, grep: /@bilingual/, use: { baseURL: local(6), locale: 'en-US' } },
+        {
+          name: 'storefront-en',
+          testMatch: storefrontOnly,
+          grep: /@bilingual/,
+          use: { baseURL: local(6), locale: 'en-US' }
+        },
         // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
         ...(validation ? [{ name: 'validation', testMatch: validationOnly, use: { baseURL: local(5) } }] : []),
         // ADMIN-US-279 AC#1～AC#3：经 PostgREST 的误授权用例，只在它自己的入口（ADMIN_E2E_GUARD=1）下出现，不计入三端比对

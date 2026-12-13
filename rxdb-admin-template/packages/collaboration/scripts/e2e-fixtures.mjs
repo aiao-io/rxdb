@@ -358,15 +358,15 @@ export function fixtureService(options) {
     if (!teamId || !appId || !id) throw new Error('Storefront product needs teamId, appId and id');
     if (!teams.includes(teamId)) throw new Error('Storefront product only writes to teams this fixture created');
     const fields =
-      params.get('remove') === '1' ? null : (
-        {
+      params.get('remove') === '1' ?
+        null
+      : {
           name: params.get('name'),
           category: params.get('category') ?? '',
           price: Number(params.get('price')),
           cost: Number(params.get('cost') ?? '1'),
           visibility: params.get('visibility') ?? 'public'
-        }
-      );
+        };
     await storefrontStack().product({ teamId, appId }, id, fields);
     return { id, fields };
   }
