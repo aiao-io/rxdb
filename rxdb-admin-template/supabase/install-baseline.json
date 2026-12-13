@@ -272,6 +272,7 @@
   },
   "overrides": {
     "rxdb_caller_buckets()": "6c88c1f4d70a9c47750ffcfb79732e1c",
+    "rxdb_caller_can_edit(p_namespace text, p_entity text, p_row jsonb)": "c5ba6ad7cd31518e870f34d39dbc4eab",
     "rxdb_caller_grants()": "7ea451414eef5fce669e36f90d36a210"
   },
   "policies": {

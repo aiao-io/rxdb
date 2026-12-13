@@ -182,6 +182,26 @@ describe('起点判定（AC#11）', () => {
     expect((await detectStartPoint(main.pool)).kind).toBe('empty');
   });
 
+  it('public 里已有别的对象（不是空库）：停止并报告，不执行平台脚本，访客与登录角色对它没有多出权限（安全评审）', async () => {
+    await main.pool.query('CREATE TABLE public.biz_secret (id int PRIMARY KEY, secret text)');
+    await main.pool.query('REVOKE ALL ON public.biz_secret FROM PUBLIC, anon, authenticated');
+    try {
+      const point = await detectStartPoint(main.pool);
+      expect(point.kind).toBe('occupied');
+      expect(point.evidence.join('; ')).toContain('biz_secret');
+      const refused = await installOn(main.pool).catch((error: unknown) => error);
+      expect(refused).toBeInstanceOf(InstallRefused);
+      expect((refused as Error).message).toContain('public is not empty');
+      const { rows } = await main.pool.query(
+        "SELECT has_table_privilege('anon', 'public.biz_secret', 'SELECT') AS anon, to_regclass('public.rxdb_change') IS NULL AS clean"
+      );
+      expect(rows[0]).toEqual({ anon: false, clean: true });
+    } finally {
+      await main.pool.query('DROP TABLE public.biz_secret');
+    }
+    expect((await detectStartPoint(main.pool)).kind).toBe('empty');
+  });
+
   it('只装了产品迁移的库：在执行任何平台脚本之前停止，报告判定依据与处置办法，库里没有任何变化', async () => {
     const before = await fingerprint(productOnly.pool);
     expect((await detectStartPoint(productOnly.pool)).kind).toBe('product-only');

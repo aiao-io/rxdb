@@ -82,7 +82,7 @@ CREATE OR REPLACE FUNCTION admin_private.my_order_items(p_order_id uuid)
 RETURNS jsonb LANGUAGE sql STABLE SET search_path = '' AS $$
   SELECT COALESCE(pg_catalog.jsonb_agg(
     pg_catalog.jsonb_build_object('name', i.name, 'unitPrice', i."unitPrice", 'quantity', i.quantity)
-    ORDER BY i."createdAt", i.id), '[]'::jsonb)
+    ORDER BY i.name COLLATE "C", i.id), '[]'::jsonb)
   FROM public.admin_order_items i WHERE i."orderId" = p_order_id
 $$;
 REVOKE ALL ON FUNCTION admin_private.my_order_items(uuid) FROM PUBLIC, anon, authenticated;
@@ -100,9 +100,10 @@ BEGIN
     RETURN;
   END IF;
   v_items := admin_private.my_order_items(v_order.id);
+  -- 写入人记成下单的用户本人：副本只有对外字段，处理订单的成员是谁不进副本（安全评审）
   INSERT INTO public.storefront_my_orders AS m (id, "userId", number, amount, status, note, items, "placedAt", "createdBy", "updatedBy")
   VALUES (v_order.id, v_order."customerId", v_order.number, v_order.amount, v_order.status, v_order.note, v_items,
-    v_order."placedAt", v_order."updatedBy", v_order."updatedBy")
+    v_order."placedAt", v_order."customerId"::text, v_order."customerId"::text)
   ON CONFLICT (id) DO UPDATE SET number = EXCLUDED.number, amount = EXCLUDED.amount, status = EXCLUDED.status,
     note = EXCLUDED.note, items = EXCLUDED.items, "placedAt" = EXCLUDED."placedAt", "updatedBy" = EXCLUDED."updatedBy"
   WHERE (m."userId", m.number, m.amount, m.status, m.note, m.items, m."placedAt")
@@ -197,6 +198,8 @@ BEGIN
   IF (SELECT pg_catalog.count(DISTINCT i ->> 'productId') FROM pg_catalog.jsonb_array_elements(v_items) AS i) <> v_index THEN
     PERFORM admin_private.checkout_reject('invalid', '同一件商品在订单里只能有一行');
   END IF;
+  -- 同一个账号的结算排队：并发的两次结算不能一起越过上限（安全评审）
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('admin-checkout:' || v_user::text, 0));
   SELECT * INTO v_limits FROM admin_private.checkout_limits WHERE singleton;
   IF (SELECT pg_catalog.count(*) FROM public.admin_orders o
       WHERE o.source = 'customer' AND o."customerId" = v_user AND o.status = 'pending') >= v_limits.max_pending THEN
@@ -284,6 +287,19 @@ END
 $$;
 REVOKE ALL ON FUNCTION public.storefront_cancel_order(jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.storefront_cancel_order(jsonb) TO authenticated;
+
+-- 变更历史按「调用者能否编辑这一行」开放（平台 rxdb_caller_can_edit，部署方覆盖）：订单副本是只读的，平台默认却认为本人分区的行
+-- 本人都能编辑，历史里的操作者（处理订单的成员）就会交给下单的用户。覆盖成对订单副本一律不能编辑，其余交回平台默认（安全评审）。
+-- 平台 SQL 重跑会换回平台默认，安装步骤在其后全量重跑产品迁移恢复它。
+CREATE OR REPLACE FUNCTION public.rxdb_caller_can_edit(p_namespace text, p_entity text, p_row jsonb)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, pg_temp AS $$
+  SELECT CASE
+    WHEN p_namespace = 'public' AND p_entity = 'MyOrder' THEN false
+    ELSE public.rxdb_caller_can_edit_default(p_namespace, p_entity, p_row)
+  END
+$$;
+REVOKE ALL ON FUNCTION public.rxdb_caller_can_edit(text, text, jsonb) FROM PUBLIC, anon, authenticated;
 
 -- 安装即修复：副本按工作台的用户订单增删改，本来一致时不写任何东西
 DELETE FROM public.storefront_my_orders m

@@ -42,10 +42,10 @@ test('邮箱在登录之后被改成未验证：刷新与重开都回到登录�
   await login(page, editorAccount);
   await enterWorkbench(page);
   const membership = () =>
-    rows<{ permissions: string[]; generation: number; active: boolean }>(
+    rows<{ permissions: string[]; generation: number }>(
       page,
       fixture,
-      `admin_members?${scope(fixture.workbench)}&user_id=eq.${editorAccount.id}&select=permissions,generation,active`
+      `admin_members?${scope(fixture.workbench)}&user_id=eq.${editorAccount.id}&select=permissions,generation`
     );
   const before = await membership();
   expect(before).toHaveLength(1);
@@ -59,10 +59,10 @@ test('邮箱在登录之后被改成未验证：刷新与重开都回到登录�
   await login(reopened, await freshOtp(page.request, editorAccount));
   await enterWorkbench(reopened);
   await expect(reopened.getByTestId('space-entities')).toBeVisible();
-  const after = await rows<{ permissions: string[]; generation: number; active: boolean }>(
+  const after = await rows<{ permissions: string[]; generation: number }>(
     reopened,
     fixture,
-    `admin_members?${scope(fixture.workbench)}&user_id=eq.${editorAccount.id}&select=permissions,generation,active`
+    `admin_members?${scope(fixture.workbench)}&user_id=eq.${editorAccount.id}&select=permissions,generation`
   );
   expect(after).toEqual(before);
 });
@@ -78,15 +78,20 @@ test('会话仍有效时邮箱被改成未验证：拉取被服务端按无权�
   await enterWorkbench(page);
   await createTask(page, '邮箱未验证');
   await createRecord(page, '资产分类', { 分类名: '未验证之前' });
-  // 另一人登录之后还没进入过工作台：登录页停在登录完成，不打开工作台的页面
-  const viewer = await accountContext(browser, baseURL, fixture.accounts.viewer, '/login');
+  // 另一人只是登录：登录之后外壳直接进入工作台的首页（概览），还没打开过任何实体页
+  const viewer = await accountContext(browser, baseURL, fixture.accounts.viewer);
   await setEmailConfirmed(page.request, fixture.accounts.editor.id, false);
   await setEmailConfirmed(page.request, fixture.accounts.viewer.id, false);
   await pullBranch(page).catch(() => undefined);
   await expect(noAccess(page)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('space-entities')).toHaveCount(0);
-  await viewer.page.goto('/entities/assets/AssetCategory');
-  await expect(viewer.page.getByTestId('onboarding-not-member')).toBeVisible({ timeout: 30_000 });
+  // 不刷新：经侧栏在页面内打开实体页的地址（整页重载会重新确认会话、回到登录页，那是 AC#6 的情形）
+  await viewer.page.locator('[data-testid="space-entity-nav-link"][href$="/entities/assets/AssetCategory"]').click();
+  await expect(
+    viewer.page.locator(
+      '[data-testid="space-unavailable"][data-reason="no-access"], [data-testid="onboarding-not-member"]'
+    )
+  ).toBeVisible({ timeout: 30_000 });
   await expect(viewer.page.getByTestId('space-entities')).toHaveCount(0);
   for (const target of [page, viewer.page]) {
     await target.reload();

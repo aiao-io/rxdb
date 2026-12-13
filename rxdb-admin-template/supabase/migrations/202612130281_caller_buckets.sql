@@ -115,4 +115,20 @@ END
 $$;
 REVOKE ALL ON FUNCTION admin_private.repair_sync_registration(text, text) FROM PUBLIC;
 
+-- ============================================
+-- 日志只在主干上（安全评审：任何登录账号都能经平台的推送入口往非主干分支的日志里写 public 分区）
+-- ============================================
+-- 平台对非主干分支的日志只核对分区可读，而分区函数把 public 交给每个会话：任何登录账号（含邮箱未验证的）都能经推送入口往
+-- public 分区追加日志、触发广播，绕过购物车的写入频率上限去占全库的日志锁。Admin 的日志同步实体（公开商品、订单、购物车、订单副本）
+-- 都只在主干上，所以产品在日志表上挂一个拒绝非主干分支的触发器；平台 SQL 不改。
+CREATE OR REPLACE FUNCTION admin_private.reject_branch_log()
+RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  RAISE EXCEPTION 'log branches other than main are not used by this deployment' USING ERRCODE = '42501';
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.reject_branch_log() FROM PUBLIC, anon, authenticated;
+CREATE OR REPLACE TRIGGER admin_reject_branch_log BEFORE INSERT OR UPDATE ON public.rxdb_change
+  FOR EACH ROW WHEN (NEW."branchId" IS DISTINCT FROM 'main') EXECUTE FUNCTION admin_private.reject_branch_log();
+
 COMMIT;

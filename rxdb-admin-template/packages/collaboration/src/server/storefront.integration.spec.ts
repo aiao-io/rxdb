@@ -463,3 +463,81 @@ describe('下单与我的订单（ADMIN-US-286）', () => {
     }).toEqual(steady);
   });
 });
+
+describe('安全评审的回归', () => {
+  it('同一个账号并发结算：待处理的订单数上限不会被一起越过', async () => {
+    const shopper = person('shop-race');
+    await registerUsers(db, [shopper]);
+    await db.pool.query('UPDATE admin_private.checkout_limits SET max_pending = 1');
+    try {
+      const items = [{ productId: products.bulb, quantity: 1, unitPrice: 5 }];
+      const outcomes = await Promise.all([place(shopper, items), place(shopper, items), place(shopper, items)]);
+      expect(outcomes.filter(outcome => receipt(outcome)?.['status'] === 'applied')).toHaveLength(1);
+      expect(
+        rows(await as(shopper, "SELECT id FROM public.storefront_my_orders WHERE status = 'pending'"))
+      ).toHaveLength(1);
+    } finally {
+      await db.pool.query('UPDATE admin_private.checkout_limits SET max_pending = 5');
+    }
+  });
+
+  it('改一行已有的购物车把数量改到上限之外：照样被拒；表上另有硬上限', async () => {
+    const shopper = person('shop-bound');
+    await registerUsers(db, [shopper]);
+    expect(await addToCart(shopper, products.lamp, 1)).toHaveProperty('rows');
+    expect(await addToCart(shopper, products.lamp, 2_000_000_000)).toMatchObject({
+      code: '42501',
+      detail: 'cart-quantity'
+    });
+    const direct = await db.pool
+      .query('UPDATE public.storefront_cart_items SET quantity = 5000 WHERE "userId" = $1', [shopper.id])
+      .catch((error: Error) => error);
+    expect(direct).toBeInstanceOf(Error);
+    expect(await cartOf(shopper)).toEqual([{ productId: products.lamp, quantity: 1 }]);
+  });
+
+  it('往别人的购物车写：别人的购物车满没满，报错都一样（交给行级安全拒绝）', async () => {
+    await db.pool.query('UPDATE admin_private.cart_limits SET max_rows = 1');
+    try {
+      const [full, empty] = [person('shop-full'), person('shop-empty')];
+      await registerUsers(db, [full, empty]);
+      await addToCart(full, products.lamp, 1);
+      const intrude = (victim: Identity) =>
+        as(
+          bob,
+          `INSERT INTO public.storefront_cart_items (id, "userId", "productId", quantity, "createdBy", "updatedBy") VALUES (gen_random_uuid(), $1, $2, 1, $3, $3)`,
+          [victim.id, products.bulb, bob.id]
+        );
+      const [againstFull, againstEmpty] = [await intrude(full), await intrude(empty)];
+      expect(againstFull).toHaveProperty('error');
+      expect(againstFull).toEqual(againstEmpty);
+    } finally {
+      await db.pool.query('UPDATE admin_private.cart_limits SET max_rows = 50');
+    }
+  });
+
+  it('成员处理之后，订单副本的写入人仍是下单的用户；订单副本的变更历史对用户不开放，看不到处理订单的成员', async () => {
+    const id = randomUUID();
+    await place(alice, [{ productId: products.bulb, quantity: 1, unitPrice: 5 }], id);
+    await orderCommand(editor, { type: 'confirm', orderId: id, note: '处理中' });
+    const {
+      rows: [copy]
+    } = await db.pool.query('SELECT "createdBy", "updatedBy" FROM public.storefront_my_orders WHERE id = $1', [id]);
+    expect(copy).toEqual({ createdBy: alice.id, updatedBy: alice.id });
+    const history = await as(alice, "SELECT * FROM public.rxdb_entity_history('public', 'MyOrder', $1, NULL, 100)", [
+      id
+    ]);
+    expect(JSON.stringify(history)).not.toContain(editor.id);
+  });
+
+  it('日志只在主干上：往非主干分支写日志被拒（任何账号都不能借推送入口往 public 分区追加日志）', async () => {
+    const forged = await db.pool
+      .query(
+        `INSERT INTO public.rxdb_change (namespace, entity, "entityId", type, bucket, "branchId") VALUES ('public', 'PublishedCatalogItem', $1, 'DELETE', 'public', 'feature')`,
+        [products.lamp]
+      )
+      .catch((error: Error) => error);
+    expect(forged).toBeInstanceOf(Error);
+    expect((forged as Error).message).toContain('log branches other than main');
+  });
+});

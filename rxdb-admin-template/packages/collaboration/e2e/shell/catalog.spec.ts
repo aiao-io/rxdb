@@ -15,7 +15,7 @@ import {
   rows,
   t
 } from '../support/index.js';
-import { chooseItem } from '../support/ui-sdk.js';
+import { chooseItemByName } from '../support/ui-sdk.js';
 
 /**
  * ADMIN-US-282：商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影。
@@ -45,7 +45,7 @@ async function addProduct(
   await fillField(page, '分类', values.category);
   await fillField(page, '售价', values.price);
   await fillField(page, '成本价', values.cost);
-  if (visibility) await chooseItem(field(page, '可见范围').getByRole('combobox'), visibility);
+  if (visibility) await chooseItemByName(field(page, '可见范围').getByRole('combobox'), visibility);
   await page.getByRole('button', { name: t('保存'), exact: true }).click();
   await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
 }
