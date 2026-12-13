@@ -130,11 +130,11 @@
         "kind": "type"
       },
       {
-        "name": "rxDBPluginSearch",
+        "name": "aiaoRxPluginSearch",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginSearch",
+        "name": "AiaoRxPluginSearch",
         "kind": "both"
       },
       {

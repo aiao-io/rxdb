@@ -60,7 +60,7 @@ apps/gateway ──（构建时收录运行时文件）──> gateway/
 
 - 故事编号 `ADESK-US-XXX`、史诗 `ADESK-EPIC-XXX`，约定见 [requirements/CONVENTIONS.md](requirements/CONVENTIONS.md)。
 - 改动可见行为时同步改冒烟（[apps/e2e/src/smoke.mjs](apps/e2e/src/smoke.mjs)），并在故事的验收证据里指向对应检查项。
-- 平台能力用 `capabilities: [rxdb:US-XXX]` 引用，不复制根故事。
+- 平台能力用 `capabilities: [rx:US-XXX]` 引用，不复制根故事。
 
 ## 常用命令
 

@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, permission, role, navigation, routing, collaboration]
 dependsOn: [ADMIN-US-224, ADMIN-US-227, ADMIN-US-229, ADMIN-US-237, ADMIN-US-238, ADMIN-US-241, ADMIN-US-249]
-capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
+capabilities: [rx:US-029, rx:US-039, rx:US-238]
 ---
 
 # 用户故事：按角色显隐：菜单、路由、顶栏与页面入口同一口径

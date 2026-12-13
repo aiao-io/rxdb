@@ -20,7 +20,7 @@ import {
 import { filter, firstValueFrom, skip } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AiaoRxAdapterSqliteBase } from '../AiaoRxAdapterSqliteBase.js';
-import { handle_rxdb_change } from '../handle_rx_change.js';
+import { handle_rx_change } from '../handle_rx_change.js';
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';
 import { quote_sql_identifier } from '../sqlite-core.utils.js';
@@ -540,7 +540,7 @@ export function worktreeTableSetSuite(factory: AdapterFactory): void {
       };
       adapter.rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
       try {
-        await handle_rxdb_change(adapter, {
+        await handle_rx_change(adapter, {
           type: SQLiteChangeType.SQLITE_INSERT,
           dbName: adapter.rx.config.dbName,
           tableName: 'rxdb$rxdb_change',

@@ -58,11 +58,11 @@
         "kind": "type"
       },
       {
-        "name": "RxDBClientGenerator",
+        "name": "AiaoRxClientGenerator",
         "kind": "both"
       },
       {
-        "name": "RxDBClientGeneratorOptions",
+        "name": "AiaoRxClientGeneratorOptions",
         "kind": "type"
       },
       {
@@ -84,7 +84,7 @@
         "kind": "value"
       },
       {
-        "name": "RxDBClientCLIentGeneratorOptions",
+        "name": "AiaoRxClientCLIentGeneratorOptions",
         "kind": "type"
       },
       {
@@ -112,11 +112,11 @@
     ],
     "./vite": [
       {
-        "name": "rxdbClientGeneratorVitePlugin",
+        "name": "rxClientGeneratorVitePlugin",
         "kind": "value"
       },
       {
-        "name": "RxDBClientGeneratorVitePluginOptions",
+        "name": "AiaoRxClientGeneratorVitePluginOptions",
         "kind": "type"
       }
     ]

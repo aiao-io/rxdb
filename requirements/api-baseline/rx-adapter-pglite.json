@@ -318,31 +318,31 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterPGlite",
+        "name": "AiaoRxAdapterPGlite",
         "kind": "both"
       },
       {
-        "name": "RxdbAdapterPGliteError",
+        "name": "AiaoRxAdapterPGliteError",
         "kind": "both"
       },
       {
-        "name": "RxDBChangePipelineTimeoutDiagnostics",
+        "name": "AiaoRxChangePipelineTimeoutDiagnostics",
         "kind": "type"
       },
       {
-        "name": "RxDBChangePipelineTimeoutError",
+        "name": "AiaoRxChangePipelineTimeoutError",
         "kind": "both"
       },
       {
-        "name": "rxDBColumnTypeToPGliteType",
+        "name": "aiaoRxColumnTypeToPGliteType",
         "kind": "value"
       },
       {
-        "name": "rxDBColumnTypeToPGliteTypeIndexName",
+        "name": "aiaoRxColumnTypeToPGliteTypeIndexName",
         "kind": "value"
       },
       {
-        "name": "RxDBQueryCacheRowContractError",
+        "name": "AiaoRxQueryCacheRowContractError",
         "kind": "both"
       },
       {

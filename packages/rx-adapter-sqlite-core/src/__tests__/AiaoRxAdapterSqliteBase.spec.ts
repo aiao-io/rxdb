@@ -1575,7 +1575,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
   });
 
   // 摘掉触发器的代价：变更行原本是实时查询**唯一**的通知来源（触发器 → `rxdb_change`
-  // → `handle_rxdb_change` → `EntityLocal*Event` → `QueryManager` 增量合并）。不补上
+  // → `handle_rx_change` → `EntityLocal*Event` → `QueryManager` 增量合并）。不补上
   // 这段通知，QueryCache 的缓存写就成了一次静默写：库里对了，屏幕上不动 —— 删掉的行
   // 还挂在列表里，直到用户刷新页面才消失。
   describe('QueryCache 回填仍要通知实时查询', () => {
@@ -2088,7 +2088,7 @@ describe('AiaoRxAdapterSqliteBase', () => {
   });
 
   describe('SQLite 变更事件监听', () => {
-    it('连接后变更事件进入 handle_rxdb_change，断开后被忽略', async () => {
+    it('连接后变更事件进入 handle_rx_change，断开后被忽略', async () => {
       const client = createClient();
       const rx = createAiaoRxMock();
       const adapter = new TestAdapter(rx, () => client);

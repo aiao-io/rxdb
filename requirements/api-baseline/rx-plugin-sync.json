@@ -98,39 +98,39 @@
         "kind": "type"
       },
       {
-        "name": "RxDBBucketCleanupBlockedError",
+        "name": "AiaoRxBucketCleanupBlockedError",
         "kind": "both"
       },
       {
-        "name": "RxDBForeignKeyCycleError",
+        "name": "AiaoRxForeignKeyCycleError",
         "kind": "both"
       },
       {
-        "name": "RxDBForeignKeyCycleReason",
+        "name": "AiaoRxForeignKeyCycleReason",
         "kind": "type"
       },
       {
-        "name": "rxDBPluginSync",
+        "name": "aiaoRxPluginSync",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginSync",
+        "name": "AiaoRxPluginSync",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginSyncOptions",
+        "name": "AiaoRxPluginSyncOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBSyncBucketProgress",
+        "name": "AiaoRxSyncBucketProgress",
         "kind": "both"
       },
       {
-        "name": "RxDBSyncBucketRow",
+        "name": "AiaoRxSyncBucketRow",
         "kind": "both"
       },
       {
-        "name": "RxDBSyncIdentityBinding",
+        "name": "AiaoRxSyncIdentityBinding",
         "kind": "both"
       },
       {

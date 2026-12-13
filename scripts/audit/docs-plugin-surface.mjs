@@ -103,7 +103,7 @@ export const auditDoc = (file, text, queryCache) => {
   const lines = scannableLines(text);
   const offenders = [...movedMethodCalls(file, lines)];
   for (const [slot, pkg] of Object.entries(SLOT_PACKAGES)) {
-    if (!text.includes(`rxdb.${slot}`) && !text.includes(`db.${slot}`)) continue;
+    if (!text.includes(`rx.${slot}`) && !text.includes(`db.${slot}`)) continue;
     if (!text.includes(pkg)) offenders.push(`${file} -> 用到 ${slot} 却没提 ${pkg}`);
   }
   if (text.includes('aiaoRxPluginQueryCache')) {
@@ -144,7 +144,7 @@ const movedMethodCalls = (file, lines) => {
 };
 
 /** `const vm = rx.versionManager` 这类槽位别名绑定。 */
-const SLOT_ALIAS = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:rxdb|db)\.(versionManager|syncManager)\b/g;
+const SLOT_ALIAS = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:rx|db)\.(versionManager|syncManager)\b/g;
 
 /**
  * 摘出该参与判定的行。

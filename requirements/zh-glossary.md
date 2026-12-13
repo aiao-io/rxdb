@@ -90,7 +90,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 迁移竞争：**占坑**、**抢不到**、**占坑冲突**；统一改为“认领执行权 / 认领失败 / 执行权竞争”。
 - 事务与事件：**顶账**改为说明队列归属；**回呼**改“回调”；**惊动订阅者**改“通知订阅者”；**单趟**按“一次 / 一轮”选择；**他 tab**改“其他 tab”。
 - 纪元、活查询、同步水位线、半成品、半拆、放行保留，但首次出现要有最小定义。
-- 迁移竞争的**占坑**等词目前主要留在迁移水位线的测试标题里（`RxDB.migration-watermark.spec.ts`），改测试标题须与断言保持对应；**钉在一起**同属此类（`trusted-callsite-registry.spec.ts`）。
+- 迁移竞争的**占坑**等词目前主要留在迁移水位线的测试标题里（`AiaoRx.migration-watermark.spec.ts`），改测试标题须与断言保持对应；**钉在一起**同属此类（`trusted-callsite-registry.spec.ts`）。
 
 ### `packages/utils`
 
@@ -154,7 +154,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 
 ### `packages/rx-adapter-http`
 
-- 词：**吃掉**（`RxDBAdapterHttp.ts`、`transport.ts`）
+- 词：**吃掉**（`AiaoRxAdapterHttp.ts`、`transport.ts`）
 - 🔴 “吃掉”按语境改“丢掉”（用户选择被重连清掉）或“覆盖 / 截断”（URL 拼接丢掉 `/v1`）。
 
 ### `packages/rx-plugin-working-tree` / `rx-plugin-querycache` / `rx-plugin-sync` / `rx-model*`

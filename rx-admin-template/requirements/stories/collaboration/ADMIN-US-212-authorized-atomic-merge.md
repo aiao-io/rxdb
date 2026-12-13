@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-11-30
 tags: [admin, data-pr, merge, audit, transaction, collaboration]
 dependsOn: [ADMIN-US-203, ADMIN-US-209, ADMIN-US-211]
-capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
+capabilities: [rx:US-203, rx:US-218, rx:US-224]
 ---
 
 # 用户故事：有权限合并与原子提交

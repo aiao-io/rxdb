@@ -23,7 +23,7 @@ dependsOn:
     ADMIN-US-249,
     ADMIN-US-250
   ]
-capabilities: [rxdb:US-306, rxdb:US-319]
+capabilities: [rx:US-306, rx:US-319]
 ---
 
 # 用户故事：直接推送到主干

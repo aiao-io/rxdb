@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-12-06
 tags: [admin, local-first, import, isolation, collaboration]
 dependsOn: [ADMIN-US-201, ADMIN-US-202, ADMIN-US-203]
-capabilities: [rxdb:US-203]
+capabilities: [rx:US-203]
 ---
 
 # 用户故事：本地数据上下文隔离与显式导入

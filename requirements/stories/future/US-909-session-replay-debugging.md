@@ -50,7 +50,7 @@ INVEST 检查清单:
    的失败记录；阶段 B 原以这条证据为门禁，owner 豁免（见交付阶段的排期决定）。
 4. **阶段 B 的传输限制：demo 的 adapter 实例备份不了，库本身够得着**：[US-217](../adapter/US-217-local-database-backup-restore.md)
    是 `Done`，但 wa-sqlite 与 sqlite-wasm 只交付主线程连接的备份 / 恢复（US-217 验收标准 AC#17 的说明「wa-sqlite 与 sqlite-wasm
-   只交付主线程连接」）。[`AiaoRxAdapterSqlite.backupStorage()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)
+   只交付主线程连接」）。[`AiaoRxAdapterSqlite.backupStorage()`](../../../packages/rx-adapter-sqlite-wasm/src/AiaoRxAdapterSqlite.ts)
    （wa-sqlite 的同名方法同构）在设了 `worker` / `workerInstance` 或 `sharedWorker` / `sharedWorkerInstance` 时返回
    `{ kind: 'unsupported', field: 'transport' }`，`backup()` / `restore()` / `cleanupIncompleteRestore()` 报
    `unsupported_combination`，由两个适配器各自的 `*-backup-transport.spec.ts` 断言；它的 TSDoc 给的理由是这两种传输「还没有实测」。
@@ -173,7 +173,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   `getAdapter(name).backup(sink)`。这个 API 放在 `dev-rx-angular` 里：只有 Angular 一端用，不给公开包 `@aiao/rx-test`
   加导出与 adapter 依赖，React / Vue 扩展时再上提。第二个实例必须与 dev 应用同配置——同一份实体、迁移与插件：归档的结构指纹由
   `rx.config.entities` 算出，同一份列表才得出同一个指纹；`connect()` 在既有库上先过
-  [`AiaoRx`](../../../packages/rx/src/RxDB.ts) 的 `#assertClaimedCapabilities`，库里记过迁移的系统能力（working-tree 等）
+  [`AiaoRx`](../../../packages/rx/src/AiaoRx.ts) 的 `#assertClaimedCapabilities`，库里记过迁移的系统能力（working-tree 等）
   本实例没挂就拒开，缺的表与迁移则会被补写进库。归档经 `page.evaluate` 分块或 `exposeBinding` 流回 Node，再 `testInfo.attach`；
   流回方式由 plan 冻结。支持组合要求第二连接看到与主实例一致的业务表、工作树状态和 HEAD，销毁后主实例仍可写；
   归档恢复后 dev 应用的 IDB + SharedWorker 分支必须正常打开。`connect()` 的无逻辑改动边界见下方「第二连接合同」。
@@ -188,7 +188,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 
   **第二连接合同**：`failure-archive.spec.ts` 验证导出前后结构文本、业务表行数与 `status()` 一致，
   以及归档恢复后的行数、`entryCount` 与 HEAD。`connect()` 不承诺完全不写库：
-  [`AiaoRxAdapterSqliteBase`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 的事务会经
+  [`AiaoRxAdapterSqliteBase`](../../../packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts) 的事务会经
   `generate_table_set_trigger_sql()` 重写触发器，`PRAGMA schema_version` / `data_version` 可变；AC#4 只承诺逻辑内容不变。
   owner 接受备份窗口内主实例写入可能返回 `database is locked`，该限制须保留在 fixture TSDoc；
   失败归档发生在用例体结束后，不能扩展为任意并发写入下的透明备份。

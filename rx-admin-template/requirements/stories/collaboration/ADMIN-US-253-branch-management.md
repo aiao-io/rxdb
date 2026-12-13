@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, branch, management, archive, collaboration]
 dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-232, ADMIN-US-235, ADMIN-US-242, ADMIN-US-249, ADMIN-US-256]
-capabilities: [rxdb:US-306, rxdb:US-308]
+capabilities: [rx:US-306, rx:US-308]
 ---
 
 # 用户故事：分支管理：列表、改名、归档、恢复与删除

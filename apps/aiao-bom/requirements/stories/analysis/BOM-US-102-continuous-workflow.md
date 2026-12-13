@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-06
 tags: [bom, analysis]
 dependsOn: [BOM-US-001]
-capabilities: [rxdb:US-525]
+capabilities: [rx:US-525]
 ---
 
 # 用户故事：连续工作条件、结果快照与窄屏操作

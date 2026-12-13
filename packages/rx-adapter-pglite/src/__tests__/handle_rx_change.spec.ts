@@ -1,5 +1,5 @@
 /**
- * T011-T014: handle_rxdb_change 单元测试（红阶段）
+ * T011-T014: handle_rx_change 单元测试（红阶段）
  *
  * 测试 PGlite 变更事件到 AiaoRx 事件的转换
  * 这些测试在实施前应该全部失败
@@ -15,7 +15,7 @@ import {
 } from '@aiao/rx';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
-import { handle_rxdb_change } from '../handle_rx_change.js';
+import { handle_rx_change } from '../handle_rx_change.js';
 import { PGliteChangeEvent, PGliteChangeType } from '../pglite.interface.js';
 
 // Mock 实体类型（参考 SQLite 测试）
@@ -27,7 +27,7 @@ class Todo {
   updatedAt!: Date;
 }
 
-describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
+describe('handle_rx_change - T011: 核心逻辑测试', () => {
   let adapter: AiaoRxAdapterPGlite;
   let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
@@ -96,10 +96,10 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
     vi.clearAllMocks();
   });
 
-  it('T011.1: 应该导出 handle_rxdb_change 函数', async () => {
+  it('T011.1: 应该导出 handle_rx_change 函数', async () => {
     // 这个测试会失败，因为函数还不存在
-    expect(handle_rxdb_change).toBeDefined();
-    expect(typeof handle_rxdb_change).toBe('function');
+    expect(handle_rx_change).toBeDefined();
+    expect(typeof handle_rx_change).toBe('function');
   });
 
   it('T011.2: INSERT 事件应该触发 EntityLocalCreatedEvent', async () => {
@@ -121,7 +121,7 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -153,7 +153,7 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -180,7 +180,7 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -189,7 +189,7 @@ describe('handle_rxdb_change - T011: 核心逻辑测试', () => {
   });
 });
 
-describe('handle_rxdb_change - T012: 事件转换测试', () => {
+describe('handle_rx_change - T012: 事件转换测试', () => {
   let adapter: AiaoRxAdapterPGlite;
   let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
@@ -244,7 +244,7 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 验证 schemaManager.getEntityTypeByTableName 被正确调用
     expect(rx.schemaManager.getEntityTypeByTableName).toHaveBeenCalledWith('Todo', 'public');
@@ -271,7 +271,7 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -296,14 +296,14 @@ describe('handle_rxdb_change - T012: 事件转换测试', () => {
       recordAt: new Date()
     };
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 不应该触发任何事件
     expect(dispatchEventSpy).not.toHaveBeenCalled();
   });
 });
 
-describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
+describe('handle_rx_change - T013: RxDBChange 表特殊处理', () => {
   let adapter: AiaoRxAdapterPGlite;
   let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
@@ -386,7 +386,7 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 应该触发两次事件：
     // 1. EntityLocalCreatedEvent（针对被变更的实体）
@@ -425,7 +425,7 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -450,7 +450,7 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
       revertChangeId: 99
     };
     adapter.getRepository = vi.fn().mockReturnValue({ findByRowIds: vi.fn().mockResolvedValue([change]) });
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.UPDATE,
       dbName: 'test',
       tableName: 'rxdb$rxdb_change',
@@ -499,7 +499,7 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
 
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 第一个事件应该是 EntityLocalRemovedEvent
     expect(dispatchEventSpy.mock.calls[0][0]).toBeInstanceOf(EntityLocalRemovedEvent);
@@ -527,14 +527,14 @@ describe('handle_rxdb_change - T013: RxDBChange 表特殊处理', () => {
     const mockRepo = { findByRowIds: vi.fn().mockResolvedValue([change]) };
     adapter.getRepository = vi.fn().mockReturnValue(mockRepo);
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     expect(mockRepo.findByRowIds).toHaveBeenCalledWith(['1']);
     expect(dispatchEventSpy).toHaveBeenCalledTimes(2);
   });
 });
 
-describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
+describe('handle_rx_change - T014: 错误处理和边界情况', () => {
   let adapter: AiaoRxAdapterPGlite;
   let rx: AiaoRx;
   let dispatchEventSpy: ReturnType<typeof vi.fn>;
@@ -582,7 +582,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
       recordAt: new Date()
     };
 
-    await expect(handle_rxdb_change(adapter, event)).rejects.toBe(error);
+    await expect(handle_rx_change(adapter, event)).rejects.toBe(error);
   });
 
   it('T014.1b: PGlite 关闭中的错误应该静默忽略', async () => {
@@ -602,7 +602,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
       recordAt: new Date()
     };
 
-    await expect(handle_rxdb_change(adapter, event)).resolves.toBeUndefined();
+    await expect(handle_rx_change(adapter, event)).resolves.toBeUndefined();
 
     expect(consoleErrorSpy).not.toHaveBeenCalled();
 
@@ -625,7 +625,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
     };
 
     // 不应该抛出错误
-    handle_rxdb_change(adapter, event);
+    handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -653,7 +653,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
       recordAt: new Date()
     };
 
-    await handle_rxdb_change(adapter, event);
+    await handle_rx_change(adapter, event);
 
     // 等待异步操作完成
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -682,7 +682,7 @@ describe('handle_rxdb_change - T014: 错误处理和边界情况', () => {
       recordAt: new Date()
     };
 
-    handle_rxdb_change(adapter, event);
+    handle_rx_change(adapter, event);
 
     await new Promise(resolve => setTimeout(resolve, 10));
 
@@ -713,7 +713,7 @@ describe('handle residual uncovered paths', () => {
     const adapter = new AiaoRxAdapterPGlite(rx, { store: 'memory' });
 
     await expect(
-      handle_rxdb_change(adapter, {
+      handle_rx_change(adapter, {
         type: PGliteChangeType.INSERT,
         dbName: 't',
         tableName: 'unknown_table',
@@ -729,7 +729,7 @@ describe('handle residual uncovered paths', () => {
     }) as never;
     rx.schemaManager.getEntityMetadataByTableName = vi.fn().mockReturnValue(null);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.INSERT,
       dbName: 't',
       tableName: 'rxdb_change',
@@ -780,7 +780,7 @@ describe('handle residual uncovered paths', () => {
     adapter.getRepository = vi.fn().mockReturnValue({
       findByRowIds: vi.fn().mockResolvedValue([{ title: 'no-id' }, { id: 'ok', title: 'x', createdAt: 'bad' }])
     });
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.INSERT,
       dbName: 't',
       tableName: 'public$todos',
@@ -792,7 +792,7 @@ describe('handle residual uncovered paths', () => {
     adapter.getRepository = vi.fn().mockReturnValue({
       findByRowIds: vi.fn().mockResolvedValue([{ id: 'd1', title: 'gone' }])
     });
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.DELETE,
       dbName: 't',
       tableName: 'public$todos',
@@ -804,7 +804,7 @@ describe('handle residual uncovered paths', () => {
     adapter.getRepository = vi.fn().mockReturnValue({
       findByRowIds: vi.fn().mockResolvedValue([{ id: 'u1', title: 'u' }])
     });
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.UPDATE,
       dbName: 't',
       tableName: 'public$todos',
@@ -864,7 +864,7 @@ describe('handle residual uncovered paths', () => {
         { id: 'bad', type: 'INSERT' }
       ])
     });
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.INSERT,
       dbName: 't',
       tableName: 'rxdb$rxdb_change',
@@ -887,7 +887,7 @@ describe('handle residual uncovered paths', () => {
         }
       ])
     });
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.UPDATE,
       dbName: 't',
       tableName: 'rxdb_change',
@@ -901,7 +901,7 @@ describe('handle residual uncovered paths', () => {
   });
 });
 
-describe('handle_rxdb_change - US-222：关掉变更日志的表', () => {
+describe('handle_rx_change - US-222：关掉变更日志的表', () => {
   it('DELETE 事件不回查、不派发：删除由删行路径直接派；NOTIFY 带的是 id，同 id 补回的行回查得到，派出去就是过期的删除', async () => {
     const dispatchEvent = vi.fn();
     const branchMeta = {
@@ -922,7 +922,7 @@ describe('handle_rxdb_change - US-222：关掉变更日志的表', () => {
     const findByRowIds = vi.fn().mockResolvedValue([{ id: 'main', activated: true }]);
     adapter.getRepository = vi.fn().mockReturnValue({ findByRowIds });
 
-    await handle_rxdb_change(adapter, {
+    await handle_rx_change(adapter, {
       type: PGliteChangeType.DELETE,
       dbName: 't',
       tableName: 'rxdb$rxdb_branch',

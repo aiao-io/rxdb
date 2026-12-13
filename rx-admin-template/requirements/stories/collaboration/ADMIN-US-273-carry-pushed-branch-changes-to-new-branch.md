@@ -8,7 +8,7 @@ created: 2026-11-30
 updated: 2026-12-04
 tags: [admin, branch, replay, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-229, ADMIN-US-230, ADMIN-US-249]
-capabilities: [rxdb:US-306, rxdb:US-314]
+capabilities: [rx:US-306, rx:US-314]
 ---
 
 # 用户故事：新建分支时带走已推送分支上的未推送修改

@@ -190,7 +190,7 @@
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterHttp",
+        "name": "AiaoRxAdapterHttp",
         "kind": "both"
       },
       {

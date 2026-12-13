@@ -26,7 +26,7 @@
         "kind": "type"
       },
       {
-        "name": "makeRxDBProvider",
+        "name": "makeAiaoRxProvider",
         "kind": "value"
       },
       {
@@ -42,23 +42,23 @@
         "kind": "type"
       },
       {
-        "name": "RxDBProvider",
+        "name": "AiaoRxProvider",
         "kind": "value"
       },
       {
-        "name": "RxDBProviderSet",
+        "name": "AiaoRxProviderSet",
         "kind": "type"
       },
       {
-        "name": "RxDBProviderType",
+        "name": "AiaoRxProviderType",
         "kind": "type"
       },
       {
-        "name": "RxDBResource",
+        "name": "AiaoRxResource",
         "kind": "type"
       },
       {
-        "name": "RxDBSource",
+        "name": "AiaoRxSource",
         "kind": "type"
       },
       {
@@ -114,7 +114,7 @@
         "kind": "value"
       },
       {
-        "name": "useHasRxDBProvider",
+        "name": "useHasAiaoRxProvider",
         "kind": "value"
       },
       {
@@ -134,19 +134,19 @@
         "kind": "value"
       },
       {
-        "name": "useRxDB",
+        "name": "useAiaoRx",
         "kind": "value"
       },
       {
-        "name": "UseRxDB",
+        "name": "UseAiaoRx",
         "kind": "type"
       },
       {
-        "name": "useRxDBOptional",
+        "name": "useAiaoRxOptional",
         "kind": "value"
       },
       {
-        "name": "UseRxDBOptional",
+        "name": "UseAiaoRxOptional",
         "kind": "type"
       },
       {

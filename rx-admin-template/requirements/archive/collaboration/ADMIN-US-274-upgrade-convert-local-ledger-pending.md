@@ -8,7 +8,7 @@ created: 2026-11-30
 updated: 2026-12-07
 tags: [admin, branch, migration, upgrade, collaboration]
 dependsOn: [ADMIN-US-232, ADMIN-US-237, ADMIN-US-250, ADMIN-US-251]
-capabilities: [rxdb:US-306]
+capabilities: [rx:US-306]
 ---
 
 # 用户故事：升级不丢本机工作：旧记录转换与待确认请求

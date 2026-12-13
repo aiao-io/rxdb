@@ -8,7 +8,7 @@ created: 2026-12-01
 updated: 2026-12-05
 tags: [admin, merge, squash, history, audit, collaboration]
 dependsOn: [ADMIN-US-212, ADMIN-US-213, ADMIN-US-225]
-capabilities: [rxdb:US-305]
+capabilities: [rx:US-305]
 ---
 
 # 用户故事：压缩合并：每次合并在主干上只留一个单父版本

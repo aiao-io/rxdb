@@ -8,7 +8,7 @@
  * 而 `AiaoRxChange.branch` 这条 `MANY_TO_ONE` 关系会生成真实的
  * `REFERENCES rxdb$rxdb_branch(id)` 外键（`table/create_table_sql.ts`）——
  * 没有分支表就建不出变更表，没有变更表整条响应式增量链路（触发器 →
- * `handle_rxdb_change` → `QueryManager`）就断。
+ * `handle_rx_change` → `QueryManager`）就断。
  *
  * 因此 US-025 阶段 C 把**消费者**（历史 / 撤销重做 / 分支操作）搬进
  * `@aiao/rx-plugin-history`，把这三张表与本文件的解析函数留在核心。

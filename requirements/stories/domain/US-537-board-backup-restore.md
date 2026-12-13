@@ -86,7 +86,7 @@ US-217 已交付一致快照、连接前恢复到空目标、完整性检查与�
 
 **支持配置先固定。** sqlite-wasm 主线程 `vfs: 'idb'` 在 US-217 阶段 B 的支持范围内：
 `AiaoRxAdapterSqlite.backupStorage()` 只拒绝 Worker 与 SharedWorker 传输，`idb` 走持久化存储，
-`storageKey` 为 `<adapter>:<label>:<dbName>`（[`persistentBackupStorage`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)）。
+`storageKey` 为 `<adapter>:<label>:<dbName>`（[`persistentBackupStorage`](../../../packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts)）。
 恢复入口 `AiaoRxAdapterSqliteBase.restore()` 的 TSDoc 写明「必须在 `rx.connect()` 之前调用
 （经 `rx.getAdapter(name)` 拿到尚未连接的实例）」，只写入空目标，兼容性在写入第一条语句之前判定。
 能力表 [`VFS_CONFIGS`](../../../packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts) 声明 `idb`
@@ -95,7 +95,7 @@ US-909 实测的 OPFS 专用 Worker / IDB SharedWorker 仍明确拒绝；不可�
 
 **每个存储位置一个库名。** 看板实体不加密，[`getAiaoRxBackupAuthDomain`](../../../packages/rx/src/backup/backup-target.ts)
 对非加密库返回 `null`，归档不绑定库名，可以恢复到新的 `dbName`。活动位置就是当前使用的 `dbName`，由应用记在
-`localStorage`；新旧库名不同，[`AiaoRxTabsGateway`](../../../packages/rx/src/gateway/RxDBTabsGateway.ts)
+`localStorage`；新旧库名不同，[`AiaoRxTabsGateway`](../../../packages/rx/src/gateway/AiaoRxTabsGateway.ts)
 的广播与选主按 `dbName` 区分，旧页面与新库不会共用网关。
 
 **切换用整页重载，不做页内热切换。** 页内换库三端做不到对称：Angular 的 `provideAiaoRx` 启动时解析一次，

@@ -9,7 +9,7 @@ updated: 2026-12-06
 tags: [admin, workbench, search, dashboard, command-palette, collaboration]
 dependsOn:
   [ADMIN-US-226, ADMIN-US-227, ADMIN-US-231, ADMIN-US-238, ADMIN-US-242, ADMIN-US-250, ADMIN-US-256, ADMIN-US-265]
-capabilities: [rxdb:US-306, rxdb:US-702]
+capabilities: [rx:US-306, rx:US-702]
 ---
 
 # 用户故事：工作台的搜索、概览与命令面板
@@ -110,10 +110,10 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 - 三端 `rx/team-database.ts` 的 `createTeamDatabase()` 今天是 `new AiaoRx(teamDatabaseOptions(...)).use(aiaoRxPluginHistory).adapter(...)`。加上 `.use(aiaoRxPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rxdb.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
 - 同步改两处约定：`packages/collaboration/src/client/team-database.ts` 里 `TeamDatabaseFactory` 的注释（现写「工厂自己要装上 history」），与三端 `team-database.spec.ts`。
-- 已有本机副本：平台的能力守卫（`packages/rx/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `AiaoRx.connect()` 要等全部插件装完（`packages/rx/src/RxDB.ts` 的 `#await_plugin_installs()`）：回填期间工作台副本连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`AiaoRxPluginSearch.ready` 只是可选的等待点，不改变这一点。
+- 已有本机副本：平台的能力守卫（`packages/rx/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `AiaoRx.connect()` 要等全部插件装完（`packages/rx/src/AiaoRx.ts` 的 `#await_plugin_installs()`）：回填期间工作台副本连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`AiaoRxPluginSearch.ready` 只是可选的等待点，不改变这一点。
 - 因此 AC#6 分两半落：建立期间由工作台的进入页（ADMIN-US-237 的载入状态）写明正在为搜索建立索引，不出现空白页；建立失败时，产品捕获这次由搜索安装引起的连接失败，改为不装搜索插件重新打开工作台副本，实体页、概览与同步照常，搜索页写明搜索暂不可用并给出重试（重试即带搜索插件重开）。这条做法的前提（部分实体已建好全文索引时，不装插件打开、再带插件重开都不报错）已由 V8 的补充观测证明；1 万条记录的回填 788 毫秒，在连接时完成，计划缺口表的「搜索存量回填阻塞连接」（ADMIN-US-226 立项表的第 22 行）因此不立项。
 - 存储组合不变：sqlite-wasm 主线程加 IndexedDB（`vfs: 'idb'`），与本机库相同，FTS5 可用（D-03）。
-- 插件集合变了，两处要跟上：可写检出位的表集指纹并入了各插件建表集钩子的指纹（`packages/rx/src/RxDB.ts` 的 `worktreeTableSetFingerprint()`，搜索插件有这个钩子），已有工作树在升级后下次挂上时按新结构整套重建并补建索引，分支上的修改从变更日志重放回来；[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 的恢复目标要装同一组插件（V9 的补充项：恢复目标多装搜索插件可用、数据一致）。本故事的集成用例覆盖第一处：升级前已有一个带未推送修改的工作树，升级后挂上成功、修改不丢、可搜到。
+- 插件集合变了，两处要跟上：可写检出位的表集指纹并入了各插件建表集钩子的指纹（`packages/rx/src/AiaoRx.ts` 的 `worktreeTableSetFingerprint()`，搜索插件有这个钩子），已有工作树在升级后下次挂上时按新结构整套重建并补建索引，分支上的修改从变更日志重放回来；[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 的恢复目标要装同一组插件（V9 的补充项：恢复目标多装搜索插件可用、数据一致）。本故事的集成用例覆盖第一处：升级前已有一个带未推送修改的工作树，升级后挂上成功、修改不丢、可搜到。
 
 **搜索页**
 

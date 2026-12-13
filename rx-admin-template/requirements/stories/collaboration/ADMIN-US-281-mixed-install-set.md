@@ -8,7 +8,7 @@ created: 2026-12-11
 updated: 2026-12-12
 tags: [admin, supabase, deployment, sync, security, collaboration]
 dependsOn: [ADMIN-US-279, ADMIN-US-217, ADMIN-US-224, ADMIN-US-225]
-capabilities: [rxdb:US-033, rxdb:US-225, rxdb:US-234]
+capabilities: [rx:US-033, rx:US-225, rx:US-234]
 ---
 
 # 用户故事：安装集加入平台的日志同步 SQL

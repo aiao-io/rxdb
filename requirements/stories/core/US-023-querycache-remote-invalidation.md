@@ -298,7 +298,7 @@ supabase 侧已经在这么用。复用现成字段，不新增概念。
 
 ### D10 — 新事件不跨 tab 广播
 
-[AiaoRxTabsGateway](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 转发的是一张显式白名单：
+[AiaoRxTabsGateway](../../../packages/rx/src/gateway/AiaoRxTabsGateway.ts) 转发的是一张显式白名单：
 只有 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个。新事件不在其中，于是**默认就不跨 tab**——
 这是结构保证，不是需要维护的判断。
 
@@ -456,7 +456,7 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 | 文件 / 动作                                                                                                                       | 阶段  | 说明                                                                                                    |
 | :-------------------------------------------------------------------------------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
 | [packages/rx/src/rx-events.ts](../../../packages/rx/src/rx-events.ts)                                                             | A     | 新事件常量 + 事件类 + 进 `AiaoRxEventMap`（D3）                                                         |
-| [packages/rx/src/RxDB.ts](../../../packages/rx/src/RxDB.ts)                                                                       | A     | 公开失效上报口（名字可议，语义不可议）                                                                  |
+| [packages/rx/src/AiaoRx.ts](../../../packages/rx/src/AiaoRx.ts)                                                                   | A     | 公开失效上报口（名字可议，语义不可议）                                                                  |
 | [packages/rx/src/repository/Repository.ts](../../../packages/rx/src/repository/Repository.ts)                                     | A     | QueryCache 会话持有记忆 + 单一监听器/注销 + 「同步清、合流跑」（D2 / D14）                              |
 | [packages/rx/src/repository/QueryManager.ts](../../../packages/rx/src/repository/QueryManager.ts)                                 | A     | 新增两个内部公开方法：查 `depEntityTypeMap` 是否含该实体；按依赖选中受影响任务并 `refresh()`（D1 / D2） |
 | [packages/rx-plugin-querycache/src/query-cache-sync-memo.ts](../../../packages/rx-plugin-querycache/src/query-cache-sync-memo.ts) | A     | 代次字段 + `remember(fp, gen)` 的代次判定（D12）                                                        |
@@ -466,7 +466,7 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 | [requirements/api-baseline/rx.json](../../api-baseline/rx.json)                                                                   | A     | AC#25：新导出进基线                                                                                     |
 | [packages/rx-adapter-http/src/change-feed.ts](../../../packages/rx-adapter-http/src/change-feed.ts)                               | B / C | SSE 通道：连接、退避重连、回声抑制、连上即全量失效（D5 / D6 / D7）；C 补 `onNotification` 上报（AC#24） |
 | [packages/rx-adapter-http/src/http.interface.ts](../../../packages/rx-adapter-http/src/http.interface.ts)                         | B / C | `changeFeed` 选项 + 诊断回调类型（缺省关 = 缺席即禁用）；C 补与 `onUnavailable` 对称的通知出口          |
-| [packages/rx-adapter-http/src/RxDBAdapterHttp.ts](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)                       | B     | 在 `connect()` / `disconnect()` 上挂通道；订阅实体清单现读（**不加**契约成员，D4）                      |
+| [packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts](../../../packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts)                   | B     | 在 `connect()` / `disconnect()` 上挂通道；订阅实体清单现读（**不加**契约成员，D4）                      |
 | [requirements/api-baseline/rx-adapter-http.json](../../api-baseline/rx-adapter-http.json)                                         | B / C | AC#25                                                                                                   |
 | [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                         | B     | AC#19：「变更通知（可选）」一节                                                                         |
 | [website/docs/adapters/http.md](../../../website/docs/adapters/http.md)                                                           | B / C | 客户端侧开关/诊断/重连参数；订正「`connect()` 不建长连接」；C 补 `onNotification`                       |

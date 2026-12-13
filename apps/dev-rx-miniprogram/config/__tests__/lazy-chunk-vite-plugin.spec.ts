@@ -19,7 +19,7 @@ interface FakeModule {
  */
 const GRAPH: Readonly<Record<string, FakeModule>> = {
   app: { isEntry: true, importedIds: ['taro'] },
-  page: { importedIds: ['taro', 'preflight'], dynamicallyImportedIds: ['rxdb'] },
+  page: { importedIds: ['taro', 'preflight'], dynamicallyImportedIds: ['rx'] },
   wrapper: { importedIds: ['taro'] },
   taro: {},
   preflight: { importedIds: ['runtime'] },
@@ -79,7 +79,7 @@ describe('lazyManualChunks', () => {
 
   it('只经动态 import 可达的模块全部并进懒加载 chunk，不管原规则怎么分', () => {
     const chunks = lazyManualChunks(original);
-    expect(chunks('rxdb', META)).toBe(LAZY_CHUNK_NAME);
+    expect(chunks('rx', META)).toBe(LAZY_CHUNK_NAME);
     expect(chunks('rxjs', META)).toBe(LAZY_CHUNK_NAME);
   });
 

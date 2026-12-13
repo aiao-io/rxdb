@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 tags: [admin, storefront, orders, checkout, projection, permission, e2e]
 dependsOn: [ADMIN-US-285, ADMIN-US-287, ADMIN-US-282]
-capabilities: [rxdb:US-033, rxdb:US-035, rxdb:US-218]
+capabilities: [rx:US-033, rx:US-035, rx:US-218]
 ---
 
 # 用户故事：用户端下单与我的订单

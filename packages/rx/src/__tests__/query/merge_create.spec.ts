@@ -755,7 +755,7 @@ describe('query_merge_create_cache', () => {
 
     // RXD-020：branch-merge 的 execute_switch_actions 对同一条 INSERT 会产生两次独立派发——
     // 一次是 dispatch_switch_events 同步派发，一次是触发器写入 rxdb_change 后经
-    // update_hook 异步级联的 handle_rxdb_change 派发。两次派发描述的是同一个 id 的
+    // update_hook 异步级联的 handle_rx_change 派发。两次派发描述的是同一个 id 的
     // 等价负载，但对象引用不同（不同事件对象、不同 patch 引用）。
     it('同一 id 的两次独立 CREATE 派发不应该在结果中出现重复条目', () => {
       const task = createMockQueryTask({
@@ -772,7 +772,7 @@ describe('query_merge_create_cache', () => {
 
       // 第一次派发：execute_switch_actions 的同步 dispatch_switch_events
       query_merge_create_cache(task, [createMockEntityEvent({ id: '2', title: 'Task 2' })]);
-      // 第二次派发：触发器级联经 handle_rxdb_change 异步到达，同一 id、等价负载，
+      // 第二次派发：触发器级联经 handle_rx_change 异步到达，同一 id、等价负载，
       // 但事件对象和 patch 都是不同的引用（模拟测试 fixture 的 serialize 不做身份缓存）
       query_merge_create_cache(task, [createMockEntityEvent({ id: '2', title: 'Task 2' })]);
 

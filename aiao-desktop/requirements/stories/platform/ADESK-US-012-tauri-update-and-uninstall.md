@@ -8,7 +8,7 @@ created: 2026-11-22
 updated: 2026-12-05
 tags: [platform, desktop, tauri, update, uninstall]
 dependsOn: [ADESK-US-010, ADESK-US-011]
-capabilities: [rxdb:US-210]
+capabilities: [rx:US-210]
 ---
 
 <!--

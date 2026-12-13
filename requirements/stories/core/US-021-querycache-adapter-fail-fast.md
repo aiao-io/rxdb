@@ -50,7 +50,7 @@ sync: {
 }
 ```
 
-而 `AiaoRx.init()` **从不读实体级的 `sync`**，只读库级的（[RxDB.ts](../../../packages/rx/src/RxDB.ts)）：
+而 `AiaoRx.init()` **从不读实体级的 `sync`**，只读库级的（[AiaoRx.ts](../../../packages/rx/src/AiaoRx.ts)）：
 
 ```ts
 const { local, remote } = this.#config.sync || {};
@@ -172,7 +172,7 @@ AC#8 的 API 基线边界：`MetadataValidationRule` 是导出联合类型，但
   **适配器实例**才能问「有没有 `upsertMany`」，配置期拿不到；本故事的判据是纯元数据，拿得到。
   两者的时机差异出自 US-020 D12 的同一条尺子，不是不一致。
 - `filter(Boolean)` 不能改成放行空串：US-212 之前的 `distinctUntilChanged` 顺序修复依赖它
-  （[RxDB.ts](../../../packages/rx/src/RxDB.ts) `localAdapter$` 的 `@remarks` 讲了断连复位成 `''` 的用法）。
+  （[AiaoRx.ts](../../../packages/rx/src/AiaoRx.ts) `localAdapter$` 的 `@remarks` 讲了断连复位成 `''` 的用法）。
   本故事**不动**这条流。
 
 ## 实现文件

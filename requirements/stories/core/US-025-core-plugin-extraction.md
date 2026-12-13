@@ -22,9 +22,9 @@ tags: [core, plugin, packaging]
 三条都是立项时在核心包里实测的，不是架构洁癖。阶段 A～E 交付后，
 `version/` 归 `@aiao/rx-plugin-history` 与 `@aiao/rx-plugin-sync`、
 QueryCache 归 `@aiao/rx-plugin-querycache`、树归 `@aiao/rx-plugin-tree`，
-下面引的核心代码片段**均已不在 `RxDB.ts` 里**——留着是为了记录判据，不是现状描述：
+下面引的核心代码片段**均已不在 `AiaoRx.ts` 里**——留着是为了记录判据，不是现状描述：
 
-1. **可选子系统无法不装。** [`AiaoRx`](../../../packages/rx/src/RxDB.ts) 构造函数里
+1. **可选子系统无法不装。** [`AiaoRx`](../../../packages/rx/src/AiaoRx.ts) 构造函数里
    `new VersionManager(this)` 是**无条件**的：
 
    ```ts
@@ -36,14 +36,14 @@ QueryCache 归 `@aiao/rx-plugin-querycache`、树归 `@aiao/rx-plugin-tree`，
    非测试代码 30%）就整棵进依赖图。纯本地应用（`SyncType.None` + 只配 `local`）为它全额付费。
 
 2. **「不需要」今天只能用 flag 表达，且表达不全。** 跨 tab 网关已经是可选的——
-   [`AiaoRx.init()`](../../../packages/rx/src/RxDB.ts) 里 `if (this.#config.multiInstance !== false) this.#init_gateway();`，
+   [`AiaoRx.init()`](../../../packages/rx/src/AiaoRx.ts) 里 `if (this.#config.multiInstance !== false) this.#init_gateway();`，
    小程序接入必须写 `multiInstance: false`（见 `packages/rx-adapter-miniprogram/README.md`）。
    也就是说这条边界已经被承认存在，只是以配置项而非安装与否表达：代码照样进包，
    而 `version` / `QueryCache` / `tree` 连对应的 flag 都没有——三者现已各自成包，
    边界改由「装不装插件」表达。
 
 3. **每多一个内置子系统，就多一处必须手工保持对称的拆卸。**
-   [`AiaoRx.#shutdown()`](../../../packages/rx/src/RxDB.ts) 与 `init()` 的失败回滚各自逐个销毁
+   [`AiaoRx.#shutdown()`](../../../packages/rx/src/AiaoRx.ts) 与 `init()` 的失败回滚各自逐个销毁
    `versionManager` / `#gateway` / `entityManager`，源码注释自己写明了代价：
 
    ```ts
@@ -103,13 +103,13 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
 
 ### 不拆的理由
 
-- **跨 tab 网关**：416 行、占核心 1.1%，对外只有一条出边（`rx-events.ts`）一条入边（`RxDB.ts`）——
+- **跨 tab 网关**：416 行、占核心 1.1%，对外只有一条出边（`rx-events.ts`）一条入边（`AiaoRx.ts`）——
   切面确实是候选表里最干净的，但**切开不减少任何依赖**：核心该引的一条不少。本故事用同一把尺子否掉了
   378 行的迁移执行器（「去掉不到 1% 的包体」），网关过不了这把尺子。附带代价还有三笔：
   `EventOrigin` 的 `'cross-tab'`、`isCrossTabEvent`、实体上的 `origin` 标记必须留在核心
   （[`rx.transaction.ts`](../../../packages/rx/src/rx.transaction.ts) 与
   [`VersionManager`](../../../packages/rx-plugin-history/src/VersionManager.ts) 在读）；
-  [`AiaoRx.firstConnectedAt`](../../../packages/rx/src/RxDB.ts) 的唯一消费者是
+  [`AiaoRx.firstConnectedAt`](../../../packages/rx/src/AiaoRx.ts) 的唯一消费者是
   [`HistoryManager`](../../../packages/rx-plugin-history/src/HistoryManager.ts)——
 
   ```ts
@@ -117,9 +117,9 @@ QueryCache 出站。环在，「QueryCache 先走、`version/` 后走」的阶�
   ```
 
   网关一旦成包，这就是一条 tabs 插件 → history 插件的跨插件边，又多一处 `plugin:*` 依赖；
-  而 `multiInstance` 在源码里只有两个落点（`RxDB.ts` 的判定与 `rx.interface.ts` 的声明），
+  而 `multiInstance` 在源码里只有两个落点（`AiaoRx.ts` 的判定与 `rx.interface.ts` 的声明），
   删掉它换来的不是净减少。网关真正值钱的那一条——症状 3 的拆卸对称——**不用成包就能拿到**：
-  [`AiaoRx.init()`](../../../packages/rx/src/RxDB.ts) 里连接作用域先于插件与网关建立，
+  [`AiaoRx.init()`](../../../packages/rx/src/AiaoRx.ts) 里连接作用域先于插件与网关建立，
 
   ```ts
   this.#ensure_connection_scope();
@@ -261,14 +261,14 @@ export type AiaoRxAdapterName = keyof AiaoRxAdapters | (string & {});
 
 ### 阶段 C
 
-| #   | 前置条件                           | 操作                       | 预期结果                                                                                                                                                                                              | 状态 |
-| --- | ---------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| C1  | 插件 X 声明 `inject: ['plugin:y']` | `init()`                   | Y 进入 `active` 后 X 才安装；Y 缺席时 X 停在等待态并 warn，`connect()` 不挂起                                                                                                                         | ✅   |
-| C2  | 未装 history 插件                  | `connect()`                | `versionManager` 槽位不存在、历史 / 分支 API 不可达；本地 CRUD 与「触发器 → `handle_rxdb_change` → `QueryManager`」增量链路照常；`AiaoRxBranch` / `AiaoRxChange` 系统表照建（changelog 原语，留核心） | ✅   |
-| C3  | 装 history 插件                    | 写入后 `undo()` / `redo()` | 行为与外移前一致（复用 US-301 / US-302 / US-307 测试）                                                                                                                                                | ✅   |
-| C4  | 装 history 插件                    | 建分支、切分支、合并分支   | 行为与外移前一致（复用 US-305 / US-308 测试）                                                                                                                                                         | ✅   |
-| C5  | 未装 history 插件                  | 访问 `rx.versionManager`   | 运行期读到 `undefined` 而非半截对象；类型上该槽位由插件 `declare module` 合并而来——注意 TS 的模块增强是**程序级**的，编译单元里任何一处导入插件，整个程序都看得见它                                   | ✅   |
-| C6  | 三框架 demo                        | 撤销重做 UI 操作           | Angular / React / Vue 三端 API 与行为对称                                                                                                                                                             | ✅   |
+| #   | 前置条件                           | 操作                       | 预期结果                                                                                                                                                                                            | 状态 |
+| --- | ---------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| C1  | 插件 X 声明 `inject: ['plugin:y']` | `init()`                   | Y 进入 `active` 后 X 才安装；Y 缺席时 X 停在等待态并 warn，`connect()` 不挂起                                                                                                                       | ✅   |
+| C2  | 未装 history 插件                  | `connect()`                | `versionManager` 槽位不存在、历史 / 分支 API 不可达；本地 CRUD 与「触发器 → `handle_rx_change` → `QueryManager`」增量链路照常；`AiaoRxBranch` / `AiaoRxChange` 系统表照建（changelog 原语，留核心） | ✅   |
+| C3  | 装 history 插件                    | 写入后 `undo()` / `redo()` | 行为与外移前一致（复用 US-301 / US-302 / US-307 测试）                                                                                                                                              | ✅   |
+| C4  | 装 history 插件                    | 建分支、切分支、合并分支   | 行为与外移前一致（复用 US-305 / US-308 测试）                                                                                                                                                       | ✅   |
+| C5  | 未装 history 插件                  | 访问 `rx.versionManager`   | 运行期读到 `undefined` 而非半截对象；类型上该槽位由插件 `declare module` 合并而来——注意 TS 的模块增强是**程序级**的，编译单元里任何一处导入插件，整个程序都看得见它                                 | ✅   |
+| C6  | 三框架 demo                        | 撤销重做 UI 操作           | Angular / React / Vue 三端 API 与行为对称                                                                                                                                                           | ✅   |
 
 **测试数**：`rx` 98 文件 / 1,952 条，`rx-plugin-history` 47 文件 / 683 条，
 合计 2,635 ≥ 搬迁前 `rx` 的 2,585（C3 / C4 判据）。
@@ -431,7 +431,7 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
   与 changelog 原语同一性质，属适配器契约。因此 B1「依赖图里没有 QueryCache」能过，但**六个适配器
   仍要实现这五个方法**，适配器侧的包体不因阶段 B 变小。
 
-**归属（两处）**：[`AiaoRxAdapterHttp`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)
+**归属（两处）**：[`AiaoRxAdapterHttp`](../../../packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts)
 v1 只服务一种同步类型（拒绝原因见 [`errors.ts`](../../../packages/rx-adapter-http/src/errors.ts)）——
 
 ```ts
@@ -474,13 +474,13 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 
 | 阶段 | 新增包                                                                      | 迁出自 / 就地改动                                                                                                                                                                                                                                                                                                                                         |
 | ---- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | 无                                                                          | 就地：`entity/entity-options.interface.ts`、`rx-adapter.ts`（注册表模板）、`RxDB.ts`（网关作用域化）                                                                                                                                                                                                                                                      |
+| A    | 无                                                                          | 就地：`entity/entity-options.interface.ts`、`rx-adapter.ts`（注册表模板）、`AiaoRx.ts`（网关作用域化）                                                                                                                                                                                                                                                    |
 | B    | `packages/rx-plugin-querycache/`                                            | `packages/rx-plugin-querycache/src/QueryCacheEngine.ts` `query-cache-primary.ts` `query-cache-sync-memo.ts`                                                                                                                                                                                                                                               |
 | C    | `packages/rx-plugin-history/`                                               | `packages/rx/src/version/`（**整棵**，含推拉半区）；核心留下 `system/system-repositories.ts` 与 `sync-contract/`                                                                                                                                                                                                                                          |
 | D    | `packages/rx-plugin-sync/`                                                  | `packages/rx-plugin-history/src/`（`push*.ts` `pull*.ts` `sync*.ts`）+ `packages/rx/src/repository/query-cache-outbox.ts`；`network/` 与 `sync-state.ts` **留核心**                                                                                                                                                                                       |
 | E    | `packages/rx-plugin-tree/` + `packages/rx-plugin-tree-{angular,react,vue}/` | `packages/rx/src/entity/tree-entity*.ts` + `repository/TreeRepository.ts` + `repository/tree-level.utils.ts` + `query/{merge-update-tree,tree-helper,query-tree.utils}.ts`；三框架的四个树 hook 从 `packages/rx-{angular,react,vue}/src/hooks.ts` 迁出；`website/project.json` 的 `api-docs` 预构建列表补 `rx-plugin-tree-angular`（净树上不补会 TS6305） |
 
-受影响但不迁移：`packages/rx/src/RxDB.ts`、`packages/rx/src/gateway/`、`packages/rx-devtools/`、
+受影响但不迁移：`packages/rx/src/AiaoRx.ts`、`packages/rx/src/gateway/`、`packages/rx-devtools/`、
 三框架绑定包、`packages/rx-test/`、`apps/dev-rx-*`。
 
 ## References

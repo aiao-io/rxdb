@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, sync, recovery, working-tree, multi-tab, collaboration]
 dependsOn: [ADMIN-US-230, ADMIN-US-232, ADMIN-US-234, ADMIN-US-239, ADMIN-US-250]
-capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-320, rxdb:US-305, rxdb:US-313]
+capabilities: [rx:US-319, rx:US-306, rx:US-320, rx:US-305, rx:US-313]
 ---
 
 # 用户故事：本机副本自检与修复

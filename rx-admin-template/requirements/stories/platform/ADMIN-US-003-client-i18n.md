@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-30
 tags: [admin, i18n, accessibility, compatibility]
 dependsOn: [ADMIN-US-002]
-capabilities: [rxdb:US-911, rxdb:US-530]
+capabilities: [rx:US-911, rx:US-530]
 ---
 
 # 用户故事：完整客户端国际化接入

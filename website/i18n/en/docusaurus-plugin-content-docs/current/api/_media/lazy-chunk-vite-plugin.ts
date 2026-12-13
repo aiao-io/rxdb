@@ -3,8 +3,8 @@ import type { Plugin, Rollup } from 'vite';
 type GetManualChunk = Extract<NonNullable<Rollup.OutputOptions['manualChunks']>, (...args: never[]) => unknown>;
 type ManualChunkMeta = Parameters<GetManualChunk>[1] & { getModuleIds(): Iterable<string> };
 
-/** 只经动态 `import()` 可达的模块并进的 chunk，产物里是 `rxdb-lazy.js`。 */
-export const LAZY_CHUNK_NAME = 'rxdb-lazy';
+/** 只经动态 `import()` 可达的模块并进的 chunk，产物里是 `rx-lazy.js`。 */
+export const LAZY_CHUNK_NAME = 'rx-lazy';
 
 /**
  * 从模块图的根沿静态 import 走得到的模块；动态 `import()` 的子树不算，除非也被静态引用。

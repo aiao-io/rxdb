@@ -8,7 +8,7 @@ epic: POOL-EPIC-001-aiao-pool-productization
 created: 2026-11-05
 updated: 2026-11-08
 dependsOn: []
-capabilities: [rxdb:US-706, rxdb:US-713]
+capabilities: [rx:US-706, rx:US-713]
 tags: [abuse, rate-limit, reporting, invite, ops, beta]
 ---
 
@@ -27,10 +27,10 @@ tags: [abuse, rate-limit, reporting, invite, ops, beta]
 ### In Scope
 
 - **服务端速率限制（不是前端隐藏）**：按账号（或设备）与 IP 双维度，覆盖三组 Worker 接口——信令 hello（每账号每分钟）、回退上传/下载（次数与每日流量）、管理接口（`/api/admin/*`，防爆破）。超限返回 429 + `Retry-After`，不同账号/设备互不影响。计数经限流 Durable Object（SQLite 持久，跨 isolate 共享窗口）。
-- **免费档默认配额（假设值，M3 定价校准）**：回退单次 ≤100MB（rxdb:US-706 已有）；每账号每日回退流量 1 GiB、回退上传 20 次/日；每账号信令并发连接 8；管理接口失败尝试 10 次/5 分钟。所有数值集中在服务端配置，改一处生效。
-- **举报**：文件行与账号的举报入口（原因分类：恶意软件/钓鱼、侵权、骚扰、其他）→ Worker 收举报，只存目标 `contentHash` 或账号 id、分类、举报人与时间，**不存文件内容与举报正文** → 管理后台（rxdb:US-713 扩展）看到举报列表并处置（删副本、封账号、清持有声明）→ 处置后举报归档。同一对象同一账号重复举报去重。
+- **免费档默认配额（假设值，M3 定价校准）**：回退单次 ≤100MB（rx:US-706 已有）；每账号每日回退流量 1 GiB、回退上传 20 次/日；每账号信令并发连接 8；管理接口失败尝试 10 次/5 分钟。所有数值集中在服务端配置，改一处生效。
+- **举报**：文件行与账号的举报入口（原因分类：恶意软件/钓鱼、侵权、骚扰、其他）→ Worker 收举报，只存目标 `contentHash` 或账号 id、分类、举报人与时间，**不存文件内容与举报正文** → 管理后台（rx:US-713 扩展）看到举报列表并处置（删副本、封账号、清持有声明）→ 处置后举报归档。同一对象同一账号重复举报去重。
 - **邀请制 beta**：账号激活码模型——注册后未激活账号只能登录与浏览，不能共享、上传回退与下载；管理员在管理后台发码、作废；码一次性、作废即时生效。激活状态经 `p2p.activate_invite`（一条语句完成校验/标记/登记）落 `p2p.activated_users`，只对 service_role 开放；客户端与 Worker 以调用者身份经 `p2p.is_activated()` 查询。门禁是部署配置 `POOL_REQUIRE_ACTIVATION`（生产开启，本地开发与 e2e 默认关闭）；开启时信令 hello 与回退接口拒绝未激活账号（403），管理员豁免，共享入口由产品界面隐藏。
-- **滥用演练（M1 验收标准之一）**：e2e 剧本——模拟恶意文件分发 → 用户举报 → 管理员在后台处置 → 副本删除、账号封禁、在线设备断开（rxdb:US-713 已有能力）全部生效，演练报告留档。
+- **滥用演练（M1 验收标准之一）**：e2e 剧本——模拟恶意文件分发 → 用户举报 → 管理员在后台处置 → 副本删除、账号封禁、在线设备断开（rx:US-713 已有能力）全部生效，演练报告留档。
 
 ### Out of Scope
 
@@ -70,7 +70,7 @@ tags: [abuse, rate-limit, reporting, invite, ops, beta]
 
 ## 技术笔记
 
-- 接入点现状（本分支源码）：信令在 Worker `server/` 的 `/api/signal`（Durable Object）；回退上传/下载 `/api/files/:hash`（R2，单次 ≤100MB）；管理接口 `/api/admin/*` 只认 `ADMIN_USER_IDS` 白名单，`p2p.admin_*` 函数只有 `service_role` 能执行（见 [rxdb:US-713](../../../../../requirements/stories/future/US-713-p2p-admin-console.md)）。限流器与邀请码存储沿用同一条服务端信任边界。
+- 接入点现状（本分支源码）：信令在 Worker `server/` 的 `/api/signal`（Durable Object）；回退上传/下载 `/api/files/:hash`（R2，单次 ≤100MB）；管理接口 `/api/admin/*` 只认 `ADMIN_USER_IDS` 白名单，`p2p.admin_*` 函数只有 `service_role` 能执行（见 [rx:US-713](../../../../../requirements/stories/future/US-713-p2p-admin-console.md)）。限流器与邀请码存储沿用同一条服务端信任边界。
 - 方案要点：限流计数放 Worker（KV 或 DO SQLite，按窗口重置）；账号维度用 Supabase 用户 id 或设备 id，IP 维度用 CF 头（`CF-Connecting-IP`）；四组接口阈值集中在一处配置，M3 定价时只改配置。
 - 平台依据：Cloudflare Workers 免费计划有请求与 CPU 上限，限流同时保护自身成本；R2 egress 免费，成本压力在存储与调用次数——免费档配额按「单次回退成本可算」设置（成本结构见 [立项方案](../../plans/p2p-product-proposal.md) §6/§10）。
 - 证据层级：单元（限流器状态机）< 本地真栈（真实 Worker 路由 + Supabase）< 正式环境；限流 AC 一律以服务端响应断言，不用前端 UI 状态代替。
@@ -86,5 +86,5 @@ tags: [abuse, rate-limit, reporting, invite, ops, beta]
 
 - [立项方案](../../plans/p2p-product-proposal.md) §4/§10（速率限制 + 举报 + 邀请制 beta 列为 M1 必选；滥用是 Firefox Send 死因）
 - [决策 D-03](../../decisions.md)（免费档配额假设，M3 定价校准）
-- [rxdb:US-713 P2P demo 管理后台](../../../../../requirements/stories/future/US-713-p2p-admin-console.md)
+- [rx:US-713 P2P demo 管理后台](../../../../../requirements/stories/future/US-713-p2p-admin-console.md)
 - [需求约定](../../CONVENTIONS.md)

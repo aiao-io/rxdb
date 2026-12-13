@@ -30,7 +30,7 @@ INVEST 检查清单:
 ## 修复前症状（`7bb16a90`）
 
 [US-220](US-220-supabase-update-push-semantics.md) 只改了推送路径（`mergeChanges`）。直写路径
-[`AiaoRxAdapterSupabase.mutations()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)（直接批量调用，或 `save()` 需要批量图变更时使用）
+[`AiaoRxAdapterSupabase.mutations()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts)（直接批量调用，或 `save()` 需要批量图变更时使用）
 仍把修改并进 upsert：
 
 ```ts
@@ -113,8 +113,8 @@ const upserts = [
 
 ## 实现文件
 
-- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — `mutations()` 的修改半边
-- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.utils.ts` — 修改载荷不论有无身份都不下发 `createdBy`
+- `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts` — `mutations()` 的修改半边
+- `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.utils.ts` — 修改载荷不论有无身份都不下发 `createdBy`
 - `docker/sql/04-rx-utils-functions.sql` — UPDATE 返回行、兼容计数入口与事务结果汇总
 - `packages/rx-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts` — 复现用例翻成正向断言
 - `packages/rx-adapter-supabase/src/__tests__/mutations-update-payload.spec.ts` — INSERT / UPDATE 载荷拆分、完整结果与审计字段回归

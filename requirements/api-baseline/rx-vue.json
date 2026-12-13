@@ -26,15 +26,15 @@
         "kind": "type"
       },
       {
-        "name": "injectRxDB",
+        "name": "injectAiaoRx",
         "kind": "value"
       },
       {
-        "name": "injectRxDBRef",
+        "name": "injectAiaoRxRef",
         "kind": "value"
       },
       {
-        "name": "makeRxDBDependencyInjector",
+        "name": "makeAiaoRxDependencyInjector",
         "kind": "value"
       },
       {
@@ -46,27 +46,27 @@
         "kind": "type"
       },
       {
-        "name": "provideRxDB",
+        "name": "provideAiaoRx",
         "kind": "value"
       },
       {
-        "name": "RxDBDependencyInjection",
+        "name": "AiaoRxDependencyInjection",
         "kind": "type"
       },
       {
-        "name": "RxDBInput",
+        "name": "AiaoRxInput",
         "kind": "type"
       },
       {
-        "name": "RxDBRef",
+        "name": "AiaoRxRef",
         "kind": "type"
       },
       {
-        "name": "RxDBResource",
+        "name": "AiaoRxResource",
         "kind": "type"
       },
       {
-        "name": "RxDBSource",
+        "name": "AiaoRxSource",
         "kind": "type"
       },
       {
@@ -138,15 +138,15 @@
         "kind": "value"
       },
       {
-        "name": "useRxDB",
+        "name": "useAiaoRx",
         "kind": "value"
       },
       {
-        "name": "useRxDBOptional",
+        "name": "useAiaoRxOptional",
         "kind": "value"
       },
       {
-        "name": "useRxDBRef",
+        "name": "useAiaoRxRef",
         "kind": "value"
       },
       {

@@ -86,7 +86,7 @@ const _recalculate = <T extends EntityType>(task: QueryTask<T>, data: AiaoRxEnti
       const old_result = Array.from(task.resultEntitySet.values());
       // 按 id 合并而非直接拼接数组。branch-merge 的 execute_switch_actions 会对同一
       // 条 INSERT 产生两次独立派发（同步的 dispatch_switch_events + 触发器级联异步到达的
-      // handle_rxdb_change），同 id 的重复 CREATE 事件若直接 concat 会在结果里出现两条同 id
+      // handle_rx_change），同 id 的重复 CREATE 事件若直接 concat 会在结果里出现两条同 id
       // 记录（参见 findByCursor 分支已有的同一模式）。
       const combined_by_id = new Map(old_result.map(entity => [entity.id, entity]));
       entities.forEach(entity => combined_by_id.set(entity.id, entity));

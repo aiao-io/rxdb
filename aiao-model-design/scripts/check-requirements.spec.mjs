@@ -32,7 +32,7 @@ created: 2026-11-11
 updated: 2026-11-11
 tags: [agent]
 dependsOn: []
-capabilities: [rxdb:US-301]
+capabilities: [rx:US-301]
 ---
 
 # 用户故事：建模工具

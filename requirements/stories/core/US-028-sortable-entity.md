@@ -83,7 +83,7 @@ tags: [core, sortable, grouping, model, rx-model, tree, demo]
   `generateKeyBetween` 对反向入参的自动交换来「修复」脏序列。被移动行自身的旧键不是锚点——把空串或非法键的行拖进两个合法邻居之间是合法写入。
   `@aiao/utils` 导出 `isValidOrderKey`（含小数部分的完整校验；内部 `validateOrderKey` 私有），「非法格式 / 异字母表」都按它判定。
 - **历史数据**：给已有实体启用时，既有表的列不会改成 `NOT NULL`——连接既有库只经
-  [`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 补建缺失的表、不改列，SQLite 加 `NOT NULL` 要重建表，
+  [`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/AiaoRx.ts) 补建缺失的表、不改列，SQLite 加 `NOT NULL` 要重建表，
   迁移的 `up(executor)` 做不到。存量行必须在迁移里由开发者显式回填（按组、按既定顺序 `generateKeysBetween(null, null, n)`）；
   旧表的 DDL 仍可空，同步拉取带入的 NULL 不会被当场拒绝，只在下一次以它为锚点的写入时按「按锚点校验」报错。
   要 DDL 层面的非空只能用新表：阶段 E 的 `Task` 与 [US-031](US-031-tree-sortable-migration.md) 的可排序树实体都另建实体。

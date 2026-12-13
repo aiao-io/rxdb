@@ -42,8 +42,8 @@ tags: [adapter, sqlite]
 
 ## 实现文件
 
-- `packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — SQLite 适配器核心（SQLite 系适配器共享）
-- `packages/rx-adapter-wa-sqlite/src/RxDBAdapterSqlite.ts` — wa-sqlite 后端绑定
+- `packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts` — SQLite 适配器核心（SQLite 系适配器共享）
+- `packages/rx-adapter-wa-sqlite/src/AiaoRxAdapterSqlite.ts` — wa-sqlite 后端绑定
 - `packages/rx-adapter-sqlite-core/src/transaction_sqlite_result.ts` — 事务结果处理
 - `packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts` — 变更记录触发器生成，`generate_table_set_trigger_sql()` 烙入事务 ID
 - `packages/rx-adapter-sqlite-core/src/version/switch_branch.ts` — 分支切换实现
@@ -51,7 +51,7 @@ tags: [adapter, sqlite]
 
 ## 测试文件
 
-- `packages/rx-adapter-sqlite-wasm/src/__tests__/RxDBAdapterSqlite.spec.ts` — 核心功能测试
+- `packages/rx-adapter-sqlite-wasm/src/__tests__/AiaoRxAdapterSqlite.spec.ts` — 核心功能测试
 - `packages/rx-adapter-sqlite-core/src/__tests__/transaction_sqlite_result.spec.ts` — 事务测试
 
 ## References

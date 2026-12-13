@@ -34,19 +34,19 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterSqlite",
+        "name": "AiaoRxAdapterSqlite",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterSqliteBase",
+        "name": "AiaoRxAdapterSqliteBase",
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterSqliteError",
+        "name": "AiaoRxAdapterSqliteError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterWaSqlite",
+        "name": "AiaoRxAdapterWaSqlite",
         "kind": "both"
       },
       {

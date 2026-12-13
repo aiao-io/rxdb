@@ -32,7 +32,7 @@ created: 2026-11-12
 updated: 2026-11-12
 tags: [desktop]
 dependsOn: []
-capabilities: [rxdb:US-301]
+capabilities: [rx:US-301]
 ---
 
 # 用户故事：桌面外壳

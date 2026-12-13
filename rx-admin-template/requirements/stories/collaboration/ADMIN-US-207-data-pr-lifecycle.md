@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-11-30
 tags: [admin, data-pr, branch, commit, collaboration]
 dependsOn: [ADMIN-US-206]
-capabilities: [rxdb:US-306]
+capabilities: [rx:US-306]
 ---
 
 # 用户故事：数据变更 PR 创建与生命周期

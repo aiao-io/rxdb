@@ -49,7 +49,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 由读源码确认：
 
-1. **草稿缓存的系统表名单是模块加载时的快照。** [`RxDBPluginWorkspace.ts`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)
+1. **草稿缓存的系统表名单是模块加载时的快照。** [`AiaoRxPluginWorkspace.ts`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)
    的 `SYSTEM_ENTITY_IDENTITIES` 由 `[AiaoRxBranch, AiaoRxChange, AiaoRxMigration, AiaoRxSync]` 算出，插件经 `registerSystemEntities()`
    追加的系统表（工作树插件贡献的十张）不在其中。核心 [`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)
    对 `SYSTEM_ENTITIES` 写明：「不要在模块加载期把它 `map` 成一份派生常量」。
@@ -106,7 +106,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 复验方式：AC 1～5 见 `pnpm nx test rx-plugin-workspace`（`describe('不收的实体：插件系统表与关闭变更日志的实体')`）与
 `pnpm nx run rx-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rx-plugin-working-tree`
 的 `untracked-domain.spec.ts`、`capture-runtime-mount-points.spec.ts` 与 `write-entry-matrix.spec.ts`；AC 10 见
-`pnpm nx e2e dev-rx-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `RxDBPluginWorkspace.ts`
+`pnpm nx e2e dev-rx-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `AiaoRxPluginWorkspace.ts`
 换回改动前的版本时这两条各自报出泄漏的键（`storage:StorageFileMeta:*`；`rxdb:Commit:*` 等四条）；AC 12 见 `pnpm audit:*` 各项。
 
 ## 技术笔记
@@ -124,7 +124,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 ## 实现文件
 
-- `packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts` — 草稿收录判定
+- `packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts` — 草稿收录判定
 - `packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts` — 第四类归类与混用守卫
 - `packages/rx-plugin-working-tree/src/working-tree/{write-entry-matrix,capture-hook}.ts` — 目标类别改名、建域时传 `log`
 - `packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts` — `mixed_versioned_cache_transaction` 的文档口径限定为 QueryCache

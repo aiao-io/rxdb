@@ -1,7 +1,7 @@
 /**
  * 增量合并把事件载荷里的日期还原成 `Date`。
  *
- * 合并/拉取路径（sqlite-core / PGlite 的 `execute_switch_actions`、`handle_rxdb_change`）派发实体事件时，
+ * 合并/拉取路径（sqlite-core / PGlite 的 `execute_switch_actions`、`handle_rx_change`）派发实体事件时，
  * 载荷取的是变更记录里的原始 JSON：JSON 没有 `Date`，`createdAt` / `updatedAt` 等日期属性是 ISO 字符串。
  * `QueryManager.#serialize` 直接拿载荷造实体，活查询推给订阅者的行里 `updatedAt` 就成了字符串，
  * 订阅方按契约调 `row.updatedAt.getTime()` 当场抛 `TypeError`（P2P 示例的共享文件列表因此一直为空）。

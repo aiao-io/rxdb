@@ -37,7 +37,7 @@ INVEST 检查清单:
 
    [`rxdb_pull_changes`](../../../docker/sql/02-rx-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
 
-2. **实时通知带完整行。** [`AiaoRxAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
+2. **实时通知带完整行。** [`AiaoRxAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 订阅的是日志表本身：
 
    ```ts
    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rxdb_change' }, payload =>

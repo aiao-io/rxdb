@@ -98,7 +98,7 @@ test('production bundle is deterministic, excludes development probe, and keeps 
   }
 });
 
-test('guard rejects non-empty public relations and pre-existing product/RxDB functions', () => {
+test('guard rejects non-empty public relations and pre-existing product/AiaoRX functions', () => {
   assert.match(emptyPublicGuard, /public schema is not empty/);
   assert.match(emptyPublicGuard, /c\.relkind IN \('r', 'p', 'v', 'm', 'f', 'S'\)/);
   assert.match(emptyPublicGuard, /t\.typtype IN \('c', 'e', 'd'\)/);

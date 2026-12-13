@@ -15,7 +15,7 @@ created: 2026-11-06
 updated: 2026-11-06
 tags: [bom]
 dependsOn: []
-capabilities: [rxdb:US-525]
+capabilities: [rx:US-525]
 ${extra}---
 # 生产核对
 
@@ -173,8 +173,8 @@ test('硬依赖环必须拒绝', async t => {
 
 test('capabilities 校验平台命名空间与真实故事', async t => {
   const f = await fixture(t);
-  for (const value of ['[US-525]', '[rxdb:US-9999]']) {
-    await f.put(appStory, story('BOM-US-001').replace('[rxdb:US-525]', value));
+  for (const value of ['[US-525]', '[rx:US-9999]']) {
+    await f.put(appStory, story('BOM-US-001').replace('[rx:US-525]', value));
     assert.match((await checkRequirements(f)).errors.join('\n'), /capabilities/);
   }
 });

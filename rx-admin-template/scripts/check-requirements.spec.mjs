@@ -27,7 +27,7 @@ created: 2026-11-06
 updated: 2026-11-06
 tags: [template, admin]
 dependsOn: [${dependencies.join(', ')}]
-capabilities: [rxdb:US-526]
+capabilities: [rx:US-526]
 ---
 
 # 示例故事
@@ -159,8 +159,8 @@ const mutations = [
     f => f.edit(FIRST, text => text.replace('dependsOn: []', 'dependsOn: [ADMIN-US-002]')),
     /Done.*依赖.*ADMIN-US-002/
   ],
-  ['缺失平台能力', f => f.edit(SECOND, text => text.replace('rxdb:US-526', 'rxdb:US-999')), /capabilities.*US-999/],
-  ['平台引用必须带作用域', f => f.edit(SECOND, text => text.replace('rxdb:US-526', 'US-526')), /capabilities/],
+  ['缺失平台能力', f => f.edit(SECOND, text => text.replace('rx:US-526', 'rx:US-999')), /capabilities.*US-999/],
+  ['平台引用必须带作用域', f => f.edit(SECOND, text => text.replace('rx:US-526', 'US-526')), /capabilities/],
   [
     '缺失 Epic',
     f => f.edit(SECOND, text => text.replace('epic: ADMIN-EPIC-001', 'epic: ADMIN-EPIC-099')),
@@ -267,7 +267,7 @@ test('In Review 且 AC 全 ✅ 但硬依赖尚未 Done 时放行：等的是依�
 // 候选 AC（frontmatter `candidate_acs`）沿用根约定：保留未验状态、不参与当前关闭，不得先标 ✅，编号必须存在。
 const CANDIDATE_ROW = '| 2 | 候选阶段 | 打开 | 可用 | ⬜ |\n';
 const withCandidate = (text, ids = '[2]', row = CANDIDATE_ROW) =>
-  `${text.replace('capabilities: [rxdb:US-526]', `capabilities: [rxdb:US-526]\ncandidate_acs: ${ids}`)}${row}`;
+  `${text.replace('capabilities: [rx:US-526]', `capabilities: [rx:US-526]\ncandidate_acs: ${ids}`)}${row}`;
 
 test('候选 AC 不参与 Done 的关闭判定', async t => {
   const options = await fixture(t);

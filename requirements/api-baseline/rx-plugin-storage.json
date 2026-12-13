@@ -70,23 +70,23 @@
         "kind": "type"
       },
       {
-        "name": "RxdbFileStorage",
+        "name": "AiaoRxFileStorage",
         "kind": "both"
       },
       {
-        "name": "rxDBPluginStorage",
+        "name": "aiaoRxPluginStorage",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginStorage",
+        "name": "AiaoRxPluginStorage",
         "kind": "both"
       },
       {
-        "name": "rxdbStorage",
+        "name": "rxStorage",
         "kind": "value"
       },
       {
-        "name": "RxDBStoragePluginOptions",
+        "name": "AiaoRxStoragePluginOptions",
         "kind": "type"
       },
       {

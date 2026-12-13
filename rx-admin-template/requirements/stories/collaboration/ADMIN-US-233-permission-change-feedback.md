@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, permission, role, realtime, needs-attention, collaboration]
 dependsOn: [ADMIN-US-231, ADMIN-US-232, ADMIN-US-234, ADMIN-US-235, ADMIN-US-241, ADMIN-US-242, ADMIN-US-226]
-capabilities: [rxdb:US-029, rxdb:US-039]
+capabilities: [rx:US-029, rx:US-039]
 ---
 
 # 用户故事：权限变化的即时反馈

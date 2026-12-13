@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-06
 tags: [bom, data]
 dependsOn: [BOM-US-101]
-capabilities: [rxdb:US-519, rxdb:US-521, rxdb:US-523, rxdb:US-525]
+capabilities: [rx:US-519, rx:US-521, rx:US-523, rx:US-525]
 ---
 
 # 用户故事：导入草稿恢复、导出与实例追溯

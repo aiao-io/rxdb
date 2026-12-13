@@ -170,7 +170,7 @@ export {
 export { rx_adapter_mutations } from './rx_adapter_mutations.js';
 
 // 变更事件处理
-export { handle_rxdb_change } from './handle_rx_change.js';
+export { handle_rx_change } from './handle_rx_change.js';
 
 // 共享客户端工具
 export {

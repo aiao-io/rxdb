@@ -171,7 +171,7 @@ INVEST 检查清单:
   构建不走 babel：`config/no-babel-vite-plugin.ts` 去掉 Taro 注入的两处 babel 转译，语法降级（含 AiaoRX 包的私有成员）全由 esbuild 按构建目标做。
 - 支付宝 demo 构建有几处和微信 / 抖音不同。模拟器逻辑层没有 `globalThis`，realm 插件（US-219 起在 `@aiao/rx-taro/vite`，原 `config/realm-vite-plugin.ts`）在入口经
   `Object.prototype` getter 登记真实全局对象（同抖音的构建期改名）；没有 `BigInt`，`config/lazy-chunk-vite-plugin.ts` 把只经动态
-  `import()` 可达的 AiaoRX 栈并进 `rxdb-lazy.js`，等宿主 `prepareRuntime` 补完再求值（Taro 的 `manualChunks` 按引用数把它拆进
+  `import()` 可达的 AiaoRX 栈并进 `rx-lazy.js`，等宿主 `prepareRuntime` 补完再求值（Taro 的 `manualChunks` 按引用数把它拆进
   页面静态 `require` 的 common / vendors）；代码包另有 wasm 的 base64 副本与随机数 Worker，`project.alipay.json` 用
   `transpile.script.ignore` 让工具别给 Worker 塞 core-js。Taro 的支付宝平台插件（4.3.0 仍如此）往产物里加 `.browserslistrc`，
   vite runner 的 `modifyBuildAssets` 代理只认 bundle 里已有的产物，读 `undefined.type` 抛错；

@@ -23,7 +23,7 @@ tags: [core, backup, identity, sqlite, pglite]
 
 ## 现状
 
-1. **恢复在提交前核对兼容性，但不看身份。** SQLite 一族：[`AiaoRxAdapterSqliteBase.restore()`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 只写入空目标，结构与行在同一个事务里重放，`writeTarget()`（[`restore-sqlite-database.ts`](../../../packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts)）在提交前核对系统表 / 变更编码版本与结构，失败时 `discardTarget()` 把目标清回空库：
+1. **恢复在提交前核对兼容性，但不看身份。** SQLite 一族：[`AiaoRxAdapterSqliteBase.restore()`](../../../packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts) 只写入空目标，结构与行在同一个事务里重放，`writeTarget()`（[`restore-sqlite-database.ts`](../../../packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts)）在提交前核对系统表 / 变更编码版本与结构，失败时 `discardTarget()` 把目标清回空库：
 
    ```ts
    await assertVersions(client, session.manifest);

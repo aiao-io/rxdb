@@ -228,9 +228,9 @@ describe('DevToolsConnector boundaries', () => {
       error: null,
       data: [
         {
-          id: { $rx: 1, type: 'bigint', value: '9007199254740993' },
-          count: { $rx: 1, type: 'bigint', value: '9223372036854775807' },
-          binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
+          id: { $rxdb: 1, type: 'bigint', value: '9007199254740993' },
+          count: { $rxdb: 1, type: 'bigint', value: '9223372036854775807' },
+          binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
           secretCount: '[encrypted]',
           secretBinary: '[encrypted]'
         }
@@ -468,15 +468,15 @@ describe('DevToolsConnector boundaries', () => {
     expect(event.data.entities[0]?.patch).toEqual({
       namespace: 'public',
       entity: 'Secret',
-      entityId: { $rx: 1, type: 'bigint', value: '9007199254740993' },
+      entityId: { $rxdb: 1, type: 'bigint', value: '9007199254740993' },
       patch: {
-        count: { $rx: 1, type: 'bigint', value: '1' },
-        binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
+        count: { $rxdb: 1, type: 'bigint', value: '1' },
+        binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 },
         secret: '[encrypted]'
       },
       inversePatch: {
-        count: { $rx: 1, type: 'bigint', value: '0' },
-        binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 },
+        count: { $rxdb: 1, type: 'bigint', value: '0' },
+        binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 },
         secret: '[encrypted]'
       }
     });
@@ -614,16 +614,16 @@ describe('DevToolsConnector boundaries', () => {
         namespace: 'public',
         entity: 'User',
         patch: {
-          count: { $rx: 1, type: 'bigint', value: '9007199254740993' },
-          binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 }
+          count: { $rxdb: 1, type: 'bigint', value: '9007199254740993' },
+          binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AP8', byteLength: 2 }
         }
       },
       remote: {
         namespace: 'public',
         entity: 'User',
         inversePatch: {
-          count: { $rx: 1, type: 'bigint', value: '-9223372036854775808' },
-          binary: { $rx: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 }
+          count: { $rxdb: 1, type: 'bigint', value: '-9223372036854775808' },
+          binary: { $rxdb: 1, type: 'binary', encoding: 'base64url', value: 'AQI', byteLength: 2 }
         }
       },
       base: null

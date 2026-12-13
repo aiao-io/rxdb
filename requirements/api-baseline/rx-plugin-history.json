@@ -86,19 +86,19 @@
         "kind": "type"
       },
       {
-        "name": "RxDBCrossScopeTransactionError",
+        "name": "AiaoRxCrossScopeTransactionError",
         "kind": "both"
       },
       {
-        "name": "rxDBPluginHistory",
+        "name": "aiaoRxPluginHistory",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginHistory",
+        "name": "AiaoRxPluginHistory",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginHistoryOptions",
+        "name": "AiaoRxPluginHistoryOptions",
         "kind": "type"
       },
       {

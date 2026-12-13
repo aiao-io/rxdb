@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-07
 tags: [admin, sync, merge, branch, needs-attention, collaboration]
 dependsOn: [ADMIN-US-212, ADMIN-US-226, ADMIN-US-229, ADMIN-US-230, ADMIN-US-231, ADMIN-US-232, ADMIN-US-234]
-capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
+capabilities: [rx:US-319, rx:US-306, rx:US-314]
 ---
 
 # 用户故事：合并之后的本机落地

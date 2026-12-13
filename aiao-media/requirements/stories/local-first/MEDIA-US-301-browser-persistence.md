@@ -10,7 +10,7 @@ created: 2026-09-26
 updated: 2026-11-05
 dependsOn: []
 capabilities:
-  - ref: rxdb:US-502
+  - ref: rx:US-502
     integration: verified
     evidence: requirements/plans/rxdb-import-verification.md
 tags: [rxdb, web, offline, image, opfs, backup]

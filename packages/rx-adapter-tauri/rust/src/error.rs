@@ -2,12 +2,12 @@
 //!
 //! 这些码是**契约的一部分**：renderer 按 `code` 分支处理，消息文本才是可变的。
 //! `serde` 的 `snake_case` 重命名保证序列化结果与 TS 侧的字面量逐字相同——
-//! 少一个下划线，`isRxDBAdapterDesktopErrorCode` 就会把它判为未知码并转成
+//! 少一个下划线，`isAiaoRxAdapterDesktopErrorCode` 就会把它判为未知码并转成
 //! `protocol_violation`，真正的失败原因随之丢失。
 
 use std::fmt;
 
-/// 与 `RxDBAdapterDesktopErrorCode` 对齐的错误码。
+/// 与 `AiaoRxAdapterDesktopErrorCode` 对齐的错误码。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorCode {

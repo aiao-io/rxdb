@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-07
 tags: [admin, branch, multi-tab, undo, web-locks, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-249]
-capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302, rxdb:US-333, rxdb:US-547]
+capabilities: [rx:US-306, rx:US-308, rx:US-302, rx:US-333, rx:US-547]
 ---
 
 # 用户故事：本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界
@@ -26,7 +26,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302, rxdb:US-333, rxdb:US-547]
 - **D-25 修订（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，一个部署只有一个工作台，下文的「空间」读作工作台（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)）。没有别的空间可回：AC#7 与 `mirror-dirty` 遮罩的出路由「离开此空间、回到空间列表」改为经遮罩上的「本机数据」按钮进入本机数据（本机库下线之前）与 ADMIN-US-236 的修复；通道消息 `leave` 之后其他标签页停在不可进入页（`space-unavailable` 的 `removed`，ADMIN-US-234）。其余规则不变，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - **解除阻塞（2026-12-01）**：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V4 首轮不通过，本故事曾标 Blocked；平台按[根 US-323](../../../../requirements/stories/collaboration/US-323-switch-branch-writes-never-lost.md) 修复后复验 200 轮零丢失（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)），回到待办。V3 通过：多标签页按本故事的锁与广播交付，回执等待上限取 300 毫秒（实测往返最长约 0.1 秒）。V7 通过但需要「每次打开空间库后也清一次」：AC#11 的撤销边界按「导入、推送成功、切换分支之后清栈，并且每次打开空间库后也清一次」交付。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。不承接旧验收。与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-229](ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 同批交付：它们的推送、拉取与切换都在本故事的锁与遮罩里执行。
-- 现状：同一账号的两个标签页打开同一个空间时共用一个本机库，也共用「当前在哪条分支」这一个库级状态。一个标签页切了分支，另一个标签页读到的数据随之改变，但平台不通知它：多标签页网关只转发记录的新建、修改、删除（`packages/rx/src/gateway/RxDBTabsGateway.ts`），切换分支的事件不跨标签页。协作包自己没有用 Web Locks，也没有跨标签页广播；本机记录存在 `localStorage`，后写者为准（`client/task-ledger.ts`，路径前缀 `rx-admin-template/packages/collaboration/src/`，本节同）。
+- 现状：同一账号的两个标签页打开同一个空间时共用一个本机库，也共用「当前在哪条分支」这一个库级状态。一个标签页切了分支，另一个标签页读到的数据随之改变，但平台不通知它：多标签页网关只转发记录的新建、修改、删除（`packages/rx/src/gateway/AiaoRxTabsGateway.ts`），切换分支的事件不跨标签页。协作包自己没有用 Web Locks，也没有跨标签页广播；本机记录存在 `localStorage`，后写者为准（`client/task-ledger.ts`，路径前缀 `rx-admin-template/packages/collaboration/src/`，本节同）。
 - 现状：今天的兜底只挡得住协作包自己的命令。`client/team-tasks.ts` 的 `branchStatus()` 发现当前分支不是任务的分支时报「其他页面已修改草稿，请保留输入后重新打开」；实体列表的保存不经过它。平台在保存的事务里现读当前分支（`packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts` 的 `#capture()`），另一个标签页切走之后，这一页的保存落在那条分支上，界面没有任何提示。
 - 现状：新模型里实体页常驻（ADMIN-US-238），拉取又必须把库临时切到主干镜像才能导入（`importCommits()` 只写当前分支、要求工作树干净）。三端 `EntityList` 的写入口只按实例是否只读与授权快照派生，没有运行时开关；核心的写入拦截点只留给 working-tree 的捕获（`packages/rx/src/capture/capture-interceptor.ts`），没有给应用用的写入前钩子。切换窗口内的一次保存会落在主干镜像上。
 - 现状：撤销没有边界。三端 `EntityList` 的撤销与重做直接读 `rx.versionManager.history()`，快捷键触发，没有外部开关（`packages/rx-model-react/src/entity-list/entity-list.tsx`，Angular、Vue 同构）；导入在撤销栈上是一步，撤销它会把拉取到的版本变成本机的未推送修改。清栈入口 `versionManager.resetSessionState()` 已有，清的是本连接内存里的撤销会话，别的标签页的撤销会话不受影响。

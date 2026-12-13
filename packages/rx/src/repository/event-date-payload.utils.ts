@@ -10,7 +10,7 @@ import { PropertyType } from '../entity/property-types.interface.js';
  * @returns 没有需要还原的值时原样返回 `data`；否则返回浅拷贝，输入不被修改
  *
  * @remarks
- * 合并 / 拉取路径（适配器的 `execute_switch_actions`、`handle_rxdb_change`）派发实体事件时，载荷取的是
+ * 合并 / 拉取路径（适配器的 `execute_switch_actions`、`handle_rx_change`）派发实体事件时，载荷取的是
  * 变更记录里的原始 JSON：JSON 没有 `Date`，日期属性是 ISO 字符串（或 epoch 毫秒）。
  * `PropertyType.date` 的运行时契约是 `Date`（见 `EntityBase.createdAt`），载荷原样造成实体，
  * 活查询推给订阅者的行里 `updatedAt.getTime()` 就会当场抛 `TypeError`。

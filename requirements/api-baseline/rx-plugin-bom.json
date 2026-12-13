@@ -834,11 +834,11 @@
         "kind": "value"
       },
       {
-        "name": "rxDBPluginBom",
+        "name": "aiaoRxPluginBom",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginBom",
+        "name": "AiaoRxPluginBom",
         "kind": "both"
       },
       {

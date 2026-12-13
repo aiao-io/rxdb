@@ -73,12 +73,12 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 | 5   | search 的 `SearchPluginPhase` 五态枚举                           | 关闭（US-015 阶段 A）——枚举已删，`installing` / `failed` 由调度器持有                                                                                                                                                                                                                                          |
 | 6   | search 的 `Array<{type, listener}>` 手工监听器清单               | 关闭（US-014）——一条监听一条 `scope.acquire()`，注册与撤销同处一个闭包                                                                                                                                                                                                                                         |
 | 7   | workspace 的 `#installPromise` / `#installFailed` / `#destroyed` | 关闭（US-014）——终态标志 `#destroyed` 已删（判据改成 `#indexedDBStore` 随纪元生灭），插件实例可重新 `install()` 进入新纪元。`#installPromise` / `#installFailed` **仍在**：它们是纪元内 IndexedDB 恢复的单飞与失败重试记账，由 `#releaseEpochState()` 复位，不是终态泄漏；US-015 Out of Scope 明确两阶段都不动 |
-| 8   | workspace 的 `Map<CacheId, Subscription>`                        | 关闭（US-014）——纪元级释放经 `AiaoRxPluginWorkspace.#acquireEpoch()` 的 `scope.acquire(..., 'workspace:epoch')` 登记（[RxDBPluginWorkspace.ts](../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)）；Map 本身是纪元内的动态缓存，不是「拆成两处的配对」                                            |
+| 8   | workspace 的 `Map<CacheId, Subscription>`                        | 关闭（US-014）——纪元级释放经 `AiaoRxPluginWorkspace.#acquireEpoch()` 的 `scope.acquire(..., 'workspace:epoch')` 登记（[AiaoRxPluginWorkspace.ts](../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)）；Map 本身是纪元内的动态缓存，不是「拆成两处的配对」                                        |
 | 9   | graph 的 `destroy()` 空实现——**契约里没有位置可写**              | 关闭（US-014）——`AiaoRx.repository()` 收 `scope` 形参，`AiaoRxPluginGraph.install(scope)` 把注册挂上去（[plugin.ts](../../packages/rx-plugin-graph/src/plugin.ts)）                                                                                                                                            |
 
 改造前贯穿全部九项的那处不对称——`AiaoRx.#destroy_plugin()` 用 `Promise.all` 并发拆卸、吞掉异常、且没有逆序
 ——也已随 US-014 关闭：现在是逆序串行 + 错误隔离不短路
-（[`AiaoRx.#destroy_plugin()`](../../packages/rx/src/RxDB.ts)）。
+（[`AiaoRx.#destroy_plugin()`](../../packages/rx/src/AiaoRx.ts)）。
 
 ## 承诺范围
 

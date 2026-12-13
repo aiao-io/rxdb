@@ -144,7 +144,7 @@ export function sqliteRepositorySuite(factory: AdapterFactory) {
       const repo = adapter.createUncachedRepository(Todo, adapter);
       const result = await repo.findByRowIds([rowId!]);
 
-      // 回库查不到行，但必须从缓存返回该实体，供 handle_rxdb_change 构造 DELETE 事件。
+      // 回库查不到行，但必须从缓存返回该实体，供 handle_rx_change 构造 DELETE 事件。
       // 若改为过滤 removed / 不信缓存，DELETE 事件将丢失实体数据。
       expect(result).toHaveLength(1);
       expect(result[0]).toBe(todo);

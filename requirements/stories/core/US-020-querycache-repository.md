@@ -230,7 +230,7 @@ QueryCache 的 `find` 是 `fetchMetadata → diff → findByIds → upsertMany`�
 
 ### D11 — 错误类型在本故事冻结，US-212 直接引用
 
-「可判别错误」不能停在形容词上：US-212 阶段 A 与本故事**并行开发**，两边各造一套就白做。本故事负责首次定义，全部落在 [RxDBError.ts](../../../packages/rx/src/RxDBError.ts)（沿用既有约定：`extends AiaoRxError` + 设 `name` + `setPrototypeOf`，本仓库不用 `code` 字段区分错误，除下表第三条另有出处）：
+「可判别错误」不能停在形容词上：US-212 阶段 A 与本故事**并行开发**，两边各造一套就白做。本故事负责首次定义，全部落在 [AiaoRxError.ts](../../../packages/rx/src/AiaoRxError.ts)（沿用既有约定：`extends AiaoRxError` + 设 `name` + `setPrototypeOf`，本仓库不用 `code` 字段区分错误，除下表第三条另有出处）：
 
 | 错误                                                                     | 触发                                               | 判别字段                                                                                                                                                                   | 相关 AC     |
 | ------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -367,11 +367,11 @@ QueryCache 的拉取落地走 `local.upsertMany`，那是**绕开仓储的裸 SQ
 | [packages/rx/src/entity/primary-adapter.ts](../../../packages/rx/src/entity/primary-adapter.ts)                                                                                          | A    | 写侧判定不得把 QueryCache 继续送进 local changelog；不发明第三 kind                                      |
 | [packages/rx/src/entity/entity-manager.ts](../../../packages/rx/src/entity/entity-manager.ts)                                                                                            | A    | mutations 入口预检（AC#6）；顺手修 `save()` 过时注释                                                     |
 | [packages/rx/src/entity/metadata-validate.ts](../../../packages/rx/src/entity/metadata-validate.ts)                                                                                      | A    | 配置期 fail-fast（AC#8、D12）：给 `validateEntityMetadataSet` 加规则，经 `formatMetadataViolations` 报错 |
-| [packages/rx/src/RxDBError.ts](../../../packages/rx/src/RxDBError.ts)                                                                                                                    | A    | D11 的错误类型；进 `requirements/api-baseline/rx.json`                                                   |
+| [packages/rx/src/AiaoRxError.ts](../../../packages/rx/src/AiaoRxError.ts)                                                                                                                | A    | D11 的错误类型；进 `requirements/api-baseline/rx.json`                                                   |
 | [packages/rx/src/entity/sync-options.interface.ts](../../../packages/rx/src/entity/sync-options.interface.ts)                                                                            | B    | 去掉「配置该模式当前不会生效」                                                                           |
 | [packages/rx-plugin-querycache/src/**tests**/](../../../packages/rx-plugin-querycache/src/__tests__/) 与 [packages/rx/src/**tests**/entity/](../../../packages/rx/src/__tests__/entity/) | A+B  | 生产路径 + 缓存质量（读引擎的测试随插件）；保留直接 `new` 的单元测试作为类级回归                         |
 | [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md) 与 [adapters/supabase.md](../../../website/docs/adapters/supabase.md)                                  | B    | AC#19；`website/docs/api/**` 是 typedoc 产物，不手改                                                     |
-| [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)                                                    | B    | D14：`upsertMany` / `deleteByIds` 写完维护 identity cache，否则拉下来的新值进不了调用方手里的实例        |
+| [packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts)                                                | B    | D14：`upsertMany` / `deleteByIds` 写完维护 identity cache，否则拉下来的新值进不了调用方手里的实例        |
 | [packages/rx-adapter-sqlite-wasm/src/**tests**/querycache-identity.spec.ts](../../../packages/rx-adapter-sqlite-wasm/src/__tests__/querycache-identity.spec.ts)                          | B    | AC#21：本地接真实 sqlite-wasm、只把远端换成内存替身，identity cache 语义因此可证伪                       |
 
 ## References

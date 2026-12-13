@@ -8,7 +8,7 @@ created: 2026-11-17
 updated: 2026-11-17
 tags: [desktop, storage, backup, data-safety]
 dependsOn: [ADESK-US-106, ADESK-US-109, ADESK-US-110]
-capabilities: [rxdb:US-217]
+capabilities: [rx:US-217]
 ---
 
 # 用户故事：完整备份恢复与存储健康

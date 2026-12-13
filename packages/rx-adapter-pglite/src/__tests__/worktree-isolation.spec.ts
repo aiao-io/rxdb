@@ -15,7 +15,7 @@ import { Todo } from '@aiao/rx-test/entities';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';
-import { handle_rxdb_change } from '../handle_rx_change.js';
+import { handle_rx_change } from '../handle_rx_change.js';
 import { PGliteChangeType } from '../pglite.interface.js';
 import { generateDbName } from './test-utils.js';
 
@@ -217,7 +217,7 @@ describe('检出位的并发写与连接隔离', () => {
     };
     rx.addEventListener(ENTITY_LOCAL_UPDATE_EVENT, listener);
     try {
-      await handle_rxdb_change(adapter, {
+      await handle_rx_change(adapter, {
         type: PGliteChangeType.INSERT,
         dbName: rx.config.dbName,
         tableName: 'rxdb_change',

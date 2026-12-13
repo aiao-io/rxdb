@@ -263,7 +263,7 @@ export class InMemoryRepository<T extends EntityType> implements IRepository<T> 
  * INSERT → patch=整行（不含 id）/inversePatch=null；
  * UPDATE → patch=新值/inversePatch=旧值（仅变更字段）；
  * DELETE → patch=null/inversePatch=整行（不含 id）。
- * 每次写入后先派发业务实体事件、再派发 AiaoRxChange 元事件（与 handle_rxdb_change 顺序一致）。
+ * 每次写入后先派发业务实体事件、再派发 AiaoRxChange 元事件（与 handle_rx_change 顺序一致）。
  */
 export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAiaoRxAdapter {
   readonly #tables = new Map<string, Map<string, Row>>();
@@ -374,7 +374,7 @@ export class InMemoryAiaoRxAdapter extends AiaoRxAdapterLocalBase implements IAi
       }
     }
 
-    // 先业务实体事件，再 AiaoRxChange 元事件 —— 与 handle_rxdb_change 的顺序一致
+    // 先业务实体事件，再 AiaoRxChange 元事件 —— 与 handle_rx_change 的顺序一致
     if (created.length) this.rx.dispatchEvent(new EntityLocalCreatedEvent(created));
     if (updated.length) this.rx.dispatchEvent(new EntityLocalUpdatedEvent(updated));
     if (removed.length) this.rx.dispatchEvent(new EntityLocalRemovedEvent(removed));

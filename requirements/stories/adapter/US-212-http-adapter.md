@@ -286,7 +286,7 @@ type FindByIdsHandler = {
 
 它在 [`AiaoRxAdapterRemoteBase.findByIds` 的 TSDoc](../../../packages/rx/src/rx-adapter.ts) 里是独立写明的一条（「`ids` 分块查询要合并后再发，调用方同样用 `forkJoin`」），必须有自己的用例。逐块发射的后果比 `fetchMetadata` 侧更直接：`forkJoin` 只留最后一块，前面所有块拉回来的**完整行**当场丢失，而这些行正是要写进本地缓存的数据。
 
-supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#findByIdsInChunks(...))`，`from(Promise)` 天然单发射（[RxDBAdapterSupabase.ts](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)）。**本包的分块循环没有这层天然保护**，与翻页循环是同一个理由，所以 AC#23 与 AC#33 是两条 AC，不能合并成一条。
+supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#findByIdsInChunks(...))`，`from(Promise)` 天然单发射（[AiaoRxAdapterSupabase.ts](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts)）。**本包的分块循环没有这层天然保护**，与翻页循环是同一个理由，所以 AC#23 与 AC#33 是两条 AC，不能合并成一条。
 
 ### 生命周期成员的 HTTP 语义
 
@@ -299,7 +299,7 @@ supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#f
 | `version()`              | 返回**远端服务端版本**，与 sqlite / pglite / supabase 三家口径一致（它们都返回后端引擎版本，不是适配器包版本）。HTTP 没有内建 RPC，因此配一个可选 `onVersion` handler；**未配置则抛 unsupported**，不得回落到本包 `package.json` 的版本号——那是拿适配器版本冒充后端版本。core 目前不调用 `version()`，抛错不影响连接流程                      |
 | `isTableExisted(entity)` | 按**远端资源可达性**回答，**不得**恒 `true` 蒙混。语义是「该实体对应的远端资源存在且可访问」：2xx → `true`，404 → `false`，其余状态码与传输失败 → 抛错（不是返回 `false`，「不知道」和「不存在」必须区分）。判定用哪个请求由 handler 给，缺省可复用 `onFetchMetadata` 的 `limit: 1` 探测                                                      |
 
-> **`isTableExisted` 不在连接流程上，它是给调用方用的公开 API。** core 调用它的地方都收窄在 local 一侧：[`AiaoRx.connect()`](../../../packages/rx/src/RxDB.ts) 的 `if (isLocalAdapter(...))` 分支内，与 `#ensureSystemTables` / `#ensureEntityTables`（形参都是 `AiaoRxAdapterLocalBase`）内。remote 适配器的这个方法**不会被 core 的连接流程调用**——所以「恒 `true` 会让连不上的远端跑到首次查询才暴露」不成立，恒 `true` 的真实代价是「调用方问一个可达性问题，拿到一个恒真的假答案」。
+> **`isTableExisted` 不在连接流程上，它是给调用方用的公开 API。** core 调用它的地方都收窄在 local 一侧：[`AiaoRx.connect()`](../../../packages/rx/src/AiaoRx.ts) 的 `if (isLocalAdapter(...))` 分支内，与 `#ensureSystemTables` / `#ensureEntityTables`（形参都是 `AiaoRxAdapterLocalBase`）内。remote 适配器的这个方法**不会被 core 的连接流程调用**——所以「恒 `true` 会让连不上的远端跑到首次查询才暴露」不成立，恒 `true` 的真实代价是「调用方问一个可达性问题，拿到一个恒真的假答案」。
 >
 > 也因此**连接期不做可达性探测**：`connect()` 那一行「不得发探测请求」是本故事的决定，`isTableExisted` 不承担兜底职责，两者不冲突。想在启动时确认远端可达的应用自己调 `isTableExisted`，这是显式选择，不是框架行为。
 
@@ -398,7 +398,7 @@ AC#19 是这条的可执行形式。注意它**不是**「调用这两个方法�
 
 ### 必须复制的 supabase 契约
 
-[AiaoRxAdapterSupabase](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 的 `pullBranches` 用 `select_all_pages`，注释写明：分支数超过 PostgREST `max-rows` 时单次 select 会被**静默截断**。QueryCache 的 `fetchMetadata` 同一类坑：截断的 id 变成假孤儿，再叠加 US-020 阶段 B 的真 `deleteByIds`，会把还活着的远端行从本地抹掉。
+[AiaoRxAdapterSupabase](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 的 `pullBranches` 用 `select_all_pages`，注释写明：分支数超过 PostgREST `max-rows` 时单次 select 会被**静默截断**。QueryCache 的 `fetchMetadata` 同一类坑：截断的 id 变成假孤儿，再叠加 US-020 阶段 B 的真 `deleteByIds`，会把还活着的远端行从本地抹掉。
 
 分块 `findByIds` 同理。不要发明「一次 POST 全量 id」然后在网关 413 时返回空。
 
@@ -459,11 +459,11 @@ v1 不实现 Full-sync。`pullChanges` / `mergeChanges` / `getChangeCount` 若�
 
 本故事提到的 `remote_changelog_unsupported` / `unsupported_wire_type` 是**症状名，不是已定的 `code` 字面量**。落地前必须先对齐仓库里并存的三套口径，否则接入方写断言时无从下手：
 
-| 来源                                                                                                                                          | 判别位             | 形态                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| 仓库主流（含 core 的大部分错误类、supabase 全部错误类）                                                                                       | `name`（类名）     | `SupabaseDataError`、`NetworkOfflineError`                                    |
-| supabase 附带的 `code`                                                                                                                        | `code`（辅助）     | UPPER_SNAKE：`NETWORK_ERROR`、`DATA_ERROR`                                    |
-| [`RxDBError.ts`](../../../packages/rx/src/RxDBError.ts) 的 `AiaoRxMixedVersionedCacheTransactionError`、working-tree 插件的 `CommitErrorCode` | `code`（主判别位） | snake_case：`mixed_versioned_cache_transaction`、`commit_capability_mismatch` |
+| 来源                                                                                                                                              | 判别位             | 形态                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| 仓库主流（含 core 的大部分错误类、supabase 全部错误类）                                                                                           | `name`（类名）     | `SupabaseDataError`、`NetworkOfflineError`                                    |
+| supabase 附带的 `code`                                                                                                                            | `code`（辅助）     | UPPER_SNAKE：`NETWORK_ERROR`、`DATA_ERROR`                                    |
+| [`AiaoRxError.ts`](../../../packages/rx/src/AiaoRxError.ts) 的 `AiaoRxMixedVersionedCacheTransactionError`、working-tree 插件的 `CommitErrorCode` | `code`（主判别位） | snake_case：`mixed_versioned_cache_transaction`、`commit_capability_mismatch` |
 
 第三行是**少数按 `code` 判别的特例**：`mixed_versioned_cache_transaction` 由 `US-306 FR-046` 指定、跨故事复用、不得改名，`CommitErrorCode` 码表迁就的正是它。其余各包的新错误仍按「类名主判别」，本包不照抄 snake_case 形态。
 

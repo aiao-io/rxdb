@@ -182,11 +182,11 @@ export async function auditRequirements(root, { namespace = '', repositoryRoot =
   }
   for (const story of stories.values()) {
     for (const capability of story.capabilities ?? []) {
-      if (!/^rxdb:US-\d{3}$/.test(capability.ref ?? '')) {
+      if (!/^rx:US-\d{3}$/.test(capability.ref ?? '')) {
         error(story.path, 'Invalid capability reference.');
         continue;
       }
-      const id = capability.ref.slice('rxdb:'.length);
+      const id = capability.ref.slice('rx:'.length);
       const platformStories = await markdownFiles(join(repositoryRoot, 'requirements/stories'));
       const candidates = platformStories.filter(file => file.split('/').at(-1).startsWith(`${id}-`));
       if (candidates.length !== 1) error(story.path, `Missing capability ${capability.ref}.`);

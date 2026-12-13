@@ -33,7 +33,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
     'context.d.ts',
     `
     declare const database: import('@aiao/rx').AiaoRx;
-    declare const rxdb: typeof database;
+    declare const rx: typeof database;
     declare const runtime: import('@aiao/rx-i18n').I18n;
     declare const metadata: import('@aiao/rx').EntityMetadata;
     declare const catalogs: import('@aiao/rx-i18n').MessageCatalog[];

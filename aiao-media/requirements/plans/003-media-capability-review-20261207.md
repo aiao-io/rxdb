@@ -16,12 +16,12 @@
 
 ### 后台同步部分失败时权限/身份错误不暂停
 
-- 位置：`aiao-media/apps/api/src/backend-rxdb/backend-rxdb-lifecycle.ts` `needsIntervention`。
+- 位置：`aiao-media/apps/api/src/backend-rxdb/backend-rx-lifecycle.ts` `needsIntervention`。
 - 触发步骤：后台同步部分成功后因 RLS 或远端身份错误中断，`syncManager.sync()` 抛 `AiaoRxPartialSyncError`（根因在 `error.cause`，如 `SupabaseDataError` 42501、`RemoteBackendMismatchError`）。
 - 预期结果：按 MEDIA-US-306 AC6/AC8 进入 `paused`，保留本地待推数据并停止危险同步。
 - 实际结果：包装类型不被识别，误判为瞬时故障，永久 `retrying`（退避至每 60 秒重试）。
 - 影响：权限撤销/身份更换场景不暂停，操作者收不到可恢复信号；本地数据不丢但同步语义失效。
-- 修复：`needsIntervention` 解包 `AiaoRxPartialSyncError.cause`；先补失败测试确认红（`backend-rxdb.test.ts`「部分同步包装的权限或远端身份错误按需要人工干预暂停」），再做最小修复转绿。提交 `e984a7e68`。
+- 修复：`needsIntervention` 解包 `AiaoRxPartialSyncError.cause`；先补失败测试确认红（`backend-rx.test.ts`「部分同步包装的权限或远端身份错误按需要人工干预暂停」），再做最小修复转绿。提交 `e984a7e68`。
 
 ## 分故事结论
 

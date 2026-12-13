@@ -32,7 +32,7 @@ INVEST 检查清单:
 适配器的 RLS 自检（`rxdb_check_rls`，见 [website/docs/adapters/supabase.md](../../../website/docs/adapters/supabase.md) 「RLS 自检」）
 会提示部署方给业务表开 RLS，所以「业务表开 RLS」是推荐配置，不是边缘场景。推送经
 [`mergePushBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) →
-[`AiaoRxAdapterSupabase.mergeChanges()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) →
+[`AiaoRxAdapterSupabase.mergeChanges()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) →
 `rxdb_mutations(p_upserts, p_deletes, p_changes, p_skip_sync => true)`（现为 6 参，另含 `p_updates`、`p_receipts`）。该函数为 `SECURITY INVOKER`，业务表的 RLS 对它生效。
 
 以下症状与证据是**修复前**的状态（#99 之前）；修复后的行为以验收标准和技术笔记为准。
@@ -180,14 +180,14 @@ INVEST 检查清单:
   如果把 23503 当普通失败处理，就又回到毒批次。`PUSH_PHASES` 是先 DELETE 再 INSERT / UPDATE，依赖顺序由它决定；
   级联由远端以 23503 回执（`dependency`）报出，客户端按 `dependsOn` 反查父实体。参考 schema 只有 `shop.*` 与 `menu_large` 带外键，`todos` 没有，
   AC#12 的用例须落在这两组表上。
-- **阶段 B 的错误分类**：[`AiaoRxAdapterSupabase.executeRetryableWrite()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)
+- **阶段 B 的错误分类**：[`AiaoRxAdapterSupabase.executeRetryableWrite()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts)
   只保留了 `error.message` 与 `status`，SQLSTATE 在这里丢掉。AC#13 要求把 SQLSTATE 带到客户端，并给出 rejected 与可重试错误的明确划分。
 - **阶段 B 的契约变更**：阶段 B 之前 [`RemoteMergeResult`](../../../packages/rx/src/rx-adapter.ts) 两个字段都是可选，
   推送仓库的 `getChangeIdMapping()` 对缺映射 `return []`（阶段 B 已删除，改由
   [`assertMergeResultCoversBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) 做覆盖检查）。
   逐实体回执要求把它升级为强制的逐条结果（applied / rejected），影响所有 `AiaoRxAdapterRemoteBase` 实现。实际波及面很小：
   - 真正实现推送的只有 `AiaoRxAdapterSupabase`；
-  - [`AiaoRxAdapterHttp.mergeChanges()`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
+  - [`AiaoRxAdapterHttp.mergeChanges()`](../../../packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
   - 测试夹具 [`sync-override.ts`](../../../packages/rx-test/src/cross-framework-fixtures/sync-override.ts) 是本地适配器，不受影响。
 
   rejected 落在本地 `AiaoRxChange.rejectedAt` / `rejection` 两个可空列，由系统 schema 迁移补列（见 `RX_SYSTEM_SCHEMA_VERSION` 的 7 号说明）。

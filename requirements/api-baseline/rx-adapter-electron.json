@@ -166,15 +166,15 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterDesktopError",
+        "name": "AiaoRxAdapterDesktopError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterDesktopErrorCode",
+        "name": "AiaoRxAdapterDesktopErrorCode",
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterElectron",
+        "name": "AiaoRxAdapterElectron",
         "kind": "both"
       }
     ],
@@ -340,11 +340,11 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterDesktopError",
+        "name": "AiaoRxAdapterDesktopError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterDesktopErrorCode",
+        "name": "AiaoRxAdapterDesktopErrorCode",
         "kind": "type"
       }
     ],
@@ -430,15 +430,15 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterDesktopError",
+        "name": "AiaoRxAdapterDesktopError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterDesktopErrorCode",
+        "name": "AiaoRxAdapterDesktopErrorCode",
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterElectronPGlite",
+        "name": "AiaoRxAdapterElectronPGlite",
         "kind": "both"
       }
     ],
@@ -540,11 +540,11 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterDesktopError",
+        "name": "AiaoRxAdapterDesktopError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterDesktopErrorCode",
+        "name": "AiaoRxAdapterDesktopErrorCode",
         "kind": "type"
       }
     ]

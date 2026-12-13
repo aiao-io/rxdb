@@ -2,11 +2,11 @@
   "entries": {
     ".": [
       {
-        "name": "rxDBPluginWorkspace",
+        "name": "aiaoRxPluginWorkspace",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginWorkspaceOptions",
+        "name": "AiaoRxPluginWorkspaceOptions",
         "kind": "type"
       },
       {

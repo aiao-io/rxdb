@@ -1,6 +1,6 @@
 {
   "name": "dev-rx-electron",
-  "productName": "DevRxDBElectron",
+  "productName": "DevAiaoRxElectron",
   "version": "0.1.0",
   "description": "AiaoRX Electron Development App",
   "main": "src-electron/main.js",

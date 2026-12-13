@@ -294,7 +294,7 @@
         "kind": "value"
       },
       {
-        "name": "getRxDBChangeEventType",
+        "name": "getAiaoRxChangeEventType",
         "kind": "value"
       },
       {
@@ -314,7 +314,7 @@
         "kind": "value"
       },
       {
-        "name": "handle_rxdb_change",
+        "name": "handle_rx_change",
         "kind": "value"
       },
       {
@@ -334,7 +334,7 @@
         "kind": "type"
       },
       {
-        "name": "IRxDBAdapterDataChange",
+        "name": "IAiaoRxAdapterDataChange",
         "kind": "type"
       },
       {
@@ -510,19 +510,19 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterSqliteBase",
+        "name": "AiaoRxAdapterSqliteBase",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterSqliteError",
+        "name": "AiaoRxAdapterSqliteError",
         "kind": "both"
       },
       {
-        "name": "rxDBColumnTypeToSqliteType",
+        "name": "aiaoRxColumnTypeToSqliteType",
         "kind": "value"
       },
       {
-        "name": "RxDBQueryCacheRowContractError",
+        "name": "AiaoRxQueryCacheRowContractError",
         "kind": "both"
       },
       {
@@ -1160,7 +1160,7 @@
         "kind": "value"
       },
       {
-        "name": "isRxDBAdapterDesktopErrorCode",
+        "name": "isAiaoRxAdapterDesktopErrorCode",
         "kind": "value"
       },
       {
@@ -1216,11 +1216,11 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterDesktopError",
+        "name": "AiaoRxAdapterDesktopError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterDesktopErrorCode",
+        "name": "AiaoRxAdapterDesktopErrorCode",
         "kind": "type"
       }
     ],
@@ -1374,7 +1374,7 @@
         "kind": "type"
       },
       {
-        "name": "rxdbAdapterSuite",
+        "name": "rxAdapterSuite",
         "kind": "value"
       },
       {

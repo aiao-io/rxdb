@@ -199,7 +199,7 @@ async function checkCapabilities(stories, workspaceRoot, errors) {
   for (const { file, fm } of stories) {
     const capabilities = Array.isArray(fm.capabilities) ? fm.capabilities : [];
     const invalid = capabilities.filter(
-      id => typeof id !== 'string' || !/^rxdb:US-\d{3}$/.test(id) || !platformIds.has(id.slice(5))
+      id => typeof id !== 'string' || !/^rx:US-\d{3}$/.test(id) || !platformIds.has(id.slice(3))
     );
     if (invalid.length) errors.push(`${file}: capabilities 无效或故事不存在: ${invalid.join(', ')}`);
   }

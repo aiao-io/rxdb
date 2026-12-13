@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, workbench, routing, shell, offline, collaboration]
 dependsOn: [ADMIN-US-202, ADMIN-US-222, ADMIN-US-226, ADMIN-US-227]
-capabilities: [rxdb:US-035, rxdb:US-237]
+capabilities: [rx:US-035, rx:US-237]
 ---
 
 # 用户故事：进入共享工作台、路由与上下文恢复

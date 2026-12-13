@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, workbench, schema, customization, deployment, collaboration]
 dependsOn: [ADMIN-US-217, ADMIN-US-218, ADMIN-US-227, ADMIN-US-238, ADMIN-US-239, ADMIN-US-242, ADMIN-US-250]
-capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
+capabilities: [rx:US-012, rx:US-319, rx:US-313]
 ---
 
 # 用户故事：实体接入工作台：声明、启动期校验与数据模式升级
@@ -60,7 +60,7 @@ capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
 
 ### 前置的平台能力
 
-- 已有，直接使用：字段描述的生成与严格解析 `describeEntityFields()`、`parseEntityFieldsDescriptor()`（[US-012](../../../../requirements/stories/core/US-012-field-semantic-metadata.md)）；`cloneEntityClasses()`；连接已有库时补建缺失的实体表（`packages/rx/src/RxDB.ts` 连接流程里的 `#ensureEntityTables`）；`AiaoRxOptions.migrations`；`importCommits()` 对未注册实体返回 `unsupported_entity`（[US-319](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)）；只读实例 `AiaoRxOptions.readOnly`（[US-313](../../../../requirements/stories/collaboration/US-313-read-only-checkout.md)），三端 EntityList 已按 `rx.readOnly` 关掉新增、编辑、删除；可写检出位挂上时表集指纹不符即按新结构整套重建（[US-314](../../../../requirements/stories/collaboration/US-314-writable-worktrees.md)）。
+- 已有，直接使用：字段描述的生成与严格解析 `describeEntityFields()`、`parseEntityFieldsDescriptor()`（[US-012](../../../../requirements/stories/core/US-012-field-semantic-metadata.md)）；`cloneEntityClasses()`；连接已有库时补建缺失的实体表（`packages/rx/src/AiaoRx.ts` 连接流程里的 `#ensureEntityTables`）；`AiaoRxOptions.migrations`；`importCommits()` 对未注册实体返回 `unsupported_entity`（[US-319](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)）；只读实例 `AiaoRxOptions.readOnly`（[US-313](../../../../requirements/stories/collaboration/US-313-read-only-checkout.md)），三端 EntityList 已按 `rx.readOnly` 关掉新增、编辑、删除；可写检出位挂上时表集指纹不符即按新结构整套重建（[US-314](../../../../requirements/stories/collaboration/US-314-writable-worktrees.md)）。
 - 没有或未验证：启用了版本能力的已有本机库在加表之后切分支与导入是否正常，没有验收（加列不在本轮）；只读实例上导入、切分支与挂可写检出位能否执行，没有验收；EntityList 的外部只读入参是计划登记的平台缺口。[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 把加表与只读实例上的导入、切分支划给本故事在开工前自行验证，挂可写检出位随同一轮验证，做法见技术笔记与「交付阶段」。
 
 ## 验收标准
@@ -171,7 +171,7 @@ capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
 
 **工作树（[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)）**
 
-- 可写检出位的登记行记着开它时那套表的指纹：成员实体的结构并上各插件建表集钩子的指纹（`packages/rx/src/RxDB.ts` 的 `worktreeTableSetFingerprint()`）。新增实体后指纹不符，工作树下次挂上时 `mount()` 在同一笔事务里按新结构整套重建，分支上的修改从变更日志重放回来（`packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts` 的 `#rebuild`）。步骤一的开工验证同时覆盖：一个带未推送修改的工作树在加表之后挂上成功、修改逐条不变。
+- 可写检出位的登记行记着开它时那套表的指纹：成员实体的结构并上各插件建表集钩子的指纹（`packages/rx/src/AiaoRx.ts` 的 `worktreeTableSetFingerprint()`）。新增实体后指纹不符，工作树下次挂上时 `mount()` 在同一笔事务里按新结构整套重建，分支上的修改从变更日志重放回来（`packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts` 的 `#rebuild`）。步骤一的开工验证同时覆盖：一个带未推送修改的工作树在加表之后挂上成功、修改逐条不变。
 - 应用较新时，工作树标签页与主工作树一样只能浏览，停用原因与常驻说明相同；只读实例上能否挂可写检出位，与导入、切分支一并在步骤二开工前验证，不能时工作树标签页显示 ADMIN-US-260 的打不开页并写明数据模式待升级。
 - 叠不上新结构的增量（新加没有默认值的必填列、列改名）让重建失败，报 `schema_rebuild_failed`，检出位原样；260 的打不开页给出移除，主工作树切到这条分支同样会失败。本轮只承诺新增实体，走不到这一步；将来放开「加列」时，文档要求新字段先以可空字段发布，与「收紧约束分两次发布」同一条规则。
 

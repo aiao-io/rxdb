@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-11-30
 tags: [admin, history, audit, restore, collaboration]
 dependsOn: [ADMIN-US-207, ADMIN-US-212]
-capabilities: [rxdb:US-307, rxdb:US-312]
+capabilities: [rx:US-307, rx:US-312]
 ---
 
 # 用户故事：提交历史、合并审计与版本恢复草稿

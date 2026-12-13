@@ -35,7 +35,7 @@ apps/* ──────> 根平台公共包（@aiao/*）
 
 - 故事编号 `MODEL-US-XXX`、史诗 `MODEL-EPIC-XXX`，约定见 [requirements/CONVENTIONS.md](requirements/CONVENTIONS.md)。
 - 跨应用的登录、会话、数据契约与部署写在产品级故事里；只属于一个子应用的行为在故事的范围或实现文件里标明归属。
-- 平台能力用 `capabilities: [rxdb:US-XXX]` 引用，不复制根故事。
+- 平台能力用 `capabilities: [rx:US-XXX]` 引用，不复制根故事。
 
 ## 常用命令
 

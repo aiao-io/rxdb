@@ -32,7 +32,7 @@ INVEST 检查清单:
 ### 病灶：`upsertMany` 是裸 SQL 写，实体默认值不参与
 
 QueryCache 的拉取落地走的是 `AiaoRxAdapterSqliteBase.upsertMany`
-（[RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)），
+（[AiaoRxAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts)），
 文件里对这条路径已有自述注释：「`upsertMany` 是绕开仓储的裸 SQL 写（QueryCache 的拉取落地路径）」。
 
 它的 INSERT 列清单取自远端行的键（再按本地表认得的列过滤）：
@@ -132,7 +132,7 @@ Object.keys(data[0] as object).filter(column => columnNames.has(column));
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-AC#1/#2/#4/#5 由 [RxDBAdapterSqliteBase.spec.ts](../../../packages/rx-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts)
+AC#1/#2/#4/#5 由 [AiaoRxAdapterSqliteBase.spec.ts](../../../packages/rx-adapter-sqlite-core/src/__tests__/AiaoRxAdapterSqliteBase.spec.ts)
 里走真 `upsertMany` 的三条用例证实（AC#2 断言客户端一条 `INSERT INTO` 与一条 `BEGIN` 都没收到）；
 判据本身另有纯函数用例。AC#8 跑的是
 `rx-adapter-{wa-sqlite,sqlite-wasm,sqliteai,electron,tauri,supabase,pglite}` 与 `dev-rx-supabase`
@@ -146,7 +146,7 @@ AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 fil
   实现时注意 `columnNames`（字段名 → 列名映射）已在 `#resolveQueryCacheTarget` 里拿到。
 - AC#4 的异构行集若不拦，会**绑 `undefined`** 而不是报错——`data[0]` 定了列清单，
   后续行按同一批键取值，取不到就是 `undefined`。落到 SQLite 上是 NULL，可空列因此被静默清空。
-  这是同一处代码的相邻风险，一并收口（AC#4 已由 `RxDBAdapterSqliteBase.spec.ts` 的真 `upsertMany` 用例证实）。
+  这是同一处代码的相邻风险，一并收口（AC#4 已由 `AiaoRxAdapterSqliteBase.spec.ts` 的真 `upsertMany` 用例证实）。
 - 判定放核心包还是 `rx-adapter-sqlite-core`：契约是 QueryCache 的（核心概念），
   但可执行的判据（本地表的非空列集）在 sqlite-core 手里——已定案后者，见「设计结论」。
 - 别把这条校验塞进 `metadata-validate`：远端行的形状是运行期才知道的，不是元数据（对照 US-021 D1）。
@@ -175,7 +175,7 @@ AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 fil
 | 文件                                                                                                                                        | 说明                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts) | 新增：必需列判据 + 校验 + `AiaoRxQueryCacheRowContractError` |
-| [packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts)       | `upsertMany` 落地前调用校验；目标解析上提出事务              |
+| [packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts](../../../packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts)   | `upsertMany` 落地前调用校验；目标解析上提出事务              |
 | [packages/rx-adapter-sqlite-core/src/index.ts](../../../packages/rx-adapter-sqlite-core/src/index.ts)                                       | 导出三个新符号                                               |
 | [requirements/api-baseline/rx-adapter-sqlite-core.json](../../api-baseline/rx-adapter-sqlite-core.json)                                     | AC#9：新增导出进基线                                         |
 | [website/docs/collaboration/sync.md](../../../website/docs/collaboration/sync.md)                                                           | AC#6：契约正文                                               |

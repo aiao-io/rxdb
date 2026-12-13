@@ -6,15 +6,15 @@
         "kind": "both"
       },
       {
-        "name": "rxDBPluginQueryCache",
+        "name": "aiaoRxPluginQueryCache",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginQueryCache",
+        "name": "AiaoRxPluginQueryCache",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginQueryCacheOptions",
+        "name": "AiaoRxPluginQueryCacheOptions",
         "kind": "type"
       }
     ]

@@ -56,7 +56,7 @@ pnpm nx run dev-rx-electron:electron-build
 dist/apps/dev-rx-electron/release/
 ```
 
-2026-07-13 已验证 macOS arm64 发布链完整通过，产物为 `release/DevRxDBElectron-0.1.0-arm64.dmg` 和对应 blockmap。GitHub 下载线路过慢时，使用 Electron Builder 支持的镜像环境变量运行同一个 Nx target：
+2026-07-13 已验证 macOS arm64 发布链完整通过，产物为 `release/DevAiaoRxElectron-0.1.0-arm64.dmg` 和对应 blockmap。GitHub 下载线路过慢时，使用 Electron Builder 支持的镜像环境变量运行同一个 Nx target：
 
 ```bash
 ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ \
@@ -82,14 +82,14 @@ pnpm nx run dev-rx-electron:electron-build
 - `@0_1` —— AiaoRX 给物理库名加的 `RX_DB_NAME_SUFFIX`（`packages/rx/src/version.ts`，已永久冻结）
 - `.sqlite3` —— 桌面适配器的 `DEFAULT_DATABASE_SUFFIX`
 
-`<userData>` 由 Electron 按平台推导，目录名取 `package.json` 的 `productName`（`DevRxDBElectron`），
+`<userData>` 由 Electron 按平台推导，目录名取 `package.json` 的 `productName`（`DevAiaoRxElectron`），
 dev 与打包产物一致：
 
-| 平台    | 路径                                                       |
-| ------- | ---------------------------------------------------------- |
-| macOS   | `~/Library/Application Support/DevRxDBElectron/rxdb-data/` |
-| Windows | `%APPDATA%\DevRxDBElectron\rxdb-data\`                     |
-| Linux   | `~/.config/DevRxDBElectron/rxdb-data/`                     |
+| 平台    | 路径                                                         |
+| ------- | ------------------------------------------------------------ |
+| macOS   | `~/Library/Application Support/DevAiaoRxElectron/rxdb-data/` |
+| Windows | `%APPDATA%\DevAiaoRxElectron\rxdb-data\`                     |
+| Linux   | `~/.config/DevAiaoRxElectron/rxdb-data/`                     |
 
 引擎按 WAL + `synchronous=NORMAL` 打开，因此运行期同目录下还会有 `-wal` 和 `-shm` 两个侧车文件；
 拷贝或备份必须连它们一起，或先正常关闭应用（会做 WAL checkpoint）。

@@ -89,7 +89,7 @@ AiaoRX 侧的复验入口：
 [`ConflictResolution`](../packages/rx/src/sync-contract/conflict.ts)、
 [`SyncState`](../packages/rx/src/sync-state.ts)、
 [`RepositorySyncStatus`](../packages/rx-plugin-sync/src/get-repository-sync-status.ts)、
-[`AiaoRxTabsGateway`](../packages/rx/src/gateway/RxDBTabsGateway.ts)、
+[`AiaoRxTabsGateway`](../packages/rx/src/gateway/AiaoRxTabsGateway.ts)、
 [`LeaderElection`](../packages/utils/src/@browser/leader-election.ts)、
 [`AiaoRxResource`](../packages/rx-react/src/hooks.ts)、
 [`MigrationType`](../packages/rx/src/rx.interface.ts)、
@@ -202,7 +202,7 @@ B 拉取后被判负，title 变成 A 那条更早的编辑。owner 选第二项
 
 ### P0：记录远端身份，处理远端重置
 
-**源码实证**：拉取游标是远端 change id。[`pullChanges`](../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 注明「使用 id 而非 createdAt 作为游标」，
+**源码实证**：拉取游标是远端 change id。[`pullChanges`](../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 注明「使用 id 而非 createdAt 作为游标」，
 [`RepositorySyncStatus`](../packages/rx-plugin-sync/src/get-repository-sync-status.ts) 保存 `lastPullRemoteChangeId`；
 远端 `rxdb_change.id` 是 `serial`（[系统表](../docker/sql/01-rx-system-tables.sql)）。
 

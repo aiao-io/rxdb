@@ -442,13 +442,13 @@ ${packageNames
   .join('\n')}
 import type { EntityBase } from '@aiao/rx';
 
-const namespaces: unknown[] = [rxdb, ${packageNames
+const namespaces: unknown[] = [rx, ${packageNames
     .filter(name => name !== '@aiao/rx')
     .map((_, index) => `pkg${index}`)
     .join(', ')}];
 void namespaces;
 
-const database: AiaoRx = rxdb.AiaoRx.prototype as unknown as AiaoRx;
+const database: AiaoRx = rx.AiaoRx.prototype as unknown as AiaoRx;
 void database;
 
 declare const entity: EntityBase;

@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-07
 tags: [admin, branch, merge, conflict, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-230, ADMIN-US-232, ADMIN-US-235, ADMIN-US-255, ADMIN-US-242]
-capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-314, rxdb:US-308]
+capabilities: [rx:US-306, rx:US-319, rx:US-314, rx:US-308]
 ---
 
 # 用户故事：更新分支：把主干新版本并进仅在此设备或未送审的分支

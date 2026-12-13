@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-11-30
 tags: [admin, task, draft, working-tree, local-first, collaboration]
 dependsOn: [ADMIN-US-204]
-capabilities: [rxdb:US-306]
+capabilities: [rx:US-306]
 ---
 
 # 用户故事：任务草稿与连续编辑

@@ -1,6 +1,6 @@
 /**
  * 生成通过 rowIds 查询实体的 SQL
- * 用于 handle_rxdb_change 中根据 NOTIFY 事件的 rowIds 查询实体
+ * 用于 handle_rx_change 中根据 NOTIFY 事件的 rowIds 查询实体
  *
  * PGlite 的行号就是主键值：按主键物理列 IN (...) 查，而不是 SQLite 的 __rowid
  */

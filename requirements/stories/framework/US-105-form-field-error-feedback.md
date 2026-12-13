@@ -132,8 +132,8 @@ tags: [framework, rx-model, tri-framework, form, validation, accessibility]
   `FormValidationResult` / `FormFieldValidationError` 能力，新增接口在三端保持同义。
   具体接口名称在实现设计时确定，不让三端各自解释 SQL 文本。
 - 优先使用引擎已有的结构化错误与实体元数据。核心已有
-  [`AiaoRxCheckViolationError`](../../../packages/rx/src/RxDBError.ts)及
-  [`AiaoRxExclusionViolationError`](../../../packages/rx/src/RxDBError.ts)，
+  [`AiaoRxCheckViolationError`](../../../packages/rx/src/AiaoRxError.ts)及
+  [`AiaoRxExclusionViolationError`](../../../packages/rx/src/AiaoRxError.ts)，
   唯一冲突识别已有
   [`isUniqueConstraintViolation`](../../../packages/rx/src/system/migration.ts)，
   但该函数返回布尔值，单独使用不能给出冲突属性。

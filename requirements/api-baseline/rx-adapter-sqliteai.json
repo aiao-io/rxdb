@@ -22,11 +22,11 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterSqliteai",
+        "name": "AiaoRxAdapterSqliteai",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterSqliteError",
+        "name": "AiaoRxAdapterSqliteError",
         "kind": "both"
       },
       {

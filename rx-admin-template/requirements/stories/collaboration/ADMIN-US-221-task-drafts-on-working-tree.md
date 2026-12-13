@@ -8,7 +8,7 @@ created: 2026-11-17
 updated: 2026-11-30
 tags: [admin, collaboration, working-tree, rxdb, model-driven]
 dependsOn: [ADMIN-US-218]
-capabilities: [rxdb:US-319, rxdb:US-320]
+capabilities: [rx:US-319, rx:US-320]
 ---
 
 # 用户故事：团队任务草稿落在 AiaoRX 工作树

@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-11-30
 tags: [admin, data-pr, diff, validation, collaboration]
 dependsOn: [ADMIN-US-207]
-capabilities: [rxdb:US-312]
+capabilities: [rx:US-312]
 ---
 
 # 用户故事：数据差异展示与合并前检查

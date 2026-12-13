@@ -39,7 +39,7 @@ INVEST 检查清单:
 
 ## 问题现状
 
-改造前的 `transitionMetadata()`（[RxDBClientGenerator.utils.ts](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.utils.ts)）
+改造前的 `transitionMetadata()`（[AiaoRxClientGenerator.utils.ts](../../../packages/rx-client-generator/src/core/AiaoRxClientGenerator.utils.ts)）
 先做 JSON 往返再渲染；现在直接 `omit()` 派生键后交给 `renderMetadataValue()`。改造前的形态：
 
 ```ts
@@ -69,7 +69,7 @@ return renderMetadataValue(plainMetadata, 0, 'metadata');
 `ENTITY_BASE_METADATA_OPTIONS` 里 `id` / `createdAt` / `updatedAt` 全是函数 default（`() => uuid()` / `() => entityDefaultNow()`），每个实体都继承。若实现时把遍历源
 换成"更直觉"的 `propertyMap`（那才是全部属性的入口），G2 的函数工厂规则会让**每一个实体**生成失败。
 
-同理，`registerAbstractMetadata()`（[RxDBClientGenerator.ts](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.ts)）
+同理，`registerAbstractMetadata()`（[AiaoRxClientGenerator.ts](../../../packages/rx-client-generator/src/core/AiaoRxClientGenerator.ts)）
 登记的抽象元数据只进 `metadataMap`、不进 `metadataSet`，因此不被序列化。这两条都由 AC#7 显式验证。
 
 ### G2 — `default` 值到生成字面量的映射表
@@ -222,9 +222,9 @@ AC#10 记 ⚠️：回归与 G5 迁移表（[generator-default.md](../../../webs
 - **仓库里有两个同名的 `transitionMetadata`，本故事只动后者**：`@aiao/rx` 的
   [entity/metadata-transition.ts](../../../packages/rx/src/entity/metadata-transition.ts) 把 `EntityMetadataOptions`
   合并成 `EntityMetadata`（装饰器求值时跑）；`rx-client-generator` 的
-  [core/RxDBClientGenerator.utils.ts](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.utils.ts)
+  [core/AiaoRxClientGenerator.utils.ts](../../../packages/rx-client-generator/src/core/AiaoRxClientGenerator.utils.ts)
   把 `EntityMetadata` 序列化成**字符串**回填 `Entity(...)`。两者已经在同一个文件里碰面：
-  `RxDBClientGenerator.ts` 同时导入两个，靠 `transitionMetadata as transitionMetadataUtil`
+  `AiaoRxClientGenerator.ts` 同时导入两个，靠 `transitionMetadata as transitionMetadataUtil`
   的别名区分——**本故事要改的是带 `Util` 后缀的那个**（两处生成装饰器实参的调用点），
   `setMetadata` 里的 `transitionMetadata(meta_options, options)` 是 core 的那个，不要动。
 - 渲染入口 `renderMetadataValue()` 按值的运行时类型分派；`renderToken()` 的
@@ -238,7 +238,7 @@ AC#10 记 ⚠️：回归与 G5 迁移表（[generator-default.md](../../../webs
 
 | 文件                                                                                 | 内容                                                                           |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `packages/rx-client-generator/src/core/RxDBClientGenerator.utils.ts`                 | 重写 `transitionMetadata()` 序列化管线；`default` 渲染与两类显式失败（G2～G4） |
+| `packages/rx-client-generator/src/core/AiaoRxClientGenerator.utils.ts`               | 重写 `transitionMetadata()` 序列化管线；`default` 渲染与两类显式失败（G2～G4） |
 | `packages/rx-client-generator/src/__tests__/generator_default_serialization.spec.ts` | AC#1～#9 的用例，含 EntityBase 继承与惰性 getter 未求值探针                    |
 | `website/docs/migration/generator-default.md`                                        | G5 迁移说明；`website/sidebars.ts` 与 `migration/README.md` 同步挂载           |
 

@@ -9,7 +9,7 @@ updated: 2026-12-05
 tags: [admin, workbench, offline, import, collaboration]
 dependsOn:
   [ADMIN-US-204, ADMIN-US-229, ADMIN-US-230, ADMIN-US-238, ADMIN-US-249, ADMIN-US-250, ADMIN-US-225, ADMIN-US-237]
-capabilities: [rxdb:US-319, rxdb:US-306]
+capabilities: [rx:US-319, rx:US-306]
 ---
 
 # 用户故事：首次载入、离线浏览与从本机数据导入

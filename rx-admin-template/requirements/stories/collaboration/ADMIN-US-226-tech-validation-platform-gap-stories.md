@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, collaboration, validation, platform-gap, working-tree]
 dependsOn: [ADMIN-US-225]
-capabilities: [rxdb:US-306, rxdb:US-314, rxdb:US-319, rxdb:US-302, rxdb:US-320, rxdb:US-217]
+capabilities: [rx:US-306, rx:US-314, rx:US-319, rx:US-302, rx:US-320, rx:US-217]
 ---
 
 # 用户故事：阶段 0 技术验证与平台缺口立项
@@ -27,7 +27,7 @@ capabilities: [rxdb:US-306, rxdb:US-314, rxdb:US-319, rxdb:US-302, rxdb:US-320, 
 - 数据通道不变（D-14），本机的用法变了。今天同一时刻只开一个团队库（当前用户 × 团队 × 应用），所有动作在本标签页的队列里串行，主干镜像分支 `main` 只经导入推进（`packages/collaboration/src/client/team-tasks.ts` 的 `TeamTasks`）。新模型里每个成员常驻一条工作分支（D-16），每次拉取都要「切到主干镜像 → 导入 → 以新主干重建工作分支并重放修改 → 切回」。平台的 `importCommits()` 只推进激活分支、工作树有未存成版本的条目时返回 `dirty_working_tree`、挂在可写检出位时返回 `not_main_checkout`，整次导入还是撤销栈上的一步（`packages/rx-plugin-working-tree/src/working-tree/import-command.ts`）。这条路径在万级数据、多标签页与撤销栈上都没有证据。
 - 「拉取即可见」「更新分支」「接替」「直接推送」依赖同一件事：在新起点上重放分支的修改，结果与服务端合并预览逐字一致（D-20）。两端共用的字段级合并是 `packages/collaboration/src/records.ts` 的 `mergeRecords()`，但重放要经真实的本机库写入，删除与修改交叉、唯一键、关联记录这些边角没有对照过。不一致的后果是用户更新分支后少一处修改。
 - 团队空间进外壳（D-17）要求三端原生实体页在路由子树里读写空间库。今天只有协作页里的编辑区这样做：React 另起一个根并包上 `AiaoRxProvider`，Angular 建子环境注入器重新提供 `AiaoRx` 与 `Dialog`，Vue 另起一个 Vue 应用、由根组件把库 `provide` 给后代（三端的 `apps/*/src/app/pages/team-editor-renderer`）。根 [US-240](../../../../requirements/stories/framework/US-240-swap-rx-instance-on-identity-change.md) 记着 Angular 的 `provideAiaoRx()` 与 Vue 的 `provide` 注入的实例在应用生命周期内固定。
-- 协作包自己没有跨标签页协调：`packages/collaboration/src` 的非测试源码里没有 Web Locks 与 BroadcastChannel 调用；平台的 `AiaoRxTabsGateway`（`packages/rx/src/gateway/RxDBTabsGateway.ts`）跨标签页只转发实体事件、能力启用与 `firstConnectedAt`，不通知激活分支变化。产品固定的存储组合是 sqlite-wasm 主线程 + IndexedDB（`vfs: 'idb'`）。
+- 协作包自己没有跨标签页协调：`packages/collaboration/src` 的非测试源码里没有 Web Locks 与 BroadcastChannel 调用；平台的 `AiaoRxTabsGateway`（`packages/rx/src/gateway/AiaoRxTabsGateway.ts`）跨标签页只转发实体事件、能力启用与 `firstConnectedAt`，不通知激活分支变化。产品固定的存储组合是 sqlite-wasm 主线程 + IndexedDB（`vfs: 'idb'`）。
 - 计划「平台缺口与替代做法」表里标明阻塞的缺口涉及 3 条产品故事（ADMIN-US-247、ADMIN-US-260、ADMIN-US-268）；「三端在路由子树里换绑 AiaoRX 实例」只在 V1 不通过时阻塞 ADMIN-US-237、ADMIN-US-238；其余缺口各有不依赖平台交付的做法。根 epic-015 的已定边界「Admin 现有协作链路不动」与非目标「改写 Admin 现有的 PR 协作链路」、根 epic-017 的「先有平台、后迁 Admin」、对契约 C02～C06 的引用与「平台化不放宽其中任何一条」，与 D-14、D-19 相悖，要同批改写（D-23）。工作树以三项可验证条件为前置（D-22），结论在本故事给出。
 
 ## 范围边界

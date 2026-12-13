@@ -129,7 +129,7 @@ INVEST 检查清单:
 - `docker/sql/04-rx-utils-functions.sql` — 推送与级联的历史写入、读取 RPC `rxdb_entity_history`、判定函数、`rxdb_batch_upsert` 生成列修正、GRANT
 - `docker/sql/production/rx-change-grants.sql` — 历史表与序列收权、读取 RPC 的签名与授权、内部函数收权
 - `apps/dev-rx-supabase/supabase/catalog-demo.sql` — demo 的判定函数
-- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`、`supabase.interface.ts` — `getEntityHistory`、`SupabaseEntityHistoryItem`、`SupabaseEntityHistoryOptions`
+- `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts`、`supabase.interface.ts` — `getEntityHistory`、`SupabaseEntityHistoryItem`、`SupabaseEntityHistoryOptions`
 - `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`、`run-supabase-sql-security-regressions.sh` — 回归用例 `change-history`
 - `packages/rx-adapter-supabase/src/__tests__/entity-history.spec.ts`、`change-history.spec.ts` — 适配器读取方法（替身与真栈）
 - `apps/dev-rx-supabase/src/app/catalog/catalog-item-history.ts`、`catalog-history-view.ts`、`catalog-synced-panel.ts` — 「历史」入口与对话框

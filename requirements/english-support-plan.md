@@ -111,13 +111,13 @@ pnpm test-all
 
 ### 2.3 P1 缺口
 
-| 缺口                                   | 重点范围                                                                                                                             | 影响                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rx-{react,vue,angular}`、`modules/rx-devtools-panel`                                   | 英文文案与中文日期混排                 |
-| 数字、排序和组件 locale 仍有中文固定值 | 开发演示中的 file sorter、AG Grid 和相关页面                                                                                         | 英文环境下排序和格式化不一致           |
-| 公共 TSDoc 大量中文                    | `packages/*` 公共导出和 API 注释                                                                                                     | 自动生成的 API 文档无法服务英文作者    |
-| 核心错误信息大量中文                   | `packages/rx/src/RxDB.ts`、`packages/rx/src/entity/entity-value.utils.ts`、`packages/rx/src/repository/QueryManager.ts` 及部分适配器 | 英文作者排查问题时缺少稳定英文诊断信息 |
-| 文案目录完整性依赖人工检查             | Admin、Model、Application 多套目录                                                                                                   | 新增 key 可能只补中文或只补英文        |
+| 缺口                                   | 重点范围                                                                                                                               | 影响                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rx-{react,vue,angular}`、`modules/rx-devtools-panel`                                     | 英文文案与中文日期混排                 |
+| 数字、排序和组件 locale 仍有中文固定值 | 开发演示中的 file sorter、AG Grid 和相关页面                                                                                           | 英文环境下排序和格式化不一致           |
+| 公共 TSDoc 大量中文                    | `packages/*` 公共导出和 API 注释                                                                                                       | 自动生成的 API 文档无法服务英文作者    |
+| 核心错误信息大量中文                   | `packages/rx/src/AiaoRx.ts`、`packages/rx/src/entity/entity-value.utils.ts`、`packages/rx/src/repository/QueryManager.ts` 及部分适配器 | 英文作者排查问题时缺少稳定英文诊断信息 |
+| 文案目录完整性依赖人工检查             | Admin、Model、Application 多套目录                                                                                                     | 新增 key 可能只补中文或只补英文        |
 
 ## 3. 语言策略
 
@@ -360,7 +360,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 
 #### 首批文件范围
 
-- `packages/rx/src/RxDB.ts`
+- `packages/rx/src/AiaoRx.ts`
 - `packages/rx/src/entity/entity-value.utils.ts`
 - `packages/rx/src/repository/QueryManager.ts`
 - 适配器和插件中面向调用方抛出的中文错误

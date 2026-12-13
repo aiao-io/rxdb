@@ -37,7 +37,7 @@
   "portable": {
     "splashImage": "../../dist/apps/dev-rx-electron/browser/icons/electron.bmp"
   },
-  "productName": "DevRxDBElectron",
+  "productName": "DevAiaoRxElectron",
   "win": {
     "icon": "../../dist/apps/dev-rx-electron/browser/icons/favicon.ico",
     "target": ["portable"]

@@ -8,7 +8,7 @@ epic: POOL-EPIC-001-aiao-pool-productization
 created: 2026-11-05
 updated: 2026-11-08
 dependsOn: []
-capabilities: [rxdb:US-705, rxdb:US-706, rxdb:US-708, rxdb:US-713]
+capabilities: [rx:US-705, rx:US-706, rx:US-708, rx:US-713]
 tags: [encryption, r2, fallback, privacy, security]
 ---
 
@@ -27,17 +27,17 @@ tags: [encryption, r2, fallback, privacy, security]
 ### In Scope
 
 - **上传前加密**：客户端在上传回退副本前加密。每文件独立内容密钥，AES-256-GCM（WebCrypto），随机 96-bit IV；密文 + nonce + tag 经现有 `/api/files/:hash` 路径写入 R2。AAD 绑定 `fileId + contentHash + chunkIndex`，篡改、换块与跨文件重放都在解密期被拒。
-- **分块与续传交互**：文件按块独立加密（块号入 AAD），与 rxdb:US-705 的分块/续传契约对齐——重传单块不重传整文件，续传后整体 `contentHash` 校验仍成立。续传本身是 rxdb:US-705 范围，本故事只验收加密与分块的交互。
+- **分块与续传交互**：文件按块独立加密（块号入 AAD），与 rx:US-705 的分块/续传契约对齐——重传单块不重传整文件，续传后整体 `contentHash` 校验仍成立。续传本身是 rx:US-705 范围，本故事只验收加密与分块的交互。
 - **内容密钥分发（信封）**：内容密钥不落服务器可解的位置。设备在本地生成 ECDH P-256 密钥对（WebCrypto 原生），私钥只存本机，公钥登记进设备登记实体；上传方用「接收设备公钥 + 一次性临时密钥」的 ephemeral-static ECDH 派生包封密钥，把内容密钥封装成信封，信封直写 Supabase 的信封表（不可解密的密文；RLS 允许已认证用户读取密文、向任意设备新建信封，仅发布者可更新和删除自己的信封——PostgreSQL 对 ON CONFLICT 的仲裁探测应用 SELECT 策略，收件人限定会让 upsert 报 42501，见技术笔记）。接收方回退下载时直读本设备信封，用本机私钥解出内容密钥再解密。
 - **取回**：无 peer 在线时回退下载密文 → 取信封 → 本机私钥解出内容密钥 → 解密 → `contentHash` 复核后落盘。取回行为与现有回退一致，只多解密一步。
-- **处置联动**：删服务器副本、删设备登记、删账号（rxdb:US-713 已有入口）时一并清对应信封与密文，不留孤儿信封。
+- **处置联动**：删服务器副本、删设备登记、删账号（rx:US-713 已有入口）时一并清对应信封与密文，不留孤儿信封。
 - **旧明文副本处置**：升级后新上传全加密；既有的明文 R2 对象由管理员删除或由上传方重传覆盖，不自动扫描与批量重加密。
 - **版本契约**：旧版客户端下载到新密文副本时明确报「版本不支持」并提示升级，不静默落明文、不崩溃；新客户端对旧明文副本正常读取（回退路径兼容期）。
 
 ### Out of Scope
 
-- **P2P 直传链路加密**：WebRTC DTLS / 桌面 TLS 已在 rxdb:US-706，本故事不重复。
-- **本地落盘加密**：rxdb:US-803 已覆盖，本故事只管服务器回退路径。
+- **P2P 直传链路加密**：WebRTC DTLS / 桌面 TLS 已在 rx:US-706，本故事不重复。
+- **本地落盘加密**：rx:US-803 已覆盖，本故事只管服务器回退路径。
 - **元数据加密**：文件名、大小、`contentHash` 等清单元数据保持明文（隐私叙事限于内容字节）；文件名加密不在本故事。
 - **设备私钥备份与恢复**：私钥丢失后该设备需上传方在线时补发信封（重新封装）；跨设备私钥漫游与托管不做。
 - **群组信封优化**：不做团队级密钥信封、密钥轮换协议与信封过期自动化；首发按「每接收设备一个信封」，设备删除时清理。
@@ -55,12 +55,12 @@ tags: [encryption, r2, fallback, privacy, security]
 | 6   | 传输中断后重传                                | 回退上传/下载中断再续传                          | 重传块独立解密通过，乱序块与跨文件块被 AAD 拒绝；完成后整体 `contentHash` 一致            | ⚠️   |
 | 7   | 升级前存在明文 R2 副本                        | 管理员删除旧副本；上传方重传                     | 新上传为密文；旧明文副本删除后无明文残留                                                  | ✅   |
 | 8   | 旧版客户端                                    | 下载新密文副本                                   | 明确报「版本不支持」并提示升级；不落明文、不崩溃；新客户端仍可读旧明文副本（兼容期）      | ✅   |
-| 9   | 删除设备登记 / 删除账号                       | 管理员处置（rxdb:US-713 入口）                   | 对应信封与密文一并清理，不留孤儿信封；其他设备信封与副本不受影响                          | ✅   |
+| 9   | 删除设备登记 / 删除账号                       | 管理员处置（rx:US-713 入口）                     | 对应信封与密文一并清理，不留孤儿信封；其他设备信封与副本不受影响                          | ✅   |
 | 10  | 备份导出 / 同步 / 日志                        | 检查全部产物                                     | 无设备私钥、无内容密钥明文；私钥只在本机专用存储记录                                      | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过。
 
-验收证据：AC1/3/4/7/8/9/10 已在本地真栈 e2e 关闭（服务器副本是密文、有信封设备解密、无信封设备明确失败、旧客户端 426、信封行只有密文字段且无 JWK 特征、旧明文副本可删、删账号级联清信封；用例标题带 AC 编号，见 [fallback-encryption.spec.ts](../../../../dev-rx-p2p-e2e/src/demo/fallback-encryption.spec.ts)）；AC2 以代码级证据关闭（Worker/DO 不记录内容与密钥、限流存储键单元断言、三轮真栈运行日志复核零命中）；AC5 只有单元证据（篡改被 AEAD 拒、密文截断报错），缺 R2 副本被篡改后浏览器回退下载、不落盘的端到端验证；AC6 的分块 AAD 乱序/跨文件拒绝有单元证据，浏览器断点续传的端到端交互待 rxdb:US-705 续传补齐后补验。单元测试只证明信封与分块 AEAD 状态机，不充当 AC 证据。
+验收证据：AC1/3/4/7/8/9/10 已在本地真栈 e2e 关闭（服务器副本是密文、有信封设备解密、无信封设备明确失败、旧客户端 426、信封行只有密文字段且无 JWK 特征、旧明文副本可删、删账号级联清信封；用例标题带 AC 编号，见 [fallback-encryption.spec.ts](../../../../dev-rx-p2p-e2e/src/demo/fallback-encryption.spec.ts)）；AC2 以代码级证据关闭（Worker/DO 不记录内容与密钥、限流存储键单元断言、三轮真栈运行日志复核零命中）；AC5 只有单元证据（篡改被 AEAD 拒、密文截断报错），缺 R2 副本被篡改后浏览器回退下载、不落盘的端到端验证；AC6 的分块 AAD 乱序/跨文件拒绝有单元证据，浏览器断点续传的端到端交互待 rx:US-705 续传补齐后补验。单元测试只证明信封与分块 AEAD 状态机，不充当 AC 证据。
 
 ## 交付阶段
 
@@ -73,13 +73,13 @@ tags: [encryption, r2, fallback, privacy, security]
 
 ## 技术笔记
 
-- 接入点现状（本分支源码）：回退上传/下载走 Worker `server/` 的 `/api/files/:hash`（R2）；清单实体 `p2p.p2p_file_manifest`（Supabase，RLS 拒绝伪造 `holderId`）；设备登记 `p2p.devices`；连接票据 Ed25519 在 `shared/`（见 [应用 README](../../../README.md) 与 [rxdb:US-704 开工前置](../../../../../requirements/stories/future/US-704-p2p-manifest-discovery.md#开工前置)）。
+- 接入点现状（本分支源码）：回退上传/下载走 Worker `server/` 的 `/api/files/:hash`（R2）；清单实体 `p2p.p2p_file_manifest`（Supabase，RLS 拒绝伪造 `holderId`）；设备登记 `p2p.devices`；连接票据 Ed25519 在 `shared/`（见 [应用 README](../../../README.md) 与 [rx:US-704 开工前置](../../../../../requirements/stories/future/US-704-p2p-manifest-discovery.md#开工前置)）。
 - 方案要点：每文件独立内容密钥（AES-256-GCM）；ephemeral-static ECDH（P-256，WebCrypto 原生，零依赖）派生包封密钥；信封字段 `kid / epk / iv / ct / tag`（行键 `encHash + recipientDeviceId`，同时记录 `contentHash` 与 `publisherUserId`）直写 Supabase `p2p.p2p_fallback_envelope`，不经过同步实体——同步 RPC 会给新行重新生成 id，靠同步收敛有竞态；设备私钥存本机 localStorage 专用记录，不进备份、同步与日志。
 - 信封权限与副本身份（2026-11-06 修订）：每次上传生成独立密文副本，信封按 `encHash + recipientDeviceId` 保存，避免同内容重复上传覆盖旧副本密钥。认证用户可给任意设备寄信封、可读密文信封以支持 upsert；`publisherUserId` 默认取 `auth.uid()`，仅发布者可更新或删除，不能改成他人身份。旧信封保留空 `encHash` 的只读兼容路径，不允许普通账号改删无法确认归属的历史信封。
 - 公钥登记校验 SPKI DER、P-256 OID、长度与曲线点；升级时把已有坏公钥置空，所属设备下次启动重登。上传在写入 R2 前准备有效设备的信封，损坏设备独立隔离，没有有效收件人时明确拒绝上传。
 - 平台依据（Cloudflare 官方文档）：R2 默认 AES-256 静态加密只防磁盘失窃，Worker 读取时是明文——本故事动机所在；加密在客户端完成，Worker CPU 不承担加密成本。
 - 证据层级：单元（信封/分块 AEAD）< 真实浏览器双上下文（真实上传与回退解密）< 本地真栈（Supabase 行与 Worker 日志断言）< 正式环境。
-- 与 rxdb:US-803 的关系：US-803 的 envelope 格式（`v/alg/kid/iv/ct/tag`、AAD 含主键）是本故事信封的格式参考；两者不共享密钥体系（US-803 是本地字段加密，本故事是回退传输加密）。
+- 与 rx:US-803 的关系：US-803 的 envelope 格式（`v/alg/kid/iv/ct/tag`、AAD 含主键）是本故事信封的格式参考；两者不共享密钥体系（US-803 是本地字段加密，本故事是回退传输加密）。
 
 ## 实现文件
 
@@ -92,6 +92,6 @@ tags: [encryption, r2, fallback, privacy, security]
 
 - [立项方案](../../plans/p2p-product-proposal.md) §4（回退内容加密列为产品化增量）
 - [决策 D-04](../../decisions.md)（开源策略候选之一：开源协议与加密实现）
-- [rxdb:US-706 服务器兜底与认证](../../../../../requirements/stories/future/US-706-p2p-fallback-auth.md)
-- [rxdb:US-705 P2P 字节传输](../../../../../requirements/stories/future/US-705-p2p-byte-transfer.md)（分块与续传契约）
+- [rx:US-706 服务器兜底与认证](../../../../../requirements/stories/future/US-706-p2p-fallback-auth.md)
+- [rx:US-705 P2P 字节传输](../../../../../requirements/stories/future/US-705-p2p-byte-transfer.md)（分块与续传契约）
 - [需求约定](../../CONVENTIONS.md)

@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-30
 tags: [admin, configuration, compatibility]
 dependsOn: []
-capabilities: [rxdb:US-526, rxdb:US-530]
+capabilities: [rx:US-526, rx:US-530]
 ---
 
 # 用户故事：应用标识与存储配置

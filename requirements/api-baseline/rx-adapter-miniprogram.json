@@ -190,11 +190,11 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterWaSqliteMiniprogram",
+        "name": "AiaoRxAdapterWaSqliteMiniprogram",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterWaSqliteMiniProgram",
+        "name": "AiaoRxAdapterWaSqliteMiniProgram",
         "kind": "both"
       },
       {

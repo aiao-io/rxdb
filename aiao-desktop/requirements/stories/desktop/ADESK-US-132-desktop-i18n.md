@@ -8,7 +8,7 @@ created: 2026-11-24
 updated: 2026-12-01
 tags: [i18n, settings, shell]
 dependsOn: []
-capabilities: [rxdb:US-911]
+capabilities: [rx:US-911]
 ---
 
 # 用户故事：界面多语言（跟随系统 + 语言与地区切换）
@@ -19,7 +19,7 @@ capabilities: [rxdb:US-911]
 **我想要** 桌面界面跟随系统语言显示（中文系统显示中文，其他语言回退英文），并能在「系统设置 → 语言与地区」里选择界面语言、即时生效并持久保存
 **以便** 像 macOS 一样用自己的母语使用桌面，切换语言无需刷新页面。
 
-实现使用仓库已交付的 `@aiao/rx-i18n` 与 `@aiao/rx-i18n-angular`（rxdb:US-911），语言偏好存库内非版本化实体 `I18nSettings`（不进撤销/分支历史，跨标签页经 AiaoRxTabsGateway 跟随）。方案见 [plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)。
+实现使用仓库已交付的 `@aiao/rx-i18n` 与 `@aiao/rx-i18n-angular`（rx:US-911），语言偏好存库内非版本化实体 `I18nSettings`（不进撤销/分支历史，跨标签页经 AiaoRxTabsGateway 跟随）。方案见 [plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)。
 
 ## 设计决策
 
@@ -45,7 +45,7 @@ capabilities: [rxdb:US-911]
 - 种子与磁盘样例数据（数据非 UI；已有库不被覆盖，D-07）
 - Aiao Code 与静态 HTML 游戏内部文案（各自来源翻译，宿主只翻译外壳）
 - PWA 静态安装元数据（manifest 名称/lang、apple-mobile-web-app-title、description meta，安装时定死）
-- 机翻、翻译管理后台；小程序运行时（rxdb:US-911 排除）
+- 机翻、翻译管理后台；小程序运行时（rx:US-911 排除）
 - languagechange 热跟随、「跟随系统」重置、语言与区域独立设置（列后续）
 - 品牌名 "Aiao Desktop" 不翻译
 
@@ -124,5 +124,5 @@ AC13 已接：菜单栏时钟、锁屏日期与时间、Dock 日历角标、桌�
 ## References
 
 - 方案：[plans/2026-11-24-desktop-i18n.md](../../plans/2026-11-24-desktop-i18n.md)
-- 平台能力：[rxdb:US-911](../../../../requirements/stories/future/US-911-client-i18n.md)
+- 平台能力：[rx:US-911](../../../../requirements/stories/future/US-911-client-i18n.md)
 - 决策：[D-29](../../decisions.md#d-29界面多语言中英双语与切换方式)

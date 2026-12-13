@@ -58,7 +58,7 @@ tags: [plugin, workspace, draft-recovery]
 
 ## 实现文件
 
-- `packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts` — 插件实现与 `aiaoRxPluginWorkspace` factory
+- `packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts` — 插件实现与 `aiaoRxPluginWorkspace` factory
 - `packages/rx-plugin-workspace/src/index.ts` — 公开导出（factory + `AiaoRxPluginWorkspaceOptions` / `WorkspaceCacheEntry` / `WorkspaceCacheId` / `WorkspaceCorruptedEntry` / `WorkspaceFlushError`）
 - `packages/rx-plugin-workspace/src/workspace-store.ts` — `createWorkspaceStore`，可显式关闭的 IndexedDB 连接持有者
 
@@ -70,7 +70,7 @@ tags: [plugin, workspace, draft-recovery]
 
 ## 测试文件
 
-- `packages/rx-plugin-workspace/src/__tests__/RxDBPluginWorkspace.spec.ts` — 事件处理、草稿缓存、flush、安装与生命周期、跨标签页同步
+- `packages/rx-plugin-workspace/src/__tests__/AiaoRxPluginWorkspace.spec.ts` — 事件处理、草稿缓存、flush、安装与生命周期、跨标签页同步
 
 ## 参考
 

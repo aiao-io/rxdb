@@ -167,7 +167,7 @@ INVEST 检查清单:
 ### 实现记录
 
 - **断环与排序**按技术笔记实现：`findDependencyCycles`（Tarjan 强连通分量）给环上每个节点挂同一份 `DependencyCycle`，记着成员、环内外键与断环边，断不开时记 `unbreakable` 与环路。依赖图的边带上关系名、属性与可空标记（`DependencyForeignKey`），复合外键也成边；一条外键里有可空属性就算可空（`MATCH SIMPLE` 下一列为空就不检查）。shop 夹具的断环边有两条：关系外键 `idCard` 与复合外键 `id_card_owner_consistency`，共用可空的 `idCardId`。
-- **文件与草案不同**：推送的切批在 `push-cycle.ts`（`planCycleBatches`），相位调度与回执分发留在 `push-repository.ts`（`runCyclePhase`、`pushCyclePlans`、`distributeCycleReceipts`），没有抽出 `push-plan.ts`；拉取补齐在 `pull-cycle.ts`；Supabase 只改了 `RxDBAdapterSupabase.ts`。`AiaoRxForeignKeyCycleError` 放在 `@aiao/rx-plugin-sync`，与 `AiaoRxDependencyFailedError` 同一层。
+- **文件与草案不同**：推送的切批在 `push-cycle.ts`（`planCycleBatches`），相位调度与回执分发留在 `push-repository.ts`（`runCyclePhase`、`pushCyclePlans`、`distributeCycleReceipts`），没有抽出 `push-plan.ts`；拉取补齐在 `pull-cycle.ts`；Supabase 只改了 `AiaoRxAdapterSupabase.ts`。`AiaoRxForeignKeyCycleError` 放在 `@aiao/rx-plugin-sync`，与 `AiaoRxDependencyFailedError` 同一层。
 - **切批只按关系外键并组**：复合外键与断环的关系外键共用那一列，由关系外键带上，并查集只看单属性外键。
 - **分支深度评审之后（2026-11-27）**：只由复合外键成的环原先不并组，互相引用的行会拆进两批、永远推不上去，拉取补齐同样看不到这种外键。依赖图的边改为记下 `referencedIdProperty`（关系外键是它那一列，复合外键是映射到被引用实体 `id` 的那一列），推送并组、延迟外键与拉取补齐都按它认出被引用的行；复合外键引用别的唯一列时仍认不出，见 sync.md「外键成环」。续拉补齐加了 16 页上限：被引用的行远端一直看不到时，不再把整段历史拉进内存。
 - **远端能力**：`AiaoRxAdapterRemoteBase.supportsDeferredForeignKeys` 默认 `false`；`mergeChanges` 的第四个参数是 `RemoteMergeOptions`，其中 `deferredForeignKeys` 是 `RemoteDeferredForeignKey[]`。只在本批确有指向同批行的非空值时才带；Supabase 适配器只在 main 分支发 `p_deferred_columns`。
@@ -188,7 +188,7 @@ INVEST 检查清单:
 | A    | `packages/rx/src/rx-adapter.ts`                                                               | `mergeChanges` 的 `options` 与能力标志                 |
 | B    | `docker/sql/04-rx-utils-functions.sql`                                                        | `p_deferred_columns`、校验函数、三遍执行               |
 | B    | `docker/sql/production/rx-change-grants.sql`                                                  | 签名清单                                               |
-| B    | `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`                                     | 发送延迟列、`PGRST202` 识别、能力标志                  |
+| B    | `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts`                                   | 发送延迟列、`PGRST202` 识别、能力标志                  |
 | B    | `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`            | `deferred-cycle` 与 `deferred-columns-validation` 用例 |
 | B    | `packages/rx-test/shop/User.ts`                                                               | `idCard` 声明 `onDelete: SET_NULL`                     |
 | C    | `packages/rx-plugin-sync/src/pull-cycle.ts`、`pull-batch.ts`、`pull-repository.ts`、`pull.ts` | 续拉补齐；环放进一个本地事务；补不齐的环与下游         |

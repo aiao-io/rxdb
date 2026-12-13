@@ -10,7 +10,7 @@ created: 2026-09-26
 updated: 2026-11-13
 dependsOn: [MEDIA-US-201, MEDIA-US-301]
 capabilities:
-  - ref: rxdb:US-203
+  - ref: rx:US-203
     integration: verified
 tags: [rxdb, sync, conflict, supabase]
 ---

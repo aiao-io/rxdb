@@ -42,11 +42,11 @@
         "kind": "type"
       },
       {
-        "name": "rxDBPluginTree",
+        "name": "aiaoRxPluginTree",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginTree",
+        "name": "AiaoRxPluginTree",
         "kind": "both"
       },
       {

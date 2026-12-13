@@ -36,7 +36,7 @@
 
 ## 平台与应用
 
-根 [requirements](../../requirements/README.md) 管可复用的平台能力，本目录管模型设计器的产品需求与集成，管理规则沿用 [app-template](../../requirements/app-template/README.md)。故事用 `capabilities: [rxdb:US-301]` 引用平台能力，应用内的前置写 `dependsOn`，不复制平台故事，也不继承平台故事的完成状态。
+根 [requirements](../../requirements/README.md) 管可复用的平台能力，本目录管模型设计器的产品需求与集成，管理规则沿用 [app-template](../../requirements/app-template/README.md)。故事用 `capabilities: [rx:US-301]` 引用平台能力，应用内的前置写 `dependsOn`，不复制平台故事，也不继承平台故事的完成状态。
 
 产品结构、启动与部署命令见[产品 README](../README.md)，目录边界与依赖方向见 [AGENTS.md](../AGENTS.md)。结构门禁只证明文档一致，不能代替浏览器操作、真实 Trigger.dev 实例或真实模型的验收。
 

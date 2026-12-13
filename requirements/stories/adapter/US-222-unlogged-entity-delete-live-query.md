@@ -127,7 +127,7 @@ owner 2026-10-20 定，随 PR #122 交付（原 #140，2026-10-21 并入 #122）
   PGlite `version/branch_live_query.spec.ts`、两个适配器的 `handle_rx_change.spec.ts`（行号回查不派删除）、
   三端 e2e `working-tree.spec.ts`「删分支（US-222）」
 - `packages/rx-adapter-sqlite-core/src/__tests__/test-utils.ts` — 清库之后等时钟走过清空 undo 会话的那一毫秒（单测见同目录 `test-utils.spec.ts`）
-- `packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts`、`transaction/PGliteTransactionExecutor.ts` 的 `dispatchAfterCommit` — PGlite 删除通知随事务提交（AC#6）；
+- `packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts`、`transaction/PGliteTransactionExecutor.ts` 的 `dispatchAfterCommit` — PGlite 删除通知随事务提交（AC#6）；
   用例：PGlite `unlogged-removal-commit.spec.ts`、sqlite-core `shared-repository.suite.ts`「无日志实体的删除通知随事务提交（INC-002）」
 
 ## References

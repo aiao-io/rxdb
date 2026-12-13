@@ -178,7 +178,7 @@ join 落空时 `select('*')` 返回的就是这个形状，不是边角情况。
 | [packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts](../../../packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts) | 新增：PG 判据 + 校验 + `AiaoRxQueryCacheRowContractError`          |
 | [packages/rx-adapter-pglite/src/query-cache/upsert_many_sql.ts](../../../packages/rx-adapter-pglite/src/query-cache/upsert_many_sql.ts)                   | 生成任何语句之前整批调用校验                                       |
 | [packages/rx-adapter-pglite/src/query-cache/query_cache_target.ts](../../../packages/rx-adapter-pglite/src/query-cache/query_cache_target.ts)             | `QueryCacheTarget` 增 `entityName`（错误消息要点名实体）           |
-| [packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts](../../../packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts)                                       | `upsertMany` 的目标解析与语句构建上提出 `transaction()`（AC#2）    |
+| [packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts](../../../packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts)                                   | `upsertMany` 的目标解析与语句构建上提出 `transaction()`（AC#2）    |
 | [packages/rx-adapter-pglite/src/index.ts](../../../packages/rx-adapter-pglite/src/index.ts)                                                               | 导出三个新符号                                                     |
 | [requirements/api-baseline/rx-adapter-pglite.json](../../api-baseline/rx-adapter-pglite.json)                                                             | 新增导出进基线                                                     |
 | [packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts](../../../packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts)               | 外键别名误拒的对称修复（设计决策 5）                               |

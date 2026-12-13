@@ -35,7 +35,7 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 1. **主线程传输下每个标签页各开一条连接，平台不串行。** 跨标签页串行事务的锁名只在 SharedWorker 传输下给出：
 
-   [`AiaoRxAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts)
+   [`AiaoRxAdapterSqlite.sharedClientLockName()`](../../../packages/rx-adapter-sqlite-wasm/src/AiaoRxAdapterSqlite.ts)
 
    ```ts
    return this.#transport.sharedWorker ? `rxdb-sqlite-shared-client:${ADAPTER_NAME}:${this.#dbName}` : undefined;
@@ -82,8 +82,8 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 ## 实现文件
 
-- `packages/rx-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts` — 主线程 IndexedDB 的锁等待配置和类型化错误
-- `packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — 事务序幕重试
+- `packages/rx-adapter-sqlite-wasm/src/AiaoRxAdapterSqlite.ts` — 主线程 IndexedDB 的锁等待配置和类型化错误
+- `packages/rx-adapter-sqlite-core/src/AiaoRxAdapterSqliteBase.ts` — 事务序幕重试
 - `rx-admin-template/packages/collaboration/e2e/validation/v10-worktree.spec.ts` — 两页并发与超时的浏览器验证
 
 ## References

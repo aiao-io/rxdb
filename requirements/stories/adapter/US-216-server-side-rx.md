@@ -100,7 +100,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 
 - **单实体类收敛**：已由 [US-026](../core/US-026-instance-sync-override.md) 完成（见 D1），本故事 A / B 不阻塞于它
 - **Full-sync / 离线写队列 / 冲突解决**：`AiaoRxAdapterHttp` v1 刻意不实现 changelog
-  （`pullChanges` 抛 `HttpChangelogUnsupportedError`，[RxDBAdapterHttp.ts:478](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts#L478)），
+  （`pullChanges` 抛 `HttpChangelogUnsupportedError`，[AiaoRxAdapterHttp.ts:478](../../../packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts#L478)），
   本故事不改变这条边界
 - 真实身份认证与行级作用域：demo 保持假认证；D9 只记录真实后端的模式（租户过滤 AND 组合、写授权、
   每请求审计身份）。「每请求审计身份」若需要 core 的按操作/事务级 context 覆盖，另立 core story
@@ -205,7 +205,7 @@ seed 路径改用适配器层写入（如 `mergeChanges` / 行契约路径），
 本故事不复活它们——复活的前提是状态化后端 + 鉴权耦合进通知路径，属于协议演进故事，不在本故事范围。
 
 广播接在 `ENTITY_LOCAL_*` 事件上有一个结构收益：core 的 `dispatchEvent` 把事务内的实体事件缓冲到
-`TRANSACTION_COMMIT` 才派发（[`dispatchEvent`](../../../packages/rx/src/RxDB.ts) 里的 `open.events.push(event)`），
+`TRANSACTION_COMMIT` 才派发（[`dispatchEvent`](../../../packages/rx/src/AiaoRx.ts) 里的 `open.events.push(event)`），
 「写入落库之后广播」这条协议语义由核心机制保证，不靠端点调用点再判一次。
 
 代价照旧且已承认：实体粒度广播会放大重拉流量（一次写入让每个活查询多跑一趟远端），

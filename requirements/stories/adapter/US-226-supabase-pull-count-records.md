@@ -45,7 +45,7 @@ INVEST 检查清单:
 
 2. **实时通知不带事务。** [`rxdb_change_broadcast`](../../../docker/sql/02-rx-sync-functions.sql) 的载荷只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`；同步插件收到通知按条累加（[`sync-listeners.ts`](../../../packages/rx-plugin-sync/src/sync-listeners.ts) 的 `sm.history.incrementPullableCount(count)`）。
 
-3. **重算按行数。** 订阅恢复后按水位线重算，走适配器的 [`getChangeCount`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)，是 PostgREST 的行计数：
+3. **重算按行数。** 订阅恢复后按水位线重算，走适配器的 [`getChangeCount`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts)，是 PostgREST 的行计数：
 
    ```ts
    let query = this.#client.from('rxdb_change').select('id', { count: 'exact' }).gt('id', sinceId).is('bucket', null);

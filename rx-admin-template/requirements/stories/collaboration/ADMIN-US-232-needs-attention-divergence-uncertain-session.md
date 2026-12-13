@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, sync, recovery, offline, session, collaboration]
 dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-231]
-capabilities: [rxdb:US-306, rxdb:US-319]
+capabilities: [rx:US-306, rx:US-319]
 ---
 
 # 用户故事：需要处理：分叉、结果不确定与会话过期

@@ -62,7 +62,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 
 `rx-test` 的 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge` 声明可空的 `sortOrder`，不满足 US-028 的非空校验；它们也不只是 demo 实体：
 
-- **引擎改不了既有表的列。** 连接既有库时只经 [`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 补建缺失的表，没有实体改列的路径；SQLite 加 `NOT NULL` 要重建表（连带适配器维护的触发器与索引），`MigrationType.up(executor)` 做不了。原地改声明只会让新库建成 `NOT NULL`、旧库仍可空。
+- **引擎改不了既有表的列。** 连接既有库时只经 [`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/AiaoRx.ts) 补建缺失的表，没有实体改列的路径；SQLite 加 `NOT NULL` 要重建表（连带适配器维护的触发器与索引），`MigrationType.up(executor)` 做不了。原地改声明只会让新库建成 `NOT NULL`、旧库仍可空。
 - **适配器测试会整批失败。** [`menuIntegrationSuite`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-menu.suite.ts)（electron、tauri conformance、sqlite、sqlite-wasm、sqliteai、wa-sqlite 六个 runner 共用）与 PGlite 的树测试经 `save()` 写入 `'a'`、`'1'`、`'special'` 这类非法键，声明 `manualOrder` 后门面的 [`assertMutationSortOrders`](../../../packages/rx/src/sortable/sortable-mutations.ts) 整批抛 `invalidKey`；不带 `orderBy` 的查询也改按 `[parentId, sortOrder, id]` 排序。
 - **远端表与桌面宿主也在用。** [03-business-tables.sql](../../../docker/sql/03-business-tables.sql) 的 `menu_large."sortOrder"` 是可空 `varchar` 且已 `rxdb_enable_sync_for_table`，supabase 适配器测试经适配器层仓库写入 `'a'`～`'e'`；electron 三个、tauri 两个 setup 注册了这四个实体（不渲染树页面）。
 

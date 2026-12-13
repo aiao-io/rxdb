@@ -35,7 +35,7 @@ INVEST 检查清单:
 
 ## 现状
 
-1. **平台只到身份为止。** [`AiaoRxAdapterSupabase.callerIdentity()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 按会话令牌报告 `{ scope, subject }`；[`getAiaoRxIdentityDatabaseName()`](../../../packages/rx/src/system/identity-binding.ts) 按身份算库名，库与身份的绑定与核对由 US-035 交付。登录、会话恢复、换号、跨标签页都不在任何包里。
+1. **平台只到身份为止。** [`AiaoRxAdapterSupabase.callerIdentity()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 按会话令牌报告 `{ scope, subject }`；[`getAiaoRxIdentityDatabaseName()`](../../../packages/rx/src/system/identity-binding.ts) 按身份算库名，库与身份的绑定与核对由 US-035 交付。登录、会话恢复、换号、跨标签页都不在任何包里。
 2. **dev-rx-supabase 手写了一套。** [`prepareSupabaseSession()`](../../../apps/dev-rx-supabase/src/app/setup_rx_wa-sqlite.ts) 启动时自己建客户端、读会话、拼身份与库名：
 
    ```ts

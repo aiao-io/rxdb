@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 tags: [admin, storefront, cart, direct-write, sync, permission, angular]
 dependsOn: [ADMIN-US-283, ADMIN-US-281]
-capabilities: [rxdb:US-029, rxdb:US-034, rxdb:US-035, rxdb:US-218, rxdb:US-234, rxdb:US-237]
+capabilities: [rx:US-029, rx:US-034, rx:US-035, rx:US-218, rx:US-234, rx:US-237]
 ---
 
 # 用户故事：用户端登录与购物车

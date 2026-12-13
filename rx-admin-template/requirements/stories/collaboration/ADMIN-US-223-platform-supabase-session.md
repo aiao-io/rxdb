@@ -8,7 +8,7 @@ created: 2026-11-28
 updated: 2026-11-30
 tags: [admin, auth, session, supabase, platform]
 dependsOn: [ADMIN-US-201, ADMIN-US-222]
-capabilities: [rxdb:US-237]
+capabilities: [rx:US-237]
 ---
 
 # 用户故事：全局会话改用平台 Supabase 会话层

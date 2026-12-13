@@ -45,7 +45,7 @@ PGlite 自带的 `dumpDataDir()` / `loadDataDir` 在仓内也没有调用方，�
 本故事只认领数据库快照与恢复。`rx-plugin-storage` 管理的外置文件内容不属于数据库归档；
 调用方必须能识别该限制，不能在外置文件未备份时报告“完整应用备份成功”。
 
-加密库的认证域由 [`AiaoRxAdapterPGlite.#initEncryption()`](../../../packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts)
+加密库的认证域由 [`AiaoRxAdapterPGlite.#initEncryption()`](../../../packages/rx-adapter-pglite/src/AiaoRxAdapterPGlite.ts)
 传入 `rx.config.dbName`，[`buildAAD()`](../../../packages/rx-adapter-encrypted/src/envelope.ts)
 将数据库认证域纳入认证数据。因此，移动存储位置与更改加密身份是不同操作，首版只支持前者。
 

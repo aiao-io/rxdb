@@ -8,7 +8,7 @@ created: 2026-12-11
 updated: 2026-12-12
 tags: [admin, catalog, merge, projection, security, collaboration]
 dependsOn: [ADMIN-US-281, ADMIN-US-246, ADMIN-US-262, ADMIN-US-275]
-capabilities: [rxdb:US-033]
+capabilities: [rx:US-033]
 ---
 
 # 用户故事：商品仅经变更请求进主干，公开商品随合并发布

@@ -8,7 +8,7 @@ epic: POOL-EPIC-XXX
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 dependsOn: []
-capabilities: [] # 平台能力引用，如 rxdb:US-706；不复制平台故事状态
+capabilities: [] # 平台能力引用，如 rx:US-706；不复制平台故事状态
 tags: []
 ---
 

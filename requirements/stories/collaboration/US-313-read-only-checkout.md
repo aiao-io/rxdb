@@ -225,7 +225,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 ## 实现文件
 
 - `packages/rx/src/entity/clone-entity-classes.ts` — 公开的实体类克隆（关系表单独一份）
-- `packages/rx/src/RxDB.ts`、`rx.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `AiaoRxReadOnlyError`
+- `packages/rx/src/AiaoRx.ts`、`rx.interface.ts`、`AiaoRxError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `AiaoRxReadOnlyError`
 - `packages/rx/src/schema/SchemaManager.ts` — 生成类清单
 - `packages/rx/src/entity/many-to-many-entity.ts` — 两端都不记日志时中间表也不记
 - `packages/rx/src/entity/relation-cache.ts`、`entity-status.ts`、`entity-manager.ts` — 保存删掉的中间行不再待删

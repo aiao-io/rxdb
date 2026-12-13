@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-06
 tags: [bom, production]
 dependsOn: [BOM-US-101, BOM-US-102]
-capabilities: [rxdb:US-514, rxdb:US-515, rxdb:US-525]
+capabilities: [rx:US-514, rx:US-515, rx:US-525]
 ---
 
 # 用户故事：生产改版核对与人工交接摘要

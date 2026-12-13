@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-08
 tags: [admin, sync, pull, collaboration]
 dependsOn: [ADMIN-US-206, ADMIN-US-219, ADMIN-US-226, ADMIN-US-227, ADMIN-US-249, ADMIN-US-250]
-capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
+capabilities: [rx:US-319, rx:US-306, rx:US-314]
 ---
 
 # 用户故事：顶栏显式拉取：主干落地并立即可见

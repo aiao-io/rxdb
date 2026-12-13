@@ -695,7 +695,7 @@ CREATE TABLE IF NOT EXISTS public.rls_unique_probe (
 -- ============================================
 -- 11. 零散收尾项第 8 条：mutations() 直写路径 UPDATE 语义复现夹具表
 -- ============================================
--- 复现 US-220 症状 2 / 症状 3 是否同样命中 `RxDBAdapterSupabase.mutations()`
+-- 复现 US-220 症状 2 / 症状 3 是否同样命中 `AiaoRxAdapterSupabase.mutations()`
 -- （仓库 save() 直写，`options.update` 整实体进 `p_upserts`，走
 -- `INSERT … ON CONFLICT DO UPDATE`）。策略形状照搬 US-220 SQL 回归的
 -- rls_update_owner / rls_update_shared（见

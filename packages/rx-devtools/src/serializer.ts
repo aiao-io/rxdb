@@ -7,14 +7,14 @@ export const DEVTOOLS_WIRE_VERSION = 1 as const;
 
 /** 仅供 DevTools wire protocol 使用的精确 bigint 表示。 */
 export interface DevToolsBigIntValue {
-  $rx: typeof DEVTOOLS_WIRE_VERSION;
+  $rxdb: typeof DEVTOOLS_WIRE_VERSION;
   type: 'bigint';
   value: string;
 }
 
 /** 仅供 DevTools wire protocol 使用的二进制表示。 */
 export interface DevToolsBinaryValue {
-  $rx: typeof DEVTOOLS_WIRE_VERSION;
+  $rxdb: typeof DEVTOOLS_WIRE_VERSION;
   type: 'binary';
   encoding: 'base64url';
   value: string;
@@ -23,7 +23,7 @@ export interface DevToolsBinaryValue {
 
 /** 仅供 DevTools wire protocol 使用的非法 Date 表示。 */
 export interface DevToolsInvalidDateValue {
-  $rx: typeof DEVTOOLS_WIRE_VERSION;
+  $rxdb: typeof DEVTOOLS_WIRE_VERSION;
   type: 'invalid-date';
 }
 
@@ -111,7 +111,7 @@ function safeSerialize(obj: unknown, path = new Set<object>()): unknown {
 
   if (type === 'bigint') {
     return {
-      $rx: DEVTOOLS_WIRE_VERSION,
+      $rxdb: DEVTOOLS_WIRE_VERSION,
       type: 'bigint',
       value: String(obj)
     } satisfies DevToolsBigIntValue;
@@ -126,7 +126,7 @@ function safeSerialize(obj: unknown, path = new Set<object>()): unknown {
     // 抛出去会打断整条事件派发 —— 一个坏时间戳让整个事件到不了 DevTools。
     // 非法时间给一个确定的、可诊断的表示，不抛。
     if (Number.isNaN(obj.getTime())) {
-      return { $rx: DEVTOOLS_WIRE_VERSION, type: 'invalid-date' } satisfies DevToolsInvalidDateValue;
+      return { $rxdb: DEVTOOLS_WIRE_VERSION, type: 'invalid-date' } satisfies DevToolsInvalidDateValue;
     }
     return obj.toISOString();
   }
@@ -134,7 +134,7 @@ function safeSerialize(obj: unknown, path = new Set<object>()): unknown {
   if (obj instanceof Uint8Array) {
     const bytes = new Uint8Array(obj);
     return {
-      $rx: DEVTOOLS_WIRE_VERSION,
+      $rxdb: DEVTOOLS_WIRE_VERSION,
       type: 'binary',
       encoding: 'base64url',
       value: toBase64Url(bytes),

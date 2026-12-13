@@ -462,15 +462,15 @@
         "kind": "value"
       },
       {
-        "name": "rxDBPluginWorkingTree",
+        "name": "aiaoRxPluginWorkingTree",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginWorkingTree",
+        "name": "AiaoRxPluginWorkingTree",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginWorkingTreeOptions",
+        "name": "AiaoRxPluginWorkingTreeOptions",
         "kind": "type"
       },
       {

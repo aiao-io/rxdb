@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-12-06
 tags: [admin, sync, offline, realtime, collaboration]
 dependsOn: [ADMIN-US-205]
-capabilities: [rxdb:US-203, rxdb:US-218]
+capabilities: [rx:US-203, rx:US-218]
 ---
 
 # 用户故事：草稿云同步、跨设备续作与离线恢复

@@ -1448,7 +1448,7 @@ mod tests {
     /// temp schema 的真相脱节，`ensure_notify_triggers` 就永远跳过这张表——它此后的每一次
     /// 写入都不再产生事件，响应式查询停在原地，且没有任何一处报错。
     ///
-    /// 可达：`RxDBAdapterSqliteBase` 的建表脚本跑在 `BEGIN IMMEDIATE` / `COMMIT` 之间，
+    /// 可达：`AiaoRxAdapterSqliteBase` 的建表脚本跑在 `BEGIN IMMEDIATE` / `COMMIT` 之间，
     /// COMMIT 因磁盘满或 IO 错误失败、同一条会话重试，就是这条路径。
     #[test]
     fn reinstalls_notify_triggers_that_a_rollback_took_away() {

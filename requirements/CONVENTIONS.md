@@ -155,11 +155,11 @@ inherited_acs:
 ````markdown
 ❌ 行号一旦漂移，断言就变成不可复验的传闻：
 
-`#install_plugin()` 在 try 外（见 RxDB.ts:283-285）
+`#install_plugin()` 在 try 外（见 AiaoRx.ts:283-285）
 
 ✅ 符号名作链接文字 + 原文引用，不带行号：
 
-[`AiaoRx.#install_plugin()`](../packages/rx/src/RxDB.ts) 被放在 `try` 块**之外**：
+[`AiaoRx.#install_plugin()`](../packages/rx/src/AiaoRx.ts) 被放在 `try` 块**之外**：
 
 ```ts
 this.#install_plugin();

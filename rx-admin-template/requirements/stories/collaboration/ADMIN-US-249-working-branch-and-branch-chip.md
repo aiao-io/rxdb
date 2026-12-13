@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, branch, working-tree, header, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-227, ADMIN-US-238]
-capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-314, rxdb:US-545]
+capabilities: [rx:US-306, rx:US-308, rx:US-314, rx:US-545]
 ---
 
 # 用户故事：工作分支：保存即有分支与顶栏分支芯片

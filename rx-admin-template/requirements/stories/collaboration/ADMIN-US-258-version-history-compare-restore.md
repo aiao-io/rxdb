@@ -19,7 +19,7 @@ dependsOn:
     ADMIN-US-227,
     ADMIN-US-237
   ]
-capabilities: [rxdb:US-306, rxdb:US-307, rxdb:US-308, rxdb:US-320, rxdb:US-314]
+capabilities: [rx:US-306, rx:US-307, rx:US-308, rx:US-320, rx:US-314]
 ---
 
 # 用户故事：版本历史、对比与恢复

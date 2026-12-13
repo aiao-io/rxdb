@@ -142,7 +142,7 @@ US-214 AC#10 那条用例的语义已从**「已知症状」**改为**「未配�
 | 9   | 实现完成                                                                | 跑门禁               | `@aiao/rx-adapter-http` 覆盖率不回退（见 `pnpm nx test rx-adapter-http --coverage`）；新导出补 TSDoc 并进 api-baseline | ✅   |
 
 AC#1–#7 由 `packages/rx-adapter-http` 的单元用例证实（`Tests 350 passed (10 files)`，
-其中 `transport.spec.ts` 66 条、`RxDBAdapterHttp.spec.ts` 74 条、`conditional-cache.spec.ts` 20 条）。
+其中 `transport.spec.ts` 66 条、`AiaoRxAdapterHttp.spec.ts` 74 条、`conditional-cache.spec.ts` 20 条）。
 AC#8 由 `dev-rx-http-e2e` 证实（`10 passed`，含新增的对照用例）。
 AC#9 的门禁：`lint test build` 全绿，`tsc -p tsconfig.lib.json --noEmit` 零错误，
 覆盖率 99.81% stmts / 97.81% branches / 100% funcs / 99.8% lines（未回退），
@@ -198,7 +198,7 @@ AC#9 的门禁：`lint test build` 全绿，`tsc -p tsconfig.lib.json --noEmit` 
 | [packages/rx-adapter-http/src/http.interface.ts](../../../packages/rx-adapter-http/src/http.interface.ts)               | 新增 `HttpEtagUnreadableReport` / `HttpEtagUnreadableHook` 与选项 |
 | [packages/rx-adapter-http/src/transport.ts](../../../packages/rx-adapter-http/src/transport.ts)                         | 触发点 `#reportEtagUnreadable` + 文案 + `entityName` 透传         |
 | [packages/rx-adapter-http/src/conditional-cache.ts](../../../packages/rx-adapter-http/src/conditional-cache.ts)         | `markEtagUnreadable()`：有界去重表，随 `clear()` 清空             |
-| [packages/rx-adapter-http/src/RxDBAdapterHttp.ts](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts)             | 把回调接进 `conditional`（AC#4 的结构保证）                       |
+| [packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts](../../../packages/rx-adapter-http/src/AiaoRxAdapterHttp.ts)         | 把回调接进 `conditional`（AC#4 的结构保证）                       |
 | [packages/rx-adapter-http/src/pagination.ts](../../../packages/rx-adapter-http/src/pagination.ts)                       | `fetchMetadata` 传 `entityName`                                   |
 | [packages/rx-adapter-http/src/chunking.ts](../../../packages/rx-adapter-http/src/chunking.ts)                           | `findByIds` 传 `entityName`                                       |
 | [requirements/api-baseline/rx-adapter-http.json](../../api-baseline/rx-adapter-http.json)                               | AC#9：两个新导出进基线                                            |

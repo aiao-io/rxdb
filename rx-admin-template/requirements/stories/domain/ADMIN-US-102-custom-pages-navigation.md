@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-30
 tags: [admin, routing, navigation, customization]
 dependsOn: [ADMIN-US-002]
-capabilities: [rxdb:US-531, rxdb:US-532]
+capabilities: [rx:US-531, rx:US-532]
 ---
 
 # 用户故事：自定义页面与导航扩展路径

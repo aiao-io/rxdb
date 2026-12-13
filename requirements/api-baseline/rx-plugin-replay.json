@@ -110,27 +110,27 @@
         "kind": "type"
       },
       {
-        "name": "rxDBPluginReplay",
+        "name": "aiaoRxPluginReplay",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginReplay",
+        "name": "AiaoRxPluginReplay",
         "kind": "both"
       },
       {
-        "name": "RxDBReplayError",
+        "name": "AiaoRxReplayError",
         "kind": "both"
       },
       {
-        "name": "RxDBReplayErrorCode",
+        "name": "AiaoRxReplayErrorCode",
         "kind": "type"
       },
       {
-        "name": "RxDBReplayOptions",
+        "name": "AiaoRxReplayOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBReplayRecordOptions",
+        "name": "AiaoRxReplayRecordOptions",
         "kind": "type"
       }
     ],

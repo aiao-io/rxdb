@@ -13,9 +13,26 @@ Version `0.0.29` is the first release under the new names. Update the dependenci
 
 The private projects in this repository were renamed too and are not published to npm: the Admin templates `@aiao/rxdb-admin-template-*` became `@aiao/rx-admin-template-*`, the DevTools extension `rxdb-devtools-extension` became `rx-devtools-extension`, and the internal module `@modules/rxdb-devtools-panel` became `@modules/rx-devtools-panel`. Only scripts or CI that reference the old project names or directories need the same rename after you clone the repository. If you use `@aiao/rxdb-adapter-desktop`, follow the [desktop adapter split](/migration/desktop-split.md) to choose the Electron or Tauri package.
 
+## Public identifier renames
+
+In the names of public classes, functions, types and exports, `RxDB` becomes `AiaoRx` (`aiaoRx` in lower camel case), and the instance property `rxdb` becomes `rx`. Signatures and behavior are unchanged; only the names differ.
+
+| Old                                                                          | New                                                                |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `RxDB`, `RxDBOptions`, `RxDBError`, `RxDBBranch`                             | `AiaoRx`, `AiaoRxOptions`, `AiaoRxError`, `AiaoRxBranch`           |
+| `provideRxDB`, `injectRxDB`, `useRxDB`, `RxDBProvider`                       | `provideAiaoRx`, `injectAiaoRx`, `useAiaoRx`, `AiaoRxProvider`     |
+| `IRxDBAdapter`, `RxDBAdapterPGlite`, `RxDBAdapterSqliteBase`                 | `IAiaoRxAdapter`, `AiaoRxAdapterPGlite`, `AiaoRxAdapterSqliteBase` |
+| `rxDBPluginHistory`, `rxDBPluginSync`                                        | `aiaoRxPluginHistory`, `aiaoRxPluginSync`                          |
+| `handle_rxdb_change` (exported by `@aiao/rx-adapter-sqlite-core`)            | `handle_rx_change`                                                 |
+| The instance property `rxdb` on adapters and options, e.g. `adapter.rxdb`    | `rx`, e.g. `adapter.rx`                                            |
+| Angular selectors `rxdb-entity-detail`, `[rxdbChangeDetector]`               | `rx-entity-detail`, `[rxChangeDetector]`                           |
+| Directive selectors `*rxdbAdminPage`, `[rxdbAdminRemount]`, `[rxdbTreeItem]` | `*rxAdminPage`, `[rxAdminRemount]`, `[rxTreeItem]`                 |
+
+A case-sensitive replace over your own sources is enough: `RxDB`→`AiaoRx`, `rxDB`→`aiaoRx`, then rename variables and properties that hold the instance from `rxdb` to `rx`.
+
 ## Upgrade steps
 
 1. Update `package.json` using the table above. Use versions of the renamed packages from the same release.
-2. Update imports, configuration paths, and package subpaths. Continue using public identifiers such as `RxDB`, `RxDBBranch`, and `rxDBPluginSync`.
-3. Reinstall dependencies, then run type checks and tests. Keep your existing database paths, the `rxdb_change` and `rxdb_migration` system tables, and the `rxdb.config.*` configuration keys.
+2. Update imports, configuration paths, and package subpaths, then rename the public identifiers and Angular selectors as listed in the previous section.
+3. Reinstall dependencies, then run type checks and tests. Keep your existing database paths, the system tables (`rxdb_change`, `rxdb_migration` and so on), entity-name strings such as `'RxDBChange'`, and the `rxdb` namespace. Do not touch those strings when you replace names.
 4. Back up the database and upgrade every client that shares it. This release upgrades the system schema from 7 to 9. Older clients cannot open the upgraded database.

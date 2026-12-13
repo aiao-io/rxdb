@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-08
 tags: [admin, sync, push, collaboration]
 dependsOn: [ADMIN-US-206, ADMIN-US-227, ADMIN-US-230, ADMIN-US-249, ADMIN-US-250, ADMIN-US-226]
-capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
+capabilities: [rx:US-306, rx:US-319, rx:US-320]
 ---
 
 # 用户故事：顶栏显式推送

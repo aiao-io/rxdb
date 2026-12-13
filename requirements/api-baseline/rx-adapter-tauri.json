@@ -174,15 +174,15 @@
         "kind": "value"
       },
       {
-        "name": "RxDBAdapterDesktopError",
+        "name": "AiaoRxAdapterDesktopError",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterDesktopErrorCode",
+        "name": "AiaoRxAdapterDesktopErrorCode",
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterTauri",
+        "name": "AiaoRxAdapterTauri",
         "kind": "both"
       },
       {

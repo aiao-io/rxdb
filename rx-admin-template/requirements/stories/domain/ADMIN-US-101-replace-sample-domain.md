@@ -8,7 +8,7 @@ created: 2026-11-06
 updated: 2026-11-30
 tags: [admin, domain, customization]
 dependsOn: [ADMIN-US-002]
-capabilities: [rxdb:US-526, rxdb:US-702]
+capabilities: [rx:US-526, rx:US-702]
 ---
 
 # 用户故事：示例实体替换与元数据贯通

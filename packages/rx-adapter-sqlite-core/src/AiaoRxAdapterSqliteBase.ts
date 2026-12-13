@@ -77,7 +77,7 @@ import {
 import { writeSqliteBackup } from './backup/sqlite-backup.js';
 import { releaseComlinkProxy } from './create_sqlite_client.js';
 import { generate_upsert_clause } from './entity/insert_sql.js';
-import { handle_rxdb_change } from './handle_rx_change.js';
+import { handle_rx_change } from './handle_rx_change.js';
 import { SqliteCoreKeyringStorage } from './keyring/sqlite-core-keyring-storage.js';
 import {
   dispatchQueryCacheRemoveEvents,
@@ -554,7 +554,7 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
   readonly #change_tasks = new Set<Promise<void>>();
   #sqlite_change_handler = proxy((event: SqliteChangeEvent) => {
     if (this.#is_disconnected) return;
-    const task = handle_rxdb_change(this, event);
+    const task = handle_rx_change(this, event);
     this.#change_tasks.add(task);
     void task.then(
       () => this.#change_tasks.delete(task),
@@ -727,7 +727,7 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
    * @param event - 失败详情
    *
    * @remarks
-   * 由变更处理管线（`handle_rxdb_change`）调用，不面向应用代码。本方法**永不抛出**：
+   * 由变更处理管线（`handle_rx_change`）调用，不面向应用代码。本方法**永不抛出**：
    * 它所在的路径没有调用方能接住异常，抛出只会变成 unhandled rejection。
    */
   emitChangeError(event: SqliteChangeErrorEvent): void {
@@ -1414,7 +1414,7 @@ export abstract class AiaoRxAdapterSqliteBase extends AiaoRxAdapterLocalBase imp
   // 这些行就会被当成待推变更再发回远端，形成 pull → log → push → pull 的回声环。
   //
   // 但变更行同时也是实时查询**唯一**的通知来源（触发器 → rxdb_change →
-  // handle_rxdb_change → EntityLocal*Event → QueryManager 增量合并）。只摘触发器不补通知，
+  // handle_rx_change → EntityLocal*Event → QueryManager 增量合并）。只摘触发器不补通知，
   // 缓存写就成了静默写：库里对了，屏幕不动 —— 删掉的行还挂在列表里直到刷新页面。
   // 因此两个方法都在同事务内先预读旧行，写完再照触发器的形状把实体级事件补发出去
   // （见 query-cache-events.ts）。

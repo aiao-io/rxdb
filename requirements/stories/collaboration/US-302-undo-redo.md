@@ -65,7 +65,7 @@ Admin [ADMIN-US-226](../../../rx-admin-template/requirements/stories/collaborati
 - **单个标签页**：导入、存版本、切分支之后各清一次，刷新后在当前分支与编辑所在分支上都没有可撤销的步骤。
 - **另一个标签页一直开着**（它在这三步之前就打开了同一个库）：只在三步之后清，刷新后编辑所在分支上仍有一步可撤销，`undo()` 真的撤回了三步之前的一次编辑；每次打开库之后再清一次，就不可撤销。
 - **用法结论**：要让某一步之前的历史不可撤销，必须「那一步之后清，并且每次打开库之后也清一次」。只在那一步之后清，在有别的标签页开着时不够。
-- **原因（推断，读源码，与实测一致）**：`resetSessionState()` 调 [`HistoryManager.clearAllUndoHistory()`](../../../packages/rx-plugin-history/src/HistoryManager.ts)，清的是内存里的撤销会话；撤销边界取 `rx.firstConnectedAt`，[`AiaoRxTabsGateway`](../../../packages/rx/src/gateway/RxDBTabsGateway.ts) 经 Leader 把它告诉后开的标签页并取最早值，一直开着的标签页让刷新后的标签页拿回更早的边界。
+- **原因（推断，读源码，与实测一致）**：`resetSessionState()` 调 [`HistoryManager.clearAllUndoHistory()`](../../../packages/rx-plugin-history/src/HistoryManager.ts)，清的是内存里的撤销会话；撤销边界取 `rx.firstConnectedAt`，[`AiaoRxTabsGateway`](../../../packages/rx/src/gateway/AiaoRxTabsGateway.ts) 经 Leader 把它告诉后开的标签页并取最早值，一直开着的标签页让刷新后的标签页拿回更早的边界。
 
 复验：`pnpm nx run rx-admin-template-fullstack-e2e:validation -- e2e/validation/v7-undo-boundary.spec.ts`（Admin 的验证项目；数据与结论见 Admin 的[阶段 0 验证记录](../../../rx-admin-template/requirements/plans/sync-workbench-validation-verification.md)）。
 

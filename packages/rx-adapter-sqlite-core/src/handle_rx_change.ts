@@ -141,7 +141,7 @@ const build_rxdb_change_meta_event = <T extends EntityType>(
   recordAt: entity.createdAt
 });
 
-const handle_rxdb_change_table = async <T extends EntityType>(
+const handle_rx_change_table = async <T extends EntityType>(
   adapter: AiaoRxAdapterSqliteBase,
   result: InstanceType<T>[],
   event: SqliteChangeEvent,
@@ -259,7 +259,7 @@ const handle_system_table = <T extends EntityType>(
  * `console.error`）；这条路径没有调用方，抛出只会变成 unhandled rejection（SQLC-012）。
  * 高频场景下事件处理可能堆积，但由于 SqliteClient 内部队列保证串行执行，不会产生并发问题。
  */
-export const handle_rxdb_change = <T extends EntityType>(
+export const handle_rx_change = <T extends EntityType>(
   adapter: AiaoRxAdapterSqliteBase,
   event: SqliteChangeEvent
 ): Promise<void> => {
@@ -280,7 +280,7 @@ export const handle_rxdb_change = <T extends EntityType>(
     .then(async result => {
       try {
         if (metadata === rxdb_change_meta) {
-          await handle_rxdb_change_table(adapter, result, event, metadata);
+          await handle_rx_change_table(adapter, result, event, metadata);
         } else {
           handle_system_table(adapter, result, event, metadata);
         }

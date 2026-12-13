@@ -8,7 +8,7 @@ created: 2026-11-11
 updated: 2026-11-15
 tags: [agent, designer, angular, branch]
 dependsOn: [MODEL-US-002, MODEL-US-101]
-capabilities: [rxdb:US-301]
+capabilities: [rx:US-301]
 ---
 
 # 用户故事：设计器接入持久会话

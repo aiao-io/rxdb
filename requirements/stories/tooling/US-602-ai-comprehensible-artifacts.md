@@ -71,7 +71,7 @@ INVEST 检查清单:
 3. **致命约束不在高频入口的声明旁**。
    - **插件早装**：贡献仓储的插件必须在 `init()` 之前 `use()`。已发布的例子是 `@aiao/rx-plugin-graph`：
      [`AiaoRxPluginGraph.install`](../../../packages/rx-plugin-graph/src/plugin.ts) 调 `this.rx.repository('GraphRepository', …)`，
-     而 [`AiaoRx.init`](../../../packages/rx/src/RxDB.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
+     而 [`AiaoRx.init`](../../../packages/rx/src/AiaoRx.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
      `AiaoRx.connect()` 在异步启动前调 `init()`，所以实际就是第一次 `connect()` 之前。
      带系统贡献的插件晚装由 `#register_system_contribution()` 直接抛错（例如未发布的 `rx-plugin-working-tree`；
      未发布的 `rx-plugin-tree` 属于贡献仓储一类，发布后同样适用）。**普通插件晚装合法**——`AiaoRx.use` 的 TSDoc
@@ -293,7 +293,7 @@ SKILL.md 使用纯 YAML 围栏和必需的 `name` / `description`，manifest 的
   `package.json` 同样叫 `@aiao/*` 且未标 `private`，只是不在门禁范围内。`packages/` 下没有 `package.json` 的目录不算包。
 
 **槽位规则**：互斥的作用域是「同一情景（同一实体同步配置）的同一 local / remote 槽位」，不是「同一项目只能装一个 adapter」——
-[`AiaoRx.adapter()`](../../../packages/rx/src/RxDB.ts) 按名称注册工厂，一个实例可注册多个、不同实体可选不同后端。
+[`AiaoRx.adapter()`](../../../packages/rx/src/AiaoRx.ts) 按名称注册工厂，一个实例可注册多个、不同实体可选不同后端。
 backend 之间的单向依赖边真实存在且合法（`rx-adapter-miniprogram` 依赖 `rx-adapter-wa-sqlite`、`rx-adapter-electron` 对
 `rx-adapter-pglite` 是 optional peer），门禁只禁成环，不禁单向边。
 
@@ -360,7 +360,7 @@ backend 之间的单向依赖边真实存在且合法（`rx-adapter-miniprogram`
 | A1   | `package.json` / `.github/workflows/ci-template.yml`                    | `audit:package-graph` 根命令与 CI 独立审计步骤                           |
 | A1   | `website/project.json` / `packages/rx/project.json`（或 `nx.json`）     | 事实源、模板、样例、生成器进入消费 target 的输入或依赖                   |
 | A1   | 样例源（位置在 plan 定，不进 `apps/`）                                  | 可运行初始化样例，载体片段与安装清单的唯一输入，CI 运行（AC#15）         |
-| A1   | `packages/rx/src/RxDB.ts` / `rx-adapter.ts` / `transaction/` 等         | `use` / `connect` / `AiaoRxAdapterLocalBase.transaction` 的 TSDoc        |
+| A1   | `packages/rx/src/AiaoRx.ts` / `rx-adapter.ts` / `transaction/` 等       | `use` / `connect` / `AiaoRxAdapterLocalBase.transaction` 的 TSDoc        |
 | A1   | `requirements/epics/epic-007-public-api-gates.md`                       | 愿景补一句 + 目标清单加本故事（AC#14）                                   |
 | A2   | `packages/*/package.json`                                               | `@aiao/*` peer 统一为 `workspace:^`，optional 保留                       |
 | A2   | `scripts/audit/tree-adapter-dependencies.spec.mjs`                      | optional peer 的断言并入 `package-graph` 门禁，类型导入的断言保留        |

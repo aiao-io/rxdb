@@ -16,7 +16,7 @@ const state = vi.hoisted(() => {
   return { handleAiaoRxChange, MockPGliteClient };
 });
 
-vi.mock('../handle_rx_change.js', () => ({ handle_rxdb_change: state.handleAiaoRxChange }));
+vi.mock('../handle_rx_change.js', () => ({ handle_rx_change: state.handleAiaoRxChange }));
 vi.mock('../PGliteClient.js', () => ({ PGliteClient: state.MockPGliteClient }));
 
 import type { AiaoRxAdapterPGlite } from '../AiaoRxAdapterPGlite.js';

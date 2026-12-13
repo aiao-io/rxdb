@@ -1298,7 +1298,7 @@
         "kind": "type"
       },
       {
-        "name": "RxDBQueryOutput",
+        "name": "AiaoRxQueryOutput",
         "kind": "type"
       },
       {

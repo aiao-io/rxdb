@@ -154,11 +154,11 @@
         "kind": "value"
       },
       {
-        "name": "rxDBPluginGraph",
+        "name": "aiaoRxPluginGraph",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginGraph",
+        "name": "AiaoRxPluginGraph",
         "kind": "both"
       }
     ],

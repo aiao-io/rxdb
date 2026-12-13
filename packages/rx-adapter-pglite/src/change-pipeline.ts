@@ -1,7 +1,7 @@
 import { Subject } from 'rxjs';
 import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
 import { AiaoRxChangePipelineTimeoutError, CHANGE_PIPELINE_TIMEOUT_MS } from './change-pipeline.types.js';
-import { handle_rxdb_change } from './handle_rx_change.js';
+import { handle_rx_change } from './handle_rx_change.js';
 import type { PGliteChangeEvent } from './pglite.interface.js';
 import { IPGliteClient, PGliteClient } from './PGliteClient.js';
 
@@ -30,7 +30,7 @@ export function trackChangeHandler(host: ChangePipelineHost, event: PGliteChange
   // JavaScript 的 TDZ 规则：回调在赋值之后才会执行，所以下方自引用安全。
   const queuedTask: Promise<void> = previousTask
     .catch(() => undefined)
-    .then(() => handle_rxdb_change(host.adapter, event))
+    .then(() => handle_rx_change(host.adapter, event))
     .catch((error: unknown) => {
       host.changeErrors.next(error instanceof Error ? error : new Error(String(error)));
     })

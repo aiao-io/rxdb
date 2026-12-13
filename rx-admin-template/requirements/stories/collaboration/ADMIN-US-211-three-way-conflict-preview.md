@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-11-30
 tags: [admin, data-pr, conflict, merge, preview, collaboration]
 dependsOn: [ADMIN-US-210]
-capabilities: [rxdb:US-308, rxdb:US-312]
+capabilities: [rx:US-308, rx:US-312]
 ---
 
 # 用户故事：三方冲突检测与合并预览

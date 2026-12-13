@@ -74,11 +74,11 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 
 ### 证据二：`plugin.name` 从未被当作索引
 
-`#plugin_map` 是 `Map<Plugin, IAiaoRxPlugin>`（[`AiaoRx`](../../../packages/rx/src/RxDB.ts)），键是**工厂函数**。
+`#plugin_map` 是 `Map<Plugin, IAiaoRxPlugin>`（[`AiaoRx`](../../../packages/rx/src/AiaoRx.ts)），键是**工厂函数**。
 `plugin.name` 全文只出现在 `console.error` 的模板串里——`#install_one_plugin`、
 `#track_plugin_install`、`#destroy_plugin` 三条路径的报错处
 （实现在 [rx.plugin-lifecycle.ts](../../../packages/rx/src/rx.plugin-lifecycle.ts) 的
-`trackPluginInstall` / `discardPluginScope` / `destroyPlugin`，RxDB.ts 里只剩薄委托）——阶段 A 之前**从来没有被当作索引用过**。
+`trackPluginInstall` / `discardPluginScope` / `destroyPlugin`，AiaoRx.ts 里只剩薄委托）——阶段 A 之前**从来没有被当作索引用过**。
 后果是 search 的工厂只能自己探测宿主实例上的自有属性来判断「我是不是已经装过了」。
 按名字声明依赖要的正是这个索引：
 阶段 B 的 `AiaoRx.#plugin_by_name` 与 `getPlugins(name)` 补上它，
@@ -88,10 +88,10 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 ### 证据三：部分断连已有信号，但没有依赖释放
 
 `#shutdown()` 只在**最后一个**已连接适配器断开时触发——见 `AiaoRx.disconnect(adapterName)`
-（[`disconnect()`](../../../packages/rx/src/RxDB.ts)）。本地 + 远端都连着、只断远端时，
+（[`disconnect()`](../../../packages/rx/src/AiaoRx.ts)）。本地 + 远端都连着、只断远端时，
 `adapterConnected$('remote')` 变为 `false`，调度器 reconcile 释放依赖远端的插件，其余插件不受影响。
 
-[`connected$`](../../../packages/rx/src/RxDB.ts) 是聚合 `boolean`，只回答「**有没有**适配器连着」；
+[`connected$`](../../../packages/rx/src/AiaoRx.ts) 是聚合 `boolean`，只回答「**有没有**适配器连着」；
 依赖调度消费的是按名信号，并为依赖插件维护作用域和 adapter epoch。
 
 ## 核心不变式（INV）
@@ -109,7 +109,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 
 **INV-4 宿主只 `await` 已经启动的安装。** 依赖未满足的插件**不得**进入调度器的已启动安装集合（`PluginDependencyScheduler.startedInstalls()`）。
 这是死锁安全底线：`connect()` 会经 `AiaoRx.#await_plugin_installs()` `await` 全部在册安装
-（[`#await_plugin_installs()`](../../../packages/rx/src/RxDB.ts)），
+（[`#await_plugin_installs()`](../../../packages/rx/src/AiaoRx.ts)），
 一旦「安装」变成「等依赖」而依赖恰好由 `connect()` 自己提供，就会等成死锁——search 已经踩过一次
 （[`#runInstall()`](../../../packages/rx-plugin-search/src/plugin.ts)），代价是整个后台安装路径。
 新调度必须在**结构上**排除这种可能，而不是靠调用方小心。
@@ -120,7 +120,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 **INV-6 失败不自动重试。** 安装失败只在**依赖纪元变化**时重来，不引入定时器与退避语义（D5）。
 
 **INV-7 释放先于依赖失效。** 依赖即将消失时，必须先释放依赖方的作用域，再让依赖本身失效。
-[`disconnect()`](../../../packages/rx/src/RxDB.ts) 就是这个顺序（`#shutdown()` 先跑，`adapter.disconnect()` 后跑），
+[`disconnect()`](../../../packages/rx/src/AiaoRx.ts) 就是这个顺序（`#shutdown()` 先跑，`adapter.disconnect()` 后跑），
 调度必须保持它——反过来会让 disposer 跑在一个已经断开的适配器上。
 
 ## 插件激活状态机
@@ -244,9 +244,9 @@ export type AiaoRxPluginDependency = 'adapter:local' | 'adapter:remote' | `plugi
 这条是本 Epic 最容易写错的一处，必须固定。
 
 **`localAdapter$` 发出实例 ≠ 适配器可用。** 该 Observable 的
-`switchMap` 只调用 [`getAdapter()`](../../../packages/rx/src/RxDB.ts)，
+`switchMap` 只调用 [`getAdapter()`](../../../packages/rx/src/AiaoRx.ts)，
 而 `getAdapter()` 只跑工厂、把实例塞进 `#adapter_map`，**不调用 `connect()`、不建表、不跑迁移**。
-代码库自己在 [`#connected_adapters`](../../../packages/rx/src/RxDB.ts) 的 `@remarks` 里写明了这件事：
+代码库自己在 [`#connected_adapters`](../../../packages/rx/src/AiaoRx.ts) 的 `@remarks` 里写明了这件事：
 「`localAdapter$` / `remoteAdapter$` 的订阅会经 `getAdapter` 把从未 `connect()` 的适配器也塞进去」。
 
 真正的就绪点在 `connect()` 里，是这条链**全部**跑完之后：
@@ -265,8 +265,8 @@ adapter.connect()
 | 以 `connected$` 为真为就绪          | 它是全局布尔，「远端连着、本地没连」时对 `adapter:local` 给出**假的**就绪 | ❌              |
 | 以 `#connected_adapters` 含该名为准 | 已由 `adapterConnected$(adapterName)` 分发；阶段 A 需要消费并绑定 epoch   | ✅ **现有实现** |
 
-`connect()` 里 [`#set_adapter_connected()`](../../../packages/rx/src/RxDB.ts) 先置位、
-[`#await_plugin_installs()`](../../../packages/rx/src/RxDB.ts) 后 await——**就绪信号先于插件安装等待点发生**，
+`connect()` 里 [`#set_adapter_connected()`](../../../packages/rx/src/AiaoRx.ts) 先置位、
+[`#await_plugin_installs()`](../../../packages/rx/src/AiaoRx.ts) 后 await——**就绪信号先于插件安装等待点发生**，
 所以这个判据不会引入新的死锁窗口（INV-4 依然成立）。
 
 宿主调度把「按名的 `adapterConnected$` 就绪」与「取调度器为本纪元绑定的实例」放进同一个依赖 epoch，
@@ -300,7 +300,7 @@ adapter.connect()
 
 ### D4 — 插件重名怎么裁决
 
-[`use()`](../../../packages/rx/src/RxDB.ts) 按**工厂函数身份**去重，
+[`use()`](../../../packages/rx/src/AiaoRx.ts) 按**工厂函数身份**去重，
 两个不同工厂声明同一个 `name` 会双双装上；宿主对重名 `console.warn`（`#index_plugin_name`）。按名字 inject 就必须解决这个歧义。
 
 | 方案                                      | 主要风险                                                                        | 结论        |
@@ -342,7 +342,7 @@ adapter.connect()
   作用域原语按定义碰不到，今天没有归属故事
 - **拆卸错误在 `AiaoRx` 边界的出口**——与 [US-014 D5](./US-014-plugin-scope-contract.md) 保持一致，仍为 `console.error`
 - **workspace 的 `#installPromise` / `#installFailed`**：它等的是 IndexedDB 恢复
-  （[RxDBPluginWorkspace.ts](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 的 `#installPromise` / `#installFailed`），
+  （[AiaoRxPluginWorkspace.ts](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts) 的 `#installPromise` / `#installFailed`），
   **不是 AiaoRX 侧的依赖**，`inject` 帮不上忙。两个阶段都不动它
 - **三框架绑定接入**——原归 `US-017`，已移出 epic-008 承诺范围（三端各自的原生作用域
   `DestroyRef` / `useEffect` cleanup / `onScopeDispose` 已在用），解锁条件见 Epic
@@ -432,7 +432,7 @@ async install(scope: LifecycleScope) {
 - 状态只能由 reconcile loop 改写，不得让插件包各自维护第二套标志位
 - 环检测在**安装规划阶段**做（AC#16），不是等到运行时死锁才发现
 - 规划期校验（[`assertPluginDependencyGraph`](../../../packages/rx/src/plugin/dependency-graph.ts)）
-  的挂点是 [`AiaoRx.use()`](../../../packages/rx/src/RxDB.ts)，**唯一一处**：`use()` 是插件注册的
+  的挂点是 [`AiaoRx.use()`](../../../packages/rx/src/AiaoRx.ts)，**唯一一处**：`use()` 是插件注册的
   唯一入口，按「先校验后提交」执行——拿「现有索引 + 本实例」的图过一遍，不通过就当这次 `use()`
   没发生过。必须在注册处拒绝，不能推到生命周期阶段：宿主没有摘除插件的 API，一个成环或造成歧义的
   实例一旦进了 `#plugin_map` 就会永久毒化之后每一次 `init()`，调用方拿到异常也无处补救。
@@ -456,12 +456,12 @@ async install(scope: LifecycleScope) {
 | `packages/rx/src/rx-plugin.ts`                                       | A     | `inject` 与 `AiaoRxPluginDependency`                                        |
 | `packages/rx/src/plugin/dependency-scheduler.ts`                     | A / B | A 落调度骨架、纪元比较与装卸；B 加 `active` 边界唤醒与逆拓扑释放            |
 | `packages/rx/src/plugin/dependency-graph.ts`                         | B     | 纯函数图算法：唯一提供方解析、拓扑序、环检测                                |
-| `packages/rx/src/RxDBError.ts`                                       | B     | `AiaoRxPluginDependencyCycleError` / `AiaoRxPluginAmbiguousDependencyError` |
+| `packages/rx/src/AiaoRxError.ts`                                     | B     | `AiaoRxPluginDependencyCycleError` / `AiaoRxPluginAmbiguousDependencyError` |
 | `packages/rx/src/rx.plugin-lifecycle.ts`                             | B     | `destroyPlugin` 改逆拓扑序                                                  |
-| `packages/rx/src/RxDB.ts`                                            | A / B | A 接入调度器、收窄 `#await_plugin_installs`；B 加名字索引                   |
+| `packages/rx/src/AiaoRx.ts`                                          | A / B | A 接入调度器、收窄 `#await_plugin_installs`；B 加名字索引                   |
 | `packages/rx/src/__tests__/contracts/plugin-inject-contract.spec.ts` | A / B | `inject` 取值的编译期约束                                                   |
 | `packages/rx/src/plugin/__tests__/dependency-scheduler.spec.ts`      | A / B | 假宿主单测：AC#6 引用身份、强制测试 5 的单趟 reconcile                      |
-| `packages/rx/src/__tests__/RxDB.plugin-inject.spec.ts`               | A / B | 运行时集成：AC#1～5、7～11 与四条强制并发测试                               |
+| `packages/rx/src/__tests__/AiaoRx.plugin-inject.spec.ts`             | A / B | 运行时集成：AC#1～5、7～11 与四条强制并发测试                               |
 | `packages/rx-plugin-search/src/plugin.ts`                            | A / B | A 声明 `inject` 并删自建等待路径；B 改用宿主名字索引                        |
 | `requirements/api-baseline/rx.json`                                  | 横切  | 新增导出类型，基线同步                                                      |
 | `website/docs/plugins/`                                              | 横切  | `inject` 的语义与迁移指引                                                   |

@@ -10,22 +10,22 @@ tags: [bom, analysis]
 dependsOn: [BOM-US-001]
 capabilities:
   [
-    rxdb:US-507,
-    rxdb:US-508,
-    rxdb:US-509,
-    rxdb:US-510,
-    rxdb:US-511,
-    rxdb:US-512,
-    rxdb:US-513,
-    rxdb:US-514,
-    rxdb:US-515,
-    rxdb:US-516,
-    rxdb:US-517,
-    rxdb:US-518,
-    rxdb:US-519,
-    rxdb:US-520,
-    rxdb:US-524,
-    rxdb:US-525
+    rx:US-507,
+    rx:US-508,
+    rx:US-509,
+    rx:US-510,
+    rx:US-511,
+    rx:US-512,
+    rx:US-513,
+    rx:US-514,
+    rx:US-515,
+    rx:US-516,
+    rx:US-517,
+    rx:US-518,
+    rx:US-519,
+    rx:US-520,
+    rx:US-524,
+    rx:US-525
   ]
 ---
 

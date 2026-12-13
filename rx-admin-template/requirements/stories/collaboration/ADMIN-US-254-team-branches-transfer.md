@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, branch, team, transfer, presence, collaboration]
 dependsOn: [ADMIN-US-215, ADMIN-US-232, ADMIN-US-233, ADMIN-US-241, ADMIN-US-242, ADMIN-US-253, ADMIN-US-272]
-capabilities: [rxdb:US-314, rxdb:US-319]
+capabilities: [rx:US-314, rx:US-319]
 ---
 
 # 用户故事：团队分支：看见同事在改什么，并能移交

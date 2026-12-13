@@ -200,8 +200,8 @@ async function checkCapabilities(stories, workspaceRoot, errors) {
     if (id) known.add(id);
   }
   for (const { story, id } of references) {
-    if (!/^rxdb:US-\d+$/.test(id) || !known.has(id.slice(5)))
-      errors.push(`${story.rel}: capabilities ${id} 必须引用存在的 rxdb:US-XXX 平台故事`);
+    if (!/^rx:US-\d+$/.test(id) || !known.has(id.slice(3)))
+      errors.push(`${story.rel}: capabilities ${id} 必须引用存在的 rx:US-XXX 平台故事`);
   }
 }
 

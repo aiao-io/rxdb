@@ -8,7 +8,7 @@ created: 2026-12-11
 updated: 2026-12-12
 tags: [admin, orders, server-first, offline, sync, permission, collaboration]
 dependsOn: [ADMIN-US-281, ADMIN-US-234, ADMIN-US-242]
-capabilities: [rxdb:US-029, rxdb:US-033, rxdb:US-035, rxdb:US-039, rxdb:US-224, rxdb:US-234]
+capabilities: [rx:US-029, rx:US-033, rx:US-035, rx:US-039, rx:US-224, rx:US-234]
 ---
 
 # 用户故事：订单服务端优先

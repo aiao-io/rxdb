@@ -8,7 +8,7 @@ created: 2026-11-28
 updated: 2026-11-30
 tags: [admin, permission, supabase, rx-model, collaboration]
 dependsOn: [ADMIN-US-203, ADMIN-US-221, ADMIN-US-222]
-capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
+capabilities: [rx:US-029, rx:US-039, rx:US-238]
 ---
 
 # 用户故事：团队库接入标准 Supabase 适配器
@@ -89,7 +89,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - `rx-admin-template/packages/collaboration/src/client/{mount,workspace-view,history-view}.ts` — 界面判定改读 `controller.permits()`
 - `rx-admin-template/apps/{react,angular,vue}/src/app/rx/team-database.ts` — 三端工厂改用 `teamDatabaseOptions()`；编辑界面（`pages/team-editor.*`）不改，`EntityList` 随团队库的快照显隐
 - `rx-admin-template/packages/collaboration/scripts/e2e-own-stack.sh`、`project.json` 的 `e2e` — 一次性栈
-- 平台：`packages/rx/src/entity/clone-entity-classes.ts`（`access` / `permissions` 选项）、`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`（`branchExists()`）
+- 平台：`packages/rx/src/entity/clone-entity-classes.ts`（`access` / `permissions` 选项）、`packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts`（`branchExists()`）
 
 ## References
 

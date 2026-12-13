@@ -73,8 +73,8 @@ apps/<app>/
 
 ```yaml
 capabilities:
-  - rxdb:US-203
-  - rxdb:US-218
+  - rx:US-203
+  - rx:US-218
 ```
 
 应用故事自己的 `dependsOn` 只表示应用内部前置，不复制根 story 的正文、状态或验收表。

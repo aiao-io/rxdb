@@ -38,19 +38,19 @@
         "kind": "type"
       },
       {
-        "name": "provideRxDB",
+        "name": "provideAiaoRx",
         "kind": "value"
       },
       {
-        "name": "RxDBEntityChangeDirective",
+        "name": "AiaoRxEntityChangeDirective",
         "kind": "both"
       },
       {
-        "name": "RxDBResource",
+        "name": "AiaoRxResource",
         "kind": "type"
       },
       {
-        "name": "RxDBSource",
+        "name": "AiaoRxSource",
         "kind": "type"
       },
       {
@@ -118,11 +118,11 @@
         "kind": "value"
       },
       {
-        "name": "useRxDB",
+        "name": "useAiaoRx",
         "kind": "value"
       },
       {
-        "name": "useRxDBOptional",
+        "name": "useAiaoRxOptional",
         "kind": "value"
       },
       {

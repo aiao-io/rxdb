@@ -8,7 +8,7 @@ created: 2026-11-30
 updated: 2026-12-01
 tags: [admin, space, lifecycle, archive, security, collaboration]
 dependsOn: [ADMIN-US-224, ADMIN-US-233, ADMIN-US-242, ADMIN-US-243, ADMIN-US-244]
-capabilities: [rxdb:US-029, rxdb:US-039]
+capabilities: [rx:US-029, rx:US-039]
 ---
 
 # 用户故事：空间改名、归档与恢复

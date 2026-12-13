@@ -25,7 +25,7 @@ export class PGliteRepositoryBase<T extends EntityType> extends RepositoryBase<T
 
   /**
    * 通过行 ID 列表查询实体
-   * 用于 handle_rxdb_change 中根据 NOTIFY 事件的 rowIds 查询实体
+   * 用于 handle_rx_change 中根据 NOTIFY 事件的 rowIds 查询实体
    *
    * @param rowIds - 行 ID 数组（string | number）
    * @returns 实体数组

@@ -66,11 +66,11 @@
         "kind": "value"
       },
       {
-        "name": "assertRxDBBackupCompatible",
+        "name": "assertAiaoRxBackupCompatible",
         "kind": "value"
       },
       {
-        "name": "assertRxDBRestoreIdentity",
+        "name": "assertAiaoRxRestoreIdentity",
         "kind": "value"
       },
       {
@@ -82,7 +82,7 @@
         "kind": "value"
       },
       {
-        "name": "assertSupportedRxDBSystemVersions",
+        "name": "assertSupportedAiaoRxSystemVersions",
         "kind": "value"
       },
       {
@@ -294,7 +294,7 @@
         "kind": "value"
       },
       {
-        "name": "computeRxDBSchemaFingerprint",
+        "name": "computeAiaoRxSchemaFingerprint",
         "kind": "value"
       },
       {
@@ -342,7 +342,7 @@
         "kind": "type"
       },
       {
-        "name": "countRxDBChangeRecords",
+        "name": "countAiaoRxChangeRecords",
         "kind": "value"
       },
       {
@@ -382,15 +382,15 @@
         "kind": "value"
       },
       {
-        "name": "decodeRxDBChangeEntityId",
+        "name": "decodeAiaoRxChangeEntityId",
         "kind": "value"
       },
       {
-        "name": "decodeRxDBChangePatch",
+        "name": "decodeAiaoRxChangePatch",
         "kind": "value"
       },
       {
-        "name": "decodeRxDBEntityIdentity",
+        "name": "decodeAiaoRxEntityIdentity",
         "kind": "value"
       },
       {
@@ -418,15 +418,15 @@
         "kind": "type"
       },
       {
-        "name": "encodeRxDBChangeEntityId",
+        "name": "encodeAiaoRxChangeEntityId",
         "kind": "value"
       },
       {
-        "name": "encodeRxDBChangePatch",
+        "name": "encodeAiaoRxChangePatch",
         "kind": "value"
       },
       {
-        "name": "encodeRxDBEntityIdentity",
+        "name": "encodeAiaoRxEntityIdentity",
         "kind": "value"
       },
       {
@@ -998,35 +998,35 @@
         "kind": "value"
       },
       {
-        "name": "getRxDBBackupAuthDomain",
+        "name": "getAiaoRxBackupAuthDomain",
         "kind": "value"
       },
       {
-        "name": "getRxDBBackupConstraintFingerprint",
+        "name": "getAiaoRxBackupConstraintFingerprint",
         "kind": "value"
       },
       {
-        "name": "getRxDBBackupSchemaFingerprint",
+        "name": "getAiaoRxBackupSchemaFingerprint",
         "kind": "value"
       },
       {
-        "name": "getRxDBChangeEntityIdQueryValues",
+        "name": "getAiaoRxChangeEntityIdQueryValues",
         "kind": "value"
       },
       {
-        "name": "getRxDBChangeKey",
+        "name": "getAiaoRxChangeKey",
         "kind": "value"
       },
       {
-        "name": "getRxDBEntityIdentityKey",
+        "name": "getAiaoRxEntityIdentityKey",
         "kind": "value"
       },
       {
-        "name": "getRxDBIdentityDatabaseName",
+        "name": "getAiaoRxIdentityDatabaseName",
         "kind": "value"
       },
       {
-        "name": "getRxDBSystemVersionState",
+        "name": "getAiaoRxSystemVersionState",
         "kind": "value"
       },
       {
@@ -1062,7 +1062,7 @@
         "kind": "value"
       },
       {
-        "name": "hasRxDBBackupWebLocks",
+        "name": "hasAiaoRxBackupWebLocks",
         "kind": "value"
       },
       {
@@ -1138,19 +1138,19 @@
         "kind": "type"
       },
       {
-        "name": "IRxDBAdapter",
+        "name": "IAiaoRxAdapter",
         "kind": "type"
       },
       {
-        "name": "IRxDBAdapterOptions",
+        "name": "IAiaoRxAdapterOptions",
         "kind": "type"
       },
       {
-        "name": "IRxDBChange",
+        "name": "IAiaoRxChange",
         "kind": "type"
       },
       {
-        "name": "IRxDBPlugin",
+        "name": "IAiaoRxPlugin",
         "kind": "type"
       },
       {
@@ -1170,7 +1170,7 @@
         "kind": "value"
       },
       {
-        "name": "isCurrentRxDBSystemVersion",
+        "name": "isCurrentAiaoRxSystemVersion",
         "kind": "value"
       },
       {
@@ -1226,11 +1226,11 @@
         "kind": "value"
       },
       {
-        "name": "isRxDBBackupError",
+        "name": "isAiaoRxBackupError",
         "kind": "value"
       },
       {
-        "name": "isRxDBEntity",
+        "name": "isAiaoRxEntity",
         "kind": "value"
       },
       {
@@ -1314,15 +1314,15 @@
         "kind": "type"
       },
       {
-        "name": "LocalRxDBAdapter",
+        "name": "LocalAiaoRxAdapter",
         "kind": "type"
       },
       {
-        "name": "LocalRxDBBranchRepository",
+        "name": "LocalAiaoRxBranchRepository",
         "kind": "type"
       },
       {
-        "name": "LocalRxDBChangeRepository",
+        "name": "LocalAiaoRxChangeRepository",
         "kind": "type"
       },
       {
@@ -1334,7 +1334,7 @@
         "kind": "value"
       },
       {
-        "name": "MalformedRxDBCapabilityWatermarkError",
+        "name": "MalformedAiaoRxCapabilityWatermarkError",
         "kind": "both"
       },
       {
@@ -1510,15 +1510,15 @@
         "kind": "value"
       },
       {
-        "name": "parseRxDBBackupManifest",
+        "name": "parseAiaoRxBackupManifest",
         "kind": "value"
       },
       {
-        "name": "parseRxDBChangeKey",
+        "name": "parseAiaoRxChangeKey",
         "kind": "value"
       },
       {
-        "name": "parseRxDBEntityIdentityKey",
+        "name": "parseAiaoRxEntityIdentityKey",
         "kind": "value"
       },
       {
@@ -1830,15 +1830,15 @@
         "kind": "type"
       },
       {
-        "name": "RemoteRxDBAdapter",
+        "name": "RemoteAiaoRxAdapter",
         "kind": "type"
       },
       {
-        "name": "RemoteRxDBBranchRepository",
+        "name": "RemoteAiaoRxBranchRepository",
         "kind": "type"
       },
       {
-        "name": "RemoteRxDBChangeRepository",
+        "name": "RemoteAiaoRxChangeRepository",
         "kind": "type"
       },
       {
@@ -1970,7 +1970,7 @@
         "kind": "type"
       },
       {
-        "name": "runRxDBBackupWhenQueued",
+        "name": "runAiaoRxBackupWhenQueued",
         "kind": "value"
       },
       {
@@ -2034,451 +2034,451 @@
         "kind": "value"
       },
       {
-        "name": "RxDB",
+        "name": "AiaoRx",
         "kind": "both"
       },
       {
-        "name": "RxDBAccessOptions",
+        "name": "AiaoRxAccessOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterBase",
+        "name": "AiaoRxAdapterBase",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterLocalBase",
+        "name": "AiaoRxAdapterLocalBase",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapterName",
+        "name": "AiaoRxAdapterName",
         "kind": "type"
       },
       {
-        "name": "RxDBAdapterRemoteBase",
+        "name": "AiaoRxAdapterRemoteBase",
         "kind": "both"
       },
       {
-        "name": "RxDBAdapters",
+        "name": "AiaoRxAdapters",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupArchiveItem",
+        "name": "AiaoRxBackupArchiveItem",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupArchiveReader",
+        "name": "AiaoRxBackupArchiveReader",
         "kind": "both"
       },
       {
-        "name": "RxDBBackupArchiveWriter",
+        "name": "AiaoRxBackupArchiveWriter",
         "kind": "both"
       },
       {
-        "name": "RxDBBackupCompatibility",
+        "name": "AiaoRxBackupCompatibility",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupEntryHeader",
+        "name": "AiaoRxBackupEntryHeader",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupError",
+        "name": "AiaoRxBackupError",
         "kind": "both"
       },
       {
-        "name": "RxDBBackupErrorCode",
+        "name": "AiaoRxBackupErrorCode",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupErrorDetails",
+        "name": "AiaoRxBackupErrorDetails",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupHeldLock",
+        "name": "AiaoRxBackupHeldLock",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupManifest",
+        "name": "AiaoRxBackupManifest",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupOptions",
+        "name": "AiaoRxBackupOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupQueueOptions",
+        "name": "AiaoRxBackupQueueOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupResult",
+        "name": "AiaoRxBackupResult",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupScope",
+        "name": "AiaoRxBackupScope",
         "kind": "type"
       },
       {
-        "name": "RxDBBackupTrailer",
+        "name": "AiaoRxBackupTrailer",
         "kind": "type"
       },
       {
-        "name": "RxDBBranch",
+        "name": "AiaoRxBranch",
         "kind": "both"
       },
       {
-        "name": "RxDBBranchCreationContext",
+        "name": "AiaoRxBranchCreationContext",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchInitData",
+        "name": "AiaoRxBranchInitData",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchOrderByField",
+        "name": "AiaoRxBranchOrderByField",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchRemovalContext",
+        "name": "AiaoRxBranchRemovalContext",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchRuleGroup",
+        "name": "AiaoRxBranchRuleGroup",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchStaticTypes",
+        "name": "AiaoRxBranchStaticTypes",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchSwitchContext",
+        "name": "AiaoRxBranchSwitchContext",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchSwitchFailureContext",
+        "name": "AiaoRxBranchSwitchFailureContext",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchSwitchPreconditions",
+        "name": "AiaoRxBranchSwitchPreconditions",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchSwitchTakeover",
+        "name": "AiaoRxBranchSwitchTakeover",
         "kind": "type"
       },
       {
-        "name": "RxDBBranchSwitchTakeoverContext",
+        "name": "AiaoRxBranchSwitchTakeoverContext",
         "kind": "type"
       },
       {
-        "name": "RxDBCapabilityClaim",
+        "name": "AiaoRxCapabilityClaim",
         "kind": "type"
       },
       {
-        "name": "RxDBCapabilityVersionKind",
+        "name": "AiaoRxCapabilityVersionKind",
         "kind": "type"
       },
       {
-        "name": "RxDBChange",
+        "name": "AiaoRxChange",
         "kind": "both"
       },
       {
-        "name": "RxDBChangeCounter",
+        "name": "AiaoRxChangeCounter",
         "kind": "type"
       },
       {
-        "name": "RxDBChangeEntityMetadataResolver",
+        "name": "AiaoRxChangeEntityMetadataResolver",
         "kind": "type"
       },
       {
-        "name": "RxDBChangeInitData",
+        "name": "AiaoRxChangeInitData",
         "kind": "type"
       },
       {
-        "name": "RxDBChangeOrderByField",
+        "name": "AiaoRxChangeOrderByField",
         "kind": "type"
       },
       {
-        "name": "RxDBChangeRuleGroup",
+        "name": "AiaoRxChangeRuleGroup",
         "kind": "type"
       },
       {
-        "name": "RxDBChangeStaticTypes",
+        "name": "AiaoRxChangeStaticTypes",
         "kind": "type"
       },
       {
-        "name": "RxDBChangeWhere",
+        "name": "AiaoRxChangeWhere",
         "kind": "type"
       },
       {
-        "name": "RxDBCheckViolationError",
+        "name": "AiaoRxCheckViolationError",
         "kind": "both"
       },
       {
-        "name": "RxDBConfig",
+        "name": "AiaoRxConfig",
         "kind": "type"
       },
       {
-        "name": "RxDBConstraintDriftError",
+        "name": "AiaoRxConstraintDriftError",
         "kind": "both"
       },
       {
-        "name": "RxDBContext",
+        "name": "AiaoRxContext",
         "kind": "type"
       },
       {
-        "name": "RxDBDependencyFailedError",
+        "name": "AiaoRxDependencyFailedError",
         "kind": "both"
       },
       {
-        "name": "RxDBEntityEvent",
+        "name": "AiaoRxEntityEvent",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityEventMap",
+        "name": "AiaoRxEntityEventMap",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityId",
+        "name": "AiaoRxEntityId",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityLocalCreatedEventData",
+        "name": "AiaoRxEntityLocalCreatedEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityLocalEventData",
+        "name": "AiaoRxEntityLocalEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityLocalNewEventData",
+        "name": "AiaoRxEntityLocalNewEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityLocalRemovedEventData",
+        "name": "AiaoRxEntityLocalRemovedEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityLocalUpdatedEventData",
+        "name": "AiaoRxEntityLocalUpdatedEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityRemoteCreatedEventData",
+        "name": "AiaoRxEntityRemoteCreatedEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityRemoteEventData",
+        "name": "AiaoRxEntityRemoteEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityRemoteRemovedEventData",
+        "name": "AiaoRxEntityRemoteRemovedEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBEntityRemoteUpdatedEventData",
+        "name": "AiaoRxEntityRemoteUpdatedEventData",
         "kind": "type"
       },
       {
-        "name": "RxDBError",
+        "name": "AiaoRxError",
         "kind": "both"
       },
       {
-        "name": "RxDBEvent",
+        "name": "AiaoRxEvent",
         "kind": "type"
       },
       {
-        "name": "RxDBEventMap",
+        "name": "AiaoRxEventMap",
         "kind": "type"
       },
       {
-        "name": "RxDBExclusionViolationError",
+        "name": "AiaoRxExclusionViolationError",
         "kind": "both"
       },
       {
-        "name": "RxDBGrant",
+        "name": "AiaoRxGrant",
         "kind": "type"
       },
       {
-        "name": "RxDBGrants",
+        "name": "AiaoRxGrants",
         "kind": "both"
       },
       {
-        "name": "RxDBGrantSnapshot",
+        "name": "AiaoRxGrantSnapshot",
         "kind": "both"
       },
       {
-        "name": "RxDBGrantSource",
+        "name": "AiaoRxGrantSource",
         "kind": "type"
       },
       {
-        "name": "RxDBGrantState",
+        "name": "AiaoRxGrantState",
         "kind": "both"
       },
       {
-        "name": "RxDBGrantStatus",
+        "name": "AiaoRxGrantStatus",
         "kind": "type"
       },
       {
-        "name": "RxDBIdentity",
+        "name": "AiaoRxIdentity",
         "kind": "type"
       },
       {
-        "name": "RxDBIdentityMismatchError",
+        "name": "AiaoRxIdentityMismatchError",
         "kind": "both"
       },
       {
-        "name": "RxDBLocalAdapterCapabilityError",
+        "name": "AiaoRxLocalAdapterCapabilityError",
         "kind": "both"
       },
       {
-        "name": "RxDBMigration",
+        "name": "AiaoRxMigration",
         "kind": "both"
       },
       {
-        "name": "RxDBMigrationClaimConflictError",
+        "name": "AiaoRxMigrationClaimConflictError",
         "kind": "both"
       },
       {
-        "name": "RxDBMigrationInitData",
+        "name": "AiaoRxMigrationInitData",
         "kind": "type"
       },
       {
-        "name": "RxDBMigrationOrderByField",
+        "name": "AiaoRxMigrationOrderByField",
         "kind": "type"
       },
       {
-        "name": "RxDBMigrationRuleGroup",
+        "name": "AiaoRxMigrationRuleGroup",
         "kind": "type"
       },
       {
-        "name": "RxDBMigrationStaticTypes",
+        "name": "AiaoRxMigrationStaticTypes",
         "kind": "type"
       },
       {
-        "name": "RxDBMissingPluginError",
+        "name": "AiaoRxMissingPluginError",
         "kind": "both"
       },
       {
-        "name": "RxDBMissingPrimaryAdapterError",
+        "name": "AiaoRxMissingPrimaryAdapterError",
         "kind": "both"
       },
       {
-        "name": "RxDBMixedPrimaryAdapterError",
+        "name": "AiaoRxMixedPrimaryAdapterError",
         "kind": "both"
       },
       {
-        "name": "RxDBMixedVersionedCacheTransactionError",
+        "name": "AiaoRxMixedVersionedCacheTransactionError",
         "kind": "both"
       },
       {
-        "name": "RxDBMutationsMap",
+        "name": "AiaoRxMutationsMap",
         "kind": "type"
       },
       {
-        "name": "RxDBOptions",
+        "name": "AiaoRxOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBPartialSyncError",
+        "name": "AiaoRxPartialSyncError",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginAmbiguousDependencyError",
+        "name": "AiaoRxPluginAmbiguousDependencyError",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginBase",
+        "name": "AiaoRxPluginBase",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginDependency",
+        "name": "AiaoRxPluginDependency",
         "kind": "type"
       },
       {
-        "name": "RxDBPluginDependencyCycleError",
+        "name": "AiaoRxPluginDependencyCycleError",
         "kind": "both"
       },
       {
-        "name": "RxDBQueryCacheCapabilityError",
+        "name": "AiaoRxQueryCacheCapabilityError",
         "kind": "both"
       },
       {
-        "name": "RxDBReadOnlyError",
+        "name": "AiaoRxReadOnlyError",
         "kind": "both"
       },
       {
-        "name": "RxDBRepositories",
+        "name": "AiaoRxRepositories",
         "kind": "type"
       },
       {
-        "name": "RxDBRepositoryName",
+        "name": "AiaoRxRepositoryName",
         "kind": "type"
       },
       {
-        "name": "RxDBRestoreOptions",
+        "name": "AiaoRxRestoreOptions",
         "kind": "type"
       },
       {
-        "name": "RxDBRestoreResult",
+        "name": "AiaoRxRestoreResult",
         "kind": "type"
       },
       {
-        "name": "RxDBScalar",
+        "name": "AiaoRxScalar",
         "kind": "type"
       },
       {
-        "name": "RxDBSync",
+        "name": "AiaoRxSync",
         "kind": "both"
       },
       {
-        "name": "RxDBSyncInitData",
+        "name": "AiaoRxSyncInitData",
         "kind": "type"
       },
       {
-        "name": "RxDBSyncOrderByField",
+        "name": "AiaoRxSyncOrderByField",
         "kind": "type"
       },
       {
-        "name": "RxDBSyncOverrideError",
+        "name": "AiaoRxSyncOverrideError",
         "kind": "both"
       },
       {
-        "name": "RxDBSyncOverrideErrorReason",
+        "name": "AiaoRxSyncOverrideErrorReason",
         "kind": "type"
       },
       {
-        "name": "RxDBSyncRuleGroup",
+        "name": "AiaoRxSyncRuleGroup",
         "kind": "type"
       },
       {
-        "name": "RxDBSyncStaticTypes",
+        "name": "AiaoRxSyncStaticTypes",
         "kind": "type"
       },
       {
-        "name": "RxDBSystemActivationContext",
+        "name": "AiaoRxSystemActivationContext",
         "kind": "type"
       },
       {
-        "name": "RxDBSystemBootstrapContext",
+        "name": "AiaoRxSystemBootstrapContext",
         "kind": "type"
       },
       {
-        "name": "RxDBSystemContribution",
+        "name": "AiaoRxSystemContribution",
         "kind": "type"
       },
       {
-        "name": "RxDBSystemMigrationLockError",
+        "name": "AiaoRxSystemMigrationLockError",
         "kind": "both"
       },
       {
-        "name": "RxDBSystemVersionKind",
+        "name": "AiaoRxSystemVersionKind",
         "kind": "type"
       },
       {
-        "name": "RxDBSystemVersionState",
+        "name": "AiaoRxSystemVersionState",
         "kind": "type"
       },
       {
-        "name": "RxDBUniqueViolationError",
+        "name": "AiaoRxUniqueViolationError",
         "kind": "both"
       },
       {
@@ -2842,7 +2842,7 @@
         "kind": "type"
       },
       {
-        "name": "tryAcquireRxDBBackupLock",
+        "name": "tryAcquireAiaoRxBackupLock",
         "kind": "value"
       },
       {
@@ -2854,7 +2854,7 @@
         "kind": "value"
       },
       {
-        "name": "UnclaimedRxDBCapabilityError",
+        "name": "UnclaimedAiaoRxCapabilityError",
         "kind": "both"
       },
       {
@@ -2866,15 +2866,15 @@
         "kind": "value"
       },
       {
-        "name": "UnsupportedRxDBChangeVersionError",
+        "name": "UnsupportedAiaoRxChangeVersionError",
         "kind": "both"
       },
       {
-        "name": "UnsupportedRxDBEntityIdentityVersionError",
+        "name": "UnsupportedAiaoRxEntityIdentityVersionError",
         "kind": "both"
       },
       {
-        "name": "UnsupportedRxDBSystemVersionError",
+        "name": "UnsupportedAiaoRxSystemVersionError",
         "kind": "both"
       },
       {

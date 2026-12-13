@@ -34,7 +34,7 @@
   },
   "nodeGypRebuild": false,
   "npmRebuild": false,
-  "productName": "DevRxDBElectron",
+  "productName": "DevAiaoRxElectron",
   "win": {
     "icon": "../../dist/apps/dev-rx-electron/browser/icons/favicon.ico",
     "target": ["dir"]

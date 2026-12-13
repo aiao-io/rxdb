@@ -34,7 +34,7 @@ INVEST 检查清单:
 ## 现状
 
 1. **授权快照不要求日志同步。** [`AiaoRxGrants`](../../../packages/rx/src/grants/grants.ts) 的远端来源是实例配置的 `sync.remote.adapter`，只要它实现 `callerGrants()`；连接时由 `refreshOnConnect()` 读一次。身份核对只要 `callerIdentity()`，后者不发 RPC。
-2. **连接却总按日志同步的需要来。** [`AiaoRxAdapterSupabase.connect()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 先做 RLS 自检，再建实时频道：
+2. **连接却总按日志同步的需要来。** [`AiaoRxAdapterSupabase.connect()`](../../../packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts) 先做 RLS 自检，再建实时频道：
    - 自检的默认表固定含两张日志表（[`resolveRlsCheckTables()`](../../../packages/rx-adapter-supabase/src/supabase.rls.ts)）：
 
      ```ts
@@ -97,7 +97,7 @@ INVEST 检查清单:
 ## 实现文件
 
 - `packages/rx-adapter-supabase/src/supabase.helpers.ts` — `supabaseSyncedEntities()`：经远端同步的实体，连接、频道、自检与同步方法共用这一份判定
-- `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — 没有同步实体时不订阅、不问分区；日志方法前置 `#assertSyncsEntities()`；`branchExists()` 答 `false`
+- `packages/rx-adapter-supabase/src/AiaoRxAdapterSupabase.ts` — 没有同步实体时不订阅、不问分区；日志方法前置 `#assertSyncsEntities()`；`branchExists()` 答 `false`
 - `packages/rx-adapter-supabase/src/supabase.rls.ts` — 默认自检表只取同步实体，没有时为空、不调自检 RPC
 - `docker/sql/production/rx-identity-grants-only.sql` — 最小安装集
 - `docker/supabase-ci-up.sh` — `SUPABASE_CI_INIT=none`

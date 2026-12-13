@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-11
 tags: [admin, sync, my-changes, shell, a11y, collaboration]
 dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-239]
-capabilities: [rxdb:US-306, rxdb:US-320, rxdb:US-319]
+capabilities: [rx:US-306, rx:US-320, rx:US-319]
 ---
 
 # 用户故事：我的修改：未推送的记录、待拉取的版本与需要处理

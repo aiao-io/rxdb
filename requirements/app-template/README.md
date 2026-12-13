@@ -5,7 +5,7 @@
 ## 与根 requirements 的关系
 
 - 根 `requirements/` 维护平台与可复用领域能力（`US-XXX`）；应用的产品需求（界面、部署、账号、本机能力）在应用或产品根目录统一管理，编号独立（`<APP>-US-XXX`），不混入平台统计。
-- 应用故事引用平台能力，写在 frontmatter `capabilities` 里，形如 `rxdb:US-203`；应用内部前置继续写 `dependsOn`。底层能力 Done 不代表应用已接线或验收。
+- 应用故事引用平台能力，写在 frontmatter `capabilities` 里，形如 `rx:US-203`；应用内部前置继续写 `dependsOn`。底层能力 Done 不代表应用已接线或验收。
 
 ## 项目文件在哪里
 

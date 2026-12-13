@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-06
 tags: [admin, branch, offline, local-first, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-229, ADMIN-US-230, ADMIN-US-237, ADMIN-US-249]
-capabilities: [rxdb:US-306]
+capabilities: [rx:US-306]
 ---
 
 # 用户故事：离线开工

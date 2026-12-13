@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-01
 tags: [admin, worktree, branch, working-tree, multi-tab, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-235, ADMIN-US-242, ADMIN-US-249, ADMIN-US-250, ADMIN-US-253, ADMIN-US-256]
-capabilities: [rxdb:US-314, rxdb:US-319]
+capabilities: [rx:US-314, rx:US-319]
 ---
 
 # 用户故事：工作树：为另一条分支开独立编辑位并集中管理

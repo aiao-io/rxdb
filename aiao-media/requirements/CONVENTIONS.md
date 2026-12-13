@@ -4,7 +4,7 @@
 这里是唯一真相源，各子目录 README 与模板只做指引，不重复定义。
 
 本项目的编号 `MEDIA-US-XXX` 属于 Aiao Media，独立于仓库根平台需求的 `US-XXX`。
-平台能力引用使用 `rxdb:US-203` 等标识，写在故事的 `capabilities` 中；应用内部前置继续写在 `dependsOn`。底层 Done 不代表应用已接线或验收。
+平台能力引用使用 `rx:US-203` 等标识，写在故事的 `capabilities` 中；应用内部前置继续写在 `dependsOn`。底层 Done 不代表应用已接线或验收。
 
 ## 文档类型与编号段
 

@@ -31,7 +31,7 @@ Epic 使用 `Backlog` / `In Progress` / `Done`。Review 使用根规范的状态
 ## 工作流
 
 1. 从 [story.template.md](stories/story.template.md) 创建故事，填写 frontmatter、范围、连续编号的 AC 与实现入口。
-2. 应用内的硬依赖写 `dependsOn: [MODEL-US-101]`，平台能力写 `capabilities: [rxdb:US-301]`，没有依赖写空数组。平台故事的状态不能代替本应用的验收。
+2. 应用内的硬依赖写 `dependsOn: [MODEL-US-101]`，平台能力写 `capabilities: [rx:US-301]`，没有依赖写空数组。平台故事的状态不能代替本应用的验收。
 3. 改故事后同步 Epic、状态总览、路线图、能力矩阵和验收台账，并更新 `updated`。
 4. 运行应用结构门禁与相关代码验证。状态在实现 PR 里直接改，合并即生效。
 

@@ -21,7 +21,7 @@ dependsOn:
     ADMIN-US-259,
     ADMIN-US-265
   ]
-capabilities: [rxdb:US-035, rxdb:US-306]
+capabilities: [rx:US-035, rx:US-306]
 ---
 
 # 用户故事：个人空间：每个账号自带、推送即上云

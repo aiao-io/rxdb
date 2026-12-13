@@ -8,7 +8,7 @@ created: 2026-12-12
 updated: 2026-12-12
 tags: [admin, orders, server-first, branch, permission, collaboration]
 dependsOn: [ADMIN-US-284]
-capabilities: [rxdb:US-033, rxdb:US-234]
+capabilities: [rx:US-033, rx:US-234]
 ---
 
 # 用户故事：管理端订单管理

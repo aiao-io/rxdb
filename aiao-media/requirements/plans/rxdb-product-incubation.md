@@ -87,7 +87,7 @@ Web 的 `src/local-data` 仍是应用内部目录；需求检查位于 `requirem
 
 ### 4.2 跨层引用表达「能力依赖」，不复制故事
 
-应用 story 的 `dependsOn` 继续表示应用内部硬前置；另用 `capabilities` 引用底层需求。跨层引用采用 `rxdb:US-XXX` 这种带作用域的标识，解析到原有文件，不给平台故事改号。
+应用 story 的 `dependsOn` 继续表示应用内部硬前置；另用 `capabilities` 引用底层需求。跨层引用采用 `rx:US-XXX` 这种带作用域的标识，解析到原有文件，不给平台故事改号。
 
 以下是迁入后的字段示例，`integration` 表示应用集成情况，不能从底层 Done 自动填为通过：
 
@@ -100,11 +100,11 @@ status: In Progress
 epic: MEDIA-EPIC-004
 dependsOn: [MEDIA-US-201, MEDIA-US-301]
 capabilities:
-  - ref: rxdb:US-203
+  - ref: rx:US-203
     integration: pending
 ```
 
-这里 `rxdb:US-203` 是目标仓现有 Supabase adapter 故事。应用的账号绑定、产品 RLS、首次同步确认和双设备复制仍须在应用故事中验收。通用 storage 的 Done 同样不能代替原图保存、损坏备份拒绝等产品证据。
+这里 `rx:US-203` 是目标仓现有 Supabase adapter 故事。应用的账号绑定、产品 RLS、首次同步确认和双设备复制仍须在应用故事中验收。通用 storage 的 Done 同样不能代替原图保存、损坏备份拒绝等产品证据。
 
 **底层已交付、应用已接线、产品已验收分别有证据。** 应用 Done 必须满足应用自己的 AC；若下层缺能力，再独立创建或引用平台／领域故事，由应用记录依赖关系。
 

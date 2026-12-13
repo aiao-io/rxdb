@@ -40,12 +40,12 @@ INVEST 检查清单:
 **其一，graph 插件的撤销无处可写。**
 改造前 `destroy()` 是空的、`install()` 通过 `rx.repository()` 写进 `#repository_config_map`，
 而该 Map 只有 `.set` 与 `.get`、**没有任何删除路径**——不是插件作者忘写，是宿主没提供撤销入口。
-现在 [`repository()`](../../../packages/rx/src/RxDB.ts) 接受 `scope` 并按配置身份登记撤销，
+现在 [`repository()`](../../../packages/rx/src/AiaoRx.ts) 接受 `scope` 并按配置身份登记撤销，
 graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../../packages/rx-plugin-graph/src/plugin.ts#L22-L38)）。
 
 **其二，storage 插件的获取与释放寿命不同。**
 改造前 `Object.defineProperty(rx, 'storage', …)` 在**构造器**里、`Reflect.deleteProperty` 在
-`destroy()` 里。构造器只在 `use()` 时跑一次（插件实例被 [`#plugin_map`](../../../packages/rx/src/RxDB.ts) 缓存），
+`destroy()` 里。构造器只在 `use()` 时跑一次（插件实例被 [`#plugin_map`](../../../packages/rx/src/AiaoRx.ts) 缓存），
 `destroy()` 却每次 `#shutdown()` 都跑——
 **断连一次之后 `rx.storage` 就永久消失，重连不会恢复**。现在服务创建与属性定义都登记在
 `install(scope)` 的作用域里（[plugin.ts:44-64](../../../packages/rx-plugin-storage/src/plugin.ts#L44-L64)），
@@ -58,15 +58,15 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 
 **其三，workspace 的终态标志挡住了重连。** 改造前 `#destroyed` 是终态标志、从不复位，
 `readonly #indexedDBStore!: WorkspaceStore` 构造器之后**在类型上就无法重新赋值**。
-当前安装态由 [`AiaoRxPluginWorkspace.#indexedDBStore`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 随纪元维护，
-`destroy()` 只是 `#scope?.dispose()`、不再是终态（见 [`AiaoRxPluginWorkspace.destroy()`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)）。
+当前安装态由 [`AiaoRxPluginWorkspace.#indexedDBStore`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts) 随纪元维护，
+`destroy()` 只是 `#scope?.dispose()`、不再是终态（见 [`AiaoRxPluginWorkspace.destroy()`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)）。
 
 这三条的共同形状是同一个：**资源的获取点与释放点寿命不同**。它也是本故事的必要性来源——
 迁到 `install(scope)` 之后，获取与释放天然同寿命，上面三处泄漏一起消失。
 
 ### 不在本故事
 
-[`AiaoRx.#shutdown()`](../../../packages/rx/src/RxDB.ts) 那 8 处手工复位的收敛。本故事只创建并释放**连接纪元作用域**
+[`AiaoRx.#shutdown()`](../../../packages/rx/src/AiaoRx.ts) 那 8 处手工复位的收敛。本故事只创建并释放**连接纪元作用域**
 这一层容器（D3）。把 8 处复位迁进去归 `US-016`（无故事文件，见
 [epic-008 已移出承诺范围](../../epics/epic-008-lifecycle-scope.md)：复位不是资源释放，作用域原语碰不到）。
 
@@ -91,7 +91,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
   随实例一起回收，不是泄漏），没有归属故事
 - **注册期资源的释放**。`use()` 时挂上的实例属性**在物理上就不可撤销**：
   [`searchPlugin`](../../../packages/rx-plugin-search/src/plugin.ts) 工厂挂的 `rx.searchPlugin` 与
-  [`AiaoRxPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 里 `Object.defineProperty(rx, 'workspace', …)` 挂的 `rx.workspace`
+  [`AiaoRxPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts) 里 `Object.defineProperty(rx, 'workspace', …)` 挂的 `rx.workspace`
   都是 `configurable: false`。要覆盖它们需要先有 `unuse()`（`AiaoRx.destroy()` 是终态销毁，不撤销注册期属性）——本故事不提供，
   也**不宣称**注册期属性已纳入自动释放（D3）
 - **拆卸错误在 `AiaoRx` 边界的出口**：`#destroy_plugin()`（实现见 [rx.plugin-lifecycle.ts](../../../packages/rx/src/rx.plugin-lifecycle.ts) 的 `destroyPlugin()`）把插件拆卸异常 `console.error` 后吞掉，
@@ -103,33 +103,33 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 
 ## 验收标准
 
-| #   | 前置条件                                                             | 操作                                                                   | 预期结果                                                                                                                                                                                                                                     | 状态 |
-| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 已 `use()` 三个插件 A、B、C（按此顺序）并完成 `init()` + `connect()` | `disconnectAll()`                                                      | 三个激活作用域按 **C → B → A** 逆序、**串行**释放（不是 `Promise.all`）；每个插件的条目在其作用域内也逆序释放                                                                                                                                | ✅   |
-| 2   | 插件在 `install(scope)` 内登记了条目                                 | 断连后重新 `connect()`                                                 | 本次安装拿到的是**全新**激活作用域，且它挂在**全新**的连接纪元作用域下；上一轮的条目已释放且不会被二次释放；重复安装不产生双份注册                                                                                                           | ✅   |
-| 3   | `init()` 之后调用 `use()` 注册新插件                                 | 该插件立即安装                                                         | 它同样拿到独立激活作用域，并与既有插件一起参与下一次 `#shutdown()` 的逆序释放                                                                                                                                                                | ✅   |
-| 4   | 插件声明了 `lifecycle: 'scoped'` 且**也**实现了 `destroy()`          | 触发 `#shutdown()`                                                     | **只**释放作用域；`destroy()` **不被调用**——双版本插件在新宿主上只清理一次（D6）                                                                                                                                                             | ✅   |
-| 5   | 插件**未**声明 `lifecycle`（旧插件），实现了 `destroy()`             | 触发 `#shutdown()`                                                     | 先释放它那个（通常为空的）激活作用域，再调用 `destroy()`；**就该插件自身而言**（是否被调用、调用次数、入参、错误出口）与升级前一致——插件**之间**的顺序与并发是本故事有意改变的，见 AC#1 与下方脚注                                           | ✅   |
-| 6   | 第三方插件只实现了旧契约（`install()` 无参 + `destroy()`）           | 升级 `@aiao/rx` 后编译并运行                                           | **编译通过**（实现方少写形参、`destroy` 由必选变可选、`lifecycle` 为可选，三者都不破坏既有实现）；运行时 `destroy()` 仍被调用                                                                                                                | ✅   |
-| 7   | graph 插件已迁移                                                     | `init()` → `connect()` → `disconnectAll()`                             | `getRepositoryConfig('GraphRepository')` 在连接期间有值、拆卸后为 `undefined`——**既有泄漏被证伪**                                                                                                                                            | ✅   |
-| 8   | 同名 repository 已被后来者以不同 config 覆盖注册                     | 先注册者的作用域释放                                                   | 撤销按**配置对象身份**守卫：不是自己那份就不删，后来者的注册保持有效                                                                                                                                                                         | ✅   |
-| 9   | storage 插件已迁移                                                   | 连接 → 断连 → **重新连接**                                             | `rx.storage` 与 `config.entities` 中的 `StorageFileMeta` 在每一轮连接期都存在、每一轮断连后都消失——**构造期获取 / 拆卸期释放的寿命错配被修掉**；`#ownsStorage` / `#registeredEntity` 已从源码删除                                            | ✅   |
-| 10  | search 插件已迁移                                                    | 安装 → 拆卸                                                            | 全部实体事件监听器被解绑；`#entityEventListeners` 数组已从源码中删除；新增一处 `addEventListener` 而忘记登记的写法**不再可能**（没有第二处清单可以漏）                                                                                       | ✅   |
-| 11  | workspace 插件已迁移                                                 | 安装 → 拆卸                                                            | `#draft_subscriptions` 中全部订阅与 `#taskSubscription` 均已退订；改造前构造器里那段手写 `rollback()` 序列由作用域取代（见 [`AiaoRxPluginWorkspace` 构造器的 `@remarks`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)） | ✅   |
-| 11b | workspace / search 已迁移（D8：注册期身份属性**留在构造器**）        | 连接 → 断连 → 检查 `rx.workspace` / `rx.searchPlugin` → 重新连接       | 断连后属性**仍在**且仍指向同一个插件实例（`configurable: false` 不被尝试删除）；此时调用其业务方法抛「本纪元未安装」而**不是** `#destroyed` 的永久死亡；重连后同一实例恢复可用。`#destroyed` 已从源码删除                                    | ✅   |
-| 11c | workspace 已迁移（D9：`changes$` / `#task` 挂在实例上）              | `connect()` → 订阅 `workspace.changes$` → `disconnectAll()` → 重新连接 | 断连**不** `complete()` 这条流：订阅者既不收到 `complete` 也不收到 `error`，断连期间静默；重连后**同一个**订阅继续收到新纪元的事件；`changes$` 的引用身份跨纪元不变                                                                          | ✅   |
-| 12  | 插件在登记 A、B 之后 `install()` **同步 throw**                      | `connect()`                                                            | 已登记的 B、A 逆序释放；安装错误**原样**经 `#await_plugin_installs()` 传播给 `connect()`（与本故事前一致）                                                                                                                                   | ✅   |
-| 13  | 同上，但 `install()` 是 **async 且 reject**                          | `connect()`                                                            | 同 AC#12：已登记条目逆序释放，安装错误原样传播                                                                                                                                                                                               | ✅   |
-| 14  | 安装失败**且**回收期间某个 disposer 也抛错                           | `connect()`                                                            | 两个错误都被保留：`connect()` 收到的仍是**安装错误**（原因），清理错误不得覆盖它；清理错误按 D5 在 `AiaoRx` 边界 `console.error`                                                                                                             | ✅   |
-| 15  | 承接 AC#12～#14                                                      | 检查该插件状态                                                         | 失败插件的激活作用域已进入 `disposed` 且**不进入**已安装集合；下一次纪元（重连）使用**全新**作用域重试，不复用失败的那个                                                                                                                     | ✅   |
-| 16  | 已 `connect()` 且插件均已安装                                        | `disconnectAll()` 后再次 `connect()`                                   | `#shutdown()` 释放了连接纪元作用域；重连创建的是**全新**连接纪元作用域（不是在已 `disposed` 的作用域上 `child()`，那会抛 `LifecycleScopeDisposedError`）                                                                                     | ✅   |
-| 17  | 某插件的一个 disposer 抛错                                           | 触发 `#shutdown()`                                                     | 同插件内其余 disposer **照常跑完**（US-013 AC#7 的隔离语义）；其他插件的作用域不受影响；错误在 `AiaoRx` 边界的处置与本故事前一致（仍为 `console.error`，见 D5）                                                                              | ✅   |
-| 18  | `IAiaoRxPlugin` 的成员形状                                           | 跑 `packages/rx/src/__tests__/contracts/` 的类型契约测试               | 契约测试断言 `install` 接受 `LifecycleScope`、`destroy` 与 `lifecycle` 均为可选、`lifecycle` 只接受 `'scoped'` 字面量；**故意改坏签名时该测试失败**（见 D4）                                                                                 | ✅   |
-| 19  | 全部改动完成                                                         | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rx` 四项覆盖率 ≥ **90%**，四个插件包 ≥ **80%**；`api-surface.mjs --check` 通过。**注意**：`repository()` 与 `IAiaoRxPlugin` 的成员变更属公开 API 变更，只是不产生基线 diff（D4）                                      | ✅   |
-| 20  | 文档                                                                 | 检查插件作者文档与迁移说明                                             | 新契约写法、`lifecycle: 'scoped'` 的含义、`destroy()` 的废弃周期与双版本插件的写法已落到 `website/docs/plugins/` 与 `website/docs/migration/`；四个包 README 同步                                                                            | ✅   |
-| 21  | 插件**只**声明 `lifecycle: 'scoped'`，**不**实现 `destroy`           | 触发 `#shutdown()`                                                     | 不抛 `TypeError`：`#destroy_plugin()` 必须写成 `await plugin.destroy?.()`。拆卸路径对 `destroy` 必须带可选链保护，否则契约改成可选后，第一个纯作用域插件就在拆卸路径上崩                                                                     | ✅   |
-| 22  | `init()` 中 `schemaManager.init()` 抛错                              | 捕获后检查插件与作用域状态                                             | 连接纪元作用域已释放且置空、已安装插件已回滚——[`#install_plugin()`](../../../packages/rx/src/RxDB.ts) 在 `init()` 的 `try` **之外**，失败路径必须同时释放连接纪元作用域并重置插件调度记录，而不只是把 `#rxdb_initialized` 拨回 `false`       | ✅   |
-| 23  | 承接 AC#22                                                           | 修复问题后重新 `init()`                                                | 插件被**重新**安装到**全新**的连接纪元作用域下，不是叠在上一轮的半成品上；重复 `init()` 不产生双份注册                                                                                                                                       | ✅   |
+| #   | 前置条件                                                             | 操作                                                                   | 预期结果                                                                                                                                                                                                                                       | 状态 |
+| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 已 `use()` 三个插件 A、B、C（按此顺序）并完成 `init()` + `connect()` | `disconnectAll()`                                                      | 三个激活作用域按 **C → B → A** 逆序、**串行**释放（不是 `Promise.all`）；每个插件的条目在其作用域内也逆序释放                                                                                                                                  | ✅   |
+| 2   | 插件在 `install(scope)` 内登记了条目                                 | 断连后重新 `connect()`                                                 | 本次安装拿到的是**全新**激活作用域，且它挂在**全新**的连接纪元作用域下；上一轮的条目已释放且不会被二次释放；重复安装不产生双份注册                                                                                                             | ✅   |
+| 3   | `init()` 之后调用 `use()` 注册新插件                                 | 该插件立即安装                                                         | 它同样拿到独立激活作用域，并与既有插件一起参与下一次 `#shutdown()` 的逆序释放                                                                                                                                                                  | ✅   |
+| 4   | 插件声明了 `lifecycle: 'scoped'` 且**也**实现了 `destroy()`          | 触发 `#shutdown()`                                                     | **只**释放作用域；`destroy()` **不被调用**——双版本插件在新宿主上只清理一次（D6）                                                                                                                                                               | ✅   |
+| 5   | 插件**未**声明 `lifecycle`（旧插件），实现了 `destroy()`             | 触发 `#shutdown()`                                                     | 先释放它那个（通常为空的）激活作用域，再调用 `destroy()`；**就该插件自身而言**（是否被调用、调用次数、入参、错误出口）与升级前一致——插件**之间**的顺序与并发是本故事有意改变的，见 AC#1 与下方脚注                                             | ✅   |
+| 6   | 第三方插件只实现了旧契约（`install()` 无参 + `destroy()`）           | 升级 `@aiao/rx` 后编译并运行                                           | **编译通过**（实现方少写形参、`destroy` 由必选变可选、`lifecycle` 为可选，三者都不破坏既有实现）；运行时 `destroy()` 仍被调用                                                                                                                  | ✅   |
+| 7   | graph 插件已迁移                                                     | `init()` → `connect()` → `disconnectAll()`                             | `getRepositoryConfig('GraphRepository')` 在连接期间有值、拆卸后为 `undefined`——**既有泄漏被证伪**                                                                                                                                              | ✅   |
+| 8   | 同名 repository 已被后来者以不同 config 覆盖注册                     | 先注册者的作用域释放                                                   | 撤销按**配置对象身份**守卫：不是自己那份就不删，后来者的注册保持有效                                                                                                                                                                           | ✅   |
+| 9   | storage 插件已迁移                                                   | 连接 → 断连 → **重新连接**                                             | `rx.storage` 与 `config.entities` 中的 `StorageFileMeta` 在每一轮连接期都存在、每一轮断连后都消失——**构造期获取 / 拆卸期释放的寿命错配被修掉**；`#ownsStorage` / `#registeredEntity` 已从源码删除                                              | ✅   |
+| 10  | search 插件已迁移                                                    | 安装 → 拆卸                                                            | 全部实体事件监听器被解绑；`#entityEventListeners` 数组已从源码中删除；新增一处 `addEventListener` 而忘记登记的写法**不再可能**（没有第二处清单可以漏）                                                                                         | ✅   |
+| 11  | workspace 插件已迁移                                                 | 安装 → 拆卸                                                            | `#draft_subscriptions` 中全部订阅与 `#taskSubscription` 均已退订；改造前构造器里那段手写 `rollback()` 序列由作用域取代（见 [`AiaoRxPluginWorkspace` 构造器的 `@remarks`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)） | ✅   |
+| 11b | workspace / search 已迁移（D8：注册期身份属性**留在构造器**）        | 连接 → 断连 → 检查 `rx.workspace` / `rx.searchPlugin` → 重新连接       | 断连后属性**仍在**且仍指向同一个插件实例（`configurable: false` 不被尝试删除）；此时调用其业务方法抛「本纪元未安装」而**不是** `#destroyed` 的永久死亡；重连后同一实例恢复可用。`#destroyed` 已从源码删除                                      | ✅   |
+| 11c | workspace 已迁移（D9：`changes$` / `#task` 挂在实例上）              | `connect()` → 订阅 `workspace.changes$` → `disconnectAll()` → 重新连接 | 断连**不** `complete()` 这条流：订阅者既不收到 `complete` 也不收到 `error`，断连期间静默；重连后**同一个**订阅继续收到新纪元的事件；`changes$` 的引用身份跨纪元不变                                                                            | ✅   |
+| 12  | 插件在登记 A、B 之后 `install()` **同步 throw**                      | `connect()`                                                            | 已登记的 B、A 逆序释放；安装错误**原样**经 `#await_plugin_installs()` 传播给 `connect()`（与本故事前一致）                                                                                                                                     | ✅   |
+| 13  | 同上，但 `install()` 是 **async 且 reject**                          | `connect()`                                                            | 同 AC#12：已登记条目逆序释放，安装错误原样传播                                                                                                                                                                                                 | ✅   |
+| 14  | 安装失败**且**回收期间某个 disposer 也抛错                           | `connect()`                                                            | 两个错误都被保留：`connect()` 收到的仍是**安装错误**（原因），清理错误不得覆盖它；清理错误按 D5 在 `AiaoRx` 边界 `console.error`                                                                                                               | ✅   |
+| 15  | 承接 AC#12～#14                                                      | 检查该插件状态                                                         | 失败插件的激活作用域已进入 `disposed` 且**不进入**已安装集合；下一次纪元（重连）使用**全新**作用域重试，不复用失败的那个                                                                                                                       | ✅   |
+| 16  | 已 `connect()` 且插件均已安装                                        | `disconnectAll()` 后再次 `connect()`                                   | `#shutdown()` 释放了连接纪元作用域；重连创建的是**全新**连接纪元作用域（不是在已 `disposed` 的作用域上 `child()`，那会抛 `LifecycleScopeDisposedError`）                                                                                       | ✅   |
+| 17  | 某插件的一个 disposer 抛错                                           | 触发 `#shutdown()`                                                     | 同插件内其余 disposer **照常跑完**（US-013 AC#7 的隔离语义）；其他插件的作用域不受影响；错误在 `AiaoRx` 边界的处置与本故事前一致（仍为 `console.error`，见 D5）                                                                                | ✅   |
+| 18  | `IAiaoRxPlugin` 的成员形状                                           | 跑 `packages/rx/src/__tests__/contracts/` 的类型契约测试               | 契约测试断言 `install` 接受 `LifecycleScope`、`destroy` 与 `lifecycle` 均为可选、`lifecycle` 只接受 `'scoped'` 字面量；**故意改坏签名时该测试失败**（见 D4）                                                                                   | ✅   |
+| 19  | 全部改动完成                                                         | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rx` 四项覆盖率 ≥ **90%**，四个插件包 ≥ **80%**；`api-surface.mjs --check` 通过。**注意**：`repository()` 与 `IAiaoRxPlugin` 的成员变更属公开 API 变更，只是不产生基线 diff（D4）                                        | ✅   |
+| 20  | 文档                                                                 | 检查插件作者文档与迁移说明                                             | 新契约写法、`lifecycle: 'scoped'` 的含义、`destroy()` 的废弃周期与双版本插件的写法已落到 `website/docs/plugins/` 与 `website/docs/migration/`；四个包 README 同步                                                                              | ✅   |
+| 21  | 插件**只**声明 `lifecycle: 'scoped'`，**不**实现 `destroy`           | 触发 `#shutdown()`                                                     | 不抛 `TypeError`：`#destroy_plugin()` 必须写成 `await plugin.destroy?.()`。拆卸路径对 `destroy` 必须带可选链保护，否则契约改成可选后，第一个纯作用域插件就在拆卸路径上崩                                                                       | ✅   |
+| 22  | `init()` 中 `schemaManager.init()` 抛错                              | 捕获后检查插件与作用域状态                                             | 连接纪元作用域已释放且置空、已安装插件已回滚——[`#install_plugin()`](../../../packages/rx/src/AiaoRx.ts) 在 `init()` 的 `try` **之外**，失败路径必须同时释放连接纪元作用域并重置插件调度记录，而不只是把 `#rxdb_initialized` 拨回 `false`       | ✅   |
+| 23  | 承接 AC#22                                                           | 修复问题后重新 `init()`                                                | 插件被**重新**安装到**全新**的连接纪元作用域下，不是叠在上一轮的半成品上；重复 `init()` 不产生双份注册                                                                                                                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -252,12 +252,12 @@ install(scope: LifecycleScope) {
 
 #### D2 — `repository()` 的撤销入口长什么样
 
-| 方案                                            | 主要风险                                                                                                      | 结论        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------- |
-| `repository(name, config, scope?)` 内部登记撤销 | `repository()` 的签名变了（新增可选形参），属公开 API 变更，需要 TSDoc 与迁移说明                             | ✅ **推荐** |
-| 新增公开 `unregisterRepository(name, config)`   | 又造出一组**需要人工配对**的公开 API——与本 Epic 的目标正好相反；调用方仍然可以忘记配对                        | ❌          |
-| 改 `repository()` 返回 disposer                 | 它当前返回 `this` 支持链式调用（见 [`repository()`](../../../packages/rx/src/RxDB.ts)），改返回值是**真破坏** | ❌          |
-| 只在 `#shutdown()` 里整体 `clear()` 该 Map      | 与作用域语义脱节：插件作用域单独释放时（US-015 系列的场景）撤销不了                                           | ❌          |
+| 方案                                            | 主要风险                                                                                                        | 结论        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
+| `repository(name, config, scope?)` 内部登记撤销 | `repository()` 的签名变了（新增可选形参），属公开 API 变更，需要 TSDoc 与迁移说明                               | ✅ **推荐** |
+| 新增公开 `unregisterRepository(name, config)`   | 又造出一组**需要人工配对**的公开 API——与本 Epic 的目标正好相反；调用方仍然可以忘记配对                          | ❌          |
+| 改 `repository()` 返回 disposer                 | 它当前返回 `this` 支持链式调用（见 [`repository()`](../../../packages/rx/src/AiaoRx.ts)），改返回值是**真破坏** | ❌          |
+| 只在 `#shutdown()` 里整体 `clear()` 该 Map      | 与作用域语义脱节：插件作用域单独释放时（US-015 系列的场景）撤销不了                                             | ❌          |
 
 推荐签名：
 
@@ -293,7 +293,7 @@ AiaoRX 注册期           use() 起；没有释放点（无 unuse()；AiaoRx.de
     └── 插件激活作用域  ← 每次 install 一个，逆插入序串行释放（AC#1）
 ```
 
-连接纪元作用域与 [`#rxdb_initialized`](../../../packages/rx/src/RxDB.ts)（在 `#shutdown()` 里被复位）
+连接纪元作用域与 [`#rxdb_initialized`](../../../packages/rx/src/AiaoRx.ts)（在 `#shutdown()` 里被复位）
 **寿命完全相同**——把那个布尔换成作用域状态因此在技术上成立，但那是**状态复位**不是资源释放，
 已随 `US-016` 移出 epic-008 承诺范围。
 
@@ -324,8 +324,8 @@ AiaoRX 注册期           use() 起；没有释放点（无 unuse()；AiaoRx.de
 #### D5 — 拆卸错误在 `AiaoRx` 边界的出口（本故事不改）
 
 拆卸与安装的不对称：`#destroy_plugin()`（实现见 [rx.plugin-lifecycle.ts](../../../packages/rx/src/rx.plugin-lifecycle.ts) 的 `destroyPlugin()`）对每个插件
-try/catch 后 `console.error` 吞掉；而 [`#track_plugin_install()`](../../../packages/rx/src/RxDB.ts) 会把安装错误经
-[`#await_plugin_installs()`](../../../packages/rx/src/RxDB.ts) 抛给 `connect()`。
+try/catch 后 `console.error` 吞掉；而 [`#track_plugin_install()`](../../../packages/rx/src/AiaoRx.ts) 会把安装错误经
+[`#await_plugin_installs()`](../../../packages/rx/src/AiaoRx.ts) 抛给 `connect()`。
 
 本故事**只改插件内部**的拆卸语义（逆序、不短路、串行），**不改** `AiaoRx` 边界的吞错行为——
 改了会让 `disconnect()` / `disconnectAll()` 从「一定 resolve」变成「可能 reject」，
@@ -391,13 +391,13 @@ D7 的第二条判据「改写了宿主的都必须移进 `install(scope)`」写
 
 | 源码位置                                                                                              | 改写的是什么                   | `configurable` | 随纪元变化？                      |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------ | -------------- | --------------------------------- |
-| [`AiaoRxPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)    | `rx.workspace` = **插件实例**  | `false`        | **否**——实例被 `#plugin_map` 缓存 |
+| [`AiaoRxPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)  | `rx.workspace` = **插件实例**  | `false`        | **否**——实例被 `#plugin_map` 缓存 |
 | [`searchPlugin`](../../../packages/rx-plugin-search/src/plugin.ts)（工厂函数）                        | `rx.searchPlugin` / `search()` | `false`        | **否**——同上                      |
 | [storage:58-63](../../../packages/rx-plugin-storage/src/plugin.ts#L58-L63)（已搬进 `install(scope)`） | `rx.storage` = **服务实例**    | `true`         | **是**——每纪元新建、释放时销毁    |
 
 前两行按 D7 原文都该搬进 `install(scope)`，但它们是 `configurable: false`，作用域释放时
 `Reflect.deleteProperty` 直接失败；而且搬进去之后第二个纪元重装会撞上
-[`AiaoRxPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 与
+[`AiaoRxPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts) 与
 [`searchPlugin`](../../../packages/rx-plugin-search/src/plugin.ts) 的
 「already installed」守卫——AC#2 的重连断言会直接变红。
 
@@ -420,14 +420,14 @@ D7 的第二条判据「改写了宿主的都必须移进 `install(scope)`」写
 
 **第 3 条的配套要求**（不能只留不管）：跨纪元恒定的实例属性在作用域释放后仍然可达，
 所以每个公开方法都必须自己回答「现在没装」——`#destroyed` 终态守卫已换成
-「当前无激活作用域 → 抛既有的同一类错误」（现状见 [`AiaoRxPluginWorkspace.flush()`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 的安装判据——
+「当前无激活作用域 → 抛既有的同一类错误」（现状见 [`AiaoRxPluginWorkspace.flush()`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts) 的安装判据——
 它刻意放在 `await this.ready` **之后**：纪元可能恰在这次 await 期间释放）。
 语义差别是关键：改造前是**永久**死亡，现在是**本纪元未安装**，重连即恢复（AC#11b）。
 
 #### D9 — 跨纪元存活的公开 Observable（`workspace.changes$`）
 
 D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
-[`AiaoRxPluginWorkspace.changes$`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)
+[`AiaoRxPluginWorkspace.changes$`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)
 是**公开 API**，改造前 `destroy()` 会 `#changes.complete()`（那两行已删，见 AC#11c）。
 若照 D7 第 4 条把 `#changes` 每纪元新建，**断连前拿到 `changes$` 的订阅者会永久停在一条已 complete 的流上**——
 应用层看不到任何错误，只是重连后再也收不到变更。这正是本 Epic 要消灭的那类静默失效。
@@ -462,20 +462,20 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
   本故事只要求把**副作用清单**部分交给作用域（AC#10），安装态语义的收敛留给 [US-015](./US-015-plugin-inject-dependency.md) 阶段 A。
   该枚举已随 US-015 阶段 A 删除，[`ready`](../../../packages/rx-plugin-search/src/plugin.ts) 的对外语义见 US-015 AC#12（连接纪元 deferred）
 - **终态标志不可作为安装判据**（D8 判据其四 + AC#11b）：workspace 实例要跨纪元存活，
-  [`AiaoRxPluginWorkspace.#acquireEpoch()`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 获取并释放纪元内的 `#indexedDBStore`。
+  [`AiaoRxPluginWorkspace.#acquireEpoch()`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts) 获取并释放纪元内的 `#indexedDBStore`。
   守卫回答「当前纪元有没有活着的作用域」——
   由宿主传入 / 由 `install(scope)` 时记下的纪元状态回答，不再由插件自己记一个不可逆的布尔
 - workspace 的 `#task` / `#changes` 两个 Subject 归**实例**所有，作用域释放只 `unsubscribe()`
   订阅，**不** `complete()` 它们（D9 / AC#11c）。改造前 `destroy()` 里的
   `#task.complete()` / `#changes.complete()` 已一并删除——`destroy()` 只做
-  `#scope?.dispose()`（见 [`AiaoRxPluginWorkspace.destroy()`](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts)）——
+  `#scope?.dispose()`（见 [`AiaoRxPluginWorkspace.destroy()`](../../../packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts)）——
   留着就等于把重连后的 `changes$` 变成一条永久静默的死流
 - 迁移说明必须写进上面「本故事有意改变的三处可观察行为」（AC#20）：只列新契约写法而不列这三条，
   下游升级后遇到的第一个意外就是没人告诉过它的
 - `#destroy_plugin()` 改为 `await plugin.destroy?.()`（AC#21）。这一改与「逆序串行」是同一次改造，
   不要分两次做——`Promise.all` 换成串行循环时顺手加上可选链
 - `init()` 的失败路径要与作用域寿命对齐（AC#22）：`#install_plugin()` 在 `try` **之外**
-  （[`init()`](../../../packages/rx/src/RxDB.ts) 里注释解释了为什么），catch 里只把
+  （[`init()`](../../../packages/rx/src/AiaoRx.ts) 里注释解释了为什么），catch 里只把
   `#rxdb_initialized` 拨回 `false`。连接纪元作用域一旦在 `init()` 创建，catch 就必须**同时**
   释放 `#connection.scope`（`#release_connection_scope()`）并置空，否则「init 失败 → 修复 → 重新 init」会在一个
   已经装了半套插件的作用域上叠第二套
@@ -492,12 +492,12 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
 ## 实现文件
 
 - `packages/rx/src/rx-plugin.ts` — `IAiaoRxPlugin` 契约变更、`lifecycle` 标记与 TSDoc 废弃标注
-- `packages/rx/src/RxDB.ts` — `#connection`、`#plugin_scopes`、`#install_one_plugin` / `#destroy_plugin` 改造、`repository()` 的 `scope` 形参与私有撤销
+- `packages/rx/src/AiaoRx.ts` — `#connection`、`#plugin_scopes`、`#install_one_plugin` / `#destroy_plugin` 改造、`repository()` 的 `scope` 形参与私有撤销
 - `packages/rx/src/__tests__/contracts/plugin-scope-contract.spec.ts` — 成员形状的编译期契约（D4）
 - `packages/rx-plugin-storage/src/plugin.ts` — 两对配对收进 `install(scope)`，删 `#ownsStorage` / `#registeredEntity`
 - `packages/rx-plugin-search/src/plugin.ts` — 事件监听器登记改为 `acquire`，删 `#entityEventListeners`
 - `packages/rx-plugin-graph/src/plugin.ts` — `repository(name, config, scope)` 一次写完，删空 `destroy()`
-- `packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts` — 订阅与 `rollback(…)` 改为 `acquire`；
+- `packages/rx-plugin-workspace/src/AiaoRxPluginWorkspace.ts` — 订阅与 `rollback(…)` 改为 `acquire`；
   `defineProperty(rx,'workspace')` 留在构造器（D8）；`#destroyed` 删除、守卫改问纪元（AC#11b）；
   `#task` / `#changes` 不再 `complete()`（D9 / AC#11c）
 - `website/docs/plugins/` · `website/docs/migration/` — 新契约写法与废弃说明

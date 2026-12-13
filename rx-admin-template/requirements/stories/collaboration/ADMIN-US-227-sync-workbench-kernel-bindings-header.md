@@ -8,7 +8,7 @@ created: 2026-11-29
 updated: 2026-12-08
 tags: [admin, sync, shell, a11y, angular, react, vue]
 dependsOn: [ADMIN-US-221, ADMIN-US-223, ADMIN-US-224, ADMIN-US-225]
-capabilities: [rxdb:US-306, rxdb:US-237, rxdb:US-029]
+capabilities: [rx:US-306, rx:US-237, rx:US-029]
 ---
 
 # 用户故事：同步工作台内核、三端同名绑定与顶栏同步组

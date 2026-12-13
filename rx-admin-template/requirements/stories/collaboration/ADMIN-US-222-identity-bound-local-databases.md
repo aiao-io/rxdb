@@ -8,7 +8,7 @@ created: 2026-11-28
 updated: 2026-11-30
 tags: [admin, local-first, identity, isolation, rxdb]
 dependsOn: [ADMIN-US-201]
-capabilities: [rxdb:US-035, rxdb:US-040]
+capabilities: [rx:US-035, rx:US-040]
 ---
 
 # 用户故事：本机库按账号隔离

@@ -165,7 +165,7 @@ export const SUITE_DEADLINE_MS = 30_000;
  * 执行一次写入，并等到它引发的变更通知投递、处理完毕后才返回。
  *
  * @remarks
- * `update_hook` 的通知由后端批量投递（debounce + 硬上限），renderer 侧的 `handle_rxdb_change`
+ * `update_hook` 的通知由后端批量投递（debounce + 硬上限），renderer 侧的 `handle_rx_change`
  * 又是 fire-and-forget —— 它会自己发 `adapter.query()` 回库补数据。于是「写完立刻给
  * `adapter.query` 装 spy」的断言会把这些后台查询算到被测调用头上，表现为调用次数按机器负载
  * 偶发偏多（`findByRowIds ...` 那几条用例的假红即出自此处）。

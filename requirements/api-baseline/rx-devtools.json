@@ -90,7 +90,7 @@
         "kind": "value"
       },
       {
-        "name": "createDevToolsRxdbDatabaseProvider",
+        "name": "createDevToolsAiaoRxDatabaseProvider",
         "kind": "value"
       },
       {
@@ -630,15 +630,15 @@
         "kind": "type"
       },
       {
-        "name": "DevToolsRxDB",
+        "name": "DevToolsAiaoRx",
         "kind": "type"
       },
       {
-        "name": "DevToolsRxdbDatabaseProvider",
+        "name": "DevToolsAiaoRxDatabaseProvider",
         "kind": "type"
       },
       {
-        "name": "DevToolsRxdbDatabaseProviderPorts",
+        "name": "DevToolsAiaoRxDatabaseProviderPorts",
         "kind": "type"
       },
       {
@@ -754,15 +754,15 @@
         "kind": "type"
       },
       {
-        "name": "DisconnectRxdbMessage",
+        "name": "DisconnectAiaoRxMessage",
         "kind": "type"
       },
       {
-        "name": "DisconnectRxdbResultMessage",
+        "name": "DisconnectAiaoRxResultMessage",
         "kind": "type"
       },
       {
-        "name": "DisconnectRxdbResultPayload",
+        "name": "DisconnectAiaoRxResultPayload",
         "kind": "type"
       },
       {

@@ -321,7 +321,7 @@ test('isolates namespaced application progress while resolving repository capabi
   await f.change(
     'requirements/stories/test/MEDIA-US-002-test.md',
     'tags: [test]',
-    'tags: [test]\ncapabilities:\n  - ref: rxdb:US-203\n    integration: pending'
+    'tags: [test]\ncapabilities:\n  - ref: rx:US-203\n    integration: pending'
   );
   await f.put('requirements/platform-link.md', '[Platform](../../requirements/stories/adapter/US-203-supabase.md)\n');
   const report = await f.run();
@@ -335,9 +335,9 @@ test('rejects missing cross-layer capabilities without accepting platform comple
   await f.change(
     'requirements/stories/test/MEDIA-US-002-test.md',
     'tags: [test]',
-    'tags: [test]\ncapabilities:\n  - ref: rxdb:US-999\n    integration: pending'
+    'tags: [test]\ncapabilities:\n  - ref: rx:US-999\n    integration: pending'
   );
-  has(await f.run(), 'Missing capability rxdb:US-999');
+  has(await f.run(), 'Missing capability rx:US-999');
 });
 
 test('rejects legacy story identifiers in a namespaced application', async t => {

@@ -8,7 +8,7 @@ created: 2026-11-16
 updated: 2026-12-06
 tags: [admin, permission, rls, security, collaboration]
 dependsOn: [ADMIN-US-201, ADMIN-US-202]
-capabilities: [rxdb:US-027, rxdb:US-029]
+capabilities: [rx:US-027, rx:US-029]
 ---
 
 # 用户故事：团队操作权限与服务端隔离

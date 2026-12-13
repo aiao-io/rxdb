@@ -294,19 +294,19 @@
         "kind": "value"
       },
       {
-        "name": "rxDBPluginP2PFiles",
+        "name": "aiaoRxPluginP2PFiles",
         "kind": "value"
       },
       {
-        "name": "RxDBPluginP2PFiles",
+        "name": "AiaoRxPluginP2PFiles",
         "kind": "both"
       },
       {
-        "name": "RxDBPluginP2PFilesOptions",
+        "name": "AiaoRxPluginP2PFilesOptions",
         "kind": "type"
       },
       {
-        "name": "toRxDBManifestDocument",
+        "name": "toAiaoRxManifestDocument",
         "kind": "value"
       },
       {

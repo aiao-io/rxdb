@@ -101,7 +101,7 @@ Tauri 的 [`rust/Cargo.toml`](../../../packages/rx-adapter-tauri/rust/Cargo.toml
 [`Cargo.lock`](../../../packages/rx-adapter-tauri/rust/Cargo.lock) 锁定 rusqlite 0.33.0 / libsqlite3-sys 0.31.0；
 它不再是待升级的前置。其他宿主同样以运行时检查为准，低于门槛时按 AC#7 显式失败。
 
-**违约错误的判别。** 按 [`RxDBError.ts`](../../../packages/rx/src/RxDBError.ts) 的约定「新错误按类名主判别」，
+**违约错误的判别。** 按 [`AiaoRxError.ts`](../../../packages/rx/src/AiaoRxError.ts) 的约定「新错误按类名主判别」，
 各 AC 说的「同一错误码」指适配器归一后的**同一个错误类**，不另立码表：
 
 | 违约                                  | 错误类（核心，`AiaoRxError` 子类）                                                                                | PG 识别                           | SQLite 识别                                                        |
@@ -240,7 +240,7 @@ indexes: [
 哈希让「改表达式不改名」也成为可检出的漂移（AC#11）。`uq_` / `ex_` 的规范化定义含 namespace：它们在 SQLite 上是库级对象（索引、触发器），
 两个 namespace 下同名表、同名约束、同一定义不会撞成同一个名字。
 
-今天的已有表处理：[`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 只给**缺失**的表建表；
+今天的已有表处理：[`AiaoRx.#ensureEntityTables`](../../../packages/rx/src/AiaoRx.ts) 只给**缺失**的表建表；
 已有表上只有 PGlite 实现了可选的 `reconcileEntityIndexes`（以 `IF NOT EXISTS` 补建索引），SQLite family 没有实现。
 照这个现状直接加 `checks`，老库会静默没有约束——正是本故事要消灭的「不变量只活在声明里」。
 
@@ -294,7 +294,7 @@ owner 确认的约束仍有效：同步拉取遇本地约束拒绝不做隔离�
   `invalidCheck` / `invalidIndexWhere` / `invalidExclusion`
 - `packages/rx/src/system/` — `check-violation.ts` / `exclusion-violation.ts`（违约归一化）、`constraint-drift.ts`（漂移比对共享核心）、
   `exclusion-write-order.ts`（AC#14 的执行顺序）
-- `packages/rx/src/RxDB.ts` — AC#6 的能力判定与 `init()` 漂移检查的调用点（与 `reconcileEntityIndexes` 同一时机）
+- `packages/rx/src/AiaoRx.ts` — AC#6 的能力判定与 `init()` 漂移检查的调用点（与 `reconcileEntityIndexes` 同一时机）
 - `packages/rx/src/entity/` — 阶段D的`generated-column.ts`、`storage-expression.ts`、`advanced-index.ts`、`storage-override.ts`、`storage-catalog.ts`与`storage-ddl.ts`；生成列/索引声明、实例冻结计划、目录定义与双端DDL编译
 - `packages/rx-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
   写入路径归一化；`version/execute_switch_actions.ts` 与 `rx_adapter_mutations.ts` 的执行顺序（AC#14）

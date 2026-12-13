@@ -16,7 +16,7 @@ import type { AiaoRxAdapterPGlite } from './AiaoRxAdapterPGlite.js';
  *
  * @remarks
  * 写变更日志的实体，删除事件由变更行推导，带着 `inversePatch`。不写的表里，分支表与迁移表只有 `NOTIFY` 给的行号，
- * `handle_rxdb_change` 按行号回查行再派——删除时行已经没了，回查为空，活查询收不到（删分支之后分支列表照旧列着它）；
+ * `handle_rx_change` 按行号回查行再派——删除时行已经没了，回查为空，活查询收不到（删分支之后分支列表照旧列着它）；
  * 其余的表连行号都没有。
  * 删行的三条路（批量写入、仓库的单删、`removeMany`）手上都有被删的实体，直接派。`NOTIFY` 那条路因此跳过这些表的删除，
  * 不再自己派。

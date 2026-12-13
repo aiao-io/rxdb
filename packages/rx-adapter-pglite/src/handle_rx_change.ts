@@ -4,7 +4,7 @@
  * 将 PGlite NOTIFY 事件转换为 AiaoRx 标准事件。
  * 支持 AiaoRxChange 表的双重事件触发机制。
  *
- * @module handle_rxdb_change
+ * @module handle_rx_change
  */
 
 import {
@@ -238,7 +238,7 @@ const dispatchEntityTableEvent = <T extends EntityType>(
   if (events.length > 0) adapter.rx.dispatchEvent(new EntityLocalRemovedEvent(events));
 };
 
-export const handle_rxdb_change = <T extends EntityType = EntityType>(
+export const handle_rx_change = <T extends EntityType = EntityType>(
   adapter: AiaoRxAdapterPGlite,
   event: PGliteChangeEvent
 ): Promise<void> => {

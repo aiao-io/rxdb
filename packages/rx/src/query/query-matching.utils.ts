@@ -94,7 +94,7 @@ export const isExistsRule = (
  *
  * - `Date`：规则值（`DateRules` 强制如此）与走过实体反序列化的缓存实体；
  * - ISO 字符串：sqlite-core 触发器用 `json_object(NEW.col)` 产出的 patch，
- *   `handle_rxdb_change` 原样透传，没有经过实体解码；
+ *   `handle_rx_change` 原样透传，没有经过实体解码；
  * - 毫秒数：部分适配器与外部数据源直接存时间戳。
  *
  * 不归一就用 JS 原生比较的话，`Date > '2024-01-01T00:00:00Z'` 会因关系比较把两边

@@ -53,7 +53,7 @@ const state = vi.hoisted(() => {
 });
 
 vi.mock('../handle_rx_change.js', () => ({
-  handle_rxdb_change: state.handleAiaoRxChange
+  handle_rx_change: state.handleAiaoRxChange
 }));
 
 vi.mock('../PGliteClient.js', async importOriginal => ({

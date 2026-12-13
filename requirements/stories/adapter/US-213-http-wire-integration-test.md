@@ -48,7 +48,7 @@ INVEST 检查清单:
 
 ### Out of Scope
 
-- 改 `src/` 生产代码（`transport.ts` / `RxDBAdapterHttp.ts` 等）。本故事是纯测试资产；若参考后端暴露「协议文档无法实现」，那是协议缺陷，另开 bug 处理，不在本故事内修
+- 改 `src/` 生产代码（`transport.ts` / `AiaoRxAdapterHttp.ts` 等）。本故事是纯测试资产；若参考后端暴露「协议文档无法实现」，那是协议缺陷，另开 bug 处理，不在本故事内修
 - **动 `src/__tests__/` 下任何文件**，包括「把 `createLocalAdapter` 抽成共享 fixture」。理由见[「本地适配器 fixture 自带一份」](#本地适配器-fixture-自带一份)
 - 为 transport 增加可注入的 `fetch` / 客户端覆盖点（US-212 阶段 A 明确「不提供 transport 覆盖点」）
 - 真实 sqlite 本地适配器。本地行缓存用 `tests/` 自带的内存替身——wire 层是本故事重点，本地落盘已有 `@aiao/rx-plugin-querycache` 的套件覆盖
