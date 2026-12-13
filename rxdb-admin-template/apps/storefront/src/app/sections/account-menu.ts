@@ -55,31 +55,41 @@ const failureKeys: Readonly<Record<LoginFailure, string>> = {
           <p class="text-base-content/70 text-sm">{{ t('login.hint') }}</p>
           <label class="flex flex-col gap-1">
             <span>{{ t('login.email') }}</span>
+            <span class="flex gap-2">
+              <input
+                class="input w-full"
+                [value]="email()"
+                (input)="email.set(valueOf($event))"
+                autocomplete="email"
+                data-testid="login-email"
+                required
+                type="email"
+              />
+              <button
+                class="btn"
+                [disabled]="busy() || !email().trim()"
+                (click)="sendCode()"
+                data-testid="login-send"
+                type="button"
+              >
+                {{ t('login.sendCode') }}
+              </button>
+            </span>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span>{{ t('login.code') }}</span>
             <input
               class="input w-full"
-              [disabled]="codeSent()"
-              [value]="email()"
-              (input)="email.set(valueOf($event))"
-              autocomplete="email"
-              data-testid="login-email"
+              [value]="code()"
+              (input)="code.set(valueOf($event))"
+              autocomplete="one-time-code"
+              data-testid="login-code"
+              inputmode="numeric"
               required
-              type="email"
+              type="text"
             />
           </label>
           @if (codeSent()) {
-            <label class="flex flex-col gap-1">
-              <span>{{ t('login.code') }}</span>
-              <input
-                class="input w-full"
-                [value]="code()"
-                (input)="code.set(valueOf($event))"
-                autocomplete="one-time-code"
-                data-testid="login-code"
-                inputmode="numeric"
-                required
-                type="text"
-              />
-            </label>
             <p class="text-success text-sm" role="status">{{ t('login.codeSent') }}</p>
           }
           @if (failure(); as reason) {
@@ -89,15 +99,9 @@ const failureKeys: Readonly<Record<LoginFailure, string>> = {
             <button class="btn" (click)="close()" data-testid="login-close" type="button">
               {{ t('common.close') }}
             </button>
-            @if (codeSent()) {
-              <button class="btn btn-primary" [disabled]="busy()" data-testid="login-verify" type="submit">
-                {{ t('login.verify') }}
-              </button>
-            } @else {
-              <button class="btn btn-primary" [disabled]="busy()" data-testid="login-send" type="submit">
-                {{ t('login.sendCode') }}
-              </button>
-            }
+            <button class="btn btn-primary" [disabled]="busy()" data-testid="login-verify" type="submit">
+              {{ t('login.verify') }}
+            </button>
           </div>
         </form>
       </div>
@@ -171,24 +175,19 @@ export class AccountMenu {
     this.failure.set(null);
   }
 
-  /** 发验证码，或用验证码登录；登录成功之后整页重新载入。 */
+  /** 发验证码到邮箱；已经拿到验证码的人可以直接填写、不必再发。 */
+  async sendCode(): Promise<void> {
+    await this.run(async () => {
+      const failure = await this.store.sendCode(this.email().trim());
+      this.failure.set(failure);
+      this.codeSent.set(failure === null);
+    });
+  }
+
+  /** 用验证码登录；登录成功之后整页重新载入。 */
   async submit(event: Event): Promise<void> {
     event.preventDefault();
-    if (this.busy()) return;
-    this.busy.set(true);
-    this.failure.set(null);
-    try {
-      const email = this.email().trim();
-      if (!this.codeSent()) {
-        const failure = await this.store.sendCode(email);
-        this.failure.set(failure);
-        this.codeSent.set(failure === null);
-        return;
-      }
-      this.failure.set(await this.store.verify(email, this.code().trim()));
-    } finally {
-      this.busy.set(false);
-    }
+    await this.run(async () => this.failure.set(await this.store.verify(this.email().trim(), this.code().trim())));
   }
 
   /** 点「退出账号」：在线时先自动同步一轮，有会丢失的东西就先确认。 */
@@ -211,6 +210,17 @@ export class AccountMenu {
     try {
       await this.store.logout();
       this.loss.set(null);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async run(action: () => Promise<void>): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.failure.set(null);
+    try {
+      await action();
     } finally {
       this.busy.set(false);
     }
