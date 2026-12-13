@@ -51,9 +51,10 @@ export function expectedSpaceMenuIds(
     deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [{ id: route.menu.key }] : []));
   const reference: SpaceMenuLike[] = [
     ...items('top'),
-    // 实体菜单按命名空间分成两组（资产管理 / 项目管理）：实体项来自应用的实体清单，这里放占位实体（比对时实体项会被去掉，只看分组标识）
+    // 实体菜单按命名空间分组（资产管理 / 项目管理 / 商品管理）：实体项来自应用的实体清单，这里放占位实体（比对时实体项会被去掉，只看分组标识）
     { id: 'space-assets', children: [{ id: `${spaceEntityMenuPrefix}contract/Asset` }] },
     { id: 'space-planning', children: [{ id: `${spaceEntityMenuPrefix}contract/Plan` }] },
+    { id: 'space-catalog', children: [{ id: `${spaceEntityMenuPrefix}contract/Item` }] },
     ...(['collaboration', 'settings'] as const).map(group => ({ id: `space-${group}`, children: items(group) }))
   ];
   return menuIds(filterSpaceMenu(reference, grants, declarations));

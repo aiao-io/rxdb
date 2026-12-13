@@ -143,10 +143,16 @@ class FixtureVault extends EntityBase {}
 class FixtureTask extends EntityBase {}
 
 describe('注册实体进工作台的启动期校验（ADMIN-US-246 AC#2，三端同名用例）', () => {
-  it('默认的注册清单（资产与 planning）都能进工作台：校验通过，工作台的实体清单就是注册清单', () => {
+  it('默认的注册清单（资产、planning 与商品）都能进工作台：校验通过，工作台的实体清单就是注册清单', () => {
     expect(validateWorkbenchDeclarations(ENTITIES, undefined, WORKBENCH_ACCESS_TARGETS)).toEqual({});
     expect(WORKBENCH_ACCESS_TARGETS.entities).toEqual(
-      expect.arrayContaining(['assets/AssetCategory', 'assets/Asset', 'assets/AssetEvent', 'planning/Project'])
+      expect.arrayContaining([
+        'assets/AssetCategory',
+        'assets/Asset',
+        'assets/AssetEvent',
+        'planning/Project',
+        'catalog/CatalogItem'
+      ])
     );
     expect(WORKBENCH_ACCESS_TARGETS.entities).toHaveLength(ENTITIES.length);
   });

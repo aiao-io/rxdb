@@ -1,5 +1,5 @@
 import { I18n } from '@aiao/rxdb-i18n';
-import { Flag, FolderKanban } from '@lucide/vue';
+import { Flag, FolderKanban, ShoppingBag } from '@lucide/vue';
 import type { Permission } from '@rxdb-admin-template/collaboration';
 import { deliveredSpaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
 import { assertSpaceMenuContract } from '@rxdb-admin-template/collaboration/testing';
@@ -17,7 +17,7 @@ import { buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
 const grants = (...held: Permission[]) => ({ status: 'known' as const, permissions: ['read', ...held] });
 
 describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没有本机数据的菜单，ADMIN-US-267）', () => {
-  it('「资产管理」「项目管理」两组的实体中英文切换只改变显示名，保持菜单身份与路由；每个实体都带图标，planning 夹具有自己的图标', async () => {
+  it('「资产管理」「项目管理」「商品管理」三组的实体中英文切换只改变显示名，保持菜单身份与路由；每个实体都带图标，planning 夹具与商品有自己的图标', async () => {
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
@@ -32,28 +32,40 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       buildSpaceMenu(grants(), translate).find(node => node.id === id);
     const englishAssets = group('space-assets', runtime.t)!;
     const englishPlanning = group('space-planning', runtime.t)!;
+    const englishCatalog = group('space-catalog', runtime.t)!;
     expect(englishAssets.children?.map(entry => entry.label)).toEqual([
       'Assets',
       'Asset categories',
       'Maintenance records'
     ]);
     expect(englishPlanning.children?.map(entry => entry.label)).toEqual(['Milestones', 'Projects']);
+    expect(englishCatalog.children?.map(entry => entry.label)).toEqual(['Products']);
     await runtime.setLocale('zh-Hans');
     const chineseAssets = group('space-assets', runtime.t)!;
     const chinesePlanning = group('space-planning', runtime.t)!;
+    const chineseCatalog = group('space-catalog', runtime.t)!;
     expect(chineseAssets.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录']);
     expect(chinesePlanning.children?.map(entry => entry.label)).toEqual(['里程碑', '项目']);
+    expect(chineseCatalog.children?.map(entry => entry.label)).toEqual(['商品']);
     expect(chineseAssets.children?.map(({ id, route }) => ({ id, route }))).toEqual(
       englishAssets.children?.map(({ id, route }) => ({ id, route }))
     );
     expect(chinesePlanning.children?.map(({ id, route }) => ({ id, route }))).toEqual(
       englishPlanning.children?.map(({ id, route }) => ({ id, route }))
     );
-    const items = [...(englishAssets.children ?? []), ...(englishPlanning.children ?? [])];
+    expect(chineseCatalog.children?.map(({ id, route }) => ({ id, route }))).toEqual(
+      englishCatalog.children?.map(({ id, route }) => ({ id, route }))
+    );
+    const items = [
+      ...(englishAssets.children ?? []),
+      ...(englishPlanning.children ?? []),
+      ...(englishCatalog.children ?? [])
+    ];
     expect(items.every(item => item.route?.startsWith('/entities/'))).toBe(true);
     expect(items.filter(item => item.icon === undefined).map(item => item.id)).toEqual([]);
     expect(items.find(item => item.id === 'space-entity:planning/Project')?.icon).toBe(FolderKanban);
     expect(items.find(item => item.id === 'space-entity:planning/Milestone')?.icon).toBe(Flag);
+    expect(items.find(item => item.id === 'space-entity:catalog/CatalogItem')?.icon).toBe(ShoppingBag);
     runtime.destroy();
   });
 
@@ -65,26 +77,29 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       'space-search',
       'space-assets',
       'space-planning',
+      'space-catalog',
       'space-collaboration',
       'space-settings'
     ]);
-    const [dashboard, myChanges, search, assets, planning, collaboration, settings] = menu;
+    const [dashboard, myChanges, search, assets, planning, catalog, collaboration, settings] = menu;
     expect(dashboard).toMatchObject({ route: '/dashboard', testId: 'space-dashboard' });
     expect(search).toMatchObject({ route: '/search', testId: 'space-search' });
     expect(myChanges).toMatchObject({ route: workbenchPath('my-changes'), testId: 'space-my-changes' });
     for (const item of [dashboard, search, myChanges]) expect(item?.icon).toBeDefined();
-    // 实体组（ADMIN-US-238）：工作台库里的实体按命名空间分成「资产管理」「项目管理」，各指向站点根下的实体页；就是注册清单
-    // （ADMIN-US-246，planning 也在）
+    // 实体组（ADMIN-US-238）：工作台库里的实体按命名空间分成「资产管理」「项目管理」「商品管理」，各指向站点根下的实体页；就是注册清单
+    // （ADMIN-US-246，planning 也在；商品 ADMIN-US-282）
     expect(assets?.label).toBe('资产管理');
     expect(planning?.label).toBe('项目管理');
+    expect(catalog?.label).toBe('商品管理');
     expect(assets?.children?.map(item => item.route)).toEqual(
       ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => workbenchPath(`entities/${path}`))
     );
     expect(planning?.children?.map(item => item.route)).toEqual(
       ['planning/Milestone', 'planning/Project'].map(path => workbenchPath(`entities/${path}`))
     );
+    expect(catalog?.children?.map(item => item.route)).toEqual([workbenchPath('entities/catalog/CatalogItem')]);
     expect(
-      [...(assets?.children ?? []), ...(planning?.children ?? [])].every(
+      [...(assets?.children ?? []), ...(planning?.children ?? []), ...(catalog?.children ?? [])].every(
         item => item.testId === 'space-entity-nav-link'
       )
     ).toBe(true);
@@ -108,6 +123,7 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       'space-search',
       'space-assets',
       'space-planning',
+      'space-catalog',
       'space-collaboration'
     ]);
     // 「协作」组：变更请求、分支（ADMIN-US-253）、审计（ADMIN-US-259）；历史并进「我的修改」页的历史页签（2026-12-08），侧栏不再有历史
@@ -135,11 +151,12 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       '搜索',
       '资产管理',
       '项目管理',
+      '商品管理',
       '协作',
       '设置'
     ]);
-    expect(chinese[5]?.children?.map(item => item.label)).toEqual(names('collaboration'));
-    expect(chinese[6]?.children?.map(item => item.label)).toEqual(names('settings'));
+    expect(chinese[6]?.children?.map(item => item.label)).toEqual(names('collaboration'));
+    expect(chinese[7]?.children?.map(item => item.label)).toEqual(names('settings'));
     const chineseNames = chinese.flatMap(group => group.children?.map(item => item.label) ?? []);
 
     await runtime.setLocale('en');
@@ -150,11 +167,12 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       'Search',
       'Asset management',
       'Project management',
+      'Catalog',
       'Collaboration',
       'Settings'
     ]);
-    expect(english[5]?.children?.map(item => item.label)).toEqual(names('collaboration'));
-    expect(english[6]?.children?.map(item => item.label)).toEqual(names('settings'));
+    expect(english[6]?.children?.map(item => item.label)).toEqual(names('collaboration'));
+    expect(english[7]?.children?.map(item => item.label)).toEqual(names('settings'));
     expect(english.flatMap(group => group.children?.map(item => item.label) ?? [])).not.toEqual(chineseNames);
     expect(english.flatMap(group => group.children?.map(item => item.route) ?? [])).toEqual(
       chinese.flatMap(group => group.children?.map(item => item.route) ?? [])
@@ -173,6 +191,7 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
       'space-search',
       'space-assets',
       'space-planning',
+      'space-catalog',
       'space-collaboration'
     ]);
   });

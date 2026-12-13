@@ -22,7 +22,8 @@ BEGIN
     RETURN ARRAY['public']::text[];
   END IF;
   RETURN ARRAY['public', 'user:' || auth.uid()::text]::text[] || ARRAY(
-    SELECT g.scope FROM public.rxdb_caller_grants() AS g WHERE 'read' = ANY(g.permissions) ORDER BY 1
+    SELECT g.scope FROM public.rxdb_caller_grants() AS g
+    WHERE g.scope LIKE 'team:%' AND 'read' = ANY(g.permissions) ORDER BY 1
   );
 END
 $$;

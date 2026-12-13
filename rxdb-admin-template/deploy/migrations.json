@@ -288,6 +288,42 @@
       "dataImpact": "不改数据：只替换一个函数并新建两个私有函数",
       "rollback": "通常不回滚：撤销之后成员读不到工作台分区的日志与快照。必须撤销时重跑平台的同步函数脚本（把分区函数换回平台默认，与生产权限脚本同一个事务），再 DROP FUNCTION IF EXISTS admin_private.ensure_sync_registration(text, text) 与 admin_private.repair_sync_registration(text, text)；后续登记同步表的迁移会因找不到辅助步骤而失败",
       "forwardFix": "函数都是 CREATE OR REPLACE，修正后重跑安装步骤即可；平台 SQL 升级之后紧接着重跑产品迁移把覆盖恢复"
+    },
+    {
+      "name": "202612130282_public_catalog.sql",
+      "summary": "商品仅经变更请求进主干，公开商品随合并发布（ADMIN-US-282）：公开投影 public.published_catalog_items（记录标识、名称、分类、售价，分区恒为 public，登记日志，只有读策略）；shared_records 上的 BEFORE 触发器 check_catalog_item（商品标识只收规范的小写 UUID、跨工作台唯一，拒绝以 SQLSTATE ZA282 报出）与 AFTER 触发器 publish_catalog_item（只发布部署的那一个工作台、可见范围为 public 的商品，只在名称、分类、售价变化时写投影）；部分唯一索引 shared_records_catalog_item_id；存量冲突时迁移失败并报告；每次执行按差集修复投影",
+      "reversible": true,
+      "previousRelease": "兼容：上一版没有商品实体，触发器对其他实体的行直接返回",
+      "dataImpact": "新建一张投影表；修复只增删改与主干不一致的行。主干记录不改",
+      "rollback": "可以回滚：DROP TRIGGER publish_catalog_item 与 check_catalog_item ON public.shared_records、DROP INDEX shared_records_catalog_item_id、DROP TABLE public.published_catalog_items（访客的本机副本随之拉不到商品），再 DROP 四个私有函数",
+      "forwardFix": "函数与触发器都是 CREATE OR REPLACE，修正后重跑安装步骤即可；存量冲突由部署方清理记录之后重跑"
+    },
+    {
+      "name": "202612130284_orders.sql",
+      "summary": "订单服务端优先与订单管理（ADMIN-US-284、ADMIN-US-287）：订单与订单项 public.admin_orders / admin_order_items（按工作台分区，登记日志，对登录角色只读；订单项以同工作台的复合外键指向订单并级联删除，工作台归属不能修改）；状态、处理备注、来源与下单人；订单命令 public.admin_order_command(jsonb)（定义者权限，只授给登录角色：发起人就是调用者、按幂等键去重返回原回执、按 edit 裁决，改单与删除带修订号，状态按状态机裁决，用户订单明细与金额不可改、只有已取消的能删且要 manage，按规则拒绝以回执返回）；回执与上限表；订单变化的钩子 admin_private.order_changed()",
+      "reversible": true,
+      "previousRelease": "兼容：上一版没有订单",
+      "dataImpact": "新建订单、订单项、回执与上限表；撤销即丢失全部订单",
+      "rollback": "可以回滚（DROP FUNCTION public.admin_order_command(jsonb) 与私有函数，DROP TABLE public.admin_order_items、public.admin_orders、admin_private.order_receipts、admin_private.order_limits），订单随之丢失；通常不需要",
+      "forwardFix": "函数都是 CREATE OR REPLACE，修正后重跑安装步骤即可；上限改 admin_private.order_limits"
+    },
+    {
+      "name": "202612130285_storefront_cart.sql",
+      "summary": "用户端的购物车（ADMIN-US-285）：public.storefront_cart_items（个人分区 user:<用户>，登记日志；只有本人读写，写后的行记在本人名下）、每个账号的购物车密钥 admin_private.cart_keys 与只返回本人密钥的 public.storefront_cart_key()、行数、单行数量与每分钟写入次数的上限（触发器以权限错误按记录拒绝）",
+      "reversible": true,
+      "previousRelease": "兼容：上一版没有购物车",
+      "dataImpact": "新建购物车、密钥、上限与写入计数表；撤销即丢失全部购物车",
+      "rollback": "可以回滚（DROP TABLE public.storefront_cart_items、admin_private.cart_keys、cart_limits、cart_writes，DROP FUNCTION public.storefront_cart_key() 与 admin_private.check_cart_write()）",
+      "forwardFix": "函数与策略都可重复执行，修正后重跑安装步骤；上限改 admin_private.cart_limits"
+    },
+    {
+      "name": "202612130286_storefront_checkout.sql",
+      "summary": "用户端下单与我的订单（ADMIN-US-286）：订单副本 public.storefront_my_orders（个人分区，只读）；下单 public.storefront_place_order(jsonb) 与取消 public.storefront_cancel_order(jsonb)（定义者权限，只授给登录角色：邮箱已验证、发起人就是调用者；先写订单拿到平台的日志锁再在锁内核对公开投影；不公开与不存在的商品同一种拒绝；按规则拒绝以 SQLSTATE ZA286 报出）；上限与下单记录；覆盖 order_changed() 维护副本；每次执行按差集修复副本",
+      "reversible": true,
+      "previousRelease": "兼容：上一版没有用户订单；订单命令经 order_changed() 的空版本运行",
+      "dataImpact": "新建副本、上限与下单记录表；副本可由工作台的用户订单重建",
+      "rollback": "可以回滚（DROP FUNCTION 两条命令与私有函数，DROP TABLE public.storefront_my_orders、admin_private.checkout_limits、checkout_placements），再把 admin_private.order_changed() 换回空版本；已有的用户订单留在工作台",
+      "forwardFix": "函数都是 CREATE OR REPLACE，修正后重跑安装步骤即可；副本偏离时重跑安装步骤即按差集修复"
     }
   ]
 }

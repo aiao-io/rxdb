@@ -211,14 +211,18 @@ describe('rxdb_caller_grants() 与 authorize() 同口径（ADMIN-US-224 AC#7）'
     expect(granted).toBe(6 + 6 + 2 + 1 + 3 + 1);
   });
 
-  it('作用域键是团队库的库级作用域；只交出调用者自己的成员行，被撤、没有 read、邮箱未验证与非成员都没有', async () => {
+  // ADMIN-US-285 起，邮箱已验证的账号另得到自己的个人分区 user:<id>（read 与 edit），不属于任何工作台；邮箱未验证的什么都没有
+  it('作用域键是团队库的库级作用域；只交出调用者自己的成员行，被撤、没有 read、邮箱未验证与非成员都没有工作台的授权', async () => {
+    const personal = (who: Identity) => ({ scope: `user:${who.id}`, permissions: ['read', 'edit'] });
     expect(await grantsOf(editor)).toEqual([
       { scope: teamAccessScope(own), permissions: ['read', 'edit'] },
-      { scope: teamAccessScope(otherApp), permissions: ['read'] }
+      { scope: teamAccessScope(otherApp), permissions: ['read'] },
+      personal(editor)
     ]);
-    for (const who of [revoked, noRead, unverified, outsider]) {
-      expect(await grantsOf(who), who.email).toEqual([]);
+    for (const who of [revoked, noRead, outsider]) {
+      expect(await grantsOf(who), who.email).toEqual([personal(who)]);
     }
+    expect(await grantsOf(unverified)).toEqual([]);
   });
 
   it('未登录（anon）调用被拒：函数只授给 authenticated', async () => {

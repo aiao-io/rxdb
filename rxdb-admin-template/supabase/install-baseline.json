@@ -41,6 +41,10 @@
       "executableBy": ["authenticated"],
       "securityDefiner": true
     },
+    "admin_order_command(p_command jsonb)": {
+      "executableBy": ["authenticated"],
+      "securityDefiner": true
+    },
     "admin_pr_page(p_team_id text, p_app_id text, p_before bigint, p_limit integer, p_author_id text)": {
       "executableBy": ["authenticated"],
       "securityDefiner": true
@@ -249,14 +253,26 @@
       "executableBy": ["admin_collaboration", "anon", "authenticated"],
       "securityDefiner": false
     },
+    "storefront_cancel_order(p_command jsonb)": {
+      "executableBy": ["authenticated"],
+      "securityDefiner": true
+    },
+    "storefront_cart_key()": {
+      "executableBy": ["authenticated"],
+      "securityDefiner": true
+    },
+    "storefront_place_order(p_order jsonb)": {
+      "executableBy": ["authenticated"],
+      "securityDefiner": true
+    },
     "update_updated_at_column()": {
       "executableBy": ["admin_collaboration", "anon", "authenticated"],
       "securityDefiner": false
     }
   },
   "overrides": {
-    "rxdb_caller_buckets()": "e242410b40d8fb87951861a575239ab0",
-    "rxdb_caller_grants()": "80394f20dc69f7bf7c5d8440c632bfa2"
+    "rxdb_caller_buckets()": "6c88c1f4d70a9c47750ffcfb79732e1c",
+    "rxdb_caller_grants()": "7ea451414eef5fce669e36f90d36a210"
   },
   "policies": {
     "public.admin_audit:admin_audit_read": {
@@ -283,6 +299,18 @@
       "using": "b326b5062b2f0e69046810717534cb09",
       "check": "b326b5062b2f0e69046810717534cb09"
     },
+    "public.admin_order_items:admin_order_items_read": {
+      "command": "SELECT",
+      "roles": ["authenticated"],
+      "using": "8d66cb466617e5fcd8a9fb62a832d698",
+      "check": null
+    },
+    "public.admin_orders:admin_orders_read": {
+      "command": "SELECT",
+      "roles": ["authenticated"],
+      "using": "8d66cb466617e5fcd8a9fb62a832d698",
+      "check": null
+    },
     "public.admin_shared:admin_collaboration_service": {
       "command": "ALL",
       "roles": ["admin_collaboration"],
@@ -305,6 +333,12 @@
       "command": "SELECT",
       "roles": ["authenticated"],
       "using": "7d2d69e155e5eacc6dbb7e61225f8f92",
+      "check": null
+    },
+    "public.published_catalog_items:published_catalog_items_read": {
+      "command": "SELECT",
+      "roles": ["anon", "authenticated"],
+      "using": "b326b5062b2f0e69046810717534cb09",
       "check": null
     },
     "public.rxdb_backend:rxdb_backend_read": {
@@ -335,6 +369,36 @@
       "command": "SELECT",
       "roles": ["authenticated"],
       "using": "7d2d69e155e5eacc6dbb7e61225f8f92",
+      "check": null
+    },
+    "public.storefront_cart_items:storefront_cart_items_delete": {
+      "command": "DELETE",
+      "roles": ["authenticated"],
+      "using": "5dbb343d79ef4616e9813e78d0cef896",
+      "check": null
+    },
+    "public.storefront_cart_items:storefront_cart_items_insert": {
+      "command": "INSERT",
+      "roles": ["authenticated"],
+      "using": null,
+      "check": "acd1c96d47f9bb404d85d6d969b63681"
+    },
+    "public.storefront_cart_items:storefront_cart_items_read": {
+      "command": "SELECT",
+      "roles": ["authenticated"],
+      "using": "ecc9e9223754e450ca4e1e888087af77",
+      "check": null
+    },
+    "public.storefront_cart_items:storefront_cart_items_update": {
+      "command": "UPDATE",
+      "roles": ["authenticated"],
+      "using": "5dbb343d79ef4616e9813e78d0cef896",
+      "check": "acd1c96d47f9bb404d85d6d969b63681"
+    },
+    "public.storefront_my_orders:storefront_my_orders_read": {
+      "command": "SELECT",
+      "roles": ["authenticated"],
+      "using": "ecc9e9223754e450ca4e1e888087af77",
       "check": null
     },
     "realtime.messages:admin_collaboration_presence": {
@@ -447,6 +511,24 @@
         "admin_collaboration": []
       }
     },
+    "admin_order_items": {
+      "kind": "r",
+      "rls": true,
+      "privileges": {
+        "authenticated": ["SELECT"],
+        "anon": [],
+        "admin_collaboration": []
+      }
+    },
+    "admin_orders": {
+      "kind": "r",
+      "rls": true,
+      "privileges": {
+        "authenticated": ["SELECT"],
+        "anon": [],
+        "admin_collaboration": []
+      }
+    },
     "admin_prs": {
       "kind": "v",
       "rls": false,
@@ -537,6 +619,15 @@
         "admin_collaboration": []
       }
     },
+    "published_catalog_items": {
+      "kind": "r",
+      "rls": true,
+      "privileges": {
+        "authenticated": ["SELECT"],
+        "anon": ["SELECT"],
+        "admin_collaboration": []
+      }
+    },
     "rxdb_backend": {
       "kind": "r",
       "rls": true,
@@ -616,6 +707,24 @@
         "authenticated": ["SELECT"],
         "anon": [],
         "admin_collaboration": ["SELECT", "INSERT", "UPDATE", "DELETE"]
+      }
+    },
+    "storefront_cart_items": {
+      "kind": "r",
+      "rls": true,
+      "privileges": {
+        "authenticated": ["SELECT", "INSERT", "UPDATE", "DELETE"],
+        "anon": [],
+        "admin_collaboration": []
+      }
+    },
+    "storefront_my_orders": {
+      "kind": "r",
+      "rls": true,
+      "privileges": {
+        "authenticated": ["SELECT"],
+        "anon": [],
+        "admin_collaboration": []
       }
     }
   }

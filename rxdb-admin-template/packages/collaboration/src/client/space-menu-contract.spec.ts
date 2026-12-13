@@ -21,6 +21,7 @@ function goodMenu(grants: SpaceGrants): SpaceMenuLike[] {
     [
       { id: 'space-assets', children: [{ id: `${spaceEntityMenuPrefix}contract/Asset` }] },
       { id: 'space-planning', children: [{ id: `${spaceEntityMenuPrefix}contract/Plan` }] },
+    { id: 'space-catalog', children: [{ id: `${spaceEntityMenuPrefix}contract/Item` }] },
       ...items('top'),
       ...(['collaboration', 'settings'] as const).map(group => ({ id: `space-${group}`, children: items(group) }))
     ],

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,7 +17,7 @@ import {
   rerunProductMigrations
 } from './install.js';
 // 夹具「只装了产品迁移的库」故意绕过安装清单（入口核对放行的唯一一处，见 tests/install-entries.spec.ts）
-import { applyMigrations as applyProductMigrationsOnly } from './migrate.js';
+import { applyMigrations as applyProductMigrationsOnly, readMigrations } from './migrate.js';
 import { CollaborationRepository } from './repository.js';
 import { installOn, registerUsers, startTestDatabase, type TestDatabase } from './test-database.testing.js';
 
@@ -162,7 +163,15 @@ beforeAll(async () => {
   ]);
   emptySnapshot = await captureInstallSet(main.pool);
   // 只装了产品迁移的库：ADMIN-US-281 之前的部署形态
-  await applyProductMigrationsOnly(productOnly.pool);
+  // 只装了产品迁移的库：ADMIN-US-281 之前的部署形态，产品迁移停在 202612120279（之后的迁移要用平台的日志函数）
+  const legacy = await mkdtemp(path.join(tmpdir(), 'admin-product-only-'));
+  try {
+    for (const migration of await readMigrations())
+      if (migration.name < '202612130280') await writeFile(path.join(legacy, migration.name), migration.sql);
+    await applyProductMigrationsOnly(productOnly.pool, legacy);
+  } finally {
+    await rm(legacy, { recursive: true, force: true });
+  }
 }, 180000);
 afterAll(async () => {
   await Promise.all([main?.stop(), productOnly?.stop(), partial?.stop()]);
@@ -299,13 +308,15 @@ describe('分区函数与授权函数（AC#3），工作台分区的日志与快
       expect(await bucketsOf(who)).toEqual(['public', `user:${who.id}`, scope]);
   });
 
-  it('授权函数：访客被拒；非成员与邮箱未验证的成员得到空；成员得到这个工作台与自己的权限', async () => {
+  // ADMIN-US-285 改写了这一条的预期：邮箱已验证的登录账号另得到自己的个人分区（read 与 edit），用户端的购物车直写在那里
+  it('授权函数：访客被拒；邮箱未验证的成员得到空；非成员只得到自己的个人分区；成员另得到这个工作台与自己的权限', async () => {
     expect((await attempt('anon', 'SELECT * FROM public.rxdb_caller_grants()')).error).toMatch(/permission denied/);
-    expect(await grantsOf(outsider)).toEqual([]);
+    const own = (who: Identity) => ({ scope: `user:${who.id}`, permissions: ['read', 'edit'] });
+    expect(await grantsOf(outsider)).toEqual([own(outsider)]);
     expect(await grantsOf(unverified)).toEqual([]);
-    expect(await grantsOf(admin)).toEqual([{ scope, permissions: [...rolePresets.admin] }]);
-    expect(await grantsOf(editor)).toEqual([{ scope, permissions: [...rolePresets.editor] }]);
-    expect(await grantsOf(reader)).toEqual([{ scope, permissions: [...rolePresets.viewer] }]);
+    expect(await grantsOf(admin)).toEqual([{ scope, permissions: [...rolePresets.admin] }, own(admin)]);
+    expect(await grantsOf(editor)).toEqual([{ scope, permissions: [...rolePresets.editor] }, own(editor)]);
+    expect(await grantsOf(reader)).toEqual([{ scope, permissions: [...rolePresets.viewer] }, own(reader)]);
   });
 
   it('非成员、邮箱未验证的成员与访客请求这个工作台分区的日志与快照：被拒，原因是分区未授权，不返回任何行；成员读得到', async () => {
