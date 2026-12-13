@@ -304,3 +304,50 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
     expect(answer()).toBeUndefined();
   });
 });
+
+describe('协作页面的离线 Service Worker：同源部署的另一个应用（ADMIN-US-283 AC#13）', () => {
+  it.each([
+    ['站点根下的入口与分包', `${origin}/main-ABC.js`],
+    ['站点根下的样式', `${origin}/styles-ABC.css`],
+    ['站点根下的图标', `${origin}/favicon.ico`],
+    ['Vite 产物目录', `${origin}/assets/index-ABC.js`],
+    ['Vite 产物目录的子目录', `${origin}/assets/fonts/inter.woff2`],
+    ['sqlite-wasm 目录', `${origin}/sqlite-wasm/wa-sqlite-async.wasm`],
+    ['Angular 的媒体目录', `${origin}/media/inter.woff2`]
+  ])('管理端自己产物里的资源照常网络优先、写进外壳缓存：%s', async (_name, url) => {
+    const { handlers, cache, fetcher } = loadWorker();
+    fetcher.mockResolvedValue(new Response('asset'));
+    const { event, answer, background } = request(url);
+    handlers.get('fetch')!(event);
+    expect(await (await answer())!.text()).toBe('asset');
+    await background();
+    expect(cache.put).toHaveBeenCalledWith(event.request, expect.any(Response));
+  });
+
+  it.each([
+    ['用户端的入口', `${origin}/shop/main-ABC.js`],
+    ['用户端的样式', `${origin}/shop/styles-ABC.css`],
+    ['用户端的 wasm', `${origin}/shop/sqlite-wasm/wa-sqlite-async.wasm`],
+    ['用户端的图标', `${origin}/shop/favicon.ico`],
+    ['部署在别的子路径', `${origin}/store/chunk-ABC.js`]
+  ])('子路径下另一个应用的资源不拦截、不缓存、离线也不由它回放：%s', (_name, url) => {
+    const { handlers, caches } = loadWorker();
+    const { event, answer } = request(url);
+    handlers.get('fetch')!(event);
+    expect(answer()).toBeUndefined();
+    expect(caches.open).not.toHaveBeenCalled();
+  });
+
+  it('页面交来的清单里子路径下另一个应用的资源不预取', async () => {
+    const { handlers, cache } = loadWorker();
+    const { event, settled } = cacheShell({ url: `${origin}/entities` }, [
+      `${origin}/main-ABC.js`,
+      `${origin}/assets/index-ABC.js`,
+      `${origin}/shop/main-ABC.js`,
+      `${origin}/shop/sqlite-wasm/wa-sqlite-async.wasm`
+    ]);
+    handlers.get('message')!(event);
+    await settled();
+    expect(cache.addAll).toHaveBeenCalledWith([`${origin}/`, `${origin}/main-ABC.js`, `${origin}/assets/index-ABC.js`]);
+  });
+});
