@@ -96,6 +96,29 @@
       "metadata": {
         "description": "ADMIN-US-226 technical validations (e2e/validation/) against the test-only page on the same throwaway Supabase stack; not part of the three-framework comparison"
       }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "target": "build-server",
+          "projects": ["admin-collaboration"]
+        }
+      ],
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/rxdb-admin-template/packages/collaboration/e2e/**/*",
+        "{workspaceRoot}/rxdb-admin-template/packages/collaboration/playwright.config.ts",
+        "{workspaceRoot}/rxdb-admin-template/packages/collaboration/src/**/*",
+        "{workspaceRoot}/tsconfig.base.json"
+      ],
+      "options": {
+        "cwd": "{workspaceRoot}",
+        "command": "tsc -p rxdb-admin-template/packages/collaboration/e2e/tsconfig.json --noEmit"
+      },
+      "metadata": {
+        "description": "全栈 e2e 的类型检查（playwright 只转译不查类型）：packages/collaboration/e2e 下的用例、夹具与 playwright.config.ts，按 strict 编译不产出；用例导入协作包与 @aiao 各包的产物，先构建 admin-collaboration:build-server"
+      }
     }
   }
 }
