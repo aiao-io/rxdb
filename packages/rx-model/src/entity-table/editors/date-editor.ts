@@ -68,7 +68,7 @@ export class DateEditor implements IEditor<unknown> {
 
     const panel = document.createElement('div');
     panel.id = `rx-date-editor-${++panelSequence}`;
-    panel.dataset['rxdbUiEditor'] = 'date';
+    panel.dataset['rxUiEditor'] = 'date';
     panel.style.cssText = [
       'position:fixed',
       'z-index:9999',

@@ -62,7 +62,7 @@ export class ColorEditor implements IEditor<unknown> {
 
     const panel = document.createElement('div');
     panel.id = `rx-color-editor-${++panelSequence}`;
-    panel.dataset['rxdbUiEditor'] = 'color';
+    panel.dataset['rxUiEditor'] = 'color';
     panel.style.cssText = [
       'position:fixed',
       'z-index:9999',

@@ -585,6 +585,24 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       expect(evt.dataTransfer?.dropEffect).toBe('none');
     });
 
+    it('onItemDragOver：事件落在占位元素上时沿用占位记下的模式，不按 clientY 重算', () => {
+      const handler = new QueryDragDropHandler(() => undefined);
+      const h = render({ rules: [rule('r1'), rule('r2')] as never }, { handler });
+      handler.start('r1');
+
+      // 占位元素把落点模式写在 data-rx-drop-placeholder 上，读取走 dataset['rxDropPlaceholder']：
+      // 属性名与 dataset 键要同步改名，否则读出 undefined（真浏览器 e2e「查询规则拖动时按原高度占位」红过）
+      const row = document.createElement('div');
+      const placeholder = document.createElement('div');
+      placeholder.setAttribute('data-rx-drop-placeholder', 'after');
+      row.append(placeholder);
+      const evt = dragEvent({ dataTransfer: { dropEffect: '' }, clientY: 0, target: placeholder, currentTarget: row });
+      h.vm.onItemDragOver(evt, rule('r2') as never, false);
+
+      expect(handler.state.value).toMatchObject({ targetItemId: 'r2', dropMode: 'after', isValidTarget: true });
+      expect(evt.dataTransfer?.dropEffect).toBe('move');
+    });
+
     it('onItemDragOver：无 handler / 无 dataTransfer 时 preventDefault 后返回', () => {
       const h = render({ rules: [rule('r1')] as never });
       const evt = dragEvent({ dataTransfer: undefined, clientY: 10, currentTarget: h.wrapper.element });

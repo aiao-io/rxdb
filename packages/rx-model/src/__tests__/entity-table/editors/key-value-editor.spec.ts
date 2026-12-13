@@ -106,6 +106,16 @@ describe('KeyValueEditor', () => {
       editor.onEnd();
     });
 
+    it('the overlay carries the style hook data-rx-ui-editor="key-value"', () => {
+      // 样式表（ui-editor-styles）按 [data-rx-ui-editor] 限定作用域；属性名与 dataset 键要同步改名，否则样式钩子悄悄失效
+      const editor = new KeyValueEditor();
+      editor.onStart(createEditContext({ value: '{"a":"1"}' }) as never);
+
+      expect(document.querySelector('[data-rx-ui-editor="key-value"]')).not.toBeNull();
+
+      editor.onEnd();
+    });
+
     it('ignores an unparseable JSON string', () => {
       const editor = new KeyValueEditor();
       editor.onStart(createEditContext({ value: '{broken' }) as never);
@@ -472,6 +482,17 @@ describe('KeyValueEditor', () => {
       expect(document.querySelector<HTMLInputElement>('[data-slot=date-picker-input]')?.value).toBe('2024/05/05');
       expect(document.querySelector<HTMLInputElement>('[data-type=hour]')?.value).toBe('10');
       expect(document.querySelector('input[type=datetime-local]')).toBeNull();
+
+      editor.onEnd();
+    });
+
+    it('the date-time field carries the style hook data-rx-date-time-field', async () => {
+      // 样式表（ui-editor-styles）按 [data-rx-date-time-field] 排版日期与时间两个控件；属性名与 dataset 键要同步改名
+      const editor = new KeyValueEditor(SCHEMA);
+      editor.onStart(createEditContext({ value: { birthday: new Date(2024, 4, 5, 10, 0).toISOString() } }) as never);
+      await settle();
+
+      expect(document.querySelector('[data-rx-date-time-field]')).not.toBeNull();
 
       editor.onEnd();
     });

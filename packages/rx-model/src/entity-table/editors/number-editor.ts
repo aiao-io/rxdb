@@ -129,7 +129,7 @@ class UiNumberEditor implements CellEditor {
 
     const panel = document.createElement('div');
     panel.id = `rx-number-editor-${++panelSequence}`;
-    panel.dataset['rxdbUiEditor'] = 'number';
+    panel.dataset['rxUiEditor'] = 'number';
     panel.style.cssText = [
       'position:fixed',
       'z-index:9999',

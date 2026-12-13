@@ -64,7 +64,7 @@ export function createUiDatePicker(options: {
   const content = document.createElement('ui-date-picker-content');
   content.hidden = true;
   const head = document.createElement('div');
-  head.dataset['rxdbCalendarHead'] = '';
+  head.dataset['rxCalendarHead'] = '';
   const previous = document.createElement('ui-calendar-previous');
   previous.appendChild(iconButton(CHEVRON_LEFT_ICON, options.labels.previousMonth));
   const next = document.createElement('ui-calendar-next');
@@ -136,7 +136,7 @@ export function createUiDateTimeField(options: {
   const original = options.value === '' ? null : options.value;
   let parts: DateFieldParts = readDateFieldParts(original, display);
   const field = document.createElement('span') as HTMLSpanElement & { readonly value: string };
-  field.dataset['rxdbDateTimeField'] = '';
+  field.dataset['rxDateTimeField'] = '';
   const update = (next: DateFieldParts): void => {
     parts = next;
     field.dispatchEvent(new Event('input', { bubbles: true }));

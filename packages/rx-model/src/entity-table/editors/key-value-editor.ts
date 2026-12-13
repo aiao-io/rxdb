@@ -75,7 +75,7 @@ export class KeyValueEditor implements IEditor<unknown> {
     // 日期项的日历弹层渲染进浮层（按 id 找到它），样式表也只对带标记的浮层生效
     this.#panelId = `rx-key-value-editor-${++panelSequence}`;
     panel.id = this.#panelId;
-    panel.dataset['rxdbUiEditor'] = 'key-value';
+    panel.dataset['rxUiEditor'] = 'key-value';
     panel.style.cssText = [
       'position:fixed',
       'z-index:9999',

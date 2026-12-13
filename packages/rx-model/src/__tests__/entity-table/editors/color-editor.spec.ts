@@ -81,6 +81,14 @@ describe('ColorEditor', () => {
     editor.onEnd();
   });
 
+  it('the overlay carries the style hook data-rx-ui-editor="color"', async () => {
+    // 样式表（ui-editor-styles）按 [data-rx-ui-editor] 限定作用域；属性名与 dataset 键要同步改名，否则样式钩子悄悄失效
+    const editor = new ColorEditor();
+    await start(editor, createEditContext({ value: '#22C55E' }));
+    expect(document.querySelector('[data-rx-ui-editor="color"]')).not.toBeNull();
+    editor.onEnd();
+  });
+
   it('normalizes an origin without the # prefix', async () => {
     const editor = new ColorEditor();
     await start(editor, createEditContext({ value: '22c55e' }));

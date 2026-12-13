@@ -98,6 +98,14 @@ describe('NumberEditor', () => {
       editor.onEnd();
     });
 
+    it('the overlay carries the style hook data-rx-ui-editor="number"', async () => {
+      // 样式表（ui-editor-styles）按 [data-rx-ui-editor] 限定作用域；属性名与 dataset 键要同步改名，否则样式钩子悄悄失效
+      const editor = new NumberEditor();
+      await start(editor, createEditContext({ value: 4.5 }));
+      expect(document.querySelector('[data-rx-ui-editor="number"]')).not.toBeNull();
+      editor.onEnd();
+    });
+
     it('parses string origins; invalid and empty origins are null', async () => {
       for (const [value, shown, parsed] of [
         ['12.25', '12.25', 12.25],

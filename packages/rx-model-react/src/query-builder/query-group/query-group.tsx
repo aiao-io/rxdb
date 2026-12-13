@@ -249,7 +249,7 @@ export function QueryGroup({
     const content = placeholder ? row.querySelector<HTMLElement>(':scope > [data-rx-drag-content]')! : row;
     const dropMode =
       placeholder && event.target === placeholder ?
-        (placeholder.dataset['rxdbDropPlaceholder'] as QueryDropMode)
+        (placeholder.dataset['rxDropPlaceholder'] as QueryDropMode)
       : calculateDropMode(event.clientY, content.getBoundingClientRect(), isGroup);
     const draggedId = dragDropHandler.getState().draggedItemId;
     const isValid = !!draggedId && draggedId !== item.id && (dropMode !== 'into' || isGroup);

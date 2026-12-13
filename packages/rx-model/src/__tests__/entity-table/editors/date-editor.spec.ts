@@ -85,6 +85,18 @@ describe('DateEditor', () => {
       editor.onEnd();
     });
 
+    it('浮层与日历带样式钩子：data-rx-ui-editor、data-rx-calendar-head', async () => {
+      // 样式表（ui-editor-styles）按这两个属性限定作用域；属性名与 dataset 键要同步改名，否则样式钩子悄悄失效
+      const editor = new DateEditor();
+      await start(editor, createEditContext({ value: new Date(2024, 0, 15, 10, 30, 45) }));
+      expect(document.querySelector('[data-rx-ui-editor="date"]')).not.toBeNull();
+      // 日历头在弹层里，点开日历按钮后才渲染
+      document.querySelector<HTMLElement>('[data-slot=date-picker-trigger]')!.click();
+      await settle();
+      expect(document.querySelector('[data-rx-calendar-head]')).not.toBeNull();
+      editor.onEnd();
+    });
+
     it('ISO 字符串原值同样回显；无法解析与空值显示为空', async () => {
       for (const [value, shown] of [
         [new Date(2024, 1, 2, 3, 4).toISOString(), '2024/02/02'],
