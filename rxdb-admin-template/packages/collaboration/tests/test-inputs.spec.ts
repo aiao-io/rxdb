@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
  */
 const targets = (
   JSON.parse(readFileSync(new URL('../project.json', import.meta.url), 'utf8')) as {
-    targets: Record<'test' | 'test-integration', { inputs?: string[] }>;
+    targets: Record<'test' | 'test-integration', { inputs?: string[]; dependsOn?: string[] }>;
   }
 ).targets;
 const inputs = targets.test.inputs;
@@ -76,7 +76,11 @@ const integrationReads: [string, string[]][] = [
   ['安装集基线（install-check.ts 比对）', [`${product}/supabase/install-baseline.json`]],
   ['Edge Function 目录（edge-fixture.ts 把 supabase/functions 挂进函数容器）', [`${product}/supabase/functions/**/*`]],
   ['数据模式清单（schema.testing.ts、catalog-publish 读取）', [`${product}/schema/**/*`]],
-  ['平台 SQL（安装清单的 docker/sql：01、02、04 与 production/ 下的权限脚本）', ['{workspaceRoot}/docker/sql/**/*']]
+  ['平台 SQL（安装清单的 docker/sql：01、02、04 与 production/ 下的权限脚本）', ['{workspaceRoot}/docker/sql/**/*']],
+  [
+    '开发种子与部署路径（e2e-fixtures.integration 导入夹具脚本 scripts/e2e-fixtures.mjs，它导入 scripts/dev/accounts.mjs，后者再导入 paths.mjs）',
+    [`${product}/scripts/dev/**/*`, `${product}/deploy/scripts/lib/paths.mjs`]
+  ]
 ];
 
 describe('协作包 test-integration 目标的 inputs 覆盖集成用例读取的包外文件（CI 的 affected 据此选中它）', () => {
@@ -88,5 +92,9 @@ describe('协作包 test-integration 目标的 inputs 覆盖集成用例读取�
 
   it('保留默认输入与依赖项目的产物', () => {
     expect(integration).toEqual(expect.arrayContaining(['default', '^production']));
+  });
+
+  it('先构建服务端产物：夹具脚本经开发种子导入 dist/server 的 model.js 与 roles.js（干净的 CI 检出里没有它就找不到模块）', () => {
+    expect(targets['test-integration'].dependsOn).toEqual(expect.arrayContaining(['build-edge', 'build-server']));
   });
 });

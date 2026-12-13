@@ -74,10 +74,11 @@ test('integration job 在有 Docker 的 runner 上先建前置、预拉夹具镜
   );
 });
 
-test('test-integration 依赖 Edge Function 产物：契约用例起的函数容器加载它', async () => {
+test('test-integration 依赖 Edge Function 产物与服务端产物：契约用例起的函数容器加载前者，夹具脚本经开发种子导入后者', async () => {
   const project = JSON.parse(await readFile(new URL('project.json', collaboration), 'utf8'));
-  assert.deepEqual(project.targets['test-integration'].dependsOn, ['build-edge']);
+  assert.deepEqual(project.targets['test-integration'].dependsOn, ['build-edge', 'build-server']);
   assert.deepEqual(project.targets['build-edge'].dependsOn, ['^build']);
+  assert.deepEqual(project.targets['build-server'].dependsOn, ['^build']);
 });
 
 test('gate 把 integration 算进必过项：needs、结果断言、全量模式的 has_* 与改了代码却没测的兜底断言', async () => {

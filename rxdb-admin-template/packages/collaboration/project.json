@@ -153,13 +153,15 @@
         "{workspaceRoot}/rxdb-admin-template/supabase/install-baseline.json",
         "{workspaceRoot}/rxdb-admin-template/supabase/functions/**/*",
         "{workspaceRoot}/rxdb-admin-template/schema/**/*",
-        "{workspaceRoot}/docker/sql/**/*"
+        "{workspaceRoot}/docker/sql/**/*",
+        "{workspaceRoot}/rxdb-admin-template/scripts/dev/**/*",
+        "{workspaceRoot}/rxdb-admin-template/deploy/scripts/lib/paths.mjs"
       ],
       "options": {
         "cwd": "rxdb-admin-template/packages/collaboration",
         "command": "vitest run --config vitest.integration.config.mts"
       },
-      "dependsOn": ["build-edge"]
+      "dependsOn": ["build-edge", "build-server"]
     },
     "test-deno": {
       "executor": "nx:run-commands",
