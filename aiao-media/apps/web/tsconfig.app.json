@@ -1,9 +1,7 @@
 {
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "rewriteRelativeImportExtensions": true
   },
   "exclude": [
@@ -24,9 +22,7 @@
     "src/test-setup.ts"
   ],
   "extends": "./tsconfig.json",
-  "include": [
-    "src/**/*.ts"
-  ],
+  "include": ["src/**/*.ts"],
   "references": [
     {
       "path": "../api"
