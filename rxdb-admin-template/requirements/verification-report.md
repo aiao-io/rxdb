@@ -31,7 +31,7 @@
 ## 协作、部署与示例实体替换
 
 - 非资产业务替换（ADMIN-US-101）按 D-13 用 planning 夹具验收：三端 e2e 的 `planning-domain.spec.ts` 覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复，三端完整用例集（含默认资产回归）通过。
-- [ADMIN-US-201～ADMIN-US-216](status-overview.md) 已有本地实现和分层验证，详见 [协作记录](plans/collaboration-implementation.md)；ADMIN-US-201 的 AC#2 / #3、ADMIN-US-217 与 ADMIN-US-220 AC#1 按 D-12 在本地自托管 Supabase 预演栈上验收（以发布 `r20261129-062347-de83d51` 的代码从零复验，证据 `deploy/evidence/local-preview-2026-11-29/`）；托管环境的复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载。
+- [ADMIN-US-201～ADMIN-US-216](status-overview.md) 已有本地实现和分层验证，详见 [协作记录](plans/collaboration-implementation.md)；ADMIN-US-201 的 AC#2 / #3、ADMIN-US-217 与 ADMIN-US-220 AC#1 按 D-12 在本地自托管 Supabase 预演栈上验收（以发布 `r20261129-062347-de83d51` 的代码从零复验，证据 `deploy/evidence/local-preview-2026-11-29/`）；上线复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 在 CI 的全新预演栈上完成（D-39）。
 - ADMIN-US-222（本机库按账号隔离）已在本地三端验收：三端单测、协作包单测与三端各自完整的 e2e 用例集通过，备份按账号恢复依赖平台 US-040；ADMIN-US-223（全局会话改用平台会话层）已在本地三端验收：协作包单测、协作 e2e 与三端 app e2e 全部通过；ADMIN-US-224（团队库接入标准适配器、按权限显隐）已在本地三端验收：协作包单测与集成用例（授权函数与 `authorize()` 的六项权限矩阵）、三端工厂单测、三端 app 单测与协作 e2e 全部通过，协作 e2e 跑在只装产品迁移的一次性栈上。
 
 ## 同步、空间与分支体验重做（阶段 0）
@@ -74,7 +74,7 @@ ADMIN-US-264 的最终回归通过 3,015 项协作单测、15 项 PostgreSQL 集
 ## 尚未证明
 
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。
-- 托管 Supabase 上的生产 SMTP 投递、发件域名、监控告警与备份 PITR：按 D-12 不是已交付故事的关闭条件，由 ADMIN-US-270 承载；本地自托管 Supabase 预演栈已验证真实 Auth 会话、邮件投递、RLS、双设备协作、PostgreSQL 原子合并、发布与回滚。
+- 托管 Supabase 上的生产 SMTP 投递、发件域名、监控告警与备份 PITR：按 D-12 与 D-39 不是任何故事的关闭条件，留在部署手册第 10 节的上线清单；本地自托管 Supabase 预演栈已验证真实 Auth 会话、邮件投递、RLS、双设备协作、PostgreSQL 原子合并、发布与回滚。
 
 ## 混合写入与访客读取
 

@@ -1,6 +1,6 @@
 # Admin 产品状态总览
 
-故事 YAML `status` 是唯一真相源；本页只做派生索引。`Done` 在实现 PR 内按 AC 证据直接标；停在 `In Review` 的故事要么自己还有未 ✅ 的 AC，要么硬依赖尚未 `Done`。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成；上云时的复验由 ADMIN-US-270 承载，不是已交付故事的关闭条件。
+故事 YAML `status` 是唯一真相源；本页只做派生索引。`Done` 在实现 PR 内按 AC 证据直接标；停在 `In Review` 的故事要么自己还有未 ✅ 的 AC，要么硬依赖尚未 `Done`。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成；上线复验按 [D-39](decisions.md#d-39上线复验改为在本地预演栈上验证admin-us-270) 也在预演栈上完成（ADMIN-US-270），只有托管环境才有的事项留在部署手册第 10 节，不是任何故事的关闭条件。
 
 ## 状态汇总
 
@@ -8,10 +8,10 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   85 |
+| ✅ Done        |   86 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |    1 |
+| 📝 Backlog     |    0 |
 | 🚫 Blocked     |    0 |
 | **合计**       |   86 |
 
@@ -59,7 +59,7 @@
 - ✅ [ADMIN-US-220 协作服务只部署 Supabase 即可运行](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md)
 - ✅ [ADMIN-US-217 协作服务生产部署与运维闭环](stories/collaboration/ADMIN-US-217-production-deployment-operations.md)
 - ✅ [ADMIN-US-221 团队任务草稿落在 RxDB 工作树](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)
-- ⬜ [ADMIN-US-270 托管 Supabase 上线复验](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)（价值待证，决定上云时解锁）
+- ✅ [ADMIN-US-270 上线复验：在本地预演栈上核对配置、发布、邮件、监控、回滚与备份](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)
 - ✅ [ADMIN-US-279 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)
 - ✅ [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)
 

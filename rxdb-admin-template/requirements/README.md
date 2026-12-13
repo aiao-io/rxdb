@@ -1,10 +1,10 @@
 # Admin 产品需求
 
-当前交付：[85/86 已交付]。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收；协作首版（ADMIN-US-201～216）、部署与运维（ADMIN-US-217、ADMIN-US-220）、Supabase 接入标准化（ADMIN-US-222～224）与示例实体替换（ADMIN-US-101）都已 `Done`。状态真相源为 `stories/<domain>/ADMIN-US-*.md` 的 YAML `status`，其余视图由故事派生。首发基于当前数据与本机记录格式。预演版本的升级故事已归档。见 [D-31](decisions.md#d-31首发无需旧版本升级)。
+当前交付：[86/86 已交付]。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收；协作首版（ADMIN-US-201～216）、部署与运维（ADMIN-US-217、ADMIN-US-220）、Supabase 接入标准化（ADMIN-US-222～224）与示例实体替换（ADMIN-US-101）都已 `Done`。状态真相源为 `stories/<domain>/ADMIN-US-*.md` 的 YAML `status`，其余视图由故事派生。首发基于当前数据与本机记录格式。预演版本的升级故事已归档。见 [D-31](decisions.md#d-31首发无需旧版本升级)。
 
 ## 当前范围
 
-以 `rxdb-admin-template` 为产品根目录，在当前 Nx 工作区统一维护 Angular / React / Vue 三端 Admin 应用模板的需求。应用需求基线、统一配置、国际化、页面扩展、产品根需求与协作后端收敛已按本地同层证据交付。协作首版（ADMIN-US-201～216）与部署运维（ADMIN-US-217、ADMIN-US-220）按 D-12 在本地自托管 Supabase 上验收；产品尚未部署到托管 Supabase，上云时的复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载（价值待证）。默认资产样例保留，第二组业务 planning 夹具按[接入路径](../README.md#接入一组新业务)接入（ADMIN-US-101）。
+以 `rxdb-admin-template` 为产品根目录，在当前 Nx 工作区统一维护 Angular / React / Vue 三端 Admin 应用模板的需求。应用需求基线、统一配置、国际化、页面扩展、产品根需求与协作后端收敛已按本地同层证据交付。协作首版（ADMIN-US-201～216）与部署运维（ADMIN-US-217、ADMIN-US-220）按 D-12 在本地自托管 Supabase 上验收；产品尚未部署到托管 Supabase，上线复验按 D-39 也在预演栈上完成（[ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)），只有托管环境才有的事项留在部署手册第 10 节的上线清单。默认资产样例保留，第二组业务 planning 夹具按[接入路径](../README.md#接入一组新业务)接入（ADMIN-US-101）。
 
 协作产品模型固定为：**团队空间 → 任务草稿/分支 → 持续提交 → 数据 PR → 讨论、差异与最终候选 → 审核 → 有权限成员原子合并到共享数据**。本目录的故事只描述目标行为和验收条件，不把现有 RxDB 插件、Supabase 适配器或交互原型当作已经完成的应用闭环；协作实现记录见 [协作实现与验收记录](plans/collaboration-implementation.md)。
 

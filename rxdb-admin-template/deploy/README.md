@@ -2,7 +2,7 @@
 
 本手册对应 [ADMIN-US-217](../requirements/stories/collaboration/ADMIN-US-217-production-deployment-operations.md)：迁移、协作命令入口（Supabase Edge Function）与三端静态产物的发布、回滚、监控、审计归档与密钥管理。
 
-目前的全部证据来自**本机 Docker 上的本地预演栈**（`deploy/local/`，一套完整的自托管 Supabase，按生产步骤部署）。按 [D-12](../requirements/decisions.md#d-12验收环境用本地自托管-supabase)，这些结果就是 ADMIN-US-217 等故事的验收证据；第一次部署到托管 Supabase 时，按文末「上线前在真实环境要做的事」逐项复验，由 [ADMIN-US-270](../requirements/stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载。命令入口本身的行为（命令契约、身份、权限、Realtime）见[协作包 README](../packages/collaboration/README.md)。
+目前的全部证据来自**本机 Docker 上的本地预演栈**（`deploy/local/`，一套完整的自托管 Supabase，按生产步骤部署）。按 [D-12](../requirements/decisions.md#d-12验收环境用本地自托管-supabase)，这些结果就是 ADMIN-US-217 等故事的验收证据。上线复验按 [D-39](../requirements/decisions.md#d-39上线复验改为在本地预演栈上验证admin-us-270) 也在预演栈上完成，由 [ADMIN-US-270](../requirements/stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载（CI 的部署验收工作流，见第 8 节）；只有托管环境才有的事项留在文末「上线前在真实环境要做的事」，第一次部署到托管 Supabase 时按它逐项做。命令入口本身的行为（命令契约、身份、权限、Realtime）见[协作包 README](../packages/collaboration/README.md)。
 
 ## 最小部署面（ADMIN-US-267）
 
@@ -317,18 +317,21 @@ pnpm nx run rxdb-admin-template:migration-check
 
 ## 8. 验收脚本一览
 
-| AC  | 命令                                                                                             | 内容                                                                                                             |
-| --- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | `rxdb-admin-template:migration-check`                                                            | 干净栈上迁移两次，结构导出与数据不变                                                                             |
-| 2   | `rxdb-admin-template:deploy-local`、`failure-drill`                                              | 8 步发布；逐步注入失败，current 与函数都保持上一版                                                               |
-| 3   | `rxdb-admin-template:env-check`、`secrets-check`                                                 | 产物、仓库与容器环境里的密钥                                                                                     |
-| 4   | `rxdb-admin-template:e2e-local -- --otp 20`                                                      | 三端各一遍：真实发信（本地收件服务）、登录、验证码 20 秒过期后被拒、重新请求可用                                 |
-| 5   | `rxdb-admin-template:e2e-local -- --project react --project angular --project vue --project rls` | 三端协作 e2e 打部署地址，加 PostgREST / Realtime 层的 RLS 矩阵，结果与发布 ID 一起记进 `.state/acceptance.jsonl` |
-| 6   | `rxdb-admin-template:retention-check`                                                            | 预设规模下的命令耗时、工作台页体积、幂等重试与审计归档                                                           |
-| 7   | `rxdb-admin-template:monitor-drill`                                                              | 健康检查、依赖不可用、未处理错误的脱敏上报                                                                       |
-| 8   | `rxdb-admin-template:rollback-drill`                                                             | 发布新版 → 回滚 → 主干数据不丢、e2e 冒烟                                                                         |
+| AC  | 命令                                                                                                                                                | 内容                                                                                                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | `rxdb-admin-template:migration-check`                                                                                                               | 干净栈上迁移两次，结构导出与数据不变                                                                             |
+| 2   | `rxdb-admin-template:deploy-local`、`failure-drill`                                                                                                 | 8 步发布；逐步注入失败，current 与函数都保持上一版                                                               |
+| 3   | `rxdb-admin-template:env-check`、`secrets-check`                                                                                                    | 产物、仓库与容器环境里的密钥                                                                                     |
+| 4   | `rxdb-admin-template:e2e-local -- --otp 20`                                                                                                         | 三端各一遍：真实发信（本地收件服务）、登录、验证码 20 秒过期后被拒、重新请求可用                                 |
+| 5   | `rxdb-admin-template:e2e-local -- --project react --project angular --project vue --project rls e2e/collaboration.spec.ts e2e/deployed-rls.spec.ts` | 三端协作 e2e 打部署地址，加 PostgREST / Realtime 层的 RLS 矩阵，结果与发布 ID 一起记进 `.state/acceptance.jsonl` |
+| 6   | `rxdb-admin-template:retention-check`                                                                                                               | 预设规模下的命令耗时、工作台页体积、幂等重试与审计归档                                                           |
+| 7   | `rxdb-admin-template:monitor-drill`                                                                                                                 | 健康检查、依赖不可用、未处理错误的脱敏上报                                                                       |
+| 8   | `rxdb-admin-template:rollback-drill`                                                                                                                | 发布新版 → 回滚 → 主干数据不丢、e2e 冒烟                                                                         |
+| —   | `rxdb-admin-template:backup-drill`                                                                                                                  | 同一快照里整库导出并取数据摘要，恢复到新库逐表比对，之后删除演练库（ADMIN-US-270 AC#11）                         |
 
 对部署地址跑 e2e 用协作包的「已部署目标」模式（`ADMIN_E2E_TARGET=deployed`，`admin-collaboration:e2e-deployed`）：三端打部署出的前端地址，不起 `browser-server.mjs`，只起 `scripts/deployed-fixtures.mjs`——账号与验证码经部署栈的 Auth 管理接口（service key），工作台经初始化步骤（迁移所有者连接），邀请经部署出的命令入口、令牌来自真实的验证码登录。service key 与所有者连接只在测试侧，由运行环境给出（`ADMIN_E2E_SUPABASE_URL`、`ADMIN_E2E_ANON_KEY`、`ADMIN_E2E_SERVICE_KEY`、`ADMIN_E2E_OWNER_DATABASE_URL`、`ADMIN_E2E_COMMANDS_URL`、`ADMIN_E2E_WEB_URLS`、`ADMIN_E2E_FIXTURES_PORT`）；对 staging 跑时由 CI 的密钥提供同样的变量。
+
+ADMIN-US-270 在这张表之外另核对三件事：`env-check` 的 `configuration` 一节核对 JWKS 只有非对称公钥、access token 为 ES256 且有效期 10～15 分钟、命令入口拒绝共享密钥签的 HS256 令牌、`db-max-rows` 不小于 500、GoTrue 经 SMTP 发信且不自动确认邮箱（AC#1）；`e2e-local` 有用例被跳过或一条没跑就判失败，运行前后核对发布标识，三端都跑时做三端比对（AC#5、AC#6，回滚演练的冒烟同一口径）；`backup-drill` 演练整库备份与恢复（AC#11）。CI 的 `.github/workflows/admin-deploy-acceptance.yml` 在全新的预演栈上按顺序跑这十步（迁移核对、发布与失败演练、密钥与配置、验证码邮件、三端协作 e2e 与 RLS、规模与归档、监控、回滚、基准、备份），`collect-evidence` 的输出目录整个作为制品上传，ADMIN-US-270 新增的几份以 `us270-` 开头。
 
 `pnpm nx run rxdb-admin-template:collect-evidence` 把 `.state/` 里各项最近一次的结果写成可以入库的 JSON（每个 AC 一份），写完逐字节搜 `.env.local` 里的每个密钥，出现任何一个就删掉输出并报错。输出目录默认 `evidence/local-preview-<日期>/`，可用 `-- --out <目录>` 指定：目录不存在或为空就直接写；非空时只有在 `evidence/` 之下并加 `--force` 才先清空再写（所以同一天重跑要加 `--force`，已入库的证据不会被静默抹掉）；`evidence/` 之外的非空目录（包括拼错的 `--out`）一律报错退出、不删任何东西，`--out` 缺值也报错。
 
@@ -364,6 +367,24 @@ pnpm nx run rxdb-admin-template:migration-check
 
 与 11-18 的差距相同，见下一节与「上线前在真实环境要做的事」。
 
+### 上线复验（ADMIN-US-270，运行 49160050788）
+
+文件在 [`evidence/local-preview-us270/`](evidence/local-preview-us270/)。部署验收工作流在全新的预演栈上十步全部成功（代码在 `ab5cb93ff`，运行 [49160050788](https://github.com/aiao-io/rxdb/actions/runs/49160050788)），按 [D-39](../requirements/decisions.md#d-39上线复验改为在本地预演栈上验证admin-us-270) 作为 ADMIN-US-270 的验收证据。发布：A `r20261213-203429-ab5cb93`、回滚演练里的 B `r20261213-210351-ab5cb93`。
+
+| 270 AC | 结果                                                                                                                                                                                                                                                            |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | `ac3-env-check.json` 的 `configuration`：JWKS 只有一把 ES256 公钥；access token 为 ES256、kid 在 JWKS 里、有效期 900 秒；HS256 令牌 401、真实令牌 409（身份通过）；`db-max-rows` 1000；SMTP 与验证码模板已配置、不自动确认                                      |
+| 2      | 发布 A 之后在第 1～8 步与第 8 步切换之后各注入一次失败，九次都停在该步、补偿成功，`current` 与函数仍是 A；发布记录在 `ac2-deployments.json`                                                                                                                     |
+| 3      | 两次安装的核对全部通过，产品结构导出与仓库快照逐字节相同                                                                                                                                                                                                        |
+| 4      | 产物、仓库与容器环境里零命中                                                                                                                                                                                                                                    |
+| 5      | 三端验证码邮件：正文是产品模板，过期被拒、新码可用，没有跳过的用例，前后发布标识相同                                                                                                                                                                            |
+| 6      | 对部署地址的三端协作 e2e 与 RLS 全部通过、没有跳过，三端一致，前后发布标识相同                                                                                                                                                                                  |
+| 7      | 线上限额（CPU 硬限 2000 ms、内存 256 MB）下各档都返回 200；最重的一万条记录合并 CPU 1852 ms、内存 48 MB，CPU 离硬限只剩约一成                                                                                                                                   |
+| 8      | 归档前后普通命令 p95 与工作台页体积都在 217 AC#6 的预算内，归档后审计逐页可查                                                                                                                                                                                   |
+| 9      | 未处理错误回 500 且脱敏，停连接池、停 Auth 时健康检查报告对应组件，恢复后正常                                                                                                                                                                                   |
+| 10     | B 上线后回滚到 A，主干数据不变，回滚后继续写入成功，三端冒烟通过                                                                                                                                                                                                |
+| 11     | 同一快照里整库导出 0.15 秒、导出文件约 0.7 MB；恢复到新库 0.78 秒；45 张表的行数与摘要、15 个序列的值都与备份时一致，没有恢复错误。这次库里只有验收留下的发布、工作台与账号，规模夹具在 AC#8 结束时已删除；数据量大时耗时按导出体积增长，上云之后以平台备份为准 |
+
 ## 9. 与真实 Supabase 云的差异
 
 | 方面       | 本地预演                                                                                        | 真实环境要确认的                                                                                                      |
@@ -376,14 +397,16 @@ pnpm nx run rxdb-admin-template:migration-check
 | 域名与 TLS | `http://127.0.0.1`，没有 TLS                                                                    | 正式域名、证书、HSTS；`ADMIN_ALLOWED_ORIGINS`、Auth 的 Site URL / Redirect URLs；CSP                                  |
 | 静态站点   | nginx，`current` 链接原子切换，`/collaboration-api/*` 反向代理，用户端在三端站点的 `/shop/` 下  | 托管的改写规则、请求体上限（≥ 4 MiB）与超时、预览部署与 promote、缓存策略；用户端的站点或子路径（第 10 节第 10 条）   |
 | 身份       | GoTrue 以 ES256 私钥签发，JWKS 经网关公开                                                       | 控制台启用非对称签名密钥、密钥轮换（命令入口遇到未知 kid 至多每 30 秒重取一次 JWKS）、access token 有效期 10～15 分钟 |
-| Realtime   | 自托管租户 `realtime-dev`，没有开「只允许私有频道」                                             | 评估开启「只允许私有频道」；`realtime.messages` 分区清理                                                              |
+| Realtime   | 自托管租户 `realtime-dev`，没有开「只允许私有频道」                                             | 开启「只允许私有频道」（评估见第 10 节第 1 条）；`realtime.messages` 分区清理                                         |
 | PostgREST  | `max-rows` 1000                                                                                 | `db-max-rows` ≥ 500                                                                                                   |
-| 备份       | 无                                                                                              | 每日备份 / PITR；`202611180002` 之类不可回滚的迁移执行前先备份                                                        |
+| 备份       | 没有平台备份；`backup-drill` 演练同一快照里的整库导出与恢复到新库（ADMIN-US-270 AC#11）         | 每日备份 / PITR；`202611180002` 之类不可回滚的迁移执行前先备份                                                        |
 | 监控       | 控制台日志 + 本地 HTTP 收集器                                                                   | 接入真正的监控服务与告警（错误率、503 / 546、健康检查）                                                               |
 
 ## 10. 上线前在真实环境要做的事
 
-1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，评估 Realtime「只允许私有频道」。
+这一节是上线清单：只有托管环境才有、预演栈验证不了的事项（[D-39](../requirements/decisions.md#d-39上线复验改为在本地预演栈上验证admin-us-270)）。预演栈能验证的部分已由 ADMIN-US-270 在 CI 的部署验收里验证（第 8 节）；第一次部署到托管 Supabase 时，在托管项目上照下面逐项做。
+
+1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，开启 Realtime「只允许私有频道」。评估结论：按代码，产品只用私有频道，工作台的变更通知与在线成员（`packages/collaboration/src/client/workspace-feed.ts`）和 Supabase 适配器的数据频道都以 `private: true` 加入，频道授权走 `realtime.messages` 的 RLS（成员能加入、非成员被拒，见 `e2e/deployed-rls.spec.ts`），开启之后只拒绝公开频道，不影响产品；预演栈的租户沿用默认，不开。
 2. 把本手册的 8 步接进真实的发布流水线（CI 里执行同样的 Nx 命令，静态托管用预览部署 + promote 实现第 6～8 步），发布记录写到 CI 的制品或发布系统里。
 3. 在干净的 staging 项目上按发布顺序安装两次（第一次首次安装，第二次走升级）并比对结构导出；ADMIN-US-281 之后 `public` 里有平台的表与函数，结构快照要取装了整个安装集之后的新快照。按迁移文件及其 SHA-256 核对所用基线。`8458ed322` 上的 CI 预演在干净的预演栈上按安装清单装好整个安装集（平台 SQL：`docker/sql` 的 01、02、04 与生产权限脚本，再装 36 个产品迁移，到 `202612130286`），二次执行、注入失败、升级做了一半与恢复的演练全部通过，三端站点与 `/shop/` 下的用户端都经发布前后的核对。[产品结构快照](evidence/local-preview-2026-12-13/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-13/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/49111420981)。之前的基线（`6d0adf143`，30 个迁移，没有平台 SQL）留在 [`local-preview-2026-12-12/`](evidence/local-preview-2026-12-12/)。
 
@@ -404,7 +427,7 @@ pnpm nx run rxdb-admin-template:migration-check
      "$admin_migration_exports/first" "$admin_migration_exports/second"
    ```
 
-4. 复验 ADMIN-US-270 AC#4。从发布对应的 Git 工作树根目录执行，传入同一次 staging 发布实际上传的三端静态根目录（包含 `index.html`）与各站点的 HTTPS origin。
+4. 在托管项目上复跑密钥核对（预演栈上的对应项是 ADMIN-US-270 AC#4）。从发布对应的 Git 工作树根目录执行，传入同一次 staging 发布实际上传的三端静态根目录（包含 `index.html`）与各站点的 HTTPS origin。
 
    ```bash
    pnpm nx run rxdb-admin-template:hosted-secrets-check -- \
@@ -417,8 +440,8 @@ pnpm nx run rxdb-admin-template:migration-check
 
    在该 staging 项目的 Edge Functions 密钥管理页按名称核对 `ADMIN_DATABASE_URL` 等部署配置。对照第 2 节，确认静态托管的构建和运行环境均未配置服务端密钥。将脚本结果和密钥清单核对结果与该 staging 发布 ID 一起归档。
 
-5. 用真实邮箱完成 ADMIN-US-270 AC#5。核对发件域名的 SPF 与 DKIM，收到验证码后登录。另取一码，待它自然过期后确认登录被拒，再请求新码验证可以登录。
-6. 为 ADMIN-US-270 AC#6 使用 staging 的 CI 环境。将[验收脚本一览](#8-验收脚本一览)的 `ADMIN_E2E_*` 变量设为该 staging 项目的测试配置。三端站点须使用 HTTPS，函数地址由 `ADMIN_E2E_SUPABASE_URL` 派生。将同一次发布实际上传的产物按 `react/`、`angular/`、`vue/` 放到 `ADMIN_STAGING_ARTIFACTS` 下。
+5. 用真实邮箱复验验证码登录（预演栈上的对应项是 ADMIN-US-270 AC#5，发件域名只能在这里核对）。核对发件域名的 SPF 与 DKIM，收到验证码后登录。另取一码，待它自然过期后确认登录被拒，再请求新码验证可以登录。
+6. 对托管 staging 的部署地址跑三端协作 e2e 与 RLS（预演栈上的对应项是 ADMIN-US-270 AC#6），使用 staging 的 CI 环境。将[验收脚本一览](#8-验收脚本一览)的 `ADMIN_E2E_*` 变量设为该 staging 项目的测试配置。三端站点须使用 HTTPS，函数地址由 `ADMIN_E2E_SUPABASE_URL` 派生。将同一次发布实际上传的产物按 `react/`、`angular/`、`vue/` 放到 `ADMIN_STAGING_ARTIFACTS` 下。
 
    ```bash
    pnpm nx run rxdb-admin-template:e2e-hosted -- \
@@ -426,9 +449,9 @@ pnpm nx run rxdb-admin-template:migration-check
      --out "$RUNNER_TEMP/admin-hosted-e2e.json"
    ```
 
-   脚本在运行前后核对三端在线首页、公开配置中的 Supabase 项目及健康检查中的发布 ID。证据 JSON 记录发布 ID、首页摘要和每个项目的结果。三端同一组用例和 RLS 均通过时才算通过。`@local-fixture` 标记的预演数据或专用前端用例继续在本机隔离栈运行。归档该 JSON 到这次发布的 CI 制品，再按 `benchmark-edge` 的规模复测托管函数的冷启动和 CPU 计量（AC#7）。
+   脚本在运行前后核对三端在线首页、公开配置中的 Supabase 项目及健康检查中的发布 ID。证据 JSON 记录发布 ID、首页摘要和每个项目的结果。三端同一组用例和 RLS 均通过时才算通过。`@local-fixture` 标记的预演数据或专用前端用例继续在本机隔离栈运行。归档该 JSON 到这次发布的 CI 制品，再按 `benchmark-edge` 的规模复测托管函数的冷启动和 CPU 计量（只在托管环境核对；预演栈上的资源基准是 ADMIN-US-270 AC#7）。
 
-7. 在获准的专用 staging 项目复验 ADMIN-US-270 AC#8。运行前完成产品迁移、部署函数并启用 `pg_cron` 的运行日志。归档作业作用于数据库里的全部工作台。复验开始前，项目的工作台列表须为空，运行期间只保留本次夹具。
+7. 在获准的专用 staging 项目上复验规模预算与 pg_cron 定时归档（预演栈上的对应项是 ADMIN-US-270 AC#8，定时作业只在这里核对）。运行前完成产品迁移、部署函数并启用 `pg_cron` 的运行日志。归档作业作用于数据库里的全部工作台。复验开始前，项目的工作台列表须为空，运行期间只保留本次夹具。
 
    在发布环境中设定 `RETENTION_STAGING_DATABASE_URL`（同项目的迁移所有者连接）、`RETENTION_STAGING_PUBLIC_KEY`、`RETENTION_STAGING_ACCESS_TOKEN`（已验证邮箱的测试账号，令牌有效期覆盖全程）及 `RETENTION_STAGING_RELEASE`（函数健康检查报告的发布 ID）。
 
@@ -446,7 +469,7 @@ pnpm nx run rxdb-admin-template:migration-check
    核对预算、归档运行记录和完整分页，归档 `deploy/local/.state/acceptance/staging/` 生成的本次夹具 JSON。完成后在该项目停用验收作业，并按第 7 节配置正式频率。脚本保留夹具供复核。
 
 8. 接入真正的错误监控（`ADMIN_ERROR_REPORT_URL` 或日志平台），人为触发一次未处理错误核对脱敏；健康检查接入告警。
-9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认备份与恢复流程。
+9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认平台的每日备份与按时间点恢复（预演栈上的回滚与整库备份恢复是 ADMIN-US-270 AC#10、AC#11）。
 10. 上线用户端（ADMIN-US-283、285、286）。两种部署选一种：
     - **单独一个源**（例如 `shop.example.com`）：按默认的 base href 构建（`nx run rxdb-admin-template-storefront:build:production`，不加 `--baseHref`）。这个源上同样要配 `/collaboration-api/* <函数地址>/:splat 200` 改写：用户端的 `configPath` 是同源的绝对路径 `/collaboration-api/config`，没有改写就读不到公开配置。不要让浏览器跨源直连函数：带 `Origin` 的请求不在 `ADMIN_ALLOWED_ORIGINS` 里时，函数一律拒绝。
     - **管理端站点的子路径**（与本地预演相同）：`--baseHref=/shop/` 构建，产物放到站点的 `/shop/` 下。`/shop/` 下没有对应文件的地址回 `/shop/index.html`，不能落到管理端的 `/index.html` 回退；子路径不能与工作台的路由同名。公开配置用管理端站点已有的改写。

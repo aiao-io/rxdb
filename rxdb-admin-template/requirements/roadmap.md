@@ -6,7 +6,7 @@
 
 首批 30 条 `ADMIN-*` 故事都已 `Done`；下一批见[同步、空间与分支体验重做](#同步空间与分支体验重做)。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 预演栈上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收。之后要做的不是故事的关闭条件：
 
-- **上云**：产品尚未部署到托管 Supabase。真正部署时按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载（价值待证，决定上云时解锁），不重开已交付的故事。
+- **上云**：产品尚未部署到托管 Supabase。上线复验按 [D-39](decisions.md#d-39上线复验改为在本地预演栈上验证admin-us-270) 已在本地预演栈上完成（[ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)）；真正部署时只剩托管环境才有的事项，按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项做（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），不重开已交付的故事。
 - **协作服务端迁到平台**：仅经 PR 的可复用能力在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前不迁移；协作包随下面这批故事演进（D-14 修订 D-11 第 3 条）。
 - **混合写入与访客读取**：[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读) 立项的 9 条故事都已交付（其中用户端的 3 条与管理端订单管理的 1 条来自 D-36 在 2026-12-12 的修订），顺序与后续的基准见[混合写入与访客读取](#混合写入与访客读取)。
 
@@ -18,7 +18,7 @@
 
 - **收口**：除下列范围调整与暂缓项之外所有未 `Done` 的故事，连同上面四条平台前置。
 - **首发范围**按 [D-31](decisions.md#d-31首发无需旧版本升级) 归档两条旧版本升级故事。
-- **本轮不做**：按 D-25 不交付的 ADMIN-US-244、261、266、271 与工作树 ADMIN-US-260 已按 [D-38](decisions.md#d-38撤回受阻的五条故事并归档) 撤回并归档。ADMIN-US-270 状态不变，等决定使用托管 Supabase 后复验。
+- **本轮不做**：按 D-25 不交付的 ADMIN-US-244、261、266、271 与工作树 ADMIN-US-260 已按 [D-38](decisions.md#d-38撤回受阻的五条故事并归档) 撤回并归档。ADMIN-US-270 按 [D-39](decisions.md#d-39上线复验改为在本地预演栈上验证admin-us-270) 改为在本地预演栈上验证并已交付。
 
 ### 现状要点（2026-12-06 核对）
 
@@ -185,7 +185,7 @@ ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的
 1. [ADMIN-US-220](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) 命令入口改为 Edge Function，只部署 Supabase：从零建起的预演栈上执行迁移、部署函数、初始化之后，三端协作 e2e 经部署地址全部通过。
 2. [ADMIN-US-217](stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 迁移、发布、邮件、部署后三端协作验收与运维护栏：以发布 `r20261129-062347-de83d51` 的代码从零复验，AC#1～#8 全部通过（证据 `deploy/evidence/local-preview-2026-11-29/`）。
 
-上线到托管 Supabase 时的复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载：价值待证，决定上云时解锁，不是上面两条的关闭条件。
+上线复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 在本地预演栈上完成（D-39）；只有托管环境才有的事项留在部署手册第 10 节的上线清单，不是上面两条的关闭条件。
 
 ## Supabase 接入标准化
 
