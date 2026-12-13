@@ -1,11 +1,11 @@
 /**
  * 本地预演栈上的发布动作（ADMIN-US-217 AC#2 / AC#8）：发布流水线（`deploy-local.mjs`）与回滚（`rollback-local.mjs`）共用——
- * 让某个发布的函数上线、读函数的健康检查、核对静态站点送出的页面、发布前的健康检查、迁移清单与 git 状态。
+ * 让某个发布的函数上线、读函数的健康检查、核对静态站点送出的页面（含子路径下的用户端）、发布前的健康检查、迁移清单与 git 状态。
  */
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { frameworks, local, migrationsRoot, productRoot, releasesRoot, siteRoot } from './paths.mjs';
+import { frameworks, local, migrationsRoot, productRoot, releasesRoot, siteRoot, storefrontPath } from './paths.mjs';
 import { compose, request, run, waitFor } from './process.mjs';
 import { pointLink, pointToRelease } from './releases.mjs';
 
@@ -89,6 +89,64 @@ function firstScript(html) {
   return /<script[^>]+src="([^"]+)"/.exec(html)?.[1];
 }
 
+/** 用户端离线外壳的 Service Worker 脚本（`apps/storefront/public/`，注册见 `apps/storefront/src/app/data/offline-shell.ts`）。 */
+export const storefrontServiceWorker = 'storefront-sw.js';
+
+/**
+ * 第 5 步构建用户端的 Nx 命令：默认的生产配置，Angular 的 `baseHref` 设为子路径 {@link storefrontPath}（与管理端同源部署），
+ * 产物仍在 `storefrontBuild`。托管上单独一个源时去掉这个参数（base href 回到 `/`）。
+ */
+export const storefrontBuildCommand = [
+  'run',
+  'rxdb-admin-template-storefront:build:production',
+  `--baseHref=${storefrontPath}`
+];
+
+/** 用户端读公开配置的地址：`apps/storefront/app.config.json` 的 `configPath`（同源的绝对路径）。 */
+async function storefrontConfigPath() {
+  const file = path.join(productRoot, 'apps', 'storefront', 'app.config.json');
+  return JSON.parse(await readFile(file, 'utf8')).configPath;
+}
+
+/** 一个页面的 base href。 */
+const baseHref = html => /<base href="([^"]*)"/.exec(html)?.[1];
+
+/** 按 JavaScript 下发（模块脚本与 Service Worker 的注册都严格检查 MIME）。 */
+const servesScript = response => response.ok && (response.headers.get('content-type') ?? '').includes('javascript');
+
+/**
+ * 用户端在某个站点子路径下的核对（第 7 步对发布预览、第 8 步对切换后的当前版本）：首页就是发布目录里的那一份（逐字节相同）；
+ * 产物按子路径构建（base href）；子路径下没有对应文件的地址回到用户端的首页，不落到管理端的外壳；脚本与离线外壳的 Service Worker
+ * 按 JavaScript 下发；经同一个源的改写取到的公开配置指向本栈的 Supabase 与 anon key。任一项不过即抛错。
+ * @param {{ origin: string, release: string, supabaseUrl: string, anonKey: string }} target 站点的源、发布目录与预期的公开配置
+ * @param {(url: string) => Promise<Response>} [fetcher]
+ */
+export async function checkStorefront({ origin, release, supabaseUrl, anonKey }, fetcher = request) {
+  const site = new URL(storefrontPath, origin).href;
+  const expected = await readFile(path.join(release, 'web', 'storefront', 'index.html'), 'utf8');
+  const index = await fetcher(site);
+  if (!index.ok || (await index.text()) !== expected) throw new Error(`用户端（${site}）送出的首页不是本次发布的`);
+  const base = baseHref(expected);
+  if (base !== storefrontPath)
+    throw new Error(`用户端的产物没按子路径构建：base href 是 ${base}，应是 ${storefrontPath}`);
+  const route = await fetcher(new URL('missing-page', site).href);
+  if (!route.ok || (await route.text()) !== expected)
+    throw new Error(`用户端子路径下的地址没有回到用户端的首页：${route.status}`);
+  const script = firstScript(expected);
+  if (!script) throw new Error('用户端首页没有脚本');
+  const asset = await fetcher(new URL(script, site).href);
+  if (!servesScript(asset)) throw new Error(`用户端的脚本不可用：${asset.status} ${asset.headers.get('content-type')}`);
+  const worker = await fetcher(new URL(storefrontServiceWorker, site).href);
+  if (!servesScript(worker))
+    throw new Error(`用户端离线外壳的 Service Worker 不可用：${worker.status} ${worker.headers.get('content-type')}`);
+  const configUrl = new URL(await storefrontConfigPath(), site).href;
+  const response = await fetcher(configUrl);
+  const config = response.ok ? await response.json() : null;
+  if (config?.supabaseUrl !== supabaseUrl || config?.supabaseKey !== anonKey)
+    throw new Error(`用户端经 ${configUrl} 取到的公开配置不对：${response.status}`);
+  return { site, index: 'ok', base: 'ok', route: 'ok', script, serviceWorker: 'ok', config: 'ok' };
+}
+
 /** 核对某个地址送出的首页就是某个发布目录里的那一份（逐字节相同）。 */
 export async function servesRelease(base, file) {
   const response = await request(`${base}/`);
@@ -96,7 +154,7 @@ export async function servesRelease(base, file) {
 }
 
 /**
- * 第 7 步的健康检查：函数、Supabase 各服务与三端预览，全部通过才算健康。返回各项结果（写进发布记录）。
+ * 第 7 步的健康检查：函数、Supabase 各服务、三端预览与挂在三端预览子路径下的用户端，全部通过才算健康。返回各项结果（写进发布记录）。
  * @param {Record<string, string>} secrets
  * @param {string} id
  */
@@ -137,5 +195,13 @@ export async function healthChecks(secrets, id) {
       throw new Error(`${framework} 预览经改写访问的函数不是本次发布：${health.release}`);
     checks[framework] = { index: 'ok', route: 'ok', script, config: 'ok', rewrite: 'ok' };
   }
+  checks.storefront = {};
+  for (const framework of frameworks)
+    checks.storefront[framework] = await checkStorefront({
+      origin: local.staged[framework],
+      release: path.join(releasesRoot, id),
+      supabaseUrl: local.supabaseUrl,
+      anonKey: secrets.ANON_KEY
+    });
   return checks;
 }

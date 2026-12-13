@@ -33,26 +33,26 @@ compose 项目名 `admin-template-local`：容器、网络与卷都带这个前�
 | 4503       | Studio（可选）           | Supabase 控制台                                                                        |
 | 4504       | PgBouncer（transaction） | Supavisor transaction 模式（6543）                                                     |
 | 4505       | 错误收集器               | 真正的监控服务（见第 6 节）                                                            |
-| 4510～4512 | 三端当前版本             | React / Angular / Vue 的静态站点                                                       |
-| 4513～4515 | 三端发布预览（staged）   | 静态托管的预览部署（切换前的健康检查对它做）                                           |
+| 4510～4512 | 三端当前版本             | React / Angular / Vue 的静态站点；各自的 `/shop/` 下是用户端（同源子路径）             |
+| 4513～4515 | 三端发布预览（staged）   | 静态托管的预览部署（切换前的健康检查对它做），`/shop/` 下是用户端的预览                |
 | 4520       | e2e 夹具服务             | 只在对部署地址跑 e2e 时由 Playwright 起                                                |
 
-服务：`db`（supabase/postgres 17.6.1.136）、`auth`（GoTrue v2.189.0，SMTP 发往 `mail`）、`rest`（PostgREST v14.12，`max-rows` 1000）、`realtime`（v2.102.3）、`pooler`（PgBouncer 1.26.1，固定镜像摘要，与契约测试相同）、`functions`（supabase/edge-runtime v1.74.0，主服务按线上限额：每个请求 CPU 软限 1 秒、硬限 2 秒，内存 256 MB）、`collector`（同一个 edge-runtime 镜像跑的错误收集器）、`kong`（3.9.3）、`web`（nginx 1.28，三端静态站点）、`mail`（inbucket 3.0.3），可选 `studio` 与 `meta`。
+服务：`db`（supabase/postgres 17.6.1.136）、`auth`（GoTrue v2.189.0，SMTP 发往 `mail`）、`rest`（PostgREST v14.12，`max-rows` 1000）、`realtime`（v2.102.3）、`pooler`（PgBouncer 1.26.1，固定镜像摘要，与契约测试相同）、`functions`（supabase/edge-runtime v1.74.0，主服务按线上限额：每个请求 CPU 软限 1 秒、硬限 2 秒，内存 256 MB）、`collector`（同一个 edge-runtime 镜像跑的错误收集器）、`kong`（3.9.3）、`web`（nginx 1.28，三端静态站点与它们 `/shop/` 下的用户端）、`mail`（inbucket 3.0.3），可选 `studio` 与 `meta`。
 
 身份用**非对称 JWT 签名密钥**（生产计划用它）：GoTrue 以 ES256 私钥签用户令牌，JWKS 公开在 `/auth/v1/.well-known/jwks.json`（网关上不要求 apikey，与托管一致）；PostgREST、Realtime 与命令入口都按 JWKS 验签，签发者 `http://127.0.0.1:4500/auth/v1`。anon / service role 两个 API key 是旧式的 HS256 长期令牌（同托管的旧版 API key），GoTrue 的 `JWT_KEYS` 另带一把只验签的对称密钥，PostgREST 与 Realtime 的 JWKS 也带它，JWKS 接口不公开这把对称密钥。access token 有效期 15 分钟。
 
 ### 状态目录 `deploy/local/.state/`（不进仓库）
 
-| 路径                              | 内容                                                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `site/releases/<发布 ID>/`        | 一次发布的全部产物：`web/{react,angular,vue}`、`functions/admin-collaboration`（函数入口与 esbuild 产物）、`release.json` |
-| `site/current`、`site/staged`     | 指向某个发布目录的相对符号链接：当前版本、正在发布的预览                                                                  |
-| `site/functions`                  | 指向在线函数的链接（`releases/<发布 ID>/functions`），函数容器挂载它                                                      |
-| `private/`（700）                 | 由 `.env.local` 生成的 Kong 声明式配置（含 API key）与 PgBouncer 口令文件                                                 |
-| `monitor/errors.jsonl`            | 错误收集器收到的报告（已脱敏）                                                                                            |
-| `deployments.jsonl`               | 发布记录：每次发布、失败与回滚一行                                                                                        |
-| `acceptance.jsonl`、`acceptance/` | 对部署地址跑的 e2e 结果（与发布 ID 关联）与各验收脚本的结果                                                               |
-| `stack.json`                      | 栈的非密钥信息：初始管理员账号与 ID                                                                                       |
+| 路径                              | 内容                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `site/releases/<发布 ID>/`        | 一次发布的全部产物：`web/{react,angular,vue,storefront}`、`functions/admin-collaboration`（函数入口与 esbuild 产物）、`release.json` |
+| `site/current`、`site/staged`     | 指向某个发布目录的相对符号链接：当前版本、正在发布的预览                                                                             |
+| `site/functions`                  | 指向在线函数的链接（`releases/<发布 ID>/functions`），函数容器挂载它                                                                 |
+| `private/`（700）                 | 由 `.env.local` 生成的 Kong 声明式配置（含 API key）与 PgBouncer 口令文件                                                            |
+| `monitor/errors.jsonl`            | 错误收集器收到的报告（已脱敏）                                                                                                       |
+| `deployments.jsonl`               | 发布记录：每次发布、失败与回滚一行                                                                                                   |
+| `acceptance.jsonl`、`acceptance/` | 对部署地址跑的 e2e 结果（与发布 ID 关联）与各验收脚本的结果                                                                          |
+| `stack.json`                      | 栈的非密钥信息：初始管理员账号与 ID                                                                                                  |
 
 ## 2. 环境变量与密钥
 
@@ -87,24 +87,25 @@ pnpm nx run rxdb-admin-template:deploy-local --output-style=stream
 
 [`scripts/deploy-local.mjs`](scripts/deploy-local.mjs) 按生产顺序执行 8 步，每一步都是仓库里的同一个命令：
 
-| #   | 步骤                 | 本地预演                                                                                                                                                          | 生产                                                                                                                       |
-| --- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1   | 安装                 | `nx run admin-collaboration:install`（迁移所有者连接：判定起点，平台 SQL 同一个事务，再全部产品迁移按名执行，最后安装集核对；核对不通过即停）                     | 同一命令（不用 `supabase db push`：它只推产品迁移，绕过安装清单）                                                          |
-| 2   | 专用角色口令         | `nx run admin-collaboration:service-role`（`ADMIN_SERVICE_PASSWORD`，只发 SCRAM 校验值）                                                                          | 同一命令                                                                                                                   |
-| 3   | 构建并部署函数       | `nx run admin-collaboration:build-edge`，产物拷进发布目录，函数链接指向它，以发布 ID 重建函数容器，等健康检查报出该 ID                                            | `build-edge` 后 `supabase secrets set ADMIN_RELEASE=<ID>`、`supabase functions deploy admin-collaboration --no-verify-jwt` |
-| 4   | 初始化（幂等）       | `nx run admin-collaboration:bootstrap`（稳定键一致时返回既有工作台）                                                                                              | 同一命令                                                                                                                   |
-| 5   | 构建三端与用户端产物 | 三个管理端应用与用户端的 `build`                                                                                                                                  | 同一命令                                                                                                                   |
-| 6   | 发布 release 目录    | 三端产物与用户端产物拷进 `releases/<发布 ID>/web/`（用户端在 `web/storefront/`），写 `release.json`（源码的 `git.commit`、迁移清单与各产物摘要），`staged` 指向它 | 上传到静态托管的新部署（不切流量）                                                                                         |
-| 7   | 健康检查             | 函数 `/health`（数据库与 Auth、发布 ID）、Auth / REST / Realtime、三端预览：首页、前端路由、脚本、`/collaboration-api/config` 与 `/collaboration-api/health` 改写 | 对预览部署做同样的检查                                                                                                     |
-| 8   | 原子切换 current     | 临时链接 rename 覆盖 `current`（POSIX 原子），再核对三端送出的就是本次发布的页面                                                                                  | 静态托管的「发布 / promote」                                                                                               |
+| #   | 步骤                 | 本地预演                                                                                                                                                                                                                                                                                                                                                             | 生产                                                                                                                       |
+| --- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 安装                 | `nx run admin-collaboration:install`（迁移所有者连接：判定起点，平台 SQL 同一个事务，再全部产品迁移按名执行，最后安装集核对；核对不通过即停）                                                                                                                                                                                                                        | 同一命令（不用 `supabase db push`：它只推产品迁移，绕过安装清单）                                                          |
+| 2   | 专用角色口令         | `nx run admin-collaboration:service-role`（`ADMIN_SERVICE_PASSWORD`，只发 SCRAM 校验值）                                                                                                                                                                                                                                                                             | 同一命令                                                                                                                   |
+| 3   | 构建并部署函数       | `nx run admin-collaboration:build-edge`，产物拷进发布目录，函数链接指向它，以发布 ID 重建函数容器，等健康检查报出该 ID                                                                                                                                                                                                                                               | `build-edge` 后 `supabase secrets set ADMIN_RELEASE=<ID>`、`supabase functions deploy admin-collaboration --no-verify-jwt` |
+| 4   | 初始化（幂等）       | `nx run admin-collaboration:bootstrap`（稳定键一致时返回既有工作台）                                                                                                                                                                                                                                                                                                 | 同一命令                                                                                                                   |
+| 5   | 构建三端与用户端产物 | 三个管理端应用的 `build`；用户端按子路径构建：`nx run rxdb-admin-template-storefront:build:production --baseHref=/shop/`                                                                                                                                                                                                                                             | 同一命令（用户端单独一个源时不加 `--baseHref`，见第 10 节）                                                                |
+| 6   | 发布 release 目录    | 三端产物与用户端产物拷进 `releases/<发布 ID>/web/`（用户端在 `web/storefront/`），写 `release.json`（源码的 `git.commit`、迁移清单与各产物摘要），`staged` 指向它                                                                                                                                                                                                    | 上传到静态托管的新部署（不切流量）                                                                                         |
+| 7   | 健康检查             | 函数 `/health`（数据库与 Auth、发布 ID）、Auth / REST / Realtime、三端预览：首页、前端路由、脚本、`/collaboration-api/config` 与 `/collaboration-api/health` 改写；三端预览 `/shop/` 下的用户端：首页是本次发布的、base href 是 `/shop/`、子路径下没有对应文件的地址回用户端的首页、脚本与 `storefront-sw.js` 按 JavaScript 下发、同源的 `/collaboration-api/config` | 对预览部署做同样的检查                                                                                                     |
+| 8   | 原子切换 current     | 临时链接 rename 覆盖 `current`（POSIX 原子），再核对三端送出的就是本次发布的页面，三端 `/shop/` 下的用户端再按第 7 步的用户端核对做一遍                                                                                                                                                                                                                              | 静态托管的「发布 / promote」                                                                                               |
 
-**任一步失败即停止**：后面的步骤不执行；第 3 步已上线的新函数换回上一份产物（重建函数容器，等健康检查报出上一个发布 ID），第 6 步建的 `staged` 链接撤掉，线上仍是上一个发布。第 8 步切换之前失败时 `current` 从未改动；切换开始之后失败（rename、核对三端、撤 `staged`）时，这一步在切换前登记的补偿把 `current` 换回切换前的发布（先于上面两条补偿执行），`current` 与函数因此一起回到上一个发布，不会停在「新网页 + 旧函数」。迁移只向前、不回退（第 5 节）。
+**任一步失败即停止**：后面的步骤不执行；第 3 步已上线的新函数换回上一份产物（重建函数容器，等健康检查报出上一个发布 ID），第 6 步建的 `staged` 链接撤掉，线上仍是上一个发布。第 8 步切换之前失败时 `current` 从未改动；切换开始之后失败（rename、核对三端与用户端、撤 `staged`）时，这一步在切换前登记的补偿把 `current` 换回切换前的发布（先于上面两条补偿执行），`current` 与函数因此一起回到上一个发布，不会停在「新网页 + 旧函数」。迁移只向前、不回退（第 5 节）。
 
 - **发布 ID**：`r<UTC 日期>-<时刻>-<提交前 7 位>`，例如 `r20261118-062816-121bbf2`；本地有未纳入 git 历史的改动时清单里 `git.dirty` 为 true。
 - **发布记录** `.state/deployments.jsonl`：发布 ID、开始与结束时间、每一步的状态与耗时、失败的步骤与原因（是否注入）、补偿动作及结果、发布前后的 current 与函数、失败时线上是否回到发布前的状态（`restored`，补偿没做完时为 false，终端报错也会如实写明）、健康检查结果，不含任何密钥。
 - **历史发布**：保留最近 5 个上线过的发布，当前、上一个在线与函数正在用的发布从不删除；失败的发布目录在下一次成功发布时删除。
 - **失败注入**：`ADMIN_DEPLOY_FAIL_STEP=<N>` 让第 N 步在它的注入点失败（第 1～7 步在这一步的工作做完之后，第 8 步在 rename 之前）；第 8 步另有 rename 之后、核对三端之前的注入点：`ADMIN_DEPLOY_FAIL_STEP=8 ADMIN_DEPLOY_FAIL_POINT=switched`。`pnpm nx run rxdb-admin-template:failure-drill` 依次注入 1～8 步与 `8:switched`（`-- --steps 3,8:switched` 可指定），每次断言：非 0 退出、记录里是这一步、后面的步骤都跳过、补偿成功、`current` 不变、`staged` 已撤、函数健康检查报出旧发布、三端仍送出旧发布的页面；`8:switched` 另断言第 8 步登记的补偿把 `current` 换回了旧发布。
 - 静态站点把 `/collaboration-api/*` 改写到函数（nginx：`/functions/v1/admin-collaboration/$1`，与 Netlify 的 `/collaboration-api/* <函数地址>/:splat 200` 相同），请求体上限放宽到 5 MiB（命令上限 4 MiB；Netlify 等托管的代理有自己的上限，要确认）。
+- 用户端挂在三端每个站点的 `/shop/` 下（与管理端同源）：nginx 把 `/shop/` 内部改写到同一状态（`current` / `staged`）的 `web/storefront`，子路径下没有对应文件的地址回用户端的首页，不落到管理端的回退；`/shop` 重定向到 `/shop/`。当前版本是 `http://127.0.0.1:4510/shop/`（4511、4512 同），预览是 4513～4515 的 `/shop/`。它的公开配置走同一个源的 `/collaboration-api/config`，即上一条的改写。
 
 ## 4. 回滚
 
@@ -248,7 +249,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 用户端的购物车 `public.storefront_cart_items`（迁移 `202612130285`）直写在登录用户自己的个人分区 `user:<用户>`：只有本人读写，写后的行记在本人名下；行数、单行数量与每分钟写入次数的上限在 `admin_private.cart_limits`，超出时以权限错误按记录拒绝。行标识由账号自己的购物车密钥（`public.storefront_cart_key()` 只交给本人）与商品派生，别的账号算不出。下单与取消是 `public.storefront_place_order(jsonb)` / `public.storefront_cancel_order(jsonb)`（迁移 `202612130286`）：邮箱已验证、发起人就是调用者；先写订单、拿到平台的日志锁，再在锁内核对每件商品仍在公开投影里、单价等于当前售价，不公开与不存在的商品同一种拒绝；待处理的订单数与最近 24 小时的下单次数的上限在 `admin_private.checkout_limits`。订单副本 `public.storefront_my_orders` 是用户个人分区里的只读副本，由命令经 `admin_private.order_changed()` 在同一个事务里维护，每次执行安装步骤按差集修复。
 
-**用户端的部署**（ADMIN-US-283）：用户端是另一个静态产物（`rxdb-admin-template-storefront:build`，第 5、6 步随三端一起构建与发布），运行时从同一个 `/collaboration-api/config` 读公开配置（只读这一项，不调用协作命令），其余请求直连 Supabase。它可以单独一个源，也可以与管理端同源、放在一个子路径下（例如 `/shop/`，构建时加 `--base-href /shop/`）：它的离线外壳注册在自己所在的目录、缓存前缀与管理端不同，管理端外壳的导航回退只认工作台的路由，两边互不顶替；子路径不能与工作台的路由同名。本地预演栈的 nginx 还没有为它配静态服务（三端的预览、健康检查与切换核对只管管理端），上线前在静态托管上为它配一个站点或子路径。
+**用户端的部署**（ADMIN-US-283）：用户端是另一个静态产物（`rxdb-admin-template-storefront:build`，第 5、6 步随三端一起构建与发布），运行时从同一个 `/collaboration-api/config` 读公开配置（只读这一项，不调用协作命令），其余请求直连 Supabase。它可以单独一个源，也可以与管理端同源、放在一个子路径下（构建时加 `--baseHref=/shop/`）：它的离线外壳注册在自己所在的目录、缓存前缀与管理端不同，管理端外壳的导航回退只认工作台的路由，两边互不顶替；子路径不能与工作台的路由同名。本地预演用的是子路径：三端每个站点的 `/shop/` 下，第 7 步对预览、第 8 步对切换后的当前版本核对它（第 3 节）。托管上线的做法见第 10 节第 10 条。
 
 **已知并接受的残余**：登录账号能用平台的存在性探针 `rxdb_existing_ids` 确认订单表里某个记录标识是否存在，读不到任何字段；订单的记录标识是随机的，从不公开。购物车行的标识别人算不出，探针对它不构成泄露。
 
@@ -368,7 +369,7 @@ pnpm nx run rxdb-admin-template:migration-check
 | 邮件       | inbucket（本地收件服务，不是真实邮箱），自定义验证码模板经 HTTP 读取                            | 真实 SMTP 服务、发件域名（SPF / DKIM）、Email Templates 填 `deploy/local/templates/*.html` 的内容、速率限制           |
 | 速率限制   | 为了 e2e 放宽了 GoTrue 的验证与发信速率                                                         | 托管默认值；对 staging 跑 e2e 前评估是否要调高或减少登录次数                                                          |
 | 域名与 TLS | `http://127.0.0.1`，没有 TLS                                                                    | 正式域名、证书、HSTS；`ADMIN_ALLOWED_ORIGINS`、Auth 的 Site URL / Redirect URLs；CSP                                  |
-| 静态站点   | nginx，`current` 链接原子切换，`/collaboration-api/*` 反向代理                                  | 托管的改写规则、请求体上限（≥ 4 MiB）与超时、预览部署与 promote、缓存策略                                             |
+| 静态站点   | nginx，`current` 链接原子切换，`/collaboration-api/*` 反向代理，用户端在三端站点的 `/shop/` 下  | 托管的改写规则、请求体上限（≥ 4 MiB）与超时、预览部署与 promote、缓存策略；用户端的站点或子路径（第 10 节第 10 条）   |
 | 身份       | GoTrue 以 ES256 私钥签发，JWKS 经网关公开                                                       | 控制台启用非对称签名密钥、密钥轮换（命令入口遇到未知 kid 至多每 30 秒重取一次 JWKS）、access token 有效期 10～15 分钟 |
 | Realtime   | 自托管租户 `realtime-dev`，没有开「只允许私有频道」                                             | 评估开启「只允许私有频道」；`realtime.messages` 分区清理                                                              |
 | PostgREST  | `max-rows` 1000                                                                                 | `db-max-rows` ≥ 500                                                                                                   |
@@ -441,3 +442,8 @@ pnpm nx run rxdb-admin-template:migration-check
 
 8. 接入真正的错误监控（`ADMIN_ERROR_REPORT_URL` 或日志平台），人为触发一次未处理错误核对脱敏；健康检查接入告警。
 9. 在 staging 上实际演练一次「发布新版 → 回滚」，并确认备份与恢复流程。
+10. 上线用户端（ADMIN-US-283、285、286）。两种部署选一种：
+    - **单独一个源**（例如 `shop.example.com`）：按默认的 base href 构建（`nx run rxdb-admin-template-storefront:build:production`，不加 `--baseHref`）。这个源上同样要配 `/collaboration-api/* <函数地址>/:splat 200` 改写：用户端的 `configPath` 是同源的绝对路径 `/collaboration-api/config`，没有改写就读不到公开配置。不要让浏览器跨源直连函数：带 `Origin` 的请求不在 `ADMIN_ALLOWED_ORIGINS` 里时，函数一律拒绝。
+    - **管理端站点的子路径**（与本地预演相同）：`--baseHref=/shop/` 构建，产物放到站点的 `/shop/` 下。`/shop/` 下没有对应文件的地址回 `/shop/index.html`，不能落到管理端的 `/index.html` 回退；子路径不能与工作台的路由同名。公开配置用管理端站点已有的改写。
+
+    两种都要核对离线外壳：`storefront-sw.js` 按 JavaScript 下发，不能被改写成 HTML 回退；它的 scope 是用户端所在的目录（单独一个源时是 `/`，子路径时是 `/shop/`），缓存前缀与管理端不同。子路径部署时管理端外壳的 Service Worker（scope `/`）也在同一个源上，用户端的 Service Worker 注册之后，`/shop/` 下的页面归 scope 更长的用户端。首页与 `storefront-sw.js` 不设长期缓存（本地预演是 `Cache-Control: no-cache`）。用户端用邮箱验证码登录，不经跳转，Auth 的 Site URL / Redirect URLs 不用为它加地址。上线后对线上地址按第 3 节第 7 步的用户端核对做一遍：首页、base href、子路径的回退、脚本、Service Worker 与公开配置。
