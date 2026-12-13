@@ -179,6 +179,68 @@ describe('撤销与重做（AC#7）', () => {
   });
 });
 
+describe('推送汇总说的是上一次推送（AC#8）', () => {
+  it('推送之后汇总留着，拉取与核对被拒清单不撤；未推送的操作变了（记下、撤销、重做、从被拒清单重新编辑）就撤下，直到下一次推送', async () => {
+    const server = new FakeOrderServer();
+    const { book } = setup({ server });
+    await book.reload();
+    await book.create(draft('A-1'));
+    await book.push();
+    const pushed = { applied: 1, rejected: 0, unconfirmed: 0, stopped: null };
+    expect(book.state.summary).toEqual(pushed);
+    await book.pull();
+    expect(book.state.summary).toEqual(pushed);
+    await book.undo();
+    expect(book.state.summary).toEqual(pushed);
+
+    await book.create(draft('B-1'));
+    expect(book.state.summary).toBeNull();
+    await book.undo();
+    await book.push();
+    expect(book.state.summary).toEqual({ applied: 0, rejected: 0, unconfirmed: 0, stopped: null });
+    await book.redo();
+    expect(book.state.summary).toBeNull();
+
+    // 一条订单项超过上限：被拒、进被拒清单；从清单重新编辑、改正之后保存
+    server.maxQuantity = 1;
+    await book.push();
+    expect(book.state.summary).toMatchObject({ applied: 0, rejected: 1 });
+    await book.create(draft('C-1'));
+    await book.push();
+    expect(book.state.summary).toMatchObject({ applied: 0, rejected: 1 });
+    const [first, second] = book.state.rejected;
+    await book.dismiss(second.id);
+    expect(book.state.summary).toMatchObject({ applied: 0, rejected: 1 });
+    await book.revise(first.id, { ...draft('B-1'), items: [{ name: '甲', unitPrice: 10, quantity: 1 }] });
+    expect(book.state.summary).toBeNull();
+    expect(book.state.unpushed).toBe(1);
+  });
+
+  it('另一个标签页记下的操作（订单库的变更事件）同样撤下汇总', async () => {
+    const { book, store } = setup();
+    await book.reload();
+    await book.create(draft('A-1'));
+    await book.push();
+    expect(book.state.summary).not.toBeNull();
+    store.operations.push({
+      id: testUuid(),
+      key: testUuid(),
+      initiator: 'editor',
+      seq: 9,
+      orderId: testUuid(),
+      change: { type: 'create', order: { number: 'T-1', amount: 1 }, items: [] },
+      state: 'pending',
+      reason: null,
+      message: null,
+      revision: null,
+      recordedAt: Date.now()
+    });
+    store.changed();
+    await vi.waitFor(() => expect(book.state.unpushed).toBe(1));
+    expect(book.state.summary).toBeNull();
+  });
+});
+
 describe('推送的结果按操作汇总（AC#9、AC#18、AC#19、AC#20）', () => {
   it('同一个版本上两人各改金额：先推送的生效，后推送的写明已被他人修改、撤掉、进被拒清单；拉取后看到对方的金额，可以重新编辑', async () => {
     const server = new FakeOrderServer();

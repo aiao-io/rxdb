@@ -639,6 +639,103 @@ describe('订单管理（ADMIN-US-287 AC#1～AC#4、AC#11）', () => {
   });
 });
 
+describe('推送汇总说的是上一次推送（ADMIN-US-284 AC#8）', () => {
+  it('推送之后离线新增一张、修改一张已生效的：汇总撤下；联网后提示有未推送的订单操作，点推送之后写明这一次的结果', async () => {
+    const { session } = await mount();
+    await createOrder('B-1', [['甲', 8, 1]]);
+    await click(query('orders-push'));
+    expect(query('orders-summary')!.dataset['applied']).toBe('1');
+    session.online = false;
+    session.changed();
+    await settle();
+    await createOrder('N-1', [['乙', 5, 1]]);
+    await click(document.querySelector<HTMLElement>('[data-testid="orders-row"][data-marker="applied"] button'));
+    await click(query('orders-edit'));
+    type(query('orders-form-amount'), '77');
+    await click(query('orders-form-save'));
+    expect(query('orders-unpushed')!.dataset['count']).toBe('2');
+    expect(query('orders-summary')).toBeNull();
+
+    session.online = true;
+    session.changed();
+    await settle();
+    expect(query('orders-unpushed-hint')).not.toBeNull();
+    expect(query('orders-summary')).toBeNull();
+    await click(query('orders-push'));
+    expect(query('orders-summary')!.dataset).toMatchObject({ applied: '2', rejected: '0', unconfirmed: '0' });
+    expect(query('orders-unpushed-hint')).toBeNull();
+  });
+});
+
+describe('文字保持正文颜色（ADMIN-US-284 AC#16、ADMIN-US-287 AC#13）', () => {
+  /**
+   * 有文字、却用语气色写的元素：浅色主题里语气色在白底上的对比度低于 4.5:1（axe 报 `color-contrast`）。语气只体现在边框、底色与图标上，
+   * 装饰图标（`aria-hidden="true"`）不算。
+   */
+  const toneColoredText = (root: Element) =>
+    [...root.querySelectorAll('*')]
+      .filter(node => [...node.classList].some(name => /^text-(warning|info|success|error)(\/\d+)?$/.test(name)))
+      .filter(node => node.getAttribute('aria-hidden') !== 'true' && node.textContent?.trim())
+      .map(node => node.getAttribute('data-testid') ?? node.outerHTML);
+
+  it('订单页里有文字的元素都不用 text-warning / text-info / text-success / text-error：结果待确认、待拉取、推送停用的原因、用户订单的备注提示、推送汇总与被拒清单、表单里被拒的原因与格式错误，语气只给装饰图标', async () => {
+    const server = new FakeOrderServer();
+    server.maxQuantity = 5;
+    const customer = server.seed({
+      id: testUuid(),
+      number: 'C-1',
+      source: 'customer',
+      customerEmail: 'c***@example.com'
+    });
+    const store = new MemoryOrderStore(server);
+    await store.pull();
+    // 一个结果待确认的操作（响应没回来），下一次推送先以原幂等键核对
+    store.operations.push({
+      id: testUuid(),
+      key: testUuid(),
+      initiator: 'editor',
+      seq: 1,
+      orderId: customer.id,
+      change: { type: 'confirm' },
+      state: 'unconfirmed',
+      reason: null,
+      message: null,
+      revision: null,
+      recordedAt: Date.now()
+    });
+    const { host, session } = await mount({ server, store });
+    store.setPullable(2);
+    await settle();
+    await click(query('orders-open'));
+    expect([query('orders-unconfirmed'), query('orders-pullable'), query('orders-note-hint')]).not.toContain(null);
+    const found = toneColoredText(host);
+
+    // 推送：核对的那一个生效，新建的这张一条订单项超过上限、被拒——推送汇总与被拒清单
+    await createOrder('Y-1', [['乙', 2, 9]]);
+    await click(query('orders-push'));
+    expect(query('orders-summary')!.dataset).toMatchObject({ applied: '1', rejected: '1' });
+    expect(query('orders-rejected')).not.toBeNull();
+    found.push(...toneColoredText(host));
+
+    // 从被拒清单重新编辑：表单写明被拒的原因；清空订单号再保存，写明格式错误
+    await click(query('orders-rejected-revise'));
+    type(query('orders-form-number'), '');
+    await click(query('orders-form-save'));
+    expect(query('orders-form-rejected')!.textContent).toContain('乙');
+    expect(query('orders-form-error')!.textContent).toBe('订单号不能为空');
+    found.push(...toneColoredText(host));
+    await click(query('orders-form-cancel'));
+
+    // 离线：推送与拉取停用的原因
+    session.online = false;
+    session.changed();
+    await settle();
+    expect(query('orders-push-blocked')!.hidden).toBe(false);
+    found.push(...toneColoredText(host));
+    expect(found).toEqual([]);
+  });
+});
+
 describe('打开与卸载', () => {
   it('卸载时关闭订单库、放开「工作台的库开着」的锁', async () => {
     const { unmount, store, held, host } = await mount();

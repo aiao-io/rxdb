@@ -18,7 +18,8 @@
  * 幂等键自动重试（间隔见 {@link OrderBookDependencies.retryDelays}）：重试收到回执就按回执落地；等重试期间换了账号，重试被服务端按
  * 发起人拒绝，推送以身份不符结束，操作仍是未推送（AC#17）；重试都没回应（或离线了）才把那一个标为结果待确认，推送停下（AC#19）。
  * 进出只由显式动作触发：联网恢复后不自动推送，实时通知只增加待拉取数（契约 C07「显式边界」）。授权快照变了（降权、恢复编辑权）
- * 即重算写入口，不用拉取（AC#10、AC#20）。
+ * 即重算写入口，不用拉取（AC#10、AC#20）。推送汇总说的是那一次推送：之后未推送的操作变了（记下、撤销、重做）就撤下，页面随之重新
+ * 提示有未推送的订单操作（AC#8）。
  */
 import { CollaborationError, demand, type Permission } from '../model.js';
 import { snapshotGrants, spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
@@ -249,7 +250,10 @@ export interface OrderBookState {
   readonly rejected: readonly RejectedOperation[];
   /** 正在推送或拉取 */
   readonly running: 'push' | 'pull' | null;
-  /** 最近一次推送的汇总；还没推送过为 null */
+  /**
+   * 最近一次推送的汇总；还没推送过为 null。之后未推送的操作变了（本页或另一个标签页记下、撤销、重做、从被拒清单重新编辑）就撤下、
+   * 回到 null，直到下一次推送：汇总说的是那一次推送，不替之后记下的操作说话（AC#8）。拉取、核对被拒清单与授权变化不撤
+   */
   readonly summary: OrderPushSummary | null;
   /** 最近一次推送或拉取的失败说明（已经过词条表）；没有为 null */
   readonly failure: string | null;
@@ -532,6 +536,8 @@ export class OrderBook {
   readonly #unsubscribe: (() => void)[] = [];
   #state: OrderBookState = emptyState;
   #snapshot: OrderSnapshot = { orders: [], items: [], operations: [] };
+  /** 上次读出订单库时未推送的操作（{@link pendingKey}）：变了就撤下推送汇总 */
+  #pending = '';
   /** 写入与读取排成一队：记下、撤销、推送的结果不互相穿插 */
   #queue: Promise<unknown> = Promise.resolve();
   #disposed = false;
@@ -913,7 +919,12 @@ export class OrderBook {
     const operations = this.#snapshot.operations;
     const orders = overlayOrders(this.#snapshot);
     const count = (state: OrderOperationState) => operations.filter(operation => operation.state === state).length;
+    // 未推送的操作变了：上一次推送的汇总不再说明眼下的情形，撤下（推送自己随后写上这一次的汇总）
+    const pending = pendingKey(operations);
+    const changed = pending !== this.#pending;
+    this.#pending = pending;
     this.#publish({
+      ...(changed && { summary: null }),
       ready: true,
       orders,
       unpushed: count('pending'),
@@ -964,6 +975,15 @@ export function orderFeature(
   key: Extract<SpaceFeatureKey, `orders-${string}`>
 ): boolean {
   return spaceFeatureState(key, snapshotGrants(store)).state === 'available';
+}
+
+/** 未推送的操作（标识按记下的顺序）的比较键：记下、撤销、重做与推送都会改变它，拉取与核对被拒清单不会。 */
+function pendingKey(operations: readonly OrderOperationRecord[]): string {
+  return operations
+    .filter(operation => operation.state === 'pending')
+    .sort(byPosition)
+    .map(operation => operation.id)
+    .join(',');
 }
 
 /** 两条订单项的内容是否相同（改单只发有变化的）。 */

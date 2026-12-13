@@ -23,6 +23,7 @@ import { orderWords } from '../glossary.js';
 import { CollaborationError, permissions } from '../model.js';
 import { alert, button, element } from './elements.js';
 import { dateTime } from './format.js';
+import { icon, type IconName } from './icons.js';
 import {
   OrderBook,
   transitionTarget,
@@ -135,6 +136,38 @@ const transitionButtons: readonly { type: OrderTransition; label: string; testid
 
 const money = (value: number): string => value.toFixed(2);
 const all = 'all';
+
+/** 说明的语气：装饰图标与它的颜色（类名写全，样式扫描才认得）。 */
+const tones = {
+  info: { icon: 'info', color: 'text-info' },
+  warning: { icon: 'triangle-alert', color: 'text-warning' },
+  error: { icon: 'circle-alert', color: 'text-error' }
+} as const satisfies Record<string, { icon: IconName; color: string }>;
+
+/** 语气图标：装饰，对辅助技术隐藏（含义由旁边的文字给出）。 */
+const toneIcon = (tone: keyof typeof tones): SVGSVGElement =>
+  icon(tones[tone].icon, `mt-0.5 size-3.5 ${tones[tone].color}`);
+
+/**
+ * 带语气的一句说明（推送停用的原因、结果待确认、待拉取、用户订单的备注提示）：文字保持正文颜色，语气只体现在前面的装饰图标上——语气色
+ * 写字在浅色主题的白底上对比度不够（同 {@link alert} 的约定，ADMIN-US-284 AC#16、ADMIN-US-287 AC#13）。
+ *
+ * @param tag - 标签
+ * @param text - 已翻译的文字
+ * @param tone - 语气
+ * @param className - 版面（图标与文字并排）
+ * @returns 元素
+ */
+function toned<K extends 'p' | 'span'>(
+  tag: K,
+  text: string,
+  tone: keyof typeof tones,
+  className: string
+): HTMLElementTagNameMap[K] {
+  const node = element(tag, text, className, true);
+  node.prepend(toneIcon(tone));
+  return node;
+}
 
 /** 工作台副本的授权快照的指纹：变了才算授权变了。 */
 const accessKey = (access: OrderPageWorkbench['access']): string =>
@@ -286,7 +319,12 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     const hint = element('p', orderWords.direct.zh, 'text-sm text-base-content/70');
     hint.dataset['testid'] = 'orders-direct-hint';
     const reasons = [pushBlocked, !state.online ? '需要联网才能拉取订单' : null].filter(Boolean) as string[];
-    const blocked = element('p', reasons.map(reason => tx(reason)).join(tx('；')), 'text-sm text-warning', true);
+    const blocked = toned(
+      'p',
+      reasons.map(reason => tx(reason)).join(tx('；')),
+      'warning',
+      'flex items-start gap-1.5 text-sm'
+    );
     blocked.dataset['testid'] = 'orders-push-blocked';
     blocked.hidden = !reasons.length;
     blocked.id = 'orders-push-blocked';
@@ -303,17 +341,22 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     unpushed.dataset['count'] = String(state.unpushed);
     line.append(unpushed);
     if (state.unconfirmed) {
-      const unconfirmed = element('span', tx('结果待确认：{v0} 个', { v0: state.unconfirmed }), 'text-warning', true);
+      const unconfirmed = toned(
+        'span',
+        tx('结果待确认：{v0} 个', { v0: state.unconfirmed }),
+        'warning',
+        'inline-flex items-start gap-1'
+      );
       unconfirmed.dataset['testid'] = 'orders-unconfirmed';
       unconfirmed.dataset['count'] = String(state.unconfirmed);
       line.append(unconfirmed);
     }
     if (state.pullable) {
-      const pullable = element(
+      const pullable = toned(
         'span',
         tx('有 {v0} 条待拉取的订单变更：点「拉取订单」查看', { v0: state.pullable }),
-        'text-info',
-        true
+        'info',
+        'inline-flex items-start gap-1'
       );
       pullable.dataset['testid'] = 'orders-pullable';
       pullable.dataset['count'] = String(state.pullable);
@@ -594,7 +637,12 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     current.dataset['testid'] = 'orders-detail-note';
     block.append(current);
     if (order.source === 'customer') {
-      const hint = element('p', '用户订单的处理备注，下单的用户看得到', 'text-xs text-warning');
+      const hint = toned(
+        'p',
+        tx('用户订单的处理备注，下单的用户看得到'),
+        'warning',
+        'flex items-start gap-1.5 text-xs'
+      );
       hint.dataset['testid'] = 'orders-note-hint';
       block.append(hint);
     }
@@ -936,9 +984,11 @@ function orderForm(form: OrderFormContent, save: (draft: OrderDraft) => Promise<
   const amount = field('金额', initial ? String(initial.amount) : '0', 'number', 'orders-form-amount');
   const rows: ItemRow[] = [];
   const itemsBox = element('div', '', 'space-y-2');
-  const error = element('p', '', 'text-sm text-error', true);
+  const error = element('p', '', 'flex items-start gap-1.5 text-sm', true);
   error.dataset['testid'] = 'orders-form-error';
   error.setAttribute('role', 'alert');
+  // 格式错误同样保持正文颜色，语气只给装饰图标
+  const showError = (message: string) => error.replaceChildren(toneIcon('error'), message);
   const addRow = (item?: { id?: string; name: string; unitPrice: number; quantity: number }) => {
     const node = element('fieldset', '', 'grid grid-cols-[1fr_6rem_5rem_auto] items-end gap-2');
     node.dataset['testid'] = 'orders-form-item';
@@ -977,14 +1027,14 @@ function orderForm(form: OrderFormContent, save: (draft: OrderDraft) => Promise<
     async () => {
       const draft = readDraft(number.control, amount.control, rows);
       if (typeof draft === 'string') {
-        error.textContent = tx(draft);
+        showError(tx(draft));
         return;
       }
       try {
         await save(draft);
         dialog.close();
       } catch (problem) {
-        error.textContent = problem instanceof Error && problem.message ? tx(problem.message) : tx('操作失败');
+        showError(problem instanceof Error && problem.message ? tx(problem.message) : tx('操作失败'));
       }
     },
     false,
@@ -992,7 +1042,8 @@ function orderForm(form: OrderFormContent, save: (draft: OrderDraft) => Promise<
   );
   const actions = element('div', '', 'modal-action');
   actions.append(cancel, submit);
-  const rejected = form.rejected ? [element('p', form.rejected, 'text-sm text-warning', true)] : [];
+  // 被拒的原因：提示条（语气在边框、底色与图标上，文字保持正文颜色）
+  const rejected = form.rejected ? [alert(element('p', form.rejected, 'break-words', true), 'warning')] : [];
   for (const note of rejected) note.dataset['testid'] = 'orders-form-rejected';
   box.append(
     heading,

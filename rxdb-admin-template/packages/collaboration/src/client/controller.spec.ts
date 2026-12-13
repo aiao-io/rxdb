@@ -585,6 +585,42 @@ describe('session verification and access recovery', () => {
     const others = ledger.list('alice').filter(entry => entry.branchId !== controller.task?.branchId);
     expect(others.map(entry => entry.locked)).toEqual([true]);
   });
+  it('进入工作台时团队页的读取在途期间另一个标签页锁上了副本：进入之后定位置停到的那一条同样仍锁着（按读取发出之前的锁定戳确认）；之后再进入照常解锁（契约 C01 修订第 ⑥ 项）', async () => {
+    const { controller, ledger, storage } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    await controller.createBranch('盘点', 'stay', 0);
+    const locks = () => ledger.list('alice').map(entry => entry.locked);
+    const page = teamPageOf(controller.snapshot!);
+    const gate = Promise.withResolvers<void>();
+    vi.mocked(controller.reader.team).mockImplementationOnce(async () => {
+      await gate.promise;
+      return page;
+    });
+    const entering = controller.selectWorkspace(controller.workbench()!);
+    new TaskLedger(storage).lock('alice');
+    gate.resolve();
+    await entering;
+    expect(controller.task).not.toBeNull();
+    expect(locks()).toEqual([true, true]);
+    await controller.selectWorkspace(controller.workbench()!);
+    expect(locks()).toEqual([false, false]);
+  });
+  it('打开分支之前重读团队页，读取在途期间另一个标签页锁上了副本：迟到的读取不算确认，打开的这条分支记录仍锁着（契约 C01 修订第 ⑥ 项）', async () => {
+    const { controller, ledger, storage } = await setup();
+    await controller.switchBranch(null);
+    const page = teamPageOf(controller.snapshot!);
+    const gate = Promise.withResolvers<void>();
+    vi.mocked(controller.reader.team).mockImplementationOnce(async () => {
+      await gate.promise;
+      return page;
+    });
+    const opening = controller.openTask('task');
+    new TaskLedger(storage).lock('alice');
+    gate.resolve();
+    await opening;
+    expect(controller.task?.context).toEqual(aliceTask);
+    expect(ledger.read(aliceTask)?.locked).toBe(true);
+  });
 
   it('离线进入载入过的工作台：不发请求打开团队库、回到库里当前的分支，工作台名取在线进入时记下的；没载入过的要求联网（ADMIN-US-237 AC#5）', async () => {
     const { controller, storage, databases, database, ledger } = await initialized();

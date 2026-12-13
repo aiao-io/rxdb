@@ -591,6 +591,23 @@ export class TaskLedger {
     for (const entry of locked) this.write(entry.context, current => ({ ...current!, locked: false }));
   }
   /**
+   * 联网确认之后写下一条分支（契约 C01「在线刷新会话或重新认证、确认同一用户仍有权限后解锁」）：停到、打开或重建一条分支时经这里解除它的
+   * 锁定、记下验证时间。锁定戳仍是确认用的那次读取发出之前的（`stamp`）才算确认；期间锁过（另一个标签页退出工作台、被告知已被移出、
+   * 退出账号）时那份确认早于这次锁定，条目写成锁定的、验证时间不动——锁定之后才写下的条目没被那次锁定覆盖到，同样锁上（修订第 ⑥ 项）。
+   *
+   * @param entry - 要写下的条目（本机记录里的，或刚建好的分支）
+   * @param stamp - 确认用的读取发出之前的锁定戳（{@link lockStamp}）
+   * @returns 写下的条目
+   */
+  confirm(entry: TaskEntry, stamp: number): TaskEntry {
+    const confirmed = this.lockStamp(entry.context.userId) === stamp;
+    return this.write(entry.context, current =>
+      confirmed ?
+        { ...entry, locked: false, verifiedAt: Date.now() }
+      : { ...entry, locked: true, verifiedAt: current?.verifiedAt ?? entry.verifiedAt }
+    );
+  }
+  /**
    * 这个工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；每条单独成键（按幂等键），多个标签页交错写不互相覆盖。
    * 存储里损坏的记录按没有处理并清掉。
    */

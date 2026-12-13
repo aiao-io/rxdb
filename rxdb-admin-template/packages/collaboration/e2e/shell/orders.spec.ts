@@ -968,7 +968,12 @@ test(
       // 推送之前放开：推送被服务端以没有编辑权拒绝之后，页面重读授权要读得到降权之后的结果
       await release();
     }
-    expect(await pushOrders(page)).toEqual({ applied: 0, rejected: 3, unconfirmed: 0 });
+    // 推送被服务端以没有编辑权拒绝之后页面重读授权、推送停用：等推送结束（拉取恢复可用），不等推送恢复可用
+    expect(await pushOrders(page, { expectPushEnabledAfter: false })).toEqual({
+      applied: 0,
+      rejected: 3,
+      unconfirmed: 0
+    });
     await expect(rejectedItems(page)).toHaveCount(3);
     for (const number of numbers) {
       const item = rejectedItems(page).filter({ hasText: number });

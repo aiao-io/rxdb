@@ -118,12 +118,24 @@ export interface PushSummary {
   unconfirmed: number;
 }
 
+/** {@link pushOrders} 的选项。 */
+export interface PushOptions {
+  /**
+   * 推送之后「推送订单」恢复可用（默认 true）。推送途中被降为只读成员的场景（ADMIN-US-284 AC#20）推送之后页面重读授权、推送停用：
+   * 传 false，改等「拉取订单」恢复可用（推送与拉取互斥，推送进行中两个入口都停用）判定这次推送结束，再核对推送停用。
+   */
+  readonly expectPushEnabledAfter?: boolean;
+}
+
 /** 点「推送订单」，等这次推送结束（入口恢复可用），交回汇总里的三个数。 */
-export async function pushOrders(page: Page): Promise<PushSummary> {
+export async function pushOrders(page: Page, options: PushOptions = {}): Promise<PushSummary> {
   await page.getByTestId('orders-push').click();
   const summary = page.getByTestId('orders-summary');
   await expect(summary).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId('orders-push')).toBeEnabled({ timeout: 30_000 });
+  if (options.expectPushEnabledAfter === false) {
+    await expect(page.getByTestId('orders-pull')).toBeEnabled({ timeout: 30_000 });
+    await expect(page.getByTestId('orders-push')).toBeDisabled();
+  } else await expect(page.getByTestId('orders-push')).toBeEnabled({ timeout: 30_000 });
   return {
     applied: Number(await summary.getAttribute('data-applied')),
     rejected: Number(await summary.getAttribute('data-rejected')),

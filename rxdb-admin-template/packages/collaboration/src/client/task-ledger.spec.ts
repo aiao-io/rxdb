@@ -150,6 +150,27 @@ describe('本机分支记录：只记同步与解锁需要的元数据，记录�
     expect(ledger.read(context('a'))?.locked).toBe(false);
   });
 
+  it('联网确认之后写下一条分支：锁定戳没变时解除锁定、记下验证时间；确认用的读取发出之后又锁过时写成锁定的、验证时间不动，锁定之后才写下的新条目同样锁上（契约 C01 修订第 ⑥ 项）', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.write(context('a'), () => entry('a'));
+    ledger.lock('alice');
+    const sent = ledger.lockStamp('alice');
+    new TaskLedger(storage).lock('alice');
+    expect(ledger.confirm(ledger.read(context('a'))!, sent)).toMatchObject({ locked: true, verifiedAt: 1 });
+    expect(ledger.read(context('a'))).toMatchObject({ locked: true, verifiedAt: 1 });
+    expect(ledger.confirm({ ...entry('b'), verifiedAt: 0 }, sent)).toMatchObject({ locked: true, verifiedAt: 0 });
+    expect(ledger.read(context('b'))).toMatchObject({ locked: true, verifiedAt: 0 });
+
+    const now = ledger.lockStamp('alice');
+    const before = Date.now();
+    ledger.confirm(ledger.read(context('a'))!, now);
+    expect(ledger.read(context('a'))?.locked).toBe(false);
+    expect(ledger.read(context('a'))!.verifiedAt).toBeGreaterThanOrEqual(before);
+    // 别的条目不动
+    expect(ledger.read(context('b'))?.locked).toBe(true);
+  });
+
   it('锁定戳在存储里损坏（不是非负整数）时按 0 读，下一次锁定从 1 记起', () => {
     for (const broken of ['x', '-3', '1.5', 'Infinity', '']) {
       const storage = memoryStorage();

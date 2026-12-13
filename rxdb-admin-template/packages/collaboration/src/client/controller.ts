@@ -379,6 +379,12 @@ export class CollaborationController extends EventTarget {
    * （三个窗口、要带上的任务与 PR）的比较键，任一变化都另发请求。
    */
   private teamLoad?: TeamLoad;
+  /**
+   * 本页最近一次联网读到团队页、据它确认仍有权限（{@link CollaborationController.unlockConfirmed}）：哪个账号在哪个工作台，确认用的那次读取
+   * 发出之前的锁定戳。之后停到、打开或重建分支（定位置、打开分支、搬到新分支、重新载入的放回）都把这个戳交给团队任务：读取发出之后另一个
+   * 标签页锁过（退出工作台、被告知已被移出、退出账号）时那份确认早于这次锁定，分支不被解锁（契约 C01 修订第 ⑥ 项）。还没确认过时为 null。
+   */
+  private confirmed: { readonly scope: SpaceScope; readonly lockStamp: number } | null = null;
   /** 正在跟随的全局身份变化（{@link CollaborationController.adoptIdentity}）：重连、登录之后等它落定。 */
   private identity: Promise<void> = Promise.resolve();
   /** 部署级的配额设置（ADMIN-US-248，命令入口公开配置里的 `quota`），见 {@link CollaborationController.quotaSettings} */
@@ -1316,7 +1322,12 @@ export class CollaborationController extends EventTarget {
     this.changed();
     const epoch = ++this.generation;
     try {
-      this.showTask(await this.current(this.tasks.prepare(context, task, this.download(workspace)), epoch));
+      this.showTask(
+        await this.current(
+          this.tasks.prepare(context, task, this.download(workspace), this.confirmedStamp(context)),
+          epoch
+        )
+      );
     } catch (error) {
       await this.restorePosition(previous, epoch, error);
       throw error;
@@ -2091,15 +2102,17 @@ export class CollaborationController extends EventTarget {
     const schema = await this.current(this.loadSchema());
     const scope = { userId: user.id, ...pick(workspace) };
     const origin = this.task?.branchId;
-    // 身份联网确认过（同进入时的定位置）：读到过团队页；离线进入、还没联网读到时为 false
+    // 身份联网确认过（同进入时的定位置）：读到过团队页；离线进入、还没联网读到时为 false。搬完停到的位置按确认用的读取发出之前的
+    // 锁定戳解锁（契约 C01 修订第 ⑥ 项）
     const verified = this.snapshot !== null;
+    const lockStamp = this.confirmedStamp(scope);
     this.unsavedInput = false;
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
     let moved: MirrorMoved;
     try {
-      moved = await this.current(this.tasks.moveMirror(scope, { schema, name, origin, verified }), epoch);
+      moved = await this.current(this.tasks.moveMirror(scope, { schema, name, origin, verified, lockStamp }), epoch);
     } catch (error) {
       if (epoch === this.generation) await this.relocate();
       throw error;
@@ -2138,7 +2151,12 @@ export class CollaborationController extends EventTarget {
       reload: progress =>
         this.tasks.enterSpace(scope, this.download(workspace), p => progress(p.loaded, p.total)).then(() => undefined),
       plan: async (branch, abandoned) =>
-        this.tasks.planReload(scope, branch, { schema: await schema(), download: this.download(workspace), abandoned }),
+        this.tasks.planReload(scope, branch, {
+          schema: await schema(),
+          download: this.download(workspace),
+          abandoned,
+          lockStamp: this.confirmedStamp(scope)
+        }),
       write: async (branch, changes) => this.tasks.writeReload(scope, branch, changes, await schema()),
       finish: origin => this.finishReload(scope, origin)
     });
@@ -2835,7 +2853,18 @@ export class CollaborationController extends EventTarget {
    */
   private unlockConfirmed(userId: string, workspace: WorkspaceEntry, request: TeamLoad): void {
     if (request.lockStamp === null) return;
-    this.tasks.ledger.unlock({ userId, ...pick(workspace) }, request.lockStamp);
+    const scope = { userId, ...pick(workspace) };
+    this.confirmed = { scope, lockStamp: request.lockStamp };
+    this.tasks.ledger.unlock(scope, request.lockStamp);
+  }
+  /**
+   * 本页对这个工作台的联网确认（{@link CollaborationController.confirmed}）用的读取发出之前的锁定戳，交给团队任务停到、打开或重建分支时
+   * 确认；本页还没联网确认过这个账号在这个工作台时为 undefined，团队任务取调用那一刻的。
+   */
+  private confirmedStamp(scope: SpaceScope): number | undefined {
+    const confirmed = this.confirmed;
+    if (!confirmed || confirmed.scope.userId !== scope.userId || !sameSpace(confirmed.scope, scope)) return undefined;
+    return confirmed.lockStamp;
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
   private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {
@@ -3899,7 +3928,8 @@ export class CollaborationController extends EventTarget {
     if (!this.spaceLoadFailed && epoch === this.generation) {
       const editable = this.editableIn(user.id);
       const scope = { userId: user.id, ...pick(workspace) };
-      this.showTask(await this.current(this.locateOrGate(scope, { editable }), epoch));
+      const lockStamp = this.confirmedStamp(scope);
+      this.showTask(await this.current(this.locateOrGate(scope, { editable, lockStamp }), epoch));
       await this.noteRepairing(scope);
     }
   }
@@ -3941,7 +3971,12 @@ export class CollaborationController extends EventTarget {
    */
   private async locateOrGate(
     scope: { userId: string; teamId: string; appId: string },
-    options: { readonly editable?: boolean; readonly verified?: boolean; readonly localFirst?: boolean }
+    options: {
+      readonly editable?: boolean;
+      readonly verified?: boolean;
+      readonly lockStamp?: number;
+      readonly localFirst?: boolean;
+    }
   ): Promise<TaskView> {
     // 没有编辑权时不找回（同 `TeamTasks.locate` 的默认：有编辑权）
     const { editable = true } = options;
@@ -3972,7 +4007,7 @@ export class CollaborationController extends EventTarget {
    */
   private async locateOrStrand(scope: SpaceScope, editable: boolean): Promise<TaskView | null> {
     try {
-      return await this.locateResolvingMirror(scope, { editable });
+      return await this.locateResolvingMirror(scope, { editable, lockStamp: this.confirmedStamp(scope) });
     } catch (error) {
       if (!(error instanceof CollaborationError && error.code === 'mirror-dirty')) throw error;
       await this.strandOnMirror('mirror-write');
@@ -4160,7 +4195,12 @@ export class CollaborationController extends EventTarget {
     this.gate = null;
     this.queueLocalCopy({ type: 'resolved', id: 'local-copy:reload' });
     this.queueLocalCopy({ type: 'resolved', id: 'local-copy:mirror' });
-    this.showTask(await this.locateOrGate(scope, { editable: this.editableIn(scope.userId) }));
+    this.showTask(
+      await this.locateOrGate(scope, {
+        editable: this.editableIn(scope.userId),
+        lockStamp: this.confirmedStamp(scope)
+      })
+    );
     const channel = this.accountChannel(scope.userId);
     if (!channel) return;
     keepTabs(channel);
@@ -4468,7 +4508,7 @@ export class CollaborationController extends EventTarget {
     };
     if (!this.tasks.ledger.read(context)) return;
     // 刷新页面之后重放时，原任务还没在本会话解锁、团队库也可能没打开：先按联网验证打开它（切到它的分支），再落地新任务
-    await this.current(this.tasks.prepare(context, task, this.download(this.workspace)));
+    await this.current(this.tasks.prepare(context, task, this.download(this.workspace), this.confirmedStamp(context)));
     await this.current(this.tasks.adoptFork(context, { id: command.id, name: command.name }, head));
   }
   /**

@@ -150,8 +150,8 @@ export async function pullOrders(page: Page): Promise<void> {
 }
 
 /**
- * 点「推送订单」，等未推送的操作都发出去、推送结束（入口恢复可用），交回这次推送的汇总。汇总在下一次推送之前一直留在页面上，
- * 所以先等未推送数归零，再读汇总。
+ * 点「推送订单」，等未推送的操作都发出去、推送结束（入口恢复可用），交回这次推送的汇总。汇总说的是上一次推送，记下新的操作时撤下；
+ * 没有新操作时上一次的汇总一直留到这次推送写上新的，所以先等未推送数归零、推送结束，再读汇总。
  */
 export async function pushOrders(page: Page): Promise<{ applied: number; rejected: number; unconfirmed: number }> {
   await page.getByTestId('orders-push').click();
