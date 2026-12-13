@@ -8,7 +8,8 @@
  * 3. 导出结构 A：`pg_dump --schema-only` 整库（含 RLS 策略、授权、函数、Realtime publication；去掉 Realtime 按天建的消息分区，
  *    它们由 Realtime 的定时任务增删，与迁移无关），以及只含产品对象的导出（`public`、`admin_private` 与 `realtime.messages`
  *    上的策略），另查目录得到 RLS 开关、策略、授权、publication 成员与专用角色属性；
- * 4. 写入一份数据（初始化一个工作区，与流水线第 4 步相同），记下产品各表与平台的同步登记表、日志表、远端身份表的行数与内容摘要（含时间戳）；
+ * 4. 写入一份数据（初始化一个工作区，与流水线第 4 步相同；初始管理员再经订单命令建一张订单，日志表里因此有这个工作台分区的日志行，
+ *    后面的比对比的是真的日志而不是两张空表），记下产品各表与平台的同步登记表、日志表、远端身份表的行数与内容摘要（含时间戳）；
  * 5. 第二次安装；导出结构 B 与数据摘要；
  * 6. 断言：两次导出逐字节相同、目录查询结果相同、数据摘要相同；产品表全部开着 RLS，产品表都不在 publication 里（失效通知走 Broadcast）；
  *    `public` 里每个 `admin_*` 视图恰好有一个生效的拒写触发器（ADMIN-US-279），否则列出视图名。
@@ -16,12 +17,12 @@
  * - AC#12：第一次安装之前，在平台四份脚本的每一份之后注入失败（`ADMIN_INSTALL_FAIL_AFTER`），断言整个事务回滚、库仍是空库、
  *   访客与登录角色在 `public` 里没有多出表权限、产品迁移没有执行；
  * - AC#5：第二次安装之后只执行平台升级的那一半（增量脚本、同步函数、工具函数与生产权限脚本同一个事务），断言安装集核对失败并指出
- *   两个函数不是产品的版本；再走一遍安装步骤，核对通过；
+ *   三个覆盖（授权函数、分区函数、变更历史的编辑判定）都不是产品的版本；再走一遍安装步骤，核对通过；
  * - AC#6：误跑平台的系统表脚本，断言核对逐表指出行级安全被关掉与多出的表权限；按手册先重跑生产权限脚本、再走安装步骤，
- *   核对通过、数据（日志行不计更新时间）与误操作之前相同。
+ *   核对通过、数据（日志行不计更新时间）与误操作之前相同；访客与登录的非成员读不到那几条工作台分区的日志、改不了远端身份。
  * 结果写到 `.state/acceptance/migration-check-<时刻>/`（两份导出、产品导出与 summary.json），不含任何密钥。
  */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -68,7 +69,8 @@ const catalogQueries = {
   triggers: `SELECT c.relname, t.tgname, t.tgtype, t.tgenabled, t.tgfoid::regprocedure::text AS function
     FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
     WHERE c.relnamespace = 'public'::regnamespace AND NOT t.tgisinternal
-      AND (c.relname LIKE 'admin\\_%' OR c.relname = 'shared_records') ORDER BY 1, 2`,
+      AND (c.relname LIKE 'admin\\_%' OR c.relname LIKE 'storefront\\_%'
+        OR c.relname IN ('shared_records', 'published_catalog_items', 'rxdb_change')) ORDER BY 1, 2`,
   /** 没有恰好一个生效的拒写触发器的 admin_* 视图（ADMIN-US-279，迁移 202612120279 的核对函数）：返回空才算通过。 */
   unguardedProjections: `SELECT name FROM admin_private.unguarded_projections() AS name`,
   /** 读成员行却没有核对邮箱验证的函数与视图（ADMIN-US-280 AC#7，迁移 202612130280 的核对函数）：返回空才算通过。 */
@@ -77,7 +79,8 @@ const catalogQueries = {
       coalesce(array_to_string(p.proacl, ','), '') AS acl
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'admin_private'
-      OR (n.nspname = 'public' AND (p.proname LIKE 'admin\\_%' OR p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets'))) ORDER BY 1, 2, 3`
+      OR (n.nspname = 'public' AND (p.proname LIKE 'admin\\_%'
+        OR p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets', 'rxdb_caller_can_edit'))) ORDER BY 1, 2, 3`
 };
 
 async function catalog(owner) {
@@ -180,6 +183,84 @@ async function dataDigestWithoutLogTimes(owner) {
   return digest;
 }
 
+/**
+ * 以访客或某个登录账号的身份（PostgREST 的做法：切到 anon / authenticated 并带上 JWT 声明）执行一条语句，看完回滚；
+ * 错误变成消息返回（被拒也是一种结果）。
+ */
+async function asCaller(owner, who, sql, values = []) {
+  const client = await owner.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(who === 'anon' ? 'SET LOCAL ROLE anon' : 'SET LOCAL ROLE authenticated');
+    if (who !== 'anon')
+      await client.query(
+        "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+        [JSON.stringify({ sub: who, role: 'authenticated', aud: 'authenticated' }), who]
+      );
+    try {
+      return { rows: (await client.query(sql, values)).rows };
+    } catch (error) {
+      return { error: error.message };
+    }
+  } finally {
+    await client.query('ROLLBACK').catch(() => undefined);
+    client.release();
+  }
+}
+
+/**
+ * AC#6、AC#8 的日志夹具：初始管理员经订单命令在部署的工作台建一张订单，订单与订单项各写一条这个工作台分区的日志。
+ * 返回这几条日志的标识（之后核对访客与非成员读不到它们）。
+ */
+async function seedWorkspaceLogs(owner, ownerId) {
+  const command = {
+    key: randomUUID(),
+    initiator: ownerId,
+    teamId: deployedWorkspace.teamId,
+    appId: deployedWorkspace.appId,
+    type: 'create',
+    order: { id: randomUUID(), number: 'MIGRATION-CHECK-1', amount: 25 },
+    items: [{ id: randomUUID(), name: '迁移核对', unitPrice: 25, quantity: 1 }]
+  };
+  const client = await owner.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SET LOCAL ROLE authenticated');
+    await client.query(
+      "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+      [JSON.stringify({ sub: ownerId, role: 'authenticated', aud: 'authenticated' }), ownerId]
+    );
+    const { rows } = await client.query('SELECT public.admin_order_command($1::jsonb) AS receipt', [
+      JSON.stringify(command)
+    ]);
+    if (rows[0].receipt.status !== 'applied') throw new Error(`订单命令没有生效：${JSON.stringify(rows[0].receipt)}`);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+  const { rows } = await owner.query('SELECT id FROM public.rxdb_change WHERE bucket = $1 ORDER BY id', [
+    `team:${deployedWorkspace.teamId}:app:${deployedWorkspace.appId}`
+  ]);
+  return rows.map(row => Number(row.id));
+}
+
+/** AC#6：访客与登录的非成员读不到工作台分区的日志、改不了远端身份（每一项都要读到 0 行或被拒）。 */
+async function outsidersShutOut(owner, logIds) {
+  const outsider = randomUUID();
+  const leaks = [];
+  for (const who of ['anon', outsider]) {
+    const read = await asCaller(owner, who, 'SELECT id FROM public.rxdb_change WHERE id = ANY($1::bigint[])', [logIds]);
+    if ((read.rows ?? []).length)
+      leaks.push(`${who === 'anon' ? 'anon' : 'outsider'} read ${read.rows.length} log rows`);
+    const tamper = await asCaller(owner, who, 'UPDATE public.rxdb_backend SET id = gen_random_uuid() RETURNING id');
+    if ((tamper.rows ?? []).length) leaks.push(`${who === 'anon' ? 'anon' : 'outsider'} changed rxdb_backend`);
+  }
+  return leaks;
+}
+
 /** AC#12：在每一份平台脚本之后注入失败，库仍是空库。返回没有回滚干净的脚本。 */
 async function injectedFailures(owner, ownerEnv, scripts) {
   const privilegesBefore = await publicPrivileges(owner);
@@ -243,6 +324,8 @@ async function main() {
       ADMIN_BOOTSTRAP_KEY: secrets.ADMIN_BOOTSTRAP_KEY,
       ADMIN_SCHEMA_FILE: schemaFile
     });
+    console.info('写入一份数据：初始管理员经订单命令建一张订单（工作台分区的日志）');
+    const seededLogs = await seedWorkspaceLogs(owner, stack.ownerId);
     const dataBefore = await dataDigest(owner);
     console.info('第二次安装（已装好的库走升级）');
     let secondRun = 'ok';
@@ -269,6 +352,7 @@ async function main() {
     await nx(['run', 'admin-collaboration:install'], ownerEnv);
     const recovered = await installer.verifyInstallSet(owner);
     const afterRecovery = await dataDigestWithoutLogTimes(owner);
+    const outsiderLeaks = await outsidersShutOut(owner, seededLogs);
 
     await writeFile(path.join(directory, 'schema-first.sql'), firstDump);
     await writeFile(path.join(directory, 'schema-second.sql'), secondDump);
@@ -284,13 +368,16 @@ async function main() {
     const checks = {
       injectedFailuresRolledBack: injectionLeaks.length === 0,
       secondRunSucceeded: secondRun === 'ok',
-      upgradeHalfDetected: notProductVersion('rxdb_caller_grants()') && notProductVersion('rxdb_caller_buckets()'),
+      // 下面几项比对的数据里要有真的日志行，否则比的是两张空表
+      workspaceLogsSeeded: seededLogs.length > 0 && dataBefore['public.rxdb_change'].rows >= seededLogs.length,
+      upgradeHalfDetected: installer.productOverrides.every(notProductVersion),
       installSetAfterUpgradeHalf: afterHalfUpgrade.length === 0,
       systemTablesRerunDetected: ['rxdb_change', 'rxdb_branch', 'rxdb_backend'].every(table =>
         mistaken.includes(`row level security disabled on ${table}`)
       ),
       installSetAfterRecovery: recovered.length === 0,
       dataUnchangedAfterRecovery: JSON.stringify(beforeMistake) === JSON.stringify(afterRecovery),
+      workspaceLogsHiddenAfterRecovery: outsiderLeaks.length === 0,
       fullDumpIdentical: firstDump === secondDump,
       productDumpIdentical: firstProduct === secondProduct,
       catalogIdentical: JSON.stringify(firstCatalog) === JSON.stringify(secondCatalog),
@@ -317,7 +404,7 @@ async function main() {
       migrations,
       secondRun,
       checks,
-      installDrills: { injectionLeaks, halfUpgrade, afterHalfUpgrade, mistaken, recovered },
+      installDrills: { injectionLeaks, seededLogs, halfUpgrade, afterHalfUpgrade, mistaken, recovered, outsiderLeaks },
       dumps: {
         full: { sha256: sha256(firstDump), bytes: Buffer.byteLength(firstDump), lines: firstDump.split('\n').length },
         product: { sha256: sha256(firstProduct), bytes: Buffer.byteLength(firstProduct) }
