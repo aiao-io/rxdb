@@ -1,4 +1,5 @@
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test';
+import type { FullflowOptions } from './e2e/fullflow/support.js';
 
 /**
  * 三端协作 E2E 的两种目标：
@@ -27,6 +28,12 @@ const guard = process.env['ADMIN_E2E_GUARD'] === '1';
  * 两个项目运行，打用户端的端口；三端项目不跑它们，三端比对也不看这两个项目（用户端只有 Angular 一端）。
  */
 const storefrontOnly = /storefront\/.*\.spec\.ts$/;
+/**
+ * 管理端配用户端的全流程（ADMIN-US-286 AC#18，`e2e/fullflow/`）：只由 `fullflow-react`、`fullflow-angular`、`fullflow-vue` 三个项目运行，
+ * `baseURL` 是管理端那一端、`storefrontURL` 是同一个用户端；三端项目不跑它，三端比对把这三个项目另算一组（scripts/framework-parity.mjs）。
+ * 只在本机拓扑：已部署目标没有用户端。
+ */
+const fullflowOnly = /fullflow\/.*\.spec\.ts$/;
 
 /**
  * 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口、验证页、用户端与同源部署依次占用之后的八个，
@@ -35,7 +42,7 @@ const storefrontOnly = /storefront\/.*\.spec\.ts$/;
 const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
 const local = (offset: number) => `http://127.0.0.1:${portBase + offset}`;
 
-function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
+function target(): Pick<PlaywrightTestConfig<FullflowOptions>, 'webServer' | 'projects'> {
   if (!deployed) {
     process.env['ADMIN_E2E_FIXTURES'] = local(3);
     // 用户端与管理端在同一个浏览器里的用例（e2e/storefront/two-apps.spec.ts）：跨源时管理端取 Angular 的端口、用户端取用户端的端口，
@@ -55,7 +62,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
       projects: [
         ...frameworks.map((name, index) => ({
           name,
-          testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly],
+          testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly, fullflowOnly],
           use: { baseURL: local(index) }
         })),
         // 英文一遍（各故事 AC 的「界面语言中文与英文各一遍」）：浏览器语言 en-US，只跑带 @bilingual 标签的用例，
@@ -63,7 +70,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
         ...frameworks.map((name, index) => ({
           name: `${name}-en`,
           grep: /@bilingual/,
-          testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly],
+          testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly, fullflowOnly],
           use: { baseURL: local(index), locale: 'en-US' }
         })),
         // 用户端：一端、中英文各一遍（ADMIN-US-283 AC#12、ADMIN-US-285 AC#16、ADMIN-US-286 AC#19）
@@ -74,6 +81,12 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
           grep: /@bilingual/,
           use: { baseURL: local(6), locale: 'en-US' }
         },
+        // 管理端每一端配同一个用户端跑全流程（ADMIN-US-286 AC#18）：三端各一遍，逐步的结果另成一组比对
+        ...frameworks.map((name, index) => ({
+          name: `fullflow-${name}`,
+          testMatch: fullflowOnly,
+          use: { baseURL: local(index), storefrontURL: local(6) }
+        })),
         // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
         ...(validation ? [{ name: 'validation', testMatch: validationOnly, use: { baseURL: local(5) } }] : []),
         // ADMIN-US-279 AC#1～AC#3：经 PostgREST 的误授权用例，只在它自己的入口（ADMIN_E2E_GUARD=1）下出现，不计入三端比对
@@ -100,7 +113,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
     projects: [
       ...frameworks.map((name, index) => ({
         name,
-        testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly],
+        testIgnore: [deployedOnly, validationOnly, guardOnly, storefrontOnly, fullflowOnly],
         grepInvert: /@local-fixture\b/,
         use: { baseURL: urls[index] }
       })),
@@ -120,7 +133,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
 }
 
 const report = process.env['ADMIN_E2E_REPORT'];
-export default defineConfig({
+export default defineConfig<FullflowOptions>({
   testDir: './e2e',
   // 用例经 `@aiao/rxdb-plugin-working-tree/exchange` 形成平台交换记录（ADMIN-US-221）。这份 tsconfig 不带 tsconfig.base.json 的 paths：
   // 工作区包按包的 exports 解析到各自的 dist（与 Node 服务、Edge 产物一致），不把平台源码交给 Playwright 逐文件转译。

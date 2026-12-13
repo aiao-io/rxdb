@@ -68,6 +68,14 @@ const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
  */
 const ADMIN_STOREFRONT_SHARDS = { storefront: 3, 'storefront-en': 2 };
 
+/**
+ * 管理端三端各配同一个用户端的全流程（ADMIN-US-286 AC#18）：Playwright 项目 `fullflow-<端>`，同一个全栈入口。
+ * 一端只有一组串行的用例（后一步接着前一步的数据），一端一片；三端的结果另成一组比对（framework-parity.mjs）。
+ */
+const ADMIN_FULLFLOW_SHARDS = Object.fromEntries(
+  ADMIN_FULLSTACK_FRAMEWORKS.map(framework => [`fullflow-${framework}`, 1])
+);
+
 /** 一个 Playwright 项目按 `total` 片排成的分片 job。 */
 const adminShards = (playwrightProject, total) =>
   Array.from({ length: total }, (_, offset) => ({
@@ -87,6 +95,9 @@ const adminFullstackJobs = () => [
     )
   ),
   ...Object.entries(ADMIN_STOREFRONT_SHARDS).flatMap(([playwrightProject, total]) =>
+    adminShards(playwrightProject, total)
+  ),
+  ...Object.entries(ADMIN_FULLFLOW_SHARDS).flatMap(([playwrightProject, total]) =>
     adminShards(playwrightProject, total)
   )
 ];
