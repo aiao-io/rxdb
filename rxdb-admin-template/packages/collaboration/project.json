@@ -154,6 +154,7 @@
         "{workspaceRoot}/rxdb-admin-template/supabase/functions/**/*",
         "{workspaceRoot}/rxdb-admin-template/schema/**/*",
         "{workspaceRoot}/docker/sql/**/*",
+        "{workspaceRoot}/apps/dev-rxdb-supabase/supabase/**/*",
         "{workspaceRoot}/rxdb-admin-template/scripts/dev/**/*",
         "{workspaceRoot}/rxdb-admin-template/deploy/scripts/lib/paths.mjs"
       ],

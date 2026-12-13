@@ -11,6 +11,7 @@ import {
   captureInstallSet,
   installBaselineFile,
   productOverrides,
+  readInstallBaseline,
   verifyInstallSet,
   type InstallBaseline
 } from './install-check.js';
@@ -20,7 +21,8 @@ import {
   InstallRefused,
   platformScripts,
   platformSqlDirectory,
-  rerunProductMigrations
+  rerunProductMigrations,
+  type InstallConnection
 } from './install.js';
 // 夹具「只装了产品迁移的库」故意绕过安装清单（入口核对放行的唯一一处，见 tests/install-entries.spec.ts）
 import { applyMigrations as applyProductMigrationsOnly, readMigrations } from './migrate.js';
@@ -31,7 +33,7 @@ import { installOn, registerUsers, startTestDatabase, type TestDatabase } from '
  * ADMIN-US-281：安装集加入平台的日志同步 SQL。
  * - 起点判定（AC#11）：空库、只装了产品迁移、平台对象装到一半（只有系统表；有函数没跑生产权限脚本）、已装好；
  * - 首次安装的四份脚本同一个事务（AC#12）：在每一份之后注入失败，整体回滚；
- * - 安装集核对（AC#2、AC#5、AC#6、AC#9）与登记的基线逐项比对；
+ * - 安装集核对（AC#2、AC#5、AC#6、AC#9）与登记的基线逐项比对，含平台登记表里的同步登记与测试夹具、demo 写进平台系统表的种子数据；
  * - 分区函数（AC#3、AC#4）、登记同步的辅助步骤（AC#14）、重跑不产生变更（AC#8）。
  *
  * 带 `ADMIN_UPDATE_INSTALL_BASELINE=1` 运行时，首次安装之后把安装集快照写成新的基线（`supabase/install-baseline.json`），评审时逐行看差异。
@@ -156,8 +158,11 @@ async function runPlatformScripts(pool: pg.Pool, scripts: readonly string[]): Pr
 
 const bucketsOf = (who: Identity | 'anon') =>
   as(who, async client => (await client.query<{ b: string[] }>('SELECT public.rxdb_caller_buckets() AS b')).rows[0].b);
-/** 安装集核对；分区表夹具 install_fixture_items 是本用例自己建的，不算偏差。 */
-const verify = async () => (await verifyInstallSet(main.pool)).filter(line => !line.includes('install_fixture_items'));
+/** 安装集核对；分区表夹具 install_fixture_items（实体 InstallFixtureItem）是本用例自己建的，它的对象、同步登记与日志都不算偏差。 */
+const verify = async (connection: InstallConnection = main.pool) =>
+  (await verifyInstallSet(connection)).filter(
+    line => !line.includes('install_fixture_items') && !line.includes(`public.${fixtureEntity}:`)
+  );
 const grantsOf = (who: Identity) =>
   as(who, async client => (await client.query('SELECT scope, permissions FROM public.rxdb_caller_grants()')).rows);
 
@@ -282,7 +287,7 @@ describe('首次安装：平台四份脚本同一个事务（AC#12），安装�
     if (process.env['ADMIN_UPDATE_INSTALL_BASELINE']) {
       const baseline: InstallBaseline = {
         $comment:
-          'ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、触发器、策略与三个产品覆盖。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异',
+          'ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、触发器、策略、三个产品覆盖与平台登记表里的同步登记。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异',
         ...(await captureInstallSet(main.pool))
       };
       await writeFile(await installBaselineFile(), `${JSON.stringify(baseline, null, 2)}\n`);
@@ -293,6 +298,96 @@ describe('首次安装：平台四份脚本同一个事务（AC#12），安装�
     );
     expect(rows.map(row => row.name)).toEqual(['rxdb_caller_buckets', 'rxdb_caller_grants']);
   });
+});
+
+/** 安装集之外的来源（核对偏差里的说明）。 */
+const notInInstallSet = '(not in the install set: test fixtures, demo SQL or made by hand)';
+const unregistered = '(entity not registered by the install set: test fixtures, demo SQL or made by hand)';
+/** 平台的测试夹具（docker/sql 的 03）与 dev-rxdb-supabase 的两份 demo SQL：只在本用例的一次性库里、一个回滚的事务里执行。 */
+async function fixtureAndDemoSql(): Promise<string[]> {
+  const platform = await platformSqlDirectory();
+  const demo = path.join(platform, '..', '..', 'apps', 'dev-rxdb-supabase', 'supabase');
+  return Promise.all(
+    [
+      path.join(platform, '03-business-tables.sql'),
+      path.join(demo, 'catalog-demo.sql'),
+      path.join(demo, 'orders-demo.sql')
+    ].map(file => readFile(file, 'utf8'))
+  );
+}
+const relationKinds: Record<string, string> = {
+  r: 'TABLE',
+  p: 'TABLE',
+  v: 'VIEW',
+  m: 'MATERIALIZED VIEW',
+  S: 'SEQUENCE'
+};
+const quoteIdent = (name: string) => `"${name.replaceAll('"', '""')}"`;
+const countOf = async (client: pg.PoolClient, sql: string) => Number((await client.query(sql)).rows[0].n);
+
+describe('安装集核对也核对种子数据（AC#2）', () => {
+  it('在装好的库上执行平台的测试夹具（03）与 demo 的 SQL：核对列出多出来的表与函数，也列出它们写进平台登记表的同步登记与写进日志表、变更历史表的演示数据；删掉夹具与 demo 的对象之后种子数据照样报出来；回滚之后核对通过', async () => {
+    const client = await main.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const sources = await fixtureAndDemoSql();
+      for (const sql of sources) await client.query(sql);
+      // 夹具与 demo 登记同步的实体，按脚本原文：rxdb_enable_sync_for_table('表', '命名空间', '实体')
+      const registered = sources.flatMap(sql =>
+        [...sql.matchAll(/rxdb_enable_sync_for_table\('([^']+)', '([^']+)', '([^']+)'\)/g)].map(
+          ([, table, namespace, entity]) =>
+            `seed sync registration ${namespace}.${entity} on table ${namespace}.${table} ${notInInstallSet}`
+        )
+      );
+      expect(registered.length).toBeGreaterThan(20);
+      // demo 的种子商品经同步触发器写进日志表与变更历史表
+      const logs = await countOf(
+        client,
+        "SELECT count(*) AS n FROM public.rxdb_change WHERE namespace = 'public' AND entity = 'CatalogItem'"
+      );
+      const history = await countOf(
+        client,
+        "SELECT count(*) AS n FROM public.rxdb_change_history WHERE namespace = 'public' AND entity = 'CatalogItem'"
+      );
+      expect(logs).toBeGreaterThan(0);
+      expect(history).toBeGreaterThan(0);
+      const seeds = [
+        ...registered,
+        `seed rows in rxdb_change for public.CatalogItem: ${logs} ${unregistered}`,
+        `seed rows in rxdb_change_history for public.CatalogItem: ${history} ${unregistered}`
+      ].sort();
+      const deviations = await verify(client);
+      expect(deviations).toEqual(
+        expect.arrayContaining([
+          `extra table or view todos ${notInInstallSet}`,
+          `extra table or view catalog_items ${notInInstallSet}`,
+          `extra table or view demo_tenants ${notInInstallSet}`,
+          `extra table or view demo_orders ${notInInstallSet}`,
+          `extra function get_descendants(root_id uuid, max_level integer) ${notInInstallSet}`,
+          `extra function demo_catalog_seed() ${notInInstallSet}`
+        ])
+      );
+      expect(deviations.filter(line => line.startsWith('seed ')).sort()).toEqual(seeds);
+
+      // 删掉夹具与 demo 建的对象（public 里基线之外的表、视图与函数，连同 shop 模式）：多出来的对象没了，种子数据还在平台的系统表里
+      const baseline = await readInstallBaseline();
+      const injected = await captureInstallSet(client);
+      await client.query('DROP SCHEMA shop CASCADE');
+      for (const [name, relation] of Object.entries(injected.relations))
+        if (!baseline.relations[name])
+          await client.query(`DROP ${relationKinds[relation.kind]} IF EXISTS public.${quoteIdent(name)} CASCADE`);
+      for (const signature of Object.keys(injected.functions))
+        if (!baseline.functions[signature]) await client.query(`DROP FUNCTION IF EXISTS public.${signature} CASCADE`);
+      const remaining = await verify(client);
+      expect(remaining.filter(line => line.startsWith('extra '))).toEqual([]);
+      expect(remaining.filter(line => line.startsWith('seed ')).sort()).toEqual(seeds);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+    // 干净安装：没有种子数据
+    expect(await verify()).toEqual([]);
+  }, 180_000);
 });
 
 describe('分区函数与授权函数（AC#3），工作台分区的日志与快照（AC#4）', () => {
