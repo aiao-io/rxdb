@@ -863,10 +863,7 @@
           "encrypted": false,
           "sortable": false,
           "searchable": false,
-          "enum": [
-            "internal",
-            "public"
-          ]
+          "enum": ["internal", "public"]
         }
       ]
     }

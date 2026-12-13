@@ -71,5 +71,5 @@ pr: null
   - `userId = W`（购物车是空的）；
   - `userId = V`、数量 5000；
   - `userId = W`、数量 5000。
-  修复前 V 已满时得到的是 `cart can hold at most 2 items | cart-rows`。
+    修复前 V 已满时得到的是 `cart can hold at most 2 items | cart-rows`。
 - 剩余事项：无。

@@ -101,7 +101,6 @@ pr: null
 - 验证：`storefront.integration.spec.ts`「推送期间写下的日志只收调用者自己的购物车」在推送的事务上下文里写四种日志，三种被拒、本人购物车的通过；install / storefront / orders / catalog-publish 四个集成用例文件 77 条通过
 - 剩余事项：独立复核（用真实的 `rxdb_mutations` 推送复现四种写入与两种伪造删除）
 
-
 ### EV-01a26df6546b7b6b8be5a01762b7e5ad-5：复核
 
 - 时间：2026-12-13T14:06+08:00
