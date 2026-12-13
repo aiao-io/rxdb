@@ -168,15 +168,15 @@ test('管理台全栈为三端中英文与用户端各排齐分片，其他 E2E 
   const fullstack = 'rxdb-admin-template-fullstack-e2e';
   const { include } = plan([fullstack, 'solo-e2e']);
   const jobs = include.filter(job => job.projects === fullstack);
-  assert.equal(jobs.length, 21);
-  assert.equal(new Set(jobs.map(job => job.key)).size, 21);
+  assert.equal(jobs.length, 23);
+  assert.equal(new Set(jobs.map(job => job.key)).size, 23);
   assert.deepEqual(
     jobs.filter(job => job.playwrightProject === 'storefront').map(job => job.shard),
-    ['1/2', '2/2']
+    ['1/3', '2/3', '3/3']
   );
   assert.deepEqual(
     jobs.filter(job => job.playwrightProject === 'storefront-en').map(job => job.shard),
-    ['1/1']
+    ['1/2', '2/2']
   );
   for (const framework of ['react', 'angular', 'vue']) {
     assert.deepEqual(

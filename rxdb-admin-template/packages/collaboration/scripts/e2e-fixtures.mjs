@@ -74,6 +74,7 @@ export const workspaceTables = [
  * @property {(limits: { cartRows: number, cartQuantity: number, cartRate: number, pending: number, daily: number }) => Promise<void>} limits
  * @property {(userId: string) => Promise<object[]>} cart
  * @property {(userId: string) => Promise<object[]>} orders
+ * @property {(email: string) => Promise<{ id: string } | null>} account 某个邮箱在认证服务里的账号（用户端自己注册的，ADMIN-US-285 AC#1）
  */
 
 /** 购物车与下单的默认上限（迁移 202612130285、202612130286 的默认值）。 */
@@ -533,8 +534,22 @@ export function fixtureService(options) {
     return storefrontStack()[kind](userId);
   }
   /**
+   * 用户端自己注册的账号（`/__storefront-account?email=new-…@example.test`，ADMIN-US-285 AC#1）：这个邮箱还没有账号时交回 `{ id: null }`；
+   * 有了（用户端的「发送验证码」以 shouldCreateUser 建的）就登记进本轮的清理、签出一个新的验证码。只认 `new-` 开头的测试邮箱。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function storefrontAccount(url) {
+    const email = new URL(url, 'http://localhost').searchParams.get('email');
+    if (!email || !/^new-[\w-]+@example\.test$/.test(email))
+      throw new Error('Storefront account fixture only reads new-…@example.test emails');
+    const account = await storefrontStack().account(email);
+    if (!account) return { id: null };
+    if (!users.includes(account.id)) users.push(account.id);
+    return { id: account.id, email, otp: await newOtp(email) };
+  }
+  /**
    * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__email-confirmed?…`、
-   * 用户端的 `/__storefront-product?…`、`/__storefront-limits?…`、`/__storefront-cart?…`、`/__storefront-orders?…`（只有本机隔离栈提供）、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`、`/__order-limits?…`（只有提供改写的目标），
+   * 用户端的 `/__storefront-product?…`、`/__storefront-limits?…`、`/__storefront-cart?…`、`/__storefront-orders?…`、`/__storefront-account?…`（只有本机隔离栈提供）、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`、`/__order-limits?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -556,6 +571,7 @@ export function fixtureService(options) {
         storefrontLimits(request.url)
       : request.url?.startsWith('/__storefront-cart?') ? storefrontRows(request.url, 'cart')
       : request.url?.startsWith('/__storefront-orders?') ? storefrontRows(request.url, 'orders')
+      : request.url?.startsWith('/__storefront-account?') ? storefrontAccount(request.url)
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : options.customerOrders && request.url?.startsWith('/__customer-orders?') ? customerOrders(request.url)

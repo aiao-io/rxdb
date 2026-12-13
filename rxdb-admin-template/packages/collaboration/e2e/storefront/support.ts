@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -158,6 +159,23 @@ export async function serverOrders(request: APIRequestContext, account: Account)
   return (await fixtureGet(request, '/__storefront-orders', { userId: account.id })) as ServerOrder[];
 }
 
+/**
+ * 用户端自己注册的账号（ADMIN-US-285 AC#1）：这个邮箱还没有账号时 `id` 为 null；用户端的「发送验证码」建了账号之后，夹具把它登记进本轮
+ * 清理、交回账号与一个新的验证码。
+ *
+ * @param request - 请求上下文
+ * @param email - 一个 `new-` 开头的测试邮箱（{@link newEmail}）
+ */
+export async function storefrontAccount(
+  request: APIRequestContext,
+  email: string
+): Promise<{ id: null } | (Account & { id: string })> {
+  return (await fixtureGet(request, '/__storefront-account', { email })) as { id: null } | (Account & { id: string });
+}
+
+/** 一个还没有账号的邮箱（夹具只认 `new-` 开头的）。 */
+export const newEmail = (): string => `new-${randomUUID()}@example.test`;
+
 /** 同一个账号再登录一次要新的验证码。 */
 export async function freshCode(request: APIRequestContext, account: Account): Promise<string> {
   const { otp } = (await fixtureGet(request, '/__otp', { email: account.email })) as { otp: string };
@@ -231,6 +249,35 @@ export async function processOrder(
   expect(body).toMatchObject({ status: 'applied' });
 }
 
+/**
+ * 持有 manage 的管理员删除一张已取消的用户订单（管理端订单页的同一条命令，ADMIN-US-287 AC#15）：先以管理员的会话读这张订单的修订号。
+ *
+ * @param request - 请求上下文
+ * @param shop - 夹具
+ * @param orderId - 订单
+ */
+export async function deleteOrder(request: APIRequestContext, shop: Shop, orderId: string): Promise<void> {
+  const admin = shop.fixture.accounts.admin;
+  const token = await tokenOf(request, shop, admin);
+  const read = await readAs(request, shop, token, `admin_orders?select=revision&id=eq.${orderId}`);
+  expect(read.status).toBe(200);
+  const [order] = read.body as { revision: number }[];
+  expect(order, 'the admin reads the cancelled order').toBeDefined();
+  const { status, body } = await rpcAs(request, shop, token, 'admin_order_command', {
+    p_command: {
+      key: randomUUID(),
+      initiator: admin.id,
+      teamId: shop.fixture.workbench.teamId,
+      appId: shop.fixture.workbench.appId,
+      type: 'delete',
+      orderId,
+      baseRevision: order.revision
+    }
+  });
+  expect(status, JSON.stringify(body)).toBe(200);
+  expect(body).toMatchObject({ status: 'applied' });
+}
+
 // ---------------------------------------------------------------- 文案
 
 /** 用户端的中英文目录：运行时读源文件解析（用例目录归属协作包，静态导入用户端的源码会让协作包在项目图里依赖用户端）。 */
@@ -292,9 +339,14 @@ export async function filterCatalog(page: Page, shop: Shop): Promise<void> {
   await page.getByTestId('catalog-filter').fill(shop.tag);
 }
 
-/** 打开用户端，等页面出来（商品区不再是载入中）。 */
-export async function openStorefront(page: Page): Promise<void> {
-  await page.goto('/');
+/**
+ * 打开用户端，等页面出来（商品区不再是载入中）。
+ *
+ * @param page - 页面
+ * @param url - 用户端的地址：缺省是当前项目的用户端端口；同源部署时是 `<源>/shop/`
+ */
+export async function openStorefront(page: Page, url = '/'): Promise<void> {
+  await page.goto(url);
   await expect(page.getByTestId('brand')).toBeVisible();
   await expect(page.getByTestId('catalog-loading')).toHaveCount(0, period);
 }
@@ -391,6 +443,15 @@ export async function blockServer(page: Page, shop: Shop): Promise<() => Promise
   const handler = (route: Parameters<Parameters<Page['route']>[1]>[0]) => route.abort('connectionrefused');
   await page.route(pattern, handler);
   return () => page.unroute(pattern, handler);
+}
+
+/**
+ * 无障碍检查（ADMIN-US-283 AC#12、ADMIN-US-285 AC#16、ADMIN-US-286 AC#19）：整页没有 axe 报出的问题，中英文两个项目各查一遍。
+ *
+ * @param page - 停在要查的那个状态上的页面（打开的对话框、提示、离线的状态行等）
+ */
+export async function expectAccessible(page: Page): Promise<void> {
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 }
 
 /** 页面上没有推送、拉取、刷新这类入口（契约 C14「用户端」）。 */

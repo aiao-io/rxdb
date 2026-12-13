@@ -103,6 +103,48 @@
         "description": "Full-stack e2e build (ADMIN-US-283/285/286): the storefront with src/app/app-config.ts replaced by src/e2e-fixture/app-config.ts (a 5-second auto-sync period instead of 60 seconds), served by rxdb-admin-template-fullstack-e2e; never deployed"
       }
     },
+    "build-e2e-shop": {
+      "executor": "@angular/build:application",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"],
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/rxdb-admin-template-storefront-e2e-shop",
+        "baseHref": "/shop/",
+        "browser": "rxdb-admin-template/apps/storefront/src/main.ts",
+        "tsConfig": "rxdb-admin-template/apps/storefront/tsconfig.app.json",
+        "index": "rxdb-admin-template/apps/storefront/src/index.html",
+        "fileReplacements": [
+          {
+            "replace": "rxdb-admin-template/apps/storefront/src/app/app-config.ts",
+            "with": "rxdb-admin-template/apps/storefront/src/e2e-fixture/app-config.ts"
+          }
+        ],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "rxdb-admin-template/apps/storefront/public"
+          },
+          {
+            "glob": "*.wasm",
+            "input": "packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "output": "sqlite-wasm/",
+            "followSymlinks": true
+          }
+        ],
+        "styles": ["rxdb-admin-template/apps/storefront/src/styles.css"],
+        "allowedCommonJsDependencies": ["@babel/runtime/regenerator"],
+        "externalDependencies": ["node:crypto"],
+        "define": {
+          "import.meta.env.DEV": "false"
+        },
+        "outputHashing": "all"
+      },
+      "metadata": {
+        "description": "Same-origin full-stack e2e build (ADMIN-US-283 AC#10/AC#13, ADMIN-US-285 AC#12): the build-e2e storefront built with base href '/shop/' (the --base-href /shop/ deployment in deploy/README.md), served by rxdb-admin-template-fullstack-e2e under /shop/ on the same origin as an admin app; never deployed"
+      }
+    },
     "serve": {
       "continuous": true,
       "readyWhen": {

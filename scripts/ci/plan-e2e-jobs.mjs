@@ -63,9 +63,10 @@ const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
 
 /**
  * 管理台全栈之外的用户端（ADMIN-US-283、285、286）：Angular 一端，同一个全栈入口里的 Playwright 项目 `storefront` / `storefront-en`，
- * 不参与三端比对（framework-parity.mjs 只认三端项目）。
+ * 不参与三端比对（framework-parity.mjs 只认三端项目）。中文项目近 40 条、英文项目近 30 条（界面文案与无障碍检查两种语言各一遍），
+ * 分片数按此排，每片的用例数与三端的分片相当。
  */
-const ADMIN_STOREFRONT_SHARDS = { storefront: 2, 'storefront-en': 1 };
+const ADMIN_STOREFRONT_SHARDS = { storefront: 3, 'storefront-en': 2 };
 
 /** 一个 Playwright 项目按 `total` 片排成的分片 job。 */
 const adminShards = (playwrightProject, total) =>

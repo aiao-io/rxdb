@@ -253,7 +253,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 用户端的购物车 `public.storefront_cart_items`（迁移 `202612130285`）直写在登录用户自己的个人分区 `user:<用户>`：只有本人读写，写后的行记在本人名下；行数、单行数量与每分钟写入次数的上限在 `admin_private.cart_limits`，超出时以权限错误按记录拒绝。行标识由账号自己的购物车密钥（`public.storefront_cart_key()` 只交给本人）与商品派生，别的账号算不出。下单与取消是 `public.storefront_place_order(jsonb)` / `public.storefront_cancel_order(jsonb)`（迁移 `202612130286`）：邮箱已验证、发起人就是调用者；先写订单、拿到平台的日志锁，再在锁内核对每件商品仍在公开投影里、单价等于当前售价，不公开与不存在的商品同一种拒绝；待处理的订单数与最近 24 小时的下单次数的上限在 `admin_private.checkout_limits`。订单副本 `public.storefront_my_orders` 是用户个人分区里的只读副本，由命令经 `admin_private.order_changed()` 在同一个事务里维护，每次执行安装步骤按差集修复。
 
-**用户端的部署**（ADMIN-US-283）：用户端是另一个静态产物（`rxdb-admin-template-storefront:build`，第 5、6 步随三端一起构建与发布），运行时从同一个 `/collaboration-api/config` 读公开配置（只读这一项，不调用协作命令），其余请求直连 Supabase。它可以单独一个源，也可以与管理端同源、放在一个子路径下（例如 `/shop/`，构建时加 `--base-href /shop/`）：它的离线外壳注册在自己所在的目录、缓存前缀与管理端不同，管理端外壳的导航回退只认工作台的路由，两边互不顶替；子路径不能与工作台的路由同名。本地预演栈的 nginx 还没有为它配静态服务（三端的预览、健康检查与切换核对只管管理端），上线前在静态托管上为它配一个站点或子路径。
+**用户端的部署**（ADMIN-US-283）：用户端是另一个静态产物（`rxdb-admin-template-storefront:build`，第 5、6 步随三端一起构建与发布），运行时从同一个 `/collaboration-api/config` 读公开配置（只读这一项，不调用协作命令），其余请求直连 Supabase。它可以单独一个源，也可以与管理端同源、放在一个子路径下（例如 `/shop/`，构建时加 `--base-href /shop/`）：它的离线外壳注册在自己所在的目录、缓存前缀与管理端不同，管理端外壳的导航回退只认工作台的路由、静态资源只认管理端产物的位置（站点根下的文件与 `assets/`、`sqlite-wasm/`、`media/`），两边互不顶替；子路径不能与工作台的路由或这三个产物目录同名。全栈用例的同源端口按这种部署托管（`browser-server.mjs`，用户端按 `build-e2e-shop` 构建）。本地预演栈的 nginx 还没有为它配静态服务（三端的预览、健康检查与切换核对只管管理端），上线前在静态托管上为它配一个站点或子路径。
 
 **已知并接受的残余**：登录账号能用平台的存在性探针 `rxdb_existing_ids` 确认订单表里某个记录标识是否存在，读不到任何字段；订单的记录标识是随机的，从不公开。购物车行的标识别人算不出，探针对它不构成泄露。
 

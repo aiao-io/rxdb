@@ -31,6 +31,10 @@
         {
           "target": "build-e2e",
           "projects": ["rxdb-admin-template-angular", "rxdb-admin-template-vue", "rxdb-admin-template-storefront"]
+        },
+        {
+          "target": "build-e2e-shop",
+          "projects": ["rxdb-admin-template-storefront"]
         }
       ],
       "options": {
