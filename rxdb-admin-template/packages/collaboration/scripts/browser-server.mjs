@@ -271,6 +271,7 @@ try {
     storefront: storefrontFixtures(owner),
     legacyMerge: (workspace, commitId, source) => rewriteAsLegacyMerge(owner, workspace, commitId, source),
     customerOrders: (workspace, orders) => insertCustomerOrders(owner, workspace, orders),
+    orderLimits: limits => setOrderLimits(owner, limits),
     legacyAudit: async (workspace, events) => {
       const migration = (await readMigrations()).find(item => item.name === '202612060259_audit_log.sql');
       if (!migration) throw new Error('Missing audit migration');
@@ -409,7 +410,8 @@ async function serve(request, response, directory) {
 
 /**
  * 用户下的订单（ADMIN-US-287 的夹具）：以迁移所有者在一个事务里写进工作台的订单表与订单项表，来源是用户、带下单人与脱敏邮箱。平台的同步
- * 触发器照常记日志，成员在订单页拉取之后看到它们；用户端的下单命令（ADMIN-US-286）不经这里。
+ * 触发器照常记日志，成员在订单页拉取之后看到它们；用户端的下单命令（ADMIN-US-286）不经这里。每张订单写完订单项之后调用
+ * `admin_private.order_changed()`，与下单命令同样给下单人生成订单副本（ADMIN-US-287 AC#14、AC#15 核对副本随处理变化、随删除消失）。
  * @param {import('pg').Pool} pool 迁移所有者的连接池
  * @param {{ teamId: string, appId: string }} workspace 工作台
  * @param {{ id: string, number: string, amount: number, status: string, note?: string, customerId: string, customerEmail: string,
@@ -441,6 +443,7 @@ async function insertCustomerOrders(pool, workspace, orders) {
            VALUES ($1, $2, $3, $4, $5, $6, $7)`,
           [item.id, workspace.teamId, workspace.appId, order.id, item.name, item.unitPrice, item.quantity]
         );
+      await client.query('SELECT admin_private.order_changed($1)', [order.id]);
     }
     await client.query('COMMIT');
   } catch (error) {
@@ -449,4 +452,16 @@ async function insertCustomerOrders(pool, workspace, orders) {
   } finally {
     client.release();
   }
+}
+
+/**
+ * 订单命令的上限（ADMIN-US-284 AC#23 的夹具）：以迁移所有者改 `admin_private.order_limits` 那一行。整个栈共用一份，调低的用例在结束时恢复默认。
+ * @param {import('pg').Pool} pool 迁移所有者的连接池
+ * @param {{ items: number, quantity: number }} limits 一张订单至多几条订单项、单行数量的上限
+ */
+async function setOrderLimits(pool, limits) {
+  await pool.query('UPDATE admin_private.order_limits SET max_items = $1, max_quantity = $2 WHERE singleton', [
+    limits.items,
+    limits.quantity
+  ]);
 }
