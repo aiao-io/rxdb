@@ -27,8 +27,13 @@ const crossProjectReads: [string, string[]][] = [
     apps.map(app => `${product}/apps/${app}/app.config.json`)
   ],
   [
-    '三端的 README、产品根与部署的 README（docs-glossary 核对停用词）',
-    [...apps.map(app => `${product}/apps/${app}/README.md`), `${product}/README.md`, `${product}/deploy/README.md`]
+    '三端与用户端的 README、产品根与部署的 README（docs-glossary 核对停用词）',
+    [
+      ...apps.map(app => `${product}/apps/${app}/README.md`),
+      `${product}/apps/storefront/README.md`,
+      `${product}/README.md`,
+      `${product}/deploy/README.md`
+    ]
   ],
   [
     '开发种子与导航（role-consistency 扫描、导入 accounts.mjs；它再导入部署的 paths.mjs）',
