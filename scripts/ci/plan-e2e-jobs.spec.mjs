@@ -168,8 +168,8 @@ test('管理台全栈为三端中英文、用户端与三端各配用户端的�
   const fullstack = 'rxdb-admin-template-fullstack-e2e';
   const { include } = plan([fullstack, 'solo-e2e']);
   const jobs = include.filter(job => job.projects === fullstack);
-  assert.equal(jobs.length, 26);
-  assert.equal(new Set(jobs.map(job => job.key)).size, 26);
+  assert.equal(jobs.length, 29);
+  assert.equal(new Set(jobs.map(job => job.key)).size, 29);
   assert.deepEqual(
     jobs.filter(job => job.playwrightProject === 'storefront').map(job => job.shard),
     ['1/3', '2/3', '3/3']
@@ -183,9 +183,10 @@ test('管理台全栈为三端中英文、用户端与三端各配用户端的�
       jobs.filter(job => job.playwrightProject === framework).map(job => job.shard),
       ['1/4', '2/4', '3/4', '4/4']
     );
+    // 英文项目带着中英双语的用例（@bilingual），一片 200 条上下时在忙的 runner 上会撞到 job 的 65 分钟上限：分三片
     assert.deepEqual(
       jobs.filter(job => job.playwrightProject === `${framework}-en`).map(job => job.shard),
-      ['1/2', '2/2']
+      ['1/3', '2/3', '3/3']
     );
     // ADMIN-US-286 AC#18：管理端每一端配同一个用户端跑全流程，一端一片（串行的一组用例不拆片）
     assert.deepEqual(

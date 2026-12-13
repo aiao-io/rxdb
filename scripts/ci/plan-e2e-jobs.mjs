@@ -91,7 +91,7 @@ const adminShards = (playwrightProject, total) =>
 const adminFullstackJobs = () => [
   ...ADMIN_FULLSTACK_FRAMEWORKS.flatMap(framework =>
     [framework, `${framework}-en`].flatMap((playwrightProject, language) =>
-      adminShards(playwrightProject, language === 0 ? 4 : 2)
+      adminShards(playwrightProject, language === 0 ? 4 : 3)
     )
   ),
   ...Object.entries(ADMIN_STOREFRONT_SHARDS).flatMap(([playwrightProject, total]) =>
