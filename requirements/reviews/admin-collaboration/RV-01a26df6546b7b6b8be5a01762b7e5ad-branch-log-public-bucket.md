@@ -2,7 +2,7 @@
 id: RV-01a26df6546b7b6b8be5a01762b7e5ad
 title: '任何登录账号都能经推送入口往非主干分支的日志里写 public 分区'
 project: 'admin-collaboration'
-status: Fixed
+status: Resolved
 severity: 'P2'
 anchors:
   [
@@ -101,3 +101,32 @@ pr: null
 - 验证：`storefront.integration.spec.ts`「推送期间写下的日志只收调用者自己的购物车」在推送的事务上下文里写四种日志，三种被拒、本人购物车的通过；install / storefront / orders / catalog-publish 四个集成用例文件 77 条通过
 - 剩余事项：独立复核（用真实的 `rxdb_mutations` 推送复现四种写入与两种伪造删除）
 
+
+### EV-01a26df6546b7b6b8be5a01762b7e5ad-5：复核
+
+- 时间：2026-12-13T14:06+08:00
+- 操作：review/independent verify
+- 执行者：ai；anthropic/claude-opus-5-5（独立评审子代理，没有参与修复）；会话 unknown
+- 输入快照：28f8687c808df1e2502e0afd10e6247f6b2ec0a9
+- 输出快照：28f8687c808df1e2502e0afd10e6247f6b2ec0a9（只写评审记录，不改代码）
+- 状态：Fixed → Resolved
+- 结论：修复有效。推送事务内写下的日志现在只收 `public` 命名空间的 `CartItem`、调用者自己的 `user:` 分区。上次复核的伪造写入一律被拒，按主干拉取的访客与成员都收不到伪造的删除。
+  - 正常的购物车推送照常生效。
+  - 下单、成员处理订单这类服务端命令写下的日志不受影响。
+  - 推送写下的删除计入每分钟的写入次数。
+  - 没有发现新开的口子。守卫只在 `rxdb_mutations` 设置了 `rxdb.sync_enabled` 的事务里生效。推送之外，客户端只能经业务表上的触发器、或经服务端命令写日志，这两条路径的分区都取自真实的行。
+- 验证：先在协作包下执行 `pnpm exec tsc -p tsconfig.server.json`，用 28f8687c8 重新构建 `dist`；之后在一次性 `supabase/postgres:17.6.1.136` 容器（`docker run --rm -d -p 127.0.0.1::5432 -e POSTGRES_PASSWORD=x`）上，以 supabase_admin 执行 `installRealtime()` 并补 `auth.users.email_confirmed_at`，再以 postgres 经 `installAdmin()` 安装；调用者以 `SET LOCAL ROLE` 加 `request.jwt.claim.sub` / `request.jwt.claim.role` 模拟。探针 `scratchpad/secrev/verify2.mjs` 与 `verify2-legit.mjs` 放在评审会话的临时目录，不入库；容器用完已删除。所有推送都经真实的 `rxdb_mutations`。
+  - 伪造写入：删除 `storefront_cart_items` 里不存在的标识，配一条 `branchId: main` 的 DELETE，实体与 `inversePatch.rxdb_bucket` 任填。以下六种都得到 42501 `pushed changes may only touch the caller's own cart`，日志与广播都是 0：
+    - 邮箱未验证的账号写进 `public`；
+    - 已验证的账号写进 `public`；
+    - 非成员写进 `team:t1:app:a1`；
+    - 写进另一个用户的 `user:<V>`；
+    - `PublishedCatalogItem` 加一件在架商品写进 `public`；
+    - 下单的用户以自己已确认的订单加 `AdminOrder` 写进工作台分区。
+  - 非主干分支同样被拒。
+  - 访客按主干拉取（`rxdb_pull_bucket_changes(…, 'public', 'main', NULL)`），对在架商品只得到 `INSERT`；成员按主干拉取，对订单只得到 `INSERT`、`UPDATE`。
+  - 正常推送（`p_skip_sync := true`、`p_receipts := true`）：本人购物车行的 INSERT、UPDATE（数量 4）、DELETE 回执都是 `applied`，行的状态随之变化，三条日志都落在 `user:<本人>`、主干，并广播到本人频道。DELETE 让写入次数从 2 变成 3。
+  - 触发器模式的推送（`p_skip_sync := false`）照常记一条 `user:<本人>` 的 INSERT。邮箱未验证的账号推购物车行，仍被行级安全拒绝。
+  - 服务端命令：之后 `storefront_place_order` 生效、清掉购物车，成员经 `admin_order_command` 确认生效。
+  - 写入频率：把每分钟上限调到 3，对本人分区连发 5 次空删除，前两次成功，后三次以 `cart writes are limited to 3 per minute` 被拒；本窗口里之前已有一次写入。
+- 剩余事项：无（产品侧）。平台一侧的根因仍在：空删除照样记日志，实体与分区取自客户端载荷。其他部署平台 SQL 的项目仍受影响，建议另立平台故事。

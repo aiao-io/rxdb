@@ -71,3 +71,18 @@ pr: null
   - 只有一个序列、只有一个视图时同样判为 `occupied`。
   - 删掉这些对象之后判为 `empty`，`installAdmin()` 以 first 模式装完 36 个迁移。
 - 剩余事项：不阻塞。`others` 排除了所有 `rxdb_` 开头的名字，而不只是六张平台系统表与它们的序列。没有平台系统表的库里，一张叫 `rxdb_business` 的业务表仍会判为 `empty`，并被整库授权放宽（已实测判为 empty）。现实中几乎不会出现；建议把排除范围收窄到平台系统表与它们的序列。
+
+### EV-01a26df65444743497bdb1b2540adf68-4：复核（收窄豁免）
+
+- 时间：2026-12-13T14:06+08:00
+- 操作：review/independent verify
+- 执行者：ai；anthropic/claude-opus-5-5（独立评审子代理，没有参与修复）；会话 unknown
+- 输入快照：28f8687c808df1e2502e0afd10e6247f6b2ec0a9
+- 输出快照：28f8687c808df1e2502e0afd10e6247f6b2ec0a9（只写评审记录，不改代码）
+- 状态：Resolved → Resolved
+- 结论：上次复核留下的剩余事项已处理。起点判定现在只豁免六张平台系统表与 `rxdb_change_id_seq`、`rxdb_change_history_id_seq`，`rxdb_` 开头的业务对象也算 `public` 里的别的对象。
+- 验证：先在协作包下执行 `pnpm exec tsc -p tsconfig.server.json`，用 28f8687c8 重新构建 `dist`；之后在一次性 `supabase/postgres:17.6.1.136` 容器（`docker run --rm -d -p 127.0.0.1::5432 -e POSTGRES_PASSWORD=x`）上，以 supabase_admin 执行 `installRealtime()` 并补 `auth.users.email_confirmed_at`，再以 postgres 经 `installAdmin()` 安装；调用者以 `SET LOCAL ROLE` 加 `request.jwt.claim.sub` / `request.jwt.claim.role` 模拟。探针 `scratchpad/secrev/verify2.mjs` 与 `verify2-legit.mjs` 放在评审会话的临时目录，不入库；容器用完已删除。
+  - 先建 `public.rxdb_business` 并对 anon 收回权限：起点 `occupied`，依据列出 `rxdb_business`；安装抛 `InstallRefused`，anon 对它仍没有 INSERT，库里没有平台对象。
+  - 只有序列 `public.rxdb_other_seq` 时同样判为 `occupied`。
+  - 删掉这些对象之后判为 `empty`，首次安装装完 36 个迁移，装好之后判为 `installed`。
+- 剩余事项：无。
