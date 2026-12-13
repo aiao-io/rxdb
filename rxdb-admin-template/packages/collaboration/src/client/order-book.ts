@@ -206,7 +206,7 @@ export interface RejectedOperation {
   readonly type: OrderOperationType;
   readonly reason: OrderRejectReason;
   readonly message: string | null;
-  /** 可以从清单里重新编辑（{@link OrderBook.revision}）：建单，与页面上还在的成员建的订单的改单 */
+  /** 可以从清单里重新编辑（{@link OrderBook.revision}）：建单，与页面上还在、云端也还在的成员建的订单的改单 */
   readonly revisable: boolean;
 }
 
@@ -450,7 +450,8 @@ function revisionOf(operation: OrderOperationRecord, orders: readonly OrderView[
     return { id: operation.id, orderId: null, draft: { ...change.order, items } };
   }
   const view = orders.find(order => order.id === orderId);
-  if (change.type !== 'update' || !view || view.source !== 'member') return null;
+  // 云端已不存在的订单：拉取之前页面上还有它，改了再推送只会再被拒一次
+  if (change.type !== 'update' || !view || view.source !== 'member' || operation.reason === 'not_found') return null;
   const draft: OrderDraft = {
     number: change.order?.number ?? view.number,
     amount: change.order?.amount ?? view.amount,

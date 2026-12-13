@@ -130,6 +130,9 @@ class ServerOrderStore extends MemoryOrderStore {
   }
 }
 
+/** 没收到响应时自动重试前等多久（毫秒）：次数与缺省相同（两次），间隔缩短，用例不用等几秒 */
+const retries = [5, 5];
+
 /** 一名成员的一台设备：订单库、PostgREST 的桩与订单簿。 */
 function device(member: Identity) {
   const store = new ServerOrderStore(member);
@@ -139,7 +142,8 @@ function device(member: Identity) {
     send: orderCommandSender(gateway.client),
     userId: member.id,
     workspace,
-    online: () => true
+    online: () => true,
+    retryDelays: retries
   });
   return { store, gateway, book };
 }
@@ -240,7 +244,8 @@ describe('按操作生效（ADMIN-US-284 AC#18）', () => {
         number: c.number,
         type: 'update',
         reason: 'not_found',
-        message: '云端已不存在这张订单'
+        message: '云端已不存在这张订单',
+        revisable: false
       }
     ]);
     const sent = gateway.calls;
@@ -268,8 +273,38 @@ describe('按操作生效（ADMIN-US-284 AC#18）', () => {
   });
 });
 
-describe('响应在服务端提交之后丢失（ADMIN-US-284 AC#19）', () => {
-  it('操作标为结果待确认（不是只在此设备、也不是已生效）；另一名成员已经拉得到；再推送先以同一个幂等键核对，不重复生效，标记变为已生效', async () => {
+/** 一张订单与它的订单项在日志里的行数。 */
+async function orderLogs(orderId: string): Promise<number> {
+  const { rows } = await db.pool.query(
+    `SELECT count(*) AS n FROM public.rxdb_change WHERE entity IN ('AdminOrder', 'AdminOrderItem')
+       AND ("entityId"::text = $1 OR "entityId"::text IN (SELECT id::text FROM public.admin_order_items WHERE "orderId" = $1::uuid))`,
+    [orderId]
+  );
+  return Number(rows[0].n);
+}
+
+describe('响应在服务端提交之后丢失（ADMIN-US-284 AC#17、AC#19）', () => {
+  it('只丢了第一次的响应：自动重试以同一个幂等键取回原回执，标记为已生效；服务端只有一份、日志不重复', async () => {
+    const { book, gateway } = device(editor);
+    await book.pull();
+    const orderId = await book.create({
+      number: 'N-17',
+      amount: 5,
+      items: [{ name: '垫圈', unitPrice: 1, quantity: 5 }]
+    });
+    gateway.dropAfterCommit = 1;
+    const sent = gateway.calls;
+    expect(await book.push()).toEqual({ applied: 1, rejected: 0, unconfirmed: 0, stopped: null });
+    expect(gateway.calls - sent).toBe(2);
+    expect(book.state.orders.find(order => order.id === orderId)).toMatchObject({ marker: 'applied' });
+    expect(
+      (await db.pool.query('SELECT count(*) AS n FROM public.admin_orders WHERE id = $1', [orderId])).rows[0].n
+    ).toBe('1');
+    // 建单写了两条日志：订单一条、订单项一条；重试没有多写
+    expect(await orderLogs(orderId)).toBe(2);
+  });
+
+  it('首次发送与自动重试都丢了响应：操作标为结果待确认（不是只在此设备、也不是已生效）；另一名成员已经拉得到；再推送先以同一个幂等键核对，不重复生效，标记变为已生效', async () => {
     const { book, gateway } = device(editor);
     await book.pull();
     const orderId = await book.create({
@@ -277,28 +312,20 @@ describe('响应在服务端提交之后丢失（ADMIN-US-284 AC#19）', () => {
       amount: 12,
       items: [{ name: '垫片', unitPrice: 3, quantity: 4 }]
     });
-    gateway.dropAfterCommit = 1;
+    gateway.dropAfterCommit = 1 + retries.length;
+    const sent = gateway.calls;
     expect(await book.push()).toEqual({ applied: 0, rejected: 0, unconfirmed: 1, stopped: 'network' });
+    expect(gateway.calls - sent).toBe(1 + retries.length);
     expect(book.state.orders.find(order => order.id === orderId)).toMatchObject({ marker: 'unconfirmed' });
     expect(book.state).toMatchObject({ unconfirmed: 1, unpushed: 0 });
     const other = device(admin);
     await other.book.pull();
     expect(other.book.state.orders.find(order => order.id === orderId)).toMatchObject({ number: 'N-19', amount: 12 });
-    const logs = async () =>
-      Number(
-        (
-          await db.pool.query(
-            `SELECT count(*) AS n FROM public.rxdb_change WHERE entity IN ('AdminOrder', 'AdminOrderItem')
-               AND ("entityId"::text = $1 OR "entityId"::text IN (SELECT id::text FROM public.admin_order_items WHERE "orderId" = $1::uuid))`,
-            [orderId]
-          )
-        ).rows[0].n
-      );
     // 建单写了两条日志：订单一条、订单项一条
-    const before = await logs();
+    const before = await orderLogs(orderId);
     expect(before).toBe(2);
     expect(await book.push()).toEqual({ applied: 1, rejected: 0, unconfirmed: 0, stopped: null });
-    expect(await logs()).toBe(before);
+    expect(await orderLogs(orderId)).toBe(before);
     expect(
       (await db.pool.query('SELECT count(*) AS n FROM public.admin_orders WHERE id = $1', [orderId])).rows[0].n
     ).toBe('1');

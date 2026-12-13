@@ -568,6 +568,12 @@ describe('从被拒清单重新编辑（AC#9、AC#20、AC#23）', () => {
     await book.update(customer.id, { number: 'R-3', amount: 5, items: [] });
     server.orders.delete(gone.id);
     await book.push();
+    // 拉取之前订单还在页面上：云端已不存在的那一条照样不能重新编辑（改了再推送只会再被拒一次）
+    expect(book.state.rejected.map(item => [item.reason, item.revisable])).toEqual([
+      ['not_found', false],
+      ['state', false],
+      ['invalid', false]
+    ]);
     await book.pull();
     expect(book.state.rejected.map(item => [item.reason, item.revisable])).toEqual([
       ['not_found', false],
