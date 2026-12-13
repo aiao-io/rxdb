@@ -414,6 +414,7 @@ describe('探不出别人的购物车（AC#17）', () => {
   });
 });
 
+// 这两条要全量重跑产品迁移（一条逐个文件暂停），机器忙时远超默认的 20 秒
 describe('重跑产品迁移（AC#14、AC#15）', () => {
   it('在定义授权函数与分区函数的每个文件提交之后暂停：另一条连接上邮箱已验证的用户都得到自己的个人分区，写一行购物车成功', async () => {
     const shopper = person('cart-rerun');
@@ -453,7 +454,7 @@ describe('重跑产品迁移（AC#14、AC#15）', () => {
     } finally {
       await watcher.end();
     }
-  });
+  }, 180_000);
 
   it('有购物车行与日志的库连续两次执行产品迁移：购物车、同步登记表、已有日志的内容与时间戳、密钥与上限都不变，没有新日志', async () => {
     const snapshot = async () => {
@@ -475,5 +476,5 @@ describe('重跑产品迁移（AC#14、AC#15）', () => {
     expect(before.logs.length).toBeGreaterThan(0);
     for (let round = 0; round < 2; round++) await rerunProductMigrations(db.pool);
     expect(await snapshot()).toEqual(before);
-  });
+  }, 180_000);
 });

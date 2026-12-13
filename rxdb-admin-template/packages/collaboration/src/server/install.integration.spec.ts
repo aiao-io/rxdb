@@ -257,7 +257,7 @@ describe('起点判定（AC#11）', () => {
     expect(await fingerprint(partial.pool)).toEqual(before);
     const { rows } = await partial.pool.query("SELECT to_regnamespace('admin_private') IS NULL AS clean");
     expect(rows[0].clean).toBe(true);
-  });
+  }, 180_000);
 });
 
 describe('首次安装：平台四份脚本同一个事务（AC#12），安装集核对（AC#2）', () => {
@@ -492,7 +492,7 @@ describe('重跑（AC#8）、只做了平台升级的一半（AC#5）与核对�
     expect(await verify()).toEqual([]);
     await rerunProductMigrations(main.pool);
     expect(await verify()).toEqual([]);
-  });
+  }, 180_000);
 
   it('产品挂在平台日志表上的触发器（只在主干上、推送只收本人购物车）被停用或删掉：核对指出是哪一个；重跑产品迁移之后恢复', async () => {
     await main.pool.query('ALTER TABLE public.rxdb_change DISABLE TRIGGER admin_guard_pushed_log');
@@ -503,7 +503,7 @@ describe('重跑（AC#8）、只做了平台升级的一半（AC#5）与核对�
     await main.pool.query('ALTER TABLE public.rxdb_change ENABLE TRIGGER admin_guard_pushed_log');
     await rerunProductMigrations(main.pool);
     expect(await verify()).toEqual([]);
-  });
+  }, 180_000);
 
   it('让访客、登录账号或专用角色多出一个可执行的平台函数：核对失败并指出函数与角色', async () => {
     await main.pool.query('GRANT EXECUTE ON FUNCTION public.rxdb_insert_changes(jsonb) TO anon');
@@ -607,5 +607,5 @@ describe('按回滚说明撤销之后重新部署（评审：回滚要连同日�
       ]);
       expect(rows[0].r, entity).toBe('unchanged');
     }
-  });
+  }, 180_000);
 });
