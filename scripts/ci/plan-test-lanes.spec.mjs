@@ -66,6 +66,28 @@ test('重任务被拆散到不同 lane，而不是堆在一起', () => {
   assert.notEqual(laneOf('heavy'), laneOf('heavy2'));
 });
 
+test('真实权重：Admin 协作、Electron、Angular 示例与 BOM 的长任务分别运行', () => {
+  const heavy = ['admin-collaboration', 'rx-adapter-electron', 'dev-rx-angular', 'rx-plugin-bom'];
+  const projects = [
+    ...heavy,
+    'rx-model-angular',
+    'rx-plugin-board',
+    'rx-adapter-sqlite-wasm',
+    'rx-client-generator',
+    'rx-adapter-sqliteai',
+    'dev-rx-http-server',
+    'rx-model',
+    'rx-plugin-replay',
+    'rx-adapter-sqlite'
+  ];
+  const result = planTestLanes({ projects });
+  assert.deepEqual(allProjects(result).sort(), projects.sort());
+  for (const lane of result.include) {
+    const longTasks = lane.projects.split(',').filter(name => heavy.includes(name));
+    assert.ok(longTasks.length <= 1, `重任务挤在一起：${longTasks.join(', ')}`);
+  }
+});
+
 test('lane 数不超过上限；项目不够时不产出空 lane', () => {
   const result = plan(['light'], { laneCount: 4 });
 

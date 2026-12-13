@@ -115,3 +115,15 @@ relatedEntityProvider?: RelatedEntityProvider;
 Defined in: [rx-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rx/blob/3fcb13bc0739ec91a525359d967570d714f42ebe/packages/rx-model-react/src/entity-detail/entity-detail.tsx#L107)
 
 关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop）
+
+***
+
+### relationFieldAction? \{#relationfieldaction\}
+
+```ts
+relationFieldAction?: (context: RelationFieldActionContext) => ReactNode;
+```
+
+Defined in: packages/rx-model-react/src/entity-detail/entity-detail.tsx:106
+
+渲染可编辑关联字段的扩展操作。

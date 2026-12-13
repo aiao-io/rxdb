@@ -34,6 +34,9 @@
       "path": "../rx-i18n-react/tsconfig.lib.json"
     },
     {
+      "path": "../rx-plugin-working-tree/tsconfig.lib.json"
+    },
+    {
       "path": "../rx-test/tsconfig.lib.json"
     },
     {

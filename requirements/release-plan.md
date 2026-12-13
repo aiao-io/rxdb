@@ -23,6 +23,24 @@
 
 旧产物无法靠修改源码修复。不要重打历史 tag，也不要把“新版本覆盖”写成原坏版本已经修复。
 
+## 开项：系统 schema 版本号与源码常量不一致
+
+源码常量 `RX_SYSTEM_SCHEMA_VERSION`（`packages/rx/src/system/migration.ts`）为 **9**：9 号水位给 `RxDBSync` 补可空列 `remoteBackendId`，
+记下游标所属的远端身份；该常量的 TSDoc 写明 8 尚未发布也照样抬号。下表各处仍写「源码 8」「7→8」，与常量不一致。
+Admin [ADMIN-US-226](../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项时登记，**由平台负责人改正**：
+下一次迁移发布的跨度、`release.systemSchemaUpgrade` 的注记与发布说明按常量重写，各处一并改。
+
+| 位置                                                                                                         | 现写                 |
+| ------------------------------------------------------------------------------------------------------------ | -------------------- |
+| [US-314](stories/collaboration/US-314-writable-worktrees.md) 技术笔记「当前存储与分支合同」第 1 条与实现文件 | 系统 schema 8、7 → 8 |
+| [US-303](stories/collaboration/US-303-bigint-binary-change-codec.md) 开头的提示                              | 源码 8、7 → 8        |
+| [roadmap](roadmap.md) 排期约束 5                                                                             | 已发布 7、源码 8     |
+| [epic-006](epics/epic-006-working-tree-commits.md)「依赖顺序」第 1 步                                        | 源码已到 8、7 → 8    |
+| `website/docs/plugins/rx-plugin-working-tree/README.md`（检出位不保证降级）、`website/docs/migration/v1.md`  | 系统 schema 8、7 → 8 |
+
+改「下一次发布」一节的标题时，US-314 与 US-303 里指向 `#下一次发布迁移发布schema-79` 的锚点随同改。
+复验：`grep -n "export const RX_SYSTEM_SCHEMA_VERSION" packages/rx/src/system/migration.ts`；已发布基线用 `git show v0.0.28:packages/rx/src/system/migration.ts` 核对为 7。
+
 ## 开项：迁移发布须承接的发布说明
 
 ### ① 有一类库「未认领能力守卫」接不住
@@ -39,7 +57,13 @@
 下一次说明明确写 **7→9**：新客户端可以升级旧库，旧客户端不能重新打开已升到 9 的库，用户须升级客户端。
 迁移说明还要覆盖 table-set 参数等公开 API 变化，清单以 `requirements/api-baseline/` 对 `v0.0.28` 的差异为准。
 
-### ④ BOM 四包的发布范围
+### ④ discard / restore 改写业务表：签名不变、语义变了
+
+`workingTree.discard()` / `restore()` 从这一版起连业务表一起改，api-baseline 看不出这次变化（名字与形状都没动），发布说明要单列。
+0.0.28 留下的进行中恢复会话必须在升级前用旧版本 `discard()` 掉：它们的条目不是相对 HEAD 的差异，新版本照着回写会退到别处。
+说明与迁移步骤见 CHANGELOG Unreleased 与 [working-tree-discard-restore](../website/docs/migration/working-tree-discard-restore.md)。
+
+### ⑤ BOM 四包的发布范围
 
 `@aiao/rx-plugin-bom` 与三框架绑定已在 [package-graph.json](package-graph.json) 的 development 中登记，
 受 API 基线保护；当前 `v0.0.28` 发布树没有这些包，本分支实现不等于 npm 首发已经发生。

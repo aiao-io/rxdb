@@ -2525,6 +2525,12 @@
             "range": "workspace:^"
           },
           {
+            "kind": "peerDependencies",
+            "name": "@aiao/rx-plugin-working-tree",
+            "optional": true,
+            "range": "workspace:^"
+          },
+          {
             "kind": "dependencies",
             "name": "@aiao/utils",
             "optional": false,
@@ -3980,7 +3986,7 @@
       }
     ]
   },
-  "digest": "69c101cee8fbfffd7ed14a876282a97fd12942d7607898409f6c6ff6d5797529",
+  "digest": "d9afd908f54b84a0e7b5f46ddc911298aceb6912b33c3ab5de63db15fe26f7f9",
   "sample": {
     "compilerOptions": {
       "experimentalDecorators": true,
