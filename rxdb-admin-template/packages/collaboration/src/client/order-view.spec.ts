@@ -384,6 +384,18 @@ describe('失去查看权时锁定（ADMIN-US-284 AC#11）', () => {
     expect(query('orders-unpushed')!.dataset['count']).toBe('1');
   });
 
+  it('锁定之后马上又能看（离开又回到工作台）：等上一个订单库关完才重新打开，不同时开着同一个库', async () => {
+    const { workbench, store, opened } = await mount();
+    const close = vi.spyOn(store, 'close');
+    workbench.set({ space: null });
+    workbench.set({ space: { teamId: 'team', appId: 'app' } });
+    await vi.waitFor(() => expect(opened).toHaveBeenCalledTimes(2));
+    expect(close).toHaveBeenCalledOnce();
+    expect(close.mock.invocationCallOrder[0]).toBeLessThan(opened.mock.invocationCallOrder[1]);
+    await vi.waitFor(() => expect(query('orders-locked')).toBeNull());
+    expect(query('orders-empty')).not.toBeNull();
+  });
+
   it('工作台副本的授权里没有查看权：同样锁定；不在工作台里时不打开订单库', async () => {
     const { workbench, store } = await mount();
     workbench.set({ permissions: [] });

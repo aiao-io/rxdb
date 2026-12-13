@@ -205,6 +205,8 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   let seenAccess: string | null = null;
   /** 正在重读订单库的授权 */
   let refreshing = false;
+  /** 关库排成一队：重新打开之前等上一个关完，不同时开着同一个库 */
+  let closed: Promise<void> = Promise.resolve();
   const cleanups: (() => void)[] = [];
 
   const setDirty = (next: boolean) => {
@@ -760,7 +762,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   };
 
   /** 关掉订单簿与订单库：推送或拉取进行中时先等它落地，再关库、放开锁。 */
-  const close = async () => {
+  const close = (): Promise<void> => {
     const closing = { book, database, release };
     book = null;
     database = null;
@@ -768,14 +770,18 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     release = () => undefined;
     stopRender();
     closing.book?.dispose();
-    await closing.book?.idle();
-    // 关库失败对用户不可处置：下一次打开照常报出打不开的原因
-    await closing.database?.close().catch(() => undefined);
-    closing.release();
+    closed = closed.then(async () => {
+      await closing.book?.idle();
+      // 关库失败对用户不可处置：下一次打开照常报出打不开的原因
+      await closing.database?.close().catch(() => undefined);
+      closing.release();
+    });
+    return closed;
   };
 
   const open = async (target: SpaceScope) => {
     opening = true;
+    await closed;
     const hold = holdOpen(locks, target);
     const opened = await (options.open ?? openOrderDatabase)(
       options.createOrderDatabase,
