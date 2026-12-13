@@ -11,7 +11,7 @@ import {
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { teamAccessScope } from '../model.js';
 import { OrderBook } from './order-book.js';
 import {
@@ -49,6 +49,21 @@ const pgliteOrderFactory =
     if (plugins) database.use(rxDBPluginHistory).use(rxDBPluginSync);
     return database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
   };
+
+/** 订单与订单项经远端同步：连上远端时订阅变更通知，这里换成桩频道；授权函数照桩会话应答。 */
+function stubRealtime(auth: unknown): void {
+  const client = auth as Record<string, unknown>;
+  const channel = {
+    on: () => channel,
+    subscribe: (callback?: (status: string) => void) => {
+      callback?.('SUBSCRIBED');
+      return channel;
+    },
+    unsubscribe: async () => 'ok'
+  };
+  client['channel'] = () => channel;
+  client['removeChannel'] = async () => 'ok';
+}
 
 describe('订单库的配置（三端工厂共用）', () => {
   it('库名与工作台副本分开、同样不超过 41 个字节；绑定身份；库级作用域是工作台；订单与订单项全量同步，订单操作只存本地', () => {
@@ -134,18 +149,7 @@ describe('打开订单库', () => {
 
   it('在线打开：连上远端读授权快照；有 edit 时订单操作的记下、改与删都落在本机库，订单簿在真实订单库上记下并推送（ADMIN-US-284 AC#1）', async () => {
     const grants = grantsSession(scope);
-    // 订单与订单项经远端同步：连上远端时订阅变更通知（桩频道），授权函数照桩会话应答
-    const client = grants.session.auth as unknown as Record<string, unknown>;
-    const channel = {
-      on: () => channel,
-      subscribe: (callback?: (status: string) => void) => {
-        callback?.('SUBSCRIBED');
-        return channel;
-      },
-      unsubscribe: async () => 'ok'
-    };
-    client['channel'] = () => channel;
-    client['removeChannel'] = async () => 'ok';
+    stubRealtime(grants.session.auth);
     const database = await openOrderDatabase(pgliteOrderFactory(), scope, identity, grants.session);
     opened.push(database);
     expect(grants.requests).toContain('rpc:rxdb_caller_grants');
@@ -172,6 +176,30 @@ describe('打开订单库', () => {
     await database.removeOperations([recorded.id]);
     expect((await database.load()).operations).toEqual([]);
     book.dispose();
+  });
+
+  it('重读到降权与恢复编辑权：通知订阅者（内容没变不通知），订单簿不用拉取即重算写入口（AC#10、AC#20）', async () => {
+    const grants = grantsSession(scope);
+    stubRealtime(grants.session.auth);
+    const database = await openOrderDatabase(pgliteOrderFactory(), scope, identity, grants.session);
+    opened.push(database);
+    const changes = vi.fn();
+    const stop = database.onGrants(changes);
+    expect(changes).not.toHaveBeenCalled();
+    grants.set(['read']);
+    await database.refreshGrants();
+    expect(changes).toHaveBeenCalledTimes(1);
+    expect(database.permits('edit')).toBe(false);
+    await database.refreshGrants();
+    expect(changes).toHaveBeenCalledTimes(1);
+    grants.set(['read', 'edit']);
+    await database.refreshGrants();
+    expect(changes).toHaveBeenCalledTimes(2);
+    expect(database.permits('edit')).toBe(true);
+    stop();
+    grants.set(['read']);
+    await database.refreshGrants();
+    expect(changes).toHaveBeenCalledTimes(2);
   });
 
   it('工厂不合约定时抛出 configuration：身份不是作用域里的用户、没装 sync 插件、库级作用域不对', async () => {

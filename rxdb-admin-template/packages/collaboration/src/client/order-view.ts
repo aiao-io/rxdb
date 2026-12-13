@@ -8,11 +8,18 @@
  * - 详情：订单项（品名、单价、数量）、合计、状态与处理备注，用户订单的备注旁写明下单的用户看得到；
  * - 有编辑权时：新建、修改、删除成员建的订单；确认、完成、取消与写处理备注；持有成员管理权时另能删除已取消的用户订单；
  * - 推送与拉取订单两个入口，旁边常驻「直接生效，不经变更请求」；未推送与结果待确认的条数、待拉取提示、撤销与重做、被拒清单；
- * - 离线时推送与拉取停用并写明需要联网；没有编辑权时写明只能查看，写入口不出现、推送停用。
- * 订单不计入顶栏的 ↑N 与 ↓N、「我的修改」页与分支芯片：订单库与工作台副本是两个库，切换分支不影响这里。订单表单里有未保存的输入时
- * 报给工作台（`reportSpaceUnsaved`），切换分支等动作照契约 C07 被拦下并回到表单。
+ * - 离线时推送与拉取停用并写明需要联网；没有编辑权时写明只能查看，写入口不出现、推送停用；
+ * - 被拒清单里的建单与成员建的订单的改单可以重新编辑（表单里写明被拒的原因），保存之后记下新操作、移出清单。
+ * 订单不计入顶栏的 ↑N 与 ↓N、「我的修改」页与分支芯片：订单库与工作台副本是两个库，切换分支不影响这里。订单表单与处理备注里有未保存的
+ * 输入时报给工作台（`reportSpaceUnsaved`），切换分支等动作照契约 C07 被拦下并回到表单（处理备注不在对话框里，经 `markUnsavedInput`
+ * 标出，ADMIN-US-287 AC#11）。
+ *
+ * 页面跟随工作台副本（ADMIN-US-284 AC#10、AC#11、AC#20）：工作台副本的授权快照变了（降权、恢复编辑权），或与订单库的对不上时，重读
+ * 订单库的授权，写入口不刷新、不拉取即随之重算；离开工作台、被移出或授权里没有查看权时，订单库与工作台副本一起锁定——关掉订单库（未推送
+ * 的订单操作留在库里）、不展示订单；重新加入并在线验证之后重新打开。换了账号同样关掉上一个账号的订单库。
  */
 import type { RxDBIdentity } from '@aiao/rxdb';
+import { orderWords } from '../glossary.js';
 import { CollaborationError } from '../model.js';
 import { alert, button, element } from './elements.js';
 import { dateTime } from './format.js';
@@ -24,6 +31,7 @@ import {
   type OrderDraft,
   type OrderOperationType,
   type OrderRejectReason,
+  type OrderStore,
   type OrderTransition,
   type OrderView
 } from './order-book.js';
@@ -35,16 +43,22 @@ import {
   type OrderDatabaseFactory
 } from './order-database.js';
 import type { OrderSource, OrderStatus } from './order-entities.js';
+import { orderMessage } from './order-messages.js';
 import { authSession, type AuthSession } from './session.js';
-import { reportSpaceUnsaved } from './space-leave.js';
+import { markUnsavedInput, reportSpaceUnsaved } from './space-leave.js';
 import { openLockName, spaceKey, type SpaceLocks } from './space-lock.js';
 import type { LedgerStorage, SpaceScope } from './task-ledger.js';
 import type { TeamGrantsSession } from './team-database.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
-/** 订单页读的工作台部分：进入的是哪个工作台。 */
+/** 订单页读的工作台部分：进入的是哪个工作台，与工作台副本的授权快照。 */
 export interface OrderPageWorkbench {
   readonly state: { readonly space: { readonly teamId: string; readonly appId: string } | null };
+  /**
+   * 工作台副本的授权快照（菜单与路由的门读的那一份，三端的 `defaultSyncWorkbench().access`）：变了或与订单库的对不上时重读订单库的
+   * 授权；已取到而没有查看权时锁定订单库
+   */
+  readonly access: { readonly status: 'unknown' | 'known'; readonly permissions: readonly string[] };
   subscribe(listener: () => void): () => void;
 }
 
@@ -122,6 +136,30 @@ const transitionButtons: readonly { type: OrderTransition; label: string; testid
 const money = (value: number): string => value.toFixed(2);
 const all = 'all';
 
+/** 订单页用到的权限：两份授权快照在这几项上对不上时重读订单库的。 */
+const orderPermissions = ['read', 'edit', 'manage'] as const;
+
+/** 工作台副本的授权快照的指纹：变了才算授权变了。 */
+const accessKey = (access: OrderPageWorkbench['access']): string =>
+  `${access.status}:${[...access.permissions].sort().join(',')}`;
+
+/** 工作台副本与订单库的授权快照（都已取到）在订单页用到的权限上对不上。 */
+const disagrees = (access: OrderPageWorkbench['access'], store: Pick<OrderStore, 'grantsStatus' | 'permits'>) =>
+  access.status === 'known' &&
+  store.grantsStatus() === 'known' &&
+  orderPermissions.some(permission => access.permissions.includes(permission) !== store.permits(permission));
+
+/** 同一个「身份 × 工作台」。 */
+const sameScope = (a: SpaceScope | null, b: SpaceScope | null): boolean =>
+  !!a && !!b && a.userId === b.userId && a.teamId === b.teamId && a.appId === b.appId;
+
+/** 页面上一张订单的表单初值。 */
+const draftOf = (order: OrderView): OrderDraft => ({
+  number: order.number,
+  amount: order.amount,
+  items: order.items.map(({ id, name, unitPrice, quantity }) => ({ id, name, unitPrice, quantity }))
+});
+
 /** 订单页的界面状态（不在订单库里的部分）。 */
 interface PageState {
   status: OrderStatus | typeof all;
@@ -152,10 +190,21 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   const page: PageState = { status: all, source: all, selected: null, note: null, notice: null };
   let book: OrderBook | null = null;
   let database: OrderDatabase | null = null;
+  /** 开着的订单库属于哪个「身份 × 工作台」 */
+  let scope: SpaceScope | null = null;
   let failure: string | null = null;
   let disposed = false;
   let release: () => void = () => undefined;
+  let stopRender: () => void = () => undefined;
   let dirty = false;
+  /** 正在打开订单库 */
+  let opening = false;
+  /** 订单库与工作台副本一起锁定（移出、没有查看权） */
+  let locked = false;
+  /** 上次看到的工作台副本的授权快照（{@link accessKey}） */
+  let seenAccess: string | null = null;
+  /** 正在重读订单库的授权 */
+  let refreshing = false;
   const cleanups: (() => void)[] = [];
 
   const setDirty = (next: boolean) => {
@@ -172,6 +221,10 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     title.id = 'orders-title';
     if (failure) {
       root.replaceChildren(title, failed(failure));
+      return;
+    }
+    if (locked && !book) {
+      root.replaceChildren(title, lockedNote());
       return;
     }
     if (!book?.state.ready) {
@@ -210,12 +263,12 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
       !state.online ? '需要联网才能推送订单'
       : !state.canEdit ? '没有编辑权，不能推送订单操作'
       : null;
-    const push = button('推送订单', () => act(() => book!.push()), !!pushBlocked || state.running !== null, {
+    const push = button(orderWords.push.zh, () => act(() => book!.push()), !!pushBlocked || state.running !== null, {
       tone: 'primary',
       icon: 'cloud-upload',
       testid: 'orders-push'
     });
-    const pull = button('拉取订单', () => act(() => book!.pull()), !state.online || state.running !== null, {
+    const pull = button(orderWords.pull.zh, () => act(() => book!.pull()), !state.online || state.running !== null, {
       icon: 'cloud-download',
       testid: 'orders-pull'
     });
@@ -228,10 +281,10 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
           testid: 'orders-undo'
         }),
         button('重做', () => act(() => book!.redo()), !state.canRedo, { tone: 'ghost', testid: 'orders-redo' }),
-        button('新建订单', () => openForm(null), false, { tone: 'ghost', icon: 'plus', testid: 'orders-create' })
+        button('新建订单', () => openCreate(), false, { tone: 'ghost', icon: 'plus', testid: 'orders-create' })
       );
     }
-    const hint = element('p', '直接生效，不经变更请求', 'text-sm text-base-content/70');
+    const hint = element('p', orderWords.direct.zh, 'text-sm text-base-content/70');
     hint.dataset['testid'] = 'orders-direct-hint';
     const reasons = [pushBlocked, !state.online ? '需要联网才能拉取订单' : null].filter(Boolean) as string[];
     const blocked = element('p', reasons.map(reason => tx(reason)).join(tx('；')), 'text-sm text-warning', true);
@@ -327,7 +380,17 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
         v2: tx(reasonLabels[rejected.reason])
       });
       item.append(element('span', what, 'min-w-0 flex-1', true));
-      if (rejected.message) item.append(element('span', tx(rejected.message), 'text-base-content/70', true));
+      if (rejected.message) item.append(element('span', orderMessage(rejected.message), 'text-base-content/70', true));
+      // 建单与成员建的订单的改单：对照原因改正之后再推送（AC#9、AC#20、AC#23）
+      if (rejected.revisable && state.canEdit)
+        item.append(
+          button('重新编辑', () => openRevision(rejected.id, rejected.message), false, {
+            tone: 'ghost',
+            size: 'xs',
+            icon: 'pencil',
+            testid: 'orders-rejected-revise'
+          })
+        );
       item.append(
         button('已核对', () => act(() => book!.dismiss(rejected.id)), false, {
           tone: 'ghost',
@@ -339,7 +402,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     }
     box.append(
       heading,
-      element('p', '服务端拒绝了这些操作，本机已撤掉它们；拉取之后对照云端重新编辑', 'text-sm text-base-content/70'),
+      element(
+        'p',
+        '服务端拒绝了这些操作，本机已撤掉它们；拉取之后对照云端重新编辑，或核对之后移出清单',
+        'text-sm text-base-content/70'
+      ),
       items
     );
     return box;
@@ -541,8 +608,11 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     input.maxLength = 500;
     input.dataset['testid'] = 'orders-note-input';
     input.value = page.note?.orderId === order.id ? page.note.text : '';
+    // 处理备注不在对话框里：有未保存的输入时标出来，被拦下的切换分支与离开把焦点带回这里（ADMIN-US-287 AC#11）
+    markUnsavedInput(input, input.value !== '');
     input.addEventListener('input', () => {
       page.note = { orderId: order.id, text: input.value };
+      markUnsavedInput(input, input.value !== '');
       setDirty(input.value !== '');
     });
     block.append(label, input);
@@ -558,7 +628,7 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     }
     if (order.source === 'member')
       bar.append(
-        button('修改订单', () => openForm(order), false, { tone: 'ghost', icon: 'pencil', testid: 'orders-edit' })
+        button('修改订单', () => openEdit(order), false, { tone: 'ghost', icon: 'pencil', testid: 'orders-edit' })
       );
     const deletable = order.source === 'member' || (order.status === 'cancelled' && state.canManage);
     if (deletable)
@@ -592,11 +662,8 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
   };
 
   /** 新建或修改订单的表单（原生对话框）：保存记下一个操作，取消丢弃输入。 */
-  const openForm = (order: OrderView | null) => {
-    const dialog = orderForm(order, async draft => {
-      if (order) await book!.update(order.id, draft);
-      else page.selected = await book!.create(draft);
-    });
+  const openForm = (form: OrderFormContent, save: (draft: OrderDraft) => Promise<void>) => {
+    const dialog = orderForm(form, save);
     dialog.addEventListener('close', () => {
       dialog.remove();
       setDirty(!!page.note?.text);
@@ -608,36 +675,128 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
     dialog.showModal();
   };
 
-  const opened = async () => {
+  const openCreate = () =>
+    openForm({ title: '新建订单', draft: null, rejected: null }, async draft => {
+      page.selected = await book!.create(draft);
+    });
+
+  const openEdit = (order: OrderView) =>
+    openForm({ title: '修改订单', draft: draftOf(order), rejected: null }, draft => book!.update(order.id, draft));
+
+  /** 从被拒清单重新编辑：表单里是被拒时的内容，写明被拒的原因；保存记下新操作、移出清单。 */
+  const openRevision = (id: string, message: string | null) => {
+    const revision = book!.revision(id);
+    if (!revision) return;
+    const title = revision.orderId ? '修改订单' : '新建订单';
+    openForm({ title, draft: revision.draft, rejected: message && orderMessage(message) }, async draft => {
+      page.selected = await book!.revise(id, draft);
+    });
+  };
+
+  /** 工作台此刻能打开的订单库：已登录、在工作台里，且工作台副本的授权没有确定地缺查看权；否则为 null。 */
+  const reachable = (): SpaceScope | null => {
     const user = session.user;
     const space = options.workbench.state.space;
-    if (!user || !space || book || database || disposed) return;
-    const scope: SpaceScope = { userId: user.id, teamId: space.teamId, appId: space.appId };
-    release = holdOpen(locks, scope);
-    try {
-      database = await (options.open ?? openOrderDatabase)(
-        options.createOrderDatabase,
-        scope,
-        session.databaseIdentityFor(user.id),
-        session
-      );
-    } catch (error) {
-      release();
+    if (!user || !space || denied()) return null;
+    return { userId: user.id, teamId: space.teamId, appId: space.appId };
+  };
+
+  /** 工作台副本的授权已取到，而没有查看权。 */
+  const denied = (): boolean => {
+    const access = options.workbench.access;
+    return access.status === 'known' && !access.permissions.includes('read');
+  };
+
+  /** 跟随工作台与会话：该打开时打开，该锁定时锁定，授权变了时重读订单库的授权。 */
+  const follow = () => {
+    if (disposed) return;
+    const target = reachable();
+    if (database && !sameScope(scope, target)) return void lock();
+    if (!database && target && !opening && !failure) return void open(target);
+    if (!database && denied() && !locked) {
+      locked = true;
+      render();
+    }
+    followGrants();
+  };
+
+  /**
+   * 工作台副本的授权快照变了（降权、恢复编辑权），或与订单库的对不上：重读订单库的授权，写入口随订单库的快照重算（AC#10、AC#20）。
+   * 同一时刻只重读一次；离线时不读（联网后下一次推送或拉取会读）。
+   */
+  const followGrants = () => {
+    const access = options.workbench.access;
+    const key = accessKey(access);
+    const changed = key !== seenAccess;
+    seenAccess = key;
+    const current = database;
+    if (!current || refreshing || !online() || !(changed || disagrees(access, current))) return;
+    refreshing = true;
+    void current.refreshGrants().then(
+      () => {
+        refreshing = false;
+      },
+      (error: unknown) => {
+        refreshing = false;
+        page.notice = error instanceof Error && error.message ? error.message : '操作失败';
+        render();
+      }
+    );
+  };
+
+  /** 失去查看权、离开工作台或换了账号：关掉订单库（未推送的订单操作留在库里），页面写明已锁定。 */
+  const lock = async () => {
+    locked = true;
+    await close();
+    render();
+    follow();
+  };
+
+  /** 关掉订单簿与订单库：推送或拉取进行中时先等它落地，再关库、放开锁。 */
+  const close = async () => {
+    const closing = { book, database, release };
+    book = null;
+    database = null;
+    scope = null;
+    release = () => undefined;
+    stopRender();
+    closing.book?.dispose();
+    await closing.book?.idle();
+    // 关库失败对用户不可处置：下一次打开照常报出打不开的原因
+    await closing.database?.close().catch(() => undefined);
+    closing.release();
+  };
+
+  const open = async (target: SpaceScope) => {
+    opening = true;
+    const hold = holdOpen(locks, target);
+    const opened = await (options.open ?? openOrderDatabase)(
+      options.createOrderDatabase,
+      target,
+      session.databaseIdentityFor(target.userId),
+      session
+    ).catch((error: unknown) => {
       failure = error instanceof Error && error.message ? error.message : '订单库没有打开';
+      return null;
+    });
+    opening = false;
+    if (!opened || disposed) {
+      await opened?.close();
+      hold();
       render();
       return;
     }
-    if (disposed) {
-      await database.close();
-      release();
-      return;
-    }
+    database = opened;
+    scope = target;
+    release = hold;
+    locked = false;
+    seenAccess = accessKey(options.workbench.access);
     const auth = session.auth;
     book = new OrderBook({
-      store: database,
+      store: opened,
       send: options.send ?? orderCommandSender(auth!),
-      userId: user.id,
-      workspace: space,
+      userId: target.userId,
+      workspace: { teamId: target.teamId, appId: target.appId },
       online,
       onOnline: listener => {
         session.addEventListener('change', listener);
@@ -649,29 +808,29 @@ export function mountOrderPage(host: HTMLElement, options: OrderPageOptions): ()
           globalThis.removeEventListener?.('offline', listener);
         };
       },
-      onUnpushed: count => recordOrderCopy(storage, scope, count)
+      onUnpushed: count => recordOrderCopy(storage, target, count)
     });
-    cleanups.push(book.subscribe(render));
+    stopRender = book.subscribe(render);
     await book.reload();
-    if (online()) await database.refreshPullable().catch(() => undefined);
+    if (online()) await opened.refreshPullable().catch(() => undefined);
     render();
+    // 打开期间工作台或会话变了：照此刻的再判一次（锁定、重读授权）
+    follow();
   };
 
-  cleanups.push(options.workbench.subscribe(() => void opened()));
+  cleanups.push(options.workbench.subscribe(follow));
+  session.addEventListener('change', follow);
+  cleanups.push(() => session.removeEventListener('change', follow));
   if (options.subscribeLanguage) cleanups.push(options.subscribeLanguage(render));
   render();
-  void opened();
+  follow();
 
   return () => {
     disposed = true;
     for (const cleanup of cleanups.splice(0)) cleanup();
     setDirty(false);
-    book?.dispose();
-    const closing = database;
-    book = null;
-    database = null;
     host.replaceChildren();
-    void (closing ? closing.close().catch(() => undefined) : Promise.resolve()).finally(() => release());
+    void close();
   };
 }
 
@@ -694,6 +853,15 @@ const loadingNote = (): HTMLElement => {
 const failed = (reason: string): HTMLElement => {
   const node = alert(tx('订单没有打开：{v0}', { v0: tx(reason) }), 'error');
   node.dataset['testid'] = 'orders-open-failed';
+  return node;
+};
+
+const lockedNote = (): HTMLElement => {
+  const node = alert(
+    '订单库已与工作台副本一起锁定：你现在不能查看这个工作台的订单。重新加入并联网验证之后解锁，未推送的订单操作仍保留在此设备',
+    'warning'
+  );
+  node.dataset['testid'] = 'orders-locked';
   return node;
 };
 
@@ -729,23 +897,33 @@ function field(
   return { wrapper, control };
 }
 
+/** 表单的内容：标题、初值，从被拒清单重新编辑时还有被拒的原因。 */
+interface OrderFormContent {
+  readonly title: string;
+  /** 初值；新建时为 null */
+  readonly draft: OrderDraft | null;
+  /** 被拒的原因（已翻译）；不是从被拒清单打开时为 null */
+  readonly rejected: string | null;
+}
+
 /**
  * 新建或修改订单的表单：订单号、金额与订单项（品名、单价、数量），本机先做格式校验（服务端照样裁决）。
  *
- * @param order - 要修改的订单；新建时为 null
+ * @param form - 标题、初值与被拒的原因
  * @param save - 保存：记下操作；抛错时表单保留输入并写明原因
  * @returns 还没打开的原生对话框
  */
-function orderForm(order: OrderView | null, save: (draft: OrderDraft) => Promise<void>): HTMLDialogElement {
+function orderForm(form: OrderFormContent, save: (draft: OrderDraft) => Promise<void>): HTMLDialogElement {
   const dialog = element('dialog', '', 'modal');
   dialog.dataset['testid'] = 'orders-form';
   dialog.setAttribute('aria-labelledby', 'orders-form-title');
   const box = element('form', '', 'modal-box space-y-3');
   box.method = 'dialog';
-  const heading = element('h2', order ? '修改订单' : '新建订单', 'text-lg font-semibold');
+  const heading = element('h2', form.title, 'text-lg font-semibold');
   heading.id = 'orders-form-title';
-  const number = field('订单号', order?.number ?? '', 'text', 'orders-form-number');
-  const amount = field('金额', order ? String(order.amount) : '0', 'number', 'orders-form-amount');
+  const initial = form.draft;
+  const number = field('订单号', initial?.number ?? '', 'text', 'orders-form-number');
+  const amount = field('金额', initial ? String(initial.amount) : '0', 'number', 'orders-form-amount');
   const rows: ItemRow[] = [];
   const itemsBox = element('div', '', 'space-y-2');
   const error = element('p', '', 'text-sm text-error', true);
@@ -777,7 +955,7 @@ function orderForm(order: OrderView | null, save: (draft: OrderDraft) => Promise
     rows.push(entry);
     itemsBox.append(node);
   };
-  for (const item of order?.items ?? []) addRow(item);
+  for (const item of initial?.items ?? []) addRow(item);
   const add = button('添加订单项', () => addRow(), false, {
     tone: 'ghost',
     icon: 'plus',
@@ -804,8 +982,11 @@ function orderForm(order: OrderView | null, save: (draft: OrderDraft) => Promise
   );
   const actions = element('div', '', 'modal-action');
   actions.append(cancel, submit);
+  const rejected = form.rejected ? [element('p', form.rejected, 'text-sm text-warning', true)] : [];
+  for (const note of rejected) note.dataset['testid'] = 'orders-form-rejected';
   box.append(
     heading,
+    ...rejected,
     number.wrapper,
     amount.wrapper,
     element('h3', '订单项', 'font-medium'),
