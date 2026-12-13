@@ -59,6 +59,19 @@ async function readJson(file) {
 }
 
 /**
+ * 懒加载的模块不打进来：自定义页面（`SPACE_PAGES` 的 `load()`）以动态导入给出，指向各框架的页面文件（`.vue` 等），
+ * 生成清单只读实体与页面的段名和菜单，从不调用 `load()`。
+ */
+const lazyModulesExternal = {
+  name: 'lazy-modules-external',
+  setup(builder) {
+    builder.onResolve({ filter: /.*/ }, args =>
+      args.kind === 'dynamic-import' ? { path: args.path, external: true } : undefined
+    );
+  }
+};
+
+/**
  * 把一份注册清单与协作包的生成函数打成一个 Node 模块并导入：注册清单的模块在导入时跑三端的启动期校验，实体类与生成函数用同一份
  * `@aiao/rxdb`（同一份实体元数据登记）。实体用 TypeScript 的旧式装饰器，与三端的 tsconfig 相同。
  */
@@ -85,6 +98,7 @@ async function loadDeclaration(entry, outDir, index) {
     // 夹具在临时目录里：裸模块名照样从仓库的 node_modules 解析
     nodePaths: [path.join(workspaceRoot, 'node_modules'), path.join(collaborationSource, '..', 'node_modules')],
     banner: { js: "import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);" },
+    plugins: [lazyModulesExternal],
     logLevel: 'error'
   });
   return import(pathToFileURL(outfile).href);

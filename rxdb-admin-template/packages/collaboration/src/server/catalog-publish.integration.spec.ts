@@ -3,9 +3,17 @@ import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { diffRecords } from '../changes.js';
 import { taskCommit } from '../commit.testing.js';
-import { CollaborationError, type Command, type Identity, type Records } from '../model.js';
+import {
+  CollaborationError,
+  type Command,
+  type DataRow,
+  type Identity,
+  type Records,
+  type SchemaManifest,
+  type Value
+} from '../model.js';
 import { rolePresets } from '../roles.js';
-import { parseSchemaManifest, type SchemaManifest } from '../schema.js';
+import { parseSchemaManifest } from '../schema.js';
 import { rerunProductMigrations } from './install.js';
 import { readMigrations } from './migrate.js';
 import { CollaborationRepository } from './repository.js';
@@ -30,13 +38,13 @@ const second = { teamId: `f${randomUUID().slice(1)}`, appId: 'assets' };
 type Workspace = typeof deployed;
 
 const catalogDiff = (before: Records, after: Records) => diffRecords(before, after, () => 'catalog');
-const item = (fields: Record<string, unknown>) => ({ entity: 'CatalogItem', fields });
+const item = (fields: Record<string, Value>): DataRow => ({ entity: 'CatalogItem', fields });
 
 const op = (
   actor: Identity,
   data: Record<string, unknown>,
   workspace: Workspace = deployed,
-  operationId = randomUUID()
+  operationId: string = randomUUID()
 ) => repository.operation(actor, workspace.teamId, workspace.appId, { operationId, ...data } as Command);
 const failure = (work: Promise<unknown>) =>
   work.then(
@@ -46,7 +54,7 @@ const failure = (work: Promise<unknown>) =>
 
 /** 主干记录与主干头。 */
 async function mainline(workspace: Workspace): Promise<{ records: Records; head: string }> {
-  const { rows } = await db.pool.query<{ record_id: string; entity: string; fields: Record<string, unknown> }>(
+  const { rows } = await db.pool.query<{ record_id: string; entity: string; fields: Record<string, Value> }>(
     'SELECT record_id, entity, fields FROM public.shared_records WHERE team_id = $1 AND app_id = $2',
     [workspace.teamId, workspace.appId]
   );
@@ -421,18 +429,19 @@ describe('记录标识与数据模式（AC#7、AC#8）', () => {
   );
 
   it('可见范围取枚举之外的值、售价缺失：被数据模式检查拒绝；可见范围字段缺失：合并成功、按内部处理', async () => {
-    for (const fields of [
+    const cases: Record<string, Value>[] = [
       { name: '越界', category: '杂货', price: 1, visibility: 'everyone' },
       { name: '没价', category: '杂货', visibility: 'public' }
-    ]) {
+    ];
+    for (const fields of cases) {
       const id = randomUUID();
       const outcome = await failure(
         prepare(admin, deployed, records => ({ ...records, [id]: item(fields) })).then(prepared =>
           merge(admin, deployed, prepared)
         )
       );
-      expect(outcome, fields.name).toBeInstanceOf(CollaborationError);
-      expect((await mainline(deployed)).records[id], fields.name).toBeUndefined();
+      expect(outcome, String(fields.name)).toBeInstanceOf(CollaborationError);
+      expect((await mainline(deployed)).records[id], String(fields.name)).toBeUndefined();
     }
     const missing = randomUUID();
     await change(deployed, records => ({

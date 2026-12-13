@@ -353,7 +353,7 @@ describe('工作台归属（AC#21）与上限（AC#23）', () => {
       const order = create(editor, items);
       const rejected = await command(editor, order.body);
       expect(rejected).toMatchObject({ status: 'rejected', reason: 'invalid' });
-      expect(String(rejected['message'])).toContain('第 2 条订单项（二）');
+      expect(String((rejected as Record<string, unknown>)['message'])).toContain('第 2 条订单项（二）');
       expect(await orderRow(order.id)).toBeUndefined();
       expect(await itemRows(order.id)).toEqual([]);
       const fixed = create(editor, [items[0], { ...items[1], quantity: 4 }, items[2]]);

@@ -16,7 +16,7 @@ export const SPACE_PAGES: readonly WorkbenchPage[] = [
   : [
       {
         segment: 'fixture-report',
-        menu: { key: 'space-fixture-report', label: 'E2E fixture page', group: 'collaboration' },
+        menu: { key: 'space-fixture-report', label: 'E2E fixture page', group: 'collaboration' as const },
         load: () => import('./fixture-page')
       }
     ])
