@@ -7,7 +7,8 @@ export type CatalogState = 'loading' | 'first-open-offline' | 'error' | 'empty' 
 
 /**
  * 商品区（ADMIN-US-283 AC#1～AC#7）：公开商品的名称、分类、售价，按名称筛选；载入中、空、出错三种状态，
- * 从没同步过又连不上时写明首次打开需要联网，不显示半截数据。没有任何同步入口。
+ * 从没同步过又连不上时写明首次打开需要联网，不显示半截数据。没有任何同步入口。进了还在提交中的订单的商品，
+ * 「加入购物车」在提交前停用（ADMIN-US-286 AC#15：购物车里那一行提交前不能改）。
  */
 @Component({
   selector: 'app-catalog-section',
@@ -72,6 +73,7 @@ export type CatalogState = 'loading' | 'first-open-offline' | 'error' | 'empty' 
                         <button
                           class="btn btn-primary btn-sm"
                           [attr.aria-label]="t('catalog.addNamed', { name: product.name })"
+                          [disabled]="inCheckout().has(product.id)"
                           (click)="add(product.id)"
                           data-testid="add-to-cart"
                           type="button"
@@ -96,6 +98,8 @@ export class CatalogSection {
   readonly t = this.i18n.t;
   /** 按名称筛选的关键字。 */
   readonly query = signal('');
+  /** 进了还在提交中的订单的商品。 */
+  readonly inCheckout = this.store.checkoutProducts;
   /** 筛选之后的公开商品。 */
   readonly visible = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
