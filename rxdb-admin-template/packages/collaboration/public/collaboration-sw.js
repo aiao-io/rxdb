@@ -20,7 +20,10 @@ async function generations() {
 /** 页面交来的版本标识：字母、数字、下划线与连字符，至多 64 个字符；不合格时不分代，写进最新的一代。 */
 const versionOf = value =>
   typeof value === 'string' && /^[\w-]{1,64}$/.test(value) ? `${PREFIX}:${value}` : undefined;
-/** 工作台路由的第一级段：与 client/space-directory.ts 的路由清单一致（单测逐段核对），外加工作台页面的地址。 */
+/**
+ * 工作台路由的第一级段：与 client/space-directory.ts 的路由清单一致（单测逐段核对），外加工作台页面的地址与三端登记进工作台的页面
+ * （client/order-page-entry.ts 的订单页）。
+ */
 const workbenchSegments = [
   'entities',
   'my-changes',
@@ -36,7 +39,8 @@ const workbenchSegments = [
   'protection',
   'dashboard',
   'search',
-  'usage'
+  'usage',
+  'orders'
 ];
 const under = (pathname, root) => pathname === root || pathname.startsWith(`${root}/`);
 const navigable = url =>

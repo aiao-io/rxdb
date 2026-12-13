@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
+import { ORDER_PAGE } from './order-page-entry.js';
 import { spaceRoutes } from './space-directory.js';
 
 /** Service Worker 是 public/ 下的纯脚本：在带假全局对象的沙箱里加载，直接驱动它注册的事件处理器。 */
@@ -154,6 +155,18 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
       handlers.get('fetch')!(event);
       expect(answer(), segment).toBeDefined();
       expect(await (await answer())!.text(), segment).toBe('<html>online</html>');
+    }
+  });
+
+  it('三端登记进工作台的页面（订单页 `/orders`，ADMIN-US-284）也由外壳应答：离线时直接打开它照样冷启动', async () => {
+    for (const path of [`/${ORDER_PAGE.segment}`, `/${ORDER_PAGE.segment}?status=pending`]) {
+      const { handlers, fetcher, cache } = loadWorker();
+      fetcher.mockRejectedValue(new TypeError('Failed to fetch'));
+      cache.match.mockResolvedValue(new Response('<html>shell</html>'));
+      const { event, answer } = request(`${origin}${path}`, { mode: 'navigate' });
+      handlers.get('fetch')!(event);
+      expect(answer(), path).toBeDefined();
+      expect(await (await answer())!.text(), path).toBe('<html>shell</html>');
     }
   });
 
