@@ -315,6 +315,13 @@ export function EntityList({
     setSaveToastVisible(true);
     saveToastTimerRef.current = setTimeout(() => setSaveToastVisible(false), 2000);
   }, []);
+  // 卸载时清掉提示的定时器：它 2 秒后才触发，晚于卸载就是往已卸载的组件里 setState
+  useEffect(
+    () => () => {
+      if (saveToastTimerRef.current !== null) clearTimeout(saveToastTimerRef.current);
+    },
+    []
+  );
   /** 已入队但还没落定的行内编辑批次数（排队中或写入中都不许拖拽排序） */
   const [pendingEditBatches, setPendingEditBatches] = useState(0);
   const [reorderPending, setReorderPending] = useState(false);

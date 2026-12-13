@@ -2202,6 +2202,38 @@ describe('EntityList（真实组件）', () => {
       await waitFor(async () => expect(await findTitles()).toEqual(['after-save']));
     });
 
+    it('保存成功的提示定时器随卸载清掉，不留到测试环境拆掉之后才触发', async () => {
+      // 提示 2 秒后自动消失。定时器要是卸载后才触发，就往已卸载的组件里 setState；整份 spec 跑完、环境拆掉之后触发，
+      // React 读 window 会抛 ReferenceError，vitest 记成 Unhandled Error，任务退出码非零（CI 与本地都出现过，间歇）。
+      const realSetTimeout = globalThis.setTimeout;
+      const toastTimers: unknown[] = [];
+      const setSpy = vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+        handler: TimerHandler,
+        timeout?: number,
+        ...args: unknown[]
+      ) => {
+        const id = realSetTimeout(handler as never, timeout, ...args);
+        if (timeout === 2000) toastTimers.push(id);
+        return id;
+      }) as never);
+      const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
+      try {
+        await seedTodo('toast-me');
+        const { unmount } = await renderDirtyList();
+        await openEdit('toast-me');
+        fireEvent.change(titleInput(), { target: { value: 'toast-saved' } });
+        fireEvent.click(dialogButton('保存'));
+        await waitFor(() => expect(document.querySelector('[data-testid="save-toast"]')).not.toBeNull());
+        expect(toastTimers).toHaveLength(1);
+
+        unmount();
+        expect(clearSpy).toHaveBeenCalledWith(toastTimers[0]);
+      } finally {
+        setSpy.mockRestore();
+        clearSpy.mockRestore();
+      }
+    });
+
     it('卸载时仍有未保存输入：补发一次 false，宿主不会停在 true', async () => {
       const { container, reports, unmount } = await renderDirtyList();
       await openCreate(container);
