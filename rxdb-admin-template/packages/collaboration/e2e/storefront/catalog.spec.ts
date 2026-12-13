@@ -30,10 +30,14 @@ test(
     const lamp = await putProduct(request, shop, '台灯', 129.5);
     const chair = await putProduct(request, shop, '椅子', 399);
     const secret = await putProduct(request, shop, '内部样品', 1, 'internal');
-    const bodies: string[] = [];
-    page.on('response', async response => {
-      if (!response.url().startsWith(shop.fixture.supabaseUrl)) return;
-      bodies.push(await response.text().catch(() => ''));
+    // 发往 Supabase 与公开配置的请求（地址与请求体）和它们的响应体：读响应体是异步的，先记下取值的 Promise，断言之前一并等完
+    const traffic: Promise<string>[] = [];
+    const watched = (url: string) => url.startsWith(shop.fixture.supabaseUrl) || url.includes('/collaboration-api/');
+    page.on('request', item => {
+      if (watched(item.url())) traffic.push(Promise.resolve(`${item.url()}\n${item.postData() ?? ''}`));
+    });
+    page.on('response', response => {
+      if (watched(response.url())) traffic.push(response.text().catch(() => ''));
     });
     await openStorefront(page);
     await expect(page.getByTestId('sign-in')).toBeVisible();
@@ -49,7 +53,8 @@ test(
     // 在线且正常时不显示任何同步状态
     await expect(page.getByTestId('status-offline')).toHaveCount(0);
     await expect(page.getByTestId('status-unreachable')).toHaveCount(0);
-    const seen = bodies.join('\n');
+    const seen = (await Promise.all(traffic)).join('\n');
+    expect(seen).toContain('/collaboration-api/config');
     expect(seen).not.toContain('"cost"');
     expect(seen).not.toContain(shop.fixture.workbench.teamId);
     expect(seen).not.toContain(secret.id);
