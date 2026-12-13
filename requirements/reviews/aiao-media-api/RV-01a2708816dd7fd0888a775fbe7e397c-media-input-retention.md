@@ -14,7 +14,7 @@ found_range: branch
 found_base: '04f53175653a98918b585e2093b3fa13c2744880'
 created: 2026-12-14
 updated: 2026-12-14
-pr: null
+pr: https://github.com/aiao-io/rxdb/pull/275
 ---
 
 # RV-01a2708816dd7fd0888a775fbe7e397c：孤立的媒体输入对象没有自动清理，过期引用不会回收 R2 对象

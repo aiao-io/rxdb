@@ -14,7 +14,7 @@ found_range: branch
 found_base: '04f53175653a98918b585e2093b3fa13c2744880'
 created: 2026-12-14
 updated: 2026-12-14
-pr: null
+pr: https://github.com/aiao-io/rxdb/pull/275
 ---
 
 # RV-01a270b2634d7805b747d67e7a5229cf：MiniMax 原生接口路径允许尾斜杠但 native 协议判断会失效
