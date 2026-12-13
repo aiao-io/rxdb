@@ -100,7 +100,7 @@
         "outputHashing": "all"
       },
       "metadata": {
-        "description": "Full-stack e2e build (ADMIN-US-283/285/286): the storefront with src/app/app-config.ts replaced by src/e2e-fixture/app-config.ts (a 5-second auto-sync period instead of 60 seconds), served by rxdb-admin-template-fullstack-e2e; never deployed"
+        "description": "Full-stack e2e build (ADMIN-US-283/285/286): the storefront with src/app/app-config.ts replaced by src/e2e-fixture/app-config.ts (a 5-second auto-sync period instead of 60 seconds; a test may set another period for one page by writing seconds to localStorage 'storefront-e2e.sync-interval-seconds' before it loads), served by rxdb-admin-template-fullstack-e2e; never deployed"
       }
     },
     "build-e2e-shop": {

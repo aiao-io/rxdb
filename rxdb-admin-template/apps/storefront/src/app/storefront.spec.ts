@@ -374,6 +374,36 @@ describe('登录之前点了加入购物车（ADMIN-US-285 AC#1）', () => {
   });
 });
 
+describe('别的设备的改动经实时通知自动出现（ADMIN-US-285 AC#3）', () => {
+  it('待拉数涨了（个人分区私有频道的通知）：不等定时立即同步一轮，推送购物车、拉取个人分区；待拉数回落不触发', async () => {
+    // 定时换成假的、从不推进：这一轮只能由通知触发
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const { store: target } = await signedInWithLamp();
+    const [user] = opened;
+    const rounds = () => user.syncManager.pull.mock.calls.length;
+    expect(rounds()).toBe(1);
+    const pushes = user.syncManager.pushRepository.mock.calls.length;
+
+    user.versionManager.pullableCount$.next(1);
+    await vi.waitFor(() => expect(rounds()).toBe(2));
+    await settled(target);
+    expect(user.syncManager.pushRepository).toHaveBeenCalledTimes(pushes + 1);
+    expect(user.syncManager.pushRepository).toHaveBeenLastCalledWith('public', 'CartItem');
+    expect(user.syncManager.pull).toHaveBeenLastCalledWith({ fetchAll: true });
+    expect(visitor.syncManager.pullRepository).toHaveBeenCalledTimes(2);
+
+    // 拉取之后待拉数归零：不算新的通知
+    user.versionManager.pullableCount$.next(0);
+    await Promise.resolve();
+    expect(target.sync().running).toBe(false);
+    expect(rounds()).toBe(2);
+    // 下一条通知照常触发
+    user.versionManager.pullableCount$.next(1);
+    await vi.waitFor(() => expect(rounds()).toBe(3));
+    await settled(target);
+  });
+});
+
 describe('进了待提交订单的商品提交前不能改（ADMIN-US-286 AC#15）', () => {
   it('离线结算了台灯：台灯不能再加、改数量或移除；别的商品照常', async () => {
     online = false;
