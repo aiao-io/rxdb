@@ -72,25 +72,51 @@ $$;
 REVOKE ALL ON FUNCTION public.storefront_cart_key() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.storefront_cart_key() TO authenticated;
 
--- 上限：以权限错误按记录拒绝。删除（含结算清掉购物车）不计入写入频率，也不受行数约束
-CREATE OR REPLACE FUNCTION admin_private.check_cart_write()
+-- 上限：以权限错误按记录拒绝（安全评审之后的写法）：
+-- - 数量在 BEFORE 一侧每次都核对（不因行已存在而跳过），另有表上的 CHECK 兜住硬上限；
+-- - 行数与写入次数在 AFTER 一侧数，只数真正写下的行：INSERT … ON CONFLICT DO UPDATE 只触发更新一侧，删除之后再插入同一行也照常计数；
+-- - 按账号取一把事务级的咨询锁再数，并发的写入不能一起越过上限；
+-- - 写的是别人的行（所属用户不是调用者）时不核对、不计数，交给行级安全拒绝：别人的购物车满没满、写得多不多，从报错里看不出来。
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_constraint WHERE conname = 'storefront_cart_items_quantity' AND conrelid = 'public.storefront_cart_items'::regclass
+  ) THEN
+    ALTER TABLE public.storefront_cart_items ADD CONSTRAINT storefront_cart_items_quantity CHECK (quantity BETWEEN 1 AND 999);
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION admin_private.check_cart_quantity()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_max integer;
+BEGIN
+  IF NEW."userId" IS DISTINCT FROM auth.uid() THEN
+    RETURN NEW;
+  END IF;
+  SELECT l.max_quantity INTO v_max FROM admin_private.cart_limits l WHERE l.singleton;
+  IF NEW.quantity < 1 OR NEW.quantity > v_max THEN
+    RAISE EXCEPTION 'cart quantity must be between 1 and %', v_max USING ERRCODE = '42501', DETAIL = 'cart-quantity';
+  END IF;
+  RETURN NEW;
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.check_cart_quantity() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION admin_private.count_cart_write()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_limits admin_private.cart_limits%ROWTYPE;
   v_writes integer;
 BEGIN
-  -- INSERT … ON CONFLICT DO UPDATE 先触发插入一侧：行已经在了就交给随后的更新一侧，不在这里计数，也不算新行
-  IF TG_OP = 'INSERT' AND EXISTS (SELECT 1 FROM public.storefront_cart_items c WHERE c.id = NEW.id) THEN
-    RETURN NEW;
+  IF NEW."userId" IS DISTINCT FROM auth.uid() THEN
+    RETURN NULL;
   END IF;
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('admin-cart:' || NEW."userId"::text, 0));
   SELECT * INTO v_limits FROM admin_private.cart_limits WHERE singleton;
-  IF NEW.quantity < 1 OR NEW.quantity > v_limits.max_quantity THEN
-    RAISE EXCEPTION 'cart quantity must be between 1 and %', v_limits.max_quantity
-      USING ERRCODE = '42501', DETAIL = 'cart-quantity';
-  END IF;
   IF TG_OP = 'INSERT' AND (
     SELECT pg_catalog.count(*) FROM public.storefront_cart_items c WHERE c."userId" = NEW."userId"
-  ) >= v_limits.max_rows THEN
+  ) > v_limits.max_rows THEN
     RAISE EXCEPTION 'cart can hold at most % items', v_limits.max_rows USING ERRCODE = '42501', DETAIL = 'cart-rows';
   END IF;
   INSERT INTO admin_private.cart_writes AS w (user_id, window_start, writes)
@@ -103,12 +129,16 @@ BEGIN
     RAISE EXCEPTION 'cart writes are limited to % per minute', v_limits.max_writes_per_minute
       USING ERRCODE = '42501', DETAIL = 'cart-rate';
   END IF;
-  RETURN NEW;
+  RETURN NULL;
 END
 $$;
-REVOKE ALL ON FUNCTION admin_private.check_cart_write() FROM PUBLIC, anon, authenticated;
-CREATE OR REPLACE TRIGGER check_cart_write BEFORE INSERT OR UPDATE ON public.storefront_cart_items
-  FOR EACH ROW EXECUTE FUNCTION admin_private.check_cart_write();
+REVOKE ALL ON FUNCTION admin_private.count_cart_write() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS check_cart_write ON public.storefront_cart_items;
+DROP FUNCTION IF EXISTS admin_private.check_cart_write();
+CREATE OR REPLACE TRIGGER check_cart_quantity BEFORE INSERT OR UPDATE ON public.storefront_cart_items
+  FOR EACH ROW EXECUTE FUNCTION admin_private.check_cart_quantity();
+CREATE OR REPLACE TRIGGER count_cart_write AFTER INSERT OR UPDATE ON public.storefront_cart_items
+  FOR EACH ROW EXECUTE FUNCTION admin_private.count_cart_write();
 
 -- 行级安全：只有本人读写，写后的行记在本人名下
 ALTER TABLE public.storefront_cart_items ENABLE ROW LEVEL SECURITY;

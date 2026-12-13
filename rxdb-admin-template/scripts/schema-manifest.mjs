@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { format, resolveConfig } from 'prettier';
 
 const productRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const workspaceRoot = path.resolve(productRoot, '..');
@@ -40,6 +41,11 @@ export const defaultPaths = {
 export function serialize(value) {
   const sorted = Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
   return `${JSON.stringify(sorted, null, 2)}\n`;
+}
+
+/** 写盘的样子：serialize 的结果再按仓库的 prettier 配置排版（短数组收成一行），生成后不必再跑格式化。 */
+async function printable(value, file) {
+  return format(serialize(value), { ...(await resolveConfig(file)), filepath: file });
 }
 
 /** 读 JSON 文件；文件不在时为 undefined。 */
@@ -142,12 +148,12 @@ export async function runSchemaManifest(options = {}) {
     if (plan.kind === 'rejected') return { ok: false, lines: plan.problems, wrote: [] };
     const wrote = [];
     if (serialize(plan.manifest) !== (committed === undefined ? undefined : serialize(committed))) {
-      await writeFile(manifestFile, serialize(plan.manifest));
+      await writeFile(manifestFile, await printable(plan.manifest, manifestFile));
       wrote.push(manifestFile);
     }
     const nextLock = plan.kind === 'append' ? plan.lock : lock;
     if (lockValue === undefined || plan.kind === 'append') {
-      await writeFile(lockFile, serialize(nextLock));
+      await writeFile(lockFile, await printable(nextLock, lockFile));
       wrote.push(lockFile);
     }
     return { ok: true, lines: [], wrote, version: manifest.schemaVersion, appended: plan.kind === 'append' };

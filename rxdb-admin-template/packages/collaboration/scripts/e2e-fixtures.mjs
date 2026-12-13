@@ -210,7 +210,11 @@ export function fixtureService(options) {
     for (let index = 0; index < extraCount; index++)
       extra.push(await createAccount(`outsider${index + 1}-${suffix}@example.test`));
     const label = protection === 'none' ? '无需审核' : '需要审核';
-    const workbench = { teamId: randomUUID(), appId: 'assets', name: `${label}-${suffix.slice(0, 8)}` };
+    // `?deployed=1`：这个工作台成为栈上「部署的那一个」（按团队标识与应用标识排序的第一个，契约 C12，ADMIN-US-282）。商品只发布它的、
+    // 用户下的订单也落进它：团队标识以 `0000-` 开头（排在任何 UUID 之前），后面是递减的计数，越晚建的越靠前
+    const teamId =
+      params.get('deployed') === '1' ? `0000-deployed-${String(1e13 - Date.now()).padStart(13, '0')}` : randomUUID();
+    const workbench = { teamId, appId: 'assets', name: `${label}-${suffix.slice(0, 8)}` };
     teams.push(workbench.teamId);
     await options.repository.initialize({
       ...workbench,
@@ -327,7 +331,20 @@ export function fixtureService(options) {
     });
   }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`（只有提供改写的目标），
+   * 把本轮建的一个账号的邮箱改成未验证或已验证（ADMIN-US-280 AC#6、AC#9）：真实的验证码登录会把邮箱重新标为已验证，造不出
+   * 「未验证而刚登录进来」的账号，所以在登录之后由夹具改。只改本轮建的账号。
+   * @param {string} url 请求路径（`/__email-confirmed?userId=…&confirmed=0|1`）
+   */
+  async function emailConfirmed(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const userId = params.get('userId');
+    if (!userId || !users.includes(userId)) throw new Error('Email fixture only changes accounts this fixture created');
+    if (!options.emailConfirmed) throw new Error('Email fixture is not available on this stack');
+    await options.emailConfirmed(userId, params.get('confirmed') === '1');
+    return { userId, confirmed: params.get('confirmed') === '1' };
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__email-confirmed?…`、`/__legacy-merge?…`、`/__legacy-audit?…`、`/__customer-orders?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -343,6 +360,7 @@ export function fixtureService(options) {
       : request.url?.startsWith('/__otp?') ? otp(request.url)
       : request.url?.startsWith('/__schema-register?') ? registerSchema(request.url)
       : request.url?.startsWith('/__set-quota?') ? setQuota(request.url)
+      : request.url?.startsWith('/__email-confirmed?') ? emailConfirmed(request.url)
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : options.customerOrders && request.url?.startsWith('/__customer-orders?') ? customerOrders(request.url)

@@ -43,12 +43,17 @@ export async function roleFixture(
   },
   extra = 0,
   protection: Protection = 'review',
-  schema: 'current' | 'older' = 'current'
+  schema: 'current' | 'older' = 'current',
+  /** 这个工作台成为栈上部署的那一个（商品只发布它的，用户下的订单落进它，ADMIN-US-282、ADMIN-US-286）。 */
+  deployed = false
 ): Promise<RoleFixture> {
   // 五个账号、一个工作台与四次邀请和接受是一串串行的命令，整轮负载下会超过请求的默认时限
-  const response = await request.get(`${fixtures}/__roles?extra=${extra}&protection=${protection}&schema=${schema}`, {
-    timeout: 60_000
-  });
+  const response = await request.get(
+    `${fixtures}/__roles?extra=${extra}&protection=${protection}&schema=${schema}${deployed ? '&deployed=1' : ''}`,
+    {
+      timeout: 60_000
+    }
+  );
   if (!response.ok()) throw new Error(`Role fixture failed: ${response.status()}`);
   return (await response.json()) as RoleFixture;
 }
