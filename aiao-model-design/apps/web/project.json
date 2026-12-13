@@ -131,7 +131,7 @@
       "executor": "nx:run-commands",
       "dependsOn": [
         {
-          "projects": ["rxdb-client-generator"],
+          "projects": ["rx-client-generator"],
           "target": "build"
         }
       ],
