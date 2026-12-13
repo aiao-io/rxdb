@@ -146,6 +146,15 @@
     "test-integration": {
       "executor": "nx:run-commands",
       "cache": false,
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/rxdb-admin-template/supabase/migrations/**/*",
+        "{workspaceRoot}/rxdb-admin-template/supabase/install-baseline.json",
+        "{workspaceRoot}/rxdb-admin-template/supabase/functions/**/*",
+        "{workspaceRoot}/rxdb-admin-template/schema/**/*",
+        "{workspaceRoot}/docker/sql/**/*"
+      ],
       "options": {
         "cwd": "rxdb-admin-template/packages/collaboration",
         "command": "vitest run --config vitest.integration.config.mts"

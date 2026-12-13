@@ -8,11 +8,12 @@ import { describe, expect, it } from 'vitest';
  * 下面的清单是对整个 `test` 目标（`vitest run`）做文件读取追踪得到的，不是凭印象写的；新增读取包外文件的用例时，
  * 同批补进 `project.json` 的 inputs 与这里。
  */
-const inputs = (
+const targets = (
   JSON.parse(readFileSync(new URL('../project.json', import.meta.url), 'utf8')) as {
-    targets: { test: { inputs: string[] } };
+    targets: Record<'test' | 'test-integration', { inputs?: string[] }>;
   }
-).targets.test.inputs;
+).targets;
+const inputs = targets.test.inputs;
 
 const product = '{workspaceRoot}/rxdb-admin-template';
 const apps = ['react', 'angular', 'vue'] as const;
@@ -61,5 +62,31 @@ describe('协作包 test 目标的缓存 inputs 覆盖用例实际读取的包�
 
   it('保留默认输入与依赖项目的产物', () => {
     expect(inputs).toEqual(expect.arrayContaining(['default', '^production']));
+  });
+});
+
+/**
+ * `test-integration`（要 Docker 的集成用例，`cache: false`）的 inputs 不管缓存，管的是 CI 的任务级 affected：setup 按
+ * `nx show projects --affected --withTarget=test-integration` 决定跑不跑 integration job。用例读取的包外文件不列进 inputs，
+ * 只改这些文件（例如只改一个迁移或平台 SQL）的 PR 就不会跑集成用例。清单来自集成用例与它们用到的夹具
+ * （`test-database.testing.ts`、`install.ts`、`install-check.ts`、`migrate.ts`、`edge-fixture.ts`、`schema.testing.ts`）读取的文件。
+ */
+const integrationReads: [string, string[]][] = [
+  ['产品迁移（migrate.ts 按名全量读取）', [`${product}/supabase/migrations/**/*`]],
+  ['安装集基线（install-check.ts 比对）', [`${product}/supabase/install-baseline.json`]],
+  ['Edge Function 目录（edge-fixture.ts 把 supabase/functions 挂进函数容器）', [`${product}/supabase/functions/**/*`]],
+  ['数据模式清单（schema.testing.ts、catalog-publish 读取）', [`${product}/schema/**/*`]],
+  ['平台 SQL（安装清单的 docker/sql：01、02、04 与 production/ 下的权限脚本）', ['{workspaceRoot}/docker/sql/**/*']]
+];
+
+describe('协作包 test-integration 目标的 inputs 覆盖集成用例读取的包外文件（CI 的 affected 据此选中它）', () => {
+  const integration = targets['test-integration'].inputs;
+
+  it.each(integrationReads)('%s', (_reads, globs) => {
+    expect(integration).toEqual(expect.arrayContaining(globs));
+  });
+
+  it('保留默认输入与依赖项目的产物', () => {
+    expect(integration).toEqual(expect.arrayContaining(['default', '^production']));
   });
 });

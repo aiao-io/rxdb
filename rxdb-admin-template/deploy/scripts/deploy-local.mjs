@@ -10,14 +10,17 @@
  *    `supabase functions deploy`，部署后即在线），等函数的健康检查报出本次发布 ID；
  * 4. 初始化（幂等）：`admin-collaboration:bootstrap`，稳定键与已有工作区一致时返回既有团队；随后数据模式先演练再登记
  *    （`admin-collaboration:schema-dry-run`、`schema-register`，ADMIN-US-246），不能升级时停在这里；
- * 5. 构建三端与用户端产物：三个管理端应用与用户端（ADMIN-US-283）的 `build`；
+ * 5. 构建三端与用户端产物：三个管理端应用的 `build`，用户端（ADMIN-US-283）按子路径 `/shop/` 构建（`--baseHref=/shop/`，
+ *    与管理端同源部署）；
  * 6. 发布新 release 目录：三端产物与用户端产物拷进 `releases/<发布 ID>/web/`（用户端在 `web/storefront/`），写清单 `release.json`，
- *    `staged` 指向它（预览 4513～4515；用户端还没有本地预演的静态服务）；
- * 7. 健康检查：函数（数据库与 Auth、发布 ID）、Supabase 各服务、三端预览（页面、前端路由、脚本、`/collaboration-api/*` 改写）；
- * 8. 原子切换 current：rename 覆盖链接，再核对三端当前版本送出的就是本次发布的页面，最后撤掉 staged。
+ *    `staged` 指向它（预览 4513～4515，用户端在每个预览站点的 `/shop/` 下）；
+ * 7. 健康检查：函数（数据库与 Auth、发布 ID）、Supabase 各服务、三端预览（页面、前端路由、脚本、`/collaboration-api/*` 改写），
+ *    以及三端预览站点 `/shop/` 下的用户端（首页、base href、子路径的回退、脚本、离线外壳的 Service Worker、同源的公开配置）；
+ * 8. 原子切换 current：rename 覆盖链接，再核对三端当前版本与它们 `/shop/` 下的用户端送出的就是本次发布（用户端连同公开配置），
+ *    最后撤掉 staged。
  *
  * 任一步失败即停止：后面的步骤不执行；第 3 步已经上线的新函数换回上一份产物，第 6 步建的 staged 链接撤掉，线上仍是上一个发布。
- * 第 8 步切换之前失败时 current 从未改动；切换开始之后失败（rename、核对三端、撤 staged）时 current 已经变过，这一步在切换前
+ * 第 8 步切换之前失败时 current 从未改动；切换开始之后失败（rename、核对三端与用户端、撤 staged）时 current 已经变过，这一步在切换前
  * 登记的补偿把它换回切换前的发布（先于上面两条补偿执行），所以 current 与函数一起回到上一个发布，不会停在「新网页 + 旧函数」。
  * 补偿本身失败时记录里的 `compensations` 如实写下失败，`after` 是失败之后的真实链接。
  * 迁移只向前（每个迁移对上一版代码兼容，见 deploy/README.md 的迁移回滚说明），失败时不回退。
@@ -56,7 +59,15 @@ import {
   switchCurrent,
   treeDigest
 } from './lib/releases.mjs';
-import { activateFunction, gitState, healthChecks, migrationManifest, servesRelease } from './lib/stack.mjs';
+import {
+  activateFunction,
+  checkStorefront,
+  gitState,
+  healthChecks,
+  migrationManifest,
+  servesRelease,
+  storefrontBuildCommand
+} from './lib/stack.mjs';
 
 /** 保留的历史发布个数（当前、上一个在线与正在预览的发布另外保留）。 */
 const keepReleases = 5;
@@ -156,8 +167,10 @@ async function main() {
           '-t',
           'build',
           '-p',
-          'rxdb-admin-template-react,rxdb-admin-template-angular,rxdb-admin-template-vue,rxdb-admin-template-storefront'
+          'rxdb-admin-template-react,rxdb-admin-template-angular,rxdb-admin-template-vue'
         ]);
+        // 用户端挂在三端站点的子路径下（同源），按这个子路径构建
+        await nx(storefrontBuildCommand);
         await context.checkpoint();
       }
     },
@@ -186,7 +199,9 @@ async function main() {
         await writeFile(path.join(release, 'release.json'), `${JSON.stringify(manifest, null, 2)}\n`);
         context.onRollback('撤掉 staged 预览链接', () => removeLink(siteRoot, 'staged'));
         await pointToRelease(siteRoot, 'staged', id);
-        context.log(`预览：${Object.values(local.staged).join('、')}`);
+        context.log(
+          `预览：${Object.values(local.staged).join('、')}；用户端：${Object.values(local.stagedStorefront).join('、')}`
+        );
         await context.checkpoint();
       }
     },
@@ -195,7 +210,7 @@ async function main() {
       name: '健康检查',
       run: async context => {
         healthReport = await healthChecks(secrets, id);
-        context.log('函数、Auth、REST、Realtime 与三端预览全部健康');
+        context.log('函数、Auth、REST、Realtime、三端预览与用户端全部健康');
         await context.checkpoint();
       }
     },
@@ -212,9 +227,20 @@ async function main() {
               await waitFor(`${framework} 当前版本送出新发布`, () =>
                 servesRelease(local.web[framework], path.join(release, 'web', framework, 'index.html'))
               );
+            for (const framework of frameworks)
+              await waitFor(`${framework} 站点下的用户端送出新发布`, () =>
+                checkStorefront({
+                  origin: local.web[framework],
+                  release,
+                  supabaseUrl: target.supabaseUrl,
+                  anonKey: target.anonKey
+                })
+              );
           }
         });
-        context.log(`已上线：${Object.values(local.web).join('、')}`);
+        context.log(
+          `已上线：${Object.values(local.web).join('、')}；用户端：${Object.values(local.storefront).join('、')}`
+        );
       }
     }
   ];
