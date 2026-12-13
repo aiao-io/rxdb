@@ -15,7 +15,8 @@ const failureKeys: Readonly<Record<LoginFailure, string>> = {
 
 /**
  * 账号菜单（ADMIN-US-285）：没登录时是「登录」（邮箱验证码：发验证码、填验证码）；登录之后显示邮箱与「退出账号」。
- * 退出前有同步不上去的购物车修改、待提交的下单或取消时先确认，写明各有几项、退出将丢失（AC#9，ADMIN-US-286 AC#23）。
+ * 退出前有同步不上去的购物车修改、待提交的下单或取消时先确认，写明各有几项、退出将丢失（AC#9，ADMIN-US-286 AC#23）；
+ * 购物车修改数不出来时写明没能确认它们是否都已同步。
  */
 @Component({
   selector: 'app-account-menu',
@@ -112,7 +113,9 @@ const failureKeys: Readonly<Record<LoginFailure, string>> = {
         >
           <h2 class="text-lg font-semibold" id="logout-title">{{ t('logout.title') }}</h2>
           <ul class="my-3 list-inside list-disc" data-testid="logout-loss">
-            @if (items.cartChanges) {
+            @if (items.cartChanges === null) {
+              <li data-testid="logout-cart-unknown">{{ t('logout.cartUnknown') }}</li>
+            } @else if (items.cartChanges) {
               <li data-testid="logout-cart">{{ t('logout.cartChanges', { count: items.cartChanges }) }}</li>
             }
             @if (items.checkouts) {

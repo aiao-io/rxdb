@@ -30,6 +30,11 @@ describe('退出之前的确认（ADMIN-US-285 AC#9、ADMIN-US-286 AC#23）', ()
     expect(logoutLoss(3, [], none)).toEqual({ cartChanges: 3, checkouts: 0, cancels: 0 });
   });
 
+  it('没能读出还没同步上去的购物车修改（数目未知）：照样要确认，不当成没有', () => {
+    expect(logoutLoss(null, [], none)).toEqual({ cartChanges: null, checkouts: 0, cancels: 0 });
+    expect(logoutLoss(null, [op('checkout', 'queued')], none)).toEqual({ cartChanges: null, checkouts: 1, cancels: 0 });
+  });
+
   it('有待提交的下单与取消（含提交到一半的）：各写明几项', () => {
     expect(
       logoutLoss(
