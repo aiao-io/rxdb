@@ -40,6 +40,10 @@ const crossProjectReads: [string, string[]][] = [
     [`${product}/supabase/migrations/**/*`]
   ],
   [
+    '产品脚本与部署脚本（install-entries 扫描绕过安装清单的入口，ADMIN-US-281 AC#13）',
+    [`${product}/scripts/**/*`, `${product}/deploy/scripts/**/*`]
+  ],
+  [
     '三端实体列表组件的源码（e2e-migration 在其中找 testid）',
     apps.map(app => `{workspaceRoot}/packages/rxdb-model-${app}/src/**/*`)
   ]

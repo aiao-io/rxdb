@@ -1,0 +1,117 @@
+-- ============================================
+-- 安装集加入平台的日志同步 SQL（ADMIN-US-281）：分区函数的覆盖与登记同步的辅助步骤
+-- ============================================
+-- Admin 的库按安装清单先装平台的日志同步 SQL（docker/sql 的 01、02、04 与生产权限脚本），再装全部产品迁移
+-- （协作包 src/server/install.ts）。库里只有 Admin 一个部署方，所以按平台的扩展方式覆盖两个函数，各只有一处定义：
+-- - 授权函数 rxdb_caller_grants()：在 202611290001 里（ADMIN-US-224），不另起迁移覆盖；
+-- - 分区函数 rxdb_caller_buckets()：在本迁移里。平台的分区日志、快照与私有频道都按它判定调用者能读哪些分区。
+--
+-- 平台 SQL 重跑之后两个函数都回到平台默认（02 换回分区函数，04 换回授权函数），成员随即失去工作台的授权与分区：
+-- 只少权限，不多权限。每次发布的安装步骤在平台 SQL 之后紧接着全量重跑产品迁移，两个覆盖随之恢复。
+--
+-- 分区键就是作用域键 team:<团队 ID>:app:<应用 ID>，与授权函数同口径（成员启用、带 read、邮箱已验证）。
+-- 必须用 plpgsql 并让访客先返回：授权函数不给访客执行权，写成 SQL 函数时访客调用分区函数会直接得到权限错误，
+-- 分区日志的读策略随之对访客报错，访客连 public 分区也读不到。可重复执行。
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.rxdb_caller_buckets()
+RETURNS text[]
+LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN ARRAY['public']::text[];
+  END IF;
+  RETURN ARRAY['public', 'user:' || auth.uid()::text]::text[] || ARRAY(
+    SELECT g.scope FROM public.rxdb_caller_grants() AS g WHERE 'read' = ANY(g.permissions) ORDER BY 1
+  );
+END
+$$;
+REVOKE ALL ON FUNCTION public.rxdb_caller_buckets() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.rxdb_caller_buckets() TO anon, authenticated;
+
+-- ============================================
+-- 登记同步的辅助步骤（ADMIN-US-281 AC#8、AC#14）
+-- ============================================
+-- 平台的 rxdb_enable_sync_for_table() 每次调用都更新登记表的时间，对分区表还会把这个实体已有的日志整批 UPDATE 一遍
+-- （日志表的更新触发器随之改写每一行的时间戳）。产品迁移每次发布都全量重跑，直接调用它的话每次发布都会重写一遍
+-- 全部历史日志。所以产品迁移给一张表登记同步一律经 ensure_sync_registration()：
+-- - 没有登记过：照常登记；
+-- - 登记表里的映射（表名）、分区列与表上的两个同步触发器都与预期一致：什么都不做；
+-- - 登记过而有偏差：失败并逐项指出偏差，不自动重新登记。确认之后由部署方显式执行 repair_sync_registration()。
+CREATE OR REPLACE FUNCTION admin_private.ensure_sync_registration(p_table text, p_entity text)
+RETURNS text
+LANGUAGE plpgsql SET search_path = '' AS $$
+DECLARE
+  v_relation regclass := pg_catalog.to_regclass(pg_catalog.format('public.%I', p_table));
+  v_table text;
+  v_bucket text;
+  v_expected_bucket text;
+  v_has_updated_at boolean;
+  v_args bytea;
+  v_problems text[] := ARRAY[]::text[];
+BEGIN
+  IF v_relation IS NULL THEN
+    RAISE EXCEPTION 'sync registration: table public.% does not exist', p_table USING ERRCODE = '42P01';
+  END IF;
+  SELECT 'rxdb_bucket' FROM pg_catalog.pg_attribute
+    WHERE attrelid = v_relation AND attname = 'rxdb_bucket' AND attnum > 0 AND NOT attisdropped
+    INTO v_expected_bucket;
+  SELECT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_attribute
+    WHERE attrelid = v_relation AND attname = 'updatedAt' AND attnum > 0 AND NOT attisdropped
+  ) INTO v_has_updated_at;
+  SELECT e."tableName", e."bucketColumn" FROM public.rxdb_sync_entity e
+    WHERE e.namespace = 'public' AND e.entity = p_entity
+    INTO v_table, v_bucket;
+  IF NOT FOUND THEN
+    PERFORM public.rxdb_enable_sync_for_table(p_table, 'public', p_entity);
+    RETURN 'registered';
+  END IF;
+  IF v_table IS DISTINCT FROM p_table THEN
+    v_problems := v_problems || pg_catalog.format('映射：实体 %s 登记的表是 %s，预期 %s', p_entity, v_table, p_table);
+  END IF;
+  IF v_bucket IS DISTINCT FROM v_expected_bucket THEN
+    v_problems := v_problems || pg_catalog.format(
+      '分区列：登记为 %s，表上%s', COALESCE(v_bucket, '无'),
+      CASE WHEN v_expected_bucket IS NULL THEN '没有 rxdb_bucket' ELSE '有 rxdb_bucket' END
+    );
+  END IF;
+  -- 日志触发器：AFTER INSERT OR UPDATE OR DELETE，逐行，参数是（命名空间，实体名）
+  v_args := pg_catalog.convert_to('public', 'UTF8') || '\x00'::bytea || pg_catalog.convert_to(p_entity, 'UTF8') || '\x00'::bytea;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_trigger t
+    WHERE t.tgrelid = v_relation AND t.tgname = 'rxdb_sync_trigger' AND NOT t.tgisinternal
+      AND t.tgfoid = 'public.rxdb_log_change_trigger()'::regprocedure AND t.tgenabled <> 'D'
+      AND t.tgtype = 29 AND t.tgargs = v_args
+  ) THEN
+    v_problems := v_problems || pg_catalog.format('触发器：public.%s 上没有生效的 rxdb_sync_trigger（或参数不是 public、%s）', p_table, p_entity);
+  END IF;
+  -- 时间戳触发器：表有 updatedAt 时 BEFORE UPDATE 逐行
+  IF v_has_updated_at AND NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_trigger t
+    WHERE t.tgrelid = v_relation AND t.tgname = 'rxdb_timestamp_trigger' AND NOT t.tgisinternal
+      AND t.tgfoid = 'public.rxdb_update_timestamp_trigger()'::regprocedure AND t.tgenabled <> 'D' AND t.tgtype = 19
+  ) THEN
+    v_problems := v_problems || pg_catalog.format('触发器：public.%s 上没有生效的 rxdb_timestamp_trigger', p_table);
+  END IF;
+  IF pg_catalog.cardinality(v_problems) > 0 THEN
+    RAISE EXCEPTION 'sync registration of % deviates: %', p_entity, pg_catalog.array_to_string(v_problems, '; ')
+      USING ERRCODE = '55000',
+        HINT = pg_catalog.format('确认偏差之后执行 SELECT admin_private.repair_sync_registration(%L, %L)', p_table, p_entity);
+  END IF;
+  RETURN 'unchanged';
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.ensure_sync_registration(text, text) FROM PUBLIC;
+
+-- 显式的修复步骤：按平台的登记函数重新登记（会更新登记时间、按分区实体整理已有日志）。只由部署方在确认偏差之后手工执行。
+CREATE OR REPLACE FUNCTION admin_private.repair_sync_registration(p_table text, p_entity text)
+RETURNS void
+LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  PERFORM public.rxdb_enable_sync_for_table(p_table, 'public', p_entity);
+END
+$$;
+REVOKE ALL ON FUNCTION admin_private.repair_sync_registration(text, text) FROM PUBLIC;
+
+COMMIT;

@@ -34,7 +34,9 @@
         "{workspaceRoot}/rxdb-admin-template/README.md",
         "{workspaceRoot}/rxdb-admin-template/deploy/README.md",
         "{workspaceRoot}/rxdb-admin-template/scripts/dev/**/*",
+        "{workspaceRoot}/rxdb-admin-template/scripts/**/*",
         "{workspaceRoot}/rxdb-admin-template/deploy/scripts/lib/paths.mjs",
+        "{workspaceRoot}/rxdb-admin-template/deploy/scripts/**/*",
         "{workspaceRoot}/rxdb-admin-template/schema/**/*",
         "{workspaceRoot}/rxdb-admin-template/supabase/migrations/**/*",
         "{workspaceRoot}/packages/rxdb-model-react/src/**/*",
@@ -94,13 +96,27 @@
       "dependsOn": ["build-server", "build-edge"],
       "continuous": true
     },
-    "migrate": {
+    "install": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "rxdb-admin-template/packages/collaboration",
-        "command": "node dist/server/server/bootstrap.js --migrate"
+        "command": "node dist/server/server/bootstrap.js --install"
       },
-      "dependsOn": ["build-server"]
+      "dependsOn": ["build-server"],
+      "metadata": {
+        "description": "ADMIN-US-281：按安装清单安装（平台的日志同步 SQL 同一个事务，再全量产品迁移）并做安装集核对；需要 ADMIN_OWNER_DATABASE_URL"
+      }
+    },
+    "verify-install": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node dist/server/server/bootstrap.js --verify-install"
+      },
+      "dependsOn": ["build-server"],
+      "metadata": {
+        "description": "ADMIN-US-281：只做安装集核对，按 supabase/install-baseline.json 逐表、逐函数、逐角色列出偏差；需要 ADMIN_OWNER_DATABASE_URL"
+      }
     },
     "service-role": {
       "executor": "nx:run-commands",

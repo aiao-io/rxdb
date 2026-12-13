@@ -270,6 +270,24 @@
       "dataImpact": "不改数据：只新建三个函数并在视图上挂触发器",
       "rollback": "通常不回滚：撤销之后投影的写入又只靠表权限挡住。必须撤销时，对每个 public.admin_* 视图执行 DROP TRIGGER IF EXISTS reject_write ON public.<视图>，再 DROP FUNCTION IF EXISTS admin_private.unguarded_projections()、DROP FUNCTION IF EXISTS admin_private.guard_projection(regclass) 与 DROP FUNCTION IF EXISTS admin_private.reject_projection_write()；下一次部署的迁移会再挂上",
       "forwardFix": "函数与触发器都是 CREATE OR REPLACE，修正后重跑迁移即可；某个视图漏了触发器（迁移核对 readOnlyGuardOnEveryProjection 失败并给出视图名）时，在新建或先删后建它的迁移末尾补 SELECT admin_private.guard_projection('public.<视图>')"
+    },
+    {
+      "name": "202612130280_read_policy_verified.sql",
+      "summary": "读策略与授权函数同口径（ADMIN-US-280）：读取判定 can_read() / can_manage() / can_read_topic()、admin_workspaces 视图与审核收件箱都要求调用者邮箱已验证（admin_private.caller_verified()，读 auth.users.email_confirmed_at），加固后的定义直接写在定义它们的旧迁移里（全量重跑不回退）；本迁移新增核对函数 admin_private.unverified_read_paths()（列出读成员行却没有核对邮箱验证的函数与视图）并在有遗漏时失败",
+      "reversible": true,
+      "previousRelease": "兼容：上一版前端只读得到自己有权读的工作台；收紧之后邮箱未验证的成员读不到，与授权函数、命令入口的口径一致",
+      "dataImpact": "不改数据：只替换判定函数与视图条件、新建两个私有函数",
+      "rollback": "通常不回滚：撤销即恢复「授权函数不认、读取放行」的口子。必须撤销时把六个旧迁移里的 caller_verified() 条件去掉并重跑全部迁移，再 DROP FUNCTION IF EXISTS admin_private.unverified_read_paths()",
+      "forwardFix": "函数与视图都是 CREATE OR REPLACE，修正后重跑安装步骤即可；核对失败时按报出的函数或视图补上 can_read() 判定或 caller_verified()"
+    },
+    {
+      "name": "202612130281_caller_buckets.sql",
+      "summary": "安装集加入平台的日志同步 SQL（ADMIN-US-281）：覆盖平台的分区函数 public.rxdb_caller_buckets()（plpgsql，访客先返回 public；登录账号得到 public、自己的 user: 区与自己持有 read 的工作台，分区键就是作用域键，与授权函数同口径），新增登记同步的辅助步骤 admin_private.ensure_sync_registration(表, 实体)（没登记过才调平台的登记函数，一致时什么都不做，有偏差时失败并指出映射、分区列或触发器）与显式修复 admin_private.repair_sync_registration(表, 实体)",
+      "reversible": true,
+      "previousRelease": "兼容：上一版没有分区实体，分区函数只被平台的分区日志与私有频道读；平台默认版本只交出 public 与调用者自己的 user: 区",
+      "dataImpact": "不改数据：只替换一个函数并新建两个私有函数",
+      "rollback": "通常不回滚：撤销之后成员读不到工作台分区的日志与快照。必须撤销时重跑平台的同步函数脚本（把分区函数换回平台默认，与生产权限脚本同一个事务），再 DROP FUNCTION IF EXISTS admin_private.ensure_sync_registration(text, text) 与 admin_private.repair_sync_registration(text, text)；后续登记同步表的迁移会因找不到辅助步骤而失败",
+      "forwardFix": "函数都是 CREATE OR REPLACE，修正后重跑安装步骤即可；平台 SQL 升级之后紧接着重跑产品迁移把覆盖恢复"
     }
   ]
 }

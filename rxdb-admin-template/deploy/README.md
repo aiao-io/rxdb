@@ -6,7 +6,7 @@
 
 ## 最小部署面（ADMIN-US-267）
 
-本机工作台库下线之后，三端应用没有可以脱离协作后端运行的页面：登录与全部数据都在共享工作台里。模板的最小部署面因此是**协作迁移加命令入口**——Supabase（Auth、PostgREST、Realtime）上执行产品迁移（`rxdb-admin-template/supabase/migrations/`）、部署协作命令入口（Edge Function），再发布三端静态产物；只发静态产物而不部署这两项时登录不进去。
+本机工作台库下线之后，三端应用没有可以脱离协作后端运行的页面：登录与全部数据都在共享工作台里。模板的最小部署面因此是**安装集加命令入口**——Supabase（Auth、PostgREST、Realtime）上按安装清单先装平台的日志 SQL（仓库根 `docker/sql` 的 01、02、04 与生产权限脚本），再装产品迁移（`rxdb-admin-template/supabase/migrations/`），装完安装集核对通过（ADMIN-US-281，见下文「安装清单、升级顺序与安装集核对」）；部署协作命令入口（Edge Function），再发布三端静态产物；只发静态产物而不部署这两项时登录不进去。一个 Admin 部署只有这一种安装集，不再有「只装产品迁移」的部署形态。
 
 ## 1. 本地预演栈
 
@@ -89,7 +89,7 @@ pnpm nx run rxdb-admin-template:deploy-local --output-style=stream
 
 | #   | 步骤              | 本地预演                                                                                                                                                          | 生产                                                                                                                       |
 | --- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1   | 迁移              | `nx run admin-collaboration:migrate`（迁移所有者连接，全部文件按名执行，幂等）                                                                                    | 同一命令，或 `supabase db push`                                                                                            |
+| 1   | 安装              | `nx run admin-collaboration:install`（迁移所有者连接：判定起点，平台 SQL 同一个事务，再全部产品迁移按名执行，最后安装集核对；核对不通过即停）                     | 同一命令（不用 `supabase db push`：它只推产品迁移，绕过安装清单）                                                          |
 | 2   | 专用角色口令      | `nx run admin-collaboration:service-role`（`ADMIN_SERVICE_PASSWORD`，只发 SCRAM 校验值）                                                                          | 同一命令                                                                                                                   |
 | 3   | 构建并部署函数    | `nx run admin-collaboration:build-edge`，产物拷进发布目录，函数链接指向它，以发布 ID 重建函数容器，等健康检查报出该 ID                                            | `build-edge` 后 `supabase secrets set ADMIN_RELEASE=<ID>`、`supabase functions deploy admin-collaboration --no-verify-jwt` |
 | 4   | 初始化（幂等）    | `nx run admin-collaboration:bootstrap`（稳定键一致时返回既有工作台）                                                                                              | 同一命令                                                                                                                   |
@@ -148,6 +148,8 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 | `202612050253_branch_states`         | 可以（通常不） | 新增分支状态表并回填；函数回到上一版后旧引擎不读状态表，已归档、已删除的分支重新接受上传、送审与重开               | 幂等重跑；投影只追加列                                          |
 | `202612060259_audit_log`             | 否（正文清除） | 存量评论类审计的正文一次删去、不能恢复；审计筛选索引、投影与分页函数排除存量的订阅与已读，分页函数换成带筛选的签名 | `CREATE OR REPLACE` 后重跑；改参数表先删旧签名                  |
 | `202612120279_read_only_projections` | 可以（通常不） | 不改数据；撤销之后投影的写入又只靠表权限挡住                                                                       | `CREATE OR REPLACE` 后重跑；漏挂的视图补调 `guard_projection()` |
+| `202612130280_read_policy_verified`  | 可以（通常不） | 不改数据；撤销即恢复邮箱未验证的成员读得到工作台数据的口子                                                         | `CREATE OR REPLACE` 后重跑安装步骤                              |
+| `202612130281_caller_buckets`        | 可以（通常不） | 不改数据；撤销之后成员读不到工作台分区的日志与快照                                                                 | `CREATE OR REPLACE` 后重跑安装步骤                              |
 
 ## 5. 迁移
 
@@ -160,7 +162,45 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 - 环境变量：`ADMIN_OWNER_DATABASE_URL`、`ADMIN_SCHEMA_FILE`、`ADMIN_TEAM_ID`、`ADMIN_APP_ID`、`ADMIN_RELEASE_ID`。
 - 回滚：数据模式只追加，登记之后不回退编号；回滚应用版本时旧版本应用看到工作台编号比内置的高，按「应用有更新、刷新页面后可用」只读（ADMIN-US-246 AC#6、AC#7），由部署方发布兼容新编号的版本恢复写入。
 
-迁移按文件名顺序执行，每个文件自带事务且幂等。`pnpm nx run rxdb-admin-template:migration-check`（AC#1）在**干净的**栈上连续执行两次：第一次之后导出整库结构（`pg_dump --schema-only`，含 RLS 策略、授权、函数与 Realtime publication；去掉 Realtime 按天自建的消息分区），写入一份数据，第二次之后再导出，断言第二次不报错、两次导出逐字节相同、目录查询（RLS 开关、策略、表与列授权、函数、publication 成员、专用角色属性）相同、数据摘要不变；另核对产品表全部开着 RLS、都不在 `supabase_realtime` publication 里（失效通知走 Broadcast）、`realtime.messages` 上恰好两条频道策略、`public` 里每个 `admin_*` 视图恰好有一个生效的拒写触发器（`readOnlyGuardOnEveryProjection`，失败时列出视图名，见下文「只读投影与误授权」）。干净栈的做法：
+### 安装清单、升级顺序与安装集核对（ADMIN-US-281）
+
+一个 Admin 部署按固定顺序安装：平台的日志 SQL 在前，产品迁移在后。平台 SQL 直接读仓库根 `docker/sql` 里的同一份文件，不复制；**不装**平台的测试夹具（03）、两个 demo 的 SQL，也不用平台的整套初始化脚本（它会装这两样）。清单在协作包的 [`src/server/install.ts`](../packages/collaboration/src/server/install.ts)，发布流水线、本地开发（`nx dev`）、全栈用例的一次性栈、协作包的集成用例与基准脚本都经它安装；协作包的入口核对（`tests/install-entries.spec.ts`）不允许任何入口绕过它只装产品迁移。
+
+`pnpm nx run admin-collaboration:install`（流水线第 1 步）先**判定起点**：
+
+| 起点             | 判定                                                                         | 做什么                                                                                                                                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 空库             | 没有 `admin_private`，也没有任何平台对象                                     | **首次安装**：系统表、日志函数、工具函数与生产权限脚本**同一个事务**，任一份失败整体回滚，库里不留任何平台对象；系统表脚本末尾的整库授权与关掉日志表行级安全的那一段，由同一事务里的生产权限脚本收回。之后全量执行产品迁移 |
+| 已按本安装集装好 | 平台的六张系统表与日志函数、工具函数齐全，日志表开着行级安全与按分区的读策略 | **升级**：平台的增量脚本（`production/rxdb-sync-access-upgrade.sql`）、日志函数、工具函数与生产权限脚本同一个事务（平台的升级指引，**不重跑系统表脚本**），之后紧接着全量重跑产品迁移                                      |
+| 只装了产品迁移   | 有 `admin_private`，没有平台对象                                             | 停止并报告判定依据，库里没有任何变化。不原地补装（系统表脚本的整库授权会落到已有的 Admin 对象上），**从零重建**（D-31：产品没有存量部署）                                                                                  |
+| 平台对象装到一半 | 只有系统表、缺函数，或没跑生产权限脚本（行级安全关着）                       | 停止并报告，不再执行系统表脚本；从零重建，误跑系统表脚本的库按下面的恢复顺序处理                                                                                                                                           |
+
+生产权限脚本要在 Realtime 建好 `realtime.messages` 之后才能执行，安装步骤在 Realtime 没就绪时直接报错。产品迁移覆盖平台的两个函数，各只有一处定义：授权函数 `rxdb_caller_grants()`（`202611290001`）与分区函数 `rxdb_caller_buckets()`（`202612130281`：访客得到 `public`，登录账号另得到自己的 `user:` 区与自己持有 read 的工作台，分区键就是作用域键 `team:<团队>:app:<应用>`）。**平台 SQL 升级之后必须紧接着重跑产品迁移**：重跑日志函数与工具函数脚本会把两个函数换回平台默认，成员随即失去工作台的授权与分区（只少权限，不多权限），产品迁移重跑之后恢复。流水线第 1 步把这两半放在一起，手工升级时照做。
+
+产品迁移给一张表登记日志一律经 `admin_private.ensure_sync_registration(<表>, <实体>)`：没登记过就登记；登记表里的映射、分区列与表上的两个日志触发器都与预期一致时什么都不做（平台的登记函数每次调用都会改写这个实体已有日志的时间戳，每次发布全量重跑时不能直接调用它）；登记过而有偏差时迁移失败并指出是映射、分区列还是触发器。确认偏差之后由部署方显式执行 `SELECT admin_private.repair_sync_registration(<表>, <实体>)`。
+
+**安装集核对**（`pnpm nx run admin-collaboration:verify-install`，`install` 装完自动做一次）把库里的 `public` 与登记的基线 [`supabase/install-baseline.json`](../supabase/install-baseline.json) 逐项比对，有偏差时逐表、逐函数、逐角色指出：平台对象是否齐全、有没有多出来的表与函数（测试夹具、demo 的 SQL）；两个覆盖是不是产品迁移的版本；访客（`anon`）、登录账号（`authenticated`）与专用角色（`admin_collaboration`）能执行的函数、对每张表与视图的权限；每张表的行级安全开关与策略（含 `realtime.messages` 上的频道策略）。基线随安装集变化（新增迁移、平台 SQL 升级），重新生成：
+
+```bash
+cd rxdb-admin-template/packages/collaboration
+ADMIN_UPDATE_INSTALL_BASELINE=1 pnpm exec vitest run --config vitest.integration.config.mts src/server/install.integration.spec.ts
+```
+
+评审时逐行看基线的差异：多出来的执行权与表权限就是新开的口子。
+
+**误跑系统表脚本之后的恢复顺序**（平台的升级指引要求升级时不重跑它）：系统表脚本末尾对 `public` 已有的表与视图整库 `GRANT ALL`，并关掉 `rxdb_change`、`rxdb_branch`、`rxdb_backend` 的行级安全。`admin_*` 投影有拒写触发器（ADMIN-US-279），产品表有行级安全，Admin 自己的数据守得住；平台的这三张表在这一段没有技术上的兜底：访客与任何登录账号读得到全部分区的日志元数据，能改日志、远端身份与日志登记表。恢复：
+
+1. 立即在一个事务里重跑平台的生产权限脚本 `docker/sql/production/rxdb-change-grants.sql`（收回平台对象的放宽，打开三张表的行级安全）；
+2. 重跑全部产品迁移（`pnpm nx run admin-collaboration:install`，库此时已回到「已装好」，走升级）；
+3. `verify-install` 通过之后**比对数据**：这一段里日志、远端身份与日志登记表可能已被改动，只看结构恢复不够。远端身份被改过时客户端会判定远端已重置而停止拉取。
+
+**已知并接受的残余**（推荐处置，登记在安装集基线里，多出来时核对会报）：
+
+- 访客探得到 Admin 私有表的元数据：平台的行级安全自检函数 `rxdb_check_rls` 对访客开放，能问出 `admin_private` 里某张表是否存在、是否开着行级安全，读不到数据；表结构随模板源码公开，探到的不比源码多。
+- 专用角色 `admin_collaboration` 经默认执行权能调用一批平台函数（基线里逐个列出）：它是服务端的可信凭据，本来就能写全部私有表。
+- 登录账号能用平台的存在性探针确认日志表里一条记录存在（对订单的影响归 ADMIN-US-284）。
+
+迁移按文件名顺序执行，每个文件自带事务且幂等。`pnpm nx run rxdb-admin-template:migration-check`（ADMIN-US-217 AC#1、ADMIN-US-281 AC#8）在**干净的**栈上按安装清单连续安装两次（第二次走升级，含产品迁移的全量重跑）：第一次之后导出整库结构（`pg_dump --schema-only`，含 RLS 策略、授权、函数与 Realtime publication；去掉 Realtime 按天自建的消息分区），写入一份数据，第二次之后再导出，断言第二次不报错、两次导出逐字节相同、目录查询（RLS 开关、策略、表与列授权、函数、publication 成员、专用角色属性）相同、数据摘要（产品表与平台的日志登记表、日志表、远端身份表，含时间戳）不变；另核对产品表全部开着 RLS、都不在 `supabase_realtime` publication 里（失效通知走 Broadcast）、`realtime.messages` 上恰好三条频道策略（产品的两条与平台的日志通知策略）、`public` 里每个 `admin_*` 视图恰好有一个生效的拒写触发器（`readOnlyGuardOnEveryProjection`，失败时列出视图名，见下文「只读投影与误授权」）。干净栈的做法：
 
 ```bash
 pnpm nx run rxdb-admin-template:local-down -- --volumes
@@ -168,16 +208,16 @@ pnpm nx run rxdb-admin-template:local-up
 pnpm nx run rxdb-admin-template:migration-check
 ```
 
-结果目录里的 `product-schema.sql` 只含产品对象（`public`、`admin_private` 与 `realtime.messages` 上的策略），可以拿真实项目的同一份导出与它比对，发现结构漂移。
+结果目录里的 `product-schema.sql` 含 `public`、`admin_private` 与 `realtime.messages` 上的策略：装了平台的日志 SQL 之后，`public` 里同时有平台的表与函数，结构基线因此覆盖整个安装集，平台 SQL 每次升级都要重新取基线。可以拿真实项目的同一份导出与它比对，发现结构漂移。
 
 ### 只读投影与误授权（ADMIN-US-279）
 
 浏览器读协作数据经 `public` 里的 `admin_*` 只读投影。投影以属主身份读 `admin_private` 的表，大半按 PostgreSQL 的规则本可以直接更新；迁移 `202612120279_read_only_projections.sql` 给每个投影挂上拒写触发器 `reject_write`（`INSTEAD OF INSERT OR UPDATE OR DELETE`，按行），插入、更新、删除一律以权限错误拒绝：SQLSTATE `42501`，消息 `admin projections are read-only`，经 PostgREST 是 403（访客 401）。所以**投影只读不依赖表权限**：即使有人对 `public` 整库授权，登录账号与访客也改不了成员、邀请、审核与通知。五张产品表（`shared_records`、`admin_shared`、`admin_changes`、`admin_audit`、`admin_workspace_versions`）不是视图，由行级安全守住：只有读策略，插入被拒，更新与删除命中 0 行。引擎以专用角色直接写私有表，不经投影，不受影响。
 
-- **误授权的来源**：平台的系统表脚本 `docker/sql/01-rxdb-system-tables.sql` 末尾对 `public` 里已有的表与视图整库 `GRANT ALL`。空库上它先于产品迁移执行，没有影响；**不要对已有的 Admin 库执行它**。排障时的手工 `GRANT` 同理。
-- **误授权之后的恢复办法**：重跑产品迁移（`pnpm nx run admin-collaboration:migrate`，迁移所有者连接，即发布流水线第 1 步）。各迁移对投影与产品表的 `REVOKE` 把放开的表权限收回；拒写触发器期间一直在，收回之前也写不进去。这只管产品自己的对象：平台的系统表脚本同时关掉平台日志表、分支表与远端身份表的行级安全，拒写触发器管不到它们；库上装了平台的日志函数脚本（`docker/sql/02-rxdb-sync-functions.sql` 等，ADMIN-US-281）时，要先重跑平台的生产权限脚本，顺序与数据比对见 ADMIN-US-281 AC#6。
+- **误授权的来源**：平台的系统表脚本 `docker/sql/01-rxdb-system-tables.sql` 末尾对 `public` 里已有的表与视图整库 `GRANT ALL`。安装步骤只在空库的首次安装里执行它，并与生产权限脚本同一个事务；**不要对已有的 Admin 库执行它**。排障时的手工 `GRANT` 同理。
+- **误授权之后的恢复办法**：先在一个事务里重跑平台的生产权限脚本，再重跑全部产品迁移（`pnpm nx run admin-collaboration:install`），见上文「误跑系统表脚本之后的恢复顺序」。各迁移对投影与产品表的 `REVOKE` 把放开的表权限收回，拒写触发器期间一直在，收回之前也写不进去；平台日志表、分支表与远端身份表的放宽由生产权限脚本收回。
 - **新增投影**：新建或先删后建一个 `admin_*` 视图的迁移，要在同一个迁移末尾调用 `SELECT admin_private.guard_projection('public.<视图>')`。`CREATE OR REPLACE VIEW` 不丢触发器；先删后建会丢。迁移核对读 `admin_private.unguarded_projections()`，有漏挂的视图就失败并列出视图名。
-- **验收**：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:guard` 新起一个只装产品迁移的一次性 Supabase 栈（与三端全栈用例同一个入口脚本，跑完整栈 `down -v`，不碰本地预演栈），由角色夹具建工作台与五个角色账号，管理员与只读成员以真实验证码会话登录；以迁移所有者模拟误授权（只发上面那几条 `GRANT`，不执行平台脚本本身），经网关的 PostgREST 以只读成员与访客对每个投影与五张产品表各发插入、更新、删除，断言全部被拒或命中 0 行、只读成员改不了自己与管理员的成员行、授权函数仍只给 read、`admin_private` 与产品表的内容摘要不变；最后按上面的恢复办法重跑全部产品迁移，核对 `anon`、`authenticated` 对投影与产品表已没有写权限。它对整个栈做误授权，所以只在自己的入口里跑，不与浏览器用例同栈并行。数据库层的同一套矩阵在协作包的 `read-only-projections.integration.spec.ts`（`admin-collaboration:test-integration`）。
+- **验收**：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:guard` 新起一个按安装清单装好的一次性 Supabase 栈（与三端全栈用例同一个入口脚本，跑完整栈 `down -v`，不碰本地预演栈），由角色夹具建工作台与五个角色账号，管理员与只读成员以真实验证码会话登录；以迁移所有者模拟误授权（只发上面那几条 `GRANT`，不执行平台脚本本身），经网关的 PostgREST 以只读成员与访客对每个投影与五张产品表各发插入、更新、删除，断言全部被拒或命中 0 行、只读成员改不了自己与管理员的成员行、授权函数仍只给 read、`admin_private` 与产品表的内容摘要不变；最后按上面的恢复办法先重跑生产权限脚本、再重跑全部产品迁移，核对 `anon`、`authenticated` 对投影与产品表已没有写权限，跑完的安装集核对把关平台表。它对整个栈做误授权，所以只在自己的入口里跑，不与浏览器用例同栈并行。数据库层的同一套矩阵在协作包的 `read-only-projections.integration.spec.ts`（`admin-collaboration:test-integration`）。
 
 ### 工作台的配额与份额（ADMIN-US-248）
 
@@ -306,14 +346,14 @@ pnpm nx run rxdb-admin-template:migration-check
 
 1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，评估 Realtime「只允许私有频道」。
 2. 把本手册的 8 步接进真实的发布流水线（CI 里执行同样的 Nx 命令，静态托管用预览部署 + promote 实现第 6～8 步），发布记录写到 CI 的制品或发布系统里。
-3. 在干净的 staging 项目上按发布顺序执行两次产品迁移并比对结构导出。按迁移文件及其 SHA-256 核对所用基线。`6d0adf143` 上的 CI 预演已验证 30 个迁移（含 ADMIN-US-279 的拒写触发器）。[产品结构快照](evidence/local-preview-2026-12-12/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-12/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/48925096433)
+3. 在干净的 staging 项目上按发布顺序安装两次（第一次首次安装，第二次走升级）并比对结构导出；ADMIN-US-281 之后 `public` 里有平台的表与函数，结构快照要取装了整个安装集之后的新快照。按迁移文件及其 SHA-256 核对所用基线。`6d0adf143` 上的 CI 预演已验证 30 个迁移（含 ADMIN-US-279 的拒写触发器）。[产品结构快照](evidence/local-preview-2026-12-12/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-12/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/48925096433)
 
    将 `ADMIN_OWNER_DATABASE_URL` 和 `pg_dump` 的连接参数都指向该 staging 项目。使用结构快照头部所列版本的 `pg_dump`，从仓库根执行下列比对。输出字段 `secondMatchesFirst` 和 `firstMatchesBaseline` 分别对应二次迁移与仓库基线的结构一致性。
 
    ```bash
    admin_migration_exports=$(mktemp -d)
    for admin_migration_round in first second; do
-     pnpm nx run admin-collaboration:migrate || exit 1
+     pnpm nx run admin-collaboration:install || exit 1
      mkdir "$admin_migration_exports/$admin_migration_round"
      pg_dump --schema-only --schema=public --schema=admin_private \
        > "$admin_migration_exports/$admin_migration_round/schemas.sql" || exit 1

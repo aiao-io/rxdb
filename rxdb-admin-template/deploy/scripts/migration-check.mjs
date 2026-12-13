@@ -1,24 +1,42 @@
 /**
- * 迁移幂等验收（ADMIN-US-217 AC#1），Nx 目标 `rxdb-admin-template:migration-check`：在**干净的**本地预演栈上连续执行两次产品迁移，
- * 断言第二次不报错、不产生任何变更。
+ * 迁移幂等验收（ADMIN-US-217 AC#1、ADMIN-US-281 AC#8），Nx 目标 `rxdb-admin-template:migration-check`：在**干净的**本地预演栈上
+ * 按安装清单连续安装两次（第一次是首次安装：平台的日志同步 SQL 再产品迁移；第二次走升级：平台的增量脚本与同步、工具函数、生产权限脚本，
+ * 再全量重跑产品迁移），断言第二次不报错、不产生任何变更。
  *
- * 1. 前提：库里还没有 `admin_private` schema（干净的 Supabase 项目）；否则提示先 `local-down -- --volumes` 再 `local-up`；
- * 2. 第一次迁移（与发布流水线第 1 步同一个命令 `admin-collaboration:migrate`，迁移所有者连接）；
+ * 1. 前提：库是空库（没有 `admin_private`，也没有任何平台对象，即干净的 Supabase 项目）；否则提示先 `local-down -- --volumes` 再 `local-up`；
+ * 2. 第一次安装（与发布流水线第 1 步同一个命令 `admin-collaboration:install`，迁移所有者连接；安装集核对不通过时这一步就失败）；
  * 3. 导出结构 A：`pg_dump --schema-only` 整库（含 RLS 策略、授权、函数、Realtime publication；去掉 Realtime 按天建的消息分区，
  *    它们由 Realtime 的定时任务增删，与迁移无关），以及只含产品对象的导出（`public`、`admin_private` 与 `realtime.messages`
  *    上的策略），另查目录得到 RLS 开关、策略、授权、publication 成员与专用角色属性；
- * 4. 写入一份数据（初始化一个工作区，与流水线第 4 步相同），记下产品各表的行数与内容摘要；
- * 5. 第二次迁移；导出结构 B 与数据摘要；
+ * 4. 写入一份数据（初始化一个工作区，与流水线第 4 步相同），记下产品各表与平台的同步登记表、日志表、远端身份表的行数与内容摘要（含时间戳）；
+ * 5. 第二次安装；导出结构 B 与数据摘要；
  * 6. 断言：两次导出逐字节相同、目录查询结果相同、数据摘要相同；产品表全部开着 RLS，产品表都不在 publication 里（失效通知走 Broadcast）；
  *    `public` 里每个 `admin_*` 视图恰好有一个生效的拒写触发器（ADMIN-US-279），否则列出视图名。
+ * 安装集的演练（ADMIN-US-281，同在这个干净栈上）：
+ * - AC#12：第一次安装之前，在平台四份脚本的每一份之后注入失败（`ADMIN_INSTALL_FAIL_AFTER`），断言整个事务回滚、库仍是空库、
+ *   访客与登录角色在 `public` 里没有多出表权限、产品迁移没有执行；
+ * - AC#5：第二次安装之后只执行平台升级的那一半（增量脚本、同步函数、工具函数与生产权限脚本同一个事务），断言安装集核对失败并指出
+ *   两个函数不是产品的版本；再走一遍安装步骤，核对通过；
+ * - AC#6：误跑平台的系统表脚本，断言核对逐表指出行级安全被关掉与多出的表权限；按手册先重跑生产权限脚本、再走安装步骤，
+ *   核对通过、数据（日志行不计更新时间）与误操作之前相同。
  * 结果写到 `.state/acceptance/migration-check-<时刻>/`（两份导出、产品导出与 summary.json），不含任何密钥。
  */
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { loadEnv, ownerDatabaseUrl } from './lib/env.mjs';
-import { deployedWorkspace, local, migrationsRoot, schemaFile, siteRoot, stackFile, stateRoot } from './lib/paths.mjs';
+import {
+  collaborationRoot,
+  deployedWorkspace,
+  local,
+  migrationsRoot,
+  schemaFile,
+  siteRoot,
+  stackFile,
+  stateRoot
+} from './lib/paths.mjs';
 import { compose, nx } from './lib/process.mjs';
 import { linkedRelease } from './lib/releases.mjs';
 import { migrationManifest } from './lib/stack.mjs';
@@ -53,11 +71,13 @@ const catalogQueries = {
       AND (c.relname LIKE 'admin\\_%' OR c.relname = 'shared_records') ORDER BY 1, 2`,
   /** 没有恰好一个生效的拒写触发器的 admin_* 视图（ADMIN-US-279，迁移 202612120279 的核对函数）：返回空才算通过。 */
   unguardedProjections: `SELECT name FROM admin_private.unguarded_projections() AS name`,
+  /** 读成员行却没有核对邮箱验证的函数与视图（ADMIN-US-280 AC#7，迁移 202612130280 的核对函数）：返回空才算通过。 */
+  unverifiedReadPaths: `SELECT path FROM admin_private.unverified_read_paths() AS path`,
   functions: `SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid) AS args, p.prosecdef, md5(pg_get_functiondef(p.oid)) AS definition,
       coalesce(array_to_string(p.proacl, ','), '') AS acl
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'admin_private'
-      OR (n.nspname = 'public' AND (p.proname LIKE 'admin\\_%' OR p.proname = 'rxdb_caller_grants')) ORDER BY 1, 2, 3`
+      OR (n.nspname = 'public' AND (p.proname LIKE 'admin\\_%' OR p.proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets'))) ORDER BY 1, 2, 3`
 };
 
 async function catalog(owner) {
@@ -66,9 +86,23 @@ async function catalog(owner) {
   for (const [name, sql] of Object.entries(catalogQueries)) snapshot[name] = (await owner.query(sql)).rows;
   return snapshot;
 }
-/** 产品各表的行数与内容摘要（按整行文本排序后取 md5），用来证明第二次迁移不改数据。 */
+/** 平台的同步登记表、日志表与远端身份表（ADMIN-US-281 AC#8）：重跑不能改写已有日志的内容与时间戳。 */
+const platformDataTables = [
+  'rxdb_sync_entity',
+  'rxdb_change',
+  'rxdb_change_history',
+  'rxdb_branch',
+  'rxdb_backend'
+].map(name => ({
+  schema: 'public',
+  name
+}));
+/** 产品各表与平台登记表、日志表的行数与内容摘要（按整行文本排序后取 md5，含时间戳），用来证明第二次安装不改数据。 */
 async function dataDigest(owner) {
-  const tables = (await owner.query(`${productRelations}`)).rows.filter(row => row.kind !== 'v');
+  const tables = [
+    ...(await owner.query(`${productRelations}`)).rows.filter(row => row.kind !== 'v'),
+    ...platformDataTables
+  ];
   const digest = {};
   for (const { schema, name } of tables) {
     const { rows } = await owner.query(
@@ -106,24 +140,91 @@ async function productDump(secrets, release) {
   return productSchemaFromDumps(schemas, messages);
 }
 
+/** 协作包的服务端产物（`install` 目标先构建它）：安装清单与安装集核对，与流水线第 1 步是同一份。 */
+const server = async () => {
+  const load = module => import(pathToFileURL(path.join(collaborationRoot, 'dist/server/server', module)).href);
+  const [install, check] = await Promise.all([load('install.js'), load('install-check.js')]);
+  return { ...install, ...check };
+};
+/** 在一个事务里执行几份平台脚本（演练里模拟只做一半的升级、误操作之后的恢复）。 */
+async function platformTransaction(owner, directory, scripts) {
+  const client = await owner.connect();
+  try {
+    await client.query('BEGIN');
+    for (const script of scripts) await client.query(await readFile(path.join(directory, script), 'utf8'));
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+/** 访客与登录角色在 `public` 里每张表的权限（AC#12：注入失败之后不能多出任何一项）。 */
+const publicPrivileges = owner =>
+  owner
+    .query(
+      `SELECT c.relname, r.role, array_to_string(ARRAY(SELECT p FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE']) p
+         WHERE has_table_privilege(r.role, c.oid, p)), ',') AS privileges
+       FROM pg_class c, (VALUES ('anon'), ('authenticated')) r(role)
+       WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'v', 'p') ORDER BY 1, 2`
+    )
+    .then(result => JSON.stringify(result.rows));
+/** 日志行不计更新时间的数据摘要（AC#6：系统表脚本自己会把分区日志整批更新一遍）。 */
+async function dataDigestWithoutLogTimes(owner) {
+  const digest = await dataDigest(owner);
+  const { rows } = await owner.query(
+    `SELECT count(*)::int AS rows, coalesce(md5(string_agg((to_jsonb(t) - 'updatedAt')::text, ',' ORDER BY t.id)), '') AS md5 FROM public.rxdb_change t`
+  );
+  digest['public.rxdb_change'] = rows[0];
+  return digest;
+}
+
+/** AC#12：在每一份平台脚本之后注入失败，库仍是空库。返回没有回滚干净的脚本。 */
+async function injectedFailures(owner, ownerEnv, scripts) {
+  const privilegesBefore = await publicPrivileges(owner);
+  const leaks = [];
+  for (const script of scripts) {
+    console.info(`注入失败：平台脚本 ${script} 之后`);
+    const failed = await nx(['run', 'admin-collaboration:install'], {
+      ...ownerEnv,
+      ADMIN_INSTALL_FAIL_AFTER: script
+    }).then(
+      () => false,
+      () => true
+    );
+    const { rows } = await owner.query(
+      "SELECT count(*)::int AS n FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname LIKE 'rxdb\\_%' UNION ALL SELECT count(*)::int FROM pg_namespace WHERE nspname = 'admin_private'"
+    );
+    const clean = failed && rows.every(row => row.n === 0) && (await publicPrivileges(owner)) === privilegesBefore;
+    if (!clean) leaks.push(script);
+  }
+  return leaks;
+}
+
 async function main() {
   const secrets = await loadEnv();
   const release = (await linkedRelease(siteRoot, 'functions')) ?? 'none';
   const owner = new pg.Pool({ connectionString: ownerDatabaseUrl(secrets), max: 2 });
   const ownerEnv = { ADMIN_OWNER_DATABASE_URL: ownerDatabaseUrl(secrets) };
   try {
-    const { rows } = await owner.query("SELECT 1 FROM pg_namespace WHERE nspname = 'admin_private'");
+    const { rows } = await owner.query(
+      "SELECT 1 FROM pg_namespace WHERE nspname = 'admin_private' UNION ALL SELECT 1 FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relname LIKE 'rxdb\\_%'"
+    );
     if (rows.length)
       throw new Error(
-        '库里已有 admin_private：AC#1 要在干净的栈上做。先 pnpm nx run rxdb-admin-template:local-down -- --volumes，再 local-up'
+        '库里已有 admin_private 或平台的日志同步对象：AC#1 要在干净的栈上做。先 pnpm nx run rxdb-admin-template:local-down -- --volumes，再 local-up'
       );
     const migrations = await migrationManifest();
     const stamp = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15);
     const directory = path.join(stateRoot, 'acceptance', `migration-check-${stamp}`);
     await mkdir(directory, { recursive: true });
 
-    console.info(`第一次迁移（${migrations.length} 个文件）`);
-    await nx(['run', 'admin-collaboration:migrate'], ownerEnv);
+    const installer = await server();
+    const platformDirectory = await installer.platformSqlDirectory();
+    const injectionLeaks = await injectedFailures(owner, ownerEnv, installer.platformScripts.first);
+    console.info(`第一次安装（平台的日志同步 SQL，再 ${migrations.length} 个产品迁移，最后安装集核对）`);
+    await nx(['run', 'admin-collaboration:install'], ownerEnv);
     const firstDump = await fullDump(secrets, release);
     const firstProduct = await productDump(secrets, release);
     const firstCatalog = await catalog(owner);
@@ -141,10 +242,10 @@ async function main() {
       ADMIN_SCHEMA_FILE: schemaFile
     });
     const dataBefore = await dataDigest(owner);
-    console.info('第二次迁移');
+    console.info('第二次安装（已装好的库走升级）');
     let secondRun = 'ok';
     try {
-      await nx(['run', 'admin-collaboration:migrate'], ownerEnv);
+      await nx(['run', 'admin-collaboration:install'], ownerEnv);
     } catch (error) {
       secondRun = error.message;
     }
@@ -152,6 +253,20 @@ async function main() {
     const secondProduct = await productDump(secrets, release);
     const secondCatalog = await catalog(owner);
     const dataAfter = await dataDigest(owner);
+
+    console.info('演练：只执行平台升级的那一半（ADMIN-US-281 AC#5）');
+    await platformTransaction(owner, platformDirectory, installer.platformScripts.upgrade);
+    const halfUpgrade = await installer.verifyInstallSet(owner);
+    await nx(['run', 'admin-collaboration:install'], ownerEnv);
+    const afterHalfUpgrade = await installer.verifyInstallSet(owner);
+    console.info('演练：误跑平台的系统表脚本，再按手册恢复（ADMIN-US-281 AC#6）');
+    const beforeMistake = await dataDigestWithoutLogTimes(owner);
+    await platformTransaction(owner, platformDirectory, [installer.platformScripts.first[0]]);
+    const mistaken = await installer.verifyInstallSet(owner);
+    await platformTransaction(owner, platformDirectory, ['production/rxdb-change-grants.sql']);
+    await nx(['run', 'admin-collaboration:install'], ownerEnv);
+    const recovered = await installer.verifyInstallSet(owner);
+    const afterRecovery = await dataDigestWithoutLogTimes(owner);
 
     await writeFile(path.join(directory, 'schema-first.sql'), firstDump);
     await writeFile(path.join(directory, 'schema-second.sql'), secondDump);
@@ -162,15 +277,30 @@ async function main() {
         row.schemaname === 'admin_private' ||
         (row.schemaname === 'public' && /^(admin_|shared_records$)/.test(row.tablename))
     );
+    const notProductVersion = name =>
+      halfUpgrade.some(line => line.startsWith(`${name} is not the product migration version`));
     const checks = {
+      injectedFailuresRolledBack: injectionLeaks.length === 0,
       secondRunSucceeded: secondRun === 'ok',
+      upgradeHalfDetected: notProductVersion('rxdb_caller_grants()') && notProductVersion('rxdb_caller_buckets()'),
+      installSetAfterUpgradeHalf: afterHalfUpgrade.length === 0,
+      systemTablesRerunDetected: ['rxdb_change', 'rxdb_branch', 'rxdb_backend'].every(table =>
+        mistaken.includes(`row level security disabled on ${table}`)
+      ),
+      installSetAfterRecovery: recovered.length === 0,
+      dataUnchangedAfterRecovery: JSON.stringify(beforeMistake) === JSON.stringify(afterRecovery),
       fullDumpIdentical: firstDump === secondDump,
       productDumpIdentical: firstProduct === secondProduct,
       catalogIdentical: JSON.stringify(firstCatalog) === JSON.stringify(secondCatalog),
       dataUnchanged: JSON.stringify(dataBefore) === JSON.stringify(dataAfter),
       rlsOnEveryProductTable: productTables.every(relation => relation.rls),
       noProductTableInRealtimePublication: published.length === 0,
-      realtimeMessagePolicies: firstCatalog.policies.filter(row => row.schemaname === 'realtime').length === 2,
+      // 产品的两条频道策略加平台生产权限脚本的日志通知策略 rxdb_changes_receive（ADMIN-US-281）
+      realtimeMessagePolicies:
+        firstCatalog.policies.filter(row => row.schemaname === 'realtime').length === 3 &&
+        firstCatalog.policies.some(row => row.schemaname === 'realtime' && row.policyname === 'rxdb_changes_receive'),
+      readChecksVerifyEmail:
+        firstCatalog.unverifiedReadPaths.length === 0 && secondCatalog.unverifiedReadPaths.length === 0,
       readOnlyGuardOnEveryProjection:
         firstCatalog.unguardedProjections.length === 0 && secondCatalog.unguardedProjections.length === 0,
       serviceRoleIsRestricted:
@@ -185,6 +315,7 @@ async function main() {
       migrations,
       secondRun,
       checks,
+      installDrills: { injectionLeaks, halfUpgrade, afterHalfUpgrade, mistaken, recovered },
       dumps: {
         full: { sha256: sha256(firstDump), bytes: Buffer.byteLength(firstDump), lines: firstDump.split('\n').length },
         product: { sha256: sha256(firstProduct), bytes: Buffer.byteLength(firstProduct) }

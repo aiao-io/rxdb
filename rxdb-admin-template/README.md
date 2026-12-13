@@ -37,7 +37,7 @@ rxdb-admin-template/
 pnpm nx dev rxdb-admin-template
 ```
 
-一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 执行迁移、设协作专用角色口令、按稳定键初始化一个工作台（主干保护为需要审核）并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
+一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 按安装清单安装（平台的日志 SQL 在前、产品迁移在后，装完安装集核对）、设协作专用角色口令、按稳定键初始化一个工作台（主干保护为需要审核）并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
 
 开发导航集中展示各服务的入口与运行状态、测试账号与每个账号收到的最新验证码、数据库连接信息、常用命令与文档入口，只监听 `127.0.0.1`，不进入任何构建产物。登录是邮箱验证码，没有密码；验证码邮件发到本地收件服务，不会发出真实邮件：
 
@@ -59,7 +59,7 @@ pnpm nx dev rxdb-admin-template
 | 本地收件服务           | <http://127.0.0.1:4502>                                                   |
 | PostgreSQL / PgBouncer | `127.0.0.1:4501` / `127.0.0.1:4504`                                       |
 
-在开发导航点击「重置数据」并确认，会清空本地数据库、认证账号和测试邮件。导航会重新执行迁移，初始化默认工作台和测试账号。完成后请重新登录工作台。
+在开发导航点击「重置数据」并确认，会清空本地数据库、认证账号和测试邮件。导航会按安装清单重新安装，初始化默认工作台和测试账号。ADMIN-US-281 之前建的本地栈只装了产品迁移，安装步骤会停止并提示从零重建：点「重置数据」，或 `pnpm nx run rxdb-admin-template:local-down -- --volumes` 之后再 `pnpm nx dev rxdb-admin-template`。完成后请重新登录工作台。
 
 端口固定，被占用时直接报错、不换号，登记在 [scripts/dev/services.mjs](scripts/dev/services.mjs)，测试账号定义在 [scripts/dev/accounts.mjs](scripts/dev/accounts.mjs)。Ctrl-C 停止三端、协作命令服务与开发导航，Docker 容器继续运行并保留数据；停栈用 `pnpm nx run rxdb-admin-template:local-down`，加 `-- --volumes` 连数据一起清空。`AIAO_DEV_OPEN=false` 不自动打开浏览器，`--tui=false` 输出普通日志。改了协作包的服务端代码（`packages/collaboration/src/server`）要重启。
 
@@ -117,6 +117,6 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 
 三个应用的工作台页面使用同一个产品私有包，支持按角色邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单（只显示头像）共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），工作台只跟随它的身份。
 
-本机工作台库已下线（[ADMIN-US-267](requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）：外壳不再创建、打开或探测本机库，`/local/…` 子树、账号菜单里的本机数据入口与「此设备上的数据」里的本机数据一行都已删去，每个人只面对共享工作台这一份数据。模板因此必须部署协作迁移与命令入口才能使用，最小部署面见[部署手册](deploy/README.md)。
+本机工作台库已下线（[ADMIN-US-267](requirements/stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）：外壳不再创建、打开或探测本机库，`/local/…` 子树、账号菜单里的本机数据入口与「此设备上的数据」里的本机数据一行都已删去，每个人只面对共享工作台这一份数据。模板因此必须部署安装集（平台的日志 SQL 与产品迁移）与命令入口才能使用，最小部署面见[部署手册](deploy/README.md)。
 
 协作 API 需要 Supabase Auth 与 PostgreSQL。服务配置、迁移、可信初始化、测试入口和当前容量边界见 [协作包运行说明](packages/collaboration/README.md)，首版实现与验收的历史记录见 [协作记录](requirements/plans/collaboration-implementation.md)，现行边界以协作包运行说明为准。

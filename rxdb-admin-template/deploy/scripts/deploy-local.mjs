@@ -1,7 +1,10 @@
 /**
  * 发布流水线（ADMIN-US-217 AC#2），对本地预演栈按生产顺序执行 8 步（Nx 目标 `rxdb-admin-template:deploy-local`）：
  *
- * 1. 迁移：以迁移所有者连接执行 `supabase/migrations/` 全部文件（`admin-collaboration:migrate`，每个文件幂等）；
+ * 1. 安装（ADMIN-US-281）：以迁移所有者连接按安装清单安装（`admin-collaboration:install`）：先判定库的起点，空库首次安装（平台的系统表、
+ *    同步函数、工具函数与生产权限脚本同一个事务），已装好的库升级（平台增量脚本、同步函数、工具函数与生产权限脚本同一个事务，不重跑系统表
+ *    脚本），只装了产品迁移或平台对象装到一半的库停止；之后全量执行 `supabase/migrations/`（每个文件幂等），最后做安装集核对，
+ *    核对不通过即停在这一步，函数与三端产物都不发布；
  * 2. 专用角色口令：`admin-collaboration:service-role`（口令来自部署环境的 `ADMIN_SERVICE_PASSWORD`，只以 SCRAM 校验值发给数据库）；
  * 3. 构建并部署函数：`admin-collaboration:build-edge`，产物拷进本次发布目录，函数链接指向它并重建函数容器（相当于
  *    `supabase functions deploy`，部署后即在线），等函数的健康检查报出本次发布 ID；
@@ -79,9 +82,9 @@ async function main() {
   const steps = [
     {
       n: 1,
-      name: '迁移',
+      name: '安装（平台 SQL、产品迁移与安装集核对）',
       run: async context => {
-        await nx(['run', 'admin-collaboration:migrate'], ownerEnv);
+        await nx(['run', 'admin-collaboration:install'], ownerEnv);
         await context.checkpoint();
       }
     },

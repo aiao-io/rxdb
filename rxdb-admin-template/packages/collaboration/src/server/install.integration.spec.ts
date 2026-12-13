@@ -1,0 +1,471 @@
+import { randomUUID } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { teamAccessScope, type Command, type Identity } from '../model.js';
+import { rolePresets } from '../roles.js';
+import { assetSchema } from '../schema.testing.js';
+import { captureInstallSet, installBaselineFile, verifyInstallSet, type InstallBaseline } from './install-check.js';
+import {
+  detectStartPoint,
+  InjectedInstallFailure,
+  InstallRefused,
+  platformScripts,
+  platformSqlDirectory,
+  rerunProductMigrations
+} from './install.js';
+// 夹具「只装了产品迁移的库」故意绕过安装清单（入口核对放行的唯一一处，见 tests/install-entries.spec.ts）
+import { applyMigrations as applyProductMigrationsOnly } from './migrate.js';
+import { CollaborationRepository } from './repository.js';
+import { installOn, registerUsers, startTestDatabase, type TestDatabase } from './test-database.testing.js';
+
+/**
+ * ADMIN-US-281：安装集加入平台的日志同步 SQL。
+ * - 起点判定（AC#11）：空库、只装了产品迁移、平台对象装到一半（只有系统表；有函数没跑生产权限脚本）、已装好；
+ * - 首次安装的四份脚本同一个事务（AC#12）：在每一份之后注入失败，整体回滚；
+ * - 安装集核对（AC#2、AC#5、AC#6、AC#9）与登记的基线逐项比对；
+ * - 分区函数（AC#3、AC#4）、登记同步的辅助步骤（AC#14）、重跑不产生变更（AC#8）。
+ *
+ * 带 `ADMIN_UPDATE_INSTALL_BASELINE=1` 运行时，首次安装之后把安装集快照写成新的基线（`supabase/install-baseline.json`），评审时逐行看差异。
+ */
+let main: TestDatabase;
+let productOnly: TestDatabase;
+let partial: TestDatabase;
+let repository: CollaborationRepository;
+let emptySnapshot: Awaited<ReturnType<typeof captureInstallSet>>;
+
+const person = (name: string, verified = true): Identity & { verified: boolean } => ({
+  id: randomUUID(),
+  email: `${name}@example.test`,
+  verified
+});
+const admin = person('install-admin');
+const editor = person('install-editor');
+const reader = person('install-reader');
+const unverified = person('install-unverified');
+const outsider = person('install-outsider');
+const workspace = { teamId: randomUUID(), appId: 'assets' };
+const scope = teamAccessScope(workspace);
+const fixtureEntity = 'InstallFixtureItem';
+
+const command = (data: Record<string, unknown>) => ({ operationId: randomUUID(), ...data }) as Command;
+
+/** 以 PostgREST 的方式在只读事务里扮演某个登录用户或访客。 */
+async function as<T>(who: Identity | 'anon', work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+  const client = await main.pool.connect();
+  try {
+    await client.query('BEGIN');
+    if (who === 'anon') await client.query('SET LOCAL ROLE anon');
+    else {
+      await client.query('SET LOCAL ROLE authenticated');
+      await client.query(
+        "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+        [JSON.stringify({ sub: who.id, role: 'authenticated', aud: 'authenticated' }), who.id]
+      );
+    }
+    return await work(client);
+  } finally {
+    await client.query('ROLLBACK');
+    client.release();
+  }
+}
+/** 同 {@link as}，但把错误变成消息返回（被拒的读取）。 */
+const attempt = (who: Identity | 'anon', sql: string, values: unknown[] = []) =>
+  as(who, async client => {
+    try {
+      return { rows: (await client.query(sql, values)).rows };
+    } catch (error) {
+      return { error: (error as Error).message };
+    }
+  });
+
+/** 一个库的「指纹」：安装集快照、`public` 与 `admin_private` 的对象清单与产品数据摘要，用来证明拒绝安装时库里没有任何变化。 */
+async function fingerprint(pool: pg.Pool) {
+  const objects = await pool.query<{ kind: string; name: string }>(`
+    SELECT 'relation' AS kind, n.nspname || '.' || c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname IN ('public', 'admin_private')
+    UNION ALL
+    SELECT 'function', n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' || md5(pg_get_functiondef(p.oid))
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'admin_private')
+    UNION ALL
+    SELECT 'policy', schemaname || '.' || tablename || ':' || policyname FROM pg_policies WHERE schemaname IN ('public', 'admin_private', 'realtime')
+    ORDER BY 1, 2`);
+  return { set: await captureInstallSet(pool), objects: objects.rows, data: await dataDigest(pool, true) };
+}
+
+/** 产品表、平台登记表与日志表的数据摘要（含时间戳）；`includeLogTimes` 为 false 时日志行不计更新时间（AC#6）。 */
+async function dataDigest(pool: pg.Pool, includeLogTimes: boolean) {
+  const { rows: tables } = await pool.query<{ name: string }>(`
+    SELECT n.nspname || '.' || c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relkind IN ('r', 'p') AND (n.nspname = 'admin_private' OR (n.nspname = 'public' AND c.relname NOT LIKE 'rxdb\\_change%'))
+    ORDER BY 1`);
+  const digest: Record<string, string> = {};
+  for (const { name } of tables) {
+    const { rows } = await pool.query<{ md5: string }>(
+      `SELECT count(*) || ':' || coalesce(md5(string_agg(t::text, ',' ORDER BY t::text)), '') AS md5 FROM ${name} t`
+    );
+    digest[name] = rows[0].md5;
+  }
+  if (
+    await pool.query("SELECT to_regclass('public.rxdb_change') IS NOT NULL AS present").then(r => r.rows[0].present)
+  ) {
+    const columns = includeLogTimes ? 't::text' : `(to_jsonb(t) - 'updatedAt')::text`;
+    const { rows } = await pool.query<{ md5: string }>(
+      `SELECT count(*) || ':' || coalesce(md5(string_agg(${columns}, ',' ORDER BY t.id)), '') AS md5 FROM public.rxdb_change t`
+    );
+    digest['public.rxdb_change'] = rows[0].md5;
+  }
+  return digest;
+}
+
+/** 一条结构快照：全部函数与触发器的定义，用来证明重跑不产生结构变化（AC#8）。 */
+async function structure(pool: pg.Pool) {
+  const { rows } = await pool.query<{ item: string }>(`
+    SELECT n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || '):' || md5(pg_get_functiondef(p.oid)) || ':' || coalesce(array_to_string(p.proacl, ','), '') AS item
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'admin_private')
+    UNION ALL
+    SELECT c.relname || '.' || t.tgname || ':' || t.tgtype || ':' || t.tgenabled::text || ':' || t.tgfoid::regprocedure::text
+      FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND c.relnamespace IN ('public'::regnamespace, 'admin_private'::regnamespace)
+    ORDER BY 1`);
+  return { set: await captureInstallSet(pool), items: rows.map(row => row.item) };
+}
+
+const platformSql = async (script: string) => readFile(path.join(await platformSqlDirectory(), script), 'utf8');
+/** 夹具：在同一个事务里直接执行几份平台脚本（不经安装步骤）。 */
+async function runPlatformScripts(pool: pg.Pool, scripts: readonly string[]): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const script of scripts) await client.query(await platformSql(script));
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+const bucketsOf = (who: Identity | 'anon') =>
+  as(who, async client => (await client.query<{ b: string[] }>('SELECT public.rxdb_caller_buckets() AS b')).rows[0].b);
+/** 安装集核对；分区表夹具 install_fixture_items 是本用例自己建的，不算偏差。 */
+const verify = async () => (await verifyInstallSet(main.pool)).filter(line => !line.includes('install_fixture_items'));
+const grantsOf = (who: Identity) =>
+  as(who, async client => (await client.query('SELECT scope, permissions FROM public.rxdb_caller_grants()')).rows);
+
+beforeAll(async () => {
+  [main, productOnly, partial] = await Promise.all([
+    startTestDatabase({ name: 'admin-install-main', install: false }),
+    startTestDatabase({ name: 'admin-install-product-only', install: false, poolSize: 2 }),
+    startTestDatabase({ name: 'admin-install-partial', install: false, poolSize: 2 })
+  ]);
+  emptySnapshot = await captureInstallSet(main.pool);
+  // 只装了产品迁移的库：ADMIN-US-281 之前的部署形态
+  await applyProductMigrationsOnly(productOnly.pool);
+}, 180000);
+afterAll(async () => {
+  await Promise.all([main?.stop(), productOnly?.stop(), partial?.stop()]);
+});
+
+describe('起点判定（AC#11）', () => {
+  it('空库判为 empty', async () => {
+    expect((await detectStartPoint(main.pool)).kind).toBe('empty');
+  });
+
+  it('只装了产品迁移的库：在执行任何平台脚本之前停止，报告判定依据与处置办法，库里没有任何变化', async () => {
+    const before = await fingerprint(productOnly.pool);
+    expect((await detectStartPoint(productOnly.pool)).kind).toBe('product-only');
+    const refused = await installOn(productOnly.pool).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(InstallRefused);
+    expect((refused as Error).message).toContain('only has the product migrations');
+    expect((refused as Error).message).toContain('rebuild from an empty database');
+    expect((refused as Error).message).toContain('admin_private exists');
+    expect(await fingerprint(productOnly.pool)).toEqual(before);
+  });
+
+  it('平台对象装到一半（只有系统表；有同步与工具函数、没跑生产权限脚本）：停止并报告，库里没有任何变化', async () => {
+    await runPlatformScripts(partial.pool, ['01-rxdb-system-tables.sql']);
+    for (const step of [[], ['02-rxdb-sync-functions.sql', '04-rxdb-utils-functions.sql']]) {
+      await runPlatformScripts(partial.pool, step);
+      const before = await fingerprint(partial.pool);
+      const point = await detectStartPoint(partial.pool);
+      expect(point.kind).toBe('partial');
+      const refused = await installOn(partial.pool).catch((error: unknown) => error);
+      expect(refused).toBeInstanceOf(InstallRefused);
+      expect((refused as Error).message).toContain('half installed');
+      expect(await fingerprint(partial.pool)).toEqual(before);
+    }
+    expect((await detectStartPoint(partial.pool)).evidence.join('；')).toContain('row level security disabled');
+  });
+});
+
+describe('首次安装：平台四份脚本同一个事务（AC#12），安装集核对（AC#2）', () => {
+  it.each(platformScripts.first.map(script => [script]))(
+    '在 %s 之后注入失败：整体回滚，库里没有任何平台对象，访客与登录角色没有多出表权限，也没执行产品迁移',
+    async script => {
+      const failed = await installOn(main.pool, { failAfter: script }).catch((error: unknown) => error);
+      expect(failed).toBeInstanceOf(InjectedInstallFailure);
+      expect((await detectStartPoint(main.pool)).kind).toBe('empty');
+      expect(await captureInstallSet(main.pool)).toEqual(emptySnapshot);
+      const { rows } = await main.pool.query("SELECT to_regnamespace('admin_private') IS NULL AS clean");
+      expect(rows[0].clean).toBe(true);
+    }
+  );
+
+  it('去掉注入之后：先装平台 SQL 再装产品迁移，安装集核对通过（平台对象齐全、没有夹具与 demo、两个覆盖是产品的版本）', async () => {
+    const report = await installOn(main.pool);
+    expect(report.mode).toBe('first');
+    expect(report.platform).toEqual(platformScripts.first);
+    expect(report.migrations.length).toBeGreaterThan(20);
+    expect((await detectStartPoint(main.pool)).kind).toBe('installed');
+    if (process.env['ADMIN_UPDATE_INSTALL_BASELINE']) {
+      const baseline: InstallBaseline = {
+        $comment:
+          'ADMIN-US-281 安装集核对的基线：一次干净安装（平台 01、02、04 与生产权限脚本，再全部产品迁移）之后 public 的函数、表与视图、策略与两个产品覆盖。由 install.integration.spec.ts 带 ADMIN_UPDATE_INSTALL_BASELINE=1 生成，评审时逐行看差异',
+        ...(await captureInstallSet(main.pool))
+      };
+      await writeFile(await installBaselineFile(), `${JSON.stringify(baseline, null, 2)}\n`);
+    }
+    expect(await verifyInstallSet(main.pool)).toEqual([]);
+    const { rows } = await main.pool.query<{ name: string }>(
+      "SELECT proname AS name FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname IN ('rxdb_caller_grants', 'rxdb_caller_buckets') AND prosrc LIKE '%admin_private.memberships%' OR (proname = 'rxdb_caller_buckets' AND prosrc LIKE '%rxdb_caller_grants%') ORDER BY 1"
+    );
+    expect(rows.map(row => row.name)).toEqual(['rxdb_caller_buckets', 'rxdb_caller_grants']);
+  });
+});
+
+describe('分区函数与授权函数（AC#3），工作台分区的日志与快照（AC#4）', () => {
+  beforeAll(async () => {
+    await registerUsers(
+      main,
+      [admin, editor, reader, unverified, outsider].map(who => ({ ...who, verified: who !== unverified }))
+    );
+    repository = new CollaborationRepository(main.pool);
+    await repository.initialize({
+      ...workspace,
+      name: '安装集',
+      bootstrapKey: randomUUID(),
+      admin,
+      schema: assetSchema
+    });
+    const join = async (who: Identity, role: keyof typeof rolePresets) => {
+      const id = randomUUID();
+      await repository.operation(
+        admin,
+        workspace.teamId,
+        workspace.appId,
+        command({
+          type: 'invite',
+          id,
+          email: who.email,
+          permissions: rolePresets[role],
+          tokenHash: `token-hash-${id}`,
+          expiresAt: Date.now() + 3600000,
+          expectedVersion: 0
+        })
+      );
+      await repository.operation(
+        who,
+        workspace.teamId,
+        workspace.appId,
+        command({ type: 'accept_invite', id, tokenHash: `token-hash-${id}` })
+      );
+    };
+    await join(editor, 'editor');
+    await join(reader, 'viewer');
+    // 加入时邮箱已验证，之后被改成未验证（auth.users 里 email_confirmed_at 为空）
+    await join(unverified, 'editor');
+    // 一张登记了同步的分区表（夹具），按工作台分区，经登记的辅助步骤登记，再写一行
+    await main.pool.query(`
+      CREATE TABLE public.install_fixture_items (
+        id uuid PRIMARY KEY, name text NOT NULL, scope text NOT NULL,
+        "createdAt" timestamptz(3) NOT NULL DEFAULT now(), "updatedAt" timestamptz(3) NOT NULL DEFAULT now(),
+        rxdb_bucket text GENERATED ALWAYS AS (scope) STORED)`);
+    await main.pool.query("SELECT admin_private.ensure_sync_registration('install_fixture_items', $1)", [
+      fixtureEntity
+    ]);
+    await main.pool.query(
+      'INSERT INTO public.install_fixture_items (id, name, scope) VALUES ($1, $2, $3), ($4, $5, $3)',
+      [randomUUID(), 'first', scope, randomUUID(), 'second']
+    );
+  }, 60000);
+
+  it('分区函数：访客只得到 public；非成员与邮箱未验证的成员得到 public 与自己的 user: 区；三名成员另得到这个工作台', async () => {
+    expect(await bucketsOf('anon')).toEqual(['public']);
+    expect(await bucketsOf(outsider)).toEqual(['public', `user:${outsider.id}`]);
+    expect(await bucketsOf(unverified)).toEqual(['public', `user:${unverified.id}`]);
+    for (const who of [admin, editor, reader])
+      expect(await bucketsOf(who)).toEqual(['public', `user:${who.id}`, scope]);
+  });
+
+  it('授权函数：访客被拒；非成员与邮箱未验证的成员得到空；成员得到这个工作台与自己的权限', async () => {
+    expect((await attempt('anon', 'SELECT * FROM public.rxdb_caller_grants()')).error).toMatch(/permission denied/);
+    expect(await grantsOf(outsider)).toEqual([]);
+    expect(await grantsOf(unverified)).toEqual([]);
+    expect(await grantsOf(admin)).toEqual([{ scope, permissions: [...rolePresets.admin] }]);
+    expect(await grantsOf(editor)).toEqual([{ scope, permissions: [...rolePresets.editor] }]);
+    expect(await grantsOf(reader)).toEqual([{ scope, permissions: [...rolePresets.viewer] }]);
+  });
+
+  it('非成员、邮箱未验证的成员与访客请求这个工作台分区的日志与快照：被拒，原因是分区未授权，不返回任何行；成员读得到', async () => {
+    const pull = `SELECT * FROM public.rxdb_pull_bucket_changes(0, 100, 'public', '${fixtureEntity}', $1)`;
+    const snapshot = `SELECT public.rxdb_pull_bucket_snapshot('public', '${fixtureEntity}', $1) AS rows`;
+    for (const who of [outsider, unverified, 'anon'] as const) {
+      expect((await attempt(who, pull, [scope])).error).toContain('bucket is not authorized');
+      expect((await attempt(who, snapshot, [scope])).error).toContain('bucket is not authorized');
+      const direct = await attempt(who, 'SELECT id FROM public.rxdb_change WHERE bucket = $1', [scope]);
+      expect(direct.rows ?? []).toEqual([]);
+    }
+    expect((await attempt(reader, pull, [scope])).rows).toHaveLength(2);
+  });
+});
+
+describe('登记同步的辅助步骤（AC#14）', () => {
+  const registration = async () =>
+    (await main.pool.query('SELECT r::text AS row FROM public.rxdb_sync_entity r WHERE entity = $1', [fixtureEntity]))
+      .rows;
+  const logs = async () =>
+    (
+      await main.pool.query('SELECT t::text AS row FROM public.rxdb_change t WHERE entity = $1 ORDER BY id', [
+        fixtureEntity
+      ])
+    ).rows;
+  const notifications = async () =>
+    Number((await main.pool.query('SELECT count(*) AS n FROM realtime.messages')).rows[0].n);
+
+  it('连续两次登记：登记表、已有日志的内容与时间戳都不变，没有新日志与新通知', async () => {
+    const before = { registration: await registration(), logs: await logs(), notifications: await notifications() };
+    expect(before.logs).toHaveLength(2);
+    for (let round = 0; round < 2; round++) {
+      const { rows } = await main.pool.query(
+        "SELECT admin_private.ensure_sync_registration('install_fixture_items', $1) AS r",
+        [fixtureEntity]
+      );
+      expect(rows[0].r).toBe('unchanged');
+    }
+    expect({ registration: await registration(), logs: await logs(), notifications: await notifications() }).toEqual(
+      before
+    );
+  });
+
+  it.each([
+    ['映射', "UPDATE public.rxdb_sync_entity SET \"tableName\" = 'other_table' WHERE entity = '" + fixtureEntity + "'"],
+    ['分区列', 'UPDATE public.rxdb_sync_entity SET "bucketColumn" = NULL WHERE entity = \'' + fixtureEntity + "'"],
+    ['触发器', 'DROP TRIGGER rxdb_sync_trigger ON public.install_fixture_items']
+  ])('登记偏离（%s）：迁移失败并指出偏离的是哪一项，不自动重新登记', async (kind, drift) => {
+    await main.pool.query(drift);
+    const drifted = await registration();
+    const failure = await main.pool
+      .query("SELECT admin_private.ensure_sync_registration('install_fixture_items', $1)", [fixtureEntity])
+      .catch((error: Error) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toContain(kind);
+    expect(await registration()).toEqual(drifted);
+    // 显式的修复步骤之后恢复一致
+    await main.pool.query("SELECT admin_private.repair_sync_registration('install_fixture_items', $1)", [
+      fixtureEntity
+    ]);
+    const { rows } = await main.pool.query(
+      "SELECT admin_private.ensure_sync_registration('install_fixture_items', $1) AS r",
+      [fixtureEntity]
+    );
+    expect(rows[0].r).toBe('unchanged');
+  });
+});
+
+describe('重跑（AC#8）、只做了平台升级的一半（AC#5）与核对抓得到多出来的执行权（AC#9）', () => {
+  it('再走一遍安装步骤（已装好的库走升级：平台增量脚本与同步、工具函数、生产权限同一个事务，再全量产品迁移）与只重跑产品迁移：不报错、结构与数据（含时间戳）都不变', async () => {
+    const before = { structure: await structure(main.pool), data: await dataDigest(main.pool, true) };
+    const report = await installOn(main.pool);
+    expect(report.mode).toBe('upgrade');
+    expect(report.platform).toEqual(platformScripts.upgrade);
+    await rerunProductMigrations(main.pool);
+    expect({ structure: await structure(main.pool), data: await dataDigest(main.pool, true) }).toEqual(before);
+    expect(await verify()).toEqual([]);
+  });
+
+  it('只执行平台升级的那一半：编辑者失去授权与分区，没有任何账号多出权限，核对指出两个函数不是产品的版本；重跑产品迁移后恢复', async () => {
+    const people = [admin, editor, reader, unverified, outsider];
+    const before = await Promise.all(
+      people.map(async who => ({ grants: await grantsOf(who), buckets: await bucketsOf(who) }))
+    );
+    await runPlatformScripts(main.pool, platformScripts.upgrade);
+    expect(await grantsOf(editor)).not.toContainEqual(expect.objectContaining({ scope }));
+    expect(await bucketsOf(editor)).not.toContain(scope);
+    // 只少不多：每个人的分区都是之前的子集；平台默认的授权函数只交出调用者自己的 user: 区，不交出任何工作台
+    for (const [index, who] of people.entries()) {
+      for (const bucket of await bucketsOf(who)) expect(before[index].buckets).toContain(bucket);
+      expect((await grantsOf(who)).map(row => String(row['scope'])).filter(key => key.startsWith('team:'))).toEqual([]);
+    }
+    const deviations = await verify();
+    expect(deviations).toContain(
+      'rxdb_caller_grants() is not the product migration version (platform SQL ran again without the product migrations?)'
+    );
+    expect(deviations).toContain(
+      'rxdb_caller_buckets() is not the product migration version (platform SQL ran again without the product migrations?)'
+    );
+    await rerunProductMigrations(main.pool);
+    expect(await grantsOf(editor)).toEqual(before[1].grants);
+    expect(await bucketsOf(editor)).toEqual(before[1].buckets);
+    expect(await verify()).toEqual([]);
+  });
+
+  it('让访客、登录账号或专用角色多出一个可执行的平台函数：核对失败并指出函数与角色', async () => {
+    await main.pool.query('GRANT EXECUTE ON FUNCTION public.rxdb_insert_changes(jsonb) TO anon');
+    await main.pool.query('GRANT EXECUTE ON FUNCTION public.rxdb_claim_branch(text) TO admin_collaboration');
+    const deviations = await verify();
+    expect(
+      deviations.find(
+        line => line.startsWith('function rxdb_insert_changes(') && line.endsWith('gained execute for anon')
+      )
+    ).toBeDefined();
+    expect(
+      deviations.find(
+        line =>
+          line.startsWith('function rxdb_claim_branch(') && line.endsWith('gained execute for admin_collaboration')
+      )
+    ).toBeDefined();
+    await main.pool.query('REVOKE EXECUTE ON FUNCTION public.rxdb_insert_changes(jsonb) FROM anon');
+    await main.pool.query('REVOKE EXECUTE ON FUNCTION public.rxdb_claim_branch(text) FROM admin_collaboration');
+    expect(await verify()).toEqual([]);
+  });
+});
+
+describe('误跑系统表脚本之后按手册恢复（AC#6）', () => {
+  it('改成员行被拒、主干写不进；核对逐表指出行级安全与多出的表权限；先生产权限脚本再产品迁移之后核对通过，数据与误操作之前相同', async () => {
+    const before = await dataDigest(main.pool, false);
+    const backend = (await main.pool.query('SELECT id FROM public.rxdb_backend')).rows;
+    await main.pool.query(await platformSql('01-rxdb-system-tables.sql'));
+    const selfPromote = await attempt(
+      reader,
+      "UPDATE public.admin_members SET permissions = ARRAY['read','edit','comment','review','merge','manage'] WHERE user_id = $1",
+      [reader.id]
+    );
+    expect(selfPromote.error).toBeDefined();
+    const sharedWrite = await attempt(
+      reader,
+      "INSERT INTO public.shared_records (team_id, app_id, entity, record_id, fields) VALUES ($1, $2, 'Asset', 'x', '{}')",
+      [workspace.teamId, workspace.appId]
+    );
+    expect(sharedWrite.error).toBeDefined();
+    const deviations = await verify();
+    for (const table of ['rxdb_change', 'rxdb_branch', 'rxdb_backend'])
+      expect(deviations).toContain(`row level security disabled on ${table}`);
+    expect(deviations.some(line => line.startsWith('anon gained '))).toBe(true);
+    expect((await detectStartPoint(main.pool)).kind).toBe('partial');
+    // 手册的恢复顺序：先平台的生产权限脚本，再产品迁移
+    await runPlatformScripts(main.pool, ['production/rxdb-change-grants.sql']);
+    await rerunProductMigrations(main.pool);
+    expect(await verify()).toEqual([]);
+    for (const who of ['anon', outsider] as const) {
+      expect((await attempt(who, 'SELECT id FROM public.rxdb_change WHERE bucket = $1', [scope])).rows ?? []).toEqual(
+        []
+      );
+      const tamper = await attempt(who, 'UPDATE public.rxdb_backend SET id = gen_random_uuid() RETURNING id');
+      expect(tamper.rows ?? []).toEqual([]);
+    }
+    expect(await dataDigest(main.pool, false)).toEqual(before);
+    expect((await main.pool.query('SELECT id FROM public.rxdb_backend')).rows).toEqual(backend);
+  });
+});

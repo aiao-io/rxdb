@@ -10,9 +10,11 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { parseSchemaManifest } from '../dist/server/schema.js';
 import { containerNetwork, startEdgeFunction } from '../dist/server/server/edge-fixture.js';
+import { verifyInstallSet } from '../dist/server/server/install-check.js';
+import { installAdmin } from '../dist/server/server/install.js';
 import { insertLegacyAudit, legacyAuditCleanup } from '../dist/server/server/legacy-audit-fixture.js';
 import { rewriteAsLegacyMerge } from '../dist/server/server/legacy-shape-fixture.js';
-import { applyMigrations, readMigrations } from '../dist/server/server/migrate.js';
+import { readMigrations } from '../dist/server/server/migrate.js';
 import { CollaborationRepository } from '../dist/server/server/repository.js';
 import { servicePasswordStatement, serviceRole } from '../dist/server/server/service-role.js';
 import { collaborationService } from '../dist/server/server/start.js';
@@ -203,7 +205,16 @@ try {
   });
   // 连接池里空闲连接的断开（例如停服务时）只记一行，不让进程在清理之前崩溃
   owner.on('error', error => console.error(`Idle database connection closed: ${error.message}`));
-  await applyMigrations(owner);
+  // 按安装清单安装（ADMIN-US-281）：一次性栈是空库，首次安装先装平台的日志同步 SQL（同一个事务），再全量产品迁移；
+  // 测试服务重启时库已装好，走升级。安装集核对不通过即退出，不跑用例
+  const installer = await owner.connect();
+  try {
+    await installAdmin(installer, { log: line => console.info(`Install: ${line}`) });
+    const deviations = await verifyInstallSet(installer);
+    if (deviations.length) throw new Error(`Install set check failed:\n${deviations.join('\n')}`);
+  } finally {
+    installer.release();
+  }
   // 部署步骤：给协作专用角色设一个本轮随机的口令并允许登录，命令入口只用这个角色连库
   const servicePassword = randomUUID();
   await owner.query(await servicePasswordStatement(servicePassword));
