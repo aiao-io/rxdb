@@ -9,13 +9,24 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   77 |
-| 🚧 In Progress |    0 |
+| 🚧 In Progress |    8 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |    9 |
+| 📝 Backlog     |    1 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   91 |
 
-## 进行中（0 条）
+## 进行中（8 条）
+
+混合写入这一批（ADMIN-US-280～287）的服务端已落地，迁移 `202612130280`～`202612130286` 与服务端集成用例都在；三端订单页、用户端应用与全流程用例在另一条线上开发。独立安全评审的六条发现已修复，复核待做。
+
+- [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)（✅ 3 / ⚠️ 7 / ⬜ 0）：还差带 PostgREST 与 Realtime 的一次性栈上以真实账号的复验（AC#1、AC#2、AC#5），干净栈上的迁移核对（AC#7），三端用例的复跑（AC#6、AC#9），以及规模基准的出数（AC#8）
+- [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)（✅ 4 / ⚠️ 10 / ⬜ 0）：数据库层都已通过。还差部署验收工作流在干净预演栈上的部署与演练、新的结构基线（AC#1～AC#6、AC#8、AC#12），以及三端既有用例在新安装集上的完整一轮（AC#7、AC#10）
+- [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)（✅ 14 / ⚠️ 3 / ⬜ 0）：还差经推送入口与批量写入口写公开投影、只读成员这一身份（AC#11），快照与通知订阅、两条移除事件的比对（AC#12），以及三端商品用例的复跑（AC#13）
+- [ADMIN-US-283 用户端应用：一个 Angular 页面，不登录就能看公开商品，内容自动更新](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)（✅ 0 / ⚠️ 1 / ⬜ 12）：用户端应用开发中（本地开发端口 4210）；访客绕过界面的请求只有数据库层的一部分（AC#8）
+- [ADMIN-US-284 订单服务端优先：订单与订单项只经服务端命令写入，本机照常离线操作](stories/collaboration/ADMIN-US-284-direct-write-orders.md)（✅ 4 / ⚠️ 11 / ⬜ 8）：订单命令与表已有集成用例；订单库、订单操作的推送与拉取、三端订单页与三端用例待做
+- [ADMIN-US-287 管理端订单管理：成员处理用户下的订单，订单不分分支](stories/collaboration/ADMIN-US-287-admin-order-management.md)（✅ 1 / ⚠️ 6 / ⬜ 8）：状态机与用户订单的规则已有集成用例（与 284 同一个迁移）；订单管理的三端界面、订单不分分支的验收待做
+- [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)（✅ 1 / ⚠️ 6 / ⬜ 11）：购物车表、密钥与上限已有集成用例；用户端的登录、用户库与自动同步待做，重跑迁移的两条（AC#14、AC#15）还没有用例
+- [ADMIN-US-286 用户端下单与我的订单：结算是服务端命令、离线也能发起，订单进工作台由成员处理，结果自动回到用户端](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)（✅ 3 / ⚠️ 14 / ⬜ 6）：下单、取消与订单副本已有集成用例；用户端的结算、「我的订单」、待提交队列与全流程串联用例待做
 
 ## 待评审（0 条）
 
@@ -61,7 +72,7 @@
 - ✅ [ADMIN-US-221 团队任务草稿落在 RxDB 工作树](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)
 - ⬜ [ADMIN-US-270 托管 Supabase 上线复验](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)（价值待证，决定上云时解锁）
 - ✅ [ADMIN-US-279 只读投影结构上只读：误授权之后登录账号也改不了成员与审核数据](stories/collaboration/ADMIN-US-279-read-only-projection-views.md)
-- ⬜ [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)
+- 🚧 [ADMIN-US-280 读策略与授权函数同口径：邮箱未验证的成员读不到工作台数据](stories/collaboration/ADMIN-US-280-read-policy-matches-grants.md)
 
 ### ADMIN-EPIC-005 Supabase 接入标准化
 
@@ -137,10 +148,10 @@
 
 ### ADMIN-EPIC-011 混合写入与访客读取
 
-- ⬜ [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)
-- ⬜ [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)
-- ⬜ [ADMIN-US-283 用户端应用：一个 Angular 页面，不登录就能看公开商品，内容自动更新](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)
-- ⬜ [ADMIN-US-284 订单服务端优先：订单与订单项只经服务端命令写入，本机照常离线操作](stories/collaboration/ADMIN-US-284-direct-write-orders.md)
-- ⬜ [ADMIN-US-287 管理端订单管理：成员处理用户下的订单，订单不分分支](stories/collaboration/ADMIN-US-287-admin-order-management.md)
-- ⬜ [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)
-- ⬜ [ADMIN-US-286 用户端下单与我的订单：结算是服务端命令、离线也能发起，订单进工作台由成员处理，结果自动回到用户端](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)
+- 🚧 [ADMIN-US-281 安装集加入平台的日志同步 SQL：安装顺序、分区函数与安装集核对](stories/collaboration/ADMIN-US-281-mixed-install-set.md)
+- 🚧 [ADMIN-US-282 商品仅经变更请求进主干，公开商品随合并发布到只读的公开投影](stories/collaboration/ADMIN-US-282-catalog-via-pr-public-projection.md)
+- 🚧 [ADMIN-US-283 用户端应用：一个 Angular 页面，不登录就能看公开商品，内容自动更新](stories/collaboration/ADMIN-US-283-visitor-public-catalog-page.md)
+- 🚧 [ADMIN-US-284 订单服务端优先：订单与订单项只经服务端命令写入，本机照常离线操作](stories/collaboration/ADMIN-US-284-direct-write-orders.md)
+- 🚧 [ADMIN-US-287 管理端订单管理：成员处理用户下的订单，订单不分分支](stories/collaboration/ADMIN-US-287-admin-order-management.md)
+- 🚧 [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](stories/collaboration/ADMIN-US-285-storefront-login-cart.md)
+- 🚧 [ADMIN-US-286 用户端下单与我的订单：结算是服务端命令、离线也能发起，订单进工作台由成员处理，结果自动回到用户端](stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md)

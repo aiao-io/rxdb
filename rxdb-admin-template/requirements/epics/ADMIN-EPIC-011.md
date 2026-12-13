@@ -1,7 +1,7 @@
 ---
 id: ADMIN-EPIC-011
-status: Backlog
-startDate: TBD
+status: In Progress
+startDate: 2026-12-13
 targetDate: TBD
 owner: jimmy
 ---
@@ -46,7 +46,7 @@ ADMIN-US-281、ADMIN-US-282、ADMIN-US-284、ADMIN-US-285、ADMIN-US-286 与 ADM
 - [ADMIN-US-285 用户端登录与购物车：普通用户的购物车直写在个人分区，跨设备自动同步](../stories/collaboration/ADMIN-US-285-storefront-login-cart.md) (Medium)
 - [ADMIN-US-286 用户端下单与我的订单：结算是服务端命令、离线也能发起，订单进工作台由成员处理，结果自动回到用户端](../stories/collaboration/ADMIN-US-286-storefront-checkout-my-orders.md) (Medium)
 
-实施顺序见[实施计划](../plans/mixed-write-tasks.md#实施切片)。
+实施顺序见[实施计划](../plans/mixed-write-tasks.md#实施切片)，落地时与设计的差别见[实现记录](../plans/mixed-write-tasks.md#实现记录2026-12-13)。
 
 ## 非目标
 

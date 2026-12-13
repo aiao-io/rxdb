@@ -73,9 +73,23 @@ ADMIN-US-264 的最终回归通过 3,015 项协作单测、15 项 PostgreSQL 集
 
 ## 尚未证明
 
-- 混合写入与访客读取（[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，ADMIN-US-280～287）：八条故事都未开工，没有任何故事层的验收证据（同批立项的 ADMIN-US-279 已交付，证据见故事）。[混合写入设计验证记录](plans/mixed-write-verification.md)是立项之前在一次性栈上对设计疑点的验证，证据层是服务端引擎、PostgREST 与客户端协议，没有三端界面，不作为这些故事的验收；用户端的三条（ADMIN-US-283、285、286）与管理端的订单管理（ADMIN-US-287）连设计验证也没有覆盖。
+- 混合写入与访客读取（[D-36](decisions.md#d-36按实体定写入模式直写实体走日志同步公开商品对访客可读)，ADMIN-US-280～287）：都在 `In Progress`，已有的证据见下一节[混合写入的服务端](#混合写入的服务端进行中)。还没有证明的是这几层：三端界面与用户端，带 PostgREST 与 Realtime 的一次性栈上以真实账号的绕过界面请求，部署验收工作流在干净预演栈上的部署、演练与新的结构基线，以及规模基准。[混合写入设计验证记录](plans/mixed-write-verification.md)是立项之前的设计验证，不作为这些故事的验收。
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。
 - 托管 Supabase 上的生产 SMTP 投递、发件域名、监控告警与备份 PITR：按 D-12 不是已交付故事的关闭条件，由 ADMIN-US-270 承载；本地自托管 Supabase 预演栈已验证真实 Auth 会话、邮件投递、RLS、双设备协作、PostgreSQL 原子合并、发布与回滚。
+
+## 混合写入的服务端（进行中）
+
+2026-12-13，分支 `claude/rxdb-admin-template-features-43826c`（提交 `b2342c589`～`88ee5d542`）。服务端集成用例跑在共用夹具 `test-database.testing.ts` 起的临时 PostgreSQL 上，经安装清单先装平台的日志同步 SQL、再装产品迁移。身份按 PostgREST 的做法注入（`SET LOCAL ROLE` 加令牌声明），不经网关与 Realtime。故事里写的是经 REST、订阅、页面或流水线的 AC，单凭这一层只标 ⚠️。
+
+| 故事与 AC                                                                                         | 验证层级                           | 入口                                                                                                                                                                                                                                    | 当前结论                                                                           |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| ADMIN-US-280 #1～#5、#7、#10                                                                      | 服务端集成用例 / 迁移静态核对      | [read-policy.integration.spec.ts](../packages/collaboration/src/server/read-policy.integration.spec.ts)、[read-policy-migrations.spec.ts](../packages/collaboration/tests/read-policy-migrations.spec.ts)                               | 通过；#1、#2、#5 还差一次性栈，#7 还差干净栈上的 `migration-check`                 |
+| ADMIN-US-281 #2～#6、#8、#9、#11～#14                                                             | 服务端集成用例 / 入口核对          | [install.integration.spec.ts](../packages/collaboration/src/server/install.integration.spec.ts)、[install-entries.spec.ts](../packages/collaboration/tests/install-entries.spec.ts)，`pnpm nx run admin-collaboration:test-integration` | 通过，20 个文件、274 项；预演栈上的同一组演练随部署验收工作流待跑                  |
+| ADMIN-US-282 #1～#12、#15～#17                                                                    | 服务端集成用例（协作引擎真实合并） | [catalog-publish.integration.spec.ts](../packages/collaboration/src/server/catalog-publish.integration.spec.ts)                                                                                                                         | 通过；#11、#12 的网关一侧另由 `e2e/shell/catalog.spec.ts` 第二条在本地完整栈上通过 |
+| ADMIN-US-284 #1～#6、#9、#14、#15、#17～#19、#21～#23；ADMIN-US-287 #2、#3、#5、#6、#12、#14、#15 | 服务端集成用例                     | [orders.integration.spec.ts](../packages/collaboration/src/server/orders.integration.spec.ts)                                                                                                                                           | 通过；界面与订单库一半待做                                                         |
+| ADMIN-US-285 #2、#7、#8、#10、#11、#17、#18；ADMIN-US-286 #1～#3、#5～#14、#16、#17、#20、#23     | 服务端集成用例                     | [storefront.integration.spec.ts](../packages/collaboration/src/server/storefront.integration.spec.ts)                                                                                                                                   | 通过，含安全评审的五条回归；用户端一半待做                                         |
+
+逐条 AC 的覆盖范围与还差什么以各故事的验收证据为准。
 
 ## 产品根需求迁移
 
